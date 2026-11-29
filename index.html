@@ -77,6 +77,7 @@
 .practice .worked-steps h4 { margin: 9px 0 0; font-size: .95rem; }
 .practice .worked-steps p { font-size: .92rem; }
 .practice .worked-steps p.answer-key { font-size: 1.08rem; font-weight: 750; color: #115e59; }
+.practice-root-line { display: flex; align-items: center; gap: .3em; margin-block: .65em; font-size: 1.1rem; }
 .practice .worked-steps ol { margin: 10px 0 0; padding-left: 1.35rem; font-size: .93rem; }
 .practice .worked-steps li + li { margin-top: 5px; }
 #practice-feedback { flex: 1 1 12rem; margin: 0; padding: 9px 12px; border-left: 3px solid #b6c4cf; background: #f3f6f8; color: #46566a; border-radius: 4px; }
@@ -178,7 +179,7 @@
       <ol>
         <li>Liec <strong>y = 0</strong>. No vienādojuma ax² + bx + c = 0 nolasi a, b un c kopā ar to zīmēm.</li>
         <li>Aprēķini diskriminantu <strong>D = b² − 4ac</strong>.</li>
-        <li>Ja D &gt; 0, aprēķini abas saknes ar <strong>x = (−b ± √D)/(2a)</strong>. Ja D = 0, ir viena divkārša sakne <strong>x = −b/(2a)</strong>. Ja D &lt; 0, reālu sakņu nav.</li>
+        <li>Ja D &gt; 0, aprēķini abas saknes ar <math><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mi>D</mi></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>. Ja D = 0, ir viena divkārša sakne <strong>x = −b/(2a)</strong>. Ja D &lt; 0, reālu sakņu nav.</li>
         <li>Pārbaudi katru atrasto x, ievietojot to sākotnējā vienādojumā. Jāiegūst 0.</li>
       </ol>
     </details>
@@ -192,6 +193,15 @@
     <p id="practice-key" class="answer-key"></p>
     <h4>Diskriminants</h4><p id="practice-disc"></p>
     <h4>Aprēķins</h4><p id="practice-roots"></p>
+    <template id="practice-root-fraction">
+      <span class="practice-root-line"><math displaystyle="true">
+        <mi data-root-label></mi><mo>=</mo>
+        <mfrac>
+          <mrow><mn data-minus-b></mn><mo data-operation></mo><msqrt><mn data-discriminant></mn></msqrt></mrow>
+          <mrow><mn>2</mn><mo>·</mo><mn data-a></mn></mrow>
+        </mfrac>
+      </math></span>
+    </template>
   </details>
   <div id="practice-form" role="group" aria-label="Atbildes ievade">
     <label for="practice-notes" data-guided>Mans aprēķins</label>
@@ -978,21 +988,24 @@ function workedRootBranch(value,{coefficients:[a,b],D},plus){
   return (plus?radical.n>0n:radical.n<0n)&&decimalSame(decimalMultiply(radical,radical),D);
  });
 }
-function writeQuadraticRootSteps(analysis, rootValues, discriminantTarget, rootsTarget) {
- const {coefficients:[a,b],D,sign}=analysis;
+function discriminantSteps(analysis) {
  const [A,B,C]=analysis.coefficients.map(workedOperand);
+ return 'D = b² − 4ac\nD = '+B+'² − 4 · '+A+' · '+C+' = '+workedDecimal(analysis.D);
+}
+function quadraticRootSteps(analysis, rootValues) {
+ const {coefficients:[a,b],D,sign}=analysis;
+ const [A,B]=analysis.coefficients.map(workedOperand);
  const minusB=decimalTimes(b,-1n),twiceA=decimalTimes(a,2n);
  const d=workedOperand(D);
- discriminantTarget.textContent='D = b² − 4ac\nD = '+B+'² − 4 · '+A+' · '+C+' = '+workedDecimal(D);
- if(sign<0)rootsTarget.textContent='x = (−b ± √D)/(2a), ja D ≥ 0.\nD = '+workedDecimal(D)+' < 0. Reālu sakņu nav.';
+ if(sign<0)return 'x = (−b ± √D)/(2a), ja D ≥ 0.\nD = '+workedDecimal(D)+' < 0. Reālu sakņu nav.';
  else if(sign===0){
   const result=workedRatio(rootValues[0],minusB,twiceA);
-  rootsTarget.textContent='x = −b/(2a) (divkārša sakne)\nx = −'+B+'/(2 · '+A+')'+result.suffix;
+  return 'x = −b/(2a) (divkārša sakne)\nx = −'+B+'/(2 · '+A+')'+result.suffix;
  }else{
   const [plus,minus]=rootBranches(rootValues,b);
   const branch=(value,direction)=>'(−'+B+' '+direction+' √('+d+'))/(2 · '+A+')'+
    workedRootBranch(value,analysis,direction==='+').suffix;
-  rootsTarget.textContent='x = (−b ± √D)/(2a)\nx₊ = '+branch(plus,'+')+'\nx₋ = '+branch(minus,'−');
+  return 'x = (−b ± √D)/(2a)\nx₊ = '+branch(plus,'+')+'\nx₋ = '+branch(minus,'−');
  }
 }
 function renderWorkedSteps(analysis,rootValues,vertexValues,message=''){
@@ -1019,7 +1032,8 @@ function renderWorkedSteps(analysis,rootValues,vertexValues,message=''){
   }
   return;
  }
- writeQuadraticRootSteps(analysis, rootValues, workedDiscriminant, workedRoots);
+ workedDiscriminant.textContent=discriminantSteps(analysis);
+ workedRoots.textContent=quadraticRootSteps(analysis,rootValues);
  const d=workedOperand(D);
  const [x,y]=vertexValues;
  const xResult=workedRatio(x,minusB,twiceA);
@@ -1409,6 +1423,28 @@ function practiceDecimalCommas(text) {
   return text.replace(/(\d)\.(?=\d)/g, '$1,');
 }
 
+function writePracticeRootFractions(exercise, roots) {
+  const [a, b] = exercise.coefficients;
+  const [plus, minus] = rootBranches(roots, b);
+  const template = document.getElementById('practice-root-fraction');
+  // Katrā rindā zem saknes svītras ir tikai diskriminants.
+  function row(label, operation, result = '') {
+    const line = template.content.firstElementChild.cloneNode(true);
+    line.querySelector('[data-root-label]').textContent = label;
+    line.querySelector('[data-minus-b]').textContent = practiceDecimalCommas(workedDecimal(decimalTimes(b, -1n)));
+    line.querySelector('[data-operation]').textContent = operation;
+    line.querySelector('[data-discriminant]').textContent = practiceDecimalCommas(workedDecimal(exercise.D));
+    line.querySelector('[data-a]').textContent = practiceDecimalCommas(workedOperand(a));
+    line.append(practiceDecimalCommas(result));
+    return line;
+  }
+  practiceRoots.replaceChildren(
+    row('x', '±'),
+    row('x₊', '+', workedRootBranch(plus, exercise, true).suffix),
+    row('x₋', '−', workedRootBranch(minus, exercise, false).suffix)
+  );
+}
+
 function changeExercise() {
   practiceAnswer.value = '';
   noRealRoots.checked = false;
@@ -1443,10 +1479,10 @@ function syncPracticeSolution() {
   if (!roots.length) key.textContent='Reālu sakņu nav.';
   else if (roots.length===1) key.textContent='Divkārša sakne: x = '+workedDecimal(parseDecimal(String(roots[0])))+'.';
   else key.textContent=[...roots].sort((a,b)=>a-b).map((root,i)=>(i===0?'x₁ = ':'x₂ = ')+workedDecimal(parseDecimal(String(root)))).join(', ')+'.';
-  writeQuadraticRootSteps(exercise, roots, practiceDisc, practiceRoots);
-  for (const field of [key, practiceDisc, practiceRoots]) {
-    field.textContent = practiceDecimalCommas(field.textContent);
-  }
+  key.textContent = practiceDecimalCommas(key.textContent);
+  practiceDisc.textContent = practiceDecimalCommas(discriminantSteps(exercise));
+  if (exercise.sign > 0) writePracticeRootFractions(exercise, roots);
+  else practiceRoots.textContent = practiceDecimalCommas(quadraticRootSteps(exercise, roots));
 }
 
 function checkPracticeAnswer() {
