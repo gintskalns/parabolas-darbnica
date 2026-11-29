@@ -157,6 +157,7 @@
     <option value="0">1. vingrinājums</option>
     <option value="1">2. vingrinājums</option>
     <option value="2">3. vingrinājums</option>
+    <option value="3">4. vingrinājums</option>
   </select>
   </div>
   <div class="practice-layout">
@@ -1318,7 +1319,8 @@ const practiceRoots = document.getElementById('practice-roots');
 const exercises = [
   ['1', '-3', '2'],
   ['1', '2', '1'],
-  ['1', '0', '1']
+  ['1', '0', '1'],
+  ['1', '-1.4', '0.4']
 ].map(decimalAnalysis);
 
 const practiceView = document.getElementById('practice-view');
@@ -1352,7 +1354,7 @@ practiceButton.addEventListener('click', () => chooseView('practice'));
 answerOnlyButton.addEventListener('click', () => chooseView('answer'));
 explorerButton.addEventListener('click', () => chooseView('explore'));
 
-// All three fixed exercises fit this window. Both axes have the same physical scale.
+// Both axes have the same physical scale.
 const practiceX = x => 44 + (x + 4) * 62;
 const practiceY = y => 18 + (4 - y) * 62;
 const practiceMarks = document.getElementById('practice-marks');
@@ -1402,6 +1404,11 @@ function clearPracticeFeedback() {
   showPracticeFeedback('idle', 'Atbilde vēl nav pārbaudīta.');
 }
 
+// Vingrinājuma tekstā lietojam decimālkomatu arī kopīgās aprēķinu funkcijas izvadē.
+function practiceDecimalCommas(text) {
+  return text.replace(/(\d)\.(?=\d)/g, '$1,');
+}
+
 function changeExercise() {
   practiceAnswer.value = '';
   noRealRoots.checked = false;
@@ -1410,7 +1417,7 @@ function changeExercise() {
   practiceSolution.open = false;
   clearPracticeFeedback();
   const exercise = exercises[Number(practiceChoice.value)];
-  const expression = polynomialText(exercise.coefficients);
+  const expression = practiceDecimalCommas(polynomialText(exercise.coefficients));
   practiceFormula.textContent = 'y = '+expression;
   answerEquation.textContent = expression+' = 0';
   drawPracticeCurve(exercise);
@@ -1437,6 +1444,9 @@ function syncPracticeSolution() {
   else if (roots.length===1) key.textContent='Divkārša sakne: x = '+workedDecimal(parseDecimal(String(roots[0])))+'.';
   else key.textContent=[...roots].sort((a,b)=>a-b).map((root,i)=>(i===0?'x₁ = ':'x₂ = ')+workedDecimal(parseDecimal(String(root)))).join(', ')+'.';
   writeQuadraticRootSteps(exercise, roots, practiceDisc, practiceRoots);
+  for (const field of [key, practiceDisc, practiceRoots]) {
+    field.textContent = practiceDecimalCommas(field.textContent);
+  }
 }
 
 function checkPracticeAnswer() {
