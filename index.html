@@ -174,6 +174,8 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .practice { margin: 0; }
 .practice-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; }
 .practice-head h2 { margin: 0; font-size: 1.4rem; }
+.practice-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .94rem; }
+.practice-picker button { padding: 6px 12px; border: 1px solid var(--control-border); border-radius: 9px; background: var(--surface-tinted); color: var(--accent-text); font: inherit; font-weight: 650; cursor: pointer; }
 .practice-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .practice-card { min-width: 0; }
 .practice-card h3 { margin: 0 0 10px; font-size: 1.12rem; }
@@ -284,13 +286,16 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 </div>
 <section id="practice-view" class="practice" aria-labelledby="practice-title">
   <div class="practice-head">
-  <h2 id="practice-title">Atrodi parabolas saknes</h2>
-  <select id="practice-choice" aria-label="Izvēlies vingrinājumu">
-    <option value="0">1. vingrinājums</option>
-    <option value="1">2. vingrinājums</option>
-    <option value="2">3. vingrinājums</option>
-    <option value="3">4. vingrinājums</option>
-  </select>
+    <h2 id="practice-title">Atrodi parabolas saknes</h2>
+    <div class="practice-picker">
+      <select id="practice-choice" aria-label="Izvēlies vingrinājumu">
+        <option value="0">1. vingrinājums</option>
+        <option value="1">2. vingrinājums</option>
+        <option value="2">3. vingrinājums</option>
+        <option value="3">4. vingrinājums</option>
+      </select>
+      <button type="button" id="new-exercise">Jauns uzdevums</button>
+    </div>
   </div>
   <div class="practice-layout">
   <div class="card practice-card" data-guided>
@@ -1462,12 +1467,55 @@ const noRealRoots = document.getElementById('practice-no-roots');
 const practiceSolution = document.getElementById('practice-solution');
 const practiceDisc = document.getElementById('practice-disc');
 const practiceRoots = document.getElementById('practice-roots');
+const ticksPerUnit = 5;
+function practiceExercise(coefficients) {
+  const exercise = decimalAnalysis(coefficients);
+  // Noapaļojumu līdz režģa iedaļai pieņemam tikai tad, ja precīza ievietošana dod nulli.
+  exercise.roots = decimalRoots(exercise).map(root => {
+    const gridRoot = Math.round(root * ticksPerUnit) / ticksPerUnit;
+    return decimalPoint(coefficients, String(gridRoot)) === 0 ? gridRoot : root;
+  });
+  return exercise;
+}
 const exercises = [
   ['1', '-3', '2'],
   ['1', '2', '1'],
   ['1', '0', '1'],
   ['1', '-1.4', '0.4']
-].map(decimalAnalysis);
+].map(practiceExercise);
+const generatedIndex = exercises.length;
+
+function selectedExercise() {
+  return exercises[Number(practiceChoice.value)];
+}
+
+function randomItem(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function newExercise() {
+  // Cits centrs dod citu x koeficientu, arī ja nejaušo skaitļu avots atkārtojas.
+  const currentB = decimalNumber(selectedExercise().coefficients[1]);
+  const lastGenerated = exercises[generatedIndex];
+  const previousB = lastGenerated && decimalNumber(lastGenerated.coefficients[1]);
+  const centers = [];
+  for (let tick = -10; tick <= 10; tick++) {
+    const b = -2 * tick / ticksPerUnit;
+    if (b !== currentB && b !== previousB) centers.push(tick);
+  }
+  const center = randomItem(centers);
+  const radius = randomItem([2, 3, 4, 5]);
+  const offsetSign = randomItem([-1, 0, 1]);
+  // y = (x − h)² ± r² vai y = (x − h)². Ar |h| ≤ 2 un r ≤ 1 virsotne vienmēr ir grafikā.
+  // Skaitītājus rēķinām veselās iedaļās, lai koeficientos nerastos noapaļošanas atlikumi.
+  const b = -2 * center / ticksPerUnit;
+  const c = (center * center + offsetSign * radius * radius) / (ticksPerUnit * ticksPerUnit);
+  exercises[generatedIndex] = practiceExercise(['1', String(b), String(c)]);
+  if (!lastGenerated) practiceChoice.add(new Option('Ģenerētais uzdevums', String(generatedIndex)));
+  practiceChoice.value = String(generatedIndex);
+  exerciseNotes.delete(practiceChoice.value);
+  changeExercise();
+}
 
 const practiceView = document.getElementById('practice-view');
 const explorerView = document.getElementById('explorer-view');
@@ -1507,7 +1555,7 @@ const practiceMarks = document.getElementById('practice-marks');
 const practiceGrid = document.getElementById('practice-grid');
 function drawPracticeAxes() {
  const axes = document.getElementById('practice-axes');
- drawGrid(practiceGrid,44,18,496,310,8,5,5,5);
+ drawGrid(practiceGrid,44,18,496,310,8,5,ticksPerUnit,ticksPerUnit);
  function line(x1,y1,x2,y2) {
   axes.append(svgElement('line',{x1,y1,x2,y2,stroke:'var(--axis)','stroke-width':1.4}));
  }
@@ -1584,7 +1632,7 @@ function changeExercise() {
   notesBox.value = exerciseNotes.get(practiceChoice.value) || '';
   practiceSolution.open = false;
   clearPracticeFeedback();
-  const exercise = exercises[Number(practiceChoice.value)];
+  const exercise = selectedExercise();
   const expression = practiceDecimalCommas(polynomialText(exercise.coefficients));
   practiceFormula.textContent = 'y = '+expression;
   answerEquation.textContent = expression+' = 0';
@@ -1602,8 +1650,8 @@ function syncPracticeSolution() {
     key.textContent = practiceDisc.textContent = practiceRoots.textContent = '';
     return;
   }
-  const exercise = exercises[Number(practiceChoice.value)];
-  const roots = decimalRoots(exercise);
+  const exercise = selectedExercise();
+  const roots = exercise.roots;
   for (const root of roots) {
     practiceMarks.append(svgElement('circle',{cx:practiceX(root),cy:practiceY(0),r:5,
      fill:'var(--surface)',stroke:'var(--accent)','stroke-width':2,'vector-effect':'non-scaling-stroke'}));
@@ -1618,8 +1666,7 @@ function syncPracticeSolution() {
 }
 
 function checkPracticeAnswer() {
-  const exercise = exercises[Number(practiceChoice.value)];
-  const roots = decimalRoots(exercise);
+  const roots = selectedExercise().roots;
   let correct = roots.length === 0;
   if (!noRealRoots.checked) {
     const tokens = practiceAnswer.value.split(';');
@@ -1643,6 +1690,7 @@ function checkPracticeAnswer() {
 }
 
 practiceChoice.addEventListener('change', changeExercise);
+document.getElementById('new-exercise').addEventListener('click', newExercise);
 practiceAnswer.addEventListener('input', clearPracticeFeedback);
 noRealRoots.addEventListener('change', () => {
   practiceAnswer.disabled = noRealRoots.checked;
