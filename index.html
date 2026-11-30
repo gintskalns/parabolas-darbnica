@@ -175,7 +175,14 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .practice-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; }
 .practice-head h2 { margin: 0; font-size: 1.4rem; }
 .practice-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .94rem; }
-.practice-picker button { padding: 6px 12px; border: 1px solid var(--control-border); border-radius: 9px; background: var(--surface-tinted); color: var(--accent-text); font: inherit; font-weight: 650; cursor: pointer; }
+.practice-picker button, .work-button { padding: 6px 12px; border: 1px solid var(--control-border); border-radius: 9px; background: var(--surface-tinted); color: var(--accent-text); font: inherit; font-weight: 650; cursor: pointer; }
+.notebook { margin-top: 16px; }
+.notebook summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; }
+.notebook article { border-top: 1px solid var(--border); padding-block: 14px; overflow-wrap: anywhere; }
+.notebook article h3, .notebook article p { margin: 0 0 6px; }
+.work-notes, .work-answer { white-space: pre-wrap; }
+#storage-warning { color: var(--error-text); }
+.work-status:empty { display: none; }
 .practice-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .practice-card { min-width: 0; }
 .practice-card h3 { margin: 0 0 10px; font-size: 1.12rem; }
@@ -342,7 +349,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   </details>
   <div id="practice-form" role="group" aria-label="Atbildes ievade">
     <label for="practice-notes" data-guided>Mans aprēķins</label>
-    <textarea id="practice-notes" rows="2" placeholder="Pieraksti aprēķina soļus" spellcheck="false" data-guided></textarea>
+    <textarea id="practice-notes" rows="2" maxlength="4000" placeholder="Pieraksti aprēķina soļus" spellcheck="false" data-guided></textarea>
     <label for="practice-answer">Tava atbilde</label>
     <input id="practice-answer" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" aria-describedby="practice-help">
     <p class="hint" id="practice-help">Divas dažādas saknes atdali ar semikolu. Divkāršu sakni ievadi vienreiz.</p>
@@ -351,9 +358,18 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
       <button id="practice-check" class="primary-action" type="button" disabled>Pārbaudīt atbildi</button>
       <p id="practice-feedback" role="status" aria-atomic="true">Ja pārbaude neaktivizējas, atver lejupielādēto HTML failu pārlūkā ar ieslēgtu JavaScript.</p>
     </div>
+    <button id="save-work" class="work-button" type="button">Saglabāt risinājumu</button>
+    <p id="work-status" class="hint work-status" role="status"></p>
+    <p id="storage-warning" class="work-status" role="status"></p>
   </div>
 
   </div></div>
+  <details id="notebook" class="card notebook">
+    <summary>Mani risinājumi</summary>
+    <p class="hint">Melnraksti un saglabātie mēģinājumi glabājas šīs ierīces pārlūkā.</p>
+    <div id="work-list"></div>
+    <button id="clear-work" class="work-button" type="button">Dzēst mācību datus šajā ierīcē</button>
+  </details>
 </section>
 
 </main>
@@ -1510,11 +1526,7 @@ function newExercise() {
   // Skaitītājus rēķinām veselās iedaļās, lai koeficientos nerastos noapaļošanas atlikumi.
   const b = -2 * center / ticksPerUnit;
   const c = (center * center + offsetSign * radius * radius) / (ticksPerUnit * ticksPerUnit);
-  exercises[generatedIndex] = practiceExercise(['1', String(b), String(c)]);
-  if (!lastGenerated) practiceChoice.add(new Option('Ģenerētais uzdevums', String(generatedIndex)));
-  practiceChoice.value = String(generatedIndex);
-  exerciseNotes.delete(practiceChoice.value);
-  changeExercise();
+  startExercise(generatedIndex, [1, b, c]);
 }
 
 const practiceView = document.getElementById('practice-view');
@@ -1524,8 +1536,6 @@ const answerOnlyButton = document.getElementById('show-answer-only');
 const answerEquation = document.getElementById('answer-equation');
 const explorerButton = document.getElementById('show-explorer');
 const notesBox = document.getElementById('practice-notes');
-const exerciseNotes = new Map();
-notesBox.addEventListener('input', () => exerciseNotes.set(practiceChoice.value, notesBox.value));
 function chooseView(mode) {
  const exploring = mode === 'explore';
  const answerOnly = mode === 'answer';
@@ -1544,8 +1554,8 @@ function chooseView(mode) {
  if (exploring) update();
  else { pauseAnimations(); endPointDrag(); }
 }
-practiceButton.addEventListener('click', () => chooseView('practice'));
-answerOnlyButton.addEventListener('click', () => chooseView('answer'));
+practiceButton.addEventListener('click', () => switchPracticeMode('practice'));
+answerOnlyButton.addEventListener('click', () => switchPracticeMode('answer'));
 explorerButton.addEventListener('click', () => chooseView('explore'));
 
 // Both axes have the same physical scale.
@@ -1589,13 +1599,10 @@ function drawPracticeCurve(exercise) {
  document.getElementById('practice-curve').setAttribute('d',
   'M '+practiceX(start)+' '+practiceY(f(start))+' Q '+practiceX(middle)+' '+practiceY(controlY)+' '+practiceX(end)+' '+practiceY(f(end)));
 }
-function showPracticeFeedback(state, message) {
+function showPracticeFeedback(state, message, scroll = false) {
   practiceFeedback.dataset.state = state;
   practiceFeedback.textContent = message;
-  if (state !== 'idle') practiceFeedback.scrollIntoView?.({block:'nearest', inline:'nearest'});
-}
-function clearPracticeFeedback() {
-  showPracticeFeedback('idle', 'Atbilde vēl nav pārbaudīta.');
+  if (scroll) practiceFeedback.scrollIntoView?.({block:'nearest', inline:'nearest'});
 }
 
 // Vingrinājuma tekstā lietojam decimālkomatu arī kopīgās aprēķinu funkcijas izvadē.
@@ -1625,13 +1632,19 @@ function writePracticeRootFractions(exercise, roots) {
   );
 }
 
-function changeExercise() {
-  practiceAnswer.value = '';
-  noRealRoots.checked = false;
-  practiceAnswer.disabled = false;
-  notesBox.value = exerciseNotes.get(practiceChoice.value) || '';
+function displayWork(work) {
+  if (work.slot === generatedIndex) {
+    if (!exercises[generatedIndex]) practiceChoice.add(new Option('Ģenerētais uzdevums', String(generatedIndex)));
+    exercises[generatedIndex] = practiceExercise(work.coefficients.map(String));
+  }
+  practiceChoice.value = String(work.slot);
+  practiceAnswer.value = work.answer;
+  noRealRoots.checked = work.noRoots;
+  practiceAnswer.disabled = work.noRoots;
+  notesBox.value = work.notes;
   practiceSolution.open = false;
-  clearPracticeFeedback();
+  displayVerdict(work.status);
+  workStatus.textContent = '';
   const exercise = selectedExercise();
   const expression = practiceDecimalCommas(polynomialText(exercise.coefficients));
   practiceFormula.textContent = 'y = '+expression;
@@ -1665,39 +1678,296 @@ function syncPracticeSolution() {
   else practiceRoots.textContent = practiceDecimalCommas(quadraticRootSteps(exercise, roots));
 }
 
-function checkPracticeAnswer() {
-  const roots = selectedExercise().roots;
+function assessAnswer(roots, answer, none) {
   let correct = roots.length === 0;
-  if (!noRealRoots.checked) {
-    const tokens = practiceAnswer.value.split(';');
+  if (!none) {
+    const tokens = answer.split(';');
     if (tokens.some(token => !token.trim())) {
-      showPracticeFeedback('input', 'Ievadi katru sakni kā skaitli vai atzīmē “Nav reālu sakņu”.');
-      return;
+      return 'empty';
     }
     let numbers;
     try {
       numbers = tokens.map(token => parseDecimal(token.trim().replace('−', '-').replace(',', '.')));
     } catch {
-      showPracticeFeedback('input', 'Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.');
-      return;
+      return 'invalid';
     }
     const expected = roots.map(value => parseDecimal(String(value)));
     correct = numbers.length === expected.length &&
       expected.every(root => numbers.some(number => decimalSame(number, root)));
   }
-  if (correct) showPracticeFeedback('correct','Pareizi!');
-  else showPracticeFeedback('incorrect','Nepareizi. Vari mēģināt vēlreiz.');
+  return correct ? 'correct' : 'incorrect';
 }
 
-practiceChoice.addEventListener('change', changeExercise);
+// Katram mēģinājumam ir atsevišķs ieraksts. Aktīvā norāde glabā arī pēdējo mācību skatu.
+const learningPrefix = 'parabolas-darbnica.learning.v1.';
+const activeKey = learningPrefix + 'active';
+const recordLimit = 200;
+const records = new Map();
+const storedIds = new Set();
+const pendingWrites = new Set();
+const pendingRemovals = new Set();
+const notebook = document.getElementById('notebook');
+const workList = document.getElementById('work-list');
+const workStatus = document.getElementById('work-status');
+const storageWarning = document.getElementById('storage-warning');
+const dateFormat = new Intl.DateTimeFormat('lv-LV', {dateStyle:'medium', timeStyle:'short'});
+const statusLabels = {correct:'Pareizi', incorrect:'Nepareizi', idle:'Nav pārbaudīts', empty:'Nav pārbaudīts', invalid:'Nav pārbaudīts'};
+const feedbackMessages = {
+  idle:'Atbilde vēl nav pārbaudīta.', correct:'Pareizi!', incorrect:'Nepareizi. Vari mēģināt vēlreiz.',
+  empty:'Ievadi katru sakni kā skaitli vai atzīmē “Nav reālu sakņu”.',
+  invalid:'Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.'
+};
+let activeId;
+let practiceMode = 'practice';
+
+function displayVerdict(status, scroll = false) {
+  const state = status === 'empty' || status === 'invalid' ? 'input' : status;
+  showPracticeFeedback(state, feedbackMessages[status], scroll);
+}
+function activeWork() { return records.get(activeId); }
+function makeId() {
+  return Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, '0')).join('');
+}
+function blankWork(slot, coefficients) {
+  return {kind:'draft', slot, coefficients, notes:'', answer:'', noRoots:false, status:'idle', time:Date.now()};
+}
+function started(work) { return !!(work.notes || work.answer || work.noRoots || work.status !== 'idle'); }
+function forgetRecord(id) {
+  records.delete(id);
+  pendingWrites.delete(id);
+  if (storedIds.has(id)) pendingRemovals.add(id);
+}
+function parseStored(text, limit) {
+  if (typeof text !== 'string' || text.length > limit) return null;
+  try { return JSON.parse(text); } catch { return null; }
+}
+function readRecord(text) {
+  const r = parseStored(text, 30000);
+  if (!r || !['draft','saved'].includes(r.kind) || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > generatedIndex ||
+      typeof r.notes !== 'string' || r.notes.length > 4000 || typeof r.answer !== 'string' || r.answer.length > 128 ||
+      typeof r.noRoots !== 'boolean' || typeof r.status !== 'string' || !Object.hasOwn(statusLabels, r.status) ||
+      !Number.isSafeInteger(r.time) || r.time < 0 || r.time > 8640000000000000) return null;
+  const c = r.coefficients;
+  if (!Array.isArray(c) || c.length !== 3 || c[0] !== 1 ||
+      !c.every(n => Number.isFinite(n) && Math.abs(n) <= 10 && Number(n.toFixed(2)) === n)) return null;
+  if (r.slot < generatedIndex && !c.every((n,i) => n === decimalNumber(exercises[r.slot].coefficients[i]))) return null;
+  if (r.slot === generatedIndex) {
+    // Atļaujam tieši ģeneratora moniskās parabolas ar centru uz piektdaļu režģa.
+    const center = -c[1] * ticksPerUnit / 2;
+    const offset = Math.round(c[2] * ticksPerUnit ** 2) - center ** 2;
+    if (!Number.isInteger(center) || Math.abs(center) > 10 || ![0,4,9,16,25].includes(Math.abs(offset)) ||
+        (center ** 2 + offset) / ticksPerUnit ** 2 !== c[2]) return null;
+  }
+  if (r.status !== 'idle' && r.status !== assessAnswer(practiceExercise(c.map(String)).roots, r.answer, r.noRoots)) return null;
+  return {kind:r.kind, slot:r.slot, coefficients:c, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, time:r.time};
+}
+function loadNotebook() {
+  let pointer;
+  try {
+    pointer = parseStored(localStorage.getItem(activeKey), 160);
+    if (typeof pointer?.id === 'string' && /^[0-9a-f]{32}$/.test(pointer.id)) {
+      const current = readRecord(localStorage.getItem(learningPrefix + pointer.id));
+      if (current) { records.set(pointer.id, current); storedIds.add(pointer.id); }
+    }
+    for (let i = 0; i < localStorage.length && records.size < recordLimit; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(learningPrefix)) continue;
+      const id = key.slice(learningPrefix.length);
+      if (storedIds.has(id) || !/^[0-9a-f]{32}$/.test(id)) continue;
+      const work = readRecord(localStorage.getItem(key));
+      if (work) { records.set(id, work); storedIds.add(id); }
+    }
+  } catch {
+    storageWarning.textContent = 'Pārlūka krātuve nav pieejama. Vari turpināt risināt šajā lapā.';
+  }
+  if (records.has(pointer?.id)) {
+    activeId = pointer.id;
+    practiceMode = pointer.mode === 'answer' ? 'answer' : 'practice';
+  } else {
+    activeId = makeId();
+    records.set(activeId, blankWork(0, exercises[0].coefficients.map(decimalNumber)));
+  }
+  displayWork(activeWork());
+  renderNotebook();
+}
+function persistWork() {
+  try {
+    // Vispirms saglabājam saturu, tad aktīvo norādi un tikai pēc tam izņemam aizstātos melnrakstus.
+    for (const id of pendingWrites) {
+      if (!storedIds.has(id) && storedIds.size - pendingRemovals.size >= recordLimit) {
+        throw new RangeError('notebook full');
+      }
+      localStorage.setItem(learningPrefix + id, JSON.stringify(records.get(id)));
+      storedIds.add(id);
+      pendingWrites.delete(id);
+    }
+    localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode}));
+    for (const id of pendingRemovals) {
+      localStorage.removeItem(learningPrefix + id);
+      storedIds.delete(id);
+      pendingRemovals.delete(id);
+    }
+    storageWarning.textContent = '';
+    return true;
+  } catch (error) {
+    storageWarning.textContent = error instanceof RangeError
+      ? 'Sasniegts ' + recordLimit + ' ierakstu limits. Jaunais darbs pagaidām ir tikai atvērtajā lapā.'
+      : 'Neizdevās saglabāt pārlūkā. Vari turpināt risināt, bet pēc lapas aizvēršanas izmaiņas var pazust.';
+    return false;
+  }
+}
+function switchPracticeMode(mode) {
+  practiceMode = mode;
+  chooseView(mode);
+  if (!storedIds.has(activeId)) pendingWrites.add(activeId);
+  persistWork();
+}
+function openWork(id, work) {
+  const prior = activeWork();
+  if (activeId !== id && prior.kind === 'draft' && !started(prior)) forgetRecord(activeId);
+  activeId = id;
+  records.set(id, work);
+  displayWork(work);
+  if (!storedIds.has(id)) pendingWrites.add(id);
+  persistWork();
+  renderNotebook();
+}
+function startExercise(slot, coefficients) {
+  openWork(makeId(), blankWork(slot, coefficients));
+}
+function selectPracticeExercise() {
+  const slot = Number(practiceChoice.value);
+  const c = selectedExercise().coefficients.map(decimalNumber);
+  // Izvēlnē atgriežoties pie uzdevuma, turpinām jaunāko iesākto melnrakstu.
+  const draft = [...records].filter(([,r]) => r.kind === 'draft' && r.slot === slot && c.every((n,i) => n === r.coefficients[i]))
+    .sort((a,b) => b[1].time - a[1].time)[0];
+  if (draft) openWork(...draft);
+  else startExercise(slot, c);
+}
+function editWork(status, scroll = false) {
+  const previous = activeWork();
+  displayVerdict(status, scroll);
+  const notes = notesBox.value, answer = practiceAnswer.value, none = noRealRoots.checked;
+  if (notes === previous.notes && answer === previous.answer && none === previous.noRoots && status === previous.status) return;
+  // Saglabāts mēģinājums ir momentuzņēmums. Turpmākie labojumi pieder jaunam melnrakstam.
+  if (previous.kind === 'saved') activeId = makeId();
+  records.set(activeId, {...previous, kind:'draft', notes, answer, noRoots:none, status, time:Date.now()});
+  pendingWrites.add(activeId);
+  workStatus.textContent = '';
+  persistWork();
+}
+function saveAttempt() {
+  const work = activeWork();
+  if (work.kind === 'draft') {
+    forgetRecord(activeId);
+    activeId = makeId();
+    records.set(activeId, {...work, kind:'saved', time:Date.now()});
+  }
+  if (!storedIds.has(activeId)) pendingWrites.add(activeId);
+  const saved = persistWork();
+  workStatus.textContent = saved ? 'Mēģinājums saglabāts sadaļā «Mani risinājumi».' : '';
+  renderNotebook();
+}
+function renderNotebook() {
+  if (!notebook.open) return;
+  workList.replaceChildren();
+  const items = [...records].filter(([id,r]) => r.kind === 'saved' || (id !== activeId && started(r)))
+    .sort((a,b) => b[1].time - a[1].time);
+  if (!items.length) { workList.textContent = 'Šeit parādīsies melnraksti un saglabātie mēģinājumi.'; return; }
+  for (const [id,r] of items) {
+    const card = document.createElement('article');
+    const title = document.createElement('h3');
+    title.textContent = practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
+    const meta = document.createElement('p');
+    meta.className = 'hint';
+    meta.textContent = [r.kind === 'draft' ? 'Melnraksts' : 'Saglabāts mēģinājums', dateFormat.format(r.time), statusLabels[r.status]].join(' · ');
+    if (pendingWrites.has(id)) meta.textContent += ' · Tikai šajā lapā';
+    const notes = document.createElement('p');
+    notes.className = 'work-notes';
+    notes.textContent = 'Pieraksti: ' + (r.notes || '—');
+    const answer = document.createElement('p');
+    answer.className = 'work-answer';
+    answer.textContent = 'Atbilde: ' + ([r.noRoots ? 'Nav reālu sakņu' : '', r.answer].filter(Boolean).join(' · ') || '—');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'work-button';
+    button.textContent = r.kind === 'draft' ? 'Turpināt melnrakstu' : 'Risināt vēlreiz';
+    button.addEventListener('click', () => {
+      if (r.kind === 'draft') openWork(id, r);
+      else startExercise(r.slot, r.coefficients);
+      (practiceAnswer.disabled ? noRealRoots : practiceAnswer).focus();
+    });
+    card.append(title, meta, notes, answer, button);
+    workList.append(card);
+  }
+}
+function resetNotebook() {
+  records.clear(); storedIds.clear(); pendingWrites.clear(); pendingRemovals.clear();
+  if (exercises.length > generatedIndex) { exercises.length = generatedIndex; practiceChoice.remove(generatedIndex); }
+  activeId = makeId();
+  records.set(activeId, blankWork(0, exercises[0].coefficients.map(decimalNumber)));
+  displayWork(activeWork());
+  renderNotebook();
+}
+function clearLearningData() {
+  if (!window.confirm('Dzēst visus melnrakstus un saglabātos mēģinājumus šīs ierīces pārlūkā?')) return;
+  resetNotebook();
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key !== activeKey && key?.startsWith(learningPrefix)) localStorage.removeItem(key);
+    }
+    localStorage.removeItem(activeKey);
+    storageWarning.textContent = '';
+    workStatus.textContent = 'Mācību dati dzēsti.';
+  } catch {
+    storageWarning.textContent = 'Neizdevās dzēst visus datus pārlūkā. Mēģini vēlreiz.';
+  }
+}
+notebook.addEventListener('toggle', renderNotebook);
+// Citas cilnes mēģinājumi parādās sarakstā. Paralēli iesākts labojums paliek atsevišķs.
+window.addEventListener('storage', event => {
+  if (event.key === null || (event.key === activeKey && event.newValue === null)) {
+    resetNotebook();
+    storageWarning.textContent = '';
+    return;
+  }
+  if (!event.key.startsWith(learningPrefix)) return;
+  const id = event.key.slice(learningPrefix.length);
+  if (!/^[0-9a-f]{32}$/.test(id)) return;
+  const incoming = readRecord(event.newValue);
+  if (id === activeId && (!incoming || activeWork().kind === 'draft')) {
+    const local = activeWork();
+    if (JSON.stringify(local) !== JSON.stringify(incoming)) {
+      activeId = makeId();
+      records.set(activeId, {...local, kind:'draft'});
+      if (pendingWrites.delete(id)) pendingWrites.add(activeId);
+    }
+  }
+  if (incoming && (storedIds.has(id) || storedIds.size < recordLimit)) {
+    records.set(id, incoming);
+    storedIds.add(id);
+  } else if (!incoming) {
+    records.delete(id);
+    storedIds.delete(id);
+  }
+  renderNotebook();
+});
+document.getElementById('save-work').addEventListener('click', saveAttempt);
+document.getElementById('clear-work').addEventListener('click', clearLearningData);
+
+practiceChoice.addEventListener('change', selectPracticeExercise);
 document.getElementById('new-exercise').addEventListener('click', newExercise);
-practiceAnswer.addEventListener('input', clearPracticeFeedback);
+notesBox.addEventListener('input', () => editWork(activeWork().status));
+practiceAnswer.addEventListener('input', () => editWork('idle'));
 noRealRoots.addEventListener('change', () => {
   practiceAnswer.disabled = noRealRoots.checked;
-  clearPracticeFeedback();
+  editWork('idle');
 });
 const checkButton = document.getElementById('practice-check');
-checkButton.addEventListener('click', checkPracticeAnswer);
+checkButton.addEventListener('click', () => {
+  editWork(assessAnswer(selectedExercise().roots, practiceAnswer.value, noRealRoots.checked), true);
+});
 practiceAnswer.addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.isComposing && !event.repeat) {
     event.preventDefault();
@@ -1706,9 +1976,9 @@ practiceAnswer.addEventListener('keydown', event => {
 });
 practiceSolution.addEventListener('toggle', syncPracticeSolution);
 drawPracticeAxes();
-changeExercise();
+loadNotebook();
 checkButton.disabled = false;
-chooseView('practice');
+chooseView(practiceMode);
 drawViewport();update();
 </script>
 </body>
