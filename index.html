@@ -2,10 +2,10 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-XCWjLfv5fKwKKyeFjudCQLepvSI0fR92kkVd6VjBvmE='; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
-<script>
+<script id="appearance-script">
 // Uzreiz lietojam saglabāto izvēli. Līdz pirmajai manuālajai maiņai sekojam ierīcei.
 (() => {
   const key = 'parabolas-darbnica.theme';
@@ -378,7 +378,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 </section>
 
 </main>
-<script>
+<script id="workshop-script">
 'use strict';
 // SVG koordinātu pārveidošana: matemātiskais punkts kļūst par ekrāna punktu.
 const ns='http://www.w3.org/2000/svg';
