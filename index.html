@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-fwRNcENYJfy+cCZ24nTJdOv9E4fln4iKyfsFqkt9tSA='; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-Z7vC/OW271Wqmp1H+n+gNnU2pdxmj7XUsmwQcyhn5ro='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -243,6 +243,10 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   <button id="show-answer-only" type="button" aria-pressed="false" aria-controls="practice-view">Tikai atbilde</button>
   <button id="show-explorer" type="button" aria-pressed="false" aria-controls="explorer-view">Izpēti funkciju</button>
 </div></header>
+<div id="analytics-settings" hidden>
+  <label class="fit-choice"><input type="checkbox" id="analytics-opt-out" autocomplete="off"> Neuzskaitīt šo pārlūku</label>
+  <span id="analytics-status" class="hint" role="status"></span>
+</div>
 <div id="explorer-view" hidden>
 <div class="workspace">
 <section class="card" aria-labelledby="controls-title"><h2 id="controls-title">1. Izvēlies koeficientus</h2><div class="formula">y = ax² + bx + c</div><div class="fields"><div class="field"><label for="a">a</label><input id="a" type="number" step="any" value="1"><label class="slider-label" for="a-slider">Koeficienta a slīdnis</label><input id="a-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="1" aria-describedby="slider-help a-slider-state"><p id="a-slider-state" class="hint slider-state"></p></div><div class="field"><label for="b">b</label><input id="b" type="number" step="any" value="-3"><label class="slider-label" for="b-slider">Koeficienta b slīdnis</label><input id="b-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="-3" aria-describedby="slider-help b-slider-state"><p id="b-slider-state" class="hint slider-state"></p></div><div class="field"><label for="c">c</label><input id="c" type="number" step="any" value="2"><label class="slider-label" for="c-slider">Koeficienta c slīdnis</label><input id="c-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="2" aria-describedby="slider-help c-slider-state"><p id="c-slider-state" class="hint slider-state"></p></div></div><p id="slider-help" class="hint">Slīdņi: no −10 līdz 10, solis 0,1. Skaitļa laukā vari ievadīt arī citas vērtības; aprēķini izmanto tieši tās.</p><div class="coefficient-animation-controls"><label for="coefficient-choice">Animē koeficientu</label><select id="coefficient-choice" aria-describedby="coefficient-animation-help"><option value="a">a</option><option value="b">b</option><option value="c">c</option></select><button id="coefficient-animation" type="button" aria-pressed="false" aria-controls="a b c a-slider b-slider c-slider graph" aria-describedby="coefficient-animation-help coefficient-animation-status">Animēt koeficientu a</button></div><p id="coefficient-animation-help" class="hint">Izvēlētais koeficients 10 sekundēs šķērso slīdņa diapazonu un atgriežas (solis 0,1). Pārējie koeficienti un grafika mērogs nemainās. Manuāla ievade pauzē animāciju; vienlaikus kustas P vai koeficients.</p><p id="coefficient-animation-status" class="hint" role="status"></p><button id="coefficient-reset" class="coefficient-reset" type="button" aria-describedby="coefficient-reset-help">Atjaunot koeficientus</button><p id="coefficient-reset-help" class="hint">Atjauno a = 1, b = −3, c = 2. Punkta x, precizitāte un grafika mērogs nemainās.</p><div class="precision"><label for="precision">Zīmes aiz komata</label><select id="precision" aria-describedby="precision-help"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select><p id="precision-help" class="hint">Noapaļošana maina tikai attēlojumu; aprēķini un grafiks saglabā pilnu precizitāti. ≈ apzīmē aptuvenu vērtību. Ļoti mazus un lielus skaitļus rāda formā 1,23 × 10^−8 (1,23 reiz 10 mīnus astotajā pakāpē).</p></div><p id="input-error" role="alert"></p><div class="results" aria-live="polite"><div class="result wide"><span class="caption">FUNKCIJAS VEIDS</span><div id="function-kind" class="value"></div></div><div class="result wide"><span class="caption">DISKRIMINANTS D = b² − 4ac</span><div id="discriminant" class="value"></div></div><div class="result wide"><span class="caption">SAKNES · KUR y = 0</span><div id="roots" class="value"></div></div></div></section>
@@ -380,6 +384,55 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 </main>
 <script id="workshop-script">
 'use strict';
+// Tikai publicētā darbnīca nosūta vienu skatījumu par katru lapas ielādi.
+(() => {
+  const page = '/parabolas-darbnica/';
+  if (location.origin !== 'https://gintskalns.github.io' ||
+      ![page, page + 'index.html'].includes(location.pathname)) return;
+
+  document.getElementById('analytics-settings').hidden = false;
+  const optOut = document.getElementById('analytics-opt-out');
+  const status = document.getElementById('analytics-status');
+  const excludedLink = new URLSearchParams(location.search).getAll('analytics').includes('off');
+  const ownerKey = 'parabolas-darbnica.analytics.off';
+  try {
+    optOut.checked = localStorage.getItem(ownerKey) === '1';
+  } catch {
+    optOut.checked = true;
+    optOut.disabled = true;
+    status.textContent = 'Krātuve nav pieejama. Šo lapas atvēršanu neuzskaitām.';
+    return;
+  }
+  function showStatus() {
+    if (excludedLink) status.textContent = 'Testa saite. Uzskaite ir izslēgta.';
+    else status.textContent = optOut.checked ? 'Šajā pārlūkā uzskaite ir izslēgta.' : '';
+  }
+  optOut.addEventListener('change', () => {
+    try {
+      if (optOut.checked) localStorage.setItem(ownerKey, '1');
+      else localStorage.removeItem(ownerKey);
+      showStatus();
+    } catch {
+      status.textContent = 'Izvēli neizdevās saglabāt. Lieto testa saiti ar ?analytics=off.';
+    }
+  });
+  showStatus();
+  if (excludedLink || optOut.checked) return;
+
+  // Fiksētais ceļš izslēdz vaicājuma parametrus un skolēna ievadi no statistikas.
+  void fetch('https://gateway.umami.is/api/send', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    redirect: 'error',
+    keepalive: true,
+    body: JSON.stringify({type: 'event', payload: {
+      website: '7e947d78-603a-4899-a16a-1853eda5be88', hostname: location.hostname,
+      url: page, screen: screen.width + 'x' + screen.height
+    }})
+  }).catch(() => { /* Tīkla kļūda neietekmē vingrinājumu. */ });
+})();
 // SVG koordinātu pārveidošana: matemātiskais punkts kļūst par ekrāna punktu.
 const ns='http://www.w3.org/2000/svg';
 // One viewport owns base bounds, zoom level and the fixed mathematical anchor.
