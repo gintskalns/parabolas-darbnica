@@ -175,6 +175,8 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .practice-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; }
 .practice-head h2 { margin: 0; font-size: 1.4rem; }
 .practice-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .94rem; }
+.practice-select { position: relative; }
+#history-choice { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .practice-picker button, .work-button { padding: 6px 12px; border: 1px solid var(--control-border); border-radius: 9px; background: var(--surface-tinted); color: var(--accent-text); font: inherit; font-weight: 650; cursor: pointer; }
 .notebook { margin-top: 16px; }
 .notebook summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; }
@@ -295,13 +297,16 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   <div class="practice-head">
     <h2 id="practice-title">Atrodi parabolas saknes</h2>
     <div class="practice-picker">
-      <select id="practice-choice" aria-label="Izvēlies vingrinājumu">
-        <option value="0">1. vingrinājums</option>
-        <option value="1">2. vingrinājums</option>
-        <option value="2">3. vingrinājums</option>
-        <option value="3">4. vingrinājums</option>
-      </select>
-      <button type="button" id="new-exercise">Jauns uzdevums</button>
+      <div class="practice-select">
+        <select id="practice-choice" aria-label="Izvēlies vingrinājumu">
+          <option value="0">1. vingrinājums</option>
+          <option value="1">2. vingrinājums</option>
+          <option value="2">3. vingrinājums</option>
+          <option value="3">4. vingrinājums</option>
+        </select>
+        <span id="history-choice" hidden>No vēstures</span>
+      </div>
+      <button type="button" id="new-exercise-set">4 jauni vingrinājumi</button>
     </div>
   </div>
   <div class="practice-layout">
@@ -1493,40 +1498,35 @@ function practiceExercise(coefficients) {
   });
   return exercise;
 }
-const exercises = [
-  ['1', '-3', '2'],
-  ['1', '2', '1'],
-  ['1', '0', '1'],
-  ['1', '-1.4', '0.4']
-].map(practiceExercise);
-const generatedIndex = exercises.length;
+const initialSet = [[1,-3,2], [1,2,1], [1,0,1], [1,-1.4,0.4]];
+let exerciseSet = initialSet;
+let currentExercise;
 
-function selectedExercise() {
-  return exercises[Number(practiceChoice.value)];
+function sameEquation(left, right) {
+  return left.every((value, i) => value === right[i]);
 }
 
-function randomItem(items) {
-  return items[Math.floor(Math.random() * items.length)];
+function drawItem(items) {
+  return items.splice(Math.floor(Math.random() * items.length), 1)[0];
 }
 
-function newExercise() {
-  // Cits centrs dod citu x koeficientu, arī ja nejaušo skaitļu avots atkārtojas.
-  const currentB = decimalNumber(selectedExercise().coefficients[1]);
-  const lastGenerated = exercises[generatedIndex];
-  const previousB = lastGenerated && decimalNumber(lastGenerated.coefficients[1]);
+function newExerciseSet() {
+  // Atšķirīgi centri dod atšķirīgu x koeficientu. Izslēdzam arī visu iepriekšējo komplektu.
   const centers = [];
   for (let tick = -10; tick <= 10; tick++) {
     const b = -2 * tick / ticksPerUnit;
-    if (b !== currentB && b !== previousB) centers.push(tick);
+    if (!exerciseSet.some(equation => equation[1] === b)) centers.push(tick);
   }
-  const center = randomItem(centers);
-  const radius = randomItem([2, 3, 4, 5]);
-  const offsetSign = randomItem([-1, 0, 1]);
-  // y = (x − h)² ± r² vai y = (x − h)². Ar |h| ≤ 2 un r ≤ 1 virsotne vienmēr ir grafikā.
-  // Skaitītājus rēķinām veselās iedaļās, lai koeficientos nerastos noapaļošanas atlikumi.
-  const b = -2 * center / ticksPerUnit;
-  const c = (center * center + offsetSign * radius * radius) / (ticksPerUnit * ticksPerUnit);
-  startExercise(generatedIndex, [1, b, c]);
+  // Katrā četriniekā ir visi trīs sakņu gadījumi. Režģa iedaļas rēķinām veselos skaitļos.
+  const signs = [-1, 0, 1, Math.floor(Math.random() * 3) - 1];
+  exerciseSet = Array.from({length: initialSet.length}, () => {
+    const center = drawItem(centers);
+    const radius = 2 + Math.floor(Math.random() * 4);
+    const b = -2 * center / ticksPerUnit;
+    const c = (center ** 2 + drawItem(signs) * radius ** 2) / ticksPerUnit ** 2;
+    return [1, b, c];
+  });
+  startExercise(exerciseSet[0]);
 }
 
 const practiceView = document.getElementById('practice-view');
@@ -1633,11 +1633,13 @@ function writePracticeRootFractions(exercise, roots) {
 }
 
 function displayWork(work) {
-  if (work.slot === generatedIndex) {
-    if (!exercises[generatedIndex]) practiceChoice.add(new Option('Ģenerētais uzdevums', String(generatedIndex)));
-    exercises[generatedIndex] = practiceExercise(work.coefficients.map(String));
-  }
-  practiceChoice.value = String(work.slot);
+  // Vēstures uzdevums var nebūt pašreizējā komplektā. Tā dati pieder mēģinājumam.
+  currentExercise = practiceExercise(work.coefficients.map(String));
+  const slot = exerciseSet.findIndex(c => sameEquation(c, work.coefficients));
+  practiceChoice.selectedIndex = slot;
+  document.getElementById('history-choice').hidden = slot !== -1;
+  if (slot === -1) practiceChoice.setAttribute('aria-describedby', 'history-choice');
+  else practiceChoice.removeAttribute('aria-describedby');
   practiceAnswer.value = work.answer;
   noRealRoots.checked = work.noRoots;
   practiceAnswer.disabled = work.noRoots;
@@ -1645,11 +1647,10 @@ function displayWork(work) {
   practiceSolution.open = false;
   displayVerdict(work.status);
   workStatus.textContent = '';
-  const exercise = selectedExercise();
-  const expression = practiceDecimalCommas(polynomialText(exercise.coefficients));
+  const expression = practiceDecimalCommas(polynomialText(currentExercise.coefficients));
   practiceFormula.textContent = 'y = '+expression;
   answerEquation.textContent = expression+' = 0';
-  drawPracticeCurve(exercise);
+  drawPracticeCurve(currentExercise);
   syncPracticeSolution();
 }
 
@@ -1663,7 +1664,7 @@ function syncPracticeSolution() {
     key.textContent = practiceDisc.textContent = practiceRoots.textContent = '';
     return;
   }
-  const exercise = selectedExercise();
+  const exercise = currentExercise;
   const roots = exercise.roots;
   for (const root of roots) {
     practiceMarks.append(svgElement('circle',{cx:practiceX(root),cy:practiceY(0),r:5,
@@ -1711,7 +1712,7 @@ const workList = document.getElementById('work-list');
 const workStatus = document.getElementById('work-status');
 const storageWarning = document.getElementById('storage-warning');
 const dateFormat = new Intl.DateTimeFormat('lv-LV', {dateStyle:'medium', timeStyle:'short'});
-const statusLabels = {correct:'Pareizi', incorrect:'Nepareizi', idle:'Nav pārbaudīts', empty:'Nav pārbaudīts', invalid:'Nav pārbaudīts'};
+const statusLabels = {correct:'Pareizi!', incorrect:'Nepareizi', idle:'Nav pārbaudīts', empty:'Nav pārbaudīts', invalid:'Nav pārbaudīts'};
 const feedbackMessages = {
   idle:'Atbilde vēl nav pārbaudīta.', correct:'Pareizi!', incorrect:'Nepareizi. Vari mēģināt vēlreiz.',
   empty:'Ievadi katru sakni kā skaitli vai atzīmē “Nav reālu sakņu”.',
@@ -1728,8 +1729,8 @@ function activeWork() { return records.get(activeId); }
 function makeId() {
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, '0')).join('');
 }
-function blankWork(slot, coefficients) {
-  return {kind:'draft', slot, coefficients, notes:'', answer:'', noRoots:false, status:'idle', time:Date.now()};
+function blankWork(coefficients) {
+  return {kind:'draft', coefficients, notes:'', answer:'', noRoots:false, status:'idle', time:Date.now()};
 }
 function started(work) { return !!(work.notes || work.answer || work.noRoots || work.status !== 'idle'); }
 function forgetRecord(id) {
@@ -1741,30 +1742,37 @@ function parseStored(text, limit) {
   if (typeof text !== 'string' || text.length > limit) return null;
   try { return JSON.parse(text); } catch { return null; }
 }
+function validEquation(c) {
+  if (!Array.isArray(c) || c.length !== 3 || c[0] !== 1 ||
+      !c.every(n => Number.isFinite(n) && Math.abs(n) <= 10 && Number(n.toFixed(2)) === n)) return false;
+  if (initialSet.some(fixed => sameEquation(fixed, c))) return true;
+  const center = -c[1] * ticksPerUnit / 2;
+  const offset = Math.round(c[2] * ticksPerUnit ** 2) - center ** 2;
+  return Number.isInteger(center) && Math.abs(center) <= 10 && [0,4,9,16,25].includes(Math.abs(offset)) &&
+    (center ** 2 + offset) / ticksPerUnit ** 2 === c[2];
+}
+function validSet(set) {
+  return Array.isArray(set) && set.length === initialSet.length && set.every(validEquation) &&
+    new Set(set.map(c => c.join(','))).size === set.length;
+}
 function readRecord(text) {
   const r = parseStored(text, 30000);
-  if (!r || !['draft','saved'].includes(r.kind) || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > generatedIndex ||
+  if (!r || !['draft','saved'].includes(r.kind) || !validEquation(r.coefficients) ||
       typeof r.notes !== 'string' || r.notes.length > 4000 || typeof r.answer !== 'string' || r.answer.length > 128 ||
       typeof r.noRoots !== 'boolean' || typeof r.status !== 'string' || !Object.hasOwn(statusLabels, r.status) ||
       !Number.isSafeInteger(r.time) || r.time < 0 || r.time > 8640000000000000) return null;
   const c = r.coefficients;
-  if (!Array.isArray(c) || c.length !== 3 || c[0] !== 1 ||
-      !c.every(n => Number.isFinite(n) && Math.abs(n) <= 10 && Number(n.toFixed(2)) === n)) return null;
-  if (r.slot < generatedIndex && !c.every((n,i) => n === decimalNumber(exercises[r.slot].coefficients[i]))) return null;
-  if (r.slot === generatedIndex) {
-    // Atļaujam tieši ģeneratora moniskās parabolas ar centru uz piektdaļu režģa.
-    const center = -c[1] * ticksPerUnit / 2;
-    const offset = Math.round(c[2] * ticksPerUnit ** 2) - center ** 2;
-    if (!Number.isInteger(center) || Math.abs(center) > 10 || ![0,4,9,16,25].includes(Math.abs(offset)) ||
-        (center ** 2 + offset) / ticksPerUnit ** 2 !== c[2]) return null;
-  }
+  // Vecajā formātā vieta 4 apzīmēja atsevišķo ģenerēto piemēru. Paturam tā koeficientus.
+  if ('slot' in r && (!Number.isInteger(r.slot) || r.slot < 0 || r.slot > initialSet.length ||
+      (r.slot < initialSet.length && !sameEquation(initialSet[r.slot], c)))) return null;
   if (r.status !== 'idle' && r.status !== assessAnswer(practiceExercise(c.map(String)).roots, r.answer, r.noRoots)) return null;
-  return {kind:r.kind, slot:r.slot, coefficients:c, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, time:r.time};
+  return {kind:r.kind, coefficients:c, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, time:r.time};
 }
 function loadNotebook() {
   let pointer;
   try {
-    pointer = parseStored(localStorage.getItem(activeKey), 160);
+    pointer = parseStored(localStorage.getItem(activeKey), 512);
+    if (validSet(pointer?.set)) exerciseSet = pointer.set;
     if (typeof pointer?.id === 'string' && /^[0-9a-f]{32}$/.test(pointer.id)) {
       const current = readRecord(localStorage.getItem(learningPrefix + pointer.id));
       if (current) { records.set(pointer.id, current); storedIds.add(pointer.id); }
@@ -1785,7 +1793,7 @@ function loadNotebook() {
     practiceMode = pointer.mode === 'answer' ? 'answer' : 'practice';
   } else {
     activeId = makeId();
-    records.set(activeId, blankWork(0, exercises[0].coefficients.map(decimalNumber)));
+    records.set(activeId, blankWork(exerciseSet[0]));
   }
   displayWork(activeWork());
   renderNotebook();
@@ -1801,7 +1809,7 @@ function persistWork() {
       storedIds.add(id);
       pendingWrites.delete(id);
     }
-    localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode}));
+    localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, set:exerciseSet}));
     for (const id of pendingRemovals) {
       localStorage.removeItem(learningPrefix + id);
       storedIds.delete(id);
@@ -1832,17 +1840,16 @@ function openWork(id, work) {
   persistWork();
   renderNotebook();
 }
-function startExercise(slot, coefficients) {
-  openWork(makeId(), blankWork(slot, coefficients));
+function startExercise(coefficients) {
+  openWork(makeId(), blankWork(coefficients));
 }
 function selectPracticeExercise() {
-  const slot = Number(practiceChoice.value);
-  const c = selectedExercise().coefficients.map(decimalNumber);
+  const c = exerciseSet[practiceChoice.selectedIndex];
   // Izvēlnē atgriežoties pie uzdevuma, turpinām jaunāko iesākto melnrakstu.
-  const draft = [...records].filter(([,r]) => r.kind === 'draft' && r.slot === slot && c.every((n,i) => n === r.coefficients[i]))
+  const draft = [...records].filter(([,r]) => r.kind === 'draft' && sameEquation(r.coefficients, c))
     .sort((a,b) => b[1].time - a[1].time)[0];
   if (draft) openWork(...draft);
-  else startExercise(slot, c);
+  else startExercise(c);
 }
 function editWork(status, scroll = false) {
   const previous = activeWork();
@@ -1888,24 +1895,27 @@ function renderNotebook() {
     const answer = document.createElement('p');
     answer.className = 'work-answer';
     answer.textContent = 'Atbilde: ' + ([r.noRoots ? 'Nav reālu sakņu' : '', r.answer].filter(Boolean).join(' · ') || '—');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'work-button';
-    button.textContent = r.kind === 'draft' ? 'Turpināt melnrakstu' : 'Risināt vēlreiz';
-    button.addEventListener('click', () => {
-      if (r.kind === 'draft') openWork(id, r);
-      else startExercise(r.slot, r.coefficients);
-      (practiceAnswer.disabled ? noRealRoots : practiceAnswer).focus();
-    });
-    card.append(title, meta, notes, answer, button);
+    card.append(title, meta, notes, answer);
+    if (r.kind === 'draft' || r.status !== 'correct') {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'work-button';
+      button.textContent = r.kind === 'draft' ? 'Turpināt melnrakstu' : 'Risināt vēlreiz';
+      button.addEventListener('click', () => {
+        if (r.kind === 'draft') openWork(id, r);
+        else startExercise(r.coefficients);
+        (practiceAnswer.disabled ? noRealRoots : practiceAnswer).focus();
+      });
+      card.append(button);
+    }
     workList.append(card);
   }
 }
 function resetNotebook() {
   records.clear(); storedIds.clear(); pendingWrites.clear(); pendingRemovals.clear();
-  if (exercises.length > generatedIndex) { exercises.length = generatedIndex; practiceChoice.remove(generatedIndex); }
+  exerciseSet = initialSet;
   activeId = makeId();
-  records.set(activeId, blankWork(0, exercises[0].coefficients.map(decimalNumber)));
+  records.set(activeId, blankWork(exerciseSet[0]));
   displayWork(activeWork());
   renderNotebook();
 }
@@ -1957,7 +1967,7 @@ document.getElementById('save-work').addEventListener('click', saveAttempt);
 document.getElementById('clear-work').addEventListener('click', clearLearningData);
 
 practiceChoice.addEventListener('change', selectPracticeExercise);
-document.getElementById('new-exercise').addEventListener('click', newExercise);
+document.getElementById('new-exercise-set').addEventListener('click', newExerciseSet);
 notesBox.addEventListener('input', () => editWork(activeWork().status));
 practiceAnswer.addEventListener('input', () => editWork('idle'));
 noRealRoots.addEventListener('change', () => {
@@ -1966,7 +1976,7 @@ noRealRoots.addEventListener('change', () => {
 });
 const checkButton = document.getElementById('practice-check');
 checkButton.addEventListener('click', () => {
-  editWork(assessAnswer(selectedExercise().roots, practiceAnswer.value, noRealRoots.checked), true);
+  editWork(assessAnswer(currentExercise.roots, practiceAnswer.value, noRealRoots.checked), true);
 });
 practiceAnswer.addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.isComposing && !event.repeat) {
