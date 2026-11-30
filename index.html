@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-XCWjLfv5fKwKKyeFjudCQLepvSI0fR92kkVd6VjBvmE='; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-fwRNcENYJfy+cCZ24nTJdOv9E4fln4iKyfsFqkt9tSA='; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -1498,7 +1498,10 @@ function practiceExercise(coefficients) {
   });
   return exercise;
 }
-const initialSet = [[1,-3,2], [1,2,1], [1,0,1], [1,-1.4,0.4]];
+const leadingCoefficients = [-2, -1, 0.5, 1, 2];
+const initialSet = [[1,-3,2], [0.5,1,0.5], [2,0,1], [-2,0,2]];
+// Vecajos saglabātajos mēģinājumos vietas numurs attiecas uz sākotnējo komplektu.
+const legacyInitialSet = [[1,-3,2], [1,2,1], [1,0,1], [1,-1.4,0.4]];
 let exerciseSet = initialSet;
 let currentExercise;
 
@@ -1515,20 +1518,25 @@ function drawItem(items) {
 }
 
 function newExerciseSet() {
-  // Atšķirīgi centri dod atšķirīgu x koeficientu. Izslēdzam arī visu iepriekšējo komplektu.
+  // Neizmantojam iepriekšējās simetrijas asis, arī ja mainās koeficients a.
   const centers = [];
   for (let tick = -10; tick <= 10; tick++) {
-    const b = -2 * tick / ticksPerUnit;
-    if (!exerciseSet.some(equation => equation[1] === b)) centers.push(tick);
+    if (!exerciseSet.some(([a,b]) => b === -2 * a * tick / ticksPerUnit)) centers.push(tick);
   }
   // Katrā četriniekā ir visi trīs sakņu gadījumi. Režģa iedaļas rēķinām veselos skaitļos.
   const signs = [-1, 0, 1, Math.floor(Math.random() * 3) - 1];
+  // Jebkuras četras no šīm piecām vērtībām dod abus virzienus un dažādus platumus.
+  const availableA = [...leadingCoefficients];
   exerciseSet = Array.from({length: initialSet.length}, () => {
+    const a = drawItem(availableA);
     const center = drawItem(centers);
-    const radius = 2 + Math.floor(Math.random() * 4);
-    const b = -2 * center / ticksPerUnit;
-    const c = (center ** 2 + drawItem(signs) * radius ** 2) / ticksPerUnit ** 2;
-    return [1, b, c];
+    const sign = drawItem(signs);
+    // Zem x ass redzama viena vienība. Tur virsotni turam virs rāmja apakšmalas.
+    const maxRadius = a * sign < 0 ? 3 : 5;
+    const radius = 2 + Math.floor(Math.random() * (maxRadius - 1));
+    const b = -2 * a * center / ticksPerUnit;
+    const c = a * (center ** 2 + sign * radius ** 2) / ticksPerUnit ** 2;
+    return [a, b, c];
   });
   startExercise(exerciseSet[0]);
 }
@@ -1747,13 +1755,18 @@ function parseStored(text, limit) {
   try { return JSON.parse(text); } catch { return null; }
 }
 function validEquation(c) {
-  if (!Array.isArray(c) || c.length !== 3 || c[0] !== 1 ||
+  if (!Array.isArray(c) || c.length !== 3 || !leadingCoefficients.includes(c[0]) ||
       !c.every(n => Number.isFinite(n) && Math.abs(n) <= 10 && Number(n.toFixed(2)) === n)) return false;
-  if (initialSet.some(fixed => sameEquation(fixed, c))) return true;
-  const center = -c[1] * ticksPerUnit / 2;
-  const offset = Math.round(c[2] * ticksPerUnit ** 2) - center ** 2;
-  return Number.isInteger(center) && Math.abs(center) <= 10 && [0,4,9,16,25].includes(Math.abs(offset)) &&
-    (center ** 2 + offset) / ticksPerUnit ** 2 === c[2];
+  if (initialSet.some(fixed => sameEquation(fixed, c)) ||
+      legacyInitialSet.some(fixed => sameEquation(fixed, c))) return true;
+  const [a,b,constant] = c;
+  const center = Math.round(-b * ticksPerUnit / (2 * a));
+  const offset = Math.round(constant * ticksPerUnit ** 2 / a) - center ** 2;
+  // Ar a = 1 der arī vecā ģeneratora rādiusi līdz piecām iedaļām abos virzienos.
+  if (a !== 1 && a * offset < 0 && Math.abs(offset) > 9) return false;
+  return Math.abs(center) <= 10 && b === -2 * a * center / ticksPerUnit &&
+    [0,4,9,16,25].includes(Math.abs(offset)) &&
+    constant === a * (center ** 2 + offset) / ticksPerUnit ** 2;
 }
 function validSet(set) {
   return Array.isArray(set) && set.length === initialSet.length && set.every(validEquation) &&
@@ -1767,8 +1780,8 @@ function readRecord(text) {
       !Number.isSafeInteger(r.time) || r.time < 0 || r.time > 8640000000000000) return null;
   const c = r.coefficients;
   // Vecajā formātā vieta 4 apzīmēja atsevišķo ģenerēto piemēru. Paturam tā koeficientus.
-  if ('slot' in r && (!Number.isInteger(r.slot) || r.slot < 0 || r.slot > initialSet.length ||
-      (r.slot < initialSet.length && !sameEquation(initialSet[r.slot], c)))) return null;
+  if ('slot' in r && (c[0] !== 1 || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > legacyInitialSet.length ||
+      (r.slot < legacyInitialSet.length && !sameEquation(legacyInitialSet[r.slot], c)))) return null;
   if (r.status !== 'idle' && r.status !== assessAnswer(practiceExercise(c.map(String)).roots, r.answer, r.noRoots)) return null;
   return {kind:r.kind, coefficients:c, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, time:r.time};
 }
