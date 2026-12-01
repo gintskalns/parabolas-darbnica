@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-T7eCGXFVYLiNkubsGmIVq+165AGqsEE0mQuP41mXsqc='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-VVKy8j47PGTbPb7Sv1fjmqrQbh3VJ1PmhDuThd3S+ro='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -1803,32 +1803,41 @@ function clearDiscriminantFeedback() {
   discriminantFeedback.textContent = '';
   studentDiscriminant.removeAttribute('aria-invalid');
 }
-discriminantForm.addEventListener('input', clearDiscriminantFeedback);
-discriminantForm.addEventListener('submit', event => {
-  event.preventDefault();
-  const rootCount = discriminantForm.elements.rootCount;
+function assessDiscriminant(exercise, input, rootCount) {
   const prompts = [];
   let value;
   try {
-    value = parsePracticeNumber(studentDiscriminant.value);
+    value = parsePracticeNumber(input);
   } catch {
-    prompts.push(studentDiscriminant.value.trim() ? 'Pārbaudi D vērtības pierakstu.' : 'Ievadi aprēķināto D vērtību.');
-    studentDiscriminant.setAttribute('aria-invalid', 'true');
+    prompts.push(input.trim() ? 'Pārbaudi D vērtības pierakstu.' : 'Ievadi aprēķināto D vērtību.');
   }
-  if (rootCount.value === '') prompts.push('Izvēlies dažādo reālo sakņu skaitu.');
-  if (prompts.length) {
-    discriminantFeedback.textContent = prompts.join(' ');
-    (value ? rootCount[0] : studentDiscriminant).focus();
-    return;
-  }
+  if (rootCount === '') prompts.push('Izvēlies dažādo reālo sakņu skaitu.');
+  if (prompts.length) return {message:prompts.join(' '), invalid:value ? 'count' : 'D'};
 
   // Abus soļus salīdzinām ar pašreizējo vienādojumu neatkarīgi vienu no otra.
-  const correctD = decimalSame(value, currentExercise.D);
-  const correctCount = Number(rootCount.value) === currentExercise.roots.length;
-  if (correctD && correctCount) discriminantFeedback.textContent = 'Pareizi!';
-  else if (correctD) discriminantFeedback.textContent = 'Diskriminants ir pareizs. Pārbaudi, ko tā zīme nozīmē sakņu skaitam.';
-  else if (correctCount) discriminantFeedback.textContent = 'Sakņu skaits ir pareizs. Pārbaudi b² un reizinājuma 4ac zīmi.';
-  else discriminantFeedback.textContent = 'Pārbaudi b² un reizinājuma 4ac zīmi. Pēc tam pēc diskriminanta zīmes nosaki sakņu skaitu.';
+  const correctD = decimalSame(value, exercise.D);
+  const correctCount = Number(rootCount) === exercise.roots.length;
+  if (correctD && correctCount) return {message:'Pareizi!'};
+  if (correctD) return {message:'Diskriminants ir pareizs. Pārbaudi, ko tā zīme nozīmē sakņu skaitam.'};
+  if (correctCount) return {message:'Sakņu skaits ir pareizs. Pārbaudi b² un reizinājuma 4ac zīmi.'};
+  return {message:'Pārbaudi b² un reizinājuma 4ac zīmi. Pēc tam pēc diskriminanta zīmes nosaki sakņu skaitu.'};
+}
+function showDiscriminantResult(work, focusInvalid = false) {
+  clearDiscriminantFeedback();
+  if (!work.discriminantChecked) return;
+  const {message, invalid} = assessDiscriminant(currentExercise, work.discriminant, work.rootCount);
+  discriminantFeedback.textContent = message;
+  if (invalid === 'D') studentDiscriminant.setAttribute('aria-invalid', 'true');
+  if (invalid && focusInvalid) (invalid === 'D' ? studentDiscriminant : discriminantForm.elements.rootCount[0]).focus();
+}
+discriminantForm.addEventListener('input', () => {
+  clearDiscriminantFeedback();
+  updateDraft({discriminant:studentDiscriminant.value, rootCount:discriminantForm.elements.rootCount.value, discriminantChecked:false});
+});
+discriminantForm.addEventListener('submit', event => {
+  event.preventDefault();
+  updateDraft({discriminant:studentDiscriminant.value, rootCount:discriminantForm.elements.rootCount.value, discriminantChecked:true});
+  showDiscriminantResult(activeWork(), true);
 });
 
 const vertexPracticeForm = document.getElementById('vertex-practice-form');
@@ -1841,30 +1850,44 @@ function clearVertexFeedback() {
   vertexFeedback.textContent = '';
   for (const field of vertexFields) field.removeAttribute('aria-invalid');
 }
-vertexPracticeForm.addEventListener('input', clearVertexFeedback);
-vertexPracticeForm.addEventListener('submit', event => {
-  event.preventDefault();
-  clearVertexFeedback();
-  const coordinates = decimalVertex(currentExercise);
+function assessVertex(exercise, x, y) {
+  const coordinates = decimalVertex(exercise);
   const matches = [];
-  for (const [i, field] of vertexFields.entries()) {
+  for (const [i, input] of [x, y].entries()) {
     try {
-      matches.push(decimalSame(parsePracticeNumber(field.value), parseDecimal(String(coordinates[i]))));
+      matches.push(decimalSame(parsePracticeNumber(input), parseDecimal(String(coordinates[i]))));
     } catch {
       const label = i === 0 ? 'xᵥ' : 'yᵥ';
-      vertexFeedback.textContent = field.value.trim()
+      const message = input.trim()
         ? 'Pārbaudi skaitļa pierakstu laukā ' + label + '.'
         : 'Ievadi skaitli laukā ' + label + '.';
-      field.setAttribute('aria-invalid', 'true');
-      field.focus();
-      return;
+      return {message, invalid:i};
     }
   }
   const [xCorrect, yCorrect] = matches;
-  if (xCorrect && yCorrect) vertexFeedback.textContent = 'Pareizi!';
-  else if (xCorrect) vertexFeedback.textContent = 'x koordināta ir pareiza. Ievieto šo x funkcijā, lai atrastu y.';
-  else if (yCorrect) vertexFeedback.textContent = 'y koordināta ir pareiza. Pārbaudi simetrijas asi.';
-  else vertexFeedback.textContent = 'Vispirms aprēķini xᵥ = −b/(2a).';
+  if (xCorrect && yCorrect) return {message:'Pareizi!'};
+  if (xCorrect) return {message:'x koordināta ir pareiza. Ievieto šo x funkcijā, lai atrastu y.'};
+  if (yCorrect) return {message:'y koordināta ir pareiza. Pārbaudi simetrijas asi.'};
+  return {message:'Vispirms aprēķini xᵥ = −b/(2a).'};
+}
+function showVertexResult(work, focusInvalid = false) {
+  clearVertexFeedback();
+  if (!work.vertexChecked) return;
+  const {message, invalid} = assessVertex(currentExercise, work.vertexX, work.vertexY);
+  vertexFeedback.textContent = message;
+  if (invalid !== undefined) {
+    vertexFields[invalid].setAttribute('aria-invalid', 'true');
+    if (focusInvalid) vertexFields[invalid].focus();
+  }
+}
+vertexPracticeForm.addEventListener('input', () => {
+  clearVertexFeedback();
+  updateDraft({vertexX:vertexFields[0].value, vertexY:vertexFields[1].value, vertexChecked:false});
+});
+vertexPracticeForm.addEventListener('submit', event => {
+  event.preventDefault();
+  updateDraft({vertexX:vertexFields[0].value, vertexY:vertexFields[1].value, vertexChecked:true});
+  showVertexResult(activeWork(), true);
 });
 vertexSolution.addEventListener('toggle', () => {
   vertexKey.textContent = vertexSolution.open
@@ -1874,14 +1897,16 @@ vertexSolution.addEventListener('toggle', () => {
 function displayWork(work) {
   // Vēstures uzdevums var nebūt pašreizējā komplektā. Tā dati pieder mēģinājumam.
   currentExercise = practiceExercise(work.coefficients.map(String));
-  discriminantForm.reset();
-  clearDiscriminantFeedback();
-  document.getElementById('discriminant-practice').open = false;
-  vertexPracticeForm.reset();
-  clearVertexFeedback();
+  studentDiscriminant.value = work.discriminant;
+  for (const radio of discriminantForm.elements.rootCount) radio.checked = radio.value === work.rootCount;
+  document.getElementById('discriminant-practice').open = hasDiscriminantWork(work);
+  showDiscriminantResult(work);
+  vertexFields[0].value = work.vertexX;
+  vertexFields[1].value = work.vertexY;
+  showVertexResult(work);
   vertexSolution.open = false;
   vertexKey.textContent = '';
-  document.getElementById('vertex-practice').open = false;
+  document.getElementById('vertex-practice').open = hasVertexWork(work);
   const slot = exerciseSet.findIndex(c => sameEquation(c, work.coefficients));
   practiceChoice.selectedIndex = slot;
   document.getElementById('history-choice').hidden = slot !== -1;
@@ -2000,10 +2025,15 @@ function activeWork() { return records.get(activeId); }
 function makeId() {
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, '0')).join('');
 }
+const emptyExtras = {vertexX:'', vertexY:'', vertexChecked:false, discriminant:'', rootCount:'', discriminantChecked:false};
 function blankWork(coefficients) {
-  return {kind:'draft', coefficients, notes:'', answer:'', noRoots:false, status:'idle', time:Date.now()};
+  return {kind:'draft', coefficients, notes:'', answer:'', noRoots:false, status:'idle', ...emptyExtras, time:Date.now()};
 }
-function started(work) { return !!(work.notes || work.answer || work.noRoots || work.status !== 'idle'); }
+function hasVertexWork(work) { return !!(work.vertexX || work.vertexY || work.vertexChecked); }
+function hasDiscriminantWork(work) { return !!(work.discriminant || work.rootCount !== '' || work.discriminantChecked); }
+function started(work) {
+  return !!(work.notes || work.answer || work.noRoots || work.status !== 'idle' || hasVertexWork(work) || hasDiscriminantWork(work));
+}
 function forgetRecord(id) {
   records.delete(id);
   pendingWrites.delete(id);
@@ -2042,7 +2072,15 @@ function readRecord(text) {
   if ('slot' in r && (c[0] !== 1 || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > legacyInitialSet.length ||
       (r.slot < legacyInitialSet.length && !sameEquation(legacyInitialSet[r.slot], c)))) return null;
   if (r.status !== 'idle' && r.status !== assessAnswer(practiceExercise(c.map(String)).roots, r.answer, r.noRoots).status) return null;
-  return {kind:r.kind, coefficients:c, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, time:r.time};
+  // Veciem mēģinājumiem papildlauku nav. Saglabātu tekstu neapgriežam un nepārveidojam par skaitli.
+  const extras = {...emptyExtras};
+  for (const key of Object.keys(extras)) {
+    if (!Object.hasOwn(r, key)) continue;
+    if (typeof r[key] !== typeof extras[key] || (typeof r[key] === 'string' && r[key].length > 128)) return null;
+    extras[key] = r[key];
+  }
+  if (!['','0','1','2'].includes(extras.rootCount)) return null;
+  return {kind:r.kind, coefficients:c, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
 }
 // Vietas ir piesaistītas tieši šim četriniekam un tā secībai.
 function mergeSetProgress(pointer) {
@@ -2142,20 +2180,21 @@ function selectPracticeExercise() {
   else startExercise(c);
 }
 function editWork(status, scroll = false, hint) {
+  if (scroll || status !== activeWork().status) displayVerdict(status, scroll, hint);
+  const changed = updateDraft({notes:notesBox.value, answer:practiceAnswer.value, noRoots:noRealRoots.checked, status});
+  // Atkārtoti pārbaudot vecu pareizu mēģinājumu, progress var būt jauns.
+  if (scroll && !changed) persistWork();
+}
+function updateDraft(changes) {
   const previous = activeWork();
-  if (scroll || status !== previous.status) displayVerdict(status, scroll, hint);
-  const notes = notesBox.value, answer = practiceAnswer.value, none = noRealRoots.checked;
-  if (notes === previous.notes && answer === previous.answer && none === previous.noRoots && status === previous.status) {
-    // Atkārtoti pārbaudot vecu pareizu mēģinājumu, progress var būt jauns.
-    if (scroll) persistWork();
-    return;
-  }
+  if (Object.entries(changes).every(([key, value]) => previous[key] === value)) return false;
   // Saglabāts mēģinājums ir momentuzņēmums. Turpmākie labojumi pieder jaunam melnrakstam.
   if (previous.kind === 'saved') activeId = makeId();
-  records.set(activeId, {...previous, kind:'draft', notes, answer, noRoots:none, status, time:Date.now()});
+  records.set(activeId, {...previous, ...changes, kind:'draft', time:Date.now()});
   pendingWrites.add(activeId);
   workStatus.textContent = '';
   persistWork();
+  return true;
 }
 function saveAttempt() {
   const work = activeWork();
@@ -2195,7 +2234,26 @@ function renderNotebook() {
     answer.className = 'work-answer';
     answer.textContent = 'Atbilde: ' + ([r.noRoots ? 'Nav reālu sakņu' : '', r.answer].filter(Boolean).join(' · ') || '—');
     card.append(title, meta, notes, answer);
-    const canRetry = r.status === 'incorrect' && !solvedEquations.has(equationKey(r.coefficients));
+    const vertexStarted = hasVertexWork(r), discriminantStarted = hasDiscriminantWork(r);
+    if (vertexStarted || discriminantStarted) {
+      const exercise = practiceExercise(r.coefficients.map(String));
+      if (vertexStarted) {
+        const vertex = document.createElement('p');
+        vertex.className = 'work-answer';
+        const verdict = r.vertexChecked ? assessVertex(exercise, r.vertexX, r.vertexY).message : 'Nav pārbaudīts';
+        vertex.textContent = 'Virsotne: x = ' + (r.vertexX || '—') + ', y = ' + (r.vertexY || '—') + ' · ' + verdict;
+        card.append(vertex);
+      }
+      if (discriminantStarted) {
+        const disc = document.createElement('p');
+        disc.className = 'work-answer';
+        const verdict = r.discriminantChecked ? assessDiscriminant(exercise, r.discriminant, r.rootCount).message : 'Nav pārbaudīts';
+        disc.textContent = 'D = ' + (r.discriminant || '—') + ' · Dažādu reālo sakņu skaits: ' + (r.rootCount || '—') + ' · ' + verdict;
+        card.append(disc);
+      }
+    }
+    const canRetry = (r.status === 'incorrect' || (r.status === 'idle' && (vertexStarted || discriminantStarted))) &&
+      !solvedEquations.has(equationKey(r.coefficients));
     if (r.kind === 'draft' || canRetry) {
       const button = document.createElement('button');
       button.type = 'button';
