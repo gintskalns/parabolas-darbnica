@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-+wQ0chAr9MmGEf/8cz+M6tct05dKzsjCArg0DUfwjXM='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-YAExvmWYzphpeUclo+O4lTv3l272HsODt3z/g2hUgvQ='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -204,6 +204,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .practice .practice-actions { margin-top: 4px; }
 .practice .primary-action { padding: 10px 16px; border: 0; border-radius: 8px; font: inherit; font-weight: 650; cursor: pointer; }
 .practice .worked-steps { background: var(--hint-surface); border-color: var(--hint-border); }
+#save-work { margin-top: 12px; }
 .vertex-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 12px; margin: 12px 0; }
 .vertex-fields label { font-weight: 650; }
 .vertex-fields input { margin-top: 4px; }
@@ -406,6 +407,10 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
       <p id="practice-feedback" role="status" aria-atomic="true">Ja pārbaude neaktivizējas, atver lejupielādēto HTML failu pārlūkā ar ieslēgtu JavaScript.</p>
       <button type="button" id="next-exercise" class="work-button" hidden>Nākamais vingrinājums</button>
     </div>
+    <details id="practice-substitution" class="worked-steps" hidden>
+      <summary>Pārbaude ar ievietošanu</summary>
+      <div id="substitution-lines"></div>
+    </details>
     <button id="save-work" class="work-button" type="button">Saglabāt risinājumu</button>
     <p id="work-status" class="hint work-status" role="status"></p>
     <p id="storage-warning" class="work-status" role="status"></p>
@@ -601,7 +606,7 @@ function drawViewport(){
 function changeZoom(level){if(Math.abs(level)>3||!safeView(bounds(level)))return;endPointDrag();viewport.level=level;drawViewport();update();}
 const inputs=['a','b','c'].map(id=>document.getElementById(id));
 const currentFormula=document.getElementById('current-formula');
-function polynomialText(coefficients,scientific=false){
+function polynomialText(coefficients,scientific=false,operand='x'){
  const terms=[];
  coefficients.forEach((coefficient,index)=>{
   if(coefficient.n===0n)return;
@@ -609,8 +614,12 @@ function polynomialText(coefficients,scientific=false){
   const digits=(negative?-coefficient.n:coefficient.n).toString();
   const magnitude=workedDecimal({n:negative?-coefficient.n:coefficient.n,e:coefficient.e},scientific);
   const unit=coefficient.e===0&&digits==='1';
-  const variable=index===0?'x²':index===1?'x':'';
-  const separator=variable&&magnitude.includes(' × ')?' · ':'';
+  const variable=index===0?operand+'²':index===1?operand:'';
+  let separator='';
+  if(variable&&!unit){
+   if(operand!=='x')separator='·';
+   else if(magnitude.includes(' × '))separator=' · ';
+  }
   const term=(variable&&unit?'':magnitude)+separator+variable;
   terms.push((terms.length?(negative?' − ':' + '):(negative?'−':''))+term);
  });
@@ -697,10 +706,13 @@ function decimalRoots(analysis){
  const qd=parseDecimal(String(q));qd.e+=scale;
  return [decimalRatio(qd,a),decimalRatio(c,qd)];
 }
+function exactPolynomialValue([a,b,c],x){
+ return decimalAdd(decimalAdd(decimalMultiply(a,decimalMultiply(x,x)),decimalMultiply(b,x)),c);
+}
 function decimalPoint(texts,xText){
- const {coefficients:[a,b,c]}=decimalAnalysis(texts),x=parseDecimal(xText);
+ const {coefficients}=decimalAnalysis(texts),x=parseDecimal(xText);
  if(x.n!==0n&&Number(xText)===0)throw new RangeError(DECIMAL_LIMIT);
- return decimalFinite(decimalAdd(decimalAdd(decimalMultiply(a,decimalMultiply(x,x)),decimalMultiply(b,x)),c));
+ return decimalFinite(exactPolynomialValue(coefficients,x));
 }
 // Salīdzinām normalizētos decimālos skaitļus, nevis valueAsNumber noapaļojumu.
 function decimalSame(a,b){return a.n===b.n&&a.e===b.e;}
@@ -2012,10 +2024,34 @@ function renderSetProgress() {
     practiceFeedback.dataset.state !== 'correct';
 }
 
+const substitutionPanel = document.getElementById('practice-substitution');
+const substitutionLines = document.getElementById('substitution-lines');
+function displaySubstitution(status) {
+  substitutionPanel.open = false;
+  substitutionLines.replaceChildren();
+  substitutionPanel.hidden = practiceMode !== 'practice' || noRealRoots.checked ||
+    (status !== 'correct' && status !== 'incorrect');
+  if (substitutionPanel.hidden) return;
+
+  for (const token of practiceAnswer.value.split(';')) {
+    const x = parsePracticeNumber(token);
+    const shown = workedDecimal(x);
+    // Iekavas attiecina kvadrātu uz visu negatīvo skaitli vai zinātnisko pierakstu.
+    const operand = x.n < 0n || shown.includes(' × ') ? '(' + shown + ')' : shown;
+    const expression = polynomialText(currentExercise.coefficients, false, operand);
+    const result = exactPolynomialValue(currentExercise.coefficients, x);
+    const line = document.createElement('p');
+    const verdict = result.n === 0n ? 'ir sakne.' : 'nav sakne.';
+    line.textContent = practiceDecimalCommas('f(' + shown + ') = ' + expression + ' = ' + workedDecimal(result) + ' — ' + verdict);
+    substitutionLines.append(line);
+  }
+}
+
 function displayVerdict(status, scroll = false, hint) {
   const state = status === 'empty' || status === 'invalid' ? 'input' : status;
   const message = practiceMode === 'practice' && hint ? hint : feedbackMessages[status];
   showPracticeFeedback(state, message, scroll);
+  displaySubstitution(status);
   renderSetProgress();
 }
 function displayWorkVerdict(work) {
