@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-QG+nh8VdyMxVYNH4eMeKb9H/tzjsgxJ2PXB9Bha07fw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-T7eCGXFVYLiNkubsGmIVq+165AGqsEE0mQuP41mXsqc='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -199,11 +199,12 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .practice #practice-form > label[for] { display: block; font-weight: 650; }
 .practice textarea { width: 100%; resize: vertical; min-height: 4.2rem; margin-top: 4px; padding: 9px 11px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); color: inherit; font: inherit; }
 .practice #practice-form input[type="text"] { width: 100%; margin-top: 4px; }
+#practice-answer:disabled { background: var(--surface-muted); color: var(--muted); border-style: dashed; cursor: not-allowed; }
 .practice #practice-form .hint { margin: 4px 0; }
 .practice .practice-actions { margin-top: 4px; }
 .practice .primary-action { padding: 10px 16px; border: 0; border-radius: 8px; font: inherit; font-weight: 650; cursor: pointer; }
 .practice .worked-steps { background: var(--hint-surface); border-color: var(--hint-border); }
-.vertex-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.vertex-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 12px; margin: 12px 0; }
 .vertex-fields label { font-weight: 650; }
 .vertex-fields input { margin-top: 4px; }
 #vertex-practice-feedback:not(:empty), #discriminant-feedback:not(:empty) { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--surface); }
@@ -354,8 +355,8 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
       <summary>Atrodi virsotni</summary>
       <form id="vertex-practice-form" autocomplete="off">
         <div class="vertex-fields">
-          <label for="vertex-practice-x">xᵥ<input id="vertex-practice-x" type="text" maxlength="128" spellcheck="false"></label>
-          <label for="vertex-practice-y">yᵥ<input id="vertex-practice-y" type="text" maxlength="128" spellcheck="false"></label>
+          <label for="vertex-practice-x">Virsotnes x koordināta<input id="vertex-practice-x" type="text" maxlength="128" spellcheck="false"></label>
+          <label for="vertex-practice-y">Virsotnes y koordināta<input id="vertex-practice-y" type="text" maxlength="128" spellcheck="false"></label>
         </div>
         <button type="submit" class="primary-action">Pārbaudīt virsotni</button>
         <p id="vertex-practice-feedback" role="status" aria-atomic="true"></p>
@@ -396,12 +397,12 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   <div id="practice-form" role="group" aria-label="Atbildes ievade">
     <label for="practice-notes" data-guided>Mans aprēķins</label>
     <textarea id="practice-notes" rows="2" maxlength="4000" placeholder="Pieraksti aprēķina soļus" spellcheck="false" data-guided></textarea>
-    <label for="practice-answer">Tava atbilde</label>
+    <label for="practice-answer">Vienādojuma saknes</label>
     <input id="practice-answer" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" aria-describedby="practice-help">
-    <p class="hint" id="practice-help">Divas dažādas saknes atdali ar semikolu. Divkāršu sakni ievadi vienreiz.</p>
+    <p class="hint" id="practice-help" aria-live="polite">Divas dažādas saknes atdali ar semikolu. Divkāršu sakni ievadi vienreiz.</p>
     <label class="fit-choice"><input id="practice-no-roots" type="checkbox"> Nav reālu sakņu</label>
     <div class="practice-actions">
-      <button id="practice-check" class="primary-action" type="button" disabled>Pārbaudīt atbildi</button>
+      <button id="practice-check" class="primary-action" type="button" disabled>Pārbaudīt saknes</button>
       <p id="practice-feedback" role="status" aria-atomic="true">Ja pārbaude neaktivizējas, atver lejupielādēto HTML failu pārlūkā ar ieslēgtu JavaScript.</p>
       <button type="button" id="next-exercise" class="work-button" hidden>Nākamais vingrinājums</button>
     </div>
@@ -1625,6 +1626,12 @@ const practiceFeedback = document.getElementById('practice-feedback');
 const practiceFormula = document.getElementById('practice-function');
 const practiceChoice = document.getElementById('practice-choice');
 const noRealRoots = document.getElementById('practice-no-roots');
+const practiceHelp = document.getElementById('practice-help');
+const numericRootsHelp = practiceHelp.textContent;
+function syncRootInput() {
+  practiceAnswer.disabled = noRealRoots.checked;
+  practiceHelp.textContent = noRealRoots.checked ? 'Tiks pārbaudīta atbilde «Nav reālu sakņu».' : numericRootsHelp;
+}
 const practiceSolution = document.getElementById('practice-solution');
 const practiceDisc = document.getElementById('practice-disc');
 const practiceRoots = document.getElementById('practice-roots');
@@ -1882,7 +1889,7 @@ function displayWork(work) {
   else practiceChoice.removeAttribute('aria-describedby');
   practiceAnswer.value = work.answer;
   noRealRoots.checked = work.noRoots;
-  practiceAnswer.disabled = work.noRoots;
+  syncRootInput();
   notesBox.value = work.notes;
   practiceSolution.open = false;
   displayWorkVerdict(work);
@@ -2287,7 +2294,7 @@ practiceHint.addEventListener('toggle', () => {
 notesBox.addEventListener('input', () => editWork(activeWork().status));
 practiceAnswer.addEventListener('input', () => editWork('idle'));
 noRealRoots.addEventListener('change', () => {
-  practiceAnswer.disabled = noRealRoots.checked;
+  syncRootInput();
   editWork('idle');
 });
 const checkButton = document.getElementById('practice-check');
