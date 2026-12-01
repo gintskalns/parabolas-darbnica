@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-Z7vC/OW271Wqmp1H+n+gNnU2pdxmj7XUsmwQcyhn5ro='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-zDxuVDK0qD+dNMMJpqTbYrkbGqwf0uNaxgIfGQu9/10='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -384,8 +384,8 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 </main>
 <script id="workshop-script">
 'use strict';
-// Tikai publicētā darbnīca nosūta vienu skatījumu par katru lapas ielādi.
-(() => {
+// Ārpus publicētās darbnīcas statistikas modulis paliek neaktīvs.
+const learningAnalytics = (() => {
   const page = '/parabolas-darbnica/';
   if (location.origin !== 'https://gintskalns.github.io' ||
       ![page, page + 'index.html'].includes(location.pathname)) return;
@@ -407,31 +407,77 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
     if (excludedLink) status.textContent = 'Testa saite. Uzskaite ir izslēgta.';
     else status.textContent = optOut.checked ? 'Šajā pārlūkā uzskaite ir izslēgta.' : '';
   }
+  let mode = null;
+  let startedAt = null;
+  function maySend() {
+    return !excludedLink && !optOut.checked;
+  }
+
+  // Atļautie lauki ietver tikai režīmu un laiku. URL parametri un skolēna darbs paliek pārlūkā.
+  function send(name, data) {
+    if (!maySend()) return;
+    void fetch('https://gateway.umami.is/api/send', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      redirect: 'error',
+      keepalive: true,
+      body: JSON.stringify({type: 'event', payload: {
+        website: '7e947d78-603a-4899-a16a-1853eda5be88', hostname: location.hostname,
+        url: page, screen: screen.width + 'x' + screen.height, name, data
+      }})
+    }).catch(() => { /* Tīkla kļūda neietekmē vingrinājumu. */ });
+  }
+  function resume() {
+    if (startedAt === null && mode && !document.hidden && maySend()) startedAt = performance.now();
+  }
+  function finish() {
+    if (startedAt === null) return;
+    const minutes = Number(((performance.now() - startedAt) / 60000).toFixed(4));
+    startedAt = null;
+    if (minutes > 0) send('visible-' + mode, {minutes});
+  }
+  function setMode(nextMode) {
+    if (nextMode === mode) return;
+    finish();
+    mode = nextMode;
+    resume();
+  }
+  function syncPreference() {
+    // Izslēgšana atmet nepabeigto intervālu. Ieslēgšana sāk jaunu.
+    if (!maySend()) startedAt = null;
+    else resume();
+    showStatus();
+  }
   optOut.addEventListener('change', () => {
     try {
       if (optOut.checked) localStorage.setItem(ownerKey, '1');
       else localStorage.removeItem(ownerKey);
-      showStatus();
+      syncPreference();
     } catch {
+      optOut.checked = true;
+      syncPreference();
       status.textContent = 'Izvēli neizdevās saglabāt. Lieto testa saiti ar ?analytics=off.';
     }
   });
+  window.addEventListener('storage', event => {
+    if (event.storageArea !== localStorage || (event.key !== ownerKey && event.key !== null)) return;
+    optOut.checked = localStorage.getItem(ownerKey) === '1';
+    syncPreference();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) finish();
+    else resume();
+  });
+  window.addEventListener('pagehide', finish);
+  window.addEventListener('pageshow', resume);
   showStatus();
-  if (excludedLink || optOut.checked) return;
-
-  // Fiksētais ceļš izslēdz vaicājuma parametrus un skolēna ievadi no statistikas.
-  void fetch('https://gateway.umami.is/api/send', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    redirect: 'error',
-    keepalive: true,
-    body: JSON.stringify({type: 'event', payload: {
-      website: '7e947d78-603a-4899-a16a-1853eda5be88', hostname: location.hostname,
-      url: page, screen: screen.width + 'x' + screen.height
-    }})
-  }).catch(() => { /* Tīkla kļūda neietekmē vingrinājumu. */ });
+  send(); // Bez notikuma nosaukuma Umami reģistrē vienu lapas skatījumu.
+  function action(name) {
+    send(name, {mode});
+  }
+  return {setMode, action};
 })();
 // SVG koordinātu pārveidošana: matemātiskais punkts kļūst par ekrāna punktu.
 const ns='http://www.w3.org/2000/svg';
@@ -1602,6 +1648,7 @@ const answerEquation = document.getElementById('answer-equation');
 const explorerButton = document.getElementById('show-explorer');
 const notesBox = document.getElementById('practice-notes');
 function chooseView(mode) {
+ learningAnalytics?.setMode(mode);
  const exploring = mode === 'explore';
  const answerOnly = mode === 'answer';
  practiceView.hidden = exploring;
@@ -2043,7 +2090,14 @@ document.getElementById('save-work').addEventListener('click', saveAttempt);
 document.getElementById('clear-work').addEventListener('click', clearLearningData);
 
 practiceChoice.addEventListener('change', selectPracticeExercise);
-document.getElementById('new-exercise-set').addEventListener('click', newExerciseSet);
+document.getElementById('new-exercise-set').addEventListener('click', () => {
+  newExerciseSet();
+  learningAnalytics?.action('generate-set');
+});
+const practiceHint = document.getElementById('practice-hint');
+practiceHint.addEventListener('toggle', () => {
+  if (practiceHint.open) learningAnalytics?.action('open-hint');
+});
 notesBox.addEventListener('input', () => editWork(activeWork().status));
 practiceAnswer.addEventListener('input', () => editWork('idle'));
 noRealRoots.addEventListener('change', () => {
@@ -2053,6 +2107,7 @@ noRealRoots.addEventListener('change', () => {
 const checkButton = document.getElementById('practice-check');
 checkButton.addEventListener('click', () => {
   editWork(assessAnswer(currentExercise.roots, practiceAnswer.value, noRealRoots.checked), true);
+  learningAnalytics?.action('check-answer');
 });
 practiceAnswer.addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.isComposing && !event.repeat) {
