@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-oR9PYANWQw5zOs59iOGlzp5NZVXt/lQQABFxbzGDCKk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-QG+nh8VdyMxVYNH4eMeKb9H/tzjsgxJ2PXB9Bha07fw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -206,7 +206,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .vertex-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
 .vertex-fields label { font-weight: 650; }
 .vertex-fields input { margin-top: 4px; }
-#vertex-practice-feedback:not(:empty) { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--surface); }
+#vertex-practice-feedback:not(:empty), #discriminant-feedback:not(:empty) { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--surface); }
+.root-count-options { margin: 12px 0; padding: 0; border: 0; min-width: 0; }
+.root-count-options .fit-choice { min-width: 3.5rem; }
 .practice .worked-steps h4 { margin: 9px 0 0; font-size: .95rem; }
 .practice .worked-steps p { font-size: .92rem; }
 .practice .worked-steps p.answer-key { font-size: 1.08rem; font-weight: 750; color: var(--accent-text); }
@@ -332,6 +334,22 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
       <figcaption id="practice-scale">Viena mazā rūtiņa ir 0,2 vienības uz abām asīm. Sakni nolasi uz x ass tur, kur parabola to šķērso vai tai pieskaras.</figcaption>
     </figure>
     <label class="fit-choice"><input id="practice-show-grid" type="checkbox" checked autocomplete="off" aria-controls="practice-grid"> Rādīt režģi</label>
+    <details class="worked-steps" id="discriminant-practice">
+      <summary>Diskriminants un sakņu skaits</summary>
+      <p>D = b² − 4ac</p>
+      <form id="discriminant-form" autocomplete="off">
+        <label for="student-discriminant">Aprēķinātā D vērtība</label>
+        <input id="student-discriminant" type="text" maxlength="128" spellcheck="false">
+        <fieldset class="root-count-options">
+          <legend>Cik dažādu reālu sakņu ir vienādojumam?</legend>
+          <label class="fit-choice"><input type="radio" name="rootCount" value="0">0</label>
+          <label class="fit-choice"><input type="radio" name="rootCount" value="1">1</label>
+          <label class="fit-choice"><input type="radio" name="rootCount" value="2">2</label>
+        </fieldset>
+        <button type="submit" class="primary-action">Pārbaudīt</button>
+        <p id="discriminant-feedback" role="status" aria-atomic="true"></p>
+      </form>
+    </details>
     <details class="worked-steps" id="vertex-practice">
       <summary>Atrodi virsotni</summary>
       <form id="vertex-practice-form" autocomplete="off">
@@ -1771,6 +1789,41 @@ function writePracticeRootFractions(exercise, roots) {
   );
 }
 
+const discriminantForm = document.getElementById('discriminant-form');
+const studentDiscriminant = document.getElementById('student-discriminant');
+const discriminantFeedback = document.getElementById('discriminant-feedback');
+function clearDiscriminantFeedback() {
+  discriminantFeedback.textContent = '';
+  studentDiscriminant.removeAttribute('aria-invalid');
+}
+discriminantForm.addEventListener('input', clearDiscriminantFeedback);
+discriminantForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const rootCount = discriminantForm.elements.rootCount;
+  const prompts = [];
+  let value;
+  try {
+    value = parsePracticeNumber(studentDiscriminant.value);
+  } catch {
+    prompts.push(studentDiscriminant.value.trim() ? 'Pārbaudi D vērtības pierakstu.' : 'Ievadi aprēķināto D vērtību.');
+    studentDiscriminant.setAttribute('aria-invalid', 'true');
+  }
+  if (rootCount.value === '') prompts.push('Izvēlies dažādo reālo sakņu skaitu.');
+  if (prompts.length) {
+    discriminantFeedback.textContent = prompts.join(' ');
+    (value ? rootCount[0] : studentDiscriminant).focus();
+    return;
+  }
+
+  // Abus soļus salīdzinām ar pašreizējo vienādojumu neatkarīgi vienu no otra.
+  const correctD = decimalSame(value, currentExercise.D);
+  const correctCount = Number(rootCount.value) === currentExercise.roots.length;
+  if (correctD && correctCount) discriminantFeedback.textContent = 'Pareizi!';
+  else if (correctD) discriminantFeedback.textContent = 'Diskriminants ir pareizs. Pārbaudi, ko tā zīme nozīmē sakņu skaitam.';
+  else if (correctCount) discriminantFeedback.textContent = 'Sakņu skaits ir pareizs. Pārbaudi b² un reizinājuma 4ac zīmi.';
+  else discriminantFeedback.textContent = 'Pārbaudi b² un reizinājuma 4ac zīmi. Pēc tam pēc diskriminanta zīmes nosaki sakņu skaitu.';
+});
+
 const vertexPracticeForm = document.getElementById('vertex-practice-form');
 const vertexFeedback = document.getElementById('vertex-practice-feedback');
 const vertexSolution = document.getElementById('vertex-practice-solution');
@@ -1814,6 +1867,9 @@ vertexSolution.addEventListener('toggle', () => {
 function displayWork(work) {
   // Vēstures uzdevums var nebūt pašreizējā komplektā. Tā dati pieder mēģinājumam.
   currentExercise = practiceExercise(work.coefficients.map(String));
+  discriminantForm.reset();
+  clearDiscriminantFeedback();
+  document.getElementById('discriminant-practice').open = false;
   vertexPracticeForm.reset();
   clearVertexFeedback();
   vertexSolution.open = false;
