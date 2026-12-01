@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-YAExvmWYzphpeUclo+O4lTv3l272HsODt3z/g2hUgvQ='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-RGBLKx0iApM1GTRTYLcIEdd6Fcj6gCZYC8QVI/fQSX8='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -63,6 +63,7 @@
   --axis: #43556a;
   --axis-label: #334155;
   --curve: #a21caf;
+  --hyperbola: #a34409;
   --equation: #86198f;
   --point-blue: #075985;
   --vertex: #b45309;
@@ -101,6 +102,7 @@
   --axis: #d2dfeb;
   --axis-label: #e1ebf4;
   --curve: #f4a1fc;
+  --hyperbola: #ffba78;
   --equation: #f4b5fa;
   --point-blue: #72c5ff;
   --vertex: #ffbe75;
@@ -231,6 +233,18 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   .practice-head { margin-bottom: 12px; }
   .practice-card { padding: 16px; }
 }
+.family-picker { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.family-picker button { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; min-height:44px; border:1px solid var(--control-border); border-radius:9px; background:var(--surface); color:var(--text); font:inherit; cursor:pointer; }
+.family-picker button[aria-pressed="true"] { border-color:currentColor; font-weight:700; background:var(--surface-tinted); }
+.family-picker svg { width:27px; height:24px; margin:0; background:transparent; }
+[data-family="parabola"] [data-hyperbola], [data-family="hyperbola"] [data-parabola] { display:none; }
+[data-family="hyperbola"] #current-formula { color:var(--hyperbola); }
+[data-family="parabola"] #current-formula { color:var(--curve); }
+#graph-figure { margin:12px 0 0; }
+#graph-figure .formula { margin:0; }
+#k { display:block; margin:6px 0; }
+.asymptote-label { fill:var(--axis-label); stroke:var(--plot); stroke-width:4px; paint-order:stroke; font-size:17px; }
+#graph.has-asymptotes :is(#x-axis, #y-axis) { stroke-dasharray:6 4; }
 </style>
 </head>
 <body>
@@ -255,21 +269,53 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   <label class="fit-choice"><input type="checkbox" id="analytics-opt-out" autocomplete="off"> Neuzskaitīt šo pārlūku</label>
   <span id="analytics-status" class="hint" role="status"></span>
 </div>
-<div id="explorer-view" hidden>
+<div id="explorer-view" data-family="parabola" hidden>
+<div class="family-picker" role="group" aria-label="Funkciju saime">
+  <button type="button" value="parabola" aria-pressed="true">
+    <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 3 Q14 39 26 3" fill="none" stroke="var(--curve)" stroke-width="2.5"/></svg>Parabola
+  </button>
+  <button type="button" value="hyperbola" aria-pressed="false">
+    <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 14 C9 15 11 15 12 23 M16 1 C17 9 19 9 26 10" fill="none" stroke="var(--hyperbola)" stroke-width="2.5"/></svg>Hiperbola
+  </button>
+</div>
 <div class="workspace">
-<section class="card" aria-labelledby="controls-title"><h2 id="controls-title">1. Izvēlies koeficientus</h2><div class="formula">y = ax² + bx + c</div><div class="fields"><div class="field"><label for="a">a</label><input id="a" type="number" step="any" value="1"><label class="slider-label" for="a-slider">Koeficienta a slīdnis</label><input id="a-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="1" aria-describedby="slider-help a-slider-state"><p id="a-slider-state" class="hint slider-state"></p></div><div class="field"><label for="b">b</label><input id="b" type="number" step="any" value="-3"><label class="slider-label" for="b-slider">Koeficienta b slīdnis</label><input id="b-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="-3" aria-describedby="slider-help b-slider-state"><p id="b-slider-state" class="hint slider-state"></p></div><div class="field"><label for="c">c</label><input id="c" type="number" step="any" value="2"><label class="slider-label" for="c-slider">Koeficienta c slīdnis</label><input id="c-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="2" aria-describedby="slider-help c-slider-state"><p id="c-slider-state" class="hint slider-state"></p></div></div><p id="slider-help" class="hint">Slīdņi: no −10 līdz 10, solis 0,1. Skaitļa laukā vari ievadīt arī citas vērtības; aprēķini izmanto tieši tās.</p><div class="coefficient-animation-controls"><label for="coefficient-choice">Animē koeficientu</label><select id="coefficient-choice" aria-describedby="coefficient-animation-help"><option value="a">a</option><option value="b">b</option><option value="c">c</option></select><button id="coefficient-animation" type="button" aria-pressed="false" aria-controls="a b c a-slider b-slider c-slider graph" aria-describedby="coefficient-animation-help coefficient-animation-status">Animēt koeficientu a</button></div><p id="coefficient-animation-help" class="hint">Izvēlētais koeficients 10 sekundēs šķērso slīdņa diapazonu un atgriežas (solis 0,1). Pārējie koeficienti un grafika mērogs nemainās. Manuāla ievade pauzē animāciju; vienlaikus kustas P vai koeficients.</p><p id="coefficient-animation-status" class="hint" role="status"></p><button id="coefficient-reset" class="coefficient-reset" type="button" aria-describedby="coefficient-reset-help">Atjaunot koeficientus</button><p id="coefficient-reset-help" class="hint">Atjauno a = 1, b = −3, c = 2. Punkta x, precizitāte un grafika mērogs nemainās.</p><div class="precision"><label for="precision">Zīmes aiz komata</label><select id="precision" aria-describedby="precision-help"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select><p id="precision-help" class="hint">Noapaļošana maina tikai attēlojumu; aprēķini un grafiks saglabā pilnu precizitāti. ≈ apzīmē aptuvenu vērtību. Ļoti mazus un lielus skaitļus rāda formā 1,23 × 10^−8 (1,23 reiz 10 mīnus astotajā pakāpē).</p></div><p id="input-error" role="alert"></p><div class="results" aria-live="polite"><div class="result wide"><span class="caption">FUNKCIJAS VEIDS</span><div id="function-kind" class="value"></div></div><div class="result wide"><span class="caption">DISKRIMINANTS D = b² − 4ac</span><div id="discriminant" class="value"></div></div><div class="result wide"><span class="caption">SAKNES · KUR y = 0</span><div id="roots" class="value"></div></div></div></section>
+<section class="card" data-hyperbola aria-labelledby="hyperbola-title">
+  <h2 id="hyperbola-title">1. Izvēlies koeficientu</h2>
+  <p class="formula">y = k/x</p>
+  <label for="k">Koeficients k</label>
+  <input id="k" type="text" value="2" maxlength="128" autocomplete="off" aria-describedby="k-status">
+  <label for="k-slider" class="slider-label">Maini k no −10 līdz 10</label>
+  <input id="k-slider" type="range" min="-10" max="10" step="0.1" value="2">
+  <p id="k-status" role="status"></p>
+  <p>Pie x = 0 funkcija nav definēta, jo ar nulli dalīt nevar.</p>
+</section>
+<section class="card" data-parabola aria-labelledby="controls-title"><h2 id="controls-title">1. Izvēlies koeficientus</h2><div class="formula">y = ax² + bx + c</div><div class="fields"><div class="field"><label for="a">a</label><input id="a" type="number" step="any" value="1"><label class="slider-label" for="a-slider">Koeficienta a slīdnis</label><input id="a-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="1" aria-describedby="slider-help a-slider-state"><p id="a-slider-state" class="hint slider-state"></p></div><div class="field"><label for="b">b</label><input id="b" type="number" step="any" value="-3"><label class="slider-label" for="b-slider">Koeficienta b slīdnis</label><input id="b-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="-3" aria-describedby="slider-help b-slider-state"><p id="b-slider-state" class="hint slider-state"></p></div><div class="field"><label for="c">c</label><input id="c" type="number" step="any" value="2"><label class="slider-label" for="c-slider">Koeficienta c slīdnis</label><input id="c-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="2" aria-describedby="slider-help c-slider-state"><p id="c-slider-state" class="hint slider-state"></p></div></div><p id="slider-help" class="hint">Slīdņi: no −10 līdz 10, solis 0,1. Skaitļa laukā vari ievadīt arī citas vērtības; aprēķini izmanto tieši tās.</p><div class="coefficient-animation-controls"><label for="coefficient-choice">Animē koeficientu</label><select id="coefficient-choice" aria-describedby="coefficient-animation-help"><option value="a">a</option><option value="b">b</option><option value="c">c</option></select><button id="coefficient-animation" type="button" aria-pressed="false" aria-controls="a b c a-slider b-slider c-slider graph" aria-describedby="coefficient-animation-help coefficient-animation-status">Animēt koeficientu a</button></div><p id="coefficient-animation-help" class="hint">Izvēlētais koeficients 10 sekundēs šķērso slīdņa diapazonu un atgriežas (solis 0,1). Pārējie koeficienti un grafika mērogs nemainās. Manuāla ievade pauzē animāciju; vienlaikus kustas P vai koeficients.</p><p id="coefficient-animation-status" class="hint" role="status"></p><button id="coefficient-reset" class="coefficient-reset" type="button" aria-describedby="coefficient-reset-help">Atjaunot koeficientus</button><p id="coefficient-reset-help" class="hint">Atjauno a = 1, b = −3, c = 2. Punkta x, precizitāte un grafika mērogs nemainās.</p><div class="precision"><label for="precision">Zīmes aiz komata</label><select id="precision" aria-describedby="precision-help"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select><p id="precision-help" class="hint">Noapaļošana maina tikai attēlojumu; aprēķini un grafiks saglabā pilnu precizitāti. ≈ apzīmē aptuvenu vērtību. Ļoti mazus un lielus skaitļus rāda formā 1,23 × 10^−8 (1,23 reiz 10 mīnus astotajā pakāpē).</p></div><p id="input-error" role="alert"></p><div class="results" aria-live="polite"><div class="result wide"><span class="caption">FUNKCIJAS VEIDS</span><div id="function-kind" class="value"></div></div><div class="result wide"><span class="caption">DISKRIMINANTS D = b² − 4ac</span><div id="discriminant" class="value"></div></div><div class="result wide"><span class="caption">SAKNES · KUR y = 0</span><div id="roots" class="value"></div></div></div></section>
 <section class="card" aria-labelledby="graph-title"><div class="graph-head"><h2 id="graph-title">2. Izpēti grafiku</h2><span class="badge" id="viewport-range" aria-live="polite">x ∈ [−5; 5] · y ∈ [−10; 10]</span></div>
-<p id="current-formula" class="formula" role="status" aria-label="Pašreizējā funkcija" aria-atomic="true" style="overflow-wrap:anywhere">y = x² − 3x + 2</p>
+
+<div data-parabola>
 <div class="zoom-controls" role="group" aria-label="Funkciju salīdzināšana"><button id="save-comparison" type="button" aria-describedby="comparison-help comparison-status">Saglabāt salīdzināšanai</button><button id="toggle-comparison" type="button" aria-controls="saved-curve" aria-describedby="comparison-help saved-legend comparison-status" aria-pressed="false" hidden>Parādīt salīdzinājumu</button><button id="remove-comparison" type="button" aria-describedby="comparison-help comparison-status" hidden>Noņemt salīdzinājumu</button></div><p id="comparison-help" class="hint"></p><p id="saved-legend" class="legend" hidden style="color:var(--point-blue);overflow-wrap:anywhere"><strong>Saglabātā funkcija</strong> · zila pārtraukta līnija: <span id="saved-formula"></span></p><p id="comparison-status" class="hint" role="status"></p>
-<div class="zoom-controls" role="group" aria-label="Grafika mērogs"><button id="zoom-in" type="button" aria-controls="graph">Tuvināt</button><button id="zoom-out" type="button" aria-controls="graph">Tālināt</button><button id="zoom-reset" type="button" aria-controls="graph">Atjaunot skatu</button><button id="fit-points" type="button" aria-controls="graph" aria-describedby="fit-help view-status fit-status">Ietilpināt punktus</button></div><div class="zoom-controls" role="group" aria-label="Grafika pārvietošana" aria-describedby="pan-help"><button id="pan-left" type="button" aria-controls="graph">Pa kreisi</button><button id="pan-right" type="button" aria-controls="graph">Pa labi</button><button id="pan-up" type="button" aria-controls="graph">Uz augšu</button><button id="pan-down" type="button" aria-controls="graph">Uz leju</button></div><p id="pan-help" class="hint">Katrs klikšķis pārvieto redzamo intervālu par 20% no tā platuma vai augstuma, nemainot mērogu. Pa labi rāda lielākus x, uz augšu — lielākus y; pretējie virzieni rāda mazākas vērtības. Pēc pārvietošanas tuvināšana notiek ap skata centru.</p><label class="fit-choice"><input id="fit-include-p" type="checkbox" checked aria-describedby="fit-help"> Iekļaut P</label><p id="fit-help" class="hint">Ietilpina virsotni, reālās saknes un (0; c); derīgu P iekļauj, ja izvēlēts “Iekļaut P”. Izvēle darbojas pēc pogas “Ietilpināt punktus” nospiešanas. Visu neierobežoto līkni ietilpināt nevar.</p><p id="view-status" role="status"></p><p id="fit-status" role="status"></p>
+</div>
+<div class="zoom-controls" role="group" aria-label="Grafika mērogs"><button id="zoom-in" type="button" aria-controls="graph">Tuvināt</button><button id="zoom-out" type="button" aria-controls="graph">Tālināt</button><button id="zoom-reset" type="button" aria-controls="graph">Atjaunot skatu</button><button id="fit-points" data-parabola type="button" aria-controls="graph" aria-describedby="fit-help view-status fit-status">Ietilpināt punktus</button></div><div class="zoom-controls" role="group" aria-label="Grafika pārvietošana" aria-describedby="pan-help"><button id="pan-left" type="button" aria-controls="graph">Pa kreisi</button><button id="pan-right" type="button" aria-controls="graph">Pa labi</button><button id="pan-up" type="button" aria-controls="graph">Uz augšu</button><button id="pan-down" type="button" aria-controls="graph">Uz leju</button></div><p id="pan-help" class="hint">Katrs klikšķis pārvieto redzamo intervālu par 20% no tā platuma vai augstuma, nemainot mērogu. Pa labi rāda lielākus x, uz augšu — lielākus y; pretējie virzieni rāda mazākas vērtības. Pēc pārvietošanas tuvināšana notiek ap skata centru.</p><div data-parabola><label class="fit-choice"><input id="fit-include-p" type="checkbox" checked aria-describedby="fit-help"> Iekļaut P</label><p id="fit-help" class="hint">Ietilpina virsotni, reālās saknes un (0; c); derīgu P iekļauj, ja izvēlēts “Iekļaut P”. Izvēle darbojas pēc pogas “Ietilpināt punktus” nospiešanas. Visu neierobežoto līkni ietilpināt nevar.</p><p id="view-status" role="status"></p><p id="fit-status" role="status"></p></div>
 <label class="fit-choice"><input id="show-grid" type="checkbox" autocomplete="off" checked aria-controls="grid" aria-describedby="grid-help"> Rādīt režģi</label>
 <p id="grid-help" class="hint">Paslēpj tikai palīglīnijas; asis un to atzīmes paliek redzamas.</p>
-<svg id="graph" viewBox="0 0 600 400" role="img" aria-labelledby="svg-title svg-desc" aria-describedby="point-legend vertex-legend symmetry-legend intercept-legend"><title id="svg-title">Funkcijas grafiks</title><desc id="svg-desc">Horizontālā ass ir x, vertikālā ass ir y. Redzamais intervāls: x no mīnus pieci līdz pieci, y no mīnus desmit līdz desmit.</desc><defs><clipPath id="plot-clip"><rect x="50" y="20" width="530" height="330"></rect></clipPath></defs><rect x="50" y="20" width="530" height="330" fill="var(--plot)" stroke="var(--grid-major)"></rect><g id="grid"></g><line id="x-axis" x1="50" y1="185" x2="580" y2="185" stroke="var(--axis)" stroke-width="1.5"></line><line id="y-axis" x1="315" y1="20" x2="315" y2="350" stroke="var(--axis)" stroke-width="1.5"></line><g id="scales" fill="var(--axis-label)" font-family="system-ui,sans-serif" font-size="17"></g><line id="symmetry-line" stroke="var(--vertex)" stroke-width="1.8" stroke-dasharray="8 6" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></line><path id="curve" fill="none" stroke="var(--curve)" stroke-width="2px" stroke-opacity="1" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)"></path><g id="intercept-markers" clip-path="url(#plot-clip)" pointer-events="none" aria-hidden="true">
+<figure id="graph-figure">
+<p id="current-formula" class="formula" role="status" aria-label="Pašreizējā funkcija" aria-atomic="true" style="overflow-wrap:anywhere">Parabola · y = x² − 3x + 2</p>
+<svg id="graph" viewBox="0 0 600 400" role="img" aria-labelledby="svg-title svg-desc" aria-describedby="point-legend vertex-legend symmetry-legend intercept-legend"><title id="svg-title">Funkcijas grafiks</title><desc id="svg-desc">Horizontālā ass ir x, vertikālā ass ir y. Redzamais intervāls: x no mīnus pieci līdz pieci, y no mīnus desmit līdz desmit.</desc><defs><clipPath id="plot-clip"><rect x="50" y="20" width="530" height="330"></rect></clipPath></defs><rect x="50" y="20" width="530" height="330" fill="var(--plot)" stroke="var(--grid-major)"></rect><g id="grid"></g><line id="x-axis" x1="50" y1="185" x2="580" y2="185" stroke="var(--axis)" stroke-width="1.5"></line><line id="y-axis" x1="315" y1="20" x2="315" y2="350" stroke="var(--axis)" stroke-width="1.5"></line><g id="scales" fill="var(--axis-label)" font-family="system-ui,sans-serif" font-size="17"></g><g id="parabola-overlays" data-parabola><line id="symmetry-line" stroke="var(--vertex)" stroke-width="1.8" stroke-dasharray="8 6" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></line><path id="curve" fill="none" stroke="var(--curve)" stroke-width="2px" stroke-opacity="1" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)"></path><g id="intercept-markers" clip-path="url(#plot-clip)" pointer-events="none" aria-hidden="true">
  <rect id="y-intercept-marker" width="22.48110317577854" height="22.48110317577854" fill="none" stroke="var(--intercept)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></rect>
  <circle id="root-marker-1" r="8.874119674649425" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></circle>
  <circle id="root-marker-2" r="8.874119674649425" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></circle>
 </g>
-<polygon id="vertex-marker" fill="none" stroke="var(--vertex)" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></polygon><circle id="point-marker" r="5" fill="var(--point-blue)" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></circle></svg>
+<polygon id="vertex-marker" fill="none" stroke="var(--vertex)" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></polygon><circle id="point-marker" r="5" fill="var(--point-blue)" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></circle></g>
+<g data-hyperbola clip-path="url(#plot-clip)">
+  <g id="hyperbola-branches" fill="none" stroke="var(--hyperbola)" stroke-width="2.6">
+    <path id="negative-x-branch" vector-effect="non-scaling-stroke"></path>
+    <path id="positive-x-branch" vector-effect="non-scaling-stroke"></path>
+  </g>
+  <g id="asymptote-labels" class="asymptote-label"></g>
+</g></svg>
+<figcaption data-hyperbola id="hyperbola-legend" class="legend"></figcaption>
+</figure>
+<div data-parabola>
 <p class="legend">Krāsainā līkne rāda y = ax² + bx + c. Saknes ir krustpunkti ar x asi; tās var atrasties arī ārpus attēla.</p>
 <div id="intercept-legend" class="legend">
  <p><strong class="root-symbol">○ Saknes</strong> · <strong class="y-symbol">□ Y ass krustpunkts</strong></p>
@@ -279,8 +325,8 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 <p id="vertex-legend" class="legend">◇ V — parabolas virsotne. Zilais P var atrasties tās pašā centrā.</p><p id="symmetry-legend" class="legend"></p>
 <section class="point-panel" aria-labelledby="point-title"><h3 id="point-title">Pārbaudi punktu</h3><div class="point-field"><label for="point-x">x vērtība</label><span class="point-x-wrap"><input id="point-x" type="number" step="any" value="0" aria-describedby="point-status point-legend"><span id="point-x-preview" hidden aria-hidden="true"></span></span><button id="point-animation" type="button" aria-controls="graph point-x" aria-pressed="false" aria-describedby="animation-help animation-status">Animēt punktu P</button><label for="point-animation-speed">P animācijas ātrums</label><select id="point-animation-speed" aria-describedby="animation-help"><option value="0.1">0,1×</option><option value="0.2">0,2×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><p id="animation-help" class="hint">Animācija sākas tikai pēc pogas nospiešanas. Ar ātrumu 1× P šķērso redzamo x intervālu 10 sekundēs un atgriežas; salīdzinājumā ar 1× ātrumu 0,1× kustas desmitreiz lēnāk, 0,2× — piecreiz lēnāk, 0,5× — uz pusi lēnāk, 2× — divreiz ātrāk. Ātruma izvēle nesāk kustību un nemaina koeficienta animācijas tempu; vari jebkurā brīdī pauzēt vai pats mainīt punktu.</p><p id="animation-status" class="hint" role="status"></p><p id="point-legend" class="legend">Punkts P — zilais punkts ar baltu apmali grafikā. Velc P pa līkni vai ievadi x vērtību.</p><div class="point-values" aria-live="polite" aria-atomic="true"><output id="point-y" for="point-x a b c precision"></output><output id="point-coordinates" for="point-x a b c precision"></output><p id="point-status"></p></div></section>
 <div class="results" aria-live="polite" aria-atomic="true"><div class="result"><span class="caption">VIRSOTNE</span><div id="vertex" class="value"></div></div><div class="result"><span class="caption">SIMETRIJAS ASS</span><div id="symmetry-axis" class="value"></div></div><div class="result wide"><span class="caption">GLOBĀLAIS EKSTRĒMS · x ∈ ℝ</span><div id="global-extremum" class="value"></div></div><div class="result wide"><p id="extremum-note"></p></div></div>
-</section></div>
-<section class="lesson"><h2>3. Saproti rezultātu</h2><p><strong>a ≠ 0:</strong> grafiks ir parabola. Ja a &gt; 0, tās zari vērsti uz augšu; ja a &lt; 0 — uz leju.</p><p><strong>Virsotnes formula:</strong> xᵥ = −b/(2a), yᵥ = axᵥ² + bxᵥ + c. Virsotni pieraksta V(xᵥ; yᵥ). Taisne x = xᵥ ir simetrijas ass: vienādos attālumos pa kreisi un pa labi funkcijas vērtības sakrīt.</p><p><strong>Visa reālā definīcijas kopa:</strong> ja a &gt; 0, yᵥ ir globālais minimums; ja a &lt; 0, yᵥ ir globālais maksimums. Tas attiecas uz visiem x ∈ ℝ, arī tad, ja virsotne atrodas ārpus grafika loga.</p><p><strong>D &gt; 0:</strong> divas reālas saknes. <strong>D = 0:</strong> viena atkārtota sakne. <strong>D &lt; 0:</strong> reālu sakņu nav.</p><p><strong>a = 0:</strong> tā nav kvadrātfunkcija, un tai nav parabolas virsotnes vai simetrijas ass. Ja b ≠ 0, lineārai funkcijai nav globāla minimuma vai maksimuma uz ℝ. Ja b = 0, konstanta funkcija sasniedz minimumu un maksimumu c pie katra reāla x. Pamēģini a = 0, b = 2, c = −4!</p>
+</div></section></div>
+<section class="lesson" data-parabola><h2>3. Saproti rezultātu</h2><p><strong>a ≠ 0:</strong> grafiks ir parabola. Ja a &gt; 0, tās zari vērsti uz augšu; ja a &lt; 0 — uz leju.</p><p><strong>Virsotnes formula:</strong> xᵥ = −b/(2a), yᵥ = axᵥ² + bxᵥ + c. Virsotni pieraksta V(xᵥ; yᵥ). Taisne x = xᵥ ir simetrijas ass: vienādos attālumos pa kreisi un pa labi funkcijas vērtības sakrīt.</p><p><strong>Visa reālā definīcijas kopa:</strong> ja a &gt; 0, yᵥ ir globālais minimums; ja a &lt; 0, yᵥ ir globālais maksimums. Tas attiecas uz visiem x ∈ ℝ, arī tad, ja virsotne atrodas ārpus grafika loga.</p><p><strong>D &gt; 0:</strong> divas reālas saknes. <strong>D = 0:</strong> viena atkārtota sakne. <strong>D &lt; 0:</strong> reālu sakņu nav.</p><p><strong>a = 0:</strong> tā nav kvadrātfunkcija, un tai nav parabolas virsotnes vai simetrijas ass. Ja b ≠ 0, lineārai funkcijai nav globāla minimuma vai maksimuma uz ℝ. Ja b = 0, konstanta funkcija sasniedz minimumu un maksimumu c pie katra reāla x. Pamēģini a = 0, b = 2, c = −4!</p>
 <section class="function-forms" aria-labelledby="forms-title">
  <h3 id="forms-title">Funkcijas pieraksta formas</h3>
  <p id="forms-status" hidden></p>
@@ -303,7 +349,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
  </div>
 </details>
 </section>
-<footer>Aprēķini vienādojumam ax² + bx + c = 0. Pogas “Tuvināt” un “Tālināt” maina mērogu ap (0; 0), bet pēc punktu ietilpināšanas — ap virsotni (ja pieejama), citādi ap skata centru. Pēc skata pārvietošanas mērogs mainās ap pārvietotā skata centru; punktu ietilpināšana aizstāj šo pārvietojumu. Koeficientu atiestatīšana saglabā skatu. “Atjaunot skatu” atgriež sākuma diapazonu, saglabājot koeficientus, x vērtību un precizitāti.</footer>
+<footer data-parabola>Aprēķini vienādojumam ax² + bx + c = 0. Pogas “Tuvināt” un “Tālināt” maina mērogu ap (0; 0), bet pēc punktu ietilpināšanas — ap virsotni (ja pieejama), citādi ap skata centru. Pēc skata pārvietošanas mērogs mainās ap pārvietotā skata centru; punktu ietilpināšana aizstāj šo pārvietojumu. Koeficientu atiestatīšana saglabā skatu. “Atjaunot skatu” atgriež sākuma diapazonu, saglabājot koeficientus, x vērtību un precizitāti.</footer>
 </div>
 <section id="practice-view" class="practice" aria-labelledby="practice-title">
   <div class="practice-head">
@@ -759,7 +805,7 @@ pointX.addEventListener('blur',syncPointXPreview);
 const graph=document.getElementById('graph');
 // Size the transparent fill in screen pixels: SVG stroke hit testing differs between browsers.
 const pointHit=svgElement('ellipse',{id:'point-hit',rx:5,ry:5,fill:'transparent','pointer-events':'all','clip-path':'url(#plot-clip)',visibility:'hidden','aria-hidden':'true'});
-graph.append(pointHit);
+document.getElementById('parabola-overlays').append(pointHit);
 let pointDrag=null;
 // POINT_ANIMATION_MATH_BEGIN
 // One full traversal is 10 seconds. A stalled frame advances by at most 100 ms.
@@ -1580,11 +1626,99 @@ function renderForms(analysis,rootValues,vertexValues,message=''){
    exact?'':approximateFormNote);
  }
 }
+const familyView = document.getElementById('explorer-view');
+const familyButtons = familyView.querySelectorAll('.family-picker button');
+const kField = document.getElementById('k');
+const kSlider = document.getElementById('k-slider');
+const parabolaDescription = graph.getAttribute('aria-describedby');
+
+// Aprēķinām katra zara redzamo daļu tā kvadrantā. Nulli neiekļaujam nevienā ceļā.
+function hyperbolaBranch(k, xSign, view) {
+ const ySign = Math.sign(k) * xSign;
+ const xNear = Math.max(0, xSign > 0 ? view.xMin : -view.xMax);
+ const xFar = xSign > 0 ? view.xMax : -view.xMin;
+ const yNear = Math.max(0, ySign > 0 ? view.yMin : -view.yMax);
+ const yFar = ySign > 0 ? view.yMax : -view.yMin;
+ if (xFar <= 0 || yFar <= 0) return '';
+
+ const magnitude = Math.abs(k);
+ const first = Math.max(xNear, magnitude / yFar, Number.MIN_VALUE);
+ const last = Math.min(xFar, yNear > 0 ? magnitude / yNear : xFar);
+ if (first > last) return '';
+
+ // Vienmērīgs solis gan x, gan y virzienā saglabā arī stāvo daļu pie asimptotas.
+ const samples = new Set([first, last]);
+ if (first <= 1 && last >= 1) samples.add(1);
+ const top = magnitude / first, bottom = magnitude / last;
+ for (let i = 1; i < 180; i++) {
+  const fraction = i / 180;
+  samples.add(first + (last - first) * fraction);
+  const x = magnitude / (bottom + (top - bottom) * fraction);
+  if (x > first && x < last) samples.add(x);
+ }
+ return [...samples].sort((a,b) => a-b).map((distance,i) => {
+  const x = xSign * distance;
+  return (i === 0 ? 'M' : 'L') + U(x) + ' ' + V(k / x);
+ }).join(' ');
+}
+
+function updateHyperbola() {
+ let coefficient;
+ try { coefficient = parsePracticeNumber(kField.value); } catch { /* Nepabeigta skaitļa ievade. */ }
+ const k = coefficient ? decimalFinite(coefficient) : NaN;
+ const valid = Number.isFinite(k) && k !== 0;
+ kField.setAttribute('aria-invalid', String(!valid));
+ if (Number.isFinite(k)) kSlider.value = String(k);
+ currentFormula.textContent = Number.isFinite(k)
+  ? 'Hiperbola · y = ' + practiceDecimalCommas(workedDecimal(coefficient)) + '/x'
+  : 'Hiperbola · y = k/x';
+ const status = document.getElementById('k-status');
+ if (k === 0) status.textContent = 'Hiperbolai vajadzīgs k ≠ 0. Ja k = 0, tad visiem x ≠ 0 iegūst y = 0.';
+ else if (!valid) status.textContent = 'Ievadi derīgu, nenulles k vērtību.';
+ else status.textContent = k > 0 ? 'k > 0: zari ir I un III kvadrantā.' : 'k < 0: zari ir II un IV kvadrantā.';
+
+ const view = bounds();
+ document.getElementById('negative-x-branch').setAttribute('d', valid ? hyperbolaBranch(k,-1,view) : '');
+ document.getElementById('positive-x-branch').setAttribute('d', valid ? hyperbolaBranch(k,1,view) : '');
+ graph.classList.toggle('has-asymptotes', valid);
+ const labels = document.getElementById('asymptote-labels');
+ labels.replaceChildren();
+ if (valid && view.xMin <= 0 && view.xMax >= 0) {
+  const left = U(0) > 510 || (U(0) > 115 && Math.sign(view.yMax) === Math.sign(k));
+  labels.append(svgElement('text', {x:U(0)+(left?-6:6), y:40, 'text-anchor':left?'end':'start'}, 'x = 0'));
+ }
+ if (valid && view.yMin <= 0 && view.yMax >= 0) {
+  const below = V(0) < 44 || (V(0) < 324 && Math.sign(view.xMax) === Math.sign(k));
+  labels.append(svgElement('text', {x:574, y:V(0)+(below?19:-6), 'text-anchor':'end'}, 'y = 0'));
+ }
+ document.getElementById('hyperbola-legend').textContent = valid
+  ? 'Asimptotas: x = 0 un y = 0. Zari tuvojas asīm, tās nešķērsojot.'
+  : status.textContent;
+}
+
+for (const button of familyButtons) button.addEventListener('click', () => {
+ pauseAnimations();
+ endPointDrag();
+ familyView.dataset.family = button.value;
+ for (const option of familyButtons) option.setAttribute('aria-pressed', String(option === button));
+ const hyperbola = button.value === 'hyperbola';
+ graph.setAttribute('aria-describedby', hyperbola ? 'hyperbola-legend' : parabolaDescription);
+ document.getElementById('svg-title').textContent = hyperbola ? 'Hiperbolas grafiks' : 'Funkcijas grafiks';
+ graph.classList.remove('has-asymptotes');
+ update();
+});
+kField.addEventListener('input', updateHyperbola);
+kSlider.addEventListener('input', () => {
+ kField.value = kSlider.value.replace('.', ',');
+ updateHyperbola();
+});
+
 function update({animationFrame=false}={}){
+ if (familyView.dataset.family === 'hyperbola') { updateHyperbola(); return; }
  // Redraw the independent snapshot with the same viewport, even for invalid inputs.
  syncComparison();
  // Clear stale expressions before validation, including unsupported decimals.
- currentFormula.textContent='Ievadi derīgus koeficientus.';
+ currentFormula.textContent='Parabola · Ievadi derīgus koeficientus.';
  currentFormula.setAttribute('aria-live',animationFrame?'off':'polite');
  // Only our coefficient frame may retain its loop while rendering. Manual callers stop it.
  if(!animationFrame)pauseCoefficientAnimation();
@@ -1601,7 +1735,7 @@ function update({animationFrame=false}={}){
  let analysis;
  try{analysis=decimalAnalysis(inputs.map(input=>input.value));}
  catch{renderForms(null,[],null,DECIMAL_LIMIT);renderIntercepts(null,[],DECIMAL_LIMIT);renderWorkedSteps(null,null,null,DECIMAL_LIMIT);error.textContent=DECIMAL_LIMIT;kind.textContent='Skaitliskā robeža';disc.textContent='Nav pieejams';roots.textContent='Sakņu skaits nav noteikts skaitliskās robežas dēļ.';curve.setAttribute('d','');clearExtrema();symmetryLegend.textContent='Simetrijas ass nav pieejama skaitlisko robežu dēļ.';updatePoint();return;}
- renderCurrentFormula(analysis.coefficients);
+ currentFormula.textContent='Parabola · y = '+practiceDecimalCommas(polynomialText(analysis.coefficients));
  const rootValues=decimalRoots(analysis);
  // Precīzo D klasificējam pirms pārvēršanas par peldošā komata skaitli.
  if(a===0){
