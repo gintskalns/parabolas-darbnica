@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-zDxuVDK0qD+dNMMJpqTbYrkbGqwf0uNaxgIfGQu9/10='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-pK9wqoNEQEic5ZDpYFXx5oAQ8BKKsHsBKDMvJ2zmkwo='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -1792,23 +1792,27 @@ function syncPracticeSolution() {
 }
 
 function assessAnswer(roots, answer, none) {
-  let correct = roots.length === 0;
-  if (!none) {
-    const tokens = answer.split(';');
-    if (tokens.some(token => !token.trim())) {
-      return 'empty';
-    }
-    let numbers;
-    try {
-      numbers = tokens.map(token => parseDecimal(token.trim().replace('−', '-').replace(',', '.')));
-    } catch {
-      return 'invalid';
-    }
-    const expected = roots.map(value => parseDecimal(String(value)));
-    correct = numbers.length === expected.length &&
-      expected.every(root => numbers.some(number => decimalSame(number, root)));
+  if (none) {
+    return roots.length === 0 ? {status:'correct'} : {
+      status:'incorrect', hint:'Pārbaudi diskriminanta zīmi. Kad vienādojumam nav reālu sakņu?'
+    };
   }
-  return correct ? 'correct' : 'incorrect';
+  const tokens = answer.split(';');
+  if (tokens.some(token => !token.trim())) return {status:'empty'};
+  let numbers;
+  try {
+    numbers = tokens.map(token => parseDecimal(token.trim().replace('−', '-').replace(',', '.')));
+  } catch {
+    return {status:'invalid'};
+  }
+  // Skaitām dažādās atrastās saknes, lai atkārtots skaitlis nedotu otru sakni.
+  const expected = roots.map(value => parseDecimal(String(value)));
+  const matched = expected.filter(root => numbers.some(number => decimalSame(number, root))).length;
+  if (numbers.length === expected.length && matched === expected.length) return {status:'correct'};
+  const hint = expected.length === 2 && matched === 1
+    ? 'Viena sakne ir pareiza. Pārbaudi otru.'
+    : 'Ievieto katru savu x vērtību sākotnējā vienādojumā. Vai iegūsti 0?';
+  return {status:'incorrect', hint};
 }
 
 // Katram mēģinājumam ir atsevišķs ieraksts. Aktīvā norāde glabā arī pēdējo mācību skatu.
@@ -1833,9 +1837,10 @@ const feedbackMessages = {
 let activeId;
 let practiceMode = 'practice';
 
-function displayVerdict(status, scroll = false) {
+function displayVerdict(status, scroll = false, hint) {
   const state = status === 'empty' || status === 'invalid' ? 'input' : status;
-  showPracticeFeedback(state, feedbackMessages[status], scroll);
+  const message = practiceMode === 'practice' && hint ? hint : feedbackMessages[status];
+  showPracticeFeedback(state, message, scroll);
 }
 function activeWork() { return records.get(activeId); }
 function makeId() {
@@ -1882,7 +1887,7 @@ function readRecord(text) {
   // Vecajā formātā vieta 4 apzīmēja atsevišķo ģenerēto piemēru. Paturam tā koeficientus.
   if ('slot' in r && (c[0] !== 1 || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > legacyInitialSet.length ||
       (r.slot < legacyInitialSet.length && !sameEquation(legacyInitialSet[r.slot], c)))) return null;
-  if (r.status !== 'idle' && r.status !== assessAnswer(practiceExercise(c.map(String)).roots, r.answer, r.noRoots)) return null;
+  if (r.status !== 'idle' && r.status !== assessAnswer(practiceExercise(c.map(String)).roots, r.answer, r.noRoots).status) return null;
   return {kind:r.kind, coefficients:c, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, time:r.time};
 }
 function loadNotebook() {
@@ -1942,6 +1947,7 @@ function persistWork() {
   }
 }
 function switchPracticeMode(mode) {
+  if (practiceMode !== mode) displayVerdict(activeWork().status);
   practiceMode = mode;
   chooseView(mode);
   if (!storedIds.has(activeId)) pendingWrites.add(activeId);
@@ -1968,9 +1974,9 @@ function selectPracticeExercise() {
   if (draft) openWork(...draft);
   else startExercise(c);
 }
-function editWork(status, scroll = false) {
+function editWork(status, scroll = false, hint) {
   const previous = activeWork();
-  displayVerdict(status, scroll);
+  if (scroll || status !== previous.status) displayVerdict(status, scroll, hint);
   const notes = notesBox.value, answer = practiceAnswer.value, none = noRealRoots.checked;
   if (notes === previous.notes && answer === previous.answer && none === previous.noRoots && status === previous.status) return;
   // Saglabāts mēģinājums ir momentuzņēmums. Turpmākie labojumi pieder jaunam melnrakstam.
@@ -2106,7 +2112,8 @@ noRealRoots.addEventListener('change', () => {
 });
 const checkButton = document.getElementById('practice-check');
 checkButton.addEventListener('click', () => {
-  editWork(assessAnswer(currentExercise.roots, practiceAnswer.value, noRealRoots.checked), true);
+  const {status, hint} = assessAnswer(currentExercise.roots, practiceAnswer.value, noRealRoots.checked);
+  editWork(status, true, hint);
   learningAnalytics?.action('check-answer');
 });
 practiceAnswer.addEventListener('keydown', event => {
