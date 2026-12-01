@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-GkFF0ot6E28jS7NmrbgRy2J+hyrUDI2ba20d0U/35xE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-oR9PYANWQw5zOs59iOGlzp5NZVXt/lQQABFxbzGDCKk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -203,6 +203,10 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .practice .practice-actions { margin-top: 4px; }
 .practice .primary-action { padding: 10px 16px; border: 0; border-radius: 8px; font: inherit; font-weight: 650; cursor: pointer; }
 .practice .worked-steps { background: var(--hint-surface); border-color: var(--hint-border); }
+.vertex-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.vertex-fields label { font-weight: 650; }
+.vertex-fields input { margin-top: 4px; }
+#vertex-practice-feedback:not(:empty) { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--surface); }
 .practice .worked-steps h4 { margin: 9px 0 0; font-size: .95rem; }
 .practice .worked-steps p { font-size: .92rem; }
 .practice .worked-steps p.answer-key { font-size: 1.08rem; font-weight: 750; color: var(--accent-text); }
@@ -328,6 +332,20 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
       <figcaption id="practice-scale">Viena mazā rūtiņa ir 0,2 vienības uz abām asīm. Sakni nolasi uz x ass tur, kur parabola to šķērso vai tai pieskaras.</figcaption>
     </figure>
     <label class="fit-choice"><input id="practice-show-grid" type="checkbox" checked autocomplete="off" aria-controls="practice-grid"> Rādīt režģi</label>
+    <details class="worked-steps" id="vertex-practice">
+      <summary>Atrodi virsotni</summary>
+      <form id="vertex-practice-form" autocomplete="off">
+        <div class="vertex-fields">
+          <label for="vertex-practice-x">xᵥ<input id="vertex-practice-x" type="text" maxlength="128" spellcheck="false"></label>
+          <label for="vertex-practice-y">yᵥ<input id="vertex-practice-y" type="text" maxlength="128" spellcheck="false"></label>
+        </div>
+        <button type="submit" class="primary-action">Pārbaudīt virsotni</button>
+        <p id="vertex-practice-feedback" role="status" aria-atomic="true"></p>
+      </form>
+      <details id="vertex-practice-solution"><summary>Parādīt virsotnes koordinātas</summary>
+        <p class="answer-key" id="vertex-practice-key"></p>
+      </details>
+    </details>
     <details class="worked-steps" id="practice-hint"><summary>Špikeris · saknes un virsotne</summary>
       <ol>
         <li>Liec <strong>y = 0</strong>. No vienādojuma ax² + bx + c = 0 nolasi a, b un c kopā ar to zīmēm.</li>
@@ -638,6 +656,10 @@ function decimalAnalysis(texts){
  if(coefficients.some((v,i)=>!Number.isFinite(Number(texts[i]))||(v.n!==0n&&Number(texts[i])===0)))throw new RangeError(DECIMAL_LIMIT);
  const [a,b,c]=coefficients,D=decimalAdd(decimalMultiply(b,b),decimalTimes(decimalMultiply(a,c),-4n));
  return {coefficients,D,sign:D.n<0n?-1:D.n>0n?1:0};
+}
+function decimalVertex({coefficients:[a,b], D}) {
+ return [decimalRatio(decimalTimes(b,-1n),decimalTimes(a,2n)),
+         decimalRatio(decimalTimes(D,-1n),decimalTimes(a,4n))];
 }
 function decimalRoots(analysis){
  const {coefficients:[a,b,c],D,sign}=analysis;
@@ -1032,8 +1054,7 @@ function updateExtrema(a,b,c,analysis){
   return;
  }
  // Ekstrēmu aprēķina no koeficientiem visā ℝ, neatkarīgi no grafika loga.
- const [ad,bd]=analysis.coefficients;
- const xv=decimalRatio(decimalTimes(bd,-1n),decimalTimes(ad,2n)),yv=analysis.sign===0?0:decimalRatio(decimalTimes(analysis.D,-1n),decimalTimes(ad,4n));
+ const [xv,yv]=decimalVertex(analysis);
  updateVertexOverlays(xv,yv);
  if(Number.isFinite(xv)){vertex.dataset.x=String(xv);axis.dataset.x=String(xv);}
  if(Number.isFinite(yv))vertex.dataset.y=String(yv);
@@ -1093,8 +1114,8 @@ function fitPoints(){
  const status=document.getElementById('fit-status');status.textContent='';
  if(inputs.some(i=>i.value===''||!i.validity.valid||!Number.isFinite(i.valueAsNumber))){status.textContent='Ievadi derīgus koeficientus.';return;}
  let analysis;try{analysis=decimalAnalysis(inputs.map(i=>i.value));}catch{status.textContent=DECIMAL_LIMIT;return;}
- const points=[[0,inputs[2].valueAsNumber]],[ad,bd]=analysis.coefficients;let anchor=null,omitted=false;
- if(ad.n!==0n){const x=decimalRatio(decimalTimes(bd,-1n),decimalTimes(ad,2n)),y=analysis.sign===0?0:decimalRatio(decimalTimes(analysis.D,-1n),decimalTimes(ad,4n));if(Number.isFinite(x)&&Number.isFinite(y)){points.push([x,y]);anchor={x,y};}else omitted=true;}
+ const points=[[0,inputs[2].valueAsNumber]],[ad]=analysis.coefficients;let anchor=null,omitted=false;
+ if(ad.n!==0n){const [x,y]=decimalVertex(analysis);if(Number.isFinite(x)&&Number.isFinite(y)){points.push([x,y]);anchor={x,y};}else omitted=true;}
  for(const x of decimalRoots(analysis)){if(Number.isFinite(x))points.push([x,0]);else omitted=true;}
  if(document.getElementById('fit-include-p').checked&&pointX.value!==''&&pointX.validity.valid&&Number.isFinite(pointX.valueAsNumber)){try{const y=decimalPoint(inputs.map(i=>i.value),pointX.value);if(Number.isFinite(y))points.push([pointX.valueAsNumber,y]);else omitted=true;}catch{omitted=true;}}
  const unique=[...new Map(points.map(p=>[p.join(','),p])).values()],xs=unique.map(p=>p[0]),ys=unique.map(p=>p[1]);
@@ -1750,9 +1771,54 @@ function writePracticeRootFractions(exercise, roots) {
   );
 }
 
+const vertexPracticeForm = document.getElementById('vertex-practice-form');
+const vertexFeedback = document.getElementById('vertex-practice-feedback');
+const vertexSolution = document.getElementById('vertex-practice-solution');
+const vertexKey = document.getElementById('vertex-practice-key');
+const vertexFields = ['vertex-practice-x', 'vertex-practice-y'].map(id => document.getElementById(id));
+
+function clearVertexFeedback() {
+  vertexFeedback.textContent = '';
+  for (const field of vertexFields) field.removeAttribute('aria-invalid');
+}
+vertexPracticeForm.addEventListener('input', clearVertexFeedback);
+vertexPracticeForm.addEventListener('submit', event => {
+  event.preventDefault();
+  clearVertexFeedback();
+  const coordinates = decimalVertex(currentExercise);
+  const matches = [];
+  for (const [i, field] of vertexFields.entries()) {
+    try {
+      matches.push(decimalSame(parsePracticeNumber(field.value), parseDecimal(String(coordinates[i]))));
+    } catch {
+      const label = i === 0 ? 'xᵥ' : 'yᵥ';
+      vertexFeedback.textContent = field.value.trim()
+        ? 'Pārbaudi skaitļa pierakstu laukā ' + label + '.'
+        : 'Ievadi skaitli laukā ' + label + '.';
+      field.setAttribute('aria-invalid', 'true');
+      field.focus();
+      return;
+    }
+  }
+  const [xCorrect, yCorrect] = matches;
+  if (xCorrect && yCorrect) vertexFeedback.textContent = 'Pareizi!';
+  else if (xCorrect) vertexFeedback.textContent = 'x koordināta ir pareiza. Ievieto šo x funkcijā, lai atrastu y.';
+  else if (yCorrect) vertexFeedback.textContent = 'y koordināta ir pareiza. Pārbaudi simetrijas asi.';
+  else vertexFeedback.textContent = 'Vispirms aprēķini xᵥ = −b/(2a).';
+});
+vertexSolution.addEventListener('toggle', () => {
+  vertexKey.textContent = vertexSolution.open
+    ? 'V(' + decimalVertex(currentExercise).map(n => practiceDecimalCommas(String(n)).replace('-', '−')).join('; ') + ')' : '';
+});
+
 function displayWork(work) {
   // Vēstures uzdevums var nebūt pašreizējā komplektā. Tā dati pieder mēģinājumam.
   currentExercise = practiceExercise(work.coefficients.map(String));
+  vertexPracticeForm.reset();
+  clearVertexFeedback();
+  vertexSolution.open = false;
+  vertexKey.textContent = '';
+  document.getElementById('vertex-practice').open = false;
   const slot = exerciseSet.findIndex(c => sameEquation(c, work.coefficients));
   practiceChoice.selectedIndex = slot;
   document.getElementById('history-choice').hidden = slot !== -1;
@@ -1797,6 +1863,9 @@ function syncPracticeSolution() {
   else practiceRoots.textContent = practiceDecimalCommas(quadraticRootSteps(exercise, roots));
 }
 
+function parsePracticeNumber(text) {
+  return parseDecimal(text.trim().replace('−', '-').replace(',', '.'));
+}
 function assessAnswer(roots, answer, none) {
   if (none) {
     return roots.length === 0 ? {status:'correct'} : {
@@ -1807,7 +1876,7 @@ function assessAnswer(roots, answer, none) {
   if (tokens.some(token => !token.trim())) return {status:'empty'};
   let numbers;
   try {
-    numbers = tokens.map(token => parseDecimal(token.trim().replace('−', '-').replace(',', '.')));
+    numbers = tokens.map(parsePracticeNumber);
   } catch {
     return {status:'invalid'};
   }
