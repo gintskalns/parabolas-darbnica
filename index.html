@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-pK9wqoNEQEic5ZDpYFXx5oAQ8BKKsHsBKDMvJ2zmkwo='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-9cPnU06dielVuec6suZx709oQodwYXk7Z3yL2wme9t0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -310,6 +310,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
         </select>
         <span id="history-choice" hidden>No vēstures</span>
       </div>
+      <span id="set-progress" role="status" aria-atomic="true">Atrisināti 0 no 4</span>
       <button type="button" id="new-exercise-set">4 jauni vingrinājumi</button>
     </div>
   </div>
@@ -366,6 +367,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
     <div class="practice-actions">
       <button id="practice-check" class="primary-action" type="button" disabled>Pārbaudīt atbildi</button>
       <p id="practice-feedback" role="status" aria-atomic="true">Ja pārbaude neaktivizējas, atver lejupielādēto HTML failu pārlūkā ar ieslēgtu JavaScript.</p>
+      <button type="button" id="next-exercise" class="work-button" hidden>Nākamais vingrinājums</button>
     </div>
     <button id="save-work" class="work-button" type="button">Saglabāt risinājumu</button>
     <p id="work-status" class="hint work-status" role="status"></p>
@@ -1601,6 +1603,9 @@ const leadingCoefficients = [-2, -1, 0.5, 1, 2];
 const initialSet = [[1,-3,2], [0.5,1,0.5], [2,0,1], [-2,0,2]];
 // Vecajos saglabātajos mēģinājumos vietas numurs attiecas uz sākotnējo komplektu.
 const legacyInitialSet = [[1,-3,2], [1,2,1], [1,0,1], [1,-1.4,0.4]];
+const solvedSlots = new Set();
+const setProgress = document.getElementById('set-progress');
+const nextExercise = document.getElementById('next-exercise');
 let exerciseSet = initialSet;
 let currentExercise;
 
@@ -1637,6 +1642,7 @@ function newExerciseSet() {
     const c = a * (center ** 2 + sign * radius ** 2) / ticksPerUnit ** 2;
     return [a, b, c];
   });
+  solvedSlots.clear();
   startExercise(exerciseSet[0]);
 }
 
@@ -1837,10 +1843,20 @@ const feedbackMessages = {
 let activeId;
 let practiceMode = 'practice';
 
+function renderSetProgress() {
+  const count = solvedSlots.size;
+  const complete = count === exerciseSet.length;
+  const label = 'Atrisināti ' + count + ' no ' + exerciseSet.length + (complete ? ' — komplekts pabeigts!' : '');
+  if (setProgress.textContent !== label) setProgress.textContent = label;
+  nextExercise.hidden = complete || !solvedSlots.has(practiceChoice.selectedIndex) ||
+    practiceFeedback.dataset.state !== 'correct';
+}
+
 function displayVerdict(status, scroll = false, hint) {
   const state = status === 'empty' || status === 'invalid' ? 'input' : status;
   const message = practiceMode === 'practice' && hint ? hint : feedbackMessages[status];
   showPracticeFeedback(state, message, scroll);
+  renderSetProgress();
 }
 function activeWork() { return records.get(activeId); }
 function makeId() {
@@ -1890,11 +1906,20 @@ function readRecord(text) {
   if (r.status !== 'idle' && r.status !== assessAnswer(practiceExercise(c.map(String)).roots, r.answer, r.noRoots).status) return null;
   return {kind:r.kind, coefficients:c, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, time:r.time};
 }
+// Vietas ir piesaistītas tieši šim četriniekam un tā secībai.
+function mergeSetProgress(pointer) {
+  if (!Array.isArray(pointer?.solved) || pointer.solved.length > exerciseSet.length ||
+      !validSet(pointer.set) || !pointer.set.every((c, i) => sameEquation(c, exerciseSet[i]))) return;
+  for (const slot of pointer.solved) {
+    if (Number.isInteger(slot) && slot >= 0 && slot < exerciseSet.length) solvedSlots.add(slot);
+  }
+}
 function loadNotebook() {
   let pointer;
   try {
     pointer = parseStored(localStorage.getItem(activeKey), 512);
     if (validSet(pointer?.set)) exerciseSet = pointer.set;
+    mergeSetProgress(pointer);
     if (typeof pointer?.id === 'string' && /^[0-9a-f]{32}$/.test(pointer.id)) {
       const current = readRecord(localStorage.getItem(learningPrefix + pointer.id));
       if (current) { records.set(pointer.id, current); storedIds.add(pointer.id); }
@@ -1931,7 +1956,9 @@ function persistWork() {
       storedIds.add(id);
       pendingWrites.delete(id);
     }
-    localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, set:exerciseSet}));
+    mergeSetProgress(parseStored(localStorage.getItem(activeKey), 512));
+    localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, set:exerciseSet, solved:[...solvedSlots]}));
+    renderSetProgress();
     for (const id of pendingRemovals) {
       localStorage.removeItem(learningPrefix + id);
       storedIds.delete(id);
@@ -1978,7 +2005,11 @@ function editWork(status, scroll = false, hint) {
   const previous = activeWork();
   if (scroll || status !== previous.status) displayVerdict(status, scroll, hint);
   const notes = notesBox.value, answer = practiceAnswer.value, none = noRealRoots.checked;
-  if (notes === previous.notes && answer === previous.answer && none === previous.noRoots && status === previous.status) return;
+  if (notes === previous.notes && answer === previous.answer && none === previous.noRoots && status === previous.status) {
+    // Atkārtoti pārbaudot vecu pareizu mēģinājumu, progress var būt jauns.
+    if (scroll) persistWork();
+    return;
+  }
   // Saglabāts mēģinājums ir momentuzņēmums. Turpmākie labojumi pieder jaunam melnrakstam.
   if (previous.kind === 'saved') activeId = makeId();
   records.set(activeId, {...previous, kind:'draft', notes, answer, noRoots:none, status, time:Date.now()});
@@ -2043,6 +2074,7 @@ function renderNotebook() {
 function resetNotebook() {
   records.clear(); storedIds.clear(); pendingWrites.clear(); pendingRemovals.clear();
   exerciseSet = initialSet;
+  solvedSlots.clear();
   activeId = makeId();
   records.set(activeId, blankWork(exerciseSet[0]));
   displayWork(activeWork());
@@ -2071,6 +2103,11 @@ window.addEventListener('storage', event => {
     storageWarning.textContent = '';
     return;
   }
+  if (event.key === activeKey) {
+    mergeSetProgress(parseStored(event.newValue, 512));
+    renderSetProgress();
+    return;
+  }
   if (!event.key.startsWith(learningPrefix)) return;
   const id = event.key.slice(learningPrefix.length);
   if (!/^[0-9a-f]{32}$/.test(id)) return;
@@ -2096,6 +2133,16 @@ document.getElementById('save-work').addEventListener('click', saveAttempt);
 document.getElementById('clear-work').addEventListener('click', clearLearningData);
 
 practiceChoice.addEventListener('change', selectPracticeExercise);
+nextExercise.addEventListener('click', () => {
+  for (let step = 1; step <= exerciseSet.length; step++) {
+    const slot = (practiceChoice.selectedIndex + step) % exerciseSet.length;
+    if (solvedSlots.has(slot)) continue;
+    practiceChoice.selectedIndex = slot;
+    selectPracticeExercise();
+    practiceChoice.focus();
+    break;
+  }
+});
 document.getElementById('new-exercise-set').addEventListener('click', () => {
   newExerciseSet();
   learningAnalytics?.action('generate-set');
@@ -2113,6 +2160,7 @@ noRealRoots.addEventListener('change', () => {
 const checkButton = document.getElementById('practice-check');
 checkButton.addEventListener('click', () => {
   const {status, hint} = assessAnswer(currentExercise.roots, practiceAnswer.value, noRealRoots.checked);
+  if (status === 'correct' && practiceChoice.selectedIndex >= 0) solvedSlots.add(practiceChoice.selectedIndex);
   editWork(status, true, hint);
   learningAnalytics?.action('check-answer');
 });
