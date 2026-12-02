@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-rLg/5U5Xjgc/cVyAezcEACWDPAIfYSREd8jleUYGzS0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-hURQLXF3Dop4H2vNpJIakrt23OxsaVYh+qXznFAH64k='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -265,6 +265,9 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
 .example-steps th, .example-steps td { padding:5px 4px; text-align:center; border-bottom:1px solid var(--hint-border); }
 .example-steps th { background:var(--surface-tinted); }
 .application-card svg { max-width:32rem; margin:10px auto; }
+@media (min-width:900px) {
+  .cube-explanation { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:24px; align-items:start; }
+}
 .example-point-label { fill:var(--text); stroke:var(--plot); stroke-width:4px; paint-order:stroke; font-weight:700; }
 #graph-figure .formula { margin:0; }
 #k { display:block; margin:6px 0; }
@@ -426,6 +429,43 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
       </li>
     </ol>
     <figcaption>Divreiz lielāka plūsma piepilda to pašu spaini divreiz īsākā laikā — 3 minūtēs. Izmantojam zaru, kur plūsma un laiks ir pozitīvi.</figcaption>
+  </figure>
+</details>
+<details class="worked-steps application-card" id="cube-card" data-polynomial>
+  <summary>Kur to izmanto dzīvē?</summary>
+  <p>Tev ir divas kubveida kastes. Mazākā kaste iekšpusē ir 2 dm gara, 2 dm plata un 2 dm augsta. Lielākajai kastei katrs no šiem izmēriem ir 4 dm. Kā tev šķiet — vai lielākajā kastē ietilpst divreiz vairāk ūdens?</p>
+  <button type="button" class="coefficient-reset" aria-expanded="false" aria-controls="cube-example">Parādīt piemēru grafikā</button>
+  <figure id="cube-example" hidden>
+    <h3 id="cube-steps-title">Aprēķins pa soļiem</h3>
+    <div class="cube-explanation">
+      <ol class="example-steps" aria-labelledby="cube-steps-title">
+        <li><strong>Kā saskaitīt litrus?</strong>
+          <p>Iedomājies kubiņu, kas ir 1 dm garš, 1 dm plats un 1 dm augsts. Viens decimetrs ir 10 centimetri. Šāds kubiņš aizņem 1 dm³ vietas. Tieši tikpat vietas aizņem viens litrs ūdens. Tātad varam saskaitīt, cik šādu kubiņu ietilpst katrā kastē.</p>
+        </li>
+        <li><strong>Cik kubiņu ietilpst mazākajā kastē?</strong>
+          <p>Uz kastes dibena saliec divas rindas, katrā pa diviem kubiņiem. Vienā slānī ir <span class="example-math">2 · 2 = 4</span> kubiņi. Kaste ir 2 dm augsta, tāpēc virs pirmā slāņa uzliec vēl vienu tādu pašu slāni. Kopā sanāk <span class="example-math">4 + 4 = 8</span> kubiņi. Mazākajā kastē ietilpst 8 litri ūdens.</p>
+        </li>
+        <li><strong>Kas mainās lielākajā kastē?</strong>
+          <p>Tagad uz dibena ir četras rindas, katrā pa četriem kubiņiem. Vienā slānī ir <span class="example-math">4 · 4 = 16</span> kubiņi. Kaste ir 4 dm augsta, tāpēc tajā ietilpst četri šādi slāņi. Kopā ir <span class="example-math">16 · 4 = 64</span> kubiņi jeb 64 litri. Salīdzini abas kastes: <span class="example-math">64 ÷ 8 = 8</span>. Kāpēc astoņas reizes? Gan garums, gan platums, gan augstums ir dubultojies. Tāpēc tilpums pieaug <span class="example-math">2 · 2 · 2 = 8</span> reizes.</p>
+        </li>
+        <li><strong>No kurienes rodas formula V = a³, un kā to lasīt grafikā?</strong>
+          <p>Ar a apzīmējam kastes iekšējās šķautnes garumu decimetros. Viena slāņa kubiņu skaitu ieguvām, reizinot garumu ar platumu. Lai iegūtu visas kastes tilpumu, reizinām arī ar augstumu. Kubam visi trīs izmēri ir vienādi, tāpēc <span class="example-math">V = a · a · a = a³</span>. Rezultāts ir kubikdecimetros, un <span class="example-math">1 dm³ = 1 L</span>.</p>
+          <p>Uz horizontālās ass atrodi 2 dm. Virzies augšup līdz līknei un tad pa kreisi līdz tilpuma asij. Tur nolasi 8 L. To nozīmē punkts <span class="example-math">(2; 8)</span>. Tāpat punkts <span class="example-math">(4; 64)</span> parāda, ka kastē ar 4 dm garu iekšējo šķautni ietilpst 64 L.</p>
+        </li>
+      </ol>
+      <div>
+        <p class="formula"><span>V = a³,</span> <span>a &gt; 0</span></p>
+        <svg viewBox="0 0 350 316" role="img" aria-labelledby="cube-title cube-desc">
+          <title id="cube-title">Kastes tilpums</title>
+          <desc id="cube-desc">Kubveida kastes tilpums atkarībā no iekšējās šķautnes garuma. Pie 2 dm tilpums ir 8 L, pie 4 dm — 64 L.</desc>
+          <g id="cube-grid"></g>
+          <g id="cube-axes" fill="var(--axis-label)" font-size="16"></g>
+          <path id="cube-curve" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+          <circle id="cube-origin" r="4" fill="var(--plot)" stroke="var(--accent)" stroke-width="2"></circle>
+          <g id="cube-points" font-size="18"></g>
+        </svg>
+      </div>
+    </div>
   </figure>
 </details>
 <figure id="graph-figure">
@@ -1895,8 +1935,8 @@ function hyperbolaBranch(k, xSign, view, plotX = U, plotY = V, anchor = 1) {
 }
 
 // Each example has its own axes. Zoom and grid settings belong to the student's graph.
-function drawExampleAxes(id, {xMax, yMax, xStep, yStep, yGridStep = yStep, xLabel, yLabel}) {
- const left = 38, right = 326, top = 32, bottom = 224;
+function drawExampleAxes(id, {xMax, yMax, xStep, yStep, yGridStep = yStep, xLabel, yLabel, bottom = 224}) {
+ const left = 38, right = 326, top = 32;
  const plotX = x => left + (right-left)*x/xMax;
  const plotY = y => bottom - (bottom-top)*y/yMax;
  drawGrid(document.getElementById(id+'-grid'), left, top, right-left, bottom-top, xMax/xStep, yMax/yGridStep, 1, 1);
@@ -1952,13 +1992,34 @@ function drawGardenGraph() {
  }
 }
 
+function drawCubeGraph() {
+ const yMax = 72;
+ const {plotX, plotY} = drawExampleAxes('cube', {xMax:5, yMax, xStep:1, yStep:8, bottom:260,
+  xLabel:'Iekšējās šķautnes garums (dm)', yLabel:'Tilpums (L)'});
+
+ // With evenly spaced horizontal control points and only the last height nonzero,
+ // this cubic Bézier traces V = a³ exactly up to the top of the plot.
+ const end = Math.cbrt(yMax);
+ const bottom = plotY(0);
+ const path = 'M'+plotX(0)+' '+bottom+' C'+plotX(end/3)+' '+bottom+' '+plotX(2*end/3)+' '+bottom+' '+plotX(end)+' '+plotY(yMax);
+ document.getElementById('cube-curve').setAttribute('d', path);
+ const origin = document.getElementById('cube-origin');
+ origin.setAttribute('cx', plotX(0));
+ origin.setAttribute('cy', bottom);
+ const points = document.getElementById('cube-points');
+ for (const a of [2, 4]) {
+  const volume = a**3;
+  drawExamplePoint(points, plotX(a), plotY(volume), '('+a+'; '+volume+')', {dx:-8, dy:-8, anchor:'end'});
+ }
+}
+
 const exampleCards = document.querySelectorAll('.application-card');
 function showExample(card, show) {
  if (show) pauseAnimations();
  card.querySelector('figure').hidden = !show;
  if (card.id === 'garden-card') {
   document.getElementById('controls-title').textContent = show ? 'Tavas formulas koeficienti' : '1. Izvēlies koeficientus';
- } else {
+ } else if (card.id === 'bucket-card') {
   document.getElementById('hyperbola-title').textContent = show ? 'Tavas formulas koeficients k' : '1. Izvēlies koeficientu';
  }
  document.getElementById('graph-title').textContent = show ? card.querySelector('svg title').textContent : '2. Izpēti grafiku';
@@ -1978,10 +2039,11 @@ function closeExampleCards() {
  restoreOwnGraph();
  for (const card of exampleCards) card.open = false;
 }
+const exampleRenderers = {'garden-card':drawGardenGraph, 'bucket-card':drawBucketGraph, 'cube-card':drawCubeGraph};
 for (const card of exampleCards) {
  const button = card.querySelector('button');
  const figure = card.querySelector('figure');
- button.addEventListener('click', card.id === 'garden-card' ? drawGardenGraph : drawBucketGraph, {once:true});
+ button.addEventListener('click', exampleRenderers[card.id], {once:true});
  button.addEventListener('click', () => showExample(card, figure.hidden));
  card.addEventListener('toggle', () => { if (!card.open && !figure.hidden) showExample(card, false); });
 }
