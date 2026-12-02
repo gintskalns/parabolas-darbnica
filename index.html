@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-yQlWNWocabFPih/XEKdE8y3tYk2HOXMOYA2JkTTuHmI='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-VlaLsk38MZCyXkxpyGLH0WXmq2dBLOZDQWJxonpMMus='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -251,12 +251,14 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
 [data-family="hyperbola"] #current-formula { color:var(--hyperbola); }
 [data-family="parabola"] #current-formula { color:var(--curve); }
 #graph-figure { margin:12px 0 0; }
-#bucket-card { background:var(--hint-surface); border-color:var(--hint-border); }
-#bucket-card p { margin:10px 0; }
-#bucket-example { margin:14px 0 0; }
+.application-card { background:var(--hint-surface); border-color:var(--hint-border); }
+.application-card p { margin:10px 0; }
+.application-card figure { margin:14px 0 0; }
 #bucket-example .formula { color:var(--hyperbola); }
-#bucket-example svg { max-width:32rem; margin:10px auto; }
-.bucket-point-label { fill:var(--text); stroke:var(--plot); stroke-width:4px; paint-order:stroke; font-weight:700; }
+#garden-example .formula { color:var(--curve); }
+#garden-example .formula span { white-space:nowrap; }
+.application-card svg { max-width:32rem; margin:10px auto; }
+.example-point-label { fill:var(--text); stroke:var(--plot); stroke-width:4px; paint-order:stroke; font-weight:700; }
 #graph-figure .formula { margin:0; }
 #k { display:block; margin:6px 0; }
 .asymptote-label { fill:var(--axis-label); stroke:var(--plot); stroke-width:4px; paint-order:stroke; font-size:17px; }
@@ -328,7 +330,26 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
 <label class="fit-choice"><input id="show-grid" type="checkbox" autocomplete="off" checked aria-controls="grid" aria-describedby="grid-help"> Rādīt režģi</label>
 <p id="grid-help" class="hint">Paslēpj tikai palīglīnijas; asis un to atzīmes paliek redzamas.</p>
 </div>
-<details class="worked-steps" id="bucket-card" data-hyperbola>
+<details class="worked-steps application-card" id="garden-card" data-parabola>
+  <summary>Kur to izmanto dzīvē?</summary>
+  <p>Tev ir 20 metri žoga taisnstūra dobes četrām malām. Kādu platumu un garumu tu izvēlētos, lai dobes laukums būtu vislielākais?</p>
+  <button type="button" class="coefficient-reset" aria-expanded="false" aria-controls="garden-example">Parādīt piemēru grafikā</button>
+  <figure id="garden-example" hidden>
+    <p>Žogs ietver divus platumus un divus garumus. Tātad platuma un garuma summa ir 20 ÷ 2 = 10 m. Ja platums ir x metri, garums ir 10 − x metri.</p>
+    <p class="formula"><span>A(x) = x(10 − x),</span> <span>0 &lt; x &lt; 10</span></p>
+    <svg viewBox="0 0 350 280" role="img" aria-labelledby="garden-title garden-desc">
+      <title id="garden-title">Dobes laukums atkarībā no platuma</title>
+      <desc id="garden-desc">Parabolas loks no 0 līdz 10 m ar atvērtiem galapunktiem. Pie 2 m platuma laukums ir 16 m². Virsotne ir pie 5 m platuma un 25 m² laukuma.</desc>
+      <g id="garden-grid"></g>
+      <g id="garden-axes" fill="var(--axis-label)" font-size="16"></g>
+      <path id="garden-curve" fill="none" stroke="var(--curve)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+      <g id="garden-endpoints" fill="var(--plot)" stroke="var(--curve)" stroke-width="2"></g>
+      <g id="garden-points" font-size="18"></g>
+    </svg>
+    <figcaption>2 × 8 m dobei ir 16 m². Ar to pašu žogu 5 × 5 m dobei iegūst 25 m². Tas ir lielākais iespējamais laukums.</figcaption>
+  </figure>
+</details>
+<details class="worked-steps application-card" id="bucket-card" data-hyperbola>
   <summary>Kur to izmanto dzīvē?</summary>
   <p>Tukšā 12 litru spainī ik minūti ietek 2 litri ūdens. Tas piepildās 6 minūtēs. Cik ilgā laikā spainis piepildīsies, ja ik minūti tajā ietecēs 4 litri? Kurš hiperbolas zars raksturo šo situāciju?</p>
   <button type="button" class="coefficient-reset" id="bucket-toggle" aria-expanded="false" aria-controls="bucket-example">Parādīt piemēru grafikā</button>
@@ -364,7 +385,7 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
 <figcaption data-hyperbola id="hyperbola-legend" class="legend"></figcaption>
 <figcaption data-polynomial id="polynomial-status" class="legend" role="status"></figcaption>
 </figure>
-<div data-parabola>
+<div id="explorer-graph-notes" data-parabola>
 <p class="legend">Krāsainā līkne rāda y = ax² + bx + c. Saknes ir krustpunkti ar x asi; tās var atrasties arī ārpus attēla.</p>
 <div id="intercept-legend" class="legend">
  <p><strong class="root-symbol">○ Saknes</strong> · <strong class="y-symbol">□ Y ass krustpunkts</strong></p>
@@ -1811,50 +1832,95 @@ function hyperbolaBranch(k, xSign, view, plotX = U, plotY = V, anchor = 1) {
  }).join(' ');
 }
 
-// The example has a fixed scale. Keep the student's coefficient, viewport and graph intact.
-const bucketCard = document.getElementById('bucket-card');
-const bucketToggle = document.getElementById('bucket-toggle');
-const bucketExample = document.getElementById('bucket-example');
+// Each example has its own axes. Zoom and grid settings belong to the student's graph.
+function drawExampleAxes(id, {xMax, yMax, xStep, yStep, yGridStep = yStep, xLabel, yLabel}) {
+ const left = 38, right = 326, top = 32, bottom = 224;
+ const plotX = x => left + (right-left)*x/xMax;
+ const plotY = y => bottom - (bottom-top)*y/yMax;
+ drawGrid(document.getElementById(id+'-grid'), left, top, right-left, bottom-top, xMax/xStep, yMax/yGridStep, 1, 1);
+ const axes = document.getElementById(id+'-axes');
+ axes.append(svgElement('path', {d:'M'+left+' '+top+' V'+bottom+' H'+right, fill:'none', stroke:'var(--axis)', 'stroke-width':2}));
+ for (let x = 0; x <= xMax; x += xStep) {
+  axes.append(svgElement('text', {x:plotX(x), y:bottom+20, 'text-anchor':'middle'}, x));
+ }
+ for (let y = yStep; y <= yMax; y += yStep) {
+  axes.append(svgElement('text', {x:left-8, y:plotY(y)+5, 'text-anchor':'end'}, y));
+ }
+ axes.append(svgElement('text', {x:left, y:top-10}, yLabel));
+ axes.append(svgElement('text', {x:right, y:bottom+46, 'text-anchor':'end'}, xLabel));
+ return {plotX, plotY};
+}
+
+function drawExamplePoint(group, x, y, label, {dx=9, dy=-6, anchor='start'} = {}) {
+ group.append(svgElement('circle', {cx:x, cy:y, r:5, fill:'var(--point-blue)'}));
+ group.append(svgElement('text', {x:x+dx, y:y+dy, 'text-anchor':anchor, class:'example-point-label'}, label));
+}
+
 function drawBucketGraph() {
  const capacity = 12;
  const view = {xMin:0, xMax:6, yMin:0, yMax:8};
- const plotQ = q => 38 + 48*q;
- const plotT = t => 224 - 24*t;
- const left = plotQ(0), right = plotQ(view.xMax);
- const bottom = plotT(0), top = plotT(view.yMax);
- drawGrid(document.getElementById('bucket-grid'), left, top, right-left, bottom-top, 6, 8, 1, 1);
- const axes = document.getElementById('bucket-axes');
- axes.append(svgElement('path', {d:'M'+left+' '+top+' V'+bottom+' H'+right, fill:'none', stroke:'var(--axis)', 'stroke-width':2}));
- for (let q = 0; q <= view.xMax; q++) {
-  axes.append(svgElement('text', {x:plotQ(q), y:bottom+20, 'text-anchor':'middle'}, q));
- }
- for (let t = 2; t <= view.yMax; t += 2) {
-  axes.append(svgElement('text', {x:left-8, y:plotT(t)+5, 'text-anchor':'end'}, t));
- }
- axes.append(svgElement('text', {x:left, y:top-10}, 'Laiks (min)'));
- axes.append(svgElement('text', {x:right, y:bottom+46, 'text-anchor':'end'}, 'Ūdens plūsma (L/min)'));
-
- document.getElementById('bucket-curve').setAttribute('d', hyperbolaBranch(capacity, 1, view, plotQ, plotT));
+ const {plotX, plotY} = drawExampleAxes('bucket', {...view, xStep:1, yStep:2, yGridStep:1,
+  xLabel:'Ūdens plūsma (L/min)', yLabel:'Laiks (min)'});
+ document.getElementById('bucket-curve').setAttribute('d', hyperbolaBranch(capacity, 1, view, plotX, plotY));
  const points = document.getElementById('bucket-points');
  for (const q of [2, 4]) {
   const t = capacity/q;
-  points.append(svgElement('circle', {cx:plotQ(q), cy:plotT(t), r:5, fill:'var(--point-blue)'}));
-  points.append(svgElement('text', {x:plotQ(q)+9, y:plotT(t)-6, class:'bucket-point-label'}, '('+q+'; '+t+')'));
+  drawExamplePoint(points, plotX(q), plotY(t), '('+q+'; '+t+')');
  }
 }
-function showBucketExample(show) {
- bucketExample.hidden = !show;
- for (const id of ['graph-figure', 'explorer-graph-controls', 'viewport-range']) document.getElementById(id).hidden = show;
- bucketToggle.textContent = show ? 'Atgriezties pie savas formulas' : 'Parādīt piemēru grafikā';
- bucketToggle.setAttribute('aria-expanded', String(show));
+
+function drawGardenGraph() {
+ const halfPerimeter = 10;
+ const area = x => x*(halfPerimeter-x);
+ const midpoint = halfPerimeter/2;
+ const {plotX, plotY} = drawExampleAxes('garden', {xMax:halfPerimeter, yMax:30, xStep:2, yStep:5,
+  xLabel:'Platums (m)', yLabel:'Laukums (m²)'});
+
+ // A quadratic Bézier with both ends at zero reaches half its control height at the midpoint.
+ const start = [plotX(0), plotY(0)], end = [plotX(halfPerimeter), plotY(0)];
+ const control = [plotX(midpoint), plotY(2*area(midpoint))];
+ document.getElementById('garden-curve').setAttribute('d', 'M'+start+' Q'+control+' '+end);
+ const endpoints = document.getElementById('garden-endpoints');
+ for (const [cx, cy] of [start, end]) endpoints.append(svgElement('circle', {cx, cy, r:4}));
+ const points = document.getElementById('garden-points');
+ for (const x of [2, midpoint]) {
+  const y = area(x);
+  const position = x === midpoint ? {dx:0, dy:-10, anchor:'middle'} : {dy:20};
+  drawExamplePoint(points, plotX(x), plotY(y), '('+x+'; '+y+')', position);
+ }
+}
+
+const exampleCards = document.querySelectorAll('.application-card');
+function showExample(card, show) {
+ if (show) pauseAnimations();
+ card.querySelector('figure').hidden = !show;
+ for (const id of ['graph-figure', 'explorer-graph-controls', 'explorer-graph-notes', 'viewport-range']) {
+  document.getElementById(id).hidden = show;
+ }
+ const button = card.querySelector('button');
+ button.textContent = show ? 'Atgriezties pie savas formulas' : 'Parādīt piemēru grafikā';
+ button.setAttribute('aria-expanded', String(show));
 }
 function restoreOwnGraph() {
- if (!bucketExample.hidden) showBucketExample(false);
+ for (const card of exampleCards) {
+  if (!card.querySelector('figure').hidden) showExample(card, false);
+ }
 }
-bucketToggle.addEventListener('click', drawBucketGraph, {once:true});
-bucketToggle.addEventListener('click', () => showBucketExample(bucketExample.hidden));
-bucketCard.addEventListener('toggle', () => { if (!bucketCard.open) restoreOwnGraph(); });
-for (const field of [studentFormula, kField, kSlider]) field.addEventListener('input', restoreOwnGraph);
+function closeExampleCards() {
+ restoreOwnGraph();
+ for (const card of exampleCards) card.open = false;
+}
+for (const card of exampleCards) {
+ const button = card.querySelector('button');
+ const figure = card.querySelector('figure');
+ button.addEventListener('click', card.id === 'garden-card' ? drawGardenGraph : drawBucketGraph, {once:true});
+ button.addEventListener('click', () => showExample(card, figure.hidden));
+ card.addEventListener('toggle', () => { if (!card.open && !figure.hidden) showExample(card, false); });
+}
+document.getElementById('explorer-view').addEventListener('input', restoreOwnGraph);
+for (const button of [coefficientAnimationButton, document.getElementById('coefficient-reset')]) {
+ button.addEventListener('click', restoreOwnGraph);
+}
 
 function updateHyperbola() {
  let coefficient;
@@ -1923,8 +1989,7 @@ function updatePolynomial() {
 }
 
 function setWorkshopFamily(family) {
- bucketCard.open = false;
- restoreOwnGraph();
+ closeExampleCards();
  pauseAnimations();
  endPointDrag();
  workshop.dataset.family = family;
@@ -2146,8 +2211,7 @@ function chooseView(mode) {
  }
  if (exploring) update();
  else {
-  bucketCard.open = false;
-  restoreOwnGraph();
+  closeExampleCards();
   pauseAnimations();
   endPointDrag();
  }
