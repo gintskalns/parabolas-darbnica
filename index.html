@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-RGBLKx0iApM1GTRTYLcIEdd6Fcj6gCZYC8QVI/fQSX8='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-jTbvKnEwMeQP+/R786FM5aq+1r6AjjEbS61iDH9IsBE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -237,6 +237,13 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .family-picker button { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; min-height:44px; border:1px solid var(--control-border); border-radius:9px; background:var(--surface); color:var(--text); font:inherit; cursor:pointer; }
 .family-picker button[aria-pressed="true"] { border-color:currentColor; font-weight:700; background:var(--surface-tinted); }
 .family-picker svg { width:27px; height:24px; margin:0; background:transparent; }
+.formula-entry { margin:0 0 18px; max-width:32rem; }
+.formula-entry label { font-weight:700; }
+.formula-entry .hint { margin:4px 0 8px; }
+.formula-entry-row { display:flex; align-items:stretch; gap:8px; }
+.formula-entry-row input { min-width:0; }
+#formula-feedback { color:var(--error-text); margin:6px 0 0; }
+#formula-feedback:empty { margin:0; }
 [data-family="parabola"] [data-hyperbola], [data-family="hyperbola"] [data-parabola] { display:none; }
 [data-family="hyperbola"] #current-formula { color:var(--hyperbola); }
 [data-family="parabola"] #current-formula { color:var(--curve); }
@@ -278,6 +285,15 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
     <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 14 C9 15 11 15 12 23 M16 1 C17 9 19 9 26 10" fill="none" stroke="var(--hyperbola)" stroke-width="2.5"/></svg>Hiperbola
   </button>
 </div>
+<form id="formula-entry" class="formula-entry" data-parabola>
+  <label for="student-formula">Sava formula</label>
+  <p class="hint" id="formula-example">Piemērs: 2x² − 3x + 1</p>
+  <div class="formula-entry-row">
+    <input id="student-formula" type="text" maxlength="512" autocomplete="off" spellcheck="false" aria-describedby="formula-example formula-feedback">
+    <button class="coefficient-reset" type="submit">Uzzīmēt</button>
+  </div>
+  <p id="formula-feedback" role="status"></p>
+</form>
 <div class="workspace">
 <section class="card" data-hyperbola aria-labelledby="hyperbola-title">
   <h2 id="hyperbola-title">1. Izvēlies koeficientu</h2>
@@ -652,6 +668,57 @@ function drawViewport(){
 function changeZoom(level){if(Math.abs(level)>3||!safeView(bounds(level)))return;endPointDrag();viewport.level=level;drawViewport();update();}
 const inputs=['a','b','c'].map(id=>document.getElementById(id));
 const currentFormula=document.getElementById('current-formula');
+const studentFormula = document.getElementById('student-formula');
+const formulaFeedback = document.getElementById('formula-feedback');
+let lastPlottedExpression = null;
+
+function readQuadraticFormula(text) {
+ const expression = text.trim().replace(/^y\s*=\s*/i, '').replaceAll('−', '-').replaceAll(',', '.');
+ if (!expression) throw new Error('Ievadi kvadrātfunkcijas formulu.');
+ if (expression.endsWith('-')) throw new Error('Aiz mīnusa zīmes trūkst locekļa.');
+ if (expression.endsWith('+')) throw new Error('Aiz plusa zīmes trūkst locekļa.');
+
+ // Split only at term boundaries. Spaces inside a number must not join its digits.
+ const terms = expression.split(/(?=[+-])/);
+ const coefficients = ['0', '0', '0'].map(parseDecimal);
+ for (const term of terms) {
+  const match = /^([+-]?)\s*(\d+(?:\.\d+)?|\.\d+)?\s*(x(?:\s*(?:²|\^\s*2))?)?$/i.exec(term.trim());
+  if (!match || (!match[2] && !match[3])) {
+   throw new Error('Pārbaudi locekli «' + term.trim() + '». Lieto skaitli, x vai x².');
+  }
+  const [, sign, number, variable] = match;
+  const index = !variable ? 2 : variable.length === 1 ? 1 : 0;
+  coefficients[index] = decimalAdd(coefficients[index], parseDecimal(sign + (number || '1')));
+ }
+ if (coefficients[0].n === 0n) throw new Error('Kvadrātfunkcijā koeficientam pie x² jābūt atšķirīgam no nulles.');
+
+ const values = coefficients.map(value => workedDecimal(value, false).replace('−', '-'));
+ decimalAnalysis(values); // Validate all three before changing the displayed graph.
+ return values;
+}
+
+function clearFormulaFeedback() {
+ studentFormula.removeAttribute('aria-invalid');
+ formulaFeedback.textContent = '';
+}
+studentFormula.addEventListener('input', () => {
+ pauseAnimations();
+ clearFormulaFeedback();
+});
+document.getElementById('formula-entry').addEventListener('submit', event => {
+ event.preventDefault();
+ let values;
+ try {
+  values = readQuadraticFormula(studentFormula.value);
+ } catch (problem) {
+  studentFormula.setAttribute('aria-invalid', 'true');
+  formulaFeedback.textContent = problem.message;
+  return;
+ }
+ clearFormulaFeedback();
+ inputs.forEach((field, index) => { field.value = values[index]; });
+ update();
+});
 function polynomialText(coefficients,scientific=false,operand='x'){
  const terms=[];
  coefficients.forEach((coefficient,index)=>{
@@ -1735,7 +1802,14 @@ function update({animationFrame=false}={}){
  let analysis;
  try{analysis=decimalAnalysis(inputs.map(input=>input.value));}
  catch{renderForms(null,[],null,DECIMAL_LIMIT);renderIntercepts(null,[],DECIMAL_LIMIT);renderWorkedSteps(null,null,null,DECIMAL_LIMIT);error.textContent=DECIMAL_LIMIT;kind.textContent='Skaitliskā robeža';disc.textContent='Nav pieejams';roots.textContent='Sakņu skaits nav noteikts skaitliskās robežas dēļ.';curve.setAttribute('d','');clearExtrema();symmetryLegend.textContent='Simetrijas ass nav pieejama skaitlisko robežu dēļ.';updatePoint();return;}
- currentFormula.textContent='Parabola · y = '+practiceDecimalCommas(polynomialText(analysis.coefficients));
+ const expression = practiceDecimalCommas(polynomialText(analysis.coefficients));
+ currentFormula.textContent='Parabola · y = '+expression;
+ // Preserve a draft on zoom or pan. A new set of coefficients starts a new formula.
+ if (expression !== lastPlottedExpression) {
+  studentFormula.value = expression;
+  clearFormulaFeedback();
+  lastPlottedExpression = expression;
+ }
  const rootValues=decimalRoots(analysis);
  // Precīzo D klasificējam pirms pārvēršanas par peldošā komata skaitli.
  if(a===0){
