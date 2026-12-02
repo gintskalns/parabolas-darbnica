@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-8vaOqbNsbPcJxRhFenJL264CKzv9NP7g+a4Ec4wttKk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-Jhncsx0u/LqRmo/+msqQtJ+eHwL4C/8PMYZ8vbkGyAk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -244,7 +244,10 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .formula-entry-row input { min-width:0; }
 #formula-feedback { color:var(--error-text); margin:6px 0 0; }
 #formula-feedback:empty { margin:0; }
-[data-family="parabola"] [data-hyperbola], [data-family="hyperbola"] [data-parabola] { display:none; }
+main:not([data-family="hyperbola"]) [data-hyperbola],
+main:not([data-family="parabola"]) [data-parabola],
+main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
+[data-family="polynomial"] .workspace { grid-template-columns:minmax(0,1fr); }
 [data-family="hyperbola"] #current-formula { color:var(--hyperbola); }
 [data-family="parabola"] #current-formula { color:var(--curve); }
 #graph-figure { margin:12px 0 0; }
@@ -274,6 +277,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   <button type="button" value="hyperbola" aria-pressed="false">
     <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 14 C9 15 11 15 12 23 M16 1 C17 9 19 9 26 10" fill="none" stroke="var(--hyperbola)" stroke-width="2.5"/></svg>Hiperbola
   </button>
+  <button type="button" value="polynomial" aria-pressed="false">
+    <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M3 22 C9 3 19 21 25 2" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg>Polinoms
+  </button>
 </div>
 <h1 id="workshop-title">Parabolas darbnīca</h1>
 <div class="view-switch" role="group" aria-label="Darba režīms">
@@ -288,7 +294,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 <div id="explorer-view" hidden>
 <form id="formula-entry" class="formula-entry">
   <label for="student-formula">Sava formula</label>
-  <p class="hint" id="formula-example">Piemēri: 2x²−3x+1 un 2/x. Lai ievadītu x², raksti x2 vai x^2.</p>
+  <p class="hint" id="formula-example">Piemēri: x^3+2x+1, 2x²−3x+1 un 2/x. Pakāpi raksti ar ^, piemēram, x^4. Kvadrātam der arī x2.</p>
   <div class="formula-entry-row">
     <input id="student-formula" type="text" maxlength="512" autocomplete="off" spellcheck="false" aria-describedby="formula-example formula-feedback">
     <button class="coefficient-reset" type="submit">Uzzīmēt</button>
@@ -323,6 +329,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
  <circle id="root-marker-2" r="8.874119674649425" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></circle>
 </g>
 <polygon id="vertex-marker" fill="none" stroke="var(--vertex)" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></polygon><circle id="point-marker" r="5" fill="var(--point-blue)" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></circle></g>
+<path id="polynomial-curve" data-polynomial clip-path="url(#plot-clip)" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
 <g data-hyperbola clip-path="url(#plot-clip)">
   <g id="hyperbola-branches" fill="none" stroke="var(--hyperbola)" stroke-width="2.6">
     <path id="negative-x-branch" vector-effect="non-scaling-stroke"></path>
@@ -331,6 +338,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   <g id="asymptote-labels" class="asymptote-label"></g>
 </g></svg>
 <figcaption data-hyperbola id="hyperbola-legend" class="legend"></figcaption>
+<figcaption data-polynomial id="polynomial-status" class="legend" role="status"></figcaption>
 </figure>
 <div data-parabola>
 <p class="legend">Krāsainā līkne rāda y = ax² + bx + c. Saknes ir krustpunkti ar x asi; tās var atrasties arī ārpus attēla.</p>
@@ -678,27 +686,32 @@ const studentFormula = document.getElementById('student-formula');
 const formulaFeedback = document.getElementById('formula-feedback');
 let lastPlottedExpression = null;
 
-function readQuadraticFormula(expression) {
+const superscriptDigits = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const maxPolynomialDegree = 99;
+function readPolynomial(expression) {
  if (expression.endsWith('-')) throw new Error('Aiz mīnusa zīmes trūkst locekļa.');
  if (expression.endsWith('+')) throw new Error('Aiz plusa zīmes trūkst locekļa.');
 
  // Split only at term boundaries. Spaces inside a number must not join its digits.
  const terms = expression.split(/(?=[+-])/);
- const coefficients = ['0', '0', '0'].map(parseDecimal);
+ const powers = new Map();
  for (const term of terms) {
-  const match = /^([+-]?)\s*(\d+(?:\.\d+)?|\.\d+)?\s*(x(?:2|\s*(?:²|\^\s*2))?)?$/i.exec(term.trim());
+  const typed = term.trim().replace(/x2$/i, 'x^2').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,
+   digits => '^' + [...digits].map(digit => superscriptDigits.indexOf(digit)).join(''));
+  const match = /^([+-]?)\s*(\d+(?:\.\d+)?|\.\d+)?\s*(?:(x)(?:\s*\^\s*(\d+))?)?$/i.exec(typed);
   if (!match || (!match[2] && !match[3])) {
-   throw new Error('Pārbaudi locekli «' + term.trim() + '». Lieto skaitli, x vai x².');
+   throw new Error('Pārbaudi locekli «' + term.trim() + '». Pakāpei lieto veselu skaitli no 0 līdz ' + maxPolynomialDegree + ', piemēram, x^3.');
   }
-  const [, sign, number, variable] = match;
-  const index = !variable ? 2 : variable.length === 1 ? 1 : 0;
-  coefficients[index] = decimalAdd(coefficients[index], parseDecimal(sign + (number || '1')));
+  const [, sign, number, variable, exponent] = match;
+  const power = variable ? Number(exponent ?? 1) : 0;
+  if (power > maxPolynomialDegree) throw new Error('Lielākā atbalstītā pakāpe ir ' + maxPolynomialDegree + '.');
+  const coefficient = parseDecimal(sign + (number || '1'));
+  powers.set(power, decimalAdd(powers.get(power) ?? parseDecimal('0'), coefficient));
  }
- if (coefficients[0].n === 0n) throw new Error('Kvadrātfunkcijā koeficientam pie x² jābūt atšķirīgam no nulles.');
-
- const values = coefficients.map(value => workedDecimal(value, false).replace('−', '-'));
- decimalAnalysis(values); // Validate all three before changing the displayed graph.
- return values;
+ const degree = Math.max(0, ...[...powers.keys()].filter(power => powers.get(power).n !== 0n));
+ const coefficients = Array.from({length:degree+1}, (_,i) => powers.get(degree-i) ?? parseDecimal('0'));
+ if (!coefficients.every(c => Number.isFinite(decimalFinite(c)))) throw new Error(DECIMAL_LIMIT);
+ return coefficients;
 }
 
 function clearFormulaFeedback() {
@@ -735,21 +748,30 @@ studentFormula.addEventListener('input', () => {
 document.getElementById('formula-entry').addEventListener('submit', event => {
  event.preventDefault();
  const expression = studentFormula.value.trim().replace(/^y\s*=\s*/i, '').replaceAll('−', '-').replaceAll(',', '.');
- const hyperbola = expression.includes('/');
+ let family;
  try {
-  if (!expression) throw new Error('Ievadi kvadrātfunkcijas vai hiperbolas formulu.');
-  if (hyperbola) {
+  if (!expression) throw new Error('Ievadi funkcijas formulu.');
+  if (expression.includes('/')) {
    kField.value = readHyperbolaFormula(expression);
+   family = 'hyperbola';
   } else {
-   const values = readQuadraticFormula(expression);
-   inputs.forEach((field, index) => { field.value = values[index]; });
+   const coefficients = readPolynomial(expression);
+   if (coefficients.length === 3) {
+    const values = coefficients.map(value => workedDecimal(value, false).replace('−', '-'));
+    decimalAnalysis(values);
+    inputs.forEach((field, index) => { field.value = values[index]; });
+    family = 'parabola';
+   } else {
+    explorerPolynomial = coefficients;
+    family = 'polynomial';
+   }
   }
  } catch (problem) {
   studentFormula.setAttribute('aria-invalid', 'true');
   formulaFeedback.textContent = problem.message;
   return;
  }
- selectFamily(hyperbola ? 'hyperbola' : 'parabola');
+ selectFamily(family);
 });
 function polynomialText(coefficients,scientific=false,operand='x'){
  const terms=[];
@@ -759,7 +781,9 @@ function polynomialText(coefficients,scientific=false,operand='x'){
   const digits=(negative?-coefficient.n:coefficient.n).toString();
   const magnitude=workedDecimal({n:negative?-coefficient.n:coefficient.n,e:coefficient.e},scientific);
   const unit=coefficient.e===0&&digits==='1';
-  const variable=index===0?operand+'²':index===1?operand:'';
+  const power=coefficients.length-1-index;
+  const exponent=power>1?[...String(power)].map(digit=>superscriptDigits[Number(digit)]).join(''):'';
+  const variable=power?operand+exponent:'';
   let separator='';
   if(variable&&!unit){
    if(operand!=='x')separator='·';
@@ -1728,6 +1752,7 @@ function renderForms(analysis,rootValues,vertexValues,message=''){
 const workshop = document.querySelector('main');
 const workshopTitle = document.getElementById('workshop-title');
 const familyButtons = workshop.querySelectorAll('.family-picker button');
+let explorerPolynomial = readPolynomial('x^3+2x+1');
 const kField = document.getElementById('k');
 const kSlider = document.getElementById('k-slider');
 const parabolaDescription = graph.getAttribute('aria-describedby');
@@ -1799,25 +1824,55 @@ function updateHyperbola() {
   : status.textContent;
 }
 
+function updatePolynomial() {
+ const expression = practiceDecimalCommas(polynomialText(explorerPolynomial));
+ currentFormula.textContent = 'Polinoms · y = ' + expression;
+ syncFormulaEntry(expression);
+ const coefficients = explorerPolynomial.map(decimalNumber);
+ const view = bounds();
+ const path = [];
+ // Sample across the current viewport. Horner's rule evaluates the same terms shown above.
+ let previous, connected = false;
+ for (let i = 0; i <= 800; i++) {
+  const x = view.xMin + (view.xMax - view.xMin) * i / 800;
+  const y = coefficients.reduce((sum, coefficient) => sum * x + coefficient, 0);
+  // Keep far-offscreen coordinates representable by SVG. The plot clips crossing segments.
+  const v = Math.max(-1e7, Math.min(1e7, V(y)));
+  const point = {u:U(x), v};
+  if (previous && !Number.isNaN(v) && !Number.isNaN(previous.v) &&
+      !(v < 20 && previous.v < 20) && !(v > 350 && previous.v > 350)) {
+   if (!connected) path.push('M' + previous.u + ',' + previous.v);
+   path.push('L' + point.u + ',' + v);
+   connected = true;
+  } else {
+   connected = false;
+  }
+  previous = point;
+ }
+ document.getElementById('polynomial-curve').setAttribute('d', path.join(' '));
+ document.getElementById('polynomial-status').textContent = path.length ? '' : 'Šajā grafika logā līkne nav redzama.';
+}
+
 function setWorkshopFamily(family) {
  pauseAnimations();
  endPointDrag();
  workshop.dataset.family = family;
  for (const option of familyButtons) option.setAttribute('aria-pressed', String(option.value === family));
  const hyperbola = family === 'hyperbola';
- workshopTitle.textContent = hyperbola ? 'Hiperbolas darbnīca' : 'Parabolas darbnīca';
- document.title = workshopTitle.textContent;
- graph.setAttribute('aria-describedby', hyperbola ? 'hyperbola-legend' : parabolaDescription);
- document.getElementById('svg-title').textContent = hyperbola ? 'Hiperbolas grafiks' : 'Funkcijas grafiks';
+ const titles = {parabola:'Parabolas darbnīca', hyperbola:'Hiperbolas darbnīca', polynomial:'Polinomu darbnīca'};
+ workshopTitle.textContent = titles[family];
+ document.title = titles[family];
+ graph.setAttribute('aria-describedby', hyperbola ? 'hyperbola-legend' : family === 'polynomial' ? 'current-formula' : parabolaDescription);
+ document.getElementById('svg-title').textContent = hyperbola ? 'Hiperbolas grafiks' : family === 'polynomial' ? 'Polinoma grafiks' : 'Funkcijas grafiks';
  graph.classList.remove('has-asymptotes');
  studentFormula.value = '';
  lastPlottedExpression = null;
  clearFormulaFeedback();
 }
 function selectFamily(family) {
- if (practiceView.hidden) {
+ if (practiceView.hidden || family === 'polynomial') {
   setWorkshopFamily(family);
-  update();
+  chooseView('explore');
  } else {
   switchPracticeSeries(family);
  }
@@ -1832,6 +1887,7 @@ kSlider.addEventListener('input', () => {
 });
 
 function update({animationFrame=false}={}){
+ if (workshop.dataset.family === 'polynomial') { updatePolynomial(); return; }
  if (workshop.dataset.family === 'hyperbola') { updateHyperbola(); return; }
  // Redraw the independent snapshot with the same viewport, even for invalid inputs.
  syncComparison();
@@ -2559,6 +2615,10 @@ function persistWork() {
   }
 }
 function switchPracticeMode(mode) {
+  if (workshop.dataset.family === 'polynomial') {
+    // Polynomial graphs belong to the explorer. Resume the last practice family.
+    setWorkshopFamily(series === pointSeries ? 'hyperbola' : 'parabola');
+  }
   switchPracticeSeries(workshop.dataset.family);
   if (practiceMode !== mode) {
     practiceMode = mode;
