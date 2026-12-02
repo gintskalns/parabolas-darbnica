@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-HrEqdk8BdqyxbjxDXOuxnLF5va+5EfVbhtQO+8wbPng='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-93iRdLzDl5S9k2ht1N3m72t2s0MpbM2/4w3HVo14byA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -233,7 +233,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   .practice-head { margin-bottom: 12px; }
   .practice-card { padding: 16px; }
 }
-.family-picker { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.family-picker { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
 .family-picker button { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; min-height:44px; border:1px solid var(--control-border); border-radius:9px; background:var(--surface); color:var(--text); font:inherit; cursor:pointer; }
 .family-picker button[aria-pressed="true"] { border-color:currentColor; font-weight:700; background:var(--surface-tinted); }
 .family-picker svg { width:27px; height:24px; margin:0; background:transparent; }
@@ -255,10 +255,10 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 </style>
 </head>
 <body>
-<main>
+<main data-family="parabola">
 <header>
 <div class="header-top">
-  <div><div class="eyebrow">MATEMĀTIKAS LABORATORIJA · 01</div><h1>Parabolas darbnīca</h1></div>
+  <div class="eyebrow">MATEMĀTIKAS LABORATORIJA</div>
   <div class="appearance">
     <label for="appearance">Izskats</label>
     <select id="appearance">
@@ -267,16 +267,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
     </select>
   </div>
 </div>
-<div class="view-switch" role="group" aria-label="Darba režīms">
-  <button id="show-practice" type="button" aria-pressed="true" aria-controls="practice-view">Risini pats</button>
-  <button id="show-answer-only" type="button" aria-pressed="false" aria-controls="practice-view">Tikai atbilde</button>
-  <button id="show-explorer" type="button" aria-pressed="false" aria-controls="explorer-view">Izpēti funkciju</button>
-</div></header>
-<div id="analytics-settings" hidden>
-  <label class="fit-choice"><input type="checkbox" id="analytics-opt-out" autocomplete="off"> Neuzskaitīt šo pārlūku</label>
-  <span id="analytics-status" class="hint" role="status"></span>
-</div>
-<div id="explorer-view" data-family="parabola" hidden>
 <div class="family-picker" role="group" aria-label="Funkciju saime">
   <button type="button" value="parabola" aria-pressed="true">
     <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 3 Q14 39 26 3" fill="none" stroke="var(--curve)" stroke-width="2.5"/></svg>Parabola
@@ -285,6 +275,17 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
     <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 14 C9 15 11 15 12 23 M16 1 C17 9 19 9 26 10" fill="none" stroke="var(--hyperbola)" stroke-width="2.5"/></svg>Hiperbola
   </button>
 </div>
+<h1 id="workshop-title">Parabolas darbnīca</h1>
+<div class="view-switch" role="group" aria-label="Darba režīms">
+  <button id="show-practice" data-parabola type="button" aria-pressed="true" aria-controls="practice-view">Risini pats</button>
+  <button id="show-answer-only" data-parabola type="button" aria-pressed="false" aria-controls="practice-view">Tikai atbilde</button>
+  <button id="show-explorer" type="button" aria-pressed="false" aria-controls="explorer-view">Izpēti funkciju</button>
+</div></header>
+<div id="analytics-settings" hidden>
+  <label class="fit-choice"><input type="checkbox" id="analytics-opt-out" autocomplete="off"> Neuzskaitīt šo pārlūku</label>
+  <span id="analytics-status" class="hint" role="status"></span>
+</div>
+<div id="explorer-view" hidden>
 <form id="formula-entry" class="formula-entry">
   <label for="student-formula">Sava formula</label>
   <p class="hint" id="formula-example">Piemēri: 2x²−3x+1 un 2/x</p>
@@ -1719,8 +1720,9 @@ function renderForms(analysis,rootValues,vertexValues,message=''){
    exact?'':approximateFormNote);
  }
 }
-const familyView = document.getElementById('explorer-view');
-const familyButtons = familyView.querySelectorAll('.family-picker button');
+const workshop = document.querySelector('main');
+const workshopTitle = document.getElementById('workshop-title');
+const familyButtons = workshop.querySelectorAll('.family-picker button');
 const kField = document.getElementById('k');
 const kSlider = document.getElementById('k-slider');
 const parabolaDescription = graph.getAttribute('aria-describedby');
@@ -1792,21 +1794,25 @@ function updateHyperbola() {
   : status.textContent;
 }
 
-function selectFamily(family) {
+function selectFamily(family, parabolaMode = 'explore') {
  pauseAnimations();
  endPointDrag();
- familyView.dataset.family = family;
+ workshop.dataset.family = family;
  for (const option of familyButtons) option.setAttribute('aria-pressed', String(option.value === family));
  const hyperbola = family === 'hyperbola';
+ workshopTitle.textContent = hyperbola ? 'Hiperbolas darbnīca' : 'Parabolas darbnīca';
+ document.title = workshopTitle.textContent;
  graph.setAttribute('aria-describedby', hyperbola ? 'hyperbola-legend' : parabolaDescription);
  document.getElementById('svg-title').textContent = hyperbola ? 'Hiperbolas grafiks' : 'Funkcijas grafiks';
  graph.classList.remove('has-asymptotes');
  studentFormula.value = '';
  lastPlottedExpression = null;
  clearFormulaFeedback();
- update();
+ chooseView(hyperbola ? 'explore' : parabolaMode);
 }
-for (const button of familyButtons) button.addEventListener('click', () => selectFamily(button.value));
+for (const button of familyButtons) button.addEventListener('click', () => {
+ if (button.value !== workshop.dataset.family) selectFamily(button.value, lastParabolaMode);
+});
 kField.addEventListener('input', updateHyperbola);
 kSlider.addEventListener('input', () => {
  kField.value = kSlider.value.replace('.', ',');
@@ -1814,7 +1820,7 @@ kSlider.addEventListener('input', () => {
 });
 
 function update({animationFrame=false}={}){
- if (familyView.dataset.family === 'hyperbola') { updateHyperbola(); return; }
+ if (workshop.dataset.family === 'hyperbola') { updateHyperbola(); return; }
  // Redraw the independent snapshot with the same viewport, even for invalid inputs.
  syncComparison();
  // Clear stale expressions before validation, including unsupported decimals.
@@ -1950,7 +1956,9 @@ const answerOnlyButton = document.getElementById('show-answer-only');
 const answerEquation = document.getElementById('answer-equation');
 const explorerButton = document.getElementById('show-explorer');
 const notesBox = document.getElementById('practice-notes');
+let lastParabolaMode = 'practice';
 function chooseView(mode) {
+ if (workshop.dataset.family === 'parabola') lastParabolaMode = mode;
  learningAnalytics?.setMode(mode);
  const exploring = mode === 'explore';
  const answerOnly = mode === 'answer';
