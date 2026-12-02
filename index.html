@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-Jhncsx0u/LqRmo/+msqQtJ+eHwL4C/8PMYZ8vbkGyAk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-8Wxw5LdlFC+40SjopRDJXheGxkTnaUci4FTbOp75QMk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -246,8 +246,8 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 #formula-feedback:empty { margin:0; }
 main:not([data-family="hyperbola"]) [data-hyperbola],
 main:not([data-family="parabola"]) [data-parabola],
-main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
-[data-family="polynomial"] .workspace { grid-template-columns:minmax(0,1fr); }
+main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-sum] { display:none; }
+:is([data-family="polynomial"], [data-family="rational"]) .workspace { grid-template-columns:minmax(0,1fr); }
 [data-family="hyperbola"] #current-formula { color:var(--hyperbola); }
 [data-family="parabola"] #current-formula { color:var(--curve); }
 #graph-figure { margin:12px 0 0; }
@@ -280,6 +280,9 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
   <button type="button" value="polynomial" aria-pressed="false">
     <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M3 22 C9 3 19 21 25 2" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg>Polinoms
   </button>
+  <button type="button" value="rational" aria-pressed="false">
+    <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 14 Q9 4 12 23 M16 1 Q18 20 26 9" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg>Racionāla funkcija
+  </button>
 </div>
 <h1 id="workshop-title">Parabolas darbnīca</h1>
 <div class="view-switch" role="group" aria-label="Darba režīms">
@@ -294,7 +297,7 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
 <div id="explorer-view" hidden>
 <form id="formula-entry" class="formula-entry">
   <label for="student-formula">Sava formula</label>
-  <p class="hint" id="formula-example">Piemēri: x^3+2x+1, 2x²−3x+1 un 2/x. Pakāpi raksti ar ^, piemēram, x^4. Kvadrātam der arī x2.</p>
+  <p class="hint" id="formula-example">Piemēri: x^3+2x+1, 2x²−3x+1, 2/x un 2/x² + 2x + 1. Pakāpi raksti ar ^, piemēram, x^4. Kvadrātam der arī x2.</p>
   <div class="formula-entry-row">
     <input id="student-formula" type="text" maxlength="512" autocomplete="off" spellcheck="false" aria-describedby="formula-example formula-feedback">
     <button class="coefficient-reset" type="submit">Uzzīmēt</button>
@@ -329,7 +332,8 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
  <circle id="root-marker-2" r="8.874119674649425" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></circle>
 </g>
 <polygon id="vertex-marker" fill="none" stroke="var(--vertex)" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></polygon><circle id="point-marker" r="5" fill="var(--point-blue)" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></circle></g>
-<path id="polynomial-curve" data-polynomial clip-path="url(#plot-clip)" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+<path id="power-sum-curve" data-power-sum clip-path="url(#plot-clip)" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+<circle id="excluded-point" data-power-sum clip-path="url(#plot-clip)" r="4" fill="var(--plot)" stroke="var(--accent)" stroke-width="2" visibility="hidden"></circle>
 <g data-hyperbola clip-path="url(#plot-clip)">
   <g id="hyperbola-branches" fill="none" stroke="var(--hyperbola)" stroke-width="2.6">
     <path id="negative-x-branch" vector-effect="non-scaling-stroke"></path>
@@ -338,7 +342,7 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
   <g id="asymptote-labels" class="asymptote-label"></g>
 </g></svg>
 <figcaption data-hyperbola id="hyperbola-legend" class="legend"></figcaption>
-<figcaption data-polynomial id="polynomial-status" class="legend" role="status"></figcaption>
+<figcaption data-power-sum id="power-sum-status" class="legend" role="status"></figcaption>
 </figure>
 <div data-parabola>
 <p class="legend">Krāsainā līkne rāda y = ax² + bx + c. Saknes ir krustpunkti ar x asi; tās var atrasties arī ārpus attēla.</p>
@@ -688,30 +692,42 @@ let lastPlottedExpression = null;
 
 const superscriptDigits = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const maxPolynomialDegree = 99;
-function readPolynomial(expression) {
+function coefficientList(powers) {
+ const degree = Math.max(0, ...[...powers.keys()].filter(power => powers.get(power).n !== 0n));
+ const coefficients = Array.from({length:degree+1}, (_,i) => powers.get(degree-i) ?? parseDecimal('0'));
+ if (!coefficients.every(c => Number.isFinite(decimalFinite(c)))) throw new Error(DECIMAL_LIMIT);
+ return coefficients;
+}
+
+// Store P(x) and Q(1/x) separately, so like powers can be added exactly.
+function readPowerSum(expression) {
+ if (expression.endsWith('/')) throw new Error('Aiz dalīšanas zīmes ieraksti saucēju, piemēram, x vai x^2.');
  if (expression.endsWith('-')) throw new Error('Aiz mīnusa zīmes trūkst locekļa.');
  if (expression.endsWith('+')) throw new Error('Aiz plusa zīmes trūkst locekļa.');
 
  // Split only at term boundaries. Spaces inside a number must not join its digits.
  const terms = expression.split(/(?=[+-])/);
- const powers = new Map();
+ const whole = new Map();
+ const fractions = new Map();
  for (const term of terms) {
   const typed = term.trim().replace(/x2$/i, 'x^2').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,
    digits => '^' + [...digits].map(digit => superscriptDigits.indexOf(digit)).join(''));
-  const match = /^([+-]?)\s*(\d+(?:\.\d+)?|\.\d+)?\s*(?:(x)(?:\s*\^\s*(\d+))?)?$/i.exec(typed);
-  if (!match || (!match[2] && !match[3])) {
+  const match = /^([+-]?)\s*(\d+(?:\.\d+)?|\.\d+)?\s*(?:(\/\s*)?(x)(?:\s*\^\s*(\d+))?)?$/i.exec(typed);
+  if (typed.includes('/') && (!match || !match[2] || !match[3])) {
+   throw new Error('Daļu raksti kā skaitli, dalītu ar x vai x pakāpi, piemēram, 2/x vai 2/x^3.');
+  }
+  if (!match || (!match[2] && !match[4])) {
    throw new Error('Pārbaudi locekli «' + term.trim() + '». Pakāpei lieto veselu skaitli no 0 līdz ' + maxPolynomialDegree + ', piemēram, x^3.');
   }
-  const [, sign, number, variable, exponent] = match;
+  const [, sign, number, division, variable, exponent] = match;
   const power = variable ? Number(exponent ?? 1) : 0;
+  if (division && power === 0) throw new Error('Saucējā lieto pozitīvu x pakāpi. Ja saucējs ir 1, ieraksti tikai skaitītāju.');
   if (power > maxPolynomialDegree) throw new Error('Lielākā atbalstītā pakāpe ir ' + maxPolynomialDegree + '.');
   const coefficient = parseDecimal(sign + (number || '1'));
+  const powers = division ? fractions : whole;
   powers.set(power, decimalAdd(powers.get(power) ?? parseDecimal('0'), coefficient));
  }
- const degree = Math.max(0, ...[...powers.keys()].filter(power => powers.get(power).n !== 0n));
- const coefficients = Array.from({length:degree+1}, (_,i) => powers.get(degree-i) ?? parseDecimal('0'));
- if (!coefficients.every(c => Number.isFinite(decimalFinite(c)))) throw new Error(DECIMAL_LIMIT);
- return coefficients;
+ return {coefficients:coefficientList(whole), reciprocal:fractions.size ? coefficientList(fractions) : null};
 }
 
 function clearFormulaFeedback() {
@@ -728,15 +744,9 @@ function syncFormulaEntry(expression) {
 }
 
 const zeroHyperbolaHint = 'Hiperbolai vajadzīgs k ≠ 0. Ja k = 0, tad visiem x ≠ 0 iegūst y = 0.';
-function readHyperbolaFormula(expression) {
- const [numerator, denominator, extra] = expression.split('/');
- if (extra !== undefined || denominator.trim().toLowerCase() !== 'x') {
-  throw new Error('Aiz dalīšanas zīmes ieraksti x, lai iegūtu k/x.');
- }
- const value = numerator.trim().replace(/^([+-])\s+/, '$1');
- let k;
- try { k = decimalFinite(parseDecimal(value)); }
- catch { throw new Error('Pirms dalīšanas zīmes ievadi skaitli, piemēram, 2/x.'); }
+function hyperbolaInput(numerator) {
+ const value = numerator.replace(/\s+/g, '');
+ const k = decimalFinite(parseDecimal(value));
  if (!Number.isFinite(k)) throw new Error(DECIMAL_LIMIT);
  if (k === 0) throw new Error(zeroHyperbolaHint);
  return value.replace('.', ',');
@@ -751,12 +761,18 @@ document.getElementById('formula-entry').addEventListener('submit', event => {
  let family;
  try {
   if (!expression) throw new Error('Ievadi funkcijas formulu.');
-  if (expression.includes('/')) {
-   kField.value = readHyperbolaFormula(expression);
+  // The simple k/x family has its own slider and accepts scientific notation for k.
+  const simpleHyperbola = /^([+-]?\s*(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*\/\s*x$/i.exec(expression);
+  if (simpleHyperbola) {
+   kField.value = hyperbolaInput(simpleHyperbola[1]);
    family = 'hyperbola';
   } else {
-   const coefficients = readPolynomial(expression);
-   if (coefficients.length === 3) {
+   const sum = readPowerSum(expression);
+   const coefficients = sum.coefficients;
+   if (sum.reciprocal) {
+    explorerRational = {...sum, expression:rationalText(expression)};
+    family = 'rational';
+   } else if (coefficients.length === 3) {
     const values = coefficients.map(value => workedDecimal(value, false).replace('−', '-'));
     decimalAnalysis(values);
     inputs.forEach((field, index) => { field.value = values[index]; });
@@ -1752,7 +1768,9 @@ function renderForms(analysis,rootValues,vertexValues,message=''){
 const workshop = document.querySelector('main');
 const workshopTitle = document.getElementById('workshop-title');
 const familyButtons = workshop.querySelectorAll('.family-picker button');
-let explorerPolynomial = readPolynomial('x^3+2x+1');
+let explorerPolynomial = readPowerSum('x^3+2x+1').coefficients;
+const initialRational = '2/x + 2x + 1';
+let explorerRational = {...readPowerSum(initialRational), expression:initialRational};
 const kField = document.getElementById('k');
 const kSlider = document.getElementById('k-slider');
 const parabolaDescription = graph.getAttribute('aria-describedby');
@@ -1824,21 +1842,38 @@ function updateHyperbola() {
   : status.textContent;
 }
 
-function updatePolynomial() {
- const expression = practiceDecimalCommas(polynomialText(explorerPolynomial));
- currentFormula.textContent = 'Polinoms · y = ' + expression;
+// Format only a validated expression. Keep a written denominator even if its terms cancel.
+function rationalText(expression) {
+ return expression.replace(/\s+/g, '').toLowerCase().replace(/x2\b/g, 'x^2')
+  .replace(/\^(\d+)/g, (_, power) => [...String(Number(power))].map(digit => superscriptDigits[Number(digit)]).join(''))
+  .replaceAll('.', ',').replace(/^\+/, '').replace(/(?!^)([+-])/g, ' $1 ').replaceAll('-', '−');
+}
+
+function isPowerSumFamily(family) {
+ return family === 'polynomial' || family === 'rational';
+}
+
+function updatePowerSum(family) {
+ const rational = family === 'rational';
+ const expression = rational ? explorerRational.expression : practiceDecimalCommas(polynomialText(explorerPolynomial));
+ currentFormula.textContent = (rational ? 'Racionāla funkcija' : 'Polinoms') + ' · y = ' + expression;
  syncFormulaEntry(expression);
- const coefficients = explorerPolynomial.map(decimalNumber);
+ const coefficients = (rational ? explorerRational.coefficients : explorerPolynomial).map(decimalNumber);
+ const reciprocal = rational ? explorerRational.reciprocal.map(decimalNumber) : null;
+ const evaluate = (terms, x) => terms.reduce((value, coefficient) => value * x + coefficient, 0);
  const view = bounds();
  const path = [];
  // Sample across the current viewport. Horner's rule evaluates the same terms shown above.
  let previous, connected = false;
  for (let i = 0; i <= 800; i++) {
   const x = view.xMin + (view.xMax - view.xMin) * i / 800;
-  const y = coefficients.reduce((sum, coefficient) => sum * x + coefficient, 0);
+  // Never connect opposite sides of an excluded x, even if the sample grid misses zero.
+  if (rational && x === 0) { previous = null; connected = false; continue; }
+  if (rational && previous && previous.x < 0 && x > 0) { previous = null; connected = false; }
+  const y = evaluate(coefficients, x) + (rational ? evaluate(reciprocal, 1/x) : 0);
   // Keep far-offscreen coordinates representable by SVG. The plot clips crossing segments.
   const v = Math.max(-1e7, Math.min(1e7, V(y)));
-  const point = {u:U(x), v};
+  const point = {x, u:U(x), v};
   if (previous && !Number.isNaN(v) && !Number.isNaN(previous.v) &&
       !(v < 20 && previous.v < 20) && !(v > 350 && previous.v > 350)) {
    if (!connected) path.push('M' + previous.u + ',' + previous.v);
@@ -1849,8 +1884,17 @@ function updatePolynomial() {
   }
   previous = point;
  }
- document.getElementById('polynomial-curve').setAttribute('d', path.join(' '));
- document.getElementById('polynomial-status').textContent = path.length ? '' : 'Šajā grafika logā līkne nav redzama.';
+ document.getElementById('power-sum-curve').setAttribute('d', path.join(' '));
+ const hole = document.getElementById('excluded-point');
+ const intercept = coefficients[coefficients.length - 1];
+ const hasHole = rational && reciprocal.length === 1 && inside(0, intercept);
+ hole.setAttribute('visibility', hasHole ? 'visible' : 'hidden');
+ if (hasHole) {
+  hole.setAttribute('cx', U(0));
+  hole.setAttribute('cy', V(intercept));
+ }
+ const note = rational ? 'Pie x = 0 funkcija nav definēta.' : '';
+ document.getElementById('power-sum-status').textContent = [note, path.length ? '' : 'Šajā grafika logā līkne nav redzama.'].filter(Boolean).join(' ');
 }
 
 function setWorkshopFamily(family) {
@@ -1859,18 +1903,18 @@ function setWorkshopFamily(family) {
  workshop.dataset.family = family;
  for (const option of familyButtons) option.setAttribute('aria-pressed', String(option.value === family));
  const hyperbola = family === 'hyperbola';
- const titles = {parabola:'Parabolas darbnīca', hyperbola:'Hiperbolas darbnīca', polynomial:'Polinomu darbnīca'};
+ const titles = {parabola:'Parabolas darbnīca', hyperbola:'Hiperbolas darbnīca', polynomial:'Polinomu darbnīca', rational:'Racionālo funkciju darbnīca'};
  workshopTitle.textContent = titles[family];
  document.title = titles[family];
- graph.setAttribute('aria-describedby', hyperbola ? 'hyperbola-legend' : family === 'polynomial' ? 'current-formula' : parabolaDescription);
- document.getElementById('svg-title').textContent = hyperbola ? 'Hiperbolas grafiks' : family === 'polynomial' ? 'Polinoma grafiks' : 'Funkcijas grafiks';
+ graph.setAttribute('aria-describedby', hyperbola ? 'hyperbola-legend' : isPowerSumFamily(family) ? 'current-formula power-sum-status' : parabolaDescription);
+ document.getElementById('svg-title').textContent = ({hyperbola:'Hiperbolas grafiks', polynomial:'Polinoma grafiks', rational:'Racionālas funkcijas grafiks'})[family] || 'Funkcijas grafiks';
  graph.classList.remove('has-asymptotes');
  studentFormula.value = '';
  lastPlottedExpression = null;
  clearFormulaFeedback();
 }
 function selectFamily(family) {
- if (practiceView.hidden || family === 'polynomial') {
+ if (practiceView.hidden || isPowerSumFamily(family)) {
   setWorkshopFamily(family);
   chooseView('explore');
  } else {
@@ -1887,7 +1931,7 @@ kSlider.addEventListener('input', () => {
 });
 
 function update({animationFrame=false}={}){
- if (workshop.dataset.family === 'polynomial') { updatePolynomial(); return; }
+ if (isPowerSumFamily(workshop.dataset.family)) { updatePowerSum(workshop.dataset.family); return; }
  if (workshop.dataset.family === 'hyperbola') { updateHyperbola(); return; }
  // Redraw the independent snapshot with the same viewport, even for invalid inputs.
  syncComparison();
@@ -2615,8 +2659,8 @@ function persistWork() {
   }
 }
 function switchPracticeMode(mode) {
-  if (workshop.dataset.family === 'polynomial') {
-    // Polynomial graphs belong to the explorer. Resume the last practice family.
+  if (isPowerSumFamily(workshop.dataset.family)) {
+    // Power sums belong to the explorer. Resume the last practice family.
     setWorkshopFamily(series === pointSeries ? 'hyperbola' : 'parabola');
   }
   switchPracticeSeries(workshop.dataset.family);
