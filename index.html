@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-jTbvKnEwMeQP+/R786FM5aq+1r6AjjEbS61iDH9IsBE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-HrEqdk8BdqyxbjxDXOuxnLF5va+5EfVbhtQO+8wbPng='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -285,9 +285,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
     <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 14 C9 15 11 15 12 23 M16 1 C17 9 19 9 26 10" fill="none" stroke="var(--hyperbola)" stroke-width="2.5"/></svg>Hiperbola
   </button>
 </div>
-<form id="formula-entry" class="formula-entry" data-parabola>
+<form id="formula-entry" class="formula-entry">
   <label for="student-formula">Sava formula</label>
-  <p class="hint" id="formula-example">Piemērs: 2x² − 3x + 1</p>
+  <p class="hint" id="formula-example">Piemēri: 2x²−3x+1 un 2/x</p>
   <div class="formula-entry-row">
     <input id="student-formula" type="text" maxlength="512" autocomplete="off" spellcheck="false" aria-describedby="formula-example formula-feedback">
     <button class="coefficient-reset" type="submit">Uzzīmēt</button>
@@ -672,9 +672,7 @@ const studentFormula = document.getElementById('student-formula');
 const formulaFeedback = document.getElementById('formula-feedback');
 let lastPlottedExpression = null;
 
-function readQuadraticFormula(text) {
- const expression = text.trim().replace(/^y\s*=\s*/i, '').replaceAll('−', '-').replaceAll(',', '.');
- if (!expression) throw new Error('Ievadi kvadrātfunkcijas formulu.');
+function readQuadraticFormula(expression) {
  if (expression.endsWith('-')) throw new Error('Aiz mīnusa zīmes trūkst locekļa.');
  if (expression.endsWith('+')) throw new Error('Aiz plusa zīmes trūkst locekļa.');
 
@@ -701,23 +699,51 @@ function clearFormulaFeedback() {
  studentFormula.removeAttribute('aria-invalid');
  formulaFeedback.textContent = '';
 }
+function syncFormulaEntry(expression) {
+ // Keep an unfinished draft when the same graph is redrawn by zoom or pan.
+ if (expression !== lastPlottedExpression) {
+  studentFormula.value = expression;
+  clearFormulaFeedback();
+  lastPlottedExpression = expression;
+ }
+}
+
+const zeroHyperbolaHint = 'Hiperbolai vajadzīgs k ≠ 0. Ja k = 0, tad visiem x ≠ 0 iegūst y = 0.';
+function readHyperbolaFormula(expression) {
+ const [numerator, denominator, extra] = expression.split('/');
+ if (extra !== undefined || denominator.trim().toLowerCase() !== 'x') {
+  throw new Error('Aiz dalīšanas zīmes ieraksti x, lai iegūtu k/x.');
+ }
+ const value = numerator.trim().replace(/^([+-])\s+/, '$1');
+ let k;
+ try { k = decimalFinite(parseDecimal(value)); }
+ catch { throw new Error('Pirms dalīšanas zīmes ievadi skaitli, piemēram, 2/x.'); }
+ if (!Number.isFinite(k)) throw new Error(DECIMAL_LIMIT);
+ if (k === 0) throw new Error(zeroHyperbolaHint);
+ return value.replace('.', ',');
+}
 studentFormula.addEventListener('input', () => {
  pauseAnimations();
  clearFormulaFeedback();
 });
 document.getElementById('formula-entry').addEventListener('submit', event => {
  event.preventDefault();
- let values;
+ const expression = studentFormula.value.trim().replace(/^y\s*=\s*/i, '').replaceAll('−', '-').replaceAll(',', '.');
+ const hyperbola = expression.includes('/');
  try {
-  values = readQuadraticFormula(studentFormula.value);
+  if (!expression) throw new Error('Ievadi kvadrātfunkcijas vai hiperbolas formulu.');
+  if (hyperbola) {
+   kField.value = readHyperbolaFormula(expression);
+  } else {
+   const values = readQuadraticFormula(expression);
+   inputs.forEach((field, index) => { field.value = values[index]; });
+  }
  } catch (problem) {
   studentFormula.setAttribute('aria-invalid', 'true');
   formulaFeedback.textContent = problem.message;
   return;
  }
- clearFormulaFeedback();
- inputs.forEach((field, index) => { field.value = values[index]; });
- update();
+ selectFamily(hyperbola ? 'hyperbola' : 'parabola');
 });
 function polynomialText(coefficients,scientific=false,operand='x'){
  const terms=[];
@@ -1739,8 +1765,11 @@ function updateHyperbola() {
  currentFormula.textContent = Number.isFinite(k)
   ? 'Hiperbola · y = ' + practiceDecimalCommas(workedDecimal(coefficient)) + '/x'
   : 'Hiperbola · y = k/x';
+ // Preserve an editable numerator even when the graph label uses scientific notation.
+ const numerator = kField.value.trim().replace('-', '−').replace('.', ',');
+ syncFormulaEntry(numerator + '/x');
  const status = document.getElementById('k-status');
- if (k === 0) status.textContent = 'Hiperbolai vajadzīgs k ≠ 0. Ja k = 0, tad visiem x ≠ 0 iegūst y = 0.';
+ if (k === 0) status.textContent = zeroHyperbolaHint;
  else if (!valid) status.textContent = 'Ievadi derīgu, nenulles k vērtību.';
  else status.textContent = k > 0 ? 'k > 0: zari ir I un III kvadrantā.' : 'k < 0: zari ir II un IV kvadrantā.';
 
@@ -1763,17 +1792,21 @@ function updateHyperbola() {
   : status.textContent;
 }
 
-for (const button of familyButtons) button.addEventListener('click', () => {
+function selectFamily(family) {
  pauseAnimations();
  endPointDrag();
- familyView.dataset.family = button.value;
- for (const option of familyButtons) option.setAttribute('aria-pressed', String(option === button));
- const hyperbola = button.value === 'hyperbola';
+ familyView.dataset.family = family;
+ for (const option of familyButtons) option.setAttribute('aria-pressed', String(option.value === family));
+ const hyperbola = family === 'hyperbola';
  graph.setAttribute('aria-describedby', hyperbola ? 'hyperbola-legend' : parabolaDescription);
  document.getElementById('svg-title').textContent = hyperbola ? 'Hiperbolas grafiks' : 'Funkcijas grafiks';
  graph.classList.remove('has-asymptotes');
+ studentFormula.value = '';
+ lastPlottedExpression = null;
+ clearFormulaFeedback();
  update();
-});
+}
+for (const button of familyButtons) button.addEventListener('click', () => selectFamily(button.value));
 kField.addEventListener('input', updateHyperbola);
 kSlider.addEventListener('input', () => {
  kField.value = kSlider.value.replace('.', ',');
@@ -1804,12 +1837,7 @@ function update({animationFrame=false}={}){
  catch{renderForms(null,[],null,DECIMAL_LIMIT);renderIntercepts(null,[],DECIMAL_LIMIT);renderWorkedSteps(null,null,null,DECIMAL_LIMIT);error.textContent=DECIMAL_LIMIT;kind.textContent='Skaitliskā robeža';disc.textContent='Nav pieejams';roots.textContent='Sakņu skaits nav noteikts skaitliskās robežas dēļ.';curve.setAttribute('d','');clearExtrema();symmetryLegend.textContent='Simetrijas ass nav pieejama skaitlisko robežu dēļ.';updatePoint();return;}
  const expression = practiceDecimalCommas(polynomialText(analysis.coefficients));
  currentFormula.textContent='Parabola · y = '+expression;
- // Preserve a draft on zoom or pan. A new set of coefficients starts a new formula.
- if (expression !== lastPlottedExpression) {
-  studentFormula.value = expression;
-  clearFormulaFeedback();
-  lastPlottedExpression = expression;
- }
+ syncFormulaEntry(expression);
  const rootValues=decimalRoots(analysis);
  // Precīzo D klasificējam pirms pārvēršanas par peldošā komata skaitli.
  if(a===0){
