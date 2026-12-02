@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-VlaLsk38MZCyXkxpyGLH0WXmq2dBLOZDQWJxonpMMus='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-87FUj0hc4b4xNZmMDJ2iNfQcLh7yafq3dPaZFiMDl/k='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -256,7 +256,13 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
 .application-card figure { margin:14px 0 0; }
 #bucket-example .formula { color:var(--hyperbola); }
 #garden-example .formula { color:var(--curve); }
-#garden-example .formula span { white-space:nowrap; }
+#garden-example .formula span, .garden-math { white-space:nowrap; }
+.garden-steps { margin:10px 0; padding:0; list-style-position:inside; }
+.garden-steps > li + li { margin-top:16px; }
+.garden-steps > li::marker { color:var(--accent-text); font-weight:700; }
+.garden-steps table { width:100%; max-width:32rem; margin:10px auto; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.garden-steps th, .garden-steps td { padding:5px 4px; text-align:center; border-bottom:1px solid var(--hint-border); }
+.garden-steps th { background:var(--surface-tinted); }
 .application-card svg { max-width:32rem; margin:10px auto; }
 .example-point-label { fill:var(--text); stroke:var(--plot); stroke-width:4px; paint-order:stroke; font-weight:700; }
 #graph-figure .formula { margin:0; }
@@ -335,18 +341,43 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
   <p>Tev ir 20 metri žoga taisnstūra dobes četrām malām. Kādu platumu un garumu tu izvēlētos, lai dobes laukums būtu vislielākais?</p>
   <button type="button" class="coefficient-reset" aria-expanded="false" aria-controls="garden-example">Parādīt piemēru grafikā</button>
   <figure id="garden-example" hidden>
-    <p>Žogs ietver divus platumus un divus garumus. Tātad platuma un garuma summa ir 20 ÷ 2 = 10 m. Ja platums ir x metri, garums ir 10 − x metri.</p>
-    <p class="formula"><span>A(x) = x(10 − x),</span> <span>0 &lt; x &lt; 10</span></p>
-    <svg viewBox="0 0 350 280" role="img" aria-labelledby="garden-title garden-desc">
-      <title id="garden-title">Dobes laukums atkarībā no platuma</title>
-      <desc id="garden-desc">Parabolas loks no 0 līdz 10 m ar atvērtiem galapunktiem. Pie 2 m platuma laukums ir 16 m². Virsotne ir pie 5 m platuma un 25 m² laukuma.</desc>
-      <g id="garden-grid"></g>
-      <g id="garden-axes" fill="var(--axis-label)" font-size="16"></g>
-      <path id="garden-curve" fill="none" stroke="var(--curve)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
-      <g id="garden-endpoints" fill="var(--plot)" stroke="var(--curve)" stroke-width="2"></g>
-      <g id="garden-points" font-size="18"></g>
-    </svg>
-    <figcaption>2 × 8 m dobei ir 16 m². Ar to pašu žogu 5 × 5 m dobei iegūst 25 m². Tas ir lielākais iespējamais laukums.</figcaption>
+    <h3 id="garden-steps-title">Aprēķins pa soļiem</h3>
+    <ol class="garden-steps" aria-labelledby="garden-steps-title">
+      <li><strong>Sāc ar 2 m platu dobi.</strong>
+        <p>Diviem platumiem vajag <span class="garden-math">2 × 2 = 4 m</span> žoga. Abām garuma malām paliek <span class="garden-math">20 − 4 = 16 m</span>. Tās ir vienādas, tāpēc katra ir <span class="garden-math">16 ÷ 2 = 8 m</span> gara.</p>
+        <p>Laukums ir platums reiz garums. Šai dobei tas ir <strong>2 × 8 = 16 m²</strong>.</p>
+      </li>
+      <li><strong>Atrodi grafikā punktu (2; 16).</strong>
+        <p>Pirmā koordināta rāda dobes platumu — 2 metrus uz horizontālās ass. Otrā koordināta rāda dobes laukumu — 16 kvadrātmetrus uz vertikālās ass.</p>
+        <svg viewBox="0 0 350 280" role="img" aria-labelledby="garden-title garden-desc">
+          <title id="garden-title">Dobes laukums</title>
+          <desc id="garden-desc">Parabolas loks no 0 līdz 10 m ar atvērtiem galapunktiem. Pie 2 m platuma laukums ir 16 m². Virsotne ir pie 5 m platuma un 25 m² laukuma.</desc>
+          <g id="garden-grid"></g>
+          <g id="garden-axes" fill="var(--axis-label)" font-size="16"></g>
+          <path id="garden-curve" fill="none" stroke="var(--curve)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+          <g id="garden-endpoints" fill="var(--plot)" stroke="var(--curve)" stroke-width="2"></g>
+          <g id="garden-points" font-size="18"></g>
+        </svg>
+      </li>
+      <li><strong>Apzīmē platumu ar x.</strong>
+        <p>Žogu veido divi vienādi pāri. Katrā pārī ir viens platums un viens garums, tāpēc platums + garums = <span class="garden-math">20 ÷ 2 = 10 m</span>. Ja platums ir x metri, garums ir 10 − x metri. Sareizinot abas malas, iegūst laukumu.</p>
+        <p class="formula"><span>A(x) = x(10 − x),</span> <span>0 &lt; x &lt; 10</span></p>
+      </li>
+      <li><strong id="garden-table-title">Salīdzini dobes ar vienādu žoga garumu.</strong>
+        <table aria-labelledby="garden-table-title">
+          <thead><tr><th scope="col">Platums (m)</th><th scope="col">Garums (m)</th><th scope="col">Laukums (m²)</th></tr></thead>
+          <tbody>
+            <tr><td>2</td><td>8</td><td>16</td></tr>
+            <tr><td>4</td><td>6</td><td>24</td></tr>
+            <tr><td>5</td><td>5</td><td>25</td></tr>
+            <tr><td>6</td><td>4</td><td>24</td></tr>
+          </tbody>
+        </table>
+        <p>Samainot platumu un garumu vietām, laukums paliek tāds pats. Tabulā to redzi platumiem 4 m un 6 m. Arī jebkuri citi platumi x un 10 − x dod vienādu laukumu. Šo platumu summa ir 10 m, tāpēc pāra vidus ir <span class="garden-math">10 ÷ 2 = 5 m</span>. Parabolas simetrijas ass ir tieši vidū starp 0 un 10, pie <span class="garden-math">x = 5</span>.</p>
+        <p>Virsotne (5; 25) atrodas uz šīs ass. Parabolas zari vērsti uz leju, tāpēc virsotnē laukums ir vislielākais.</p>
+      </li>
+    </ol>
+    <figcaption>Virsotnes pirmā koordināta dod platumu 5 m. Tad garums ir <span class="garden-math">10 − 5 = 5 m</span>. Izvēlies <strong>5 × 5 m dobi</strong> — otrā koordināta rāda tās laukumu <strong>25 m²</strong>.</figcaption>
   </figure>
 </details>
 <details class="worked-steps application-card" id="bucket-card" data-hyperbola>
@@ -1894,6 +1925,10 @@ const exampleCards = document.querySelectorAll('.application-card');
 function showExample(card, show) {
  if (show) pauseAnimations();
  card.querySelector('figure').hidden = !show;
+ if (card.id === 'garden-card') {
+  document.getElementById('controls-title').textContent = show ? 'Tavas formulas koeficienti' : '1. Izvēlies koeficientus';
+  document.getElementById('graph-title').textContent = show ? 'Dobes laukums' : '2. Izpēti grafiku';
+ }
  for (const id of ['graph-figure', 'explorer-graph-controls', 'explorer-graph-notes', 'viewport-range']) {
   document.getElementById(id).hidden = show;
  }
