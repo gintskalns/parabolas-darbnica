@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-kNXC4o94yZSN1jYDb0lIrVcqvk4wMOQAgzj4O8FY8w8='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-8vaOqbNsbPcJxRhFenJL264CKzv9NP7g+a4Ec4wttKk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -233,7 +233,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   .practice-head { margin-bottom: 12px; }
   .practice-card { padding: 16px; }
 }
-.family-picker { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.family-picker { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
 .family-picker button { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; min-height:44px; border:1px solid var(--control-border); border-radius:9px; background:var(--surface); color:var(--text); font:inherit; cursor:pointer; }
 .family-picker button[aria-pressed="true"] { border-color:currentColor; font-weight:700; background:var(--surface-tinted); }
 .family-picker svg { width:27px; height:24px; margin:0; background:transparent; }
@@ -255,10 +255,10 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 </style>
 </head>
 <body>
-<main>
+<main data-family="parabola">
 <header>
 <div class="header-top">
-  <div><div class="eyebrow">MATEMĀTIKAS LABORATORIJA · 01</div><h1>Parabolas darbnīca</h1></div>
+  <div class="eyebrow">MATEMĀTIKAS LABORATORIJA</div>
   <div class="appearance">
     <label for="appearance">Izskats</label>
     <select id="appearance">
@@ -267,6 +267,15 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
     </select>
   </div>
 </div>
+<div class="family-picker" role="group" aria-label="Funkciju saime">
+  <button type="button" value="parabola" aria-pressed="true">
+    <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 3 Q14 39 26 3" fill="none" stroke="var(--curve)" stroke-width="2.5"/></svg>Parabola
+  </button>
+  <button type="button" value="hyperbola" aria-pressed="false">
+    <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 14 C9 15 11 15 12 23 M16 1 C17 9 19 9 26 10" fill="none" stroke="var(--hyperbola)" stroke-width="2.5"/></svg>Hiperbola
+  </button>
+</div>
+<h1 id="workshop-title">Parabolas darbnīca</h1>
 <div class="view-switch" role="group" aria-label="Darba režīms">
   <button id="show-practice" type="button" aria-pressed="true" aria-controls="practice-view">Risini pats</button>
   <button id="show-answer-only" type="button" aria-pressed="false" aria-controls="practice-view">Tikai atbilde</button>
@@ -276,15 +285,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   <label class="fit-choice"><input type="checkbox" id="analytics-opt-out" autocomplete="off"> Neuzskaitīt šo pārlūku</label>
   <span id="analytics-status" class="hint" role="status"></span>
 </div>
-<div id="explorer-view" data-family="parabola" hidden>
-<div class="family-picker" role="group" aria-label="Funkciju saime">
-  <button type="button" value="parabola" aria-pressed="true">
-    <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 3 Q14 39 26 3" fill="none" stroke="var(--curve)" stroke-width="2.5"/></svg>Parabola
-  </button>
-  <button type="button" value="hyperbola" aria-pressed="false">
-    <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 14 C9 15 11 15 12 23 M16 1 C17 9 19 9 26 10" fill="none" stroke="var(--hyperbola)" stroke-width="2.5"/></svg>Hiperbola
-  </button>
-</div>
+<div id="explorer-view" hidden>
 <form id="formula-entry" class="formula-entry">
   <label for="student-formula">Sava formula</label>
   <p class="hint" id="formula-example">Piemēri: 2x²−3x+1 un 2/x. Lai ievadītu x², raksti x2 vai x^2.</p>
@@ -1724,8 +1725,9 @@ function renderForms(analysis,rootValues,vertexValues,message=''){
    exact?'':approximateFormNote);
  }
 }
-const familyView = document.getElementById('explorer-view');
-const familyButtons = familyView.querySelectorAll('.family-picker button');
+const workshop = document.querySelector('main');
+const workshopTitle = document.getElementById('workshop-title');
+const familyButtons = workshop.querySelectorAll('.family-picker button');
 const kField = document.getElementById('k');
 const kSlider = document.getElementById('k-slider');
 const parabolaDescription = graph.getAttribute('aria-describedby');
@@ -1797,21 +1799,32 @@ function updateHyperbola() {
   : status.textContent;
 }
 
-function selectFamily(family) {
+function setWorkshopFamily(family) {
  pauseAnimations();
  endPointDrag();
- familyView.dataset.family = family;
+ workshop.dataset.family = family;
  for (const option of familyButtons) option.setAttribute('aria-pressed', String(option.value === family));
  const hyperbola = family === 'hyperbola';
+ workshopTitle.textContent = hyperbola ? 'Hiperbolas darbnīca' : 'Parabolas darbnīca';
+ document.title = workshopTitle.textContent;
  graph.setAttribute('aria-describedby', hyperbola ? 'hyperbola-legend' : parabolaDescription);
  document.getElementById('svg-title').textContent = hyperbola ? 'Hiperbolas grafiks' : 'Funkcijas grafiks';
  graph.classList.remove('has-asymptotes');
  studentFormula.value = '';
  lastPlottedExpression = null;
  clearFormulaFeedback();
- update();
 }
-for (const button of familyButtons) button.addEventListener('click', () => selectFamily(button.value));
+function selectFamily(family) {
+ if (practiceView.hidden) {
+  setWorkshopFamily(family);
+  update();
+ } else {
+  switchPracticeSeries(family);
+ }
+}
+for (const button of familyButtons) button.addEventListener('click', () => {
+ if (button.value !== workshop.dataset.family) selectFamily(button.value);
+});
 kField.addEventListener('input', updateHyperbola);
 kSlider.addEventListener('input', () => {
  kField.value = kSlider.value.replace('.', ',');
@@ -1819,7 +1832,7 @@ kSlider.addEventListener('input', () => {
 });
 
 function update({animationFrame=false}={}){
- if (familyView.dataset.family === 'hyperbola') { updateHyperbola(); return; }
+ if (workshop.dataset.family === 'hyperbola') { updateHyperbola(); return; }
  // Redraw the independent snapshot with the same viewport, even for invalid inputs.
  syncComparison();
  // Clear stale expressions before validation, including unsupported decimals.
@@ -2205,6 +2218,7 @@ vertexSolution.addEventListener('toggle', () => {
 function displayWork(work) {
   // Vēstures uzdevums var nebūt pašreizējā komplektā. Tā dati pieder mēģinājumam.
   const isPoint = !!work.point;
+  setWorkshopFamily(isPoint ? 'hyperbola' : 'parabola');
   series = isPoint ? pointSeries : rootsSeries;
   practiceType.value = isPoint ? 'point' : 'roots';
   currentExercise = isPoint ? {point:work.point} : practiceExercise(work.coefficients.map(String));
@@ -2503,6 +2517,8 @@ function loadNotebook() {
   } catch {
     storageWarning.textContent = 'Pārlūka krātuve nav pieejama. Vari turpināt risināt šajā lapā.';
   }
+  if (records.get(pointer?.lastRoots)?.coefficients) rootsSeries.lastId = pointer.lastRoots;
+  if (records.get(pointer?.lastPoint)?.point) pointSeries.lastId = pointer.lastPoint;
   if (records.has(pointer?.id)) {
     activeId = pointer.id;
     practiceMode = pointer.mode === 'answer' ? 'answer' : 'practice';
@@ -2525,7 +2541,7 @@ function persistWork() {
       pendingWrites.delete(id);
     }
     mergeSetProgress(parseStored(localStorage.getItem(activeKey), 512));
-    localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode,
+    localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, lastRoots:rootsSeries.lastId, lastPoint:pointSeries.lastId,
       set:rootsSeries.set, solved:[...rootsSeries.solved], pointSet:pointSeries.set, pointSolved:[...pointSeries.solved]}));
     renderSetProgress();
     for (const id of pendingRemovals) {
@@ -2543,6 +2559,7 @@ function persistWork() {
   }
 }
 function switchPracticeMode(mode) {
+  switchPracticeSeries(workshop.dataset.family);
   if (practiceMode !== mode) {
     practiceMode = mode;
     displayWorkVerdict(activeWork());
@@ -2553,6 +2570,8 @@ function switchPracticeMode(mode) {
 }
 function openWork(id, work) {
   const prior = activeWork();
+  const priorSeries = prior.point ? pointSeries : rootsSeries;
+  priorSeries.lastId = activeId;
   if (activeId !== id && prior.kind === 'draft' && !started(prior)) forgetRecord(activeId);
   activeId = id;
   records.set(id, work);
@@ -2664,6 +2683,7 @@ function renderNotebook() {
 }
 function resetNotebook() {
   records.clear(); storedIds.clear(); pendingWrites.clear(); pendingRemovals.clear();
+  rootsSeries.lastId = pointSeries.lastId = undefined;
   rootsSeries.set = initialSet;
   rootsSeries.solved.clear();
   pointSeries.set = initialPoints;
@@ -2726,11 +2746,18 @@ window.addEventListener('storage', event => {
 document.getElementById('save-work').addEventListener('click', saveAttempt);
 document.getElementById('clear-work').addEventListener('click', clearLearningData);
 
-practiceType.addEventListener('change', () => {
-  series = practiceType.value === 'point' ? pointSeries : rootsSeries;
-  practiceChoice.selectedIndex = 0;
-  selectPracticeExercise();
-});
+function switchPracticeSeries(family) {
+  const target = family === 'hyperbola' ? pointSeries : rootsSeries;
+  if (series === target) return;
+  series = target;
+  // Resume the exact attempt, including a non-first slot or a task opened from history.
+  if (records.has(target.lastId)) openWork(target.lastId, records.get(target.lastId));
+  else {
+    practiceChoice.selectedIndex = 0;
+    selectPracticeExercise();
+  }
+}
+practiceType.addEventListener('change', () => switchPracticeSeries(practiceType.value === 'point' ? 'hyperbola' : 'parabola'));
 practiceChoice.addEventListener('change', selectPracticeExercise);
 nextExercise.addEventListener('click', () => {
   for (let step = 1; step <= series.set.length; step++) {
