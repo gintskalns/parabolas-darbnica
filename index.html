@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-hURQLXF3Dop4H2vNpJIakrt23OxsaVYh+qXznFAH64k='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-0nV/fzFUnMK2yH97CGYOgvC+kmIy2i4kyV+pzregE6g='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -319,6 +319,7 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
   </div>
   <p id="formula-feedback" role="status"></p>
 </form>
+<p id="fallback-formula" class="formula" hidden></p>
 <div class="workspace">
 <section class="card" data-hyperbola aria-labelledby="hyperbola-title">
   <h2 id="hyperbola-title">1. Izvēlies koeficientu</h2>
@@ -433,12 +434,14 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
 </details>
 <details class="worked-steps application-card" id="cube-card" data-polynomial>
   <summary>Kur to izmanto dzīvē?</summary>
-  <p>Tev ir divas kubveida kastes. Mazākā kaste iekšpusē ir 2 dm gara, 2 dm plata un 2 dm augsta. Lielākajai kastei katrs no šiem izmēriem ir 4 dm. Kā tev šķiet — vai lielākajā kastē ietilpst divreiz vairāk ūdens?</p>
+  <p id="box-question">Tev ir divas kubveida kastes. Mazākā kaste iekšpusē ir 2 dm gara, 2 dm plata un 2 dm augsta. Lielākajai kastei katrs no šiem izmēriem ir 4 dm. Kā tev šķiet — vai lielākajā kastē ietilpst divreiz vairāk ūdens?</p>
+  <p id="vessels-question" hidden>Tev jāpiepilda viena kubveida kaste, divi vienādi iegareni trauki un viena litra pudele. Kā to kopējo ietilpību apraksta tava formula?</p>
+  <p id="unmatched-polynomial" hidden>Šai funkcijai dzīves piemērs vēl nav sagatavots</p>
   <button type="button" class="coefficient-reset" aria-expanded="false" aria-controls="cube-example">Parādīt piemēru grafikā</button>
   <figure id="cube-example" hidden>
     <h3 id="cube-steps-title">Aprēķins pa soļiem</h3>
     <div class="cube-explanation">
-      <ol class="example-steps" aria-labelledby="cube-steps-title">
+      <ol id="box-steps" class="example-steps" aria-labelledby="cube-steps-title">
         <li><strong>Kā saskaitīt litrus?</strong>
           <p>Iedomājies kubiņu, kas ir 1 dm garš, 1 dm plats un 1 dm augsts. Viens decimetrs ir 10 centimetri. Šāds kubiņš aizņem 1 dm³ vietas. Tieši tikpat vietas aizņem viens litrs ūdens. Tātad varam saskaitīt, cik šādu kubiņu ietilpst katrā kastē.</p>
         </li>
@@ -453,14 +456,29 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
           <p>Uz horizontālās ass atrodi 2 dm. Virzies augšup līdz līknei un tad pa kreisi līdz tilpuma asij. Tur nolasi 8 L. To nozīmē punkts <span class="example-math">(2; 8)</span>. Tāpat punkts <span class="example-math">(4; 64)</span> parāda, ka kastē ar 4 dm garu iekšējo šķautni ietilpst 64 L.</p>
         </li>
       </ol>
+      <ol id="vessels-steps" class="example-steps" aria-labelledby="cube-steps-title" hidden>
+        <li><strong>No kurienes rodas x³?</strong>
+          <p>Kubveida kastei garums, platums un augstums ir x decimetri. Tajā ietilpst <span class="example-math">x · x · x = x³</span> litri, jo <span class="example-math">1 dm³ = 1 L</span>.</p>
+        </li>
+        <li><strong>No kurienes rodas 2x?</strong>
+          <p>Katrs iegarenais trauks ir x dm garš, 1 dm plats un 1 dm augsts. Vienā ietilpst <span class="example-math">x · 1 · 1 = x</span> litri. Diviem tādiem traukiem kopā vajag 2x litrus.</p>
+        </li>
+        <li><strong>Ko nozīmē +1?</strong>
+          <p>Pudelē vienmēr ietilpst vēl viens litrs. Saskaitot visu četru trauku ietilpību, iegūstam <span class="example-math">V(x) = x³ + 2x + 1</span>.</p>
+        </li>
+        <li>Ja x = 2, kastē ietilpst 8 L, abos iegarenajos traukos pa 2 L un pudelē 1 L. Kopā <span class="example-math">8 + 2 + 2 + 1 = 13 L</span>. Tas ir punkts <span class="example-math">(2; 13)</span>. Ja x = 4, kopā ir <span class="example-math">64 + 4 + 4 + 1 = 73 L</span>. Tas ir punkts <span class="example-math">(4; 73)</span>.</li>
+        <li>Tagad varam uzdot arī pretēju jautājumu. Kādam jābūt x, lai kopā ietilptu 13 L? To pieraksta kā vienādojumu <span class="example-math">x³ + 2x + 1 = 13</span>. Ievietojot x = 2, abas puses ir vienādas. Tātad der 2 dm.</li>
+      </ol>
       <div>
-        <p class="formula"><span>V = a³,</span> <span>a &gt; 0</span></p>
+        <p id="box-connection">Šeit x ir kastes iekšējās šķautnes garums decimetros, bet f(x) ir tilpums litros. Tāpēc kastes formula V = a³ matemātikas pierakstā ir f(x) = x³, kur x &gt; 0.</p>
+        <p id="capacity-formula" class="formula"></p>
         <svg viewBox="0 0 350 316" role="img" aria-labelledby="cube-title cube-desc">
           <title id="cube-title">Kastes tilpums</title>
           <desc id="cube-desc">Kubveida kastes tilpums atkarībā no iekšējās šķautnes garuma. Pie 2 dm tilpums ir 8 L, pie 4 dm — 64 L.</desc>
           <g id="cube-grid"></g>
           <g id="cube-axes" fill="var(--axis-label)" font-size="16"></g>
-          <path id="cube-curve" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+          <defs><clipPath id="capacity-plot"><rect x="38" y="32" width="288" height="228"></rect></clipPath></defs>
+          <path id="cube-curve" clip-path="url(#capacity-plot)" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
           <circle id="cube-origin" r="4" fill="var(--plot)" stroke="var(--accent)" stroke-width="2"></circle>
           <g id="cube-points" font-size="18"></g>
         </svg>
@@ -1899,7 +1917,26 @@ function renderForms(analysis,rootValues,vertexValues,message=''){
 const workshop = document.querySelector('main');
 const workshopTitle = document.getElementById('workshop-title');
 const familyButtons = workshop.querySelectorAll('.family-picker button');
-let explorerPolynomial = readPolynomial('x^3+2x+1');
+const capacityExamples = [
+ {id:'box', title:'Kastes tilpums', coefficients:readPolynomial('x^3')},
+ {id:'vessels', title:'Četru trauku kopējā ietilpība', coefficients:readPolynomial('x^3+2x+1')}
+];
+let explorerPolynomial = capacityExamples[1].coefficients;
+const capacityCard = document.getElementById('cube-card');
+const fallbackLabel = 'Apskatīt kastes piemēru ar f(x) = x³';
+function matchingCapacityExample() {
+ return capacityExamples.find(({coefficients}) => coefficients.length === explorerPolynomial.length &&
+  coefficients.every((value, i) => decimalSame(value, explorerPolynomial[i])));
+}
+function updateCapacityQuestion() {
+ const example = matchingCapacityExample();
+ document.getElementById('box-question').hidden = example?.id !== 'box';
+ document.getElementById('vessels-question').hidden = example?.id !== 'vessels';
+ document.getElementById('unmatched-polynomial').hidden = !!example;
+ if (capacityCard.querySelector('figure').hidden) {
+  capacityCard.querySelector('button').textContent = example ? 'Parādīt piemēru grafikā' : fallbackLabel;
+ }
+}
 const kField = document.getElementById('k');
 const kSlider = document.getElementById('k-slider');
 const parabolaDescription = graph.getAttribute('aria-describedby');
@@ -1941,6 +1978,7 @@ function drawExampleAxes(id, {xMax, yMax, xStep, yStep, yGridStep = yStep, xLabe
  const plotY = y => bottom - (bottom-top)*y/yMax;
  drawGrid(document.getElementById(id+'-grid'), left, top, right-left, bottom-top, xMax/xStep, yMax/yGridStep, 1, 1);
  const axes = document.getElementById(id+'-axes');
+ axes.replaceChildren();
  axes.append(svgElement('path', {d:'M'+left+' '+top+' V'+bottom+' H'+right, fill:'none', stroke:'var(--axis)', 'stroke-width':2}));
  for (let x = 0; x <= xMax; x += xStep) {
   axes.append(svgElement('text', {x:plotX(x), y:bottom+20, 'text-anchor':'middle'}, x));
@@ -1992,32 +2030,56 @@ function drawGardenGraph() {
  }
 }
 
-function drawCubeGraph() {
- const yMax = 72;
- const {plotX, plotY} = drawExampleAxes('cube', {xMax:5, yMax, xStep:1, yStep:8, bottom:260,
-  xLabel:'Iekšējās šķautnes garums (dm)', yLabel:'Tilpums (L)'});
+function polynomialValue(coefficients, x) {
+ return coefficients.reduce((sum, coefficient) => sum * x + coefficient, 0);
+}
+function drawCapacityGraph(example) {
+ const isBox = example.id === 'box';
+ document.getElementById('box-steps').hidden = !isBox;
+ document.getElementById('box-connection').hidden = !isBox;
+ document.getElementById('vessels-steps').hidden = isBox;
+ document.getElementById('cube-title').textContent = example.title;
+ document.getElementById('capacity-formula').textContent = 'f(x) = ' + polynomialText(example.coefficients) + ', x > 0';
+ const coefficients = example.coefficients.map(decimalNumber);
+ const volume = x => polynomialValue(coefficients, x);
+ const {plotX, plotY} = drawExampleAxes('cube', {xMax:5, yMax:90, xStep:1, yStep:10, bottom:260,
+  xLabel:isBox ? 'Iekšējās šķautnes garums (dm)' : 'Garums (dm)', yLabel:'Ietilpība (L)'});
 
- // With evenly spaced horizontal control points and only the last height nonzero,
- // this cubic Bézier traces V = a³ exactly up to the top of the plot.
- const end = Math.cbrt(yMax);
- const bottom = plotY(0);
- const path = 'M'+plotX(0)+' '+bottom+' C'+plotX(end/3)+' '+bottom+' '+plotX(2*end/3)+' '+bottom+' '+plotX(end)+' '+plotY(yMax);
- document.getElementById('cube-curve').setAttribute('d', path);
+ // Include both marked lengths among the samples; the open endpoint excludes x = 0.
+ const path = [];
+ for (let i = 0; i <= 250; i++) {
+  const x = i / 50;
+  path.push((i === 0 ? 'M' : 'L') + plotX(x) + ' ' + plotY(volume(x)));
+ }
+ document.getElementById('cube-curve').setAttribute('d', path.join(' '));
  const origin = document.getElementById('cube-origin');
  origin.setAttribute('cx', plotX(0));
- origin.setAttribute('cy', bottom);
+ origin.setAttribute('cy', plotY(volume(0)));
  const points = document.getElementById('cube-points');
- for (const a of [2, 4]) {
-  const volume = a**3;
-  drawExamplePoint(points, plotX(a), plotY(volume), '('+a+'; '+volume+')', {dx:-8, dy:-8, anchor:'end'});
+ points.replaceChildren();
+ for (const x of [2, 4]) {
+  const y = volume(x);
+  drawExamplePoint(points, plotX(x), plotY(y), '('+x+'; '+y+')', {dx:-8, dy:-8, anchor:'end'});
  }
+ document.getElementById('cube-desc').textContent = 'Pie 2 dm ietilpība ir ' + volume(2) + ' L, pie 4 dm — ' + volume(4) + ' L.';
 }
 
 const exampleCards = document.querySelectorAll('.application-card');
 function showExample(card, show) {
  if (show) pauseAnimations();
  card.querySelector('figure').hidden = !show;
- if (card.id === 'garden-card') {
+ let revealLabel = 'Parādīt piemēru grafikā';
+ if (card === capacityCard) {
+  const match = matchingCapacityExample();
+  const example = match ?? capacityExamples[0];
+  if (show) drawCapacityGraph(example);
+  if (!match) revealLabel = fallbackLabel;
+  const usingFallback = show && !match;
+  const banner = document.getElementById('fallback-formula');
+  banner.hidden = !usingFallback;
+  document.getElementById('formula-entry').hidden = usingFallback;
+  if (usingFallback) banner.textContent = 'Piemēra formula · f(x) = ' + polynomialText(example.coefficients);
+ } else if (card.id === 'garden-card') {
   document.getElementById('controls-title').textContent = show ? 'Tavas formulas koeficienti' : '1. Izvēlies koeficientus';
  } else if (card.id === 'bucket-card') {
   document.getElementById('hyperbola-title').textContent = show ? 'Tavas formulas koeficients k' : '1. Izvēlies koeficientu';
@@ -2027,7 +2089,7 @@ function showExample(card, show) {
   document.getElementById(id).hidden = show;
  }
  const button = card.querySelector('button');
- button.textContent = show ? 'Atgriezties pie savas formulas' : 'Parādīt piemēru grafikā';
+ button.textContent = show ? 'Atgriezties pie savas formulas' : revealLabel;
  button.setAttribute('aria-expanded', String(show));
 }
 function restoreOwnGraph() {
@@ -2039,11 +2101,11 @@ function closeExampleCards() {
  restoreOwnGraph();
  for (const card of exampleCards) card.open = false;
 }
-const exampleRenderers = {'garden-card':drawGardenGraph, 'bucket-card':drawBucketGraph, 'cube-card':drawCubeGraph};
+const exampleRenderers = {'garden-card':drawGardenGraph, 'bucket-card':drawBucketGraph};
 for (const card of exampleCards) {
  const button = card.querySelector('button');
  const figure = card.querySelector('figure');
- button.addEventListener('click', exampleRenderers[card.id], {once:true});
+ if (card !== capacityCard) button.addEventListener('click', exampleRenderers[card.id], {once:true});
  button.addEventListener('click', () => showExample(card, figure.hidden));
  card.addEventListener('toggle', () => { if (!card.open && !figure.hidden) showExample(card, false); });
 }
@@ -2090,6 +2152,7 @@ function updateHyperbola() {
 }
 
 function updatePolynomial() {
+ updateCapacityQuestion();
  const expression = practiceDecimalCommas(polynomialText(explorerPolynomial));
  currentFormula.textContent = 'Polinoms · y = ' + expression;
  syncFormulaEntry(expression);
@@ -2100,7 +2163,7 @@ function updatePolynomial() {
  let previous, connected = false;
  for (let i = 0; i <= 800; i++) {
   const x = view.xMin + (view.xMax - view.xMin) * i / 800;
-  const y = coefficients.reduce((sum, coefficient) => sum * x + coefficient, 0);
+  const y = polynomialValue(coefficients, x);
   // Keep far-offscreen coordinates representable by SVG. The plot clips crossing segments.
   const v = Math.max(-1e7, Math.min(1e7, V(y)));
   const point = {u:U(x), v};
