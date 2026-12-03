@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-NyUMRmJBsffQyi5rpwx2WFbP67k2Gomg74foUoqD76c='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-D+PtZFDEqPmYkoFR/c/ADR4O3Bx7dklCk7C5jzUrHF0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -162,7 +162,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .practice { margin-top: 16px; }
 .practice #practice-form { max-width: 36rem; }
 .practice input[type="text"] { width: min(100%, 20rem); display: block; }
-.practice select { max-width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--control-border); border-radius: 9px; background: var(--surface); color: inherit; font: inherit; }
+.practice select, .example-picker select { max-width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--control-border); border-radius: 9px; background: var(--surface); color: inherit; font: inherit; }
 .practice button { min-height: 44px; }
 .practice .practice-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .practice input:focus-visible, .practice button:focus-visible, .fit-choice input:focus-visible {
@@ -252,6 +252,9 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
 [data-family="parabola"] #current-formula { color:var(--curve); }
 #graph-figure { margin:12px 0 0; }
 .application-card { background:var(--hint-surface); border-color:var(--hint-border); }
+.example-picker { display:flex; flex-wrap:wrap; gap:8px 16px; margin:12px 0; }
+.example-picker label { display:grid; gap:4px; max-width:100%; }
+
 .application-card p { margin:10px 0; }
 .application-card figure { margin:14px 0 0; }
 #bucket-example .formula { color:var(--hyperbola); }
@@ -343,6 +346,10 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
 </div>
 <details class="worked-steps application-card" id="garden-card" data-parabola>
   <summary>Kur to izmanto dzīvē?</summary>
+  <div class="example-picker">
+    <label>Piemēra izvēle <select class="example-source"><option value="own">Piemērs manai formulai</option><option value="library">Gatavie piemēri</option></select></label>
+    <label class="example-library" hidden>Gatavais piemērs <select class="example-choice"><option value="garden">Dobe ar 20 m žogu · y = x(10 − x)</option></select></label>
+  </div>
   <p>Tev ir 20 metri žoga taisnstūra dobes četrām malām. Kādu platumu un garumu tu izvēlētos, lai dobes laukums būtu vislielākais?</p>
   <button type="button" class="coefficient-reset" aria-expanded="false" aria-controls="garden-example">Parādīt piemēru grafikā</button>
   <figure id="garden-example" hidden>
@@ -355,7 +362,7 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
       </li>
       <li><strong>Atrodi grafikā punktu (2; 16).</strong>
         <p>Pirmā koordināta rāda dobes platumu — 2 metrus uz horizontālās ass. Otrā koordināta rāda dobes laukumu — 16 kvadrātmetrus uz vertikālās ass.</p>
-        
+
       </li>
       <li><strong>Apzīmē platumu ar x.</strong>
         <p>Žogu veido divi vienādi pāri. Katrā pārī ir viens platums un viens garums, tāpēc platums + garums = <span class="example-math">20 ÷ 2 = 10 m</span>. Ja platums ir x metri, garums ir 10 − x metri. Sareizinot abas malas, iegūst laukumu.</p>
@@ -377,8 +384,8 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
     </ol>
     <p>Virsotnes pirmā koordināta dod platumu 5 m. Tad garums ir <span class="example-math">10 − 5 = 5 m</span>. Izvēlies <strong>5 × 5 m dobi</strong> — otrā koordināta rāda tās laukumu <strong>25 m²</strong>.</p></div>
     <ol class="example-steps" id="garden-steps"></ol>
-    
-    <p id="garden-equation" class="formula"></p>
+
+    <p id="garden-equation" class="formula graph-equation"></p>
     <svg viewBox="0 0 350 280" role="img" aria-labelledby="garden-title garden-desc">
           <title id="garden-title">Dobes laukums</title>
           <desc id="garden-desc">Parabolas loks no 0 līdz 10 m ar atvērtiem galapunktiem. Pie 2 m platuma laukums ir 16 m². Virsotne ir pie 5 m platuma un 25 m² laukuma.</desc>
@@ -392,6 +399,10 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
 </details>
 <details class="worked-steps application-card" id="bucket-card" data-hyperbola>
   <summary>Kur to izmanto dzīvē?</summary>
+  <div class="example-picker">
+    <label>Piemēra izvēle <select class="example-source"><option value="own">Piemērs manai formulai</option><option value="library">Gatavie piemēri</option></select></label>
+    <label class="example-library" hidden>Gatavais piemērs <select class="example-choice"><option value="bucket">12 L spainis · y = 12/x</option></select></label>
+  </div>
   <p>Tukšā 12 litru spainī ik minūti ietek 2 litri ūdens. Tas piepildās 6 minūtēs. Cik ilgā laikā spainis piepildīsies, ja ik minūti tajā ietecēs 4 litri? Kurš hiperbolas zars raksturo šo situāciju?</p>
   <button type="button" class="coefficient-reset" id="bucket-toggle" aria-expanded="false" aria-controls="bucket-example">Parādīt piemēru grafikā</button>
   <figure id="bucket-example" hidden>
@@ -403,15 +414,7 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
         <table>
           <caption>Ūdens daudzums spainī (L)</caption>
           <thead><tr><th scope="col">Laiks (min)</th><th scope="col">2 L/min</th><th scope="col">4 L/min</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">0</th><td>0</td><td>0</td></tr>
-            <tr><th scope="row">1</th><td>2</td><td>4</td></tr>
-            <tr><th scope="row">2</th><td>4</td><td>8</td></tr>
-            <tr><th scope="row">3</th><td>6</td><td><strong>12</strong></td></tr>
-            <tr><th scope="row">4</th><td>8</td><td rowspan="3">Jau pilns</td></tr>
-            <tr><th scope="row">5</th><td>10</td></tr>
-            <tr><th scope="row">6</th><td><strong>12</strong></td></tr>
-          </tbody>
+          <tbody id="bucket-minutes"></tbody>
         </table>
       </li>
       <li><strong>Uzraksti sakarību starp plūsmu un laiku.</strong>
@@ -421,7 +424,7 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
       </li>
       <li><strong>Nolasi abus punktus grafikā.</strong>
         <p>Uz horizontālās ass atrodi 2 L/min. Virzies augšup līdz līknei un tad pa kreisi līdz laika asij. Tur nolasi 6 minūtes — tas ir punkts (2; 6). Sākot pie 4 L/min, tāpat nolasi 3 minūtes un iegūsti punktu (4; 3).</p>
-        
+
       </li>
       <li><strong>Kāpēc izmanto I kvadrantu?</strong>
         <p>Ūdens ieplūst spainī, tāpēc q &gt; 0. Piepildīšanai vajag laiku, tāpēc t &gt; 0. Grafikā tas ir zars pa labi no laika ass un virs plūsmas ass.</p>
@@ -431,7 +434,7 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
     <p>Divreiz lielāka plūsma piepilda to pašu spaini divreiz īsākā laikā — 3 minūtēs. Izmantojam zaru, kur plūsma un laiks ir pozitīvi.</p></div>
     <ol class="example-steps" id="bucket-steps"></ol>
     <table id="flow-table" hidden><thead><tr><th>Plūsma (L/min)</th><th>Laiks (min)</th></tr></thead><tbody></tbody></table>
-    <p id="bucket-equation" class="formula"></p>
+    <p id="bucket-equation" class="formula graph-equation"></p>
     <svg viewBox="0 0 350 280" role="img" aria-labelledby="bucket-title bucket-desc">
           <title id="bucket-title">12 litru spaiņa piepildīšanas laiks</title>
           <desc id="bucket-desc">Pie plūsmas 2 L/min laiks ir 6 minūtes. Pie 4 L/min laiks ir 3 minūtes.</desc>
@@ -444,6 +447,10 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
 </details>
 <details class="worked-steps application-card" id="cube-card" data-polynomial>
   <summary>Kur to izmanto dzīvē?</summary>
+  <div class="example-picker">
+    <label>Piemēra izvēle <select class="example-source"><option value="own">Piemērs manai formulai</option><option value="library">Gatavie piemēri</option></select></label>
+    <label class="example-library" hidden>Gatavais piemērs <select class="example-choice"><option value="box">Kubveida kaste · y = x³</option><option value="vessels">Četri trauki · y = x³ + 2x + 1</option></select></label>
+  </div>
   <p id="box-question">Tev ir divas kubveida kastes. Mazākā kaste iekšpusē ir 2 dm gara, 2 dm plata un 2 dm augsta. Lielākajai kastei katrs no šiem izmēriem ir 4 dm. Kā tev šķiet — vai lielākajā kastē ietilpst divreiz vairāk ūdens?</p>
   <p id="vessels-question" hidden>Tev jāpiepilda viena kubveida kaste, divi vienādi iegareni trauki un viena litra pudele. Kā to kopējo ietilpību apraksta tava formula?</p>
   <p id="unmatched-polynomial" hidden>Šai funkcijai dzīves piemērs vēl nav sagatavots</p>
@@ -481,7 +488,7 @@ main:not([data-family="polynomial"]) [data-polynomial] { display:none; }
       </ol>
       <div>
         <p id="box-connection">Šeit x ir kastes iekšējās šķautnes garums decimetros, bet f(x) ir tilpums litros. Tāpēc kastes formula V = a³ matemātikas pierakstā ir f(x) = x³, kur x &gt; 0.</p>
-        <p id="capacity-formula" class="formula"></p>
+        <p id="capacity-formula" class="formula graph-equation"></p>
         <svg viewBox="0 0 350 316" role="img" aria-labelledby="cube-title cube-desc">
           <title id="cube-title">Kastes tilpums</title>
           <desc id="cube-desc">Kubveida kastes tilpums atkarībā no iekšējās šķautnes garuma. Pie 2 dm tilpums ir 8 L, pie 4 dm — 64 L.</desc>
@@ -1933,18 +1940,33 @@ const capacityExamples = [
 ];
 let explorerPolynomial = capacityExamples[1].coefficients;
 const capacityCard = document.getElementById('cube-card');
-const fallbackLabel = 'Apskatīt kastes piemēru ar f(x) = x³';
+
 function matchingCapacityExample() {
  return capacityExamples.find(({coefficients}) => coefficients.length === explorerPolynomial.length &&
   coefficients.every((value, i) => decimalSame(value, explorerPolynomial[i])));
 }
-function updateCapacityQuestion() {
- const example = matchingCapacityExample();
- document.getElementById('box-question').hidden = example?.id !== 'box';
- document.getElementById('vessels-question').hidden = example?.id !== 'vessels';
- document.getElementById('unmatched-polynomial').hidden = !!example;
- if (capacityCard.querySelector('figure').hidden) {
-  capacityCard.querySelector('button').textContent = example ? 'Parādīt piemēru grafikā' : fallbackLabel;
+function usingLibrary(card) {
+ return card.querySelector('.example-source').value === 'library';
+}
+function selectedCapacity() {
+ if (!usingLibrary(capacityCard)) return matchingCapacityExample();
+ return capacityExamples.find(example => example.id === capacityCard.querySelector('.example-choice').value);
+}
+function refreshExampleQuestion(card) {
+ const library = usingLibrary(card);
+ card.querySelector('.example-library').hidden = !library;
+ if (card === capacityCard) {
+  const example = selectedCapacity();
+  document.getElementById('box-question').hidden = example?.id !== 'box';
+  document.getElementById('vessels-question').hidden = example?.id !== 'vessels';
+  document.getElementById('unmatched-polynomial').hidden = !!example;
+  if (card.querySelector('figure').hidden) {
+   card.querySelector('button').textContent = example ? 'Parādīt piemēru grafikā' : 'Apskatīt gatavos piemērus';
+  }
+ } else {
+  card.querySelector(':scope > p').textContent = card === gardenCard
+   ? parabolaQuestion(library ? standardGarden : plottedParabola)
+   : hyperbolaQuestion(library ? standardBucket : plottedK);
  }
 }
 const kField = document.getElementById('k');
@@ -2017,10 +2039,11 @@ const gardenCard = document.getElementById('garden-card');
 const bucketCard = document.getElementById('bucket-card');
 const standardGarden = decimalAnalysis(['-1','10','0']);
 let plottedParabola = decimalAnalysis(['1','-3','2']);
+const standardBucket = parseDecimal('12');
 let plottedK = parseDecimal('2');
 
 function exampleNumber(value) {
- return String(Number(value.toPrecision(12))).replace('.', ',').replace('-', '−');
+ return String(Number(value.toPrecision(15))).replace('.', ',').replace('-', '−');
 }
 function isGarden({coefficients:[a,b,c]}) {
  return a.n === -1n && a.e === 0 && b.n > 0n && c.n === 0n;
@@ -2032,9 +2055,12 @@ function parabolaQuestion(analysis) {
  }
  return 'Ratiņi brauc pa taisnu sliedi. Kur tie atrodas sākumā un kā mainās to atrašanās vieta? Kad tie sasniedz nulles atzīmi?';
 }
+function isTwelveLitres(coefficient) {
+ return decimalSame(coefficient, standardBucket);
+}
 function hyperbolaQuestion(coefficient) {
  const k = decimalNumber(coefficient);
- if (k === 12) return 'Tukšā 12 litru spainī ik minūti ietek 2 litri ūdens. Tas piepildās 6 minūtēs. Cik ilgā laikā spainis piepildīsies, ja ik minūti tajā ietecēs 4 litri? Kurš hiperbolas zars raksturo šo situāciju?';
+ if (isTwelveLitres(coefficient)) return 'Tukšā 12 litru spainī ik minūti ietek 2 litri ūdens. Tas piepildās 6 minūtēs. Cik ilgā laikā spainis piepildīsies, ja ik minūti tajā ietecēs 4 litri? Kurš hiperbolas zars raksturo šo situāciju?';
  return k > 0 ? 'Traukā jāielej ' + exampleNumber(k) + ' L. Kā piepildīšanas laiks mainās, ja plūsma pieaug no 2 līdz 4 L/min?'
   : 'Platforma nolaižas par ' + exampleNumber(-k) + ' m. Kāds ir tās vidējais vertikālais ātrums, ja nolaišanās ilgst 2 sekundes?';
 }
@@ -2057,20 +2083,42 @@ function storyPoint(id, axes, x, y, position) {
  drawExamplePoint(document.getElementById(id+'-points'), axes.plotX(x), axes.plotY(y), label, position);
  return label;
 }
+function drawBucketMinuteTable(litres) {
+ const body = document.getElementById('bucket-minutes');
+ body.replaceChildren();
+ for (let minute = 0; minute <= litres/2; minute++) {
+  const row = body.insertRow(), heading = document.createElement('th');
+  heading.scope = 'row';
+  heading.textContent = minute;
+  row.append(heading);
+  for (const flow of [2,4]) {
+   const cell = row.insertCell(), amount = minute*flow;
+   if (amount === litres) {
+    const full = document.createElement('strong');
+    full.textContent = litres;
+    cell.append(full);
+   } else cell.textContent = amount > litres ? 'Jau pilns' : amount;
+  }
+ }
+}
 function drawBucketGraph(coefficient) {
  const k = decimalNumber(coefficient), filling = k > 0, n = exampleNumber;
  const numerator = practiceDecimalCommas(workedDecimal(coefficient));
- const title = filling ? (k === 12 ? '12 litru spaiņa piepildīšanas laiks' : 'Trauka piepildīšanas laiks') : 'Platformas nolaišanās';
+ const twelveLitres = isTwelveLitres(coefficient);
+ const title = filling ? (twelveLitres ? '12 litru spaiņa piepildīšanas laiks' : 'Trauka piepildīšanas laiks') : 'Platformas nolaišanās';
  const relation = filling ? 'x ir plūsma q litros minūtē, bet f(x) ir piepildīšanas laiks t minūtēs. Tātad t(q) = '+numerator+'/q, kur q > 0.'
   : 'x ir nolaišanās laiks t sekundēs, bet f(x) ir vidējais vertikālais ātrums metros sekundē. Tātad v(t) = '+numerator+'/t, kur t > 0.';
- storyHeading('bucket', title, 'y = '+numerator+'/x, x > 0', relation, k === 12);
+ storyHeading('bucket', title, 'y = '+numerator+'/x, x > 0', relation, twelveLitres);
  const steps = document.getElementById('bucket-steps');
  const value = x => k/x;
- if (filling && k !== 12) {
-  storySteps(steps, [
-   'Traukā jāielej '+n(k)+' litri. Ja minūtē ietek 2 litri, tas piepildās '+n(k)+' ÷ 2 = '+n(value(2))+' minūtē'+(value(2)===1 ? '.' : 's.'),
-   'Ja minūtē ietek 4 litri, vajag '+n(k)+' ÷ 4 = '+n(value(4))+' minūtes jeb '+n(value(4)*60)+' sekundes.'
-  ]);
+ if (filling && !twelveLitres) {
+  if (coefficient.n === 2n && coefficient.e === 0) {
+   storySteps(steps, ['Traukā jāielej '+n(k)+' litri. Ja minūtē ietek 2 litri, tas piepildās '+n(k)+' ÷ 2 = '+n(value(2))+' minūtē.',
+    'Ja minūtē ietek 4 litri, vajag '+n(k)+' ÷ 4 = '+n(value(4))+' minūtes jeb '+n(value(4)*60)+' sekundes.']);
+  } else {
+   storySteps(steps, ['Trauka tilpums ir '+n(k)+' L. Pie plūsmas 2 L/min piepildīšanas laiks ir '+n(k)+' ÷ 2 = '+n(value(2))+' min.',
+    'Pie plūsmas 4 L/min laiks ir '+n(k)+' ÷ 4 = '+n(value(4))+' min. Dubultojot plūsmu, laiks samazinās uz pusi.']);
+  }
  } else if (!filling) {
   storySteps(steps, [
    'Platforma nolaižas par '+n(-k)+' m. Virzienu uz augšu apzīmējam ar plusu, tāpēc pārvietojums ir '+n(k)+' m.',
@@ -2078,8 +2126,9 @@ function drawBucketGraph(coefficient) {
   ]);
  }
  const table = document.getElementById('flow-table');
- table.hidden = !filling;
- if (filling) {
+ table.hidden = !filling || twelveLitres;
+ if (twelveLitres) drawBucketMinuteTable(k);
+ if (!table.hidden) {
   const rows = [2,4].map(q => {
    const row = document.createElement('tr');
    row.insertCell().textContent = n(q);
@@ -2100,16 +2149,17 @@ function drawBucketGraph(coefficient) {
 
 function drawGardenGraph(analysis) {
  const [a,b,c] = analysis.coefficients.map(decimalNumber), garden = isGarden(analysis);
+ const standardFence = garden && decimalSame(analysis.coefficients[1], standardGarden.coefficients[1]);
  const n = exampleNumber, expression = practiceDecimalCommas(polynomialText(analysis.coefficients));
  const position = t => (a*t+b)*t+c;
- const standardCart = expression === 'x² − 3x + 2';
+ const standardCart = a === 1 && b === -3 && c === 2 && expression === 'x² − 3x + 2';
  const title = garden ? 'Dobes laukums' : 'Ratiņu atrašanās vieta';
  const interval = garden ? '0 < x < '+n(b) : 'x ≥ 0';
  const relation = garden ? 'x ir dobes platums metros. Viena platuma un viena garuma summa ir '+n(b)+' m, tāpēc garums ir '+n(b)+' − x. Sareizinot malas, iegūstam laukumu A(x) = x('+n(b)+' − x). Visām četrām malām kopā vajag '+n(2*b)+' metrus žoga.'
   : 'x ir laiks t sekundēs, bet y ir atrašanās vieta s metros. Nulles atzīmi izvēlamies uz sliedes, un virziens pa labi ir pozitīvs. Tātad s(t) = '+expression.replaceAll('x','t')+'.';
- storyHeading('garden', title, 'y = '+expression+', '+interval, relation, garden && b === 10);
+ storyHeading('garden', title, 'y = '+expression+', '+interval, relation, standardFence);
  const steps = document.getElementById('garden-steps');
- if (garden && b !== 10) {
+ if (garden && !standardFence) {
   storySteps(steps, ['Žoga garums ir '+n(2*b)+' m. Dalot to uz pusēm, iegūstam platuma un garuma summu '+n(b)+' m.',
    'Virsotne ir vidū starp 0 un '+n(b)+'. Ja platums ir '+n(b/2)+' m, arī garums ir '+n(b/2)+' m. Lielākais laukums ir '+n(position(b/2))+' m².']);
  } else if (standardCart) {
@@ -2160,7 +2210,7 @@ function drawCapacityGraph(example) {
  document.getElementById('box-connection').hidden = !isBox;
  document.getElementById('vessels-steps').hidden = isBox;
  document.getElementById('cube-title').textContent = example.title;
- document.getElementById('capacity-formula').textContent = 'f(x) = ' + polynomialText(example.coefficients) + ', x > 0';
+ document.getElementById('capacity-formula').textContent = 'y = ' + polynomialText(example.coefficients) + ', x > 0';
  const coefficients = example.coefficients.map(decimalNumber);
  const volume = x => polynomialValue(coefficients, x);
  const {plotX, plotY} = drawExampleAxes('cube', {xMax:5, yMax:90, xStep:1, yStep:10, bottom:260,
@@ -2189,22 +2239,19 @@ const exampleCards = document.querySelectorAll('.application-card');
 function showExample(card, show) {
  if (show) pauseAnimations();
  card.querySelector('figure').hidden = !show;
- let revealLabel = 'Parādīt piemēru grafikā';
- if (card === capacityCard) {
-  const match = matchingCapacityExample();
-  const example = match ?? capacityExamples[0];
-  if (show) drawCapacityGraph(example);
-  if (!match) revealLabel = fallbackLabel;
-  const usingFallback = show && !match;
-  const banner = document.getElementById('fallback-formula');
-  banner.hidden = !usingFallback;
-  document.getElementById('formula-entry').hidden = usingFallback;
-  if (usingFallback) banner.textContent = 'Piemēra formula · f(x) = ' + polynomialText(example.coefficients);
- } else if (card === gardenCard) {
-  if (show) drawGardenGraph(plottedParabola);
+ const library = usingLibrary(card);
+ if (show) {
+  if (card === capacityCard) drawCapacityGraph(selectedCapacity());
+  else if (card === gardenCard) drawGardenGraph(library ? standardGarden : plottedParabola);
+  else drawBucketGraph(library ? standardBucket : plottedK);
+ }
+ const banner = document.getElementById('fallback-formula');
+ banner.hidden = !(show && library);
+ document.getElementById('formula-entry').hidden = !banner.hidden;
+ if (!banner.hidden) banner.textContent = 'Piemēra formula · '+card.querySelector('.graph-equation').textContent;
+ if (card === gardenCard) {
   document.getElementById('controls-title').textContent = show ? 'Tavas formulas koeficienti' : '1. Izvēlies koeficientus';
  } else if (card === bucketCard) {
-  if (show) drawBucketGraph(plottedK);
   document.getElementById('hyperbola-title').textContent = show ? 'Tavas formulas koeficients k' : '1. Izvēlies koeficientu';
  }
  document.getElementById('graph-title').textContent = show ? card.querySelector('svg title').textContent : '2. Izpēti grafiku';
@@ -2212,7 +2259,7 @@ function showExample(card, show) {
   document.getElementById(id).hidden = show;
  }
  const button = card.querySelector('button');
- button.textContent = show ? 'Atgriezties pie savas formulas' : revealLabel;
+ button.textContent = show ? 'Atgriezties pie savas formulas' : 'Parādīt piemēru grafikā';
  button.setAttribute('aria-expanded', String(show));
 }
 function restoreOwnGraph() {
@@ -2222,17 +2269,43 @@ function restoreOwnGraph() {
 }
 function closeExampleCards() {
  restoreOwnGraph();
- for (const card of exampleCards) card.open = false;
+ for (const card of exampleCards) {
+  card.querySelector('.example-source').value = 'own';
+  card.open = false;
+ }
 }
 
 for (const card of exampleCards) {
- const button = card.querySelector('button');
+ const source = card.querySelector('.example-source');
+ const choice = card.querySelector('.example-choice');
  const figure = card.querySelector('figure');
-
- button.addEventListener('click', () => showExample(card, figure.hidden));
- card.addEventListener('toggle', () => { if (!card.open && !figure.hidden) showExample(card, false); });
+ function askQuestion() {
+  if (!figure.hidden) showExample(card, false);
+  refreshExampleQuestion(card);
+ }
+ source.addEventListener('change', askQuestion);
+ choice.addEventListener('change', askQuestion);
+ card.querySelector('button').addEventListener('click', () => {
+  if (!figure.hidden) {
+   source.value = 'own';
+   askQuestion();
+  } else if (card === capacityCard && !selectedCapacity()) {
+   source.value = 'library';
+   askQuestion();
+   choice.focus();
+  } else showExample(card, true);
+ });
+ card.addEventListener('toggle', () => { if (!card.open) askQuestion(); });
 }
-document.getElementById('explorer-view').addEventListener('input', restoreOwnGraph);
+document.getElementById('explorer-view').addEventListener('input', event => {
+ if (event.target.closest('.example-picker')) return;
+ restoreOwnGraph();
+ const card = [...exampleCards].find(item => item.open && usingLibrary(item));
+ if (card) {
+  card.querySelector('.example-source').value = 'own';
+  refreshExampleQuestion(card);
+ }
+});
 for (const button of [coefficientAnimationButton, document.getElementById('coefficient-reset')]) {
  button.addEventListener('click', restoreOwnGraph);
 }
@@ -2244,7 +2317,7 @@ function updateHyperbola() {
  const valid = Number.isFinite(k) && k !== 0;
  if (valid) {
   plottedK = coefficient;
-  bucketCard.querySelector(':scope > p').textContent = hyperbolaQuestion(plottedK);
+  refreshExampleQuestion(bucketCard);
  }
  kField.setAttribute('aria-invalid', String(!valid));
  if (Number.isFinite(k)) kSlider.value = String(k);
@@ -2279,7 +2352,7 @@ function updateHyperbola() {
 }
 
 function updatePolynomial() {
- updateCapacityQuestion();
+ refreshExampleQuestion(capacityCard);
  const expression = practiceDecimalCommas(polynomialText(explorerPolynomial));
  currentFormula.textContent = 'Polinoms · y = ' + expression;
  syncFormulaEntry(expression);
@@ -2366,7 +2439,7 @@ function update({animationFrame=false}={}){
  try{analysis=decimalAnalysis(inputs.map(input=>input.value));}
  catch{renderForms(null,[],null,DECIMAL_LIMIT);renderIntercepts(null,[],DECIMAL_LIMIT);renderWorkedSteps(null,null,null,DECIMAL_LIMIT);error.textContent=DECIMAL_LIMIT;kind.textContent='Skaitliskā robeža';disc.textContent='Nav pieejams';roots.textContent='Sakņu skaits nav noteikts skaitliskās robežas dēļ.';curve.setAttribute('d','');clearExtrema();symmetryLegend.textContent='Simetrijas ass nav pieejama skaitlisko robežu dēļ.';updatePoint();return;}
  plottedParabola = analysis;
- gardenCard.querySelector(':scope > p').textContent = parabolaQuestion(analysis);
+ refreshExampleQuestion(gardenCard);
  const expression = practiceDecimalCommas(polynomialText(analysis.coefficients));
  currentFormula.textContent='Parabola · y = '+expression;
  syncFormulaEntry(expression);
