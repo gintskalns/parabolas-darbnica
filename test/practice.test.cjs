@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const context = vm.createContext({});
-for (const name of ['EXACT_DECIMAL', 'PRACTICE_EXERCISE', 'PRACTICE_GENERATOR', 'PRACTICE_ANSWERS']) {
+for (const name of ['EXACT_DECIMAL', 'PRACTICE_EXERCISE', 'PRACTICE_GENERATOR', 'PRACTICE_ANSWERS', 'PRACTICE_RECORDS']) {
   const block = html.match(new RegExp('^// ' + name + '_BEGIN\\r?\\n([\\s\\S]*?)^// ' + name + '_END$', 'm'));
   assert.ok(block, 'Missing app code block: ' + name);
   vm.runInContext(block[1], context, {filename: name});
@@ -34,4 +34,95 @@ test('Existing decimal notation in the point, vertex and discriminant fields', (
   assert.equal(assessPoint([3, -2], '−6').status, 'correct');
   assert.equal(assessVertex(two, '1,5', '-0.25').message, 'Pareizi!');
   assert.equal(assessDiscriminant(two, '1,0', '2').message, 'Pareizi!');
+});
+
+test('A comma between two answers suggests the student’s own semicolon list', () => {
+  for (const task of [two, exercise([1, -4, 3])]) {
+    for (const answer of ['1,2', '1, 2']) {
+      const result = check(answer, task);
+      assert.equal(result.status, 'invalid');
+      assert.equal(result.hint, 'Šķiet, ka ievadīji divas saknes. Atdali tās ar semikolu, piemēram: 1; 2.');
+    }
+  }
+  assert.match(check('−4, 7').hint, /−4; 7\.$/);
+  assert.equal(check('1,2', exercise([1, -2.4, 1.44])).status, 'correct');
+  assert.equal(check('1,2', exercise([1, -2, 1])).status, 'incorrect');
+});
+
+test('Optional variable names and empty semicolon fields', () => {
+  for (const answer of ['x1=1; x2=2', 'x₁ = 2; x₂ = 1', 'X1=1;X2=2', 'x = 1; x = 2',
+    'X_1 = 1; x_2=2', '1;2;', '1; 2; ', ';1;2', '1;;2']) {
+    assert.equal(check(answer).status, 'correct', answer);
+  }
+  assert.equal(check('1;').status, 'incorrect');
+  assert.equal(check(' ; ; ').status, 'empty');
+  assert.equal(check('x1=;2').status, 'invalid');
+});
+
+test('Fractions compare exactly to decimal roots, including non-terminating answers', () => {
+  const task = exercise([1, -0.8, -0.48]);
+  for (const answer of ['6/5; -2/5', '12/10; −0,4', '6 / 5; −2/5']) {
+    assert.equal(check(answer, task).status, 'correct', answer);
+  }
+  assert.equal(check('1/3; 2', task).status, 'incorrect');
+  for (const answer of ['1/0', '1.5/2', '6/-5']) assert.equal(check(answer, task).status, 'invalid', answer);
+  // One unit above an exact root would round to 1 in floating-point arithmetic.
+  assert.equal(check('9007199254740993/9007199254740992; 2').status, 'incorrect');
+  assert.equal(assessPoint([3, -2], '-12/2').status, 'correct');
+  assert.equal(assessVertex(two, '3/2', '−1 / 4').message, 'Pareizi!');
+  assert.equal(assessDiscriminant(two, '2/2', '2').message, 'Pareizi!');
+});
+
+test('Every real root in 500 generated sets accepts five forms and rejects a one-tick error', () => {
+  // Seed the VM only, so a failed generated case can be reproduced.
+  vm.runInContext(`
+    let seed = 42017;
+    Math.random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 2 ** 32;
+    };
+  `, context);
+  const nextSet = vm.runInContext('() => (rootsSeries.set = newParabolas())', context);
+  for (let set = 0; set < 500; set++) {
+    for (const coeffs of nextSet()) {
+      // Solve independently on the 0.2 grid using integer coefficients and ticks.
+      const [a, b, c] = coeffs.map(n => Math.round(n * 100));
+      const ticks = [];
+      for (let t = -20; t <= 20; t++) {
+        if (a * t * t + 5 * b * t + 25 * c === 0) ticks.push(t);
+      }
+      const task = exercise(coeffs);
+      assert.equal(task.roots.length, ticks.length, String(coeffs));
+      if (!ticks.length) continue;
+      const roots = ticks.map(t => String(t / 5));
+      const forms = [roots, [...roots].reverse(), roots.map(r => r.replace('.', ',')),
+        roots.map((r, i) => (i ? 'x₂ = ' : 'x₁ = ') + r), ticks.map(t => t + '/5')];
+      for (const form of forms) {
+        const answer = form.join('; ');
+        assert.equal(check(answer, task).status, 'correct', coeffs + ' with ' + answer);
+      }
+      ticks.forEach((_, i) => {
+        const changed = [...roots];
+        changed[i] = String((ticks[i] + 1) / 5);
+        assert.equal(check(changed.join('; '), task).status, 'incorrect', String(coeffs));
+      });
+    }
+  }
+});
+
+test('Legacy saved work survives regrading and an unchecked draft stays unchecked', () => {
+  const saved = {kind:'saved', coefficients:[1, -3, 2], noRoots:false, notes:'Pirmais solis', time:1000};
+  for (const [answer, stored, expected] of [
+    ['x1=1; x2=2', 'invalid', 'correct'],
+    ['3; 4', 'correct', 'incorrect'],
+    ['1,2', 'incorrect', 'invalid'],
+    ['1;2', 'idle', 'idle'],
+  ]) {
+    const record = context.readRecord(JSON.stringify({...saved, answer, status:stored}));
+    assert.ok(record);
+    assert.equal(record.status, expected);
+    assert.equal(record.answer, answer);
+    assert.equal(record.notes, saved.notes);
+  }
+  assert.equal(context.readRecord(JSON.stringify({...saved, answer:42, status:'correct'})), null);
 });
