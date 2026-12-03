@@ -1,0 +1,5438 @@
+{
+ "K_static": [
+  [
+   {
+    "file": "index.html",
+    "has_csp": true,
+    "external_resources": [],
+    "target_blank_links": 0,
+    "inline_event_handlers": 0,
+    "innerHTML_like_sinks": 0,
+    "eval_like": 0
+   },
+   {
+    "file": "matricu-darbnica/index.html",
+    "has_csp": false,
+    "external_resources": [],
+    "target_blank_links": 0,
+    "inline_event_handlers": 0,
+    "innerHTML_like_sinks": 0,
+    "eval_like": 0
+   }
+  ]
+ ],
+ "A_practice_injection": [
+  {
+   "mode": "roots",
+   "payload": "<img src=x onerror=\"window.__xss=1\">XSSMARK",
+   "payload_len": 43,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 5,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "\"><svg onload=\"window.__xss=2\">XSSMARK",
+   "payload_len": 38,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "'><script>window.__xss=3</script>XSSMARK",
+   "payload_len": 40,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 4,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "</textarea><script>window.__xss=4</script>XSSMARK",
+   "payload_len": 49,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 4,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "javascript:window.__xss=5//XSSMARK",
+   "payload_len": 34,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 5,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "<a href=\"javascript:window.__xss=6\">XSSMARK</a>",
+   "payload_len": 47,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "<iframe srcdoc=\"<script>parent.__xss=7</script>\">XSSMARK",
+   "payload_len": 56,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "{{constructor.constructor(\"window.__xss=8\")()}}XSSMARK",
+   "payload_len": 54,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "${window.__xss=9}XSSMARK",
+   "payload_len": 24,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 5,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "<math><mtext><table><mglyph><style><img src=x onerror=\"window.__xss=10\">XSSMARK",
+   "payload_len": 79,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "<style>@import \"https://evil.example/x.css\";</style>XSSMARK",
+   "payload_len": 59,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "<base href=\"https://evil.example/\">XSSMARK",
+   "payload_len": 42,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "1;2<img src=x onerror=\"window.__xss=11\">XSSMARK",
+   "payload_len": 47,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 4,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "__proto__",
+   "payload_len": 9,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "constructor",
+   "payload_len": 11,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "toString",
+   "payload_len": 8,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "hasOwnProperty",
+   "payload_len": 14,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 7,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "‮2;1",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 5,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "​1;​2",
+   "payload_len": 5,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "1\u0000;2",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 5,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "１；２",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "١;٢",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 4,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "𝟏;𝟐",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "\ud800",
+   "payload_len": 1,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "Infinity",
+   "payload_len": 8,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 4,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "-Infinity",
+   "payload_len": 9,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "NaN",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 4,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "-0",
+   "payload_len": 2,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 2,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": true,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "1e-400",
+   "payload_len": 6,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": true,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "1e400",
+   "payload_len": 5,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": true,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "0x10",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 4,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "1_000",
+   "payload_len": 5,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 5,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "0b11",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "1e",
+   "payload_len": 2,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": ".",
+   "payload_len": 1,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 5,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": ",",
+   "payload_len": 1,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 4,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": ";;;;",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi katru sakni kā skaitli vai atzīmē “Nav reālu sakņu”.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "−−1",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "1;2;",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi katru sakni kā skaitli vai atzīmē “Nav reālu sakņu”.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": " 1 ; 2 ",
+   "payload_len": 7,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pareizi!",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "+1;+2",
+   "payload_len": 5,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pareizi!",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "1e0;2e0",
+   "payload_len": 7,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Pareizi!",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "001;002",
+   "payload_len": 7,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 4,
+   "feedback": "Pareizi!",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "payload_len": 5000,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 3,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "99999999999999999999999999999999999999999999999999999999999999999999999999999999",
+   "payload_len": 100000,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 24,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "roots",
+   "payload": "1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;",
+   "payload_len": 100000,
+   "fields": [
+    "practice-answer",
+    "practice-notes",
+    "student-discriminant",
+    "vertex-practice-x",
+    "vertex-practice-y"
+   ],
+   "check_ms": 34,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "<img src=x onerror=\"window.__xss=1\">XSSMARK",
+   "payload_len": 43,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "\"><svg onload=\"window.__xss=2\">XSSMARK",
+   "payload_len": 38,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 5,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "'><script>window.__xss=3</script>XSSMARK",
+   "payload_len": 40,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 7,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "</textarea><script>window.__xss=4</script>XSSMARK",
+   "payload_len": 49,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 4,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "javascript:window.__xss=5//XSSMARK",
+   "payload_len": 34,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 4,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "<a href=\"javascript:window.__xss=6\">XSSMARK</a>",
+   "payload_len": 47,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 5,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "<iframe srcdoc=\"<script>parent.__xss=7</script>\">XSSMARK",
+   "payload_len": 56,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 7,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "{{constructor.constructor(\"window.__xss=8\")()}}XSSMARK",
+   "payload_len": 54,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "${window.__xss=9}XSSMARK",
+   "payload_len": 24,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "<math><mtext><table><mglyph><style><img src=x onerror=\"window.__xss=10\">XSSMARK",
+   "payload_len": 79,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "<style>@import \"https://evil.example/x.css\";</style>XSSMARK",
+   "payload_len": 59,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "<base href=\"https://evil.example/\">XSSMARK",
+   "payload_len": 42,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "1;2<img src=x onerror=\"window.__xss=11\">XSSMARK",
+   "payload_len": 47,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "__proto__",
+   "payload_len": 9,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "constructor",
+   "payload_len": 11,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "toString",
+   "payload_len": 8,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "hasOwnProperty",
+   "payload_len": 14,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "‮2;1",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "​1;​2",
+   "payload_len": 5,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "1\u0000;2",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "１；２",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 6,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "١;٢",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "𝟏;𝟐",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 6,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "\ud800",
+   "payload_len": 1,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "Infinity",
+   "payload_len": 8,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 5,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "-Infinity",
+   "payload_len": 9,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 4,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "NaN",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "-0",
+   "payload_len": 2,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 6,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": true,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "1e-400",
+   "payload_len": 6,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 8,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": true,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "1e400",
+   "payload_len": 5,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": true,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "0x10",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "1_000",
+   "payload_len": 5,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 4,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "0b11",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "1e",
+   "payload_len": 2,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": ".",
+   "payload_len": 1,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": ",",
+   "payload_len": 1,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": ";;;;",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 4,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "−−1",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "1;2;",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 4,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": " 1 ; 2 ",
+   "payload_len": 7,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "+1;+2",
+   "payload_len": 5,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "1e0;2e0",
+   "payload_len": 7,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "001;002",
+   "payload_len": 7,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 3,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "payload_len": 5000,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 4,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "99999999999999999999999999999999999999999999999999999999999999999999999999999999",
+   "payload_len": 100000,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 4,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "point",
+   "payload": "1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;",
+   "payload_len": 100000,
+   "fields": [
+    "practice-answer",
+    "practice-notes"
+   ],
+   "check_ms": 5,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "<img src=x onerror=\"window.__xss=1\">XSSMARK",
+   "payload_len": 43,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "\"><svg onload=\"window.__xss=2\">XSSMARK",
+   "payload_len": 38,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 9,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "'><script>window.__xss=3</script>XSSMARK",
+   "payload_len": 40,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "</textarea><script>window.__xss=4</script>XSSMARK",
+   "payload_len": 49,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 5,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "javascript:window.__xss=5//XSSMARK",
+   "payload_len": 34,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 9,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "<a href=\"javascript:window.__xss=6\">XSSMARK</a>",
+   "payload_len": 47,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "<iframe srcdoc=\"<script>parent.__xss=7</script>\">XSSMARK",
+   "payload_len": 56,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "{{constructor.constructor(\"window.__xss=8\")()}}XSSMARK",
+   "payload_len": 54,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 5,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "${window.__xss=9}XSSMARK",
+   "payload_len": 24,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "<math><mtext><table><mglyph><style><img src=x onerror=\"window.__xss=10\">XSSMARK",
+   "payload_len": 79,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 4,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "<style>@import \"https://evil.example/x.css\";</style>XSSMARK",
+   "payload_len": 59,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "<base href=\"https://evil.example/\">XSSMARK",
+   "payload_len": 42,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "1;2<img src=x onerror=\"window.__xss=11\">XSSMARK",
+   "payload_len": 47,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "__proto__",
+   "payload_len": 9,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "constructor",
+   "payload_len": 11,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "toString",
+   "payload_len": 8,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "hasOwnProperty",
+   "payload_len": 14,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "‮2;1",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 13,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "​1;​2",
+   "payload_len": 5,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "1\u0000;2",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "１；２",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "١;٢",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "𝟏;𝟐",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "\ud800",
+   "payload_len": 1,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "Infinity",
+   "payload_len": 8,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "-Infinity",
+   "payload_len": 9,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "NaN",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "-0",
+   "payload_len": 2,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 3,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": true,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "1e-400",
+   "payload_len": 6,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": true,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "1e400",
+   "payload_len": 5,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": true,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "0x10",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "1_000",
+   "payload_len": 5,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 4,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "0b11",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 3,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "1e",
+   "payload_len": 2,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": ".",
+   "payload_len": 1,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": ",",
+   "payload_len": 1,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": ";;;;",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Ievadi katru sakni kā skaitli vai atzīmē “Nav reālu sakņu”.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "−−1",
+   "payload_len": 3,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "1;2;",
+   "payload_len": 4,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 6,
+   "feedback": "Ievadi katru sakni kā skaitli vai atzīmē “Nav reālu sakņu”.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": " 1 ; 2 ",
+   "payload_len": 7,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 3,
+   "feedback": "Pareizi!",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "+1;+2",
+   "payload_len": 5,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 5,
+   "feedback": "Pareizi!",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "1e0;2e0",
+   "payload_len": 7,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 3,
+   "feedback": "Pareizi!",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "001;002",
+   "payload_len": 7,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 8,
+   "feedback": "Pareizi!",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "payload_len": 5000,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 2,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "99999999999999999999999999999999999999999999999999999999999999999999999999999999",
+   "payload_len": 100000,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 4,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "mode": "answer",
+   "payload": "1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;",
+   "payload_len": 100000,
+   "fields": [
+    "practice-answer"
+   ],
+   "check_ms": 8,
+   "feedback": "Atbilde vēl nav pārbaudīta.",
+   "restored_from_notebook": false,
+   "after_check": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_save": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   },
+   "after_reload": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  }
+ ],
+ "B_explorer_injection": [
+  {
+   "payload": "<img src=x onerror=\"window.__xss=1\">XSSMARK",
+   "formula_feedback": "Pārbaudi locekli «<img src=x onerror=\"window.__xss=1\">XSSMARK». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "\"><svg onload=\"window.__xss=2\">XSSMARK",
+   "formula_feedback": "Pārbaudi locekli «\"><svg onload=\"window.__xss=2\">XSSMARK». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "'><script>window.__xss=3</script>XSSMARK",
+   "formula_feedback": "Aiz dalīšanas zīmes ieraksti x, lai iegūtu k/x.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "</textarea><script>window.__xss=4</script>XSSMARK",
+   "formula_feedback": "Aiz dalīšanas zīmes ieraksti x, lai iegūtu k/x.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "javascript:window.__xss=5//XSSMARK",
+   "formula_feedback": "Aiz dalīšanas zīmes ieraksti x, lai iegūtu k/x.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "<a href=\"javascript:window.__xss=6\">XSSMARK</a>",
+   "formula_feedback": "Aiz dalīšanas zīmes ieraksti x, lai iegūtu k/x.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "<iframe srcdoc=\"<script>parent.__xss=7</script>\">XSSMARK",
+   "formula_feedback": "Aiz dalīšanas zīmes ieraksti x, lai iegūtu k/x.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "{{constructor.constructor(\"window.__xss=8\")()}}XSSMARK",
+   "formula_feedback": "Pārbaudi locekli «{{constructor.constructor(\"window.__xss=8\")()}}XSSMARK». Pakāpei lieto veselu skaitli no 0 līdz 99, pi",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "${window.__xss=9}XSSMARK",
+   "formula_feedback": "Pārbaudi locekli «${window.__xss=9}XSSMARK». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "<math><mtext><table><mglyph><style><img src=x onerror=\"window.__xss=10\">XSSMARK",
+   "formula_feedback": "Pārbaudi locekli «<math><mtext><table><mglyph><style><img src=x onerror=\"window.__xss=10\">XSSMARK». Pakāpei lieto veselu",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "<style>@import \"https://evil.example/x.css\";</style>XSSMARK",
+   "formula_feedback": "Aiz dalīšanas zīmes ieraksti x, lai iegūtu k/x.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "<base href=\"https://evil.example/\">XSSMARK",
+   "formula_feedback": "Aiz dalīšanas zīmes ieraksti x, lai iegūtu k/x.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "1;2<img src=x onerror=\"window.__xss=11\">XSSMARK",
+   "formula_feedback": "Pārbaudi locekli «1;2<img src=x onerror=\"window.__xss=11\">XSSMARK». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram,",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "__proto__",
+   "formula_feedback": "Pārbaudi locekli «__proto__». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "constructor",
+   "formula_feedback": "Pārbaudi locekli «constructor». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "toString",
+   "formula_feedback": "Pārbaudi locekli «toString». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "hasOwnProperty",
+   "formula_feedback": "Pārbaudi locekli «hasOwnProperty». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "‮2;1",
+   "formula_feedback": "Pārbaudi locekli «‮2;1». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "​1;​2",
+   "formula_feedback": "Pārbaudi locekli «​1;​2». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "1\u0000;2",
+   "formula_feedback": "Pārbaudi locekli «1\u0000;2». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "１；２",
+   "formula_feedback": "Pārbaudi locekli «１；２». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "١;٢",
+   "formula_feedback": "Pārbaudi locekli «١;٢». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "𝟏;𝟐",
+   "formula_feedback": "Pārbaudi locekli «𝟏;𝟐». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "\ud800",
+   "formula_feedback": "Pārbaudi locekli «�». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "Infinity",
+   "formula_feedback": "Pārbaudi locekli «Infinity». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "-Infinity",
+   "formula_feedback": "Pārbaudi locekli «-Infinity». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "NaN",
+   "formula_feedback": "Pārbaudi locekli «NaN». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "-0",
+   "formula_feedback": "",
+   "k_status": "Hiperbolai vajadzīgs k ≠ 0. Ja k = 0, tad visiem x ≠ 0 iegūst y = 0.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "1e-400",
+   "formula_feedback": "Pārbaudi locekli «1e». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "1e400",
+   "formula_feedback": "Pārbaudi locekli «1e400». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "0x10",
+   "formula_feedback": "Pārbaudi locekli «0x10». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "1_000",
+   "formula_feedback": "Pārbaudi locekli «1_000». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "0b11",
+   "formula_feedback": "Pārbaudi locekli «0b11». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "1e",
+   "formula_feedback": "Pārbaudi locekli «1e». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": ".",
+   "formula_feedback": "Pārbaudi locekli «.». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": ",",
+   "formula_feedback": "Pārbaudi locekli «.». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": ";;;;",
+   "formula_feedback": "Pārbaudi locekli «;;;;». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "−−1",
+   "formula_feedback": "Pārbaudi locekli «-». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "1;2;",
+   "formula_feedback": "Pārbaudi locekli «1;2;». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": " 1 ; 2 ",
+   "formula_feedback": "Pārbaudi locekli «1 ; 2». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "+1;+2",
+   "formula_feedback": "Pārbaudi locekli «+1;». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "1e0;2e0",
+   "formula_feedback": "Pārbaudi locekli «1e0;2e0». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "001;002",
+   "formula_feedback": "Pārbaudi locekli «001;002». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "formula_feedback": "Pārbaudi locekli «AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "99999999999999999999999999999999999999999999999999999999999999999999999999999999",
+   "formula_feedback": "Precīzais aprēķins pārsniedz skaitliskās robežas (līdz 160 ciparu rakstzīmēm, eksponents no −400 līdz 400 un attēlojamas",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "payload": "1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;",
+   "formula_feedback": "Pārbaudi locekli «1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;",
+   "k_status": "Ievadi derīgu, nenulles k vērtību.",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  }
+ ],
+ "C_url_injection": [
+  {
+   "url": "https://gintskalns.github.io/parabolas-darbnica/?analytics=<img src=x onerror=\"window.__xss=1\">XSSMARK",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "url": "https://gintskalns.github.io/parabolas-darbnica/?analytics=settings&x=\"><svg onload=window.__xss=2>",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "url": "https://gintskalns.github.io/parabolas-darbnica/#<img src=x onerror=\"window.__xss=3\">XSSMARK",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "url": "https://gintskalns.github.io/parabolas-darbnica/#javascript:window.__xss=4",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "url": "https://gintskalns.github.io/parabolas-darbnica/?analytics=off&analytics=on",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "url": "https://gintskalns.github.io/parabolas-darbnica/?aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "url": "https://gintskalns.github.io/parabolas-darbnica/matricu-darbnica/#<img src=x onerror=\"window.__xss=5\">XSSMARK",
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  }
+ ],
+ "D_storage_tampering": [
+  {
+   "case": "payload_in_notes_and_answer",
+   "notebook_cards": 1,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "payload_in_extras",
+   "notebook_cards": 1,
+   "restored_item": true,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "proto_pollution_record",
+   "notebook_cards": 1,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "constructor_pollution",
+   "notebook_cards": 1,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "proto_in_active_pointer",
+   "notebook_cards": 1,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "wrong_types",
+   "notebook_cards": 0,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "nan_infinity_coefficients",
+   "notebook_cards": 0,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "zero_leading_coefficient",
+   "notebook_cards": 0,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "forged_correct_status",
+   "notebook_cards": 0,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "invalid_json",
+   "notebook_cards": 0,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "deep_nesting",
+   "notebook_cards": 0,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "oversized_record",
+   "notebook_cards": 0,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "bad_ids",
+   "notebook_cards": 0,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "active_pointer_points_to_garbage",
+   "notebook_cards": 0,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "solved_slots_out_of_range",
+   "notebook_cards": 0,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "theme_injection",
+   "notebook_cards": 0,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "analytics_flag_injection",
+   "notebook_cards": 0,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "over_record_limit_250",
+   "notebook_cards": 200,
+   "restored_item": false,
+   "check_button_works": true,
+   "feedback_after": "Pareizi!",
+   "theme": "light",
+   "new_page_errors": [],
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  },
+  {
+   "case": "storage_full",
+   "filler_items": 69,
+   "storage_warning": "Neizdevās saglabāt pārlūkā. Vari turpināt risināt, bet pēc lapas aizvēršanas izmaiņas var pazust.",
+   "learning_keys_persisted": 0,
+   "result": {
+    "new_dangerous_dom": [],
+    "executed": 0,
+    "csp_violations": [],
+    "prototype_polluted": false
+   }
+  }
+ ],
+ "E_stress_formula": [
+  {
+   "sync_ms": 10,
+   "total_ms": 17,
+   "feedback": "",
+   "case": "max_terms_degree_99",
+   "length": 506
+  },
+  {
+   "sync_ms": 0,
+   "total_ms": 29,
+   "feedback": "Pārbaudi locekli «+                                                                                 ",
+   "case": "redos_whitespace_512",
+   "length": 512
+  },
+  {
+   "sync_ms": 3943,
+   "total_ms": 3948,
+   "feedback": "Pārbaudi locekli «+                                                                                 ",
+   "case": "redos_whitespace_100k",
+   "length": 100002
+  },
+  {
+   "sync_ms": 0,
+   "total_ms": 16,
+   "feedback": "Pārbaudi locekli «1                                                                                 ",
+   "case": "redos_space_x_512",
+   "length": 512
+  },
+  {
+   "sync_ms": 31,
+   "total_ms": 32,
+   "feedback": "",
+   "case": "many_terms_100k",
+   "length": 100000
+  },
+  {
+   "sync_ms": 5,
+   "total_ms": 24,
+   "feedback": "",
+   "case": "huge_coefficients",
+   "length": 490
+  },
+  {
+   "sync_ms": 0,
+   "total_ms": 30,
+   "feedback": "Pārbaudi locekli «1e». Pakāpei lieto veselu skaitli no 0 līdz 99, piemēram, x^3.",
+   "case": "tiny_exponents",
+   "length": 9
+  },
+  {
+   "sync_ms": 2,
+   "total_ms": 31,
+   "feedback": "",
+   "case": "mixed_extremes",
+   "length": 166
+  },
+  {
+   "sync_ms": 1,
+   "total_ms": 31,
+   "feedback": "",
+   "case": "hyperbola_huge_k",
+   "length": 162
+  },
+  {
+   "sync_ms": 1,
+   "total_ms": 31,
+   "feedback": "",
+   "case": "hyperbola_tiny_k",
+   "length": 155
+  }
+ ],
+ "E_stress_coefficients": [
+  {
+   "field": "a",
+   "value": "1e308",
+   "shown": "V(1.5 × 10^-308; 2) | Reālu sakņu nav. | ≈ -8 × 10^308 | Globālais minimums: 2 pie x = 1.5 × 10^-308.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "a",
+   "value": "-1e308",
+   "shown": "V(-1.5 × 10^-308; 2) | ≈ -1.4142 × 10^-154≈ 1.4142 × 10^-154 | ≈ 8 × 10^308 | Globālais maksimums: 2 pie x = -1.5 × 10^-308.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "a",
+   "value": "1e-320",
+   "shown": "V(Nav galīga rezultāta; Nav galīga rezultāta) | Sakņu aprēķins pārsniedz skaitliskās robežas. | 9 | Globālais minimums: Nav galīga rezultāta pie x = Nav galīga rezultāta.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "a",
+   "value": "0",
+   "shown": "Nav piemērojams | ≈ 0.6667 | Nav piemērojams | Nav globāla minimuma vai maksimuma uz ℝ.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "a",
+   "value": "-0",
+   "shown": "Nav piemērojams | ≈ 0.6667 | Nav piemērojams | Nav globāla minimuma vai maksimuma uz ℝ.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "a",
+   "value": "123456789012345678901234567890",
+   "shown": "V(≈ 1.215 × 10^-29; 2) | Reālu sakņu nav. | ≈ -9.8765 × 10^29 | Globālais minimums: 2 pie x = ≈ 1.215 × 10^-29.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "b",
+   "value": "1e308",
+   "shown": "V(-5 × 10^307; Nav galīga rezultāta) | -1 × 10^308-2 × 10^-308 | ≈ 10 × 10^615 | Globālais minimums: Nav galīga rezultāta pie x = -5 × 10^307.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "b",
+   "value": "-1e308",
+   "shown": "V(5 × 10^307; Nav galīga rezultāta) | 2 × 10^-3081 × 10^308 | ≈ 10 × 10^615 | Globālais minimums: Nav galīga rezultāta pie x = 5 × 10^307.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "b",
+   "value": "1e-320",
+   "shown": "V(-4.9999 × 10^-321; 2) | Reālu sakņu nav. | -8 | Globālais minimums: 2 pie x = -4.9999 × 10^-321.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "b",
+   "value": "0",
+   "shown": "V(0; 2) | Reālu sakņu nav. | -8 | Globālais minimums: 2 pie x = 0.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "b",
+   "value": "-0",
+   "shown": "V(0; 2) | Reālu sakņu nav. | -8 | Globālais minimums: 2 pie x = 0.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "b",
+   "value": "123456789012345678901234567890",
+   "shown": "V(≈ -6.1728 × 10^28; ≈ -3.8104 × 10^57) | ≈ -1.2346 × 10^29≈ -1.62 × 10^-29 | ≈ 1.5242 × 10^58 | Globālais minimums: ≈ -3.8104 × 10^57 pie x = ≈ -6.1728 × 10^28.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "c",
+   "value": "1e308",
+   "shown": "V(1.5; 1 × 10^308) | Reālu sakņu nav. | ≈ -4 × 10^308 | Globālais minimums: 1 × 10^308 pie x = 1.5.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "c",
+   "value": "-1e308",
+   "shown": "V(1.5; -1 × 10^308) | -1 × 10^1541 × 10^154 | ≈ 4 × 10^308 | Globālais minimums: -1 × 10^308 pie x = 1.5.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "c",
+   "value": "1e-320",
+   "shown": "V(1.5; -2.25) | 3.3349 × 10^-3213 | 9 | Globālais minimums: -2.25 pie x = 1.5.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "c",
+   "value": "0",
+   "shown": "V(1.5; -2.25) | 03 | 9 | Globālais minimums: -2.25 pie x = 1.5.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "c",
+   "value": "-0",
+   "shown": "V(1.5; -2.25) | 03 | 9 | Globālais minimums: -2.25 pie x = 1.5.",
+   "nan_or_inf_visible": false
+  },
+  {
+   "field": "c",
+   "value": "123456789012345678901234567890",
+   "shown": "V(1.5; ≈ 1.2346 × 10^29) | Reālu sakņu nav. | ≈ -4.9383 × 10^29 | Globālais minimums: ≈ 1.2346 × 10^29 pie x = 1.5.",
+   "nan_or_inf_visible": false
+  }
+ ],
+ "E_stress_zoom_pan": [
+  {
+   "clicks": 2009,
+   "zoomedIn": "−0.625−1.25000.50.6251.25xy",
+   "zoomedOut": "−40−80−32−24−16−80081624324080xy",
+   "ms": 7404,
+   "new_page_errors": []
+  }
+ ],
+ "E_stress_toggle": [
+  {
+   "switches": 150,
+   "new_page_errors": []
+  }
+ ],
+ "E_stress_answer": [
+  {
+   "ms": 127,
+   "feedback": "Ievadi k vērtību kā skaitli.",
+   "stored_bytes": 1000392,
+   "notes_after_reload_len": 0,
+   "case": "answer_1M_digits"
+  },
+  {
+   "ms": 506,
+   "feedback": "Viena sakne ir pareiza. Pārbaudi otru.",
+   "stored_bytes": 1400623,
+   "notes_after_reload_len": 0,
+   "case": "answer_200k_tokens"
+  },
+  {
+   "ms": 121,
+   "feedback": "Ievadi katru sakni kā skaitli vai atzīmē “Nav reālu sakņu”.",
+   "stored_bytes": 2400849,
+   "notes_after_reload_len": 0,
+   "case": "notes_1M"
+  }
+ ],
+ "F_fuzz": [
+  {
+   "unexpected": [],
+   "slow": [],
+   "counts": {
+    "parseDecimal:error": 21796,
+    "parsePracticeNumber:error": 19754,
+    "readPolynomial:error": 24112,
+    "assessAnswer:ok": 25000,
+    "assessPoint:ok": 20000,
+    "assessVertex:ok": 20000,
+    "assessDiscriminant:ok": 20000,
+    "readHyperbolaFormula:error": 7278,
+    "parseDecimal:ok": 3204,
+    "parsePracticeNumber:ok": 246,
+    "readPolynomial:ok": 888
+   },
+   "false_accepts": [],
+   "false_rejects": [],
+   "max_ms": {
+    "parseDecimal": 0.2,
+    "parsePracticeNumber": 0.2,
+    "readPolynomial": 0.3,
+    "assessAnswer": 0.3,
+    "assessPoint": 0.2,
+    "assessVertex": 0.9,
+    "assessDiscriminant": 0.2,
+    "readHyperbolaFormula": 0.7
+   },
+   "seconds": 1.0
+  }
+ ],
+ "G_eval_under_csp": [
+  {
+   "page": "parabola",
+   "result": "EVAL_BLOCKED FN_BLOCKED"
+  }
+ ],
+ "G_csp_defense": [
+  {
+   "fetch": "blocked",
+   "beacon": "queued",
+   "worker": "created",
+   "xss": 0,
+   "csp": [
+    "script-src-attr inline",
+    "script-src-elem inline",
+    "script-src-elem inline",
+    "style-src-elem https://evil.example/x.css",
+    "base-uri https://evil.example/",
+    "connect-src https://evil.example/fetch",
+    "img-src https://gintskalns.github.io/parabolas-darbnica/x",
+    "connect-src https://evil.example/beacon",
+    "worker-src data",
+    "img-src https://evil.example/pixel",
+    "img-src https://evil.example/css-leak",
+    "form-action https://evil.example/form?q=secret"
+   ],
+   "evil_requests_reached_network_layer": [],
+   "page": "parabola"
+  },
+  {
+   "fetch": "allowed",
+   "beacon": "queued",
+   "worker": "created",
+   "xss": "img-onerror",
+   "csp": [],
+   "evil_requests_reached_network_layer": [
+    "https://evil.example/x.css",
+    "https://evil.example/fetch",
+    "https://evil.example/x",
+    "https://evil.example/css-leak",
+    "https://evil.example/pixel",
+    "https://evil.example/form?q=secret",
+    "https://evil.example/beacon"
+   ],
+   "page": "matrix"
+  }
+ ],
+ "H_framing": [
+  {
+   "framed_by_foreign_origin": true,
+   "framed_title": "Parabolas darbnīca"
+  }
+ ],
+ "I_same_origin": [
+  {
+   "matrix_page_can_read_parabola_storage": true,
+   "sample": [
+    "parabolas-darbnica.learning.v1.c4a7627d98da1b23812b76573b0fdb86 = {\"kind\":\"saved\",\"coefficients\":[1,-3,2],\"notes\":\"Skolēna pieraksts XSSMARK\",\"ans",
+    "parabolas-darbnica.learning.v1.active = {\"id\":\"c4a7627d98da1b23812b76573b0fdb86\",\"mode\":\"practice\",\"set\":[[1,-3,2],[0.5,"
+   ]
+  }
+ ],
+ "J_analytics": {
+  "umami_requests": 874,
+  "requests_with_student_content": [],
+  "other_hosts": [
+   "evil.example",
+   "gateway.umami.is"
+  ]
+ },
+ "page_errors": []
+}
