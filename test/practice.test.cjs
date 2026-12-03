@@ -201,6 +201,30 @@ test('Own quadratics use exact rational roots for every supported answer form', 
     assert.equal(restored.status, status);
     assert.equal(restored.answer, answer);
   }
-  assert.throws(() => context.exerciseForWork({own:true, coefficients:['1','0','-2']}), /√2 un −√2/);
+  assert.throws(() => context.exerciseForWork({own:true, coefficients:['1','0','-3']}), /iracionālu sakņu/);
   assert.throws(() => context.exerciseForWork({own:true, coefficients:['0','1','2']}), /a ≠ 0/);
+});
+
+test('Grade signed square roots symbolically and reload the original personal answer', () => {
+  const saved = {own:true, coefficients:['1','0','-2'], kind:'saved', notes:'', noRoots:false, time:1};
+  const task = context.exerciseForWork(saved);
+  for (const answer of ['−√2; √2', '√2; −√2', '-sqrt(2); +√2']) {
+    assert.equal(assessAnswer(task.exactRoots, answer, false).status, 'correct');
+    // Loading a checked record regrades the original text.
+    const restored = context.readRecord(JSON.stringify({...saved, answer, status:'incorrect'}));
+    assert.equal(restored.answer, answer);
+    assert.equal(restored.status, 'correct');
+    assert.equal(restored.own, true);
+  }
+  for (const answer of ['√2', '√2; √2', '−√3; √2']) {
+    const verdict = assessAnswer(task.exactRoots, answer, false);
+    assert.equal(verdict.status, 'incorrect');
+    assert.equal(verdict.hint, 'Viena sakne ir pareiza. Pārbaudi otru.');
+  }
+  assert.equal(assessAnswer(task.exactRoots, '-1.4142135623730951; 1.4142135623730951', false).status, 'incorrect');
+  assert.equal(assessAnswer(task.exactRoots, '√; √2', false).status, 'invalid');
+  assert.equal(assessAnswer(task.exactRoots, '', true).status, 'incorrect');
+  const scaled = context.exerciseForWork({...saved, coefficients:['-0.5','0','1']});
+  assert.equal(scaled.exactRoots[0].negative, true);
+  assert.equal(assessAnswer(scaled.exactRoots, '−√2; √2', false).status, 'correct');
 });

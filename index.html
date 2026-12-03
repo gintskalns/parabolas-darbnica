@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-9tolZQUROVCVg2A0WB7VgehMdf9q3fg5lK1Ve+2apmc='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-rjnbknKfXVc6e9wHJD6JwMdUNVflZibixG5dQwHbLdk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -2583,6 +2583,10 @@ function syncRootInput() {
   }
   practiceAnswer.disabled = noRealRoots.checked;
   if (series === domainSeries && !noRealRoots.checked) { practiceHelp.textContent = 'Divas saknes atdali ar semikolu.'; return; }
+  if (!noRealRoots.checked && currentExercise?.exactRoots?.some(root => root.radicand !== undefined)) {
+    practiceHelp.textContent = 'Saknes atdali ar semikolu. Kvadrātsakni vari rakstīt ar √ vai tastatūrā ar sqrt(…).';
+    return;
+  }
   practiceHelp.textContent = noRealRoots.checked ? 'Tiks pārbaudīta atbilde «Nav reālu sakņu».' : numericRootsHelp;
 }
 const practiceSolution = document.getElementById('practice-solution');
@@ -2627,17 +2631,21 @@ function exerciseForWork(work) {
   const [a,b,c] = exercise.coefficients;
   if (!a.n) throw new Error('Kvadrātfunkcijai vajadzīgs a ≠ 0.');
   const exactRoots = [];
-  if (exercise.sign >= 0) {
+  if (!b.n && decimalSame(c,decimalTimes(a,-2n))) {
+    // The + branch of the quadratic formula changes sign when 2a is negative.
+    exactRoots.push({radicand:2n, negative:a.n < 0n}, {radicand:2n, negative:a.n > 0n});
+  } else if (exercise.sign >= 0) {
     const radical = rationalRadical(exercise.D);
     if (!radical) {
-      const pair = !b.n && decimalSame(c,decimalTimes(a,-2n)) ? '√2 un −√2' : 'iracionālu sakņu';
-      throw new Error('Šai formulai '+pair+' ievade vingrinājumā vēl nav pieejama. Vari turpināt pētīt grafiku.');
+      throw new Error('Šai formulai iracionālu sakņu ievade vingrinājumā vēl nav pieejama. Vari turpināt pētīt grafiku.');
     }
     const minusB = decimalTimes(b,-1n), divisor = decimalTimes(a,2n);
     exactRoots.push(exactQuotient(decimalAdd(minusB,radical),divisor));
     if (exercise.sign > 0) exactRoots.push(exactQuotient(decimalAdd(minusB,decimalTimes(radical,-1n)),divisor));
   }
-  const roots = exactRoots.map(r => decimalRatio(r,{n:r.denominator,e:0}));
+  // Only the graph needs floating-point coordinates; grading uses exactRoots.
+  const roots = exactRoots.map(r => r.radicand === undefined ? decimalRatio(r,{n:r.denominator,e:0}) :
+    (r.negative ? -1 : 1) * Math.sqrt(Number(r.radicand)));
   const exactVertex = [exactQuotient(decimalTimes(b,-1n),decimalTimes(a,2n)),
     exactQuotient(decimalTimes(exercise.D,-1n),decimalTimes(a,4n))];
   if (![...roots,...decimalVertex(exercise)].every(Number.isFinite)) throw new RangeError(DECIMAL_LIMIT);
@@ -3057,7 +3065,10 @@ function practiceDecimalCommas(text) {
   return text.replace(/(\d)\.(?=\d)/g, '$1,');
 }
 
-function rootFractionText(root) { return formatPracticeRatio(root,root.denominator); }
+function exactRootText(root) {
+  if (root.radicand !== undefined) return (root.negative ? '−√' : '√') + root.radicand;
+  return formatPracticeRatio(root,root.denominator);
+}
 function writePracticeRootFractions(exercise, roots) {
   const [a, b] = exercise.coefficients;
   const [plus, minus] = rootBranches(roots, b);
@@ -3074,7 +3085,7 @@ function writePracticeRootFractions(exercise, roots) {
     return line;
   }
   function suffix(index, value) {
-    return exercise.exactRoots ? ' = '+rootFractionText(exercise.exactRoots[index]) :
+    return exercise.exactRoots ? ' = '+exactRootText(exercise.exactRoots[index]) :
       workedRootBranch(value,exercise,index === 0).suffix;
   }
   practiceRoots.replaceChildren(
@@ -3140,7 +3151,7 @@ vertexPracticeForm.addEventListener('submit', event => {
 });
 vertexSolution.addEventListener('toggle', () => {
   if (!vertexSolution.open) { vertexKey.textContent = ''; return; }
-  const coordinates = currentExercise.exactVertex?.map(rootFractionText) ??
+  const coordinates = currentExercise.exactVertex?.map(exactRootText) ??
     decimalVertex(currentExercise).map(n => practiceDecimalCommas(String(n)).replace('-', '−'));
   vertexKey.textContent = 'V('+coordinates.join('; ')+')';
 });
@@ -3264,7 +3275,7 @@ function syncPracticeSolution() {
      fill:'var(--surface)',stroke:'var(--accent)','stroke-width':2,'vector-effect':'non-scaling-stroke'}));
   }
   if (exercise.exactRoots?.length) {
-    key.textContent = exercise.exactRoots.map((root,i) => (roots.length === 1 ? 'x' : ['x₊','x₋'][i]) + ' = ' + rootFractionText(root)).join(', ') + '.';
+    key.textContent = exercise.exactRoots.map((root,i) => (roots.length === 1 ? 'x' : ['x₊','x₋'][i]) + ' = ' + exactRootText(root)).join(', ') + '.';
   } else if (!roots.length) key.textContent='Reālu sakņu nav.';
   else if (roots.length===1) key.textContent='Divkārša sakne: x = '+workedDecimal(parseDecimal(String(roots[0])))+'.';
   else key.textContent=[...roots].sort((a,b)=>a-b).map((root,i)=>(i===0?'x₁ = ':'x₂ = ')+workedDecimal(parseDecimal(String(root)))).join(', ')+'.';
@@ -3272,7 +3283,7 @@ function syncPracticeSolution() {
   practiceDisc.textContent = practiceDecimalCommas(discriminantSteps(exercise));
   if (exercise.sign > 0) writePracticeRootFractions(exercise, roots);
   else if (exercise.exactRoots?.length === 1) {
-    practiceRoots.textContent = 'x = −b/(2a) = ' + rootFractionText(exercise.exactRoots[0]);
+    practiceRoots.textContent = 'x = −b/(2a) = ' + exactRootText(exercise.exactRoots[0]);
   } else practiceRoots.textContent = practiceDecimalCommas(quadraticRootSteps(exercise, roots));
 }
 
@@ -3328,6 +3339,9 @@ function parsePracticeNumber(text) {
   return {...parseLocalizedDecimal(fraction[1]), denominator:BigInt(fraction[2])};
 }
 function practiceNumberEquals(value, expected) {
+  if (value.radicand !== undefined || expected.radicand !== undefined) {
+    return value.radicand === expected.radicand && value.negative === expected.negative;
+  }
   return decimalSame(decimalTimes(value, expected.denominator ?? 1n), decimalTimes(expected, value.denominator ?? 1n));
 }
 function rootValueText(token) {
@@ -3336,12 +3350,20 @@ function rootValueText(token) {
 function rootTokens(answer) {
   return answer.split(';').filter(part => part.trim()).map(rootValueText);
 }
-function commaSeparatedPair(answer) {
+function parseRootWithRadical(text) {
+  const match = /^([+−-]?)\s*(?:√\s*(\d{1,160})|sqrt\(\s*(\d{1,160})\s*\))$/i.exec(text);
+  if (!match) return parsePracticeNumber(text);
+  return {radicand:BigInt(match[2] ?? match[3]), negative:match[1] === '-' || match[1] === '−'};
+}
+function rootParser(roots) {
+  return roots.some(root => root.radicand !== undefined) ? parseRootWithRadical : parsePracticeNumber;
+}
+function commaSeparatedPair(answer, parseRoot) {
   // A list separator can sit next to a decimal comma. Both sides must be valid numbers.
   for (let i = answer.indexOf(','); i !== -1; i = answer.indexOf(',', i + 1)) {
     const pair = [answer.slice(0, i), answer.slice(i + 1)].map(rootValueText);
     try {
-      pair.forEach(parsePracticeNumber);
+      pair.forEach(parseRoot);
       return pair;
     } catch { /* Try the next comma. */ }
   }
@@ -3362,15 +3384,16 @@ function assessAnswer(roots, answer, none) {
       status:'incorrect', hint:'Pārbaudi diskriminanta zīmi. Kad vienādojumam nav reālu sakņu?'
     };
   }
+  const parseRoot = rootParser(roots);
   if (roots.length === 2 && !answer.includes(';')) {
-    const pair = commaSeparatedPair(answer);
+    const pair = commaSeparatedPair(answer, parseRoot);
     if (pair) return {status:'invalid', hint:'Šķiet, ka ievadīji divas saknes. Atdali tās ar semikolu, piemēram: ' + pair.join('; ') + '.'};
   }
   const tokens = rootTokens(answer);
   if (!tokens.length) return {status:'empty'};
   let numbers;
   try {
-    numbers = tokens.map(parsePracticeNumber);
+    numbers = tokens.map(parseRoot);
   } catch {
     return {status:'invalid'};
   }
@@ -3435,17 +3458,19 @@ function displaySubstitution(status) {
     (status !== 'correct' && status !== 'incorrect');
   if (substitutionPanel.hidden) return;
 
+  const parseRoot = rootParser(currentExercise.exactRoots ?? currentExercise.roots);
+  const [a,b,c] = currentExercise.coefficients;
   for (const token of rootTokens(practiceAnswer.value)) {
-    const x = parsePracticeNumber(token);
+    const x = parseRoot(token);
     const divisor = x.denominator ?? 1n;
-    const shown = formatPracticeRatio(x, divisor);
-    // Iekavas attiecina kvadrātu uz visu negatīvo skaitli vai zinātnisko pierakstu.
-    const operand = x.n < 0n || shown.includes(' × ') || shown.includes('/') ? '(' + shown + ')' : shown;
-    const expression = polynomialText(currentExercise.coefficients, false, operand);
-    // For x = p/q, evaluate q² f(p/q) = ap² + bqp + cq² before dividing.
-    const [a,b,c] = currentExercise.coefficients;
     const squared = divisor * divisor;
-    const result = exactPolynomialValue([a, decimalTimes(b, divisor), decimalTimes(c, squared)], x);
+    const shown = x.radicand === undefined ? formatPracticeRatio(x, divisor) : exactRootText(x);
+    const needsBrackets = x.radicand !== undefined || x.n < 0n || shown.includes(' × ') || shown.includes('/');
+    const expression = polynomialText(currentExercise.coefficients, false, needsBrackets ? '(' + shown + ')' : shown);
+    // Radical input is offered for ax² + c, so substituting ±√r gives ar + c exactly.
+    // For rational p/q, evaluate q² f(p/q) = ap² + bqp + cq² before dividing.
+    const result = x.radicand !== undefined ? decimalAdd(decimalTimes(a,x.radicand),c) :
+      exactPolynomialValue([a, decimalTimes(b, divisor), decimalTimes(c, squared)], x);
     const line = document.createElement('p');
     const verdict = result.n === 0n ? 'ir sakne.' : 'nav sakne.';
     line.textContent = practiceDecimalCommas('f(' + shown + ') = ' + expression + ' = ' + formatPracticeRatio(result, squared) + ' — ' + verdict);
