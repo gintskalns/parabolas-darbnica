@@ -126,3 +126,54 @@ test('Legacy saved work survives regrading and an unchecked draft stays unchecke
   }
   assert.equal(context.readRecord(JSON.stringify({...saved, answer:42, status:'correct'})), null);
 });
+
+for (const level of [1, 2, 3]) {
+  test('Level ' + level + ': 1000 sets meet the number, root, graph and storage rules', () => {
+    const next = vm.runInContext('(level) => (rootsSeries.set = parabolasForLevel(level))', context);
+    let previous = [];
+    for (let i = 0; i < 1000; i++) {
+      const set = next(level);
+      assert.equal(set.length, 4);
+      const axes = new Set(), cases = new Set(), widths = new Set(), directions = new Set();
+      for (const equation of set) {
+        const [a,b,c] = equation;
+        const task = exercise(equation);
+        assert.ok(context.validEquation(equation), 'reload must accept ' + equation);
+        assert.ok(!previous.includes(String(equation)), 'equation repeated in successive sets');
+        if (level === 1) {
+          assert.ok(equation.every(Number.isInteger) && [-2,-1,1,2].includes(a));
+          assert.ok(Math.abs(b) <= 20 && Math.abs(c) <= 20);
+          assert.ok(task.roots.every(Number.isInteger));
+        }
+        if (level === 2) assert.ok(equation.every(n => Number.isInteger(n * 10)));
+        const [h,k] = context.decimalVertex(task);
+        assert.ok(-4 <= h && h <= 4 && -1 <= k && k <= 4, 'vertex outside graph: ' + equation);
+        axes.add(h);
+        directions.add(Math.sign(a));
+        widths.add(Math.abs(a));
+        cases.add(task.roots.length);
+        for (const x of task.roots) {
+          assert.ok(-4 <= x && x <= 4 && Number.isInteger(x * 5));
+          const value = context.exactPolynomialValue(task.coefficients, context.parseDecimal(String(x)));
+          assert.equal(value.n, 0n, equation + ' at ' + x);
+        }
+      }
+      assert.equal(axes.size, 4);
+      assert.deepEqual([...cases].sort(), [0,1,2]);
+      assert.equal(directions.size, 2);
+      assert.ok(widths.size >= 2);
+      previous = Array.from(set, String);
+    }
+  });
+}
+
+test('Storage accepts only the three levels and classifies the original integer starter', () => {
+  for (const bad of [null, undefined, '7', '<img>', [], {}, true, '02']) {
+    assert.equal(context.readLevel(bad), 1);
+  }
+  for (const n of [1,2,3]) {
+    assert.equal(context.readLevel(n), n);
+    assert.equal(context.readLevel(String(n)), n);
+  }
+  assert.ok(vm.runInContext('firstIntegerSet.every(c => fitsLevel(c, 1) && validEquation(c))', context));
+});
