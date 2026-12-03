@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-7PmdK/u6k8d9URwIhfCVlIEedNyq1q4BOoVMEIxolt8='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-ERkTne6FrDU1raNh6mrARZvC39ie8dtGyT8w9hIfRi8='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -2577,6 +2577,7 @@ function syncRootInput() {
 const practiceSolution = document.getElementById('practice-solution');
 const practiceDisc = document.getElementById('practice-disc');
 const practiceRoots = document.getElementById('practice-roots');
+// PRACTICE_EXERCISE_BEGIN
 const ticksPerUnit = 5;
 function practiceExercise(coefficients) {
   const exercise = decimalAnalysis(coefficients);
@@ -2594,6 +2595,7 @@ const legacyInitialSet = [[1,-3,2], [1,2,1], [1,0,1], [1,-1.4,0.4]];
 const practiceCoordinates = [-3,-2,-1,1,2,3];
 const initialPoints = [[3,-2], [-2,-1], [-1,3], [2,2]];
 const rootsSeries = {set:initialSet, solved:new Set()};
+// PRACTICE_EXERCISE_END
 const pointSeries = {set:initialPoints, solved:new Set()};
 const domainTitle = 'Atrodi saknes un izslēgto x vērtību';
 const domainTask = k => ['domain', k];
@@ -2771,7 +2773,6 @@ let series = rootsSeries;
 const practiceType = document.getElementById('practice-type');
 function taskData(work) { return work.domain ?? work.power ?? work.point ?? work.coefficients; }
 function pointText(point) { return '(' + point.join('; ').replaceAll('-', '−') + ')'; }
-function pointK([x,y]) { return x * y; }
 
 function newPoints() {
   // Exclude the previous four curves and each new curve as soon as it is chosen.
@@ -2801,6 +2802,7 @@ function equationKey(coefficients) {
   return coefficients.join(',');
 }
 
+// PRACTICE_GENERATOR_BEGIN
 function drawItem(items) {
   return items.splice(Math.floor(Math.random() * items.length), 1)[0];
 }
@@ -2827,6 +2829,7 @@ function newParabolas() {
     return [a, b, c];
   });
 }
+// PRACTICE_GENERATOR_END
 function newExerciseSet() {
   series.set = series === domainSeries ? newDomainSet() : series === powerSeries ? newPowers() : series === pointSeries ? newPoints() : newParabolas();
   series.solved.clear();
@@ -2969,25 +2972,6 @@ function clearDiscriminantFeedback() {
   discriminantFeedback.textContent = '';
   studentDiscriminant.removeAttribute('aria-invalid');
 }
-function assessDiscriminant(exercise, input, rootCount) {
-  const prompts = [];
-  let value;
-  try {
-    value = parsePracticeNumber(input);
-  } catch {
-    prompts.push(input.trim() ? 'Pārbaudi D vērtības pierakstu.' : 'Ievadi aprēķināto D vērtību.');
-  }
-  if (rootCount === '') prompts.push('Izvēlies dažādo reālo sakņu skaitu.');
-  if (prompts.length) return {message:prompts.join(' '), invalid:value ? 'count' : 'D'};
-
-  // Abus soļus salīdzinām ar pašreizējo vienādojumu neatkarīgi vienu no otra.
-  const correctD = decimalSame(value, exercise.D);
-  const correctCount = Number(rootCount) === exercise.roots.length;
-  if (correctD && correctCount) return {message:'Pareizi!'};
-  if (correctD) return {message:'Diskriminants ir pareizs. Pārbaudi, ko tā zīme nozīmē sakņu skaitam.'};
-  if (correctCount) return {message:'Sakņu skaits ir pareizs. Pārbaudi b² un reizinājuma 4ac zīmi.'};
-  return {message:'Pārbaudi b² un reizinājuma 4ac zīmi. Pēc tam pēc diskriminanta zīmes nosaki sakņu skaitu.'};
-}
 function showDiscriminantResult(work, focusInvalid = false) {
   clearDiscriminantFeedback();
   if (!work.discriminantChecked) return;
@@ -3015,26 +2999,6 @@ const vertexFields = ['vertex-practice-x', 'vertex-practice-y'].map(id => docume
 function clearVertexFeedback() {
   vertexFeedback.textContent = '';
   for (const field of vertexFields) field.removeAttribute('aria-invalid');
-}
-function assessVertex(exercise, x, y) {
-  const coordinates = decimalVertex(exercise);
-  const matches = [];
-  for (const [i, input] of [x, y].entries()) {
-    try {
-      matches.push(decimalSame(parsePracticeNumber(input), parseDecimal(String(coordinates[i]))));
-    } catch {
-      const label = i === 0 ? 'xᵥ' : 'yᵥ';
-      const message = input.trim()
-        ? 'Pārbaudi skaitļa pierakstu laukā ' + label + '.'
-        : 'Ievadi skaitli laukā ' + label + '.';
-      return {message, invalid:i};
-    }
-  }
-  const [xCorrect, yCorrect] = matches;
-  if (xCorrect && yCorrect) return {message:'Pareizi!'};
-  if (xCorrect) return {message:'x koordināta ir pareiza. Ievieto šo x funkcijā, lai atrastu y.'};
-  if (yCorrect) return {message:'y koordināta ir pareiza. Pārbaudi simetrijas asi.'};
-  return {message:'Vispirms aprēķini xᵥ = −b/(2a).'};
 }
 function showVertexResult(work, focusInvalid = false) {
   clearVertexFeedback();
@@ -3175,6 +3139,47 @@ function syncPracticeSolution() {
   else practiceRoots.textContent = practiceDecimalCommas(quadraticRootSteps(exercise, roots));
 }
 
+// PRACTICE_ANSWERS_BEGIN
+function pointK([x,y]) { return x * y; }
+function assessDiscriminant(exercise, input, rootCount) {
+  const prompts = [];
+  let value;
+  try {
+    value = parsePracticeNumber(input);
+  } catch {
+    prompts.push(input.trim() ? 'Pārbaudi D vērtības pierakstu.' : 'Ievadi aprēķināto D vērtību.');
+  }
+  if (rootCount === '') prompts.push('Izvēlies dažādo reālo sakņu skaitu.');
+  if (prompts.length) return {message:prompts.join(' '), invalid:value ? 'count' : 'D'};
+
+  // Abus soļus salīdzinām ar pašreizējo vienādojumu neatkarīgi vienu no otra.
+  const correctD = decimalSame(value, exercise.D);
+  const correctCount = Number(rootCount) === exercise.roots.length;
+  if (correctD && correctCount) return {message:'Pareizi!'};
+  if (correctD) return {message:'Diskriminants ir pareizs. Pārbaudi, ko tā zīme nozīmē sakņu skaitam.'};
+  if (correctCount) return {message:'Sakņu skaits ir pareizs. Pārbaudi b² un reizinājuma 4ac zīmi.'};
+  return {message:'Pārbaudi b² un reizinājuma 4ac zīmi. Pēc tam pēc diskriminanta zīmes nosaki sakņu skaitu.'};
+}
+function assessVertex(exercise, x, y) {
+  const coordinates = decimalVertex(exercise);
+  const matches = [];
+  for (const [i, input] of [x, y].entries()) {
+    try {
+      matches.push(decimalSame(parsePracticeNumber(input), parseDecimal(String(coordinates[i]))));
+    } catch {
+      const label = i === 0 ? 'xᵥ' : 'yᵥ';
+      const message = input.trim()
+        ? 'Pārbaudi skaitļa pierakstu laukā ' + label + '.'
+        : 'Ievadi skaitli laukā ' + label + '.';
+      return {message, invalid:i};
+    }
+  }
+  const [xCorrect, yCorrect] = matches;
+  if (xCorrect && yCorrect) return {message:'Pareizi!'};
+  if (xCorrect) return {message:'x koordināta ir pareiza. Ievieto šo x funkcijā, lai atrastu y.'};
+  if (yCorrect) return {message:'y koordināta ir pareiza. Pārbaudi simetrijas asi.'};
+  return {message:'Vispirms aprēķini xᵥ = −b/(2a).'};
+}
 function parsePracticeNumber(text) {
   return parseDecimal(text.trim().replace('−', '-').replace(',', '.'));
 }
@@ -3210,6 +3215,8 @@ function assessAnswer(roots, answer, none) {
     : 'Ievieto katru savu x vērtību sākotnējā vienādojumā. Vai iegūsti 0?';
   return {status:'incorrect', hint};
 }
+
+// PRACTICE_ANSWERS_END
 
 // Katram mēģinājumam ir atsevišķs ieraksts. Aktīvā norāde glabā arī pēdējo mācību skatu.
 const learningPrefix = 'parabolas-darbnica.learning.v1.';
