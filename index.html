@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-9su3Cgboqyg2o7k3oFjlUJOexzHBgRueGcbvMLr9k6U='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-IpNd07AMsdzQZj7Ys7CNlI3QNyUKTRZwqHY5tpaygpM='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -159,6 +159,14 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .form-expression .form-number-wide{word-break:break-all}
 .form-expression .form-number-whole{white-space:pre}
 .function-forms .form-note{color:var(--muted)}
+#power-table { width:100%; table-layout:fixed; border-spacing:6px; margin:12px 0; }
+#power-table th { text-align:left; }
+#power-table td { vertical-align:top; }
+#power-table small { display:block; line-height:1.3; }
+#power-table input[aria-invalid="true"] { border:2px solid var(--incorrect-border); }
+#power-graph-controls label { margin-bottom:8px; }
+.practice.power-task #practice-key { white-space:pre-line; }
+@media (max-width:760px) { .power-task .practice-layout > :last-child { order:-1; } }
 .practice { margin-top: 16px; }
 .practice #practice-form { max-width: 36rem; }
 .practice input[type="text"] { width: min(100%, 20rem); display: block; }
@@ -570,6 +578,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <select id="practice-type" data-guided aria-label="Vingrinājuma veids">
         <option value="roots">Parabola · atrodi saknes</option>
         <option value="point">Hiperbola · Atrodi k pēc punkta</option>
+        <option value="powers">Hiperbola · Salīdzini pakāpes saucējā</option>
       </select>
       <div class="practice-select">
         <select id="practice-choice" aria-label="Izvēlies vingrinājumu">
@@ -587,6 +596,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <div class="practice-layout">
   <div class="card practice-card" data-guided>
     <h3 id="practice-function"></h3>
+    <div id="power-graph-controls" hidden>
+      <label>Formula grafikā <select id="power-graph-choice"><option value="2"></option><option value="3"></option></select></label>
+      <label class="fit-choice"><input type="checkbox" id="show-power-points"> Parādīt abus punktus</label>
+    </div>
     <figure class="practice-plot">
       <svg id="practice-graph" viewBox="0 0 568 358" role="img" aria-labelledby="practice-function" aria-describedby="practice-scale">
         <defs><clipPath id="practice-clip"><rect x="44" y="18" width="496" height="310"></rect></clipPath></defs>
@@ -661,6 +674,19 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <div id="practice-form" role="group" aria-label="Atbildes ievade">
     <label for="practice-notes" data-guided>Mans aprēķins</label>
     <textarea id="practice-notes" rows="2" maxlength="4000" placeholder="Pieraksti aprēķina soļus" spellcheck="false" data-guided></textarea>
+    <table id="power-table" hidden>
+      <thead><tr><th scope="col">Funkcija</th><th scope="col">x = −2</th><th scope="col">x = 2</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" id="power-row-2"></th>
+          <td><input type="text" maxlength="128" autocomplete="off" aria-describedby="power-cell-0"><small id="power-cell-0"></small></td>
+          <td><input type="text" maxlength="128" autocomplete="off" aria-describedby="power-cell-1"><small id="power-cell-1"></small></td>
+        </tr>
+        <tr><th scope="row" id="power-row-3"></th>
+          <td><input type="text" maxlength="128" autocomplete="off" aria-describedby="power-cell-2"><small id="power-cell-2"></small></td>
+          <td><input type="text" maxlength="128" autocomplete="off" aria-describedby="power-cell-3"><small id="power-cell-3"></small></td>
+        </tr>
+      </tbody>
+    </table>
     <label for="practice-answer">Vienādojuma saknes</label>
     <input id="practice-answer" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" aria-describedby="practice-help">
     <p class="hint" id="practice-help" aria-live="polite">Divas dažādas saknes atdali ar semikolu. Divkāršu sakni ievadi vienreiz.</p>
@@ -2559,9 +2585,111 @@ const practiceCoordinates = [-3,-2,-1,1,2,3];
 const initialPoints = [[3,-2], [-2,-1], [-1,3], [2,2]];
 const rootsSeries = {set:initialSet, solved:new Set()};
 const pointSeries = {set:initialPoints, solved:new Set()};
+const initialPowers = [[8],[-4],[12],[-8]];
+const powerSeries = {set:initialPowers, solved:new Set()};
+const powerTitle = 'Salīdzini pakāpes saucējā';
+const powerRows = [2,3], powerXs = [-2,2];
+const powerFields = [...document.querySelectorAll('#power-table input')];
+const exponentChoice = document.getElementById('power-graph-choice');
+const showPowerPoints = document.getElementById('show-power-points');
+function powerText(k, exponent) { return 'y = '+exampleNumber(k)+'/x'+(exponent === 2 ? '²' : '³'); }
+function powerValue(k, exponent, x) { return k / x**exponent; }
+function validPower(data) {
+ return Array.isArray(data) && data.length === 1 && Number.isInteger(data[0]) &&
+  data[0] !== 0 && data[0] % 2 === 0 && Math.abs(data[0]) <= 16;
+}
+function newPowers() {
+ const signs = [-1,-1,1,1];
+ const available = Array.from({length:8},(_,i)=>(i+1)*2).flatMap(n=>[n,-n])
+  .filter(n=>!powerSeries.set.some(([k])=>k===n));
+ return Array.from({length:4},()=>{
+  const sign = drawItem(signs);
+  const k = drawItem(available.filter(n=>Math.sign(n)===sign));
+  available.splice(available.indexOf(k),1);
+  return [k];
+ });
+}
+function seriesOf(work) { return work.power ? powerSeries : work.point ? pointSeries : rootsSeries; }
+function assessPowers(k, values) {
+ const cells = values.map((value,i)=>{
+  if (!value.trim()) return 'Ievadi skaitli.';
+  try {
+   const expected = powerValue(k, powerRows[Math.floor(i/2)], powerXs[i%2]);
+   const answer = parsePracticeNumber(value);
+   if (decimalSame(answer,parseDecimal(String(expected)))) return 'Pareizi!';
+   if (decimalSame(answer,parseDecimal(String(-expected)))) return 'Pārbaudi zīmi.';
+   return 'Pārbaudi vērtību.';
+  } catch { return 'Pārbaudi pierakstu.'; }
+ });
+ const status = cells.every(cell=>cell==='Pareizi!') ? 'correct' :
+  cells.includes('Ievadi skaitli.') ? 'empty' : cells.includes('Pārbaudi pierakstu.') ? 'invalid' : 'incorrect';
+ return {cells,status};
+}
+function showPowerVerdict(work, scroll=false) {
+ const {cells} = assessPowers(work.power[0],work.values);
+ powerFields.forEach((field,i)=>{
+  const checked = work.status !== 'idle';
+  field.nextElementSibling.textContent = checked ? cells[i] : '';
+  field.setAttribute('aria-invalid',String(checked && cells[i] !== 'Pareizi!'));
+ });
+ const hint = work.status==='incorrect' ? 'Pārbaudi atzīmētos laukus un mēģini vēlreiz.' :
+  work.status==='empty' || work.status==='invalid' ? 'Pārbaudi ievadi atzīmētajos laukos.' : undefined;
+ displayVerdict(work.status,scroll,hint);
+}
+function drawPowerExercise() {
+ const k = currentExercise.power[0], exponent = Number(exponentChoice.value);
+ practiceFormula.textContent = powerText(k,exponent)+' · x ≠ 0';
+ const path = [];
+ // Start each branch at the edge of the visible y range. Never join across zero.
+ for (const sign of [-1,1]) {
+  const edge = (Math.abs(k)/4)**(1/exponent);
+  for (let i=0;i<=120;i++) {
+   const x = sign*(edge+(4-edge)*i/120);
+   path.push((i===0?'M':'L')+practiceX(x)+' '+practiceY(powerValue(k,exponent,x)));
+  }
+ }
+ document.getElementById('practice-curve').setAttribute('d',path.join(' '));
+ const group = document.getElementById('given-point');
+ group.replaceChildren();
+ if (showPowerPoints.checked) for (const x of powerXs) {
+  const y = powerValue(k,exponent,x);
+  drawExamplePoint(group,practiceX(x),practiceY(y),'('+exampleNumber(x)+'; '+exampleNumber(y)+')',
+   {dx:x<0?8:-8,dy:y>=3?20:-8,anchor:x<0?'start':'end'});
+ }
+}
+function setupPowerExercise(work) {
+ const k = work.power[0];
+ powerRows.forEach((e,i)=>{
+  const formula = powerText(k,e);
+  document.getElementById('power-row-'+e).textContent = formula;
+  exponentChoice.options[i].textContent = formula;
+ });
+ powerFields.forEach((field,i)=>{
+  field.value = work.values[i];
+  field.setAttribute('aria-label',powerText(k,powerRows[Math.floor(i/2)])+', x = '+exampleNumber(powerXs[i%2]));
+ });
+ exponentChoice.value = '2';
+ showPowerPoints.checked = false;
+ answerEquation.textContent = powerRows.map(e=>powerText(k,e)).join(' un ')+' · x ≠ 0';
+ document.getElementById('practice-scale').textContent = 'Pie x = 0 funkcija nav definēta.';
+ drawPowerExercise();
+ syncPracticeSolution();
+}
+function powerSteps(k) {
+ const lines = [];
+ for (const e of powerRows) for (const x of powerXs) {
+  const base = x<0?'(−2)':'2';
+  const product = e===2 ? base+' · '+base : '4 · '+base;
+  const denominator = x**e;
+  lines.push(base+(e===2?'²':'³')+' = '+product+' = '+exampleNumber(denominator)+', tāpēc '+
+   exampleNumber(k)+' ÷ '+(denominator<0?'('+exampleNumber(denominator)+')':denominator)+' = '+exampleNumber(powerValue(k,e,x))+'.');
+ }
+ return lines.join('\n');
+}
+
 let series = rootsSeries;
 const practiceType = document.getElementById('practice-type');
-function taskData(work) { return work.point ?? work.coefficients; }
+function taskData(work) { return work.power ?? work.point ?? work.coefficients; }
 function pointText(point) { return '(' + point.join('; ').replaceAll('-', '−') + ')'; }
 function pointK([x,y]) { return x * y; }
 
@@ -2620,7 +2748,7 @@ function newParabolas() {
   });
 }
 function newExerciseSet() {
-  series.set = series === pointSeries ? newPoints() : newParabolas();
+  series.set = series === powerSeries ? newPowers() : series === pointSeries ? newPoints() : newParabolas();
   series.solved.clear();
   startExercise(series.set[0]);
 }
@@ -2667,7 +2795,7 @@ const practiceGrid = document.getElementById('practice-grid');
 function drawPracticeAxes() {
  const axes = document.getElementById('practice-axes');
  axes.replaceChildren();
- const minY = series === pointSeries ? -4 : -1;
+ const minY = series === rootsSeries ? -1 : -4;
  const bottom = practiceY(minY);
  const height = bottom - 18;
  const svg = document.getElementById('practice-graph');
@@ -2853,16 +2981,21 @@ vertexSolution.addEventListener('toggle', () => {
 function displayWork(work) {
   // Vēstures uzdevums var nebūt pašreizējā komplektā. Tā dati pieder mēģinājumam.
   const isPoint = !!work.point;
-  setWorkshopFamily(isPoint ? 'hyperbola' : 'parabola');
-  series = isPoint ? pointSeries : rootsSeries;
-  practiceType.value = isPoint ? 'point' : 'roots';
-  currentExercise = isPoint ? {point:work.point} : practiceExercise(work.coefficients.map(String));
-  document.getElementById('practice-title').textContent = isPoint ? 'Atrodi k pēc punkta' : 'Atrodi parabolas saknes';
-  document.querySelector('.practice-prompt').textContent = isPoint ? 'Ievieto punkta koordinātas formulā y = k/x un aprēķini k.' : 'Atrodi attēlotās funkcijas reālās saknes.';
+  const powers = !!work.power;
+  series = seriesOf(work);
+  setWorkshopFamily(series === rootsSeries ? 'parabola' : 'hyperbola');
+  practiceView.classList.toggle('power-task',powers);
+  document.getElementById('power-graph-controls').hidden = !powers;
+  document.getElementById('power-table').hidden = !powers;
+  for (const field of [practiceAnswer,practiceHelp,document.querySelector('label[for="practice-answer"]')]) field.hidden = powers;
+  practiceType.value = powers ? 'powers' : isPoint ? 'point' : 'roots';
+  currentExercise = powers ? {power:work.power} : isPoint ? {point:work.point} : practiceExercise(work.coefficients.map(String));
+  document.getElementById('practice-title').textContent = powers ? powerTitle : isPoint ? 'Atrodi k pēc punkta' : 'Atrodi parabolas saknes';
+  document.querySelector('.practice-prompt').textContent = powers ? 'Aprēķini abu funkciju vērtības pie x = −2 un x = 2.' : isPoint ? 'Ievieto punkta koordinātas formulā y = k/x un aprēķini k.' : 'Atrodi attēlotās funkcijas reālās saknes.';
   document.querySelector('label[for="practice-answer"]').textContent = isPoint ? 'Koeficients k' : 'Vienādojuma saknes';
-  checkButton.textContent = isPoint ? 'Pārbaudīt k' : 'Pārbaudīt saknes';
-  noRealRoots.parentElement.hidden = isPoint;
-  for (const element of practiceView.querySelectorAll('#discriminant-practice, #vertex-practice, #practice-hint, #practice-solution h4, #practice-disc, #practice-roots')) element.hidden = isPoint;
+  checkButton.textContent = powers ? 'Pārbaudīt' : isPoint ? 'Pārbaudīt k' : 'Pārbaudīt saknes';
+  noRealRoots.parentElement.hidden = isPoint || powers;
+  for (const element of practiceView.querySelectorAll('#discriminant-practice, #vertex-practice, #practice-hint, #practice-solution h4, #practice-disc, #practice-roots')) element.hidden = isPoint || powers;
   studentDiscriminant.value = work.discriminant;
   for (const radio of discriminantForm.elements.rootCount) radio.checked = radio.value === work.rootCount;
   document.getElementById('discriminant-practice').open = hasDiscriminantWork(work);
@@ -2887,7 +3020,8 @@ function displayWork(work) {
   workStatus.textContent = '';
   drawPracticeAxes();
   const scale = document.getElementById('practice-scale');
-  document.getElementById('practice-curve').setAttribute('stroke', isPoint ? 'var(--hyperbola)' : 'var(--curve)');
+  document.getElementById('practice-curve').setAttribute('stroke', series !== rootsSeries ? 'var(--hyperbola)' : 'var(--curve)');
+  if (powers) { setupPowerExercise(work); return; }
   if (isPoint) {
     practiceFormula.textContent = 'Hiperbola · y = k/x';
     answerEquation.textContent = 'y = k/x · punkts ' + pointText(work.point);
@@ -2908,11 +3042,16 @@ function displayWork(work) {
 function syncPracticeSolution() {
   const key = document.getElementById('practice-key');
   const open = practiceSolution.open;
-  practiceSolution.querySelector('summary').textContent = open ? 'Paslēpt pareizo atbildi' : 'Parādīt pareizo atbildi';
+  practiceSolution.querySelector('summary').textContent = currentExercise.power
+    ? (open ? 'Paslēpt aprēķinu pa soļiem' : 'Parādīt aprēķinu pa soļiem') : open ? 'Paslēpt pareizo atbildi' : 'Parādīt pareizo atbildi';
   practiceMarks.replaceChildren();
   practiceMarks.setAttribute('visibility',open?'visible':'hidden');
   if (!open) {
     key.textContent = practiceDisc.textContent = practiceRoots.textContent = '';
+    return;
+  }
+  if (currentExercise.power) {
+    key.textContent = powerSteps(currentExercise.power[0]);
     return;
   }
   if (currentExercise.point) {
@@ -3007,7 +3146,7 @@ const substitutionLines = document.getElementById('substitution-lines');
 function displaySubstitution(status) {
   substitutionPanel.open = false;
   substitutionLines.replaceChildren();
-  substitutionPanel.hidden = !!currentExercise.point || practiceMode !== 'practice' || noRealRoots.checked ||
+  substitutionPanel.hidden = !!currentExercise.power || !!currentExercise.point || practiceMode !== 'practice' || noRealRoots.checked ||
     (status !== 'correct' && status !== 'incorrect');
   if (substitutionPanel.hidden) return;
 
@@ -3027,12 +3166,13 @@ function displaySubstitution(status) {
 
 function displayVerdict(status, scroll = false, hint) {
   const state = status === 'empty' || status === 'invalid' ? 'input' : status;
-  const message = (practiceMode === 'practice' || currentExercise.point) && hint ? hint : feedbackMessages[status];
+  const message = (practiceMode === 'practice' || currentExercise.point || currentExercise.power) && hint ? hint : feedbackMessages[status];
   showPracticeFeedback(state, message, scroll);
   displaySubstitution(status);
   renderSetProgress();
 }
 function displayWorkVerdict(work) {
+  if (work.power) { showPowerVerdict(work); return; }
   if (work.point) {
     displayVerdict(work.status, false, work.status === 'idle' ? undefined : assessPoint(work.point, work.answer).hint);
     return;
@@ -3048,13 +3188,13 @@ function makeId() {
 }
 const emptyExtras = {vertexX:'', vertexY:'', vertexChecked:false, discriminant:'', rootCount:'', discriminantChecked:false};
 function blankWork(values) {
-  const task = values.length === 2 ? {point:values} : {coefficients:values};
+  const task = values.length === 1 ? {power:values,values:['','','','']} : values.length === 2 ? {point:values} : {coefficients:values};
   return {kind:'draft', ...task, notes:'', answer:'', noRoots:false, status:'idle', ...emptyExtras, time:Date.now()};
 }
 function hasVertexWork(work) { return !!(work.vertexX || work.vertexY || work.vertexChecked); }
 function hasDiscriminantWork(work) { return !!(work.discriminant || work.rootCount !== '' || work.discriminantChecked); }
 function started(work) {
-  return !!(work.notes || work.answer || work.noRoots || work.status !== 'idle' || hasVertexWork(work) || hasDiscriminantWork(work));
+  return !!(work.values?.some(Boolean) || work.notes || work.answer || work.noRoots || work.status !== 'idle' || hasVertexWork(work) || hasDiscriminantWork(work));
 }
 function forgetRecord(id) {
   records.delete(id);
@@ -3093,7 +3233,11 @@ function validSet(set) {
 function readRecord(text) {
   const r = parseStored(text, 30000);
   if (!r || !['draft','saved'].includes(r.kind)) return null;
-  if ('point' in r) {
+  if ('power' in r) {
+    if (!validPower(r.power) || 'point' in r || 'coefficients' in r || r.noRoots || r.answer !== '' ||
+        !Array.isArray(r.values) || r.values.length !== 4 ||
+        !r.values.every(value=>typeof value==='string' && value.length<=128)) return null;
+  } else if ('point' in r) {
     if (!validPoint(r.point) || 'coefficients' in r || r.noRoots) return null;
   } else if (!validEquation(r.coefficients)) return null;
   if (typeof r.notes !== 'string' || r.notes.length > 4000 || typeof r.answer !== 'string' || r.answer.length > 128 ||
@@ -3104,7 +3248,7 @@ function readRecord(text) {
   if ('slot' in r && (!c || c[0] !== 1 || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > legacyInitialSet.length ||
       (r.slot < legacyInitialSet.length && !sameEquation(legacyInitialSet[r.slot], c)))) return null;
   if (r.status !== 'idle') {
-    const verdict = r.point ? assessPoint(r.point, r.answer) : assessAnswer(practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
+    const verdict = r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
     if (r.status !== verdict.status) return null;
   }
   // Veciem mēģinājumiem papildlauku nav. Saglabātu tekstu neapgriežam un nepārveidojam par skaitli.
@@ -3115,8 +3259,8 @@ function readRecord(text) {
     extras[key] = r[key];
   }
   if (!['','0','1','2'].includes(extras.rootCount)) return null;
-  if (r.point && (hasVertexWork(extras) || hasDiscriminantWork(extras))) return null;
-  return {kind:r.kind, ...(r.point ? {point:r.point} : {coefficients:c}), notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
+  if ((r.point || r.power) && (hasVertexWork(extras) || hasDiscriminantWork(extras))) return null;
+  return {kind:r.kind, ...(r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
 }
 // Vietas ir piesaistītas tieši šim četriniekam un tā secībai.
 function mergeSetProgress(pointer) {
@@ -3129,13 +3273,17 @@ function mergeSetProgress(pointer) {
   }
   merge(rootsSeries, pointer?.set, pointer?.solved);
   merge(pointSeries, pointer?.pointSet, pointer?.pointSolved);
+  merge(powerSeries, pointer?.powerSet, pointer?.powerSolved);
 }
 function loadNotebook() {
   let pointer;
   try {
-    pointer = parseStored(localStorage.getItem(activeKey), 512);
+    pointer = parseStored(localStorage.getItem(activeKey), 1024);
     if (validSet(pointer?.set)) rootsSeries.set = pointer.set;
     if (validPointSet(pointer?.pointSet)) pointSeries.set = pointer.pointSet;
+    const set = pointer?.powerSet;
+    if (Array.isArray(set) && set.length===4 && set.every(validPower) &&
+        new Set(set.map(equationKey)).size===4 && set.some(([k])=>k>0) && set.some(([k])=>k<0)) powerSeries.set = set;
     mergeSetProgress(pointer);
     if (typeof pointer?.id === 'string' && /^[0-9a-f]{32}$/.test(pointer.id)) {
       const current = readRecord(localStorage.getItem(learningPrefix + pointer.id));
@@ -3154,6 +3302,7 @@ function loadNotebook() {
   }
   if (records.get(pointer?.lastRoots)?.coefficients) rootsSeries.lastId = pointer.lastRoots;
   if (records.get(pointer?.lastPoint)?.point) pointSeries.lastId = pointer.lastPoint;
+  if (records.get(pointer?.lastPower)?.power) powerSeries.lastId = pointer.lastPower;
   if (records.has(pointer?.id)) {
     activeId = pointer.id;
     practiceMode = pointer.mode === 'answer' ? 'answer' : 'practice';
@@ -3175,9 +3324,10 @@ function persistWork() {
       storedIds.add(id);
       pendingWrites.delete(id);
     }
-    mergeSetProgress(parseStored(localStorage.getItem(activeKey), 512));
+    mergeSetProgress(parseStored(localStorage.getItem(activeKey), 1024));
     localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, lastRoots:rootsSeries.lastId, lastPoint:pointSeries.lastId,
-      set:rootsSeries.set, solved:[...rootsSeries.solved], pointSet:pointSeries.set, pointSolved:[...pointSeries.solved]}));
+      set:rootsSeries.set, solved:[...rootsSeries.solved], pointSet:pointSeries.set, pointSolved:[...pointSeries.solved],
+      powerSet:powerSeries.set, powerSolved:[...powerSeries.solved], lastPower:powerSeries.lastId}));
     renderSetProgress();
     for (const id of pendingRemovals) {
       localStorage.removeItem(learningPrefix + id);
@@ -3196,7 +3346,7 @@ function persistWork() {
 function switchPracticeMode(mode) {
   if (isPowerSumFamily(workshop.dataset.family)) {
     // Power sums belong to the explorer. Resume the last practice family.
-    setWorkshopFamily(series === pointSeries ? 'hyperbola' : 'parabola');
+    setWorkshopFamily(series === rootsSeries ? 'parabola' : 'hyperbola');
   }
   switchPracticeSeries(workshop.dataset.family);
   if (practiceMode !== mode) {
@@ -3209,7 +3359,7 @@ function switchPracticeMode(mode) {
 }
 function openWork(id, work) {
   const prior = activeWork();
-  const priorSeries = prior.point ? pointSeries : rootsSeries;
+  const priorSeries = seriesOf(prior);
   priorSeries.lastId = activeId;
   if (activeId !== id && prior.kind === 'draft' && !started(prior)) forgetRecord(activeId);
   activeId = id;
@@ -3273,7 +3423,7 @@ function renderNotebook() {
   for (const [id,r] of items) {
     const card = document.createElement('article');
     const title = document.createElement('h3');
-    title.textContent = r.point ? 'y = k/x · punkts ' + pointText(r.point) : practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
+    title.textContent = r.power ? powerRows.map(e=>powerText(r.power[0],e)).join(' un ') : r.point ? 'y = k/x · punkts ' + pointText(r.point) : practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
     const meta = document.createElement('p');
     meta.className = 'hint';
     meta.textContent = [r.kind === 'draft' ? 'Melnraksts' : 'Saglabāts mēģinājums', dateFormat.format(r.time), statusLabels[r.status]].join(' · ');
@@ -3283,7 +3433,7 @@ function renderNotebook() {
     notes.textContent = 'Pieraksti: ' + (r.notes || '—');
     const answer = document.createElement('p');
     answer.className = 'work-answer';
-    answer.textContent = 'Atbilde: ' + ([r.noRoots ? 'Nav reālu sakņu' : '', r.answer].filter(Boolean).join(' · ') || '—');
+    answer.textContent = r.power ? powerRows.map((e,i)=>powerText(r.power[0],e)+': '+powerXs.map((x,j)=>'x = '+exampleNumber(x)+' → '+(r.values[i*2+j] || '—')).join(', ')).join(' · ') : 'Atbilde: ' + ([r.noRoots ? 'Nav reālu sakņu' : '', r.answer].filter(Boolean).join(' · ') || '—');
     card.append(title, meta, notes, answer);
     const vertexStarted = hasVertexWork(r), discriminantStarted = hasDiscriminantWork(r);
     if (vertexStarted || discriminantStarted) {
@@ -3305,6 +3455,14 @@ function renderNotebook() {
     }
     const canRetry = (r.status === 'incorrect' || (r.status === 'idle' && (vertexStarted || discriminantStarted))) &&
       !solvedEquations.has(equationKey(taskData(r)));
+    if (r.power && r.kind === 'saved') {
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'work-button';
+      open.textContent = 'Atvērt mēģinājumu';
+      open.addEventListener('click',()=>{ openWork(id,r); powerFields[0].focus(); });
+      card.append(open);
+    }
     if (r.kind === 'draft' || canRetry) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -3313,7 +3471,7 @@ function renderNotebook() {
       button.addEventListener('click', () => {
         if (r.kind === 'draft') openWork(id, r);
         else startExercise(taskData(r));
-        (practiceAnswer.disabled ? noRealRoots : practiceAnswer).focus();
+        (r.power ? powerFields[0] : practiceAnswer.disabled ? noRealRoots : practiceAnswer).focus();
       });
       card.append(button);
     }
@@ -3322,7 +3480,9 @@ function renderNotebook() {
 }
 function resetNotebook() {
   records.clear(); storedIds.clear(); pendingWrites.clear(); pendingRemovals.clear();
-  rootsSeries.lastId = pointSeries.lastId = undefined;
+  rootsSeries.lastId = pointSeries.lastId = powerSeries.lastId = undefined;
+  powerSeries.set = initialPowers;
+  powerSeries.solved.clear();
   rootsSeries.set = initialSet;
   rootsSeries.solved.clear();
   pointSeries.set = initialPoints;
@@ -3357,7 +3517,7 @@ window.addEventListener('storage', event => {
     return;
   }
   if (event.key === activeKey) {
-    mergeSetProgress(parseStored(event.newValue, 512));
+    mergeSetProgress(parseStored(event.newValue, 1024));
     renderSetProgress();
     return;
   }
@@ -3386,7 +3546,8 @@ document.getElementById('save-work').addEventListener('click', saveAttempt);
 document.getElementById('clear-work').addEventListener('click', clearLearningData);
 
 function switchPracticeSeries(family) {
-  const target = family === 'hyperbola' ? pointSeries : rootsSeries;
+  const target = family === 'powers' || (family === 'hyperbola' && series === powerSeries) ? powerSeries :
+    family === 'hyperbola' || family === 'point' ? pointSeries : rootsSeries;
   if (series === target) return;
   series = target;
   // Resume the exact attempt, including a non-first slot or a task opened from history.
@@ -3396,7 +3557,7 @@ function switchPracticeSeries(family) {
     selectPracticeExercise();
   }
 }
-practiceType.addEventListener('change', () => switchPracticeSeries(practiceType.value === 'point' ? 'hyperbola' : 'parabola'));
+practiceType.addEventListener('change', () => switchPracticeSeries(practiceType.value));
 practiceChoice.addEventListener('change', selectPracticeExercise);
 nextExercise.addEventListener('click', () => {
   for (let step = 1; step <= series.set.length; step++) {
@@ -3424,6 +3585,16 @@ noRealRoots.addEventListener('change', () => {
 });
 const checkButton = document.getElementById('practice-check');
 checkButton.addEventListener('click', () => {
+  if (currentExercise.power) {
+    const work = activeWork(), {status} = assessPowers(work.power[0],work.values);
+    if (status==='correct' && practiceChoice.selectedIndex>=0) series.solved.add(practiceChoice.selectedIndex);
+    const changed = updateDraft({status});
+    showPowerVerdict(activeWork(),true);
+    if (!changed) persistWork();
+    powerFields.find(field=>field.getAttribute('aria-invalid')==='true')?.focus();
+    learningAnalytics?.action('check-answer');
+    return;
+  }
   const {status, hint} = currentExercise.point ? assessPoint(currentExercise.point, practiceAnswer.value) : assessAnswer(currentExercise.roots, practiceAnswer.value, noRealRoots.checked);
   if (status === 'correct' && practiceChoice.selectedIndex >= 0) series.solved.add(practiceChoice.selectedIndex);
   editWork(status, true, hint);
@@ -3435,6 +3606,17 @@ practiceAnswer.addEventListener('keydown', event => {
     checkButton.click();
   }
 });
+for (const field of powerFields) {
+  field.addEventListener('input',()=>{
+    updateDraft({values:powerFields.map(input=>input.value),status:'idle'});
+    showPowerVerdict(activeWork());
+  });
+  field.addEventListener('keydown',event=>{
+    if (event.key==='Enter' && !event.repeat && !event.isComposing) { event.preventDefault(); checkButton.click(); }
+  });
+}
+exponentChoice.addEventListener('change',drawPowerExercise);
+showPowerPoints.addEventListener('change',drawPowerExercise);
 practiceSolution.addEventListener('toggle', syncPracticeSolution);
 loadNotebook();
 checkButton.disabled = false;
