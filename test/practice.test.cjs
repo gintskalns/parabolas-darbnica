@@ -177,3 +177,30 @@ test('Storage accepts only the three levels and classifies the original integer 
   }
   assert.ok(vm.runInContext('firstIntegerSet.every(c => fitsLevel(c, 1) && validEquation(c))', context));
 });
+
+test('Own quadratics use exact rational roots for every supported answer form', () => {
+  const cases = [
+    [['2','-3','1'], '0,5; 1', false, 'correct'],
+    [['2','-3','1'], '1; 1/2', false, 'correct'],
+    [['2','-3','1'], '0,5; 2', false, 'incorrect'],
+    [['3','-4','1'], '1/3; 1', false, 'correct'],
+    [['3','-4','1'], '0.3333333333333333; 1', false, 'incorrect'],
+    [['1','-2','1'], '1', false, 'correct'],
+    [['9','6','1'], '−1/3', false, 'correct'],
+    [['1','0','1'], '', true, 'correct'],
+    [['-0.03','0.04','-0.01'], '1; 1/3', false, 'correct'],
+  ];
+  for (const [coefficients,answer,noRoots,status] of cases) {
+    const work = {own:true, coefficients, answer, noRoots, status, kind:'saved', notes:'', time:1};
+    const task = context.exerciseForWork(work);
+    const verdict = assessAnswer(task.exactRoots, answer, noRoots);
+    assert.equal(verdict.status, status);
+    if (answer === '0,5; 2') assert.equal(verdict.hint, 'Viena sakne ir pareiza. Pārbaudi otru.');
+    const restored = context.readRecord(JSON.stringify(work));
+    assert.equal(restored.own, true);
+    assert.equal(restored.status, status);
+    assert.equal(restored.answer, answer);
+  }
+  assert.throws(() => context.exerciseForWork({own:true, coefficients:['1','0','-2']}), /√2 un −√2/);
+  assert.throws(() => context.exerciseForWork({own:true, coefficients:['0','1','2']}), /a ≠ 0/);
+});
