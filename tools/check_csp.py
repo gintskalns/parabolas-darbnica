@@ -98,8 +98,7 @@ class ScriptPolicy(HTMLParser):
         return ";".join(directives)
 
 
-def check(path, update):
-    file = ROOT / path
+def check(file, path, update):
     html = file.read_bytes().decode("utf-8")
     page = ScriptPolicy(path)
     page.feed(html)
@@ -123,11 +122,19 @@ def main():
     pages = {p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*.html")}
     if pages != set(PAGES):
         raise ValueError(f"Workshop list differs from HTML files: {sorted(pages ^ set(PAGES))}")
-    selected = [args.html.resolve().relative_to(ROOT).as_posix()] if args.html else sorted(pages)
-    for path in selected:
-        if path not in pages:
-            raise ValueError(f"Unknown workshop: {path}")
-        check(path, args.update)
+    if args.html:
+        file = args.html.resolve()
+        if file.is_relative_to(ROOT):
+            workshop = file.relative_to(ROOT).as_posix()
+            if workshop not in PAGES:
+                raise ValueError(f"Unknown workshop: {workshop}")
+        else:
+            # Release checks pass a downloaded copy of the main page as a positional argument.
+            workshop = "index.html"
+        check(file, workshop, args.update)
+    else:
+        for path in sorted(pages):
+            check(ROOT / path, path, args.update)
 
 
 if __name__ == "__main__":
