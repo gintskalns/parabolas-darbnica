@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-MPf9TuBsi7MlxYdJ4f6xtnVtVUz1BnMz5oIxrn6X8fM='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-sBse3j+hDzds52cqrIDoqf39jEIT19DwgvviCuCkk4c='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -2211,11 +2211,43 @@ function drawBucketGraph(coefficient) {
  document.getElementById('bucket-desc').textContent = title + '. Punkti ' + labels.join(' un ') + '.';
 }
 
+function cartMotionSteps([a,b,c]) {
+ const number = value => practiceDecimalCommas(workedDecimal(value));
+ const operand = value => practiceDecimalCommas(workedOperand(value));
+ const direction = value => value.n < 0n ? 'pa kreisi' : 'pa labi';
+ const magnitude = value => number(value).replace(/^−/, '');
+ const acceleration = decimalTimes(a, 2n);
+ const endSpeed = decimalAdd(b, acceleration);
+ // Over one second of uniform acceleration the mean velocity is halfway between the endpoints.
+ const meanSpeed = decimalAdd(b, a);
+ const endPosition = decimalAdd(c, meanSpeed);
+ const start = c.n === 0n ? 'tieši pie nulles atzīmes' : magnitude(c)+' m '+direction(c)+' no nulles atzīmes';
+ const motion = b.n === 0n ? 'Ratiņi sākumā stāv.' : 'Ratiņi jau brauc '+direction(b)+' ar ātrumu '+magnitude(b)+' m/s.';
+ let change = 'Ātrums nemainās.';
+ if (a.n !== 0n) {
+  if (b.n === 0n) change = 'Ratiņi sāk kustēties '+direction(a)+'.';
+  else if ((a.n < 0n) === (b.n < 0n)) change = 'Ratiņi brauc '+direction(b)+' arvien ātrāk.';
+  else change = 'Sākumā ratiņi vēl brauc '+direction(b)+', bet kļūst lēnāki. Apstājušies tie sāk braukt '+direction(a)+'.';
+ }
+ return [
+  'Kur ratiņi sāk? Pie t = 0 paliek tikai c. Tātad s(0) = '+number(c)+' m, un ratiņi atrodas '+start+'.',
+  'Kā ratiņi kustas sākumā? Sākuma ātrums ir b = '+number(b)+' m/s. '+motion,
+  'Kā ātrums mainās katru sekundi? Paātrinājums ir 2a = 2 · '+operand(a)+' = '+number(acceleration)+' m/s². Katrā sekundē ātrumam pieskaita '+number(acceleration)+' m/s. '+change,
+  'Kāpēc tieši 2a? Pirmajā sekundē pārvietojums ir s(1) − s(0) = b + a, tāpēc vidējais ātrums ir '+number(meanSpeed)+' m/s. Ātrums mainās vienmērīgi, tāpēc šī vērtība ir tieši vidū starp sākuma un beigu ātrumu. No sākuma līdz vidējam ātrumam izmaiņa ir a, bet līdz beigu ātrumam tā ir divreiz lielāka — 2a.',
+  'Sekundes sākumā ātrums ir '+number(b)+' m/s, beigās tas ir '+number(b)+' + '+operand(acceleration)+' = '+number(endSpeed)+' m/s. Abu ātrumu vidējā vērtība ir ('+number(b)+' + '+operand(endSpeed)+') ÷ 2 = '+number(meanSpeed)+' m/s.',
+  'Kur ratiņi ir pēc 1 s? Sākuma vietai pieskaiti pārvietojumu. Iegūstam s(1) = '+number(c)+' + '+operand(meanSpeed)+' · 1 = '+number(endPosition)+' m. Grafikā tas ir punkts (1; '+number(endPosition)+'). Pirmā koordināta rāda laiku sekundēs, otrā — vietu metros uz sliedes.'
+ ];
+}
+
 function drawGardenGraph(analysis) {
  const [a,b,c] = analysis.coefficients.map(decimalNumber), garden = isGarden(analysis);
  const standardFence = garden && decimalSame(analysis.coefficients[1], standardGarden.coefficients[1]);
  const n = exampleNumber, expression = practiceDecimalCommas(polynomialText(analysis.coefficients));
- const position = t => (a*t+b)*t+c;
+ const position = t => {
+  // At the marked times, use exact decimal sums just as in the student's calculation.
+  if (!garden && Number.isInteger(t)) return decimalNumber(exactPolynomialValue(analysis.coefficients, parseDecimal(String(t))));
+  return (a*t+b)*t+c;
+ };
  const standardCart = a === 1 && b === -3 && c === 2 && expression === 'x² − 3x + 2';
  const title = garden ? 'Dobes laukums' : 'Ratiņu atrašanās vieta';
  const interval = garden ? '0 < x < '+n(b) : 'x ≥ 0';
@@ -2226,18 +2258,17 @@ function drawGardenGraph(analysis) {
  if (garden && !standardFence) {
   storySteps(steps, ['Žoga garums ir '+n(2*b)+' m. Dalot to uz pusēm, iegūstam platuma un garuma summu '+n(b)+' m.',
    'Virsotne ir vidū starp 0 un '+n(b)+'. Ja platums ir '+n(b/2)+' m, arī garums ir '+n(b/2)+' m. Lielākais laukums ir '+n(position(b/2))+' m².']);
- } else if (standardCart) {
-  storySteps(steps, ['Ratiņi sāk kustību 2 m pa labi no nulles atzīmes un brauc pa kreisi ar ātrumu 3 m/s. Paātrinājums 2 m/s² ir vērsts pa labi, tāpēc ratiņi vispirms palēninās un pēc tam maina virzienu.',
-   'Kad tie šķērso nulles atzīmi? Jāatrod brīži, kad s(t) = t² − 3t + 2 = 0.',
-   'Sadalām reizinātājos: (t − 1)(t − 2) = 0. Ratiņi šķērso atzīmi pēc 1 sekundes ceļā pa kreisi un pēc 2 sekundēm ceļā atpakaļ.']);
  } else if (!garden) {
-  storySteps(steps, ['Ievieto t = 0. Sākuma vieta ir '+n(c)+' m. Sākuma ātrums ir '+n(b)+' m/s, un paātrinājums ir 2 · ('+n(a)+') = '+n(2*a)+' m/s².',
-   'Pēc 1 s atrašanās vieta ir '+n(position(1))+' m, pēc 2 s tā ir '+n(position(2))+' m.']);
-  const times = decimalRoots(analysis).filter(t=>Number.isFinite(t) && t>=0).sort((a,b)=>a-b);
-  const answer = document.createElement('li');
-  answer.textContent = times.length ? 'Nulles atzīmei s(t) = 0. Laiks sekundēs: '+times.map(n).join(' un ')+'.' :
-   (a===0 && b===0 && c===0 ? 'Ratiņi visu laiku ir nulles atzīmē.' : 'No t = 0 ratiņi nulles atzīmi nesasniedz.');
-  steps.append(answer);
+  const explanation = cartMotionSteps(analysis.coefficients);
+  if (standardCart) {
+   explanation.push('Kad ratiņi šķērso nulles atzīmi? Jāatrod brīži, kad s(t) = t² − 3t + 2 = 0.',
+    'Sadalām reizinātājos: (t − 1)(t − 2) = 0. Ratiņi šķērso atzīmi pēc 1 sekundes ceļā pa kreisi un pēc 2 sekundēm ceļā atpakaļ.');
+  } else {
+   const times = decimalRoots(analysis).filter(t=>Number.isFinite(t) && t>=0).sort((a,b)=>a-b);
+   explanation.push(times.length ? 'Nulles atzīmei s(t) = 0. Laiks sekundēs: '+times.map(n).join(' un ')+'.' :
+    (a===0 && b===0 && c===0 ? 'Ratiņi visu laiku ir nulles atzīmē.' : 'No t = 0 ratiņi nulles atzīmi nesasniedz.'));
+  }
+  storySteps(steps, explanation);
  }
  const xMax = garden ? b : 3;
  const turningTime = -b/(2*a);
@@ -2363,6 +2394,11 @@ for (const card of exampleCards) {
 }
 document.getElementById('explorer-view').addEventListener('input', event => {
  if (event.target.closest('.example-picker')) return;
+ // Keep the student's open example in view while they compare coefficients.
+ if (event.target.closest('.fields') && !gardenCard.querySelector('figure').hidden && !usingLibrary(gardenCard)) {
+  if (!error.textContent) showExample(gardenCard, true);
+  return;
+ }
  restoreOwnGraph();
  const card = [...exampleCards].find(item => item.open && usingLibrary(item));
  if (card) {
