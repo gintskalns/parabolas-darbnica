@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-sBse3j+hDzds52cqrIDoqf39jEIT19DwgvviCuCkk4c='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-tAGBOZARbkebZUH7hKaeNG/nPfoEeWzr3KthiwHxtUc='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -265,6 +265,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 .example-picker { display:flex; flex-wrap:wrap; gap:8px 16px; margin:12px 0; }
 .example-picker label { display:grid; gap:4px; max-width:100%; }
 
+.story-choices { flex-basis:100%; min-width:0; margin:0; padding:0; border:0; }
+.story-choices legend { padding:0; font-weight:650; }
+.story-choices label { display:flex; align-items:baseline; gap:8px; padding:5px 0; cursor:pointer; }
+.story-choices input { flex:none; margin:0; }
 .application-card p { margin:10px 0; }
 .application-card figure { margin:14px 0 0; }
 #bucket-example .formula { color:var(--hyperbola); }
@@ -362,7 +366,11 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <summary>Kur to izmanto dzīvē?</summary>
   <div class="example-picker">
     <label>Piemēra izvēle <select class="example-source"><option value="own">Piemērs manai formulai</option><option value="library">Gatavie piemēri</option></select></label>
-    <label class="example-library" hidden>Gatavais piemērs <select class="example-choice"><option value="garden">Dobe ar 20 m žogu · y = x(10 − x)</option></select></label>
+    <fieldset class="example-library story-choices" hidden><legend>Gatavais piemērs</legend>
+      <label><input class="example-choice" type="radio" name="garden-story" value="garden" checked> <span>Pamati · Dobe ar 20 m žogu · y = x(10 − x)</span></label>
+      <label><input class="example-choice" type="radio" name="garden-story" value="ball"> <span>Vidējs · Bumbas metiens · y = 10x − 5x²</span></label>
+      <label><input class="example-choice" type="radio" name="garden-story" value="antenna"> <span>Padziļināts · Kur atrodas antenas fokuss? · y = 0,25x²</span></label>
+    </fieldset>
   </div>
   <p>Tev ir 20 metri žoga taisnstūra dobes četrām malām. Kādu platumu un garumu tu izvēlētos, lai dobes laukums būtu vislielākais?</p>
   <button type="button" class="coefficient-reset" aria-expanded="false" aria-controls="garden-example">Parādīt piemēru grafikā</button>
@@ -415,7 +423,11 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <summary>Kur to izmanto dzīvē?</summary>
   <div class="example-picker">
     <label>Piemēra izvēle <select class="example-source"><option value="own">Piemērs manai formulai</option><option value="library">Gatavie piemēri</option></select></label>
-    <label class="example-library" hidden>Gatavais piemērs <select class="example-choice"><option value="bucket">12 L spainis · y = 12/x</option></select></label>
+    <fieldset class="example-library story-choices" hidden><legend>Gatavais piemērs</legend>
+      <label><input class="example-choice" type="radio" name="bucket-story" value="bucket" checked> <span>Pamati · 12 litru spainis · y = 12/x</span></label>
+      <label><input class="example-choice" type="radio" name="bucket-story" value="train"> <span>Vidējs · 120 km brauciens · y = 120/x</span></label>
+      <label><input class="example-choice" type="radio" name="bucket-story" value="resistor"> <span>Padziļināts · Rezistora jauda pie 6 V · y = 36/x</span></label>
+    </fieldset>
   </div>
   <p>Tukšā 12 litru spainī ik minūti ietek 2 litri ūdens. Tas piepildās 6 minūtēs. Cik ilgā laikā spainis piepildīsies, ja ik minūti tajā ietecēs 4 litri? Kurš hiperbolas zars raksturo šo situāciju?</p>
   <button type="button" class="coefficient-reset" id="bucket-toggle" aria-expanded="false" aria-controls="bucket-example">Parādīt piemēru grafikā</button>
@@ -433,7 +445,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       </li>
       <li><strong>Uzraksti sakarību starp plūsmu un laiku.</strong>
         <p>Pirmajā mēģinājumā <span class="example-math">2 L/min · 6 min = 12 L</span>. Otrajā mēģinājumā <span class="example-math">4 L/min · 3 min = 12 L</span>.</p>
-        <p>Apzīmē plūsmu litros minūtē ar q un piepildīšanas laiku minūtēs ar t. Abos mēģinājumos plūsma reiz laiks dod 12 litrus, tātad <strong class="example-math">q · t = 12</strong>. Abas puses dalot ar q, iegūst laiku.</p>
+        <p>Apzīmē plūsmu litros minūtē ar q un piepildīšanas laiku minūtēs ar t. Abos mēģinājumos plūsma reiz laiks dod 12 litrus, tātad <strong class="example-math">q · t = 12</strong>. Grafika apzīmējumos tā ir sakarība x · y = 12. Abas puses dalot ar q, iegūst laiku.</p>
         <p class="formula"><span>t = 12/q,</span> <span>q &gt; 0</span></p>
       </li>
       <li><strong>Nolasi abus punktus grafikā.</strong>
@@ -2012,6 +2024,65 @@ function matchingCapacityExample() {
 function usingLibrary(card) {
  return card.querySelector('.example-source').value === 'library';
 }
+// Prepared examples use independent viewports; the student's coefficients and graph stay available.
+const preparedStories = {
+ ball: {
+  title:'Bumbas metiens', equation:'y = 10x − 5x², 0 ≤ x ≤ 2',
+  question:'Bumbu izmet taisni augšup ar ātrumu 10 m/s. Kad tā ir visaugstāk, un kad tā atgriežas izmešanas augstumā?',
+  relation:'x ir laiks sekundēs kopš izmešanas, y ir augstums metros virs izmešanas vietas. Pieņemam, ka g ≈ 10 m/s² un gaisa pretestību var neņemt vērā.',
+  steps:[
+   'Izvēlamies pozitīvo virzienu augšup. Smaguma spēka dēļ ātrums ik sekundi samazinās par 10 m/s. Pirmajā sekundē tas mainās no 10 līdz 0 m/s. Vidējais ātrums ir (10 + 0)/2 = 5 m/s, tāpēc bumba paceļas par 5 m.',
+   'Pēc x sekundēm ātrums ir 10 − 10x. Ātrums mainās vienmērīgi, tāpēc no izmešanas līdz šim brīdim vidējais ātrums ir [10 + (10 − 10x)]/2 = 10 − 5x. Reizinām ar laiku x un iegūstam augstumu y = 10x − 5x².',
+   'Salīdzini ar y = ax² + bx + c. Koeficients a = −5 ir puse no paātrinājuma −10 m/s². Koeficients b = 10 dod sākuma ātrumu 10 m/s, bet c = 0 dod sākuma augstumu 0 m virs izmešanas vietas.',
+   'Punkts (0; 0) rāda izmešanas brīdi. Virsotne (1; 5) nozīmē, ka pēc 1 s bumba ir visaugstāk — 5 m virs izmešanas vietas. Ievietojot x = 2, iegūstam 10 · 2 − 5 · 2² = 0. Tātad pēc 2 s bumba atgriežas izmešanas augstumā, punktā (2; 0).'
+  ],
+  view:{xMin:0,xMax:2,yMin:0,yMax:6,xStep:0.5,yStep:1,xLabel:'Laiks (s)',yLabel:'Augstums (m)'},
+  value:x=>10*x-5*x*x, startSlope:10, marks:[0,1,2]
+ },
+ antenna: {
+  title:'Kur atrodas antenas fokuss?', equation:'y = 0,25x², −1 ≤ x ≤ 1',
+  question:'Antenas šķīvja diametrs ir 2 m, bet dziļums ir 0,25 m. Cik augstu virs šķīvja zemākā punkta atrodas fokuss?',
+  relation:'Aplūko šķīvja šķērsgriezumu. x rāda horizontālo novirzi no centra metros, y — augstumu metros virs šķīvja zemākā punkta.',
+  steps:[
+   'Par virsotni izvēlamies (0; 0). No centra līdz malai ir puse diametra jeb 1 m. Punkts (1; 0,25) nozīmē, ka labā mala ir 1 m pa labi no centra un 0,25 m virs virsotnes. Ievietojot šos skaitļus formulā y = ax², iegūstam 0,25 = a · 1², tātad a = 0,25.',
+   'Apzīmē attālumu no virsotnes līdz fokusam ar f. Fokuss ir F(0; f), un tikpat tālu zem virsotnes atrodas horizontāla palīgtaisne y = −f. Katrs parabolas punkts (x; y) ir vienādā attālumā no fokusa un šīs taisnes.',
+   'Līdz fokusam horizontālā attāluma kvadrāts ir x², bet vertikālā — (y − f)². Pēc Pitagora teorēmas attāluma līdz fokusam kvadrāts ir x² + (y − f)². Līdz taisnei jāmēra vertikāli, tāpēc attālums ir y + f.',
+   'Pielīdzinām attālumu kvadrātus un atveram iekavas. No x² + (y − f)² = (y + f)² iegūstam x² + y² − 2fy + f² = y² + 2fy + f². Atņemot y² un f² abās pusēs un pieskaitot 2fy, paliek x² = 4fy.',
+   'Šķīvja malā 1² = 4 · f · 0,25, tātad f = 1 m. Grafikā rombs F(0; 1) atrodas uz simetrijas ass vienu metru virs šķīvja zemākā punkta.'
+  ],
+  view:{xMin:-1,xMax:1,yMin:0,yMax:1.25,xStep:0.5,yStep:0.25,xLabel:'Novirze no centra (m)',yLabel:'Augstums (m)',equalScale:true},
+  value:x=>0.25*x*x, startSlope:-0.5, marks:[-1,0,1], focusHeight:1
+ },
+ train: {
+  title:'120 km brauciens', equation:'y = 120/x, x > 0',
+  question:'Vilcienam jānobrauc 120 km tieši 1 h 30 min laikā. Kāds vidējais ātrums vajadzīgs?',
+  relation:'x ir vidējais ātrums kilometros stundā, y ir brauciena laiks stundās. Ceļa garums ir nemainīgs, tāpēc x · y = 120 un y = 120/x.',
+  steps:[
+   'Braucot ar vidējo ātrumu 60 km/h, vajag 120 ÷ 60 = 2 h. To parāda punkts (60; 2).',
+   'Pusstunda ir 30 ÷ 60 = 0,5 h. Tātad 1 h 30 min = 1,5 h. Lai šajā laikā veiktu 120 km, vidējam ātrumam jābūt 120 ÷ 1,5 = 80 km/h.',
+   'Lasi grafiku pretējā virzienā. Uz y ass atrodi 1,5 h un virzies pa labi līdz līknei. No punkta (80; 1,5) virzies lejup līdz x asij — tur nolasi 80 km/h.'
+  ],
+  view:{xMin:0,xMax:120,yMin:0,yMax:4,xStep:20,yStep:0.5,xLabel:'Vidējais ātrums (km/h)',yLabel:'Laiks (h)'},
+  k:120, marks:[60,80]
+ },
+ resistor: {
+  title:'Rezistora jauda pie 6 V', equation:'y = 36/x, x > 0',
+  question:'Spriegums uz rezistora ir nemainīgs — 6 V. Pie kādas pretestības jauda ir tieši 2 W? Kādām pretestībām tā nepārsniedz 2 W?',
+  relation:'x ir pretestība R omos, bet y ir jauda P vatos. Aplūkojam pozitīvas pretestības.',
+  steps:[
+   'Sāc ar 12 Ω rezistoru. Pēc Oma likuma strāva ir I = U/R = 6/12 = 0,5 A. Jauda ir P = UI = 6 · 0,5 = 3 W. Punkts (12; 3) rāda, ka pie 12 Ω pretestības jauda ir 3 W.',
+   'Ievieto I = U/R jaudas formulā. Iegūstam P = U · (U/R) = U²/R. Pie 6 V tas dod P = 36/R. Lai jauda būtu tieši 2 W, vajag R = 36 ÷ 2 = 18 Ω.',
+   'Grafikā atrodi punktu (18; 2). Pa labi no tā līkne ir zem 2 W līmeņa, jo, palielinot pretestību, jauda samazinās. Ieskaitot arī pašu robežpunktu, jauda nepārsniedz 2 W visām pretestībām R ≥ 18 Ω.'
+  ],
+  view:{xMin:0,xMax:30,yMin:0,yMax:6,xStep:6,yStep:1,xLabel:'Pretestība (Ω)',yLabel:'Jauda (W)'},
+  k:36, marks:[12,18]
+ }
+};
+
+function selectedPreparedStory(card) {
+ return usingLibrary(card) && preparedStories[card.querySelector('.example-choice:checked')?.value];
+}
+
 function selectedCapacity() {
  if (!usingLibrary(capacityCard)) return matchingCapacityExample();
  return capacityExamples.find(example => example.id === capacityCard.querySelector('.example-choice').value);
@@ -2028,7 +2099,8 @@ function refreshExampleQuestion(card) {
    card.querySelector('button').textContent = example ? 'Parādīt piemēru grafikā' : 'Apskatīt gatavos piemērus';
   }
  } else {
-  card.querySelector(':scope > p').textContent = card === gardenCard
+  const prepared = selectedPreparedStory(card);
+  card.querySelector(':scope > p').textContent = prepared ? prepared.question : card === gardenCard
    ? parabolaQuestion(library ? standardGarden : plottedParabola)
    : hyperbolaQuestion(library ? standardBucket : plottedK);
  }
@@ -2068,17 +2140,19 @@ function hyperbolaBranch(k, xSign, view, plotX = U, plotY = V, anchor = 1) {
 }
 
 // Each example has its own axes. Zoom and grid settings belong to the student's graph.
-function drawExampleAxes(id, {xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, bottom = 224}) {
+function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, equalScale=false, bottom=224}) {
  const left = id === 'cube' ? 38 : 54, right = 326, top = 32;
- const plotX = x => left + (right-left)*(x/xMax);
+ // A physical cross-section needs the same distance per metre on both axes.
+ if (equalScale) bottom = top + (right-left)*(yMax-yMin)/(xMax-xMin);
+ const plotX = x => left + (right-left)*(x-xMin)/(xMax-xMin);
  const plotY = y => bottom - (bottom-top)*((y-yMin)/(yMax-yMin));
- const nx = Math.min(20, Math.round(xMax/xStep)), ny = Math.min(20, Math.round((yMax-yMin)/yStep));
+ const nx = Math.min(20, Math.round((xMax-xMin)/xStep)), ny = Math.min(20, Math.round((yMax-yMin)/yStep));
  drawGrid(document.getElementById(id+'-grid'), left, top, right-left, bottom-top, nx, ny, 1, 1);
  const axes = document.getElementById(id+'-axes');
  axes.replaceChildren();
- axes.append(svgElement('path', {d:'M'+left+' '+top+' V'+bottom+' M'+left+' '+plotY(0)+' H'+right, fill:'none', stroke:'var(--axis)', 'stroke-width':2}));
+ axes.append(svgElement('path', {d:'M'+plotX(0)+' '+top+' V'+bottom+' M'+left+' '+plotY(0)+' H'+right, fill:'none', stroke:'var(--axis)', 'stroke-width':2}));
  for (let i=0; i<=nx; i++) {
-  const x = xMax*(i/nx);
+  const x = xMin+(xMax-xMin)*(i/nx);
   axes.append(svgElement('text', {x:plotX(x), y:bottom+20, 'text-anchor':'middle'},exampleNumber(x)));
  }
  for (let i=0; i<=ny; i++) {
@@ -2253,7 +2327,7 @@ function drawGardenGraph(analysis) {
  const interval = garden ? '0 < x < '+n(b) : 'x ≥ 0';
  const relation = garden ? 'x ir dobes platums metros. Viena platuma un viena garuma summa ir '+n(b)+' m, tāpēc garums ir '+n(b)+' − x. Sareizinot malas, iegūstam laukumu A(x) = x('+n(b)+' − x). Visām četrām malām kopā vajag '+n(2*b)+' metrus žoga.'
   : 'x ir laiks t sekundēs, bet y ir atrašanās vieta s metros. Nulles atzīmi izvēlamies uz sliedes, un virziens pa labi ir pozitīvs. Tātad s(t) = '+expression.replaceAll('x','t')+'.';
- storyHeading('garden', title, 'y = '+expression+', '+interval, relation, standardFence);
+ storyHeading('garden', title, 'y = '+(garden ? 'x('+n(b)+' − x)' : expression)+', '+interval, relation, standardFence);
  const steps = document.getElementById('garden-steps');
  if (garden && !standardFence) {
   storySteps(steps, ['Žoga garums ir '+n(2*b)+' m. Dalot to uz pusēm, iegūstam platuma un garuma summu '+n(b)+' m.',
@@ -2283,10 +2357,8 @@ function drawGardenGraph(analysis) {
  const axes = drawExampleAxes('garden', {xMax,yMin,yMax,xStep:xMax/(garden?5:3),yStep:step,
   xLabel:garden?'Platums (m)':'Laiks (s)', yLabel:garden?'Laukums (m²)':'Vieta (m)'});
  const {plotX,plotY} = axes;
- // A quadratic Bézier with the starting tangent traces this quadratic exactly.
  const start = [plotX(0),plotY(c)], end = [plotX(xMax),plotY(position(xMax))];
- const control = [plotX(xMax/2),plotY(c+b*xMax/2)];
- document.getElementById('garden-curve').setAttribute('d','M'+start+' Q'+control+' '+end);
+ document.getElementById('garden-curve').setAttribute('d',quadraticStoryPath(axes,0,xMax,position,b));
  const endpoints = document.getElementById('garden-endpoints');
  endpoints.replaceChildren();
  if (garden) for (const [cx,cy] of [start,end]) endpoints.append(svgElement('circle',{cx,cy,r:4}));
@@ -2299,6 +2371,49 @@ function drawGardenGraph(analysis) {
 function polynomialValue(coefficients, x) {
  return coefficients.reduce((sum, coefficient) => sum * x + coefficient, 0);
 }
+function quadraticStoryPath({plotX,plotY}, start, end, value, startSlope) {
+ // The endpoint tangents meet above the midpoint of the domain.
+ const middle = (start+end)/2;
+ const controlY = value(start) + startSlope*(middle-start);
+ return 'M'+plotX(start)+' '+plotY(value(start))+' Q'+plotX(middle)+' '+plotY(controlY)+' '+plotX(end)+' '+plotY(value(end));
+}
+
+function drawPreparedStory(card, story) {
+ const parabola = card === gardenCard;
+ const id = parabola ? 'garden' : 'bucket';
+ const {view,marks} = story;
+ storyHeading(id, story.title, story.equation, story.relation, false);
+ storySteps(document.getElementById(id+'-steps'), story.steps);
+ const axes = drawExampleAxes(id, view);
+ const points = document.getElementById(id+'-points');
+ points.replaceChildren();
+ const value = parabola ? story.value : x => story.k/x;
+ let path;
+ if (parabola) {
+  document.getElementById('garden-endpoints').replaceChildren();
+  path = quadraticStoryPath(axes, view.xMin, view.xMax, value, story.startSlope);
+ } else {
+  document.getElementById('flow-table').hidden = true;
+  path = hyperbolaBranch(story.k, 1, view, axes.plotX, axes.plotY, marks[1]);
+ }
+ document.getElementById(id+'-curve').setAttribute('d',path);
+ const labels = marks.map((x,i) => {
+  let offset = {dx:0,dy:-10,anchor:'middle'};
+  if (x === view.xMin) offset = {dx:5,dy:-10};
+  else if (x === view.xMax) offset = {dx:-5,dy:-10,anchor:'end'};
+  else if (!parabola) offset = i === 0 ? {dx:-6,dy:-8,anchor:'end'} : {dx:5,dy:18};
+  return storyPoint(id, axes, x, value(x), offset);
+ });
+ if (story.focusHeight) {
+  const x = axes.plotX(0), y = axes.plotY(story.focusHeight);
+  const label = 'F(0; '+exampleNumber(story.focusHeight)+')';
+  points.append(svgElement('path',{d:'M'+x+' '+(y-6)+' l6 6 -6 6 -6 -6 Z',fill:'var(--curve)'}),
+   svgElement('text',{x:x+10,y:y+5,class:'example-point-label'},label));
+  labels.push(label);
+ }
+ document.getElementById(id+'-desc').textContent = story.title+'. Punkti '+labels.join(', ')+'.';
+}
+
 function drawCapacityGraph(example) {
  const isBox = example.id === 'box';
  document.getElementById('box-steps').hidden = !isBox;
@@ -2336,7 +2451,9 @@ function showExample(card, show) {
  card.querySelector('figure').hidden = !show;
  const library = usingLibrary(card);
  if (show) {
-  if (card === capacityCard) drawCapacityGraph(selectedCapacity());
+  const prepared = selectedPreparedStory(card);
+  if (prepared) drawPreparedStory(card, prepared);
+  else if (card === capacityCard) drawCapacityGraph(selectedCapacity());
   else if (card === gardenCard) drawGardenGraph(library ? standardGarden : plottedParabola);
   else drawBucketGraph(library ? standardBucket : plottedK);
  }
@@ -2379,7 +2496,7 @@ for (const card of exampleCards) {
   refreshExampleQuestion(card);
  }
  source.addEventListener('change', askQuestion);
- choice.addEventListener('change', askQuestion);
+ for (const option of card.querySelectorAll('.example-choice')) option.addEventListener('change', askQuestion);
  card.querySelector('button').addEventListener('click', () => {
   if (!figure.hidden) {
    source.value = 'own';
