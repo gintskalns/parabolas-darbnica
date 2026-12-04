@@ -231,3 +231,87 @@ for (const n of [2,3,5]) {
     assert.equal(assessAnswer(scaled.exactRoots, `−${root}; ${root}`, false).status, 'correct');
   });
 }
+
+test('Level 1 contains exactly the admissible integer quadratics with two distinct roots', () => {
+  // Start with coefficients rather than constructing equations from pairs of roots.
+  const expected = new Set();
+  for (const a of [-2, -1, 1, 2]) {
+    for (let b = -20; b <= 20; b++) {
+      for (let c = -20; c <= 20; c++) {
+        const roots = [];
+        for (let x = -4; x <= 4; x++) {
+          if (a*x*x + b*x + c === 0) roots.push(x);
+        }
+        if (roots.length !== 2) continue;
+        const fourTimesVertexY = -a * (roots[1] - roots[0]) ** 2;
+        if (fourTimesVertexY >= -4 && fourTimesVertexY <= 16) expected.add([a,b,c].join(','));
+      }
+    }
+  }
+  const pool = vm.runInContext('simplerPools[1].filter(item => item.rootCase === -1)', context);
+  assert.equal(pool.length, 60);
+  assert.deepEqual(new Set(Array.from(pool, item => item.equation.join(','))), expected);
+  for (const {equation, center, gap} of pool) {
+    const [a,b,c] = equation;
+    assert.ok(center === -5*b/(2*a));
+    assert.equal(gap, Math.sqrt(b*b - 4*a*c) / Math.abs(a));
+    assert.ok(context.validEquation(equation) && context.fitsLevel(equation, 1));
+  }
+});
+
+test('Level 1 distributes two-root slots across four gaps in 1000 reproducible sets', t => {
+  const math = vm.runInContext('Math', context);
+  const series = vm.runInContext('rootsSeries', context);
+  const previousSet = series.set, previousRandom = math.random;
+  const gaps = [0,0,0,0], coefficients = new Map([[-2,0],[-1,0],[1,0],[2,0]]);
+  let seed = 20261204, halfAxisSets = 0;
+  try {
+    math.random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 2 ** 32;
+    };
+    series.set = vm.runInContext('firstIntegerSet', context);
+    for (let i = 0; i < 1000; i++) {
+      series.set = context.parabolasForLevel(1);
+      let hasHalfAxis = false;
+      for (const [a,b,c] of series.set) {
+        const d = b*b - 4*a*c;
+        if (d <= 0) continue;
+        const gap = Math.sqrt(d) / Math.abs(a);
+        assert.ok([1,2,3,4].includes(gap));
+        gaps[gap - 1]++;
+        coefficients.set(a, coefficients.get(a) + 1);
+        if (!Number.isInteger(-b / (2*a))) hasHalfAxis = true;
+      }
+      if (hasHalfAxis) halfAxisSets++;
+    }
+  } finally {
+    math.random = previousRandom;
+    series.set = previousSet;
+  }
+  const total = gaps.reduce((sum, count) => sum + count, 0);
+  for (const count of gaps) assert.ok(count >= 0.15 * total && count <= 0.35 * total);
+  for (const count of coefficients.values()) assert.ok(count > 0);
+  assert.ok(halfAxisSets > 0);
+  t.diagnostic(`Two-root slots: ${total}; gaps 1/2/3/4: ${gaps}; a = -2/-1/1/2: ${[...coefficients.values()]}; sets with a half-unit axis: ${halfAxisSets}`);
+});
+
+test('Level 1 reload accepts a full set with the half-axis equation −x² + 3x', () => {
+  const set = [[-1,3,0], [2,-4,2], [2,0,2], [1,4,3]];
+  assert.ok(context.validSet(set));
+  assert.ok(set.every(equation => context.fitsLevel(equation, 1)));
+});
+
+test('Level 2 retains its 427 equations and the original split by root case', () => {
+  const pool = vm.runInContext('simplerPools[2]', context);
+  assert.equal(new Set(Array.from(pool, item => String(item.equation))).size, 427);
+  assert.deepEqual([-1,0,1].map(type => pool.filter(item => item.rootCase === type).length), [196,35,196]);
+});
+
+test('A half-unit axis accepts decimal and exact fractional vertex coordinates', () => {
+  const task = exercise([-1,3,0]);
+  for (const x of ['1,5','1.5','3/2']) {
+    for (const y of ['2,25','9/4']) assert.equal(assessVertex(task, x, y).message, 'Pareizi!');
+    assert.equal(assessVertex(task, x, '2,2').message, 'x koordināta ir pareiza. Ievieto šo x funkcijā, lai atrastu y.');
+  }
+});
