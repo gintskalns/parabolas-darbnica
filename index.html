@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-H2gEhxTm602Wz1VBXlrx+c2xjd2bc9Y+V5nRtzRlUP0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-bc+UX4zEAX3s/voCAPh27TWl0St9HLlyPEZXGDgCJsw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -2290,8 +2290,32 @@ function cartNumber(value) {
  return practiceDecimalCommas(text.replaceAll('-', '−'));
 }
 function cartOperand(value) {
- const text = cartNumber(value);
+ const text = practiceDecimalCommas(workedDecimal(value));
  return value.n < 0n ? '('+text+')' : text;
+}
+
+// Keep the approximation sign in the relation, outside the value used in prose.
+function cartResult(result) {
+ const text = practiceDecimalCommas(result.text);
+ return {text, exact:result.exact, relation:(result.exact ? ' = ' : ' ≈ ')+text};
+}
+function cartPoint(x,y) {
+ const approximate = x.startsWith('≈ ') || y.startsWith('≈ ');
+ return (approximate ? 'aptuveni ' : '')+'('+x.replace(/^≈ /,'')+'; '+y.replace(/^≈ /,'')+')';
+}
+
+function cartPositionAtStop(coefficients, time, position) {
+ const [a,b,c] = coefficients;
+ if (!time.exact) return 's'+position.relation;
+ const t = parseDecimal(time.text.replace(',','.').replaceAll('−','-').replace(' × 10^','e'));
+ const terms = [decimalMultiply(a,decimalMultiply(t,t)),decimalMultiply(b,t),c].filter(v=>v.n!==0n);
+ const sum = terms.map((v,i)=>{
+  const magnitude = v.n < 0n ? decimalTimes(v,-1n) : v;
+  const sign = v.n < 0n ? (i ? ' − ' : '−') : (i ? ' + ' : '');
+  return sign+workedDecimal(magnitude);
+ }).join('');
+ const argument = time.text.includes(' × ') ? '('+time.text+')' : time.text;
+ return practiceDecimalCommas('s('+time.text+') = '+polynomialText(coefficients,false,argument)+' = '+sum)+position.relation;
 }
 
 function cartDisplacementStep(coefficients) {
@@ -2312,9 +2336,9 @@ function cartDisplacementStep(coefficients) {
  const difference = cartNumber(acceleration.n < 0n ? decimalTimes(acceleration,-1n) : acceleration);
  const comparison = a.n === 0n ? 'Pārvietojums katru sekundi ir vienāds, paātrinājuma nav.' :
   'Katrā nākamajā sekundē pārvietojums ir par '+difference+' m '+(a.n > 0n ? 'lielāks' : 'mazāks')+
-  '. Vidējais ātrums ik sekundi '+(a.n > 0n ? 'pieaug' : 'samazinās')+' par '+difference+' m/s.';
+  '. Vidējais ātrums ik sekundi '+(a.n > 0n ? 'pieaug' : 'samazinās')+' par '+difference+' m/s, un tas ir paātrinājums.';
  for (const text of [comparison+' Ar burtiem: s(1) − s(0) = a + b, s(2) − s(1) = 3a + b, s(3) − s(2) = 5a + b. Atņemot divus secīgus pārvietojumus (vēlākais mīnus iepriekšējais), iegūstam 2a.',
-  'Fizikā šo kustību apraksta ar formulu s = s₀ + v₀·t + a·t²/2. Sākuma vieta ir s₀ = c = '+cartNumber(c)+' m, sākuma ātrums ir v₀ = b = '+cartNumber(b)+' m/s. Fizikas formulā a apzīmē paātrinājumu. Mūsu polinomā a ir koeficients pie t², tāpēc fizikas paātrinājums ir 2·a = '+cartNumber(acceleration)+' m/s².']) {
+  'Fizikā šo kustību apraksta ar formulu s = s₀ + v₀·t + a·t²/2. Sākuma vieta ir s₀ = c = '+cartNumber(c)+' m, sākuma ātrums ir v₀ = b = '+cartNumber(b)+' m/s. Fizikas formulā pie t² stāv puse no paātrinājuma. Mūsu formulā pie t² stāv a = '+cartNumber(a)+'. Tātad puse no paātrinājuma ir '+cartNumber(a)+', un paātrinājums ir 2·'+cartOperand(a)+' = '+cartNumber(acceleration)+' m/s².']) {
   const paragraph = document.createElement('p'); paragraph.textContent = text; content.append(paragraph);
  }
  return content;
@@ -2324,13 +2348,19 @@ function cartStop(analysis) {
  const [a,b,c] = analysis.coefficients, title = 'Kad un kur ratiņi apstājas? ';
  if (a.n === 0n) return title + (b.n === 0n ? 'Ratiņi stāv uz vietas.' : 'Ratiņi neapstājas: ātrums visu laiku ir '+cartNumber(b)+' m/s.');
  const direction = a.n > 0n ? 'pa labi' : 'pa kreisi';
- if (b.n === 0n) return title+'Sākumā ratiņi stāv uz vietas, tad sāk braukt '+direction+'. Parabolas virsotne ir sākuma punktā (0; '+cartNumber(c)+').';
+ if (b.n === 0n) return title+'Sākumā ratiņi stāv uz vietas, tad sāk braukt '+direction+'. Parabolas virsotne ir sākuma punktā '+cartPoint('0',cartNumber(c))+'.';
  const [t,y] = decimalVertex(analysis);
  if (!Number.isFinite(t) || !Number.isFinite(y)) return title+'Virsotnes koordinātas pārsniedz aprēķina robežas.';
- const time = cartNumber(t), position = cartNumber(y);
- if ((a.n > 0n) === (b.n > 0n)) return title+'Kamēr t ≥ 0, ratiņi neapstājas: tie visu laiku brauc '+direction+' un kļūst ātrāki. Parabolas virsotne ir pie t = '+time+' s, pirms kustības sākuma, tāpēc grafikā tās nav.';
  const acceleration = decimalTimes(a,2n);
- return title+'Ratiņi apstājas, kad ātrums ir 0: '+cartNumber(b)+(a.n > 0n ? ' + ' : ' − ')+cartNumber(a.n > 0n ? acceleration : decimalTimes(acceleration,-1n))+'·t = 0. Tātad t = '+cartNumber(decimalTimes(b,-1n))+' ÷ '+cartOperand(acceleration)+' = '+time+' s. Tad s('+time+') = '+position+' m. Tas ir tālākais punkts '+(a.n > 0n ? 'pa kreisi' : 'pa labi')+'. Grafikā tā ir parabolas virsotne ('+time+'; '+position+').';
+ const time = cartResult(workedRatio(t,decimalTimes(b,-1n),acceleration));
+ if ((a.n > 0n) === (b.n > 0n)) return title+'Kamēr t ≥ 0, ratiņi neapstājas: tie visu laiku brauc '+direction+' un kļūst ātrāki. Parabolas virsotne ir pie t'+time.relation+' s, pirms kustības sākuma, tāpēc grafikā tās nav.';
+ const position = cartResult(workedRatio(y,decimalTimes(analysis.D,-1n),decimalTimes(a,4n)));
+ const magnitude = v => practiceDecimalCommas(workedDecimal(v.n < 0n ? decimalTimes(v,-1n) : v));
+ const velocity = practiceDecimalCommas(workedDecimal(b))+(a.n > 0n ? ' + ' : ' − ')+magnitude(acceleration)+'·t';
+ const location = y === 0 ? 'tieši uz nulles atzīmes' :
+  (position.exact ? '' : 'aptuveni ')+position.text.replace(/^−/,'')+' m '+(y < 0 ? 'pa kreisi' : 'pa labi')+' no nulles atzīmes';
+ const vertex = (time.exact && position.exact ? ' (' : ', aptuveni (')+time.text+'; '+position.text+')';
+ return title+'Pēc t sekundēm ātrums ir '+velocity+'. Ratiņi apstājas, kad ātrums ir 0: '+velocity+' = 0. Tātad t = '+magnitude(b)+' ÷ '+magnitude(acceleration)+time.relation+' s. Tad '+cartPositionAtStop(analysis.coefficients,time,position)+' m, tas ir, '+location+'. Tas ir tālākais punkts '+(a.n > 0n ? 'pa kreisi' : 'pa labi')+'. Grafikā tā ir parabolas virsotne'+vertex+'.';
 }
 
 function cartZeroVisits(analysis) {
@@ -2348,22 +2378,44 @@ function cartZeroVisits(analysis) {
    sentences.push('Meklējam divus skaitļus, kuru reizinājums ir '+cartNumber(c)+' un summa ir '+cartNumber(b)+': tie ir '+factors.map(cartNumber).join(' un ')+'. Sadalām reizinātājos: '+(factors.every(k=>k.n===0n) ? 't²' : factors.map(term).join(''))+' = 0.');
   }
  }
- if (!roots.some(t=>t>=0)) sentences.push('Ratiņi nekad nenonāk līdz nulles atzīmei.');
+ const times = roots.map(t=>cartResult(workedValue(t,candidate=>exactPolynomialValue(analysis.coefficients,candidate).n===0n)));
+ if (a.n === 0n) {
+  const expression = practiceDecimalCommas(polynomialText(analysis.coefficients)).replaceAll('x','t');
+  sentences.push(expression+' = 0, tātad t = '+practiceDecimalCommas(workedDecimal(decimalTimes(c,-1n)))+' ÷ '+cartOperand(b)+times[0].relation+'.');
+ } else if (sentences.length === 0) {
+  const D = analysis.D;
+  const calculation = 'Atrisinām ar diskriminantu: D = b² − 4ac. D = '+cartOperand(b)+'² − 4·'+cartOperand(a)+'·'+cartOperand(c)+' = '+practiceDecimalCommas(workedDecimal(D));
+  if (analysis.sign < 0) return calculation+' < 0, tāpēc vienādojumam nav atrisinājuma. Ratiņi nekad nenonāk līdz nulles atzīmei.';
+  // Scale before taking the square root, just as in decimalRoots.
+  const exponent = Math.floor(decimalOrder(D)/2);
+  const sqrt = radical || decimalMultiply(parseDecimal(String(Math.sqrt(decimalNumber({n:D.n,e:D.e-2*exponent})))),{n:1n,e:exponent});
+  const sqrtText = cartNumber(sqrt).replace(/^≈ /,'');
+  const roundedRadical = !radical || radical.e < 0 || cartNumber(sqrt).startsWith('≈');
+  const twiceA = cartOperand(decimalTimes(a,2n));
+  sentences.push(calculation+'. √D '+(roundedRadical ? '≈ ' : '= ')+sqrtText+
+   '. Izmantojam formulu t = (−b ± √D) ÷ (2a). Ievietojot skaitļus, t '+(roundedRadical ? '≈ ' : '= ')+'('+practiceDecimalCommas(workedDecimal(decimalTimes(b,-1n)))+' ± '+sqrtText+') ÷ '+twiceA+
+   ', tātad '+times.map(time=>'t'+time.relation).join(' vai ')+'.');
+ }
  for (const [index,t] of roots.entries()) {
-  if (t < 0) continue;
+  const time = times[index];
+  if (t < 0) {
+   sentences.push('Sakne t'+time.relation+' ir pirms kustības sākuma, tāpēc to neņemam vērā.');
+   continue;
+  }
   // At a simple quadratic root v² = D. Its sign follows from the crossing direction.
   const speed = radical ? decimalTimes(radical, (index === 0) === (a.n > 0n) ? -1n : 1n)
    : decimalAdd(b,decimalMultiply(decimalTimes(a,2n),parseDecimal(String(t))));
-  const when = 'Pēc '+cartNumber(t)+' s ';
-  if (t === 0) sentences.push('Ratiņi sāk pie nulles atzīmes.'+(speed.n === 0n ? ' Sākuma ātrums ir 0 m/s.' : ' Tie brauc '+(speed.n < 0n ? 'pa kreisi' : 'pa labi')+' ar sākuma ātrumu '+cartNumber(speed)+' m/s.'));
+  const when = 'Pēc '+(time.exact ? '' : 'aptuveni ')+time.text+' s ';
+  if (t === 0) sentences.push('Ratiņi sāk pie nulles atzīmes.'+(speed.n === 0n ? ' Sākuma ātrums ir 0 m/s.' : ' Tie brauc '+(speed.n < 0n ? 'pa kreisi' : 'pa labi')+' ar sākuma ātrumu '+cartNumber(speed.n < 0n ? decimalTimes(speed,-1n) : speed)+' m/s.'));
   else if (analysis.sign === 0 && a.n !== 0n) sentences.push(when+'ātrums ir 0 m/s. Ratiņi pieskaras nulles atzīmei, apstājas un brauc atpakaļ.');
   else {
    // A root at the starting time is not an earlier crossing.
    const returnTrip = index === 1 && roots[0] > 0;
    const direction = speed.n < 0n ? 'pa kreisi' : 'pa labi';
-   sentences.push(when+'ratiņi šķērso nulles atzīmi ceļā '+(returnTrip ? 'atpakaļ ' : '')+direction+' (ātrums '+cartNumber(speed)+' m/s).');
+   sentences.push(when+'ratiņi šķērso nulles atzīmi ceļā '+(returnTrip ? 'atpakaļ ' : '')+direction+' (ātrums '+cartNumber(speed).replace(/^≈ /,'aptuveni ')+' m/s).');
   }
  }
+ if (roots.every(t=>t<0)) sentences.push('Tāpēc ratiņi nekad nenonāk līdz nulles atzīmei.');
  return sentences.join(' ');
 }
 
@@ -2379,24 +2431,25 @@ function cartMotionSteps(analysis, expression) {
  const endPosition = decimalAdd(c, meanSpeed);
  const start = c.n === 0n ? 'tieši pie nulles atzīmes' : magnitude(c)+' m '+direction(c)+' no nulles atzīmes';
  const motion = b.n === 0n ? 'Ratiņi sākumā stāv.' : 'Ratiņi jau brauc '+direction(b)+' ar ātrumu '+magnitude(b)+' m/s.';
- let change = 'Ātrums nemainās.';
+ let change = ', tāpēc ātrums nemainās.';
  if (a.n !== 0n) {
   if (b.n === 0n) change = 'Ratiņi sāk kustēties '+direction(a)+'.';
   else if ((a.n < 0n) === (b.n < 0n)) change = 'Ratiņi brauc '+direction(b)+' arvien ātrāk.';
   else change = 'Sākumā ratiņi vēl brauc '+direction(b)+', bet kļūst lēnāki. Apstājušies tie sāk braukt '+direction(a)+'.';
  }
  if (b.n < 0n && a.n !== 0n) {
-  change += a.n > 0n ? ' Ievēro: skaitlis palielinās, bet ratiņi brauc lēnāk.' : ' Ievēro: skaitlis samazinās, bet ratiņi brauc ātrāk.';
-  change += ' Cik ātri ratiņi brauc, rāda skaitlis bez zīmes'+(endSpeed.n < 0n ? ' ('+magnitude(b)+' → '+magnitude(endSpeed)+').' : '.');
+  change += endSpeed.n < 0n ? ' Ievēro: pirmajā sekundē ātrums mainās no '+number(b)+' uz '+number(endSpeed)+' m/s. Skaitlis' : ' Ievēro: skaitlis';
+  change += a.n > 0n ? ' palielinās, bet ratiņi brauc lēnāk.' : ' samazinās, bet ratiņi brauc ātrāk.';
+  change += ' Cik ātri ratiņi brauc, rāda skaitlis bez zīmes'+(endSpeed.n < 0n ? ': '+magnitude(b)+' → '+magnitude(endSpeed)+'.' : '.');
  }
  return [
   'Kur ratiņi sāk? Pie t = 0 paliek tikai c. Tātad s(0) = '+number(c)+' m, un ratiņi atrodas '+start+'.',
   'Kā ratiņi kustas sākumā? Sākuma ātrums ir b = '+number(b)+' m/s. '+motion,
-  'Kā ātrums mainās katru sekundi? Paātrinājums ir 2a = 2 · '+operand(a)+' = '+number(acceleration)+' m/s². Katrā sekundē ātrumam pieskaita '+number(acceleration)+' m/s. '+change,
+  'Kā ātrums mainās katru sekundi? Paātrinājums ir 2a = 2 · '+operand(a)+' = '+number(acceleration)+' m/s²'+(a.n === 0n ? '' : '. Katrā sekundē '+(a.n < 0n ? 'no ātruma atņem ' : 'ātrumam pieskaita ')+magnitude(acceleration)+' m/s. ')+change,
   cartDisplacementStep(analysis.coefficients),
-  'Pirmās sekundes sākumā ātrums ir '+number(b)+' m/s, beigās tas ir '+number(b)+' + '+operand(acceleration)+' = '+number(endSpeed)+' m/s. Abu ātrumu vidējā vērtība ir ('+number(b)+' + '+operand(endSpeed)+') ÷ 2 = '+number(meanSpeed)+' m/s. Tieši tādu skaitli metros tabulā redzi kā pirmās sekundes pārvietojumu.',
+  'Vai ātrumi sakrīt ar tabulu? Pirmās sekundes sākumā ātrums ir '+number(b)+' m/s, beigās tas ir '+practiceDecimalCommas(workedDecimal(b))+' + '+operand(acceleration)+' = '+number(endSpeed)+' m/s. Abu ātrumu vidējā vērtība ir ('+practiceDecimalCommas(workedDecimal(b))+' + '+operand(endSpeed)+') ÷ 2 = '+number(meanSpeed)+' m/s. Tieši tādu skaitli metros tabulā redzi kā pirmās sekundes pārvietojumu.',
   cartStop(analysis),
-  'Kur ratiņi ir pēc 1 s? Sākuma vietai pieskaiti pārvietojumu. Iegūstam s(1) = '+number(c)+' + '+operand(meanSpeed)+' · 1 = '+number(endPosition)+' m. Grafikā tas ir punkts (1; '+number(endPosition)+'). Pirmā koordināta rāda laiku sekundēs, otrā — vietu metros uz sliedes.',
+  'Kur ratiņi ir pēc 1 s? Sākuma vietai pieskaiti pārvietojumu. Iegūstam s(1) = '+practiceDecimalCommas(workedDecimal(c))+' + '+operand(meanSpeed)+' · 1 = '+number(endPosition)+' m. Grafikā tas ir punkts '+cartPoint('1',number(endPosition))+'. Pirmā koordināta rāda laiku sekundēs, otrā — vietu metros uz sliedes.',
   'Kad ratiņi ir pie nulles atzīmes? Jāatrod brīži, kad s(t) = '+expression.replaceAll('x','t')+' = 0.'+(endPosition.n === 0n ? ' Vienu atbildi jau atradām: pēc 1 s ratiņi ir uz nulles atzīmes, tātad t = 1.' : ''),
   cartZeroVisits(analysis)
  ].map(step => typeof step === 'string' ? step.replaceAll('= ≈ ', '≈ ') : step);
