@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-zWa4Bj/KmF3Y87lK9mBub9qLoBGjG60onDceikEX9x8='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-bc+UX4zEAX3s/voCAPh27TWl0St9HLlyPEZXGDgCJsw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -2384,7 +2384,7 @@ function cartZeroVisits(analysis) {
   sentences.push(expression+' = 0, tātad t = '+practiceDecimalCommas(workedDecimal(decimalTimes(c,-1n)))+' ÷ '+cartOperand(b)+times[0].relation+'.');
  } else if (sentences.length === 0) {
   const D = analysis.D;
-  const calculation = 'D = '+cartOperand(b)+'² − 4·'+cartOperand(a)+'·'+cartOperand(c)+' = '+practiceDecimalCommas(workedDecimal(D));
+  const calculation = 'Atrisinām ar diskriminantu: D = b² − 4ac. D = '+cartOperand(b)+'² − 4·'+cartOperand(a)+'·'+cartOperand(c)+' = '+practiceDecimalCommas(workedDecimal(D));
   if (analysis.sign < 0) return calculation+' < 0, tāpēc vienādojumam nav atrisinājuma. Ratiņi nekad nenonāk līdz nulles atzīmei.';
   // Scale before taking the square root, just as in decimalRoots.
   const exponent = Math.floor(decimalOrder(D)/2);
@@ -2392,7 +2392,7 @@ function cartZeroVisits(analysis) {
   const sqrtText = cartNumber(sqrt).replace(/^≈ /,'');
   const roundedRadical = !radical || radical.e < 0 || cartNumber(sqrt).startsWith('≈');
   const twiceA = cartOperand(decimalTimes(a,2n));
-  sentences.push('Atrisinām ar diskriminantu: D = b² − 4ac. '+calculation+'. √D '+(roundedRadical ? '≈ ' : '= ')+sqrtText+
+  sentences.push(calculation+'. √D '+(roundedRadical ? '≈ ' : '= ')+sqrtText+
    '. Izmantojam formulu t = (−b ± √D) ÷ (2a). Ievietojot skaitļus, t '+(roundedRadical ? '≈ ' : '= ')+'('+practiceDecimalCommas(workedDecimal(decimalTimes(b,-1n)))+' ± '+sqrtText+') ÷ '+twiceA+
    ', tātad '+times.map(time=>'t'+time.relation).join(' vai ')+'.');
  }
@@ -2406,7 +2406,7 @@ function cartZeroVisits(analysis) {
   const speed = radical ? decimalTimes(radical, (index === 0) === (a.n > 0n) ? -1n : 1n)
    : decimalAdd(b,decimalMultiply(decimalTimes(a,2n),parseDecimal(String(t))));
   const when = 'Pēc '+(time.exact ? '' : 'aptuveni ')+time.text+' s ';
-  if (t === 0) sentences.push('Ratiņi sāk pie nulles atzīmes.'+(speed.n === 0n ? ' Sākuma ātrums ir 0 m/s.' : ' Tie brauc '+(speed.n < 0n ? 'pa kreisi' : 'pa labi')+' ar sākuma ātrumu '+cartNumber(speed)+' m/s.'));
+  if (t === 0) sentences.push('Ratiņi sāk pie nulles atzīmes.'+(speed.n === 0n ? ' Sākuma ātrums ir 0 m/s.' : ' Tie brauc '+(speed.n < 0n ? 'pa kreisi' : 'pa labi')+' ar sākuma ātrumu '+cartNumber(speed.n < 0n ? decimalTimes(speed,-1n) : speed)+' m/s.'));
   else if (analysis.sign === 0 && a.n !== 0n) sentences.push(when+'ātrums ir 0 m/s. Ratiņi pieskaras nulles atzīmei, apstājas un brauc atpakaļ.');
   else {
    // A root at the starting time is not an earlier crossing.
@@ -2431,7 +2431,7 @@ function cartMotionSteps(analysis, expression) {
  const endPosition = decimalAdd(c, meanSpeed);
  const start = c.n === 0n ? 'tieši pie nulles atzīmes' : magnitude(c)+' m '+direction(c)+' no nulles atzīmes';
  const motion = b.n === 0n ? 'Ratiņi sākumā stāv.' : 'Ratiņi jau brauc '+direction(b)+' ar ātrumu '+magnitude(b)+' m/s.';
- let change = 'Ātrums nemainās.';
+ let change = ', tāpēc ātrums nemainās.';
  if (a.n !== 0n) {
   if (b.n === 0n) change = 'Ratiņi sāk kustēties '+direction(a)+'.';
   else if ((a.n < 0n) === (b.n < 0n)) change = 'Ratiņi brauc '+direction(b)+' arvien ātrāk.';
@@ -2445,7 +2445,7 @@ function cartMotionSteps(analysis, expression) {
  return [
   'Kur ratiņi sāk? Pie t = 0 paliek tikai c. Tātad s(0) = '+number(c)+' m, un ratiņi atrodas '+start+'.',
   'Kā ratiņi kustas sākumā? Sākuma ātrums ir b = '+number(b)+' m/s. '+motion,
-  'Kā ātrums mainās katru sekundi? '+(a.n === 0n ? '' : 'Paātrinājums ir 2a = 2 · '+operand(a)+' = '+number(acceleration)+' m/s². Katrā sekundē '+(a.n < 0n ? 'no ātruma atņem ' : 'ātrumam pieskaita ')+magnitude(acceleration)+' m/s. ')+change,
+  'Kā ātrums mainās katru sekundi? Paātrinājums ir 2a = 2 · '+operand(a)+' = '+number(acceleration)+' m/s²'+(a.n === 0n ? '' : '. Katrā sekundē '+(a.n < 0n ? 'no ātruma atņem ' : 'ātrumam pieskaita ')+magnitude(acceleration)+' m/s. ')+change,
   cartDisplacementStep(analysis.coefficients),
   'Vai ātrumi sakrīt ar tabulu? Pirmās sekundes sākumā ātrums ir '+number(b)+' m/s, beigās tas ir '+practiceDecimalCommas(workedDecimal(b))+' + '+operand(acceleration)+' = '+number(endSpeed)+' m/s. Abu ātrumu vidējā vērtība ir ('+practiceDecimalCommas(workedDecimal(b))+' + '+operand(endSpeed)+') ÷ 2 = '+number(meanSpeed)+' m/s. Tieši tādu skaitli metros tabulā redzi kā pirmās sekundes pārvietojumu.',
   cartStop(analysis),
