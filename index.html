@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-bc+UX4zEAX3s/voCAPh27TWl0St9HLlyPEZXGDgCJsw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-QSzjPwxIVHcPULiE8PXUF8Fg44+Qwr/SBliII2WJIag='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -387,7 +387,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 
       </li>
       <li><strong>Apzīmē platumu ar x.</strong>
-        <p>Žogu veido divi vienādi pāri. Katrā pārī ir viens platums un viens garums, tāpēc platums + garums = <span class="example-math">20 ÷ 2 = 10 m</span>. Ja platums ir x metri, garums ir 10 − x metri. Sareizinot abas malas, iegūst laukumu.</p>
+        <p>Žogu veido divi vienādi pāri. Katrā pārī ir viens platums un viens garums, tāpēc platums + garums = <span class="example-math">20 ÷ 2 = 10 m</span>. Ja platums ir x metri, garums ir 10 − x metri. Sareizinot abas malas, iegūst laukumu. Platums nevar būt 0 m vai 10 m — tad dobei nebūtu laukuma. Tāpēc 0 &lt; x &lt; 10, un grafika galos ir tukši aplīši.</p>
         <p class="formula"><span>A(x) = x(10 − x),</span> <span>0 &lt; x &lt; 10</span></p>
       </li>
       <li><strong id="garden-table-title">Salīdzini dobes ar vienādu žoga garumu.</strong>
@@ -2028,13 +2028,14 @@ function usingLibrary(card) {
 const preparedStories = {
  ball: {
   title:'Bumbas metiens', equation:'y = 10x − 5x², 0 ≤ x ≤ 2',
-  question:'Bumbu izmet taisni augšup ar ātrumu 10 m/s. Kad tā ir visaugstāk, un kad tā atgriežas izmešanas augstumā?',
+  question:'Bumbu izmet taisni augšup ar ātrumu 10 m/s. Kad tā ir visaugstāk un kad tā atgriežas izmešanas augstumā?',
   relation:'x ir laiks sekundēs kopš izmešanas, y ir augstums metros virs izmešanas vietas. Pieņemam, ka g ≈ 10 m/s² un gaisa pretestību var neņemt vērā.',
   steps:[
-   'Izvēlamies pozitīvo virzienu augšup. Smaguma spēka dēļ ātrums ik sekundi samazinās par 10 m/s. Pirmajā sekundē tas mainās no 10 līdz 0 m/s. Vidējais ātrums ir (10 + 0)/2 = 5 m/s, tāpēc bumba paceļas par 5 m.',
-   'Pēc x sekundēm ātrums ir 10 − 10x. Ātrums mainās vienmērīgi, tāpēc no izmešanas līdz šim brīdim vidējais ātrums ir [10 + (10 − 10x)]/2 = 10 − 5x. Reizinām ar laiku x un iegūstam augstumu y = 10x − 5x².',
+   'Izvēlamies pozitīvo virzienu augšup. Smaguma spēka dēļ ātrums ik sekundi samazinās par 10 m/s. Pirmajā sekundē tas mainās no 10 līdz 0 m/s. Vidējais ātrums ir (10 + 0) ÷ 2 = 5 m/s, tāpēc bumba paceļas par 5 m.',
+   'Pēc x sekundēm ātrums ir 10 − 10x. Ātrums mainās vienmērīgi, tāpēc no izmešanas līdz šim brīdim vidējais ātrums ir [10 + (10 − 10x)] ÷ 2 = 10 − 5x. Reizinām ar laiku x un iegūstam augstumu y = 10x − 5x².',
    'Salīdzini ar y = ax² + bx + c. Koeficients a = −5 ir puse no paātrinājuma −10 m/s². Koeficients b = 10 dod sākuma ātrumu 10 m/s, bet c = 0 dod sākuma augstumu 0 m virs izmešanas vietas.',
-   'Punkts (0; 0) rāda izmešanas brīdi. Virsotne (1; 5) nozīmē, ka pēc 1 s bumba ir visaugstāk — 5 m virs izmešanas vietas. Ievietojot x = 2, iegūstam 10 · 2 − 5 · 2² = 0. Tātad pēc 2 s bumba atgriežas izmešanas augstumā, punktā (2; 0).'
+   'Kad bumba ir visaugstāk? Kamēr ātrums ir pozitīvs, bumba ceļas. Ātrums 10 − 10x kļūst 0, kad x = 1. Tad bumba uz mirkli apstājas un sāk krist. Augstums ir 10 · 1 − 5 · 1² = 5 m — virsotne (1; 5). To pašu dod virsotnes formula x = −b ÷ (2a) = −10 ÷ (−10) = 1.',
+   'Kad bumba atgriežas izmešanas augstumā? Tad y = 0: 10x − 5x² = 0. Iznesam 5x pirms iekavām: 5x(2 − x) = 0. Tātad x = 0 — izmešanas brīdis, punkts (0; 0) — vai x = 2. Pēc 2 s bumba ir atpakaļ izmešanas augstumā, punktā (2; 0). Ceļā augšup un lejup tā pavada pa 1 sekundei, jo parabola ir simetriska ap x = 1.'
   ],
   view:{xMin:0,xMax:2,yMin:0,yMax:6,xStep:0.5,yStep:1,xLabel:'Laiks (s)',yLabel:'Augstums (m)'},
   value:x=>10*x-5*x*x, startSlope:10, marks:[0,1,2]
@@ -2045,10 +2046,10 @@ const preparedStories = {
   relation:'Aplūko šķīvja šķērsgriezumu. x rāda horizontālo novirzi no centra metros, y — augstumu metros virs šķīvja zemākā punkta.',
   steps:[
    'Par virsotni izvēlamies (0; 0). No centra līdz malai ir puse diametra jeb 1 m. Punkts (1; 0,25) nozīmē, ka labā mala ir 1 m pa labi no centra un 0,25 m virs virsotnes. Ievietojot šos skaitļus formulā y = ax², iegūstam 0,25 = a · 1², tātad a = 0,25.',
-   'Apzīmē attālumu no virsotnes līdz fokusam ar f. Fokuss ir F(0; f), un tikpat tālu zem virsotnes atrodas horizontāla palīgtaisne y = −f. Katrs parabolas punkts (x; y) ir vienādā attālumā no fokusa un šīs taisnes.',
-   'Līdz fokusam horizontālā attāluma kvadrāts ir x², bet vertikālā — (y − f)². Pēc Pitagora teorēmas attāluma līdz fokusam kvadrāts ir x² + (y − f)². Līdz taisnei jāmēra vertikāli, tāpēc attālums ir y + f.',
+   'Apzīmē attālumu no virsotnes līdz fokusam ar f. Fokuss ir F(0; f), un tikpat tālu zem virsotnes atrodas horizontāla taisne y = −f — direktrise. Parabolu var definēt tā: katrs tās punkts (x; y) ir vienādā attālumā no fokusa un direktrises.',
+   'Līdz fokusam horizontālā attāluma kvadrāts ir x², bet vertikālā — (y − f)². Pēc Pitagora teorēmas attāluma līdz fokusam kvadrāts ir x² + (y − f)². Līdz direktrisei jāmēra vertikāli, tāpēc attālums ir y + f.',
    'Pielīdzinām attālumu kvadrātus un atveram iekavas. No x² + (y − f)² = (y + f)² iegūstam x² + y² − 2fy + f² = y² + 2fy + f². Atņemot y² un f² abās pusēs un pieskaitot 2fy, paliek x² = 4fy.',
-   'Šķīvja malā 1² = 4 · f · 0,25, tātad f = 1 m. Grafikā rombs F(0; 1) atrodas uz simetrijas ass vienu metru virs šķīvja zemākā punkta.'
+   'Šķīvja malā 1² = 4 · f · 0,25, tātad f = 1 m. Grafikā rombs F(0; 1) atrodas uz simetrijas ass vienu metru virs šķīvja zemākā punkta. Kāpēc tieši fokuss? Satelīts ir ļoti tālu, tāpēc tā signāli pienāk paralēli šķīvja simetrijas asij. Parabolisks šķīvis tos visus atstaro uz vienu punktu — fokusu. Tāpēc uztvērēju novieto fokusā, 1 m virs šķīvja zemākā punkta.'
   ],
   view:{xMin:-1,xMax:1,yMin:0,yMax:1.25,xStep:0.5,yStep:0.25,xLabel:'Novirze no centra (m)',yLabel:'Augstums (m)',equalScale:true},
   value:x=>0.25*x*x, startSlope:-0.5, marks:[-1,0,1], focusHeight:1
@@ -2056,10 +2057,10 @@ const preparedStories = {
  train: {
   title:'120 km brauciens', equation:'y = 120/x, x > 0',
   question:'Vilcienam jānobrauc 120 km tieši 1 h 30 min laikā. Kāds vidējais ātrums vajadzīgs?',
-  relation:'x ir vidējais ātrums kilometros stundā, y ir brauciena laiks stundās. Ceļa garums ir nemainīgs, tāpēc x · y = 120 un y = 120/x.',
+  relation:'x ir vidējais ātrums kilometros stundā, y ir brauciena laiks stundās. Ceļš ir vidējais ātrums reiz laiks, un tas ir nemainīgs, tāpēc x · y = 120 un y = 120/x.',
   steps:[
    'Braucot ar vidējo ātrumu 60 km/h, vajag 120 ÷ 60 = 2 h. To parāda punkts (60; 2).',
-   'Pusstunda ir 30 ÷ 60 = 0,5 h. Tātad 1 h 30 min = 1,5 h. Lai šajā laikā veiktu 120 km, vidējam ātrumam jābūt 120 ÷ 1,5 = 80 km/h.',
+   '30 min ir 30 ÷ 60 = 0,5 h. Tātad 1 h 30 min = 1,5 h. Lai šajā laikā veiktu 120 km, vidējam ātrumam jābūt 120 ÷ 1,5 = 80 km/h. Pārbaude: 80 km/h · 1,5 h = 120 km.',
    'Lasi grafiku pretējā virzienā. Uz y ass atrodi 1,5 h un virzies pa labi līdz līknei. No punkta (80; 1,5) virzies lejup līdz x asij — tur nolasi 80 km/h.'
   ],
   view:{xMin:0,xMax:120,yMin:0,yMax:4,xStep:20,yStep:0.5,xLabel:'Vidējais ātrums (km/h)',yLabel:'Laiks (h)'},
@@ -2071,11 +2072,11 @@ const preparedStories = {
   relation:'x ir pretestība R omos, bet y ir jauda P vatos. Aplūkojam pozitīvas pretestības.',
   steps:[
    'Sāc ar 12 Ω rezistoru. Pēc Oma likuma strāva ir I = U/R = 6/12 = 0,5 A. Jauda ir P = UI = 6 · 0,5 = 3 W. Punkts (12; 3) rāda, ka pie 12 Ω pretestības jauda ir 3 W.',
-   'Ievieto I = U/R jaudas formulā. Iegūstam P = U · (U/R) = U²/R. Pie 6 V tas dod P = 36/R. Lai jauda būtu tieši 2 W, vajag R = 36 ÷ 2 = 18 Ω.',
-   'Grafikā atrodi punktu (18; 2). Pa labi no tā līkne ir zem 2 W līmeņa, jo, palielinot pretestību, jauda samazinās. Ieskaitot arī pašu robežpunktu, jauda nepārsniedz 2 W visām pretestībām R ≥ 18 Ω.'
+   'Ievieto I = U/R jaudas formulā. Iegūstam P = U · (U/R) = U²/R. Pie 6 V tas dod P = 6²/R = 36/R. Lai jauda būtu tieši 2 W: 2 = 36/R, tātad R = 36 ÷ 2 = 18 Ω.',
+   'Grafikā atrodi punktu (18; 2). Pa labi no tā līkne ir zem 2 W līmeņa, jo, palielinot pretestību, jauda samazinās. Ieskaitot arī pašu robežpunktu, jauda nepārsniedz 2 W visām pretestībām R ≥ 18 Ω. Tāpēc, ja rezistora nominālā jauda ir 2 W, pie 6 V tam vajag vismaz 18 Ω pretestību.'
   ],
   view:{xMin:0,xMax:30,yMin:0,yMax:6,xStep:6,yStep:1,xLabel:'Pretestība (Ω)',yLabel:'Jauda (W)'},
-  k:36, marks:[12,18]
+  k:36, marks:[12,18], powerLimit:2
  }
 };
 
@@ -2169,8 +2170,9 @@ function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, 
 }
 
 function drawExamplePoint(group, x, y, label, {dx=9, dy=-6, anchor='start'} = {}) {
- group.append(svgElement('circle', {cx:x, cy:y, r:5, fill:'var(--point-blue)'}));
- group.append(svgElement('text', {x:x+dx, y:y+dy, 'text-anchor':anchor, class:'example-point-label'}, label));
+ const text = svgElement('text', {x:x+dx, y:y+dy, 'text-anchor':anchor, class:'example-point-label'}, label);
+ group.append(svgElement('circle', {cx:x, cy:y, r:5, fill:'var(--point-blue)'}), text);
+ return text;
 }
 
 const gardenCard = document.getElementById('garden-card');
@@ -2218,7 +2220,17 @@ function storyHeading(id, title, equation, relation, legacy) {
 }
 function storyPoint(id, axes, x, y, position) {
  const label = '(' + exampleNumber(x) + '; ' + exampleNumber(y) + ')';
- drawExamplePoint(document.getElementById(id+'-points'), axes.plotX(x), axes.plotY(y), label, position);
+ const text = drawExamplePoint(document.getElementById(id+'-points'), axes.plotX(x), axes.plotY(y), label, position);
+ // Long decimal coordinates still belong on the same side of the curve.
+ const box = text.ownerSVGElement.viewBox.baseVal;
+ const labelX = text.x.baseVal.getItem(0).value;
+ const roomLeft = labelX - box.x - 3, roomRight = box.x + box.width - labelX - 3;
+ const anchor = text.getAttribute('text-anchor');
+ const available = anchor === 'middle' ? 2*Math.min(roomLeft,roomRight) : anchor === 'end' ? roomLeft : roomRight;
+ if (text.getComputedTextLength() > available) {
+  text.setAttribute('textLength',available);
+  text.setAttribute('lengthAdjust','spacingAndGlyphs');
+ }
  return label;
 }
 function drawBucketMinuteTable(litres) {
@@ -2239,28 +2251,41 @@ function drawBucketMinuteTable(litres) {
   }
  }
 }
+function minuteSecondEquivalent(litres, flow) {
+ // Both example flows (2 and 4 L/min) give an exact integer multiplier here.
+ const seconds = decimalTimes(litres, BigInt(60 / flow));
+ if (seconds.e < 0) return '';
+ const total = seconds.n * decimalPower(seconds.e);
+ const remainder = total % 60n;
+ if (remainder === 0n) return '';
+ const minutes = total / 60n;
+ return ' jeb '+(minutes > 0n ? minutes+' min ' : '')+remainder+' s';
+}
 function drawBucketGraph(coefficient) {
  const k = decimalNumber(coefficient), filling = k > 0, n = exampleNumber;
  const numerator = practiceDecimalCommas(workedDecimal(coefficient));
  const twelveLitres = isTwelveLitres(coefficient);
  const title = filling ? (twelveLitres ? '12 litru spaiņa piepildīšanas laiks' : 'Trauka piepildīšanas laiks') : 'Platformas nolaišanās';
- const relation = filling ? 'x ir plūsma q litros minūtē, bet f(x) ir piepildīšanas laiks t minūtēs. Tātad t(q) = '+numerator+'/q, kur q > 0.'
-  : 'x ir nolaišanās laiks t sekundēs, bet f(x) ir vidējais vertikālais ātrums metros sekundē. Tātad v(t) = '+numerator+'/t, kur t > 0.';
+ const relation = filling ? 'x ir plūsma q litros minūtē, y ir piepildīšanas laiks t minūtēs.'
+  : 'x ir nolaišanās laiks t sekundēs, y ir vidējais vertikālais ātrums v metros sekundē.';
  storyHeading('bucket', title, 'y = '+numerator+'/x, x > 0', relation, twelveLitres);
  const steps = document.getElementById('bucket-steps');
  const value = x => k/x;
  if (filling && !twelveLitres) {
-  if (coefficient.n === 2n && coefficient.e === 0) {
-   storySteps(steps, ['Traukā jāielej '+n(k)+' litri. Ja minūtē ietek 2 litri, tas piepildās '+n(k)+' ÷ 2 = '+n(value(2))+' minūtē.',
-    'Ja minūtē ietek 4 litri, vajag '+n(k)+' ÷ 4 = '+n(value(4))+' minūtes jeb '+n(value(4)*60)+' sekundes.']);
-  } else {
-   storySteps(steps, ['Trauka tilpums ir '+n(k)+' L. Pie plūsmas 2 L/min piepildīšanas laiks ir '+n(k)+' ÷ 2 = '+n(value(2))+' min.',
-    'Pie plūsmas 4 L/min laiks ir '+n(k)+' ÷ 4 = '+n(value(4))+' min. Dubultojot plūsmu, laiks samazinās uz pusi.']);
-  }
+  const fillTime = flow => 'Pie plūsmas '+flow+' L/min laiks ir '+numerator+' ÷ '+flow+' = '+n(value(flow))+' min'+minuteSecondEquivalent(coefficient,flow)+'.';
+  storySteps(steps, [
+   'Trauka tilpums ir '+numerator+' L. Plūsma reiz laiks ir ielietā ūdens daudzums: q · t = '+numerator+', tātad t = '+numerator+'/q.',
+   fillTime(2),
+   fillTime(4)+' Dubultojot plūsmu, laiks samazinās uz pusi.',
+   'Plūsma un laiks ir pozitīvi, tāpēc izmantojam I kvadranta zaru.'
+  ]);
  } else if (!filling) {
   storySteps(steps, [
    'Platforma nolaižas par '+n(-k)+' m. Virzienu uz augšu apzīmējam ar plusu, tāpēc pārvietojums ir '+n(k)+' m.',
-   'Ja nolaišanās ilgst 2 sekundes, vidējais vertikālais ātrums ir '+n(k)+' ÷ 2 = '+n(value(2))+' m/s. Mīnusa zīme pasaka, ka platforma kustējās lejup.'
+   'Vidējais ātrums ir pārvietojums, dalīts ar laiku: v = '+numerator+'/t.',
+   'Ja nolaišanās ilgst 2 sekundes, vidējais vertikālais ātrums ir '+n(k)+' ÷ 2 = '+n(value(2))+' m/s. Mīnusa zīme pasaka, ka platforma kustējās lejup.',
+   'Ja nolaišanās ilgst 4 sekundes, ātrums ir '+n(k)+' ÷ 4 = '+n(value(4))+' m/s. Divreiz ilgāka nolaišanās nozīmē divreiz mazāku ātrumu.',
+   'Laiks ir pozitīvs, bet ātrums negatīvs, tāpēc izmantojam IV kvadranta zaru.'
   ]);
  }
  const table = document.getElementById('flow-table');
@@ -2281,7 +2306,7 @@ function drawBucketGraph(coefficient) {
   xLabel:filling?'Plūsma (L/min)':'Laiks (s)', yLabel:filling?'Laiks (min)':'Ātrums (m/s)'});
  document.getElementById('bucket-curve').setAttribute('d', hyperbolaBranch(k, 1, view, axes.plotX, axes.plotY));
  document.getElementById('bucket-points').replaceChildren();
- const labels = [2,4].map(x => storyPoint('bucket', axes, x, value(x), {dx:x===4?-6:6,dy:filling?-8:19,anchor:x===4?'end':'start'}));
+ const labels = [2,4].map(x => storyPoint('bucket', axes, x, value(x), {dx:8,dy:filling?-10:26}));
  document.getElementById('bucket-desc').textContent = title + '. Punkti ' + labels.join(' un ') + '.';
 }
 
@@ -2466,13 +2491,20 @@ function drawGardenGraph(analysis) {
  };
  const title = garden ? 'Dobes laukums' : 'Ratiņu atrašanās vieta';
  const interval = garden ? '0 < x < '+n(b) : 'x ≥ 0';
- const relation = garden ? 'x ir dobes platums metros. Viena platuma un viena garuma summa ir '+n(b)+' m, tāpēc garums ir '+n(b)+' − x. Sareizinot malas, iegūstam laukumu A(x) = x('+n(b)+' − x). Visām četrām malām kopā vajag '+n(2*b)+' metrus žoga.'
+ const relation = garden ? 'x ir dobes platums metros, y ir dobes laukums kvadrātmetros.'
   : 'x ir laiks t sekundēs, bet y ir atrašanās vieta s metros. Nulles atzīmi izvēlamies uz sliedes, un virziens pa labi ir pozitīvs. Tātad s(t) = '+expression.replaceAll('x','t')+'.';
  storyHeading('garden', title, 'y = '+(garden ? 'x('+n(b)+' − x)' : expression)+', '+interval, relation, standardFence);
  const steps = document.getElementById('garden-steps');
+ const marks = garden ? [b/5,b/2] : [1,2];
  if (garden && !standardFence) {
-  storySteps(steps, ['Žoga garums ir '+n(2*b)+' m. Dalot to uz pusēm, iegūstam platuma un garuma summu '+n(b)+' m.',
-   'Virsotne ir vidū starp 0 un '+n(b)+'. Ja platums ir '+n(b/2)+' m, arī garums ir '+n(b/2)+' m. Lielākais laukums ir '+n(position(b/2))+' m².']);
+  const width = n(marks[0]), length = n(b-marks[0]), area = n(position(marks[0]));
+  const half = n(marks[1]), maximum = n(position(marks[1])), sum = n(b);
+  storySteps(steps, [
+   `Žoga garums ir ${n(2*b)} m. Dalot to uz pusēm, iegūstam platuma un garuma summu ${sum} m. Ja platums ir x metri, garums ir ${sum} − x metri.`,
+   `Piemēram, platums ${width} m: garums ir ${sum} − ${width} = ${length} m, laukums ir ${width} · ${length} = ${area} m². Grafikā tas ir punkts (${width}; ${area}).`,
+   `Platumi x un ${sum} − x dod vienādu laukumu, jo samainās tikai platums un garums. Tāpēc parabola ir simetriska ap vidu starp 0 un ${sum}: x = ${sum} ÷ 2 = ${half}.`,
+   `Zari vērsti uz leju, tāpēc virsotnē laukums ir vislielākais. Ja platums ir ${half} m, arī garums ir ${sum} − ${half} = ${half} m. Lielākais laukums ir ${half} · ${half} = ${maximum} m² — virsotne (${half}; ${maximum}).`
+  ]);
  } else if (!garden) {
   storySteps(steps, cartMotionSteps(analysis, expression));
  }
@@ -2495,8 +2527,16 @@ function drawGardenGraph(analysis) {
  endpoints.replaceChildren();
  if (garden) for (const [cx,cy] of [start,end]) endpoints.append(svgElement('circle',{cx,cy,r:4}));
  document.getElementById('garden-points').replaceChildren();
- const marks = garden ? [b/5,b/2] : [1,2];
- const labels = marks.map((x,i) => storyPoint('garden',axes,x,position(x),{dx:0,dy:i===0 && garden?20:-10,anchor:'middle'}));
+ const labels = marks.map((x,i) => {
+  let offset;
+  if (garden) offset = i === 0 ? {dx:-8,dy:-10,anchor:'end'} : {dx:0,dy:-10,anchor:'middle'};
+  else {
+   // Put cart labels on the outside of the bend, away from the vertex.
+   const side = a === 0 ? -Math.sign(b) : Math.sign(x-turningTime);
+   offset = {dx:8*side,dy:a>0?26:-10,anchor:side<0?'end':side>0?'start':'middle'};
+  }
+  return storyPoint('garden',axes,x,position(x),offset);
+ });
  document.getElementById('garden-desc').textContent = title + '. Punkti '+labels.join(' un ')+'.';
 }
 
@@ -2529,11 +2569,19 @@ function drawPreparedStory(card, story) {
   path = hyperbolaBranch(story.k, 1, view, axes.plotX, axes.plotY, marks[1]);
  }
  document.getElementById(id+'-curve').setAttribute('d',path);
+ if (story.powerLimit) {
+  const y = axes.plotY(story.powerLimit), right = axes.plotX(view.xMax);
+  document.getElementById(id+'-grid').append(svgElement('line',{
+   x1:axes.plotX(view.xMin), x2:right, y1:y, y2:y,
+   class:'power-limit', stroke:'var(--axis)', 'stroke-width':1.5, 'stroke-dasharray':'6 4'
+  }));
+  points.append(svgElement('text',{x:right-2,y:y-9,'text-anchor':'end',class:'example-point-label'},story.powerLimit+' W'));
+ }
  const labels = marks.map((x,i) => {
   let offset = {dx:0,dy:-10,anchor:'middle'};
-  if (x === view.xMin) offset = {dx:5,dy:-10};
-  else if (x === view.xMax) offset = {dx:-5,dy:-10,anchor:'end'};
-  else if (!parabola) offset = i === 0 ? {dx:-6,dy:-8,anchor:'end'} : {dx:5,dy:18};
+  if (!parabola) offset = {dx:8,dy:i===0?-16:-9};
+  else if (x === view.xMin) offset = {dx:24,dy:-10};
+  else if (x === view.xMax) offset = {dx:-24,dy:-10,anchor:'end'};
   return storyPoint(id, axes, x, value(x), offset);
  });
  if (story.focusHeight) {
@@ -2543,7 +2591,8 @@ function drawPreparedStory(card, story) {
    svgElement('text',{x:x+10,y:y+5,class:'example-point-label'},label));
   labels.push(label);
  }
- document.getElementById(id+'-desc').textContent = story.title+'. Punkti '+labels.join(', ')+'.';
+ const title = story.title.endsWith('?') ? story.title : story.title+'.';
+ document.getElementById(id+'-desc').textContent = title+' Punkti '+labels.join(', ')+'.';
 }
 
 function drawCapacityGraph(example) {
