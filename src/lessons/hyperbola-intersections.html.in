@@ -1,0 +1,30 @@
+<div id="intersection-explore-slot" data-hyperbola>
+<details id="intersection-card" class="worked-steps">
+  <summary>Hiperbolas un taisnes krustpunkti</summary>
+  <div id="intersection-slider-row">
+    <label for="intersection-slider">Pārbīdi taisni · b = <output id="intersection-b" for="intersection-slider">3</output></label>
+    <input id="intersection-slider" type="range" min="3" max="5" step="1" value="3">
+  </div>
+  <p id="intersection-equations" class="formula"></p>
+  <form id="intersection-question" hidden>
+    <label for="intersection-guess">Cik krustpunktu tu paredzi?</label>
+    <select id="intersection-guess" required><option value="">Izvēlies</option><option>0</option><option>1</option><option>2</option></select>
+    <button class="coefficient-reset" type="submit">Pārbaudīt ar aprēķinu</button>
+    <button class="coefficient-reset" type="button" id="intersection-next">Nākamais piemērs</button>
+  </form>
+  <p id="intersection-result" role="status"></p>
+  <div id="intersection-answer">
+    <figure class="intersection-view">
+      <svg viewBox="0 0 350 280" role="img" aria-labelledby="intersection-graph-title">
+        <title id="intersection-graph-title">Hiperbola un taisne</title>
+        <g id="intersection-grid"></g><g id="intersection-axes" fill="var(--axis-label)" font-size="15"></g>
+        <path id="intersection-curve" fill="none" stroke="var(--hyperbola)" stroke-width="2.5"></path>
+        <path id="intersection-line" fill="none" stroke="var(--axis)" stroke-width="2" stroke-dasharray="7 4"></path>
+        <g id="intersection-points" font-size="15"></g>
+      </svg>
+      <figcaption class="legend">Nepārtrauktā līkne — hiperbola. Pārtrauktā līnija — taisne.</figcaption>
+    </figure>
+    <details id="intersection-steps"><summary>Aprēķins pa soļiem</summary><ol></ol></details>
+  </div>
+</details>
+</div>
