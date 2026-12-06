@@ -20,6 +20,9 @@ for (const [file, marker] of [
   ['lessons/hyperbola-intersections.css', '/* @include lessons/hyperbola-intersections.css */'],
   ['lessons/line-intersections.js', '// @include lessons/line-intersections.js'],
   ['lessons/hyperbola-intersections.js', '// @include lessons/hyperbola-intersections.js'],
+  ['lessons/hyperbola-shift.html.in', '<!-- @include lessons/hyperbola-shift.html.in -->'],
+  ['lessons/hyperbola-shift.css', '/* @include lessons/hyperbola-shift.css */'],
+  ['lessons/hyperbola-shift.js', '// @include lessons/hyperbola-shift.js'],
 ]) {
   const parts = assembled.split(marker + '\n');
   if (parts.length !== 2) throw new Error('Expected one workshop include for ' + file);
