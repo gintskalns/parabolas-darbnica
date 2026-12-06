@@ -4,6 +4,18 @@ const { test } = require('node:test');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
+async function checkTwoPointReading(card) {
+  const orderedPoints = '(1; 4) un (4; 1).';
+  const result = await card.locator('#intersection-result').innerText();
+  assert.ok(result.endsWith('D = 9. Divi krustpunkti ' + orderedPoints), result);
+  const step = card.locator('#intersection-steps li').last();
+  assert.ok(await step.isVisible());
+  const text = await step.innerText();
+  assert.match(text, /^D > 0 dod divas saknes/);
+  assert.ok(text.includes('tātad x = 1 vai 4.'), text);
+  assert.ok(text.endsWith('iegūstam punktus ' + orderedPoints), text);
+}
+
 test('Hyperbola and line: explore, predict, check and retry', async t => {
   const browser = await chromium.launch();
   t.after(() => browser.close());
@@ -27,6 +39,8 @@ test('Hyperbola and line: explore, predict, check and retry', async t => {
       const path = await card.locator('#intersection-curve').getAttribute('d');
       assert.equal(path.split('M').length-1,2);
     }
+    await card.locator('#intersection-steps summary').click();
+    await checkTwoPointReading(card);
     // Both lessons call their parameter b. A change in one must leave the other drawing intact.
     const line = card.locator('#intersection-line');
     const lineAtFive = await line.getAttribute('d');
@@ -64,7 +78,7 @@ test('Hyperbola and line: explore, predict, check and retry', async t => {
     assert.ok(await answer.locator('svg').isVisible());
     assert.deepEqual(await answer.locator('#intersection-points text').allTextContents(), ['(1; 4)','(4; 1)']);
     assert.ok(await card.locator('ol').isVisible());
-    assert.match(await card.locator('ol').innerText(), /D > 0 dod divas saknes/);
+    await checkTwoPointReading(card);
     await guess.selectOption('2');
     assert.equal(await answer.isVisible(),false);
     await submit.click();

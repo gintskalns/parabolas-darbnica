@@ -18,6 +18,7 @@ for (const [file, marker] of [
   ['lessons/hyperbola-determinant.js', '// @include lessons/hyperbola-determinant.js'],
   ['lessons/hyperbola-intersections.html.in', '<!-- @include lessons/hyperbola-intersections.html.in -->'],
   ['lessons/hyperbola-intersections.css', '/* @include lessons/hyperbola-intersections.css */'],
+  ['lessons/line-intersections.js', '// @include lessons/line-intersections.js'],
   ['lessons/hyperbola-intersections.js', '// @include lessons/hyperbola-intersections.js'],
 ]) {
   const parts = assembled.split(marker + '\n');
