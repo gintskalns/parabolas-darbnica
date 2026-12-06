@@ -11,17 +11,17 @@ workshop.searchParams.set('analytics', 'off');
 // Expected labels also confirm that the student actually opened the intended graph.
 const cards = [
   { graph: 'garden', title: 'Dobes laukums', scenarios: [
-    { preset: 'garden', labels: ['(2; 16)', '(5; 25)'] },
+    { preset: 'garden', question: 'Tev ir 20 m žoga', labels: ['(2; 16)', '(5; 25)'] },
     { formula: '−x²+6x', labels: ['(1,2; 5,76)', '(3; 9)'] },
     { formula: '−x²+7x', labels: ['(1,4; 7,84)', '(3,5; 12,25)'] },
     { formula: '−x²+0.7x', labels: ['(0,14; 0,0784)', '(0,35; 0,1225)'] },
     { formula: '−x²+25x', labels: ['(5; 100)', '(12,5; 156,25)'] },
   ] },
   { graph: 'garden', title: 'Bumbas metiens', scenarios: [
-    { preset: 'ball', labels: ['(0; 0)', '(1; 5)', '(2; 0)'] },
+    { preset: 'ball', question: 'Bumbu izmet taisni augšup', labels: ['(0; 0)', '(1; 5)', '(2; 0)'] },
   ] },
   { graph: 'garden', title: 'Kur atrodas antenas fokuss?', scenarios: [
-    { preset: 'antenna', labels: ['(−1; 0,25)', '(0; 0)', 'P(1; 0,25)', 'F(0; 1)', 'Q(1; −1)', 'Direktrise y = −1', '1,25 m'] },
+    { preset: 'antenna', question: 'Antenas šķīvja diametrs ir 2 m', labels: ['(−1; 0,25)', '(0; 0)', 'P(1; 0,25)', 'F(0; 1)', 'Q(1; −1)', 'Direktrise y = −1', '1,25 m'] },
   ] },
   { graph: 'garden', title: 'Ratiņu atrašanās vieta', scenarios: [
     { formula: 'x²−3x+2', labels: ['(1; 0)', '(2; 0)'] },
@@ -30,13 +30,13 @@ const cards = [
     { formula: '−0.5x²+3x−1', labels: ['(1; 1,5)', '(2; 3)'] },
   ] },
   { graph: 'bucket', title: '12 litru spaiņa piepildīšanas laiks', scenarios: [
-    { preset: 'bucket', labels: ['(2; 6)', '(4; 3)'] },
+    { preset: 'bucket', question: 'Tukšā 12 litru spainī', labels: ['(2; 6)', '(4; 3)'] },
   ] },
   { graph: 'bucket', title: '120 km brauciens', scenarios: [
-    { preset: 'train', labels: ['(60; 2)', '(80; 1,5)'] },
+    { preset: 'train', question: 'Vilcienam jānobrauc 120 km', labels: ['(60; 2)', '(80; 1,5)'] },
   ] },
   { graph: 'bucket', title: 'Rezistora jauda pie 6 V', scenarios: [
-    { preset: 'resistor', labels: ['(12; 3)', '(18; 2)', '2 W'] },
+    { preset: 'resistor', question: 'Spriegums uz rezistora ir nemainīgs', labels: ['(12; 3)', '(18; 2)', '2 W'] },
   ] },
   { graph: 'bucket', title: 'Trauka piepildīšanas laiks', scenarios: [
     { formula: '5/x', labels: ['(2; 2,5)', '(4; 1,25)'] },
@@ -73,7 +73,19 @@ async function openGraph(page, card, scenario) {
   await panel.locator('summary').click();
   if (scenario.preset) {
     await panel.locator('.example-source').selectOption({ label: 'Gatavie piemēri' });
-    await panel.locator('input[value="' + scenario.preset + '"]').check();
+    const radio = panel.locator('input[value="' + scenario.preset + '"]');
+    if (await radio.isChecked()) await panel.getByRole('radio', { checked: false }).first().check();
+    const title = panel.locator('label').filter({ has: page.locator('input[value="' + scenario.preset + '"]') }).locator('span');
+    const fits = await title.evaluate(span => {
+      const row = span.parentElement.getBoundingClientRect();
+      const text = span.getBoundingClientRect();
+      return text.width > row.width / 2 && text.right <= row.right + 1;
+    });
+    assert.ok(fits, 'The example title should use the space beside the radio and fit inside its row.');
+    if (page.viewportSize().width === 375) await title.tap();
+    else await title.click();
+    assert.ok(await radio.isChecked(), 'Selecting the title should check its radio.');
+    assert.ok((await panel.locator(':scope > p').innerText()).startsWith(scenario.question));
   }
   await panel.getByRole('button', { name: 'Parādīt piemēru grafikā' }).click();
   const svg = panel.locator('figure svg');
@@ -144,7 +156,8 @@ function antennaDistancesMatch(svg) {
 }
 
 async function checkWidth(browser, width, failures) {
-  const context = await browser.newContext({ viewport: { width, height: 812 }, offline: true, serviceWorkers: 'block' });
+  const context = await browser.newContext({ viewport: { width, height: 812 }, offline: true, serviceWorkers: 'block',
+    hasTouch: width === 375, colorScheme: width === 375 ? 'dark' : 'light' });
   let current = width + ' px';
   let labels = 0, scenarios = 0;
   try {
