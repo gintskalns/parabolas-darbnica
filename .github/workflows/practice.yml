@@ -34,3 +34,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
         run: node tools/check_labels.cjs
+      - name: Check cart square-root explanations in Chromium
+        env:
+          NODE_PATH: ${{ runner.temp }}/label-check/node_modules
+        run: node --test tools/check_cart_radicals.cjs
