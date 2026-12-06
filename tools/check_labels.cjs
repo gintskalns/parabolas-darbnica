@@ -49,13 +49,20 @@ const cards = [
     { formula: '−6/x', labels: ['(2; −3)', '(4; −1,5)'] },
     { formula: '−1.5/x', labels: ['(2; −0,75)', '(4; −0,375)'] },
   ] },
+  { graph: 'cube', title: 'Kastes tilpums', scenarios: [
+    { formula: 'x^3', labels: ['(2; 8)', '(4; 64)'] },
+  ] },
+  { graph: 'cube', title: 'Četru trauku kopējā ietilpība', scenarios: [
+    { formula: 'x^3+2x+1', labels: ['(2; 13)', '(4; 73)'] },
+  ] },
 ];
+
+const families = { garden: 'Parabola', bucket: 'Hiperbola', cube: 'Polinoms' };
 
 async function openGraph(page, card, scenario) {
   await page.goto(workshop.href);
   await page.getByRole('button', { name: 'Izpēti funkciju', exact: true }).click();
-  const family = card.graph === 'garden' ? 'Parabola' : 'Hiperbola';
-  await page.getByRole('button', { name: family, exact: true }).click();
+  await page.getByRole('button', { name: families[card.graph], exact: true }).click();
   if (scenario.formula) {
     const input = page.getByLabel('Sava formula', { exact: true });
     await input.fill(scenario.formula);
@@ -96,9 +103,29 @@ function measureLabels(svg, graph) {
     const margin = 2;
     const intersects = samples.some(p =>
       p.x >= x - margin && p.x <= right + margin && p.y >= y - margin && p.y <= bottom + margin);
-    results.push({ text: label.textContent, outside, intersects });
+    results.push({ text: label.textContent, left: x, top: y, right, bottom, outside, intersects });
   }
   return results;
+}
+
+function checkLabelSpacing(labels, current, failures) {
+  for (const [i, label] of labels.entries()) {
+    for (let j = 0; j < i; j++) {
+      const other = labels[j];
+      // The shortest distance between boxes uses the gaps on both axes.
+      // If their vertical intervals overlap, only the horizontal gap separates the texts.
+      const horizontalGap = Math.max(0, label.left - other.right, other.left - label.right);
+      const verticalGap = Math.max(0, label.top - other.bottom, other.top - label.bottom);
+      const sameRow = verticalGap === 0;
+      const required = sameRow ? 16 : 4;
+      const distance = Math.hypot(horizontalGap, verticalGap);
+      if (distance < required) {
+        const measure = sameRow ? 'same-row horizontal gap' : 'box gap';
+        failures.push(current + ' | labels "' + label.text + '" and "' + other.text + '" | ' +
+          measure + ' ' + distance.toFixed(2) + ' SVG units (minimum ' + required + ')');
+      }
+    }
+  }
 }
 
 async function checkWidth(browser, width, failures) {
@@ -130,6 +157,7 @@ async function checkWidth(browser, width, failures) {
           if (result.outside) failures.push(label + ' extends outside the SVG');
           if (result.intersects) failures.push(label + ' intersects the curve (2 SVG units of clearance required)');
         }
+        checkLabelSpacing(results, current, failures);
         labels += results.length;
         scenarios++;
       }
@@ -151,7 +179,7 @@ async function main() {
     await browser.close();
   }
   if (failures.length) throw new Error(failures.join('\n'));
-  console.log('PASS: all labels clear of the curves and inside the SVG; no browser errors or network requests.');
+  console.log('PASS: all labels inside the SVG and clear of curves and other labels. No browser errors or network requests.');
 }
 
 main().catch(error => {
