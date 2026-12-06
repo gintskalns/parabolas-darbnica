@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-tk61arkX37bCGh/hZJQzO/8sHEbRXi505wsTyfr3IOU='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-a3ko5Hloav050472YCJtUkvOMWU6wFFA8+fLjJFJslA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -326,6 +326,31 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   #graph-figure .formula { font-size:1rem; padding:6px; max-height:5.5em; overflow:auto; }
   #graph { margin:4px auto; max-height:46svh; }
 }
+#determinant-lesson {
+  box-sizing:border-box; width:min(36rem, calc(100% - 1rem)); max-height:calc(100dvh - 1rem);
+  padding:clamp(12px, 3vw, 24px); color:var(--text); background:var(--surface);
+  border:1px solid var(--control-border); border-radius:16px; overscroll-behavior:contain;
+}
+#determinant-lesson::backdrop { background:rgb(10 23 38 / 55%); }
+#determinant-lesson h2 { font-size:clamp(1.05rem, 3vw, 1.35rem); line-height:1.3; margin:0 0 .6rem; }
+.det-equation {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.3em; margin:0; padding:.45em .7em;
+  background:var(--surface-tinted); color:var(--accent-text); border-radius:8px;
+  font:600 1.15rem/1.2 Georgia, serif;
+}
+.det-fraction { display:inline-grid; text-align:center; }
+.det-fraction > :first-child { border-bottom:1px solid; padding:0 .2em .1em; }
+.det-sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+#det-calculation { margin:.5em 0 0; font-variant-numeric:tabular-nums; }
+.det-control { display:flex; gap:1em; align-items:center; font-weight:700; }
+.det-control > span { min-width:4em; }
+.det-control input { height:44px; margin:0; padding:0; accent-color:var(--accent); }
+#determinant-lesson figure { margin:0; }
+#det-graph { margin:0; max-height: min(39svh, 19rem); background:var(--plot); border-radius:8px; }
+#det-axes, #det-guides { fill:var(--axis-label); font-size:14px; }
+#det-points text { font-size:16px; }
+#det-reading { margin-top:.5em; }
+#determinant-lesson form { margin-top:12px; }
 .practice-picker, #practice-type { min-width:0; max-width:100%; }
 #intersection-card { margin:12px 0; }
 #intersection-card input[type=range] { display:block; min-height:44px; padding:0; accent-color:var(--accent); }
@@ -396,6 +421,38 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <input id="k-slider" type="range" min="-10" max="10" step="0.1" value="2"></div>
   <p id="k-status" role="status"></p>
   <p>Pie x = 0 funkcija nav definēta, jo ar nulli dalīt nevar.</p>
+<button id="open-determinant" class="coefficient-reset" type="button" aria-haspopup="dialog" aria-controls="determinant-lesson">Kā determinants nosaka hiperbolas zaru novietojumu?</button>
+<dialog id="determinant-lesson" aria-labelledby="determinant-title">
+  <h2 id="determinant-title">Kā determinants nosaka hiperbolas zaru novietojumu?</h2>
+  <p class="det-equation">
+    y = <span class="det-fraction" aria-hidden="true"><span id="det-numerator"></span><span>x + 1</span></span>
+    <span class="det-sr-only" id="det-spoken-fraction"></span>
+    <span id="det-simplified"></span>
+  </p>
+  <p id="det-calculation"></p>
+  <label class="det-control" for="det-slider"><span>b = <span id="det-b">1</span></span>
+    <input id="det-slider" type="range" min="1" max="3" step="0.1" value="1" aria-controls="det-graph det-reading">
+  </label>
+  <figure>
+    <svg id="det-graph" viewBox="0 0 360 212" role="img" aria-labelledby="det-graph-title" aria-describedby="det-reading">
+      <title id="det-graph-title">Daļveida funkcijas grafiks</title>
+      <g id="det-grid"></g>
+      <g id="det-axes"></g>
+      <g id="det-guides"></g>
+      <g id="det-curves" fill="none" stroke="var(--hyperbola)" stroke-width="2.8"></g>
+      <g id="det-points"></g>
+    </svg>
+    <figcaption id="det-reading" aria-live="polite"></figcaption>
+  </figure>
+  <details class="worked-steps">
+    <summary>Kāpēc tā notiek?</summary>
+    <p>Sāc ar x = 0. Saucējs ir 1. Pie b = 1 iegūstam 1: no 2 atņemam 1. Pie b = 3 iegūstam 3: skaitlim 2 pieskaitām 1.</p>
+    <p>Skaitītāju var pārrakstīt: 2x + b = 2(x + 1) + (b − 2). Dalot abus saskaitāmos ar x + 1, iegūstam <strong>y = 2 + (b − 2)/(x + 1)</strong>, ja x ≠ −1.</p>
+    <p>Pa labi no x = −1 saucējs ir pozitīvs, tāpēc daļai ir skaitītāja b − 2 zīme. Pa kreisi saucējs ir negatīvs un daļas zīme apgriežas. Pozitīva daļa paceļ grafiku virs y = 2, negatīva to nolaiž zemāk. Ja b = 2, daļa ir nulle visā definīcijas apgabalā.</p>
+    <p>Salīdzini ar (ax + b)/(cx + d). Te a = 2, c = 1 un d = 1, tāpēc Δ = ad − bc = 2 · 1 − b · 1 = 2 − b. Tātad atlikums skaitītājā ir <strong>b − 2 = −Δ</strong>.</p>
+  </details>
+  <form method="dialog"><button class="coefficient-reset">Atgriezties pie savas formulas</button></form>
+</dialog>
 </section>
 <section class="card" data-parabola aria-labelledby="controls-title"><h2 id="controls-title">1. Izvēlies koeficientus</h2><div class="formula">y = ax² + bx + c</div><div class="fields"><div class="field"><label for="a">a</label><input id="a" type="number" step="any" value="1"><label class="slider-label" for="a-slider">Koeficienta a slīdnis</label><input id="a-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="1" aria-describedby="slider-help a-slider-state"><p id="a-slider-state" class="hint slider-state"></p></div><div class="field"><label for="b">b</label><input id="b" type="number" step="any" value="-3"><label class="slider-label" for="b-slider">Koeficienta b slīdnis</label><input id="b-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="-3" aria-describedby="slider-help b-slider-state"><p id="b-slider-state" class="hint slider-state"></p></div><div class="field"><label for="c">c</label><input id="c" type="number" step="any" value="2"><label class="slider-label" for="c-slider">Koeficienta c slīdnis</label><input id="c-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="2" aria-describedby="slider-help c-slider-state"><p id="c-slider-state" class="hint slider-state"></p></div></div><p id="slider-help" class="hint">Slīdņi: no −10 līdz 10, solis 0,1. Skaitļa laukā vari ievadīt arī citas vērtības; aprēķini izmanto tieši tās.</p><div class="coefficient-animation-controls"><label for="coefficient-choice">Animē koeficientu</label><select id="coefficient-choice" aria-describedby="coefficient-animation-help"><option value="a">a</option><option value="b">b</option><option value="c">c</option></select><button id="coefficient-animation" type="button" aria-pressed="false" aria-controls="a b c a-slider b-slider c-slider graph" aria-describedby="coefficient-animation-help coefficient-animation-status">Animēt koeficientu a</button></div><p id="coefficient-animation-help" class="hint">Izvēlētais koeficients 10 sekundēs šķērso slīdņa diapazonu un atgriežas (solis 0,1). Pārējie koeficienti un grafika mērogs nemainās. Manuāla ievade pauzē animāciju. Vienlaikus kustas tikai viens: punkts P vai koeficients.</p><p id="coefficient-animation-status" class="hint" role="status"></p><button id="coefficient-reset" class="coefficient-reset" type="button" aria-describedby="coefficient-reset-help">Atjaunot koeficientus</button><p id="coefficient-reset-help" class="hint">Atjauno a = 1, b = −3, c = 2. Punkta P x koordināta, precizitāte un grafika mērogs nemainās.</p><div class="precision"><label for="precision">Cipari aiz komata</label><select id="precision" aria-describedby="precision-help"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select><p id="precision-help" class="hint">Noapaļošana maina tikai attēlojumu; aprēķini un grafiks saglabā pilnu precizitāti. ≈ apzīmē aptuvenu vērtību. Ļoti mazus un lielus skaitļus rāda formā 1,23 × 10^−8 (1,23 reiz 10 mīnus astotajā pakāpē).</p></div><p id="input-error" role="alert"></p><div class="results" aria-live="polite"><div class="result wide"><span class="caption">FUNKCIJAS VEIDS</span><div id="function-kind" class="value"></div></div><div class="result wide"><span class="caption">DISKRIMINANTS D = b² − 4ac</span><div id="discriminant" class="value"></div></div><div class="result wide"><span class="caption">SAKNES · KUR y = 0</span><div id="roots" class="value"></div></div></div></section>
 <section class="card mobile-power-editor" data-power-sum aria-labelledby="power-editor-title">
@@ -2273,6 +2330,82 @@ function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, 
  return {plotX, plotY};
 }
 
+// Coordinates relative to the intersection of the asymptotes are u = x + 1 and v = y − 2.
+{
+ const lesson = document.getElementById('determinant-lesson');
+ const slider = lesson.querySelector('#det-slider');
+ const axes = lesson.querySelector('#det-axes');
+ const guides = lesson.querySelector('#det-guides');
+ const curves = lesson.querySelector('#det-curves');
+ const points = lesson.querySelector('#det-points');
+ const view = {xMin:-4, xMax:4, yMin:-3, yMax:3};
+ const plotX = x => 24 + (x + 5) * 35;
+ const plotY = y => 24 + (5 - y) * 27;
+
+ drawGrid(lesson.querySelector('#det-grid'), plotX(-5), plotY(5), 280, 162, 8, 6, 1, 1);
+ axes.append(svgElement('path', {
+  d:'M' + plotX(-5) + ' ' + plotY(0) + 'H' + plotX(3) + 'M' + plotX(0) + ' ' + plotY(-1) + 'V' + plotY(5),
+  fill:'none', stroke:'var(--axis)', 'stroke-width':1.5
+ }));
+ for (const x of [-4, -2, 0, 2]) {
+  axes.append(svgElement('text', {x:plotX(x), y:204, 'text-anchor':'middle'}, exampleNumber(x)));
+ }
+ for (const y of [0, 2, 4]) {
+  axes.append(svgElement('text', {x:17, y:plotY(y)+5, 'text-anchor':'end'}, String(y)));
+ }
+ axes.append(svgElement('text', {x:312, y:plotY(0)+5}, 'x'),
+             svgElement('text', {x:plotX(0)+5, y:18}, 'y'));
+
+ function drawLesson() {
+  const b = slider.valueAsNumber;
+  const delta = 2 - b;
+  const bText = exampleNumber(b);
+  lesson.querySelector('#det-b').textContent = bText;
+  lesson.querySelector('#det-numerator').textContent = '2x + ' + bText;
+  lesson.querySelector('#det-spoken-fraction').textContent = '(2x + ' + bText + ')/(x + 1)';
+  lesson.querySelector('#det-simplified').textContent = delta === 0 ? '= 2, ja x ≠ −1' : ', x ≠ −1';
+  lesson.querySelector('#det-calculation').textContent =
+   'Δ = ad − bc = 2 − b = 2 − ' + bText + ' = ' + exampleNumber(delta);
+
+  guides.replaceChildren();
+  curves.replaceChildren();
+  points.replaceChildren();
+  let reading;
+  if (delta === 0) {
+   // Leave a real gap in the stroke beneath the open marker.
+   const holeX = plotX(-1), y = plotY(2), radius = 5;
+   curves.append(svgElement('path', {d:'M'+plotX(-5)+' '+y+'H'+(holeX-radius)+'M'+(holeX+radius)+' '+y+'H'+plotX(3)}));
+   points.append(svgElement('circle', {id:'det-hole', cx:holeX, cy:y, r:radius, fill:'var(--plot)', stroke:'var(--hyperbola)', 'stroke-width':2.5}),
+                 svgElement('text', {x:holeX-7, y:y-9, 'text-anchor':'end', class:'example-point-label'}, '(−1; 2)'));
+   reading = 'Taisnē y = 2 ir izņemts punkts (−1; 2), jo pie x = −1 sākotnējās daļas saucējs ir nulle. Vertikālas asimptotas nav.';
+  } else {
+   guides.append(svgElement('path', {d:'M'+plotX(-1)+' '+plotY(-1)+'V'+plotY(5)+'M'+plotX(-5)+' '+plotY(2)+'H'+plotX(3),
+    stroke:'var(--intercept)', 'stroke-width':1.8, 'stroke-dasharray':'6 4', fill:'none'}),
+    svgElement('text', {x:plotX(-1)-4, y:17, 'text-anchor':'end'}, 'x = −1'),
+    svgElement('text', {x:310, y:plotY(2)+5}, 'y = 2'));
+   for (const side of [-1, 1]) {
+    const d = hyperbolaBranch(-delta, side, view, u => plotX(u-1), v => plotY(v+2));
+    curves.append(svgElement('path', {d}));
+   }
+   reading = 'Kvadrantus skaiti no asimptotu krustpunkta (−1; 2). ' + (delta > 0
+    ? 'Kreisais zars ir virs y = 2 (II kvadrantā), labais — zem tās (IV kvadrantā).'
+    : 'Kreisais zars ir zem y = 2 (III kvadrantā), labais — virs tās (I kvadrantā).');
+  }
+  const pointLabel = '(0; ' + bText + ')';
+  drawExamplePoint(points, plotX(0), plotY(b), pointLabel, {dx:8, dy:delta < 0 ? -9 : 19});
+  lesson.querySelector('#det-reading').textContent = reading + (delta === 0 ? ' Taisne' : ' Labais zars') +
+   ' iet caur punktu ' + pointLabel + '.';
+ }
+
+ document.getElementById('open-determinant').addEventListener('click', () => {
+  restoreOwnGraph();
+  drawLesson();
+  lesson.showModal();
+ });
+ slider.addEventListener('input', drawLesson);
+ lesson.addEventListener('close', revealMobileGraph);
+}
+
 function drawExamplePoint(group, x, y, label, {dx=9, dy=-6, anchor='start'} = {}) {
  const text = svgElement('text', {x:x+dx, y:y+dy, 'text-anchor':anchor, class:'example-point-label'}, label);
  group.append(svgElement('circle', {cx:x, cy:y, r:5, fill:'var(--point-blue)'}), text);
@@ -2830,7 +2963,7 @@ for (const card of exampleCards) {
  card.addEventListener('toggle', () => { if (!card.open) askQuestion(); });
 }
 document.getElementById('explorer-view').addEventListener('input', event => {
- if (event.target.closest('.example-picker')) return;
+ if (event.target.closest('.example-picker, #determinant-lesson')) return;
  if (ownMotionOpen() && (event.target === coefficientChoice || event.target === precision)) return;
  // Keep the student's open example in view while they compare coefficients.
  if (event.target.closest('.fields') && !gardenCard.querySelector('figure').hidden && !usingLibrary(gardenCard)) {
@@ -3603,13 +3736,24 @@ const crossingQuestion = document.getElementById('intersection-question');
 const crossingGuess = document.getElementById('intersection-guess');
 const crossingSteps = document.getElementById('intersection-steps');
 let practiceIntercept = 5, crossingMode;
+
+function lineIntersections(b) {
+ const d = b*b - 16;
+ const roots = d < 0 ? [] : d === 0 ? [b/2] : [(b-Math.sqrt(d))/2, (b+Math.sqrt(d))/2];
+ const points = roots.map(x => ({x, y:b-x}));
+ return {d, points};
+}
+
+function crossingPointLabel({x, y}) {
+ return '('+exampleNumber(x)+'; '+exampleNumber(y)+')';
+}
+
 function renderCrossing(checked = false) {
  const practice = crossingMode === 'practice';
  const b = practice ? practiceIntercept : Number(crossingSlider.value);
- const d = b*b - 16;
- const roots = d < 0 ? [] : d === 0 ? [b/2] : [(b-Math.sqrt(d))/2, (b+Math.sqrt(d))/2];
- const points = roots.map(x => '('+x+'; '+(b-x)+')').join(' un ');
- const finding = ['Krustpunktu nav.', 'Viens pieskaršanās punkts '+points+'.', 'Divi krustpunkti '+points+'.'][roots.length];
+ const {d, points} = lineIntersections(b);
+ const labels = points.map(crossingPointLabel).join(' un ');
+ const finding = ['Krustpunktu nav.', 'Viens pieskaršanās punkts '+labels+'.', 'Divi krustpunkti '+labels+'.'][points.length];
  const equations = 'y = 4/x un y = −x + '+b;
  document.getElementById('intersection-b').value = String(b);
  document.getElementById('intersection-equations').textContent = equations;
@@ -3618,7 +3762,7 @@ function renderCrossing(checked = false) {
  document.getElementById('intersection-answer').hidden = !reveal;
  result.textContent = '';
  if (!reveal) return;
- const verdict = !practice ? '' : Number(crossingGuess.value) === roots.length ? 'Pareizi! ' : 'Pārbaudi diskriminanta zīmi. ';
+ const verdict = !practice ? '' : Number(crossingGuess.value) === points.length ? 'Pareizi! ' : 'Pārbaudi diskriminanta zīmi. ';
  result.textContent = verdict + 'D = '+exampleNumber(d)+'. '+finding;
  document.getElementById('intersection-graph-title').textContent = equations+'. '+finding;
  const explanation = [
@@ -3626,8 +3770,8 @@ function renderCrossing(checked = false) {
   'Pie x ≠ 0 drīkstam abas puses reizināt ar x. Iegūstam 4 = −x² + '+b+'x, tātad x² − '+b+'x + 4 = 0.',
   'Diskriminants D = (−'+b+')² − 4 · 1 · 4 = '+b*b+' − 16 = '+exampleNumber(d)+'.',
   d < 0 ? 'D < 0, tāpēc vienādojumam nav reālu sakņu. Nevienā punktā taisnei un hiperbolai nav vienādu koordinātu.' :
-  d === 0 ? 'D = 0 dod vienu sakni x = '+b+' ÷ 2 = 2. Tad y = 4/2 = 2. Taisne pieskaras hiperbolai punktā (2; 2).' :
-  'D > 0 dod divas saknes: x = ('+b+' ± '+Math.sqrt(d)+') ÷ 2, tātad x = '+roots[0]+' vai '+roots[1]+'. Ievietojot tās formulā y = 4/x, iegūstam punktus '+points+'.'
+  d === 0 ? 'D = 0 dod vienu sakni x = '+b+' ÷ 2 = '+points[0].x+'. Tad y = 4/'+points[0].x+' = '+points[0].y+'. Taisne pieskaras hiperbolai punktā '+labels+'.' :
+  'D > 0 dod divas saknes: x = ('+b+' ± '+Math.sqrt(d)+') ÷ 2, tātad x = '+points[0].x+' vai '+points[1].x+'. Ievietojot tās formulā y = 4/x, iegūstam punktus '+labels+'.'
  ];
  crossingSteps.querySelector('ol').replaceChildren(...explanation.map(text => {
   const li = document.createElement('li'); li.textContent = text; return li;
@@ -3640,9 +3784,9 @@ function renderCrossing(checked = false) {
   'M'+plotX(b-6)+' '+plotY(6)+' L'+plotX(6)+' '+plotY(b-6));
  const markers = document.getElementById('intersection-points');
  markers.replaceChildren();
- for (const x of roots) {
-  const y = b-x;
-  drawExamplePoint(markers,plotX(x),plotY(y),'('+x+'; '+y+')', x>2 ? {dx:-7,dy:19,anchor:'end'} : {});
+ for (const point of points) {
+  const {x,y} = point;
+  drawExamplePoint(markers,plotX(x),plotY(y),crossingPointLabel(point), x>2 ? {dx:-7,dy:19,anchor:'end'} : {});
  }
 }
 function setCrossingMode(mode) {
@@ -3673,6 +3817,7 @@ document.getElementById('intersection-next').addEventListener('click', () => {
  renderCrossing();
  crossingGuess.focus();
 });
+
 function chooseView(mode) {
  setCrossingMode(mode);
  learningAnalytics?.setMode(mode);

@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Check that index.html matches its sources
+        run: node tools/build_workshop.cjs --check
       - name: Check CSP for both workshops
         run: python3 tools/check_csp.py
       - run: node --test
@@ -38,7 +40,15 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
         run: node --test tools/check_cart_radicals.cjs
-      - name: Check mobile coefficient controls and hyperbola intersections
+      - name: Check mobile coefficient controls with the graph
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
-        run: node --test tools/check_mobile_explorer.cjs tools/check_intersections.cjs
+        run: node --test tools/check_mobile_explorer.cjs
+      - name: Check the hyperbola determinant lesson
+        env:
+          NODE_PATH: ${{ runner.temp }}/label-check/node_modules
+        run: node --test tools/check_hyperbola_determinant.cjs
+      - name: Check hyperbola and line intersections in both modes
+        env:
+          NODE_PATH: ${{ runner.temp }}/label-check/node_modules
+        run: node --test tools/check_intersections.cjs

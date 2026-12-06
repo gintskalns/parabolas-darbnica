@@ -1,0 +1,9 @@
+.practice-picker, #practice-type { min-width:0; max-width:100%; }
+#intersection-card { margin:12px 0; }
+#intersection-card input[type=range] { display:block; min-height:44px; padding:0; accent-color:var(--accent); }
+#intersection-card .intersection-view { max-width:32rem; margin:.5em 0; }
+#intersection-card .intersection-view svg { margin:0; }
+#intersection-question { display:flex; flex-wrap:wrap; gap:.5em; align-items:center; }
+#intersection-question select { min-height:44px; font:inherit; }
+#intersection-card ol { padding-left:1.5em; }
+#intersection-card li + li { margin-top:.4em; }

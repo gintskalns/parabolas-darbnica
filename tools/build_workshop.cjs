@@ -1,0 +1,38 @@
+// Build with node tools/build_workshop.cjs. Use --check to compare without writing.
+// The template owns the CSP. After an intentional script edit, build, run
+// python tools/check_csp.py --update and copy the updated script-src hashes
+// from index.html to src/workshop.html.in before checking the build.
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const template = fs.readFileSync(path.join(root, 'src', 'workshop.html.in'), 'utf8');
+const output = path.join(root, 'index.html');
+
+// Each source replaces one complete marker line and supplies its own trailing newline.
+let assembled = template;
+for (const [file, marker] of [
+  ['core/decimal.js', '// @include core/decimal.js'],
+  ['lessons/hyperbola-determinant.html.in', '<!-- @include lessons/hyperbola-determinant.html.in -->'],
+  ['lessons/hyperbola-determinant.css', '/* @include lessons/hyperbola-determinant.css */'],
+  ['lessons/hyperbola-determinant.js', '// @include lessons/hyperbola-determinant.js'],
+  ['lessons/hyperbola-intersections.html.in', '<!-- @include lessons/hyperbola-intersections.html.in -->'],
+  ['lessons/hyperbola-intersections.css', '/* @include lessons/hyperbola-intersections.css */'],
+  ['lessons/hyperbola-intersections.js', '// @include lessons/hyperbola-intersections.js'],
+]) {
+  const parts = assembled.split(marker + '\n');
+  if (parts.length !== 2) throw new Error('Expected one workshop include for ' + file);
+  assembled = parts.join(fs.readFileSync(path.join(root, 'src', file), 'utf8'));
+}
+const html = Buffer.from(assembled, 'utf8');
+
+const args = process.argv.slice(2);
+if (args.length === 0) {
+  fs.writeFileSync(output, html);
+} else if (args.length === 1 && args[0] === '--check') {
+  if (!html.equals(fs.readFileSync(output))) {
+    throw new Error('index.html is out of date. Run node tools/build_workshop.cjs and commit the result.');
+  }
+} else {
+  throw new Error('Usage: node tools/build_workshop.cjs [--check]');
+}
