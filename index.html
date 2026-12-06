@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-Je8em9afyfT2eqgkCclGEXjNKFXEXdx7kPrW05JFgUM='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-56J2rSsJhXs5aU3Hw0JObUycwSHrctVOb1zxMIBNzEo='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -2427,11 +2427,15 @@ function cartZeroVisits(analysis) {
   // Scale before taking the square root, just as in decimalRoots.
   const exponent = Math.floor(decimalOrder(D)/2);
   const sqrt = radical || decimalMultiply(parseDecimal(String(Math.sqrt(decimalNumber({n:D.n,e:D.e-2*exponent})))),{n:1n,e:exponent});
-  const sqrtText = cartNumber(sqrt).replace(/^≈ /,'');
-  const roundedRadical = !radical || radical.e < 0 || cartNumber(sqrt).startsWith('≈');
+  const shown = displayDecimal(sqrt).replace(/^≈ /,'');
+  const sqrtText = practiceDecimalCommas(shown.replaceAll('-','−'));
+  // Compare the digits the student sees with the exact square root, including scientific notation.
+  const [mantissa, exponentText = '0'] = shown.split(' × 10^');
+  const displayedRadical = decimalMultiply(parseDecimal(mantissa), {n:1n,e:Number(exponentText)});
+  const relation = radical && decimalSame(radical, displayedRadical) ? ' = ' : ' ≈ ';
   const twiceA = cartOperand(decimalTimes(a,2n));
-  sentences.push(calculation+'. √D '+(roundedRadical ? '≈ ' : '= ')+sqrtText+
-   '. Izmantojam formulu t = (−b ± √D) ÷ (2a). Ievietojot skaitļus, t '+(roundedRadical ? '≈ ' : '= ')+'('+practiceDecimalCommas(workedDecimal(decimalTimes(b,-1n)))+' ± '+sqrtText+') ÷ '+twiceA+
+  sentences.push(calculation+'. √D'+relation+sqrtText+
+   '. Izmantojam formulu t = (−b ± √D) ÷ (2a). Ievietojot skaitļus, t'+relation+'('+practiceDecimalCommas(workedDecimal(decimalTimes(b,-1n)))+' ± '+sqrtText+') ÷ '+twiceA+
    ', tātad '+times.map(time=>'t'+time.relation).join(' vai ')+'.');
  }
  for (const [index,t] of roots.entries()) {
