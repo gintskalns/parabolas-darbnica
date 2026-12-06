@@ -38,3 +38,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
         run: node --test tools/check_cart_radicals.cjs
+      - name: Check mobile coefficient controls with the graph
+        env:
+          NODE_PATH: ${{ runner.temp }}/label-check/node_modules
+        run: node --test tools/check_mobile_explorer.cjs
