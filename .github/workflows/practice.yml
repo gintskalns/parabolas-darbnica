@@ -38,7 +38,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
         run: node --test tools/check_cart_radicals.cjs
-      - name: Check mobile coefficient controls with the graph
+      - name: Check mobile coefficient controls and hyperbola intersections
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
-        run: node --test tools/check_mobile_explorer.cjs
+        run: node --test tools/check_mobile_explorer.cjs tools/check_intersections.cjs

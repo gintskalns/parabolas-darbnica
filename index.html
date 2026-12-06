@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-OLBvZbXLlIKL6lwLJZfbgKNEK6BB1JOTmzrzkUKpZzw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-tk61arkX37bCGh/hZJQzO/8sHEbRXi505wsTyfr3IOU='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -326,6 +326,15 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   #graph-figure .formula { font-size:1rem; padding:6px; max-height:5.5em; overflow:auto; }
   #graph { margin:4px auto; max-height:46svh; }
 }
+.practice-picker, #practice-type { min-width:0; max-width:100%; }
+#intersection-card { margin:12px 0; }
+#intersection-card input[type=range] { display:block; min-height:44px; padding:0; accent-color:var(--accent); }
+#intersection-card .intersection-view { max-width:32rem; margin:.5em 0; }
+#intersection-card .intersection-view svg { margin:0; }
+#intersection-question { display:flex; flex-wrap:wrap; gap:.5em; align-items:center; }
+#intersection-question select { min-height:44px; font:inherit; }
+#intersection-card ol { padding-left:1.5em; }
+#intersection-card li + li { margin-top:.4em; }
 </style>
 </head>
 <body>
@@ -399,6 +408,36 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <p id="power-error" role="status" class="hint"></p>
 </section>
 <section class="card" aria-labelledby="graph-title"><div class="graph-head"><h2 id="graph-title">2. Izpēti grafiku</h2><span class="badge" id="viewport-range" aria-live="polite">x ∈ [−5; 5] · y ∈ [−10; 10]</span></div>
+<div id="intersection-explore-slot" data-hyperbola>
+<details id="intersection-card" class="worked-steps">
+  <summary>Hiperbolas un taisnes krustpunkti</summary>
+  <div id="intersection-slider-row">
+    <label for="intersection-slider">Pārbīdi taisni · b = <output id="intersection-b" for="intersection-slider">3</output></label>
+    <input id="intersection-slider" type="range" min="3" max="5" step="1" value="3">
+  </div>
+  <p id="intersection-equations" class="formula"></p>
+  <form id="intersection-question" hidden>
+    <label for="intersection-guess">Cik krustpunktu tu paredzi?</label>
+    <select id="intersection-guess" required><option value="">Izvēlies</option><option>0</option><option>1</option><option>2</option></select>
+    <button class="coefficient-reset" type="submit">Pārbaudīt ar aprēķinu</button>
+    <button class="coefficient-reset" type="button" id="intersection-next">Nākamais piemērs</button>
+  </form>
+  <p id="intersection-result" role="status"></p>
+  <div id="intersection-answer">
+    <figure class="intersection-view">
+      <svg viewBox="0 0 350 280" role="img" aria-labelledby="intersection-graph-title">
+        <title id="intersection-graph-title">Hiperbola un taisne</title>
+        <g id="intersection-grid"></g><g id="intersection-axes" fill="var(--axis-label)" font-size="15"></g>
+        <path id="intersection-curve" fill="none" stroke="var(--hyperbola)" stroke-width="2.5"></path>
+        <path id="intersection-line" fill="none" stroke="var(--axis)" stroke-width="2" stroke-dasharray="7 4"></path>
+        <g id="intersection-points" font-size="15"></g>
+      </svg>
+      <figcaption class="legend">Nepārtrauktā līkne — hiperbola. Pārtrauktā līnija — taisne.</figcaption>
+    </figure>
+    <details id="intersection-steps"><summary>Aprēķins pa soļiem</summary><ol></ol></details>
+  </div>
+</details>
+</div>
 <div id="explorer-graph-controls">
 <div data-parabola>
 <div class="zoom-controls" role="group" aria-label="Funkciju salīdzināšana"><button id="save-comparison" type="button" aria-describedby="comparison-help comparison-status">Saglabāt salīdzināšanai</button><button id="toggle-comparison" type="button" aria-controls="saved-curve" aria-describedby="comparison-help saved-legend comparison-status" aria-pressed="false" hidden>Parādīt salīdzinājumu</button><button id="remove-comparison" type="button" aria-describedby="comparison-help comparison-status" hidden>Noņemt salīdzinājumu</button></div><p id="comparison-help" class="hint"></p><p id="saved-legend" class="legend" hidden style="color:var(--point-blue);overflow-wrap:anywhere"><strong>Saglabātā funkcija</strong> · zila pārtraukta līnija: <span id="saved-formula"></span></p><p id="comparison-status" class="hint" role="status"></p>
@@ -669,6 +708,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <button type="button" id="new-exercise-set">4 jauni vingrinājumi</button>
     </div>
   </div>
+  <div id="intersection-practice-slot" data-guided data-hyperbola></div>
   <div class="practice-layout">
   <div class="card practice-card" data-guided>
     <h3 id="practice-function"></h3>
@@ -3556,7 +3596,85 @@ const answerOnlyButton = document.getElementById('show-answer-only');
 const answerEquation = document.getElementById('answer-equation');
 const explorerButton = document.getElementById('show-explorer');
 const notesBox = document.getElementById('practice-notes');
+// This comparison has its own axes and keeps the student's explorer coefficients and practice set intact.
+const crossingCard = document.getElementById('intersection-card');
+const crossingSlider = document.getElementById('intersection-slider');
+const crossingQuestion = document.getElementById('intersection-question');
+const crossingGuess = document.getElementById('intersection-guess');
+const crossingSteps = document.getElementById('intersection-steps');
+let practiceIntercept = 5, crossingMode;
+function renderCrossing(checked = false) {
+ const practice = crossingMode === 'practice';
+ const b = practice ? practiceIntercept : Number(crossingSlider.value);
+ const d = b*b - 16;
+ const roots = d < 0 ? [] : d === 0 ? [b/2] : [(b-Math.sqrt(d))/2, (b+Math.sqrt(d))/2];
+ const points = roots.map(x => '('+x+'; '+(b-x)+')').join(' un ');
+ const finding = ['Krustpunktu nav.', 'Viens pieskaršanās punkts '+points+'.', 'Divi krustpunkti '+points+'.'][roots.length];
+ const equations = 'y = 4/x un y = −x + '+b;
+ document.getElementById('intersection-b').value = String(b);
+ document.getElementById('intersection-equations').textContent = equations;
+ const result = document.getElementById('intersection-result');
+ const reveal = !practice || checked;
+ document.getElementById('intersection-answer').hidden = !reveal;
+ result.textContent = '';
+ if (!reveal) return;
+ const verdict = !practice ? '' : Number(crossingGuess.value) === roots.length ? 'Pareizi! ' : 'Pārbaudi diskriminanta zīmi. ';
+ result.textContent = verdict + 'D = '+exampleNumber(d)+'. '+finding;
+ document.getElementById('intersection-graph-title').textContent = equations+'. '+finding;
+ const explanation = [
+  'Krustpunktā abām funkcijām ir vienāds y, tāpēc 4/x = −x + '+b+'.',
+  'Pie x ≠ 0 drīkstam abas puses reizināt ar x. Iegūstam 4 = −x² + '+b+'x, tātad x² − '+b+'x + 4 = 0.',
+  'Diskriminants D = (−'+b+')² − 4 · 1 · 4 = '+b*b+' − 16 = '+exampleNumber(d)+'.',
+  d < 0 ? 'D < 0, tāpēc vienādojumam nav reālu sakņu. Nevienā punktā taisnei un hiperbolai nav vienādu koordinātu.' :
+  d === 0 ? 'D = 0 dod vienu sakni x = '+b+' ÷ 2 = 2. Tad y = 4/2 = 2. Taisne pieskaras hiperbolai punktā (2; 2).' :
+  'D > 0 dod divas saknes: x = ('+b+' ± '+Math.sqrt(d)+') ÷ 2, tātad x = '+roots[0]+' vai '+roots[1]+'. Ievietojot tās formulā y = 4/x, iegūstam punktus '+points+'.'
+ ];
+ crossingSteps.querySelector('ol').replaceChildren(...explanation.map(text => {
+  const li = document.createElement('li'); li.textContent = text; return li;
+ }));
+ const view = {xMin:-6, xMax:6, yMin:-6, yMax:6};
+ const {plotX,plotY} = drawExampleAxes('intersection',{...view,xStep:2,yStep:2,xLabel:'arguments',yLabel:'vērtība'});
+ document.getElementById('intersection-curve').setAttribute('d',
+  [-1,1].map(sign => hyperbolaBranch(4,sign,view,plotX,plotY)).join(' '));
+ document.getElementById('intersection-line').setAttribute('d',
+  'M'+plotX(b-6)+' '+plotY(6)+' L'+plotX(6)+' '+plotY(b-6));
+ const markers = document.getElementById('intersection-points');
+ markers.replaceChildren();
+ for (const x of roots) {
+  const y = b-x;
+  drawExamplePoint(markers,plotX(x),plotY(y),'('+x+'; '+y+')', x>2 ? {dx:-7,dy:19,anchor:'end'} : {});
+ }
+}
+function setCrossingMode(mode) {
+ if (mode === crossingMode) return;
+ crossingMode = mode;
+ const practice = mode !== 'explore';
+ document.getElementById(practice ? 'intersection-practice-slot' : 'intersection-explore-slot').append(crossingCard);
+ crossingCard.open = false;
+ crossingSteps.open = false;
+ crossingQuestion.hidden = !practice;
+ document.getElementById('intersection-slider-row').hidden = practice;
+ crossingGuess.value = '';
+ document.getElementById('intersection-answer').hidden = practice;
+ document.getElementById('intersection-result').textContent = '';
+}
+crossingCard.addEventListener('toggle', () => { if (crossingCard.open) renderCrossing(); });
+crossingSlider.addEventListener('input', event => { event.stopPropagation(); renderCrossing(); });
+crossingGuess.addEventListener('change', () => { crossingSteps.open=false; renderCrossing(); });
+crossingQuestion.addEventListener('submit', event => {
+ event.preventDefault();
+ renderCrossing(true);
+ crossingSteps.open = true;
+});
+document.getElementById('intersection-next').addEventListener('click', () => {
+ practiceIntercept = practiceIntercept === 5 ? 3 : practiceIntercept + 1;
+ crossingGuess.value = '';
+ crossingSteps.open = false;
+ renderCrossing();
+ crossingGuess.focus();
+});
 function chooseView(mode) {
+ setCrossingMode(mode);
  learningAnalytics?.setMode(mode);
  const exploring = mode === 'explore';
  const answerOnly = mode === 'answer';
