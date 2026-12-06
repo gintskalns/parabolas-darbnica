@@ -1,4 +1,4 @@
-#shift-lesson {
+#shift-lesson, #sketch-lesson {
   box-sizing: border-box;
   width: min(32rem, calc(100% - 1rem));
   max-height: 94dvh;
@@ -8,8 +8,8 @@
   background: var(--surface);
   color: var(--text);
 }
-#shift-lesson::backdrop { background: rgb(0 0 0 / 45%); }
-#shift-lesson h2 { margin: 0 0 .6em; }
+#shift-lesson::backdrop, #sketch-lesson::backdrop { background: rgb(0 0 0 / 45%); }
+#shift-lesson h2, #sketch-lesson h2 { margin: 0 0 .6em; }
 #shift-example { max-width: 100%; margin-left: .4em; font-weight: 650; }
 #shift-lesson p { margin: .5em 0; }
 #shift-graph { display: block; width: 100%; max-height: 33dvh; margin: 0 auto; }
