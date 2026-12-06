@@ -21,7 +21,7 @@ const cards = [
     { preset: 'ball', labels: ['(0; 0)', '(1; 5)', '(2; 0)'] },
   ] },
   { graph: 'garden', title: 'Kur atrodas antenas fokuss?', scenarios: [
-    { preset: 'antenna', labels: ['(−1; 0,25)', '(0; 0)', '(1; 0,25)', 'F(0; 1)'] },
+    { preset: 'antenna', labels: ['(−1; 0,25)', '(0; 0)', 'P(1; 0,25)', 'F(0; 1)', 'Q(1; −1)', 'Direktrise y = −1', '1,25 m'] },
   ] },
   { graph: 'garden', title: 'Ratiņu atrašanās vieta', scenarios: [
     { formula: 'x²−3x+2', labels: ['(1; 0)', '(2; 0)'] },
@@ -128,6 +128,21 @@ function checkLabelSpacing(labels, current, failures) {
   }
 }
 
+// Measure on screen so a stretched diagram fails even if the labels still say 1.25 m.
+function antennaDistancesMatch(svg) {
+  const toFocus = svg.querySelector('#rim-to-focus'), toFoot = svg.querySelector('#rim-to-directrix');
+  const directrix = svg.querySelector('#antenna-directrix');
+  const endpoint = (line, end) => new DOMPoint(line['x'+end].baseVal.value, line['y'+end].baseVal.value)
+    .matrixTransform(line.getScreenCTM());
+  const p = endpoint(toFocus, 1), f = endpoint(toFocus, 2), start = endpoint(toFoot, 1), q = endpoint(toFoot, 2);
+  const left = endpoint(directrix, 1), right = endpoint(directrix, 2);
+  const close = (a,b) => Math.abs(a-b) < 0.01; // CSS pixels
+  const metre = p.x-f.x;
+  return metre > 0 && close(p.x,start.x) && close(p.y,start.y) &&
+    close(q.x,p.x) && close(q.y,left.y) && close(left.y,right.y) && left.x < q.x && q.x < right.x &&
+    close(q.y-f.y,2*metre) && close(q.y-p.y,1.25*metre) && close(Math.hypot(p.x-f.x,p.y-f.y),1.25*metre);
+}
+
 async function checkWidth(browser, width, failures) {
   const context = await browser.newContext({ viewport: { width, height: 812 }, offline: true, serviceWorkers: 'block' });
   let current = width + ' px';
@@ -149,6 +164,10 @@ async function checkWidth(browser, width, failures) {
         current = [card.title, scenario.formula || 'library/' + scenario.preset, width + ' px'].join(' | ');
         const svg = await openGraph(page, card, scenario);
         const results = await svg.evaluate(measureLabels, card.graph);
+        if (scenario.preset === 'antenna') {
+          assert.equal(results.filter(label => label.text === '1,25 m').length, 2, 'Both segments need a length label.');
+          assert.ok(await svg.evaluate(antennaDistancesMatch), 'PF and PQ must both measure 1.25 m on equal-scale axes.');
+        }
         for (const expected of scenario.labels) {
           if (!results.some(label => label.text === expected)) failures.push(current + ' | missing label "' + expected + '"');
         }
