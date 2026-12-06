@@ -17,6 +17,20 @@ const exercise = coefficients => practiceExercise(coefficients.map(String));
 const two = exercise([1, -3, 2]);
 const check = (answer, task = two, none = false) => assessAnswer(task.roots, answer, none);
 
+test('Hyperbola and line intersections are ordered from left to right', () => {
+  const filename = path.join(__dirname, '..', 'src', 'lessons', 'line-intersections.js');
+  vm.runInContext(fs.readFileSync(filename, 'utf8'), context, {filename});
+  for (const [b, discriminant, expected] of [
+    [3, -7, []],
+    [4, 0, [[2, 2]]],
+    [5, 9, [[1, 4], [4, 1]]],
+  ]) {
+    const {d, points} = context.lineIntersections(b);
+    assert.equal(d, discriminant, 'Discriminant at b = ' + b);
+    assert.deepEqual(Array.from(points, ({x, y}) => [x, y]), expected, 'Points at b = ' + b);
+  }
+});
+
 test('Existing root notation, order, empty answer and partial credit', () => {
   for (const answer of ['1; 2', '2;1', '1.0; 2,0']) assert.equal(check(answer).status, 'correct');
   assert.equal(check('1;1').status, 'incorrect');

@@ -6,13 +6,6 @@ const crossingGuess = document.getElementById('intersection-guess');
 const crossingSteps = document.getElementById('intersection-steps');
 let practiceIntercept = 5, crossingMode;
 
-function lineIntersections(b) {
- const d = b*b - 16;
- const roots = d < 0 ? [] : d === 0 ? [b/2] : [(b-Math.sqrt(d))/2, (b+Math.sqrt(d))/2];
- const points = roots.map(x => ({x, y:b-x}));
- return {d, points};
-}
-
 function crossingPointLabel({x, y}) {
  return '('+exampleNumber(x)+'; '+exampleNumber(y)+')';
 }
