@@ -4,11 +4,76 @@ const { pathToFileURL } = require('node:url');
 const { test } = require('node:test');
 const { chromium } = require('playwright');
 
+async function checkFit(page, selectors, context) {
+  const { width, height } = page.viewportSize();
+  for (const selector of selectors) {
+    const element = page.locator(selector);
+    const box = await element.boundingBox();
+    assert.ok(await element.isVisible() && box && box.width > 0 && box.height > 0 && box.y >= -1 &&
+      box.y + box.height <= height + 1 && box.x >= -1 && box.x + box.width <= width + 1,
+      context + ' ' + selector + ' at ' + width + '×' + height + ': ' + JSON.stringify(box));
+  }
+}
+
+async function checkHyperbolaAtOne(page, k) {
+  const curve = page.locator('#positive-x-branch');
+  assert.ok(await curve.isVisible(), 'The positive-x branch must be visible');
+  // At x = 1 the plotted point must be (1, k). Use the SVG scale, not the formula label.
+  const onCurve = await curve.evaluate((branch, k) => {
+    const svg = branch.ownerSVGElement;
+    const x = svg.querySelector('#scales [data-axis="x"][data-value="1"]').x.baseVal[0].value;
+    const plot = svg.querySelector('#plot-clip rect').getBBox();
+    const { yMin, yMax } = JSON.parse(svg.dataset.bounds);
+    const y = plot.y + (yMax - k) * plot.height / (yMax - yMin);
+    return branch.isPointInStroke(new DOMPoint(x, y));
+  }, k);
+  assert.ok(onCurve, 'Expected the positive-x branch to pass through (1, ' + k + ')');
+}
+
 test('Mobile coefficient controls stay on screen with the live curve', async t => {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const url = pathToFileURL(path.resolve(__dirname, '..', 'index.html'));
   url.searchParams.set('analytics', 'off');
+  await t.test('Drag k across zero by touch at 375×560', async t => {
+    const page = await browser.newPage({ viewport: { width: 375, height: 560 }, isMobile: true, hasTouch: true });
+    t.after(() => page.close());
+    await page.goto(url.href);
+    await page.getByRole('button', { name: 'Hiperbola', exact: true }).tap();
+    await page.locator('#show-explorer').tap();
+    const field = page.locator('#k');
+    const readK = async () => Number((await field.inputValue()).replace(',', '.').replace('−', '-'));
+    const slider = page.locator('#k-slider');
+    const scrollPosition = () => page.evaluate(() => [window.scrollX, window.scrollY]);
+    const initialScroll = await scrollPosition();
+    const checkScreen = async phase => {
+      await checkFit(page, ['#k', '#k-slider', '#graph'], phase);
+      assert.deepEqual(await scrollPosition(), initialScroll, 'Page scrolled ' + phase);
+    };
+    await checkScreen('before the drag');
+    assert.equal(await readK(), 2);
+    await checkHyperbolaAtOne(page, 2);
+
+    const track = await slider.boundingBox();
+    const touch = await page.context().newCDPSession(page);
+    // On the −10…10 track, k = 2 is at 60%. Keep one finger down across the centre.
+    const point = fraction => ({ x: track.x + track.width * fraction, y: track.y + track.height / 2 });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(0.60)] });
+    await checkScreen('at touch start');
+    assert.ok(await readK() > 0, 'Touch must start on the positive side of the slider');
+    for (const fraction of [0.55, 0.50, 0.45, 0.40, 0.35, 0.30]) {
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(fraction)] });
+      await checkScreen('at track fraction ' + fraction);
+    }
+    const k = await readK();
+    assert.ok(k < 0, 'Expected a negative k while the finger is still down, got ' + k);
+    await checkHyperbolaAtOne(page, k);
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await checkScreen('at touch end');
+    assert.equal(await readK(), k, 'Releasing the thumb must keep k');
+    await checkHyperbolaAtOne(page, k);
+    t.diagnostic('Touch drag at 375×560: k = 2 → ' + k);
+  });
   for (const [width, height] of [[375, 560], [390, 664], [440, 754]]) {
     const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true });
     await page.goto(url.href);
@@ -21,19 +86,11 @@ test('Mobile coefficient controls stay on screen with the live curve', async t =
     ]) {
       await page.locator('.family-picker button[value=' + family + ']').click();
       if (family === 'rational') await page.locator('#power-term').selectOption('-1');
-      const checkFit = async () => {
-        for (const selector of [input, slider, '#graph']) {
-          const box = await page.locator(selector).boundingBox();
-          assert.ok(box && box.width > 0 && box.height > 0 && box.y >= -1 &&
-            box.y + box.height <= height + 1 && box.x >= -1 && box.x + box.width <= width + 1,
-            family + ' ' + selector + ' at ' + width + '×' + height + ': ' + JSON.stringify(box));
-        }
-      };
-      await checkFit();
+      await checkFit(page, [input, slider, '#graph'], family);
       const before = await page.locator(curve).getAttribute('d');
       const formula = await page.locator('#student-formula').inputValue();
       await page.locator(slider).press('ArrowRight');
-      await checkFit();
+      await checkFit(page, [input, slider, '#graph'], family);
       assert.notEqual(await page.locator(curve).getAttribute('d'), before);
       assert.notEqual(await page.locator('#student-formula').inputValue(), formula);
     }
