@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-Y0q8CLv+nzUILkBOpmVxPkaJbKNMFzcJuewQvLVvcHo='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-lgAaXTa9g5k0pYyptXQIojxgnJemRcWj70iXt9YD3FA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -327,6 +327,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   #graph { margin:4px auto; max-height:46svh; }
 }
 /* @include lessons/hyperbola-determinant.css */
+/* @include lessons/hyperbola-intersections.css */
 </style>
 </head>
 <body>
@@ -401,6 +402,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <p id="power-error" role="status" class="hint"></p>
 </section>
 <section class="card" aria-labelledby="graph-title"><div class="graph-head"><h2 id="graph-title">2. Izpēti grafiku</h2><span class="badge" id="viewport-range" aria-live="polite">x ∈ [−5; 5] · y ∈ [−10; 10]</span></div>
+<!-- @include lessons/hyperbola-intersections.html.in -->
 <div id="explorer-graph-controls">
 <div data-parabola>
 <div class="zoom-controls" role="group" aria-label="Funkciju salīdzināšana"><button id="save-comparison" type="button" aria-describedby="comparison-help comparison-status">Saglabāt salīdzināšanai</button><button id="toggle-comparison" type="button" aria-controls="saved-curve" aria-describedby="comparison-help saved-legend comparison-status" aria-pressed="false" hidden>Parādīt salīdzinājumu</button><button id="remove-comparison" type="button" aria-describedby="comparison-help comparison-status" hidden>Noņemt salīdzinājumu</button></div><p id="comparison-help" class="hint"></p><p id="saved-legend" class="legend" hidden style="color:var(--point-blue);overflow-wrap:anywhere"><strong>Saglabātā funkcija</strong> · zila pārtraukta līnija: <span id="saved-formula"></span></p><p id="comparison-status" class="hint" role="status"></p>
@@ -671,6 +673,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <button type="button" id="new-exercise-set">4 jauni vingrinājumi</button>
     </div>
   </div>
+  <div id="intersection-practice-slot" data-guided data-hyperbola></div>
   <div class="practice-layout">
   <div class="card practice-card" data-guided>
     <h3 id="practice-function"></h3>
@@ -3524,7 +3527,10 @@ const answerOnlyButton = document.getElementById('show-answer-only');
 const answerEquation = document.getElementById('answer-equation');
 const explorerButton = document.getElementById('show-explorer');
 const notesBox = document.getElementById('practice-notes');
+// @include lessons/hyperbola-intersections.js
+
 function chooseView(mode) {
+ setCrossingMode(mode);
  learningAnalytics?.setMode(mode);
  const exploring = mode === 'explore';
  const answerOnly = mode === 'answer';
