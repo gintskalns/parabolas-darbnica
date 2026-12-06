@@ -1,0 +1,32 @@
+<button id="open-determinant" class="coefficient-reset" type="button" aria-haspopup="dialog" aria-controls="determinant-lesson">Kā determinants nosaka hiperbolas zaru novietojumu?</button>
+<dialog id="determinant-lesson" aria-labelledby="determinant-title">
+  <h2 id="determinant-title">Kā determinants nosaka hiperbolas zaru novietojumu?</h2>
+  <p class="det-equation">
+    y = <span class="det-fraction" aria-hidden="true"><span id="det-numerator"></span><span>x + 1</span></span>
+    <span class="det-sr-only" id="det-spoken-fraction"></span>
+    <span id="det-simplified"></span>
+  </p>
+  <p id="det-calculation"></p>
+  <label class="det-control" for="det-slider"><span>b = <span id="det-b">1</span></span>
+    <input id="det-slider" type="range" min="1" max="3" step="0.1" value="1" aria-controls="det-graph det-reading">
+  </label>
+  <figure>
+    <svg id="det-graph" viewBox="0 0 360 212" role="img" aria-labelledby="det-graph-title" aria-describedby="det-reading">
+      <title id="det-graph-title">Daļveida funkcijas grafiks</title>
+      <g id="det-grid"></g>
+      <g id="det-axes"></g>
+      <g id="det-guides"></g>
+      <g id="det-curves" fill="none" stroke="var(--hyperbola)" stroke-width="2.8"></g>
+      <g id="det-points"></g>
+    </svg>
+    <figcaption id="det-reading" aria-live="polite"></figcaption>
+  </figure>
+  <details class="worked-steps">
+    <summary>Kāpēc tā notiek?</summary>
+    <p>Sāc ar x = 0. Saucējs ir 1. Pie b = 1 iegūstam 1: no 2 atņemam 1. Pie b = 3 iegūstam 3: skaitlim 2 pieskaitām 1.</p>
+    <p>Skaitītāju var pārrakstīt: 2x + b = 2(x + 1) + (b − 2). Dalot abus saskaitāmos ar x + 1, iegūstam <strong>y = 2 + (b − 2)/(x + 1)</strong>, ja x ≠ −1.</p>
+    <p>Pa labi no x = −1 saucējs ir pozitīvs, tāpēc daļai ir skaitītāja b − 2 zīme. Pa kreisi saucējs ir negatīvs un daļas zīme apgriežas. Pozitīva daļa paceļ grafiku virs y = 2, negatīva to nolaiž zemāk. Ja b = 2, daļa ir nulle visā definīcijas apgabalā.</p>
+    <p>Salīdzini ar (ax + b)/(cx + d). Te a = 2, c = 1 un d = 1, tāpēc Δ = ad − bc = 2 · 1 − b · 1 = 2 − b. Tātad atlikums skaitītājā ir <strong>b − 2 = −Δ</strong>.</p>
+  </details>
+  <form method="dialog"><button class="coefficient-reset">Atgriezties pie savas formulas</button></form>
+</dialog>

@@ -7,13 +7,21 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const template = fs.readFileSync(path.join(root, 'src', 'workshop.html.in'), 'utf8');
-const decimal = fs.readFileSync(path.join(root, 'src', 'core', 'decimal.js'), 'utf8');
 const output = path.join(root, 'index.html');
 
-// Replace the entire marker line. decimal.js supplies its own trailing newline.
-const parts = template.split('// @include core/decimal.js\n');
-if (parts.length !== 2) throw new Error('Expected exactly one decimal.js include in the workshop template.');
-const html = Buffer.from(parts.join(decimal), 'utf8');
+// Each source replaces one complete marker line and supplies its own trailing newline.
+let assembled = template;
+for (const [file, marker] of [
+  ['core/decimal.js', '// @include core/decimal.js'],
+  ['lessons/hyperbola-determinant.html.in', '<!-- @include lessons/hyperbola-determinant.html.in -->'],
+  ['lessons/hyperbola-determinant.css', '/* @include lessons/hyperbola-determinant.css */'],
+  ['lessons/hyperbola-determinant.js', '// @include lessons/hyperbola-determinant.js'],
+]) {
+  const parts = assembled.split(marker + '\n');
+  if (parts.length !== 2) throw new Error('Expected one workshop include for ' + file);
+  assembled = parts.join(fs.readFileSync(path.join(root, 'src', file), 'utf8'));
+}
+const html = Buffer.from(assembled, 'utf8');
 
 const args = process.argv.slice(2);
 if (args.length === 0) {
