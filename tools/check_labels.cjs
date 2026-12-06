@@ -1,0 +1,160 @@
+// Run with: node tools/check_labels.cjs. The pinned Playwright package and its
+// Chromium headless shell are installed separately by the Practice checks workflow.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+
+const workshop = pathToFileURL(path.resolve(__dirname, '..', 'index.html'));
+workshop.searchParams.set('analytics', 'off');
+
+// Expected labels also confirm that the student actually opened the intended graph.
+const cards = [
+  { graph: 'garden', title: 'Dobes laukums', scenarios: [
+    { preset: 'garden', labels: ['(2; 16)', '(5; 25)'] },
+    { formula: '−x²+6x', labels: ['(1,2; 5,76)', '(3; 9)'] },
+    { formula: '−x²+7x', labels: ['(1,4; 7,84)', '(3,5; 12,25)'] },
+    { formula: '−x²+0.7x', labels: ['(0,14; 0,0784)', '(0,35; 0,1225)'] },
+    { formula: '−x²+25x', labels: ['(5; 100)', '(12,5; 156,25)'] },
+  ] },
+  { graph: 'garden', title: 'Bumbas metiens', scenarios: [
+    { preset: 'ball', labels: ['(0; 0)', '(1; 5)', '(2; 0)'] },
+  ] },
+  { graph: 'garden', title: 'Kur atrodas antenas fokuss?', scenarios: [
+    { preset: 'antenna', labels: ['(−1; 0,25)', '(0; 0)', '(1; 0,25)', 'F(0; 1)'] },
+  ] },
+  { graph: 'garden', title: 'Ratiņu atrašanās vieta', scenarios: [
+    { formula: 'x²−3x+2', labels: ['(1; 0)', '(2; 0)'] },
+    { formula: '−2x²+8x', labels: ['(1; 6)', '(2; 8)'] },
+    { formula: '0.3x²−2.5x+4', labels: ['(1; 1,8)', '(2; 0,2)'] },
+    { formula: '−0.5x²+3x−1', labels: ['(1; 1,5)', '(2; 3)'] },
+  ] },
+  { graph: 'bucket', title: '12 litru spaiņa piepildīšanas laiks', scenarios: [
+    { preset: 'bucket', labels: ['(2; 6)', '(4; 3)'] },
+  ] },
+  { graph: 'bucket', title: '120 km brauciens', scenarios: [
+    { preset: 'train', labels: ['(60; 2)', '(80; 1,5)'] },
+  ] },
+  { graph: 'bucket', title: 'Rezistora jauda pie 6 V', scenarios: [
+    { preset: 'resistor', labels: ['(12; 3)', '(18; 2)', '2 W'] },
+  ] },
+  { graph: 'bucket', title: 'Trauka piepildīšanas laiks', scenarios: [
+    { formula: '5/x', labels: ['(2; 2,5)', '(4; 1,25)'] },
+    { formula: '2/x', labels: ['(2; 1)', '(4; 0,5)'] },
+    { formula: '0.5/x', labels: ['(2; 0,25)', '(4; 0,125)'] },
+    { formula: '100/x', labels: ['(2; 50)', '(4; 25)'] },
+    { formula: '1.234/x', labels: ['(2; 0,617)', '(4; 0,3085)'] },
+  ] },
+  { graph: 'bucket', title: 'Platformas nolaišanās', scenarios: [
+    { formula: '−6/x', labels: ['(2; −3)', '(4; −1,5)'] },
+    { formula: '−1.5/x', labels: ['(2; −0,75)', '(4; −0,375)'] },
+  ] },
+];
+
+async function openGraph(page, card, scenario) {
+  await page.goto(workshop.href);
+  await page.getByRole('button', { name: 'Izpēti funkciju', exact: true }).click();
+  const family = card.graph === 'garden' ? 'Parabola' : 'Hiperbola';
+  await page.getByRole('button', { name: family, exact: true }).click();
+  if (scenario.formula) {
+    const input = page.getByLabel('Sava formula', { exact: true });
+    await input.fill(scenario.formula);
+    await input.press('Enter');
+    assert.equal(await page.locator('#formula-feedback').innerText(), '');
+  }
+  const panel = page.locator('#' + card.graph + '-card');
+  await panel.locator('summary').click();
+  if (scenario.preset) {
+    await panel.locator('.example-source').selectOption({ label: 'Gatavie piemēri' });
+    await panel.locator('input[value="' + scenario.preset + '"]').check();
+  }
+  await panel.getByRole('button', { name: 'Parādīt piemēru grafikā' }).click();
+  const svg = panel.locator('figure svg');
+  await svg.waitFor({ state: 'visible' });
+  assert.equal(await svg.locator('title').textContent(), card.title);
+  await page.evaluate(() => document.fonts.ready);
+  return svg;
+}
+
+// The curve and point labels on these charts share the SVG's viewBox coordinates.
+function measureLabels(svg, graph) {
+  const view = svg.viewBox.baseVal;
+  const curve = svg.querySelector('#' + graph + '-curve');
+  const length = curve.getTotalLength();
+  if (!(length > 0)) throw new Error('The curve is empty.');
+
+  // Include both ends. Adjacent samples are at most one SVG unit apart.
+  const intervals = Math.ceil(length);
+  const samples = Array.from({ length: intervals + 1 }, (_, i) =>
+    curve.getPointAtLength(length * i / intervals));
+  const results = [];
+  for (const label of svg.querySelectorAll('.example-point-label')) {
+    if (!label.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    const { x, y, width, height } = label.getBBox();
+    const right = x + width, bottom = y + height;
+    const outside = x < view.x || y < view.y || right > view.x + view.width || bottom > view.y + view.height;
+    const margin = 2;
+    const intersects = samples.some(p =>
+      p.x >= x - margin && p.x <= right + margin && p.y >= y - margin && p.y <= bottom + margin);
+    results.push({ text: label.textContent, outside, intersects });
+  }
+  return results;
+}
+
+async function checkWidth(browser, width, failures) {
+  const context = await browser.newContext({ viewport: { width, height: 812 }, offline: true, serviceWorkers: 'block' });
+  let current = width + ' px';
+  let labels = 0, scenarios = 0;
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    page.on('console', message => {
+      if (message.type() === 'error') failures.push(current + ' | console: ' + message.text());
+    });
+    page.on('pageerror', error => failures.push(current + ' | page: ' + error.message));
+    context.on('request', request => {
+      if (/^https?:/.test(request.url())) failures.push(current + ' | network: ' + request.url());
+    });
+    page.on('websocket', socket => failures.push(current + ' | WebSocket: ' + socket.url()));
+
+    for (const card of cards) {
+      for (const scenario of card.scenarios) {
+        current = [card.title, scenario.formula || 'library/' + scenario.preset, width + ' px'].join(' | ');
+        const svg = await openGraph(page, card, scenario);
+        const results = await svg.evaluate(measureLabels, card.graph);
+        for (const expected of scenario.labels) {
+          if (!results.some(label => label.text === expected)) failures.push(current + ' | missing label "' + expected + '"');
+        }
+        for (const result of results) {
+          const label = current + ' | label "' + result.text + '"';
+          if (result.outside) failures.push(label + ' extends outside the SVG');
+          if (result.intersects) failures.push(label + ' intersects the curve (2 SVG units of clearance required)');
+        }
+        labels += results.length;
+        scenarios++;
+      }
+    }
+  } catch (error) {
+    throw new Error(current + ' | ' + error.message, { cause: error });
+  } finally {
+    await context.close();
+  }
+  console.log(width + ' px: ' + scenarios + ' scenarios, ' + labels + ' visible labels');
+}
+
+async function main() {
+  const browser = await chromium.launch();
+  const failures = [];
+  try {
+    for (const width of [375, 1200]) await checkWidth(browser, width, failures);
+  } finally {
+    await browser.close();
+  }
+  if (failures.length) throw new Error(failures.join('\n'));
+  console.log('PASS: all labels clear of the curves and inside the SVG; no browser errors or network requests.');
+}
+
+main().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

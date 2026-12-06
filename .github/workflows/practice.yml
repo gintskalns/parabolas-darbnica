@@ -10,6 +10,8 @@ permissions:
 jobs:
   practice:
     runs-on: ubuntu-latest
+    env:
+      PLAYWRIGHT_VERSION: '1.62.1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,3 +20,17 @@ jobs:
       - name: Check CSP for both workshops
         run: python3 tools/check_csp.py
       - run: node --test
+      - name: Cache the Chromium headless shell
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-chromium-shell-${{ env.PLAYWRIGHT_VERSION }}
+      - name: Install Playwright and Chromium
+        # Keep browser dependencies outside the workshop's HTML tree.
+        run: |
+          npm install --prefix "$RUNNER_TEMP/label-check" --no-save --ignore-scripts --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          "$RUNNER_TEMP/label-check/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Check graph labels in Chromium
+        env:
+          NODE_PATH: ${{ runner.temp }}/label-check/node_modules
+        run: node tools/check_labels.cjs
