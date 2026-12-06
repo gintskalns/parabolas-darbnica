@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-lgAaXTa9g5k0pYyptXQIojxgnJemRcWj70iXt9YD3FA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-TPbzDXciMiM8QSI5nFJcYOwkhXC04dkIaHK9+ka7PHc='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -360,6 +360,30 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #intersection-question select { min-height:44px; font:inherit; }
 #intersection-card ol { padding-left:1.5em; }
 #intersection-card li + li { margin-top:.4em; }
+#shift-lesson {
+  box-sizing: border-box;
+  width: min(32rem, calc(100% - 1rem));
+  max-height: 94dvh;
+  padding: clamp(12px, 3vw, 22px);
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+#shift-lesson::backdrop { background: rgb(0 0 0 / 45%); }
+#shift-lesson h2 { margin: 0 0 .6em; }
+#shift-example { max-width: 100%; margin-left: .4em; font-weight: 650; }
+#shift-lesson p { margin: .5em 0; }
+#shift-graph { display: block; width: 100%; max-height: 33dvh; margin: 0 auto; }
+#shift-guides text { font-size: 15px; font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.shift-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6em; margin: .5em 0; }
+.shift-fields label { font-size: .94rem; font-weight: 650; }
+.shift-entry { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .3em; margin-top: .2em; }
+.shift-fields input { width: 100%; }
+.shift-fields input[aria-invalid="true"] { border-color: var(--incorrect-border); }
+#shift-feedback p:empty { display: none; }
+#shift-feedback strong { color: var(--correct-text); }
+#shift-lesson .worked-steps { margin: .65em 0; }
 </style>
 </head>
 <body>
@@ -741,6 +765,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <option value="roots">Parabola · atrodi saknes</option>
         <option value="symmetry">Parabola · Simetrijas ass un zīmju intervāli</option>
         <option value="point">Hiperbola · Atrodi k pēc punkta</option>
+        <option value="shift">Hiperbola · Pārbīdi hiperbolu</option>
         <option value="domain">Racionāla funkcija · Atrodi saknes un izslēgto x vērtību</option>
         <option value="powers">Racionāla funkcija · Salīdzini pakāpes saucējā</option>
       </select>
@@ -766,6 +791,33 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     </div>
   </div>
   <div id="intersection-practice-slot" data-guided data-hyperbola></div>
+<dialog id="shift-lesson" aria-labelledby="shift-title">
+  <h2 id="shift-title">Pārbīdi hiperbolu</h2>
+  <label for="shift-example">Funkcija</label>
+  <select id="shift-example"></select>
+  <p>Novieto grafikā vertikālo un horizontālo asimptotu.</p>
+  <svg id="shift-graph" viewBox="0 0 350 280" role="img" aria-labelledby="shift-graph-title">
+    <title id="shift-graph-title"></title>
+    <g id="shift-grid"></g>
+    <g id="shift-axes" fill="var(--axis-label)" font-size="14"></g>
+    <g id="shift-branches" stroke="var(--hyperbola)" stroke-width="2.6" fill="none"></g>
+    <g id="shift-guides"></g>
+  </svg>
+  <form id="shift-form">
+    <div class="shift-fields">
+      <label>Vertikālā taisne <span class="shift-entry">x = <input id="shift-x" type="text" autocomplete="off" aria-describedby="shift-x-note"></span></label>
+      <label>Horizontālā taisne <span class="shift-entry">y = <input id="shift-y" type="text" autocomplete="off" aria-describedby="shift-y-note"></span></label>
+    </div>
+    <button class="primary-action" type="submit">Pārbaudīt</button>
+    <div role="status" id="shift-feedback">
+      <p id="shift-x-note"></p><p id="shift-y-note"></p><strong id="shift-verdict"></strong>
+    </div>
+  </form>
+  <details class="worked-steps" id="shift-solution">
+    <summary>Parādīt risinājumu</summary><ol></ol>
+  </details>
+  <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
+</dialog>
   <div class="practice-layout">
   <div class="card practice-card" data-guided>
     <h3 id="practice-function"></h3>
@@ -5005,7 +5057,141 @@ function switchPracticeSeries(family) {
     selectPracticeExercise();
   }
 }
-practiceType.addEventListener('change', () => switchPracticeSeries(practiceType.value));
+// In y = 2/(x − h) + k the two translations also give the two asymptotes.
+function makeShiftExample(h, k) {
+  const denominator = 'x ' + (h < 0 ? '+ ' : '− ') + Math.abs(h);
+  const formula = 'y = 2/(' + denominator + ') ' + (k < 0 ? '− ' : '+ ') + Math.abs(k);
+  const at = x => 2 / (x - h) + k;
+  return {h, k, denominator, formula, at};
+}
+
+const openShiftLesson = (() => {
+  const dialog = document.getElementById('shift-lesson');
+  const examplePicker = dialog.querySelector('#shift-example');
+  const fields = [dialog.querySelector('#shift-x'), dialog.querySelector('#shift-y')];
+  const examples = [makeShiftExample(1, 3), makeShiftExample(-2, -1)];
+  const solution = dialog.querySelector('#shift-solution');
+  let checked = false;
+  for (const example of examples) examplePicker.add(new Option(example.formula));
+
+  function readField(field) {
+    try {
+      const exact = parseLocalizedDecimal(field.value);
+      return {exact, value:decimalFinite(exact)};
+    } catch {
+      return {value:NaN};
+    }
+  }
+
+  function draw(example, x, y) {
+    // Keep a readable scale around the lesson, expanding it for a student's more distant line.
+    const extent = value => {
+      const end = 6 * Math.max(1, Math.ceil(Math.abs(value) / 6));
+      return Number.isFinite(600 * end) ? end : 6;
+    };
+    const right = extent(x), top = extent(y);
+    const {plotX, plotY} = drawExampleAxes('shift', {
+      xMin:-right, xMax:right, yMin:-top, yMax:top, xStep:right/3, yStep:top/3,
+      xLabel:'arguments', yLabel:'vērtība'
+    });
+    const {h,k} = example;
+    // Draw the two unshifted branches in (u,v), then translate each point back to (x,y).
+    const view = {xMin:-right-h, xMax:right-h, yMin:-top-k, yMax:top-k};
+    dialog.querySelector('#shift-branches').replaceChildren(...[-1,1].map(side =>
+      svgElement('path', {d:hyperbolaBranch(2, side, view, u => plotX(u+h), v => plotY(v+k))})
+    ));
+
+    const guides = dialog.querySelector('#shift-guides');
+    guides.replaceChildren();
+    const labels = [];
+    if (Math.abs(x) <= right) {
+      const label = 'x = '+exampleNumber(x);
+      const anchor = x > 0 ? 'end' : 'start';
+      guides.append(svgElement('line', {x1:plotX(x), x2:plotX(x), y1:plotY(top), y2:plotY(-top),
+        stroke:'var(--intercept)', 'stroke-width':2, 'stroke-dasharray':'7 4'}),
+        svgElement('text', {x:plotX(x)+(x>0?-4:4), y:plotY(y>top/2?-top:top)+(y>top/2?-6:15),
+          'text-anchor':anchor, fill:'var(--intercept)'}, label));
+      labels.push(label);
+    }
+    if (Math.abs(y) <= top) {
+      const label = 'y = '+exampleNumber(y);
+      guides.append(svgElement('line', {x1:plotX(-right), x2:plotX(right), y1:plotY(y), y2:plotY(y),
+        stroke:'var(--point-blue)', 'stroke-width':2, 'stroke-dasharray':'3 3'}),
+        svgElement('text', {x:plotX(x>0?-right:right)+(x>0?4:-4), y:plotY(y)+(y>top*.85?15:-5),
+          'text-anchor':x>0?'start':'end', fill:'var(--point-blue)'}, label));
+      labels.push(label);
+    }
+    dialog.querySelector('#shift-graph-title').textContent = [example.formula, ...labels].join('. ');
+  }
+
+  function update() {
+    const example = examples[examplePicker.selectedIndex];
+    const answers = fields.map(readField);
+    draw(example, answers[0].value, answers[1].value);
+    const targets = [example.h, example.k];
+    const correct = answers.map((answer,i) =>
+      Number.isFinite(answer.value) && decimalSame(answer.exact, parseDecimal(String(targets[i]))));
+    const complete = checked && correct.every(Boolean);
+    const hints = ['Pie kuras x vērtības '+example.denominator+' ir nulle?',
+      'Kurai y vērtībai funkcija tuvojas, kad x kļūst arvien lielāks?'];
+    const verdicts = ['Vertikālā taisne ir pareiza.', 'Horizontālā taisne ir pareiza.'];
+    fields.forEach((field,i) => {
+      field.setAttribute('aria-invalid', String(checked && !correct[i]));
+      let note = '';
+      if (checked && !complete) {
+        note = Number.isFinite(answers[i].value) ? (correct[i] ? verdicts[i] : hints[i]) :
+          'Ievadi skaitli laukā '+(i===0?'x.':'y.');
+      }
+      dialog.querySelector('#'+field.id+'-note').textContent = note;
+    });
+    dialog.querySelector('#shift-verdict').textContent = complete ? 'Pareizi!' : '';
+  }
+
+  function startExample() {
+    const example = examples[examplePicker.selectedIndex];
+    const {h,k,denominator} = example;
+    const hText = exampleNumber(h), kText = exampleNumber(k);
+    const offset = (k < 0 ? ' − ' : ' + ') + Math.abs(k);
+    const steps = [
+      'Pie x = '+hText+' saucējs '+denominator+' ir nulle. Ar nulli dalīt nevar. Tuvojoties šai vietai, līknes zari kļūst neierobežoti, tāpēc vertikālā asimptota ir x = '+hText+'.',
+      ...[10,100].map(distance => 'Pie x = '+exampleNumber(h+distance)+' iegūst y = 2/'+distance+offset+' = '+exampleNumber(example.at(h+distance))+'.'),
+      'Palielinoties |x|, daļa 2/('+denominator+') tuvojas nullei. Tāpēc grafiks tuvojas horizontālajai taisnei y = '+kText+'.'
+    ];
+    solution.querySelector('ol').replaceChildren(...steps.map(text => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }));
+    solution.open = false;
+    for (const field of fields) field.value = '';
+    checked = false;
+    update();
+  }
+
+  examplePicker.addEventListener('change', startExample);
+  const form = dialog.querySelector('#shift-form');
+  form.addEventListener('input', update);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    checked = true;
+    update();
+  });
+  return () => {
+    // Closing the modal returns to the underlying point exercise, including its current attempt.
+    practiceType.value = 'point';
+    examplePicker.selectedIndex = 0;
+    startExample();
+    dialog.showModal();
+  };
+})();
+practiceType.addEventListener('change', () => {
+  if (practiceType.value === 'shift') {
+    switchPracticeSeries('hyperbola');
+    openShiftLesson();
+  } else {
+    switchPracticeSeries(practiceType.value);
+  }
+});
 document.getElementById('solve-own').addEventListener('click', () => {
   const work = {...blankWork(inputs.map(input => input.value)), own:true};
   try {
