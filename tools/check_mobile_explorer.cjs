@@ -100,3 +100,30 @@ test('Mobile coefficient controls stay on screen with the live curve', async t =
     await page.close();
   }
 });
+
+test('Rational workshop keeps its family when switching practice modes', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  for (const width of [375, 1200]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    const url = pathToFileURL(path.resolve(__dirname, '..', 'index.html'));
+    url.searchParams.set('analytics', 'off');
+    await page.goto(url.href);
+    const familyButton = family => page.locator('.family-picker button[value=' + family + ']');
+    for (const previous of ['parabola', 'hyperbola']) {
+      await familyButton(previous).click();
+      await familyButton('rational').click();
+      for (const mode of ['show-answer-only', 'show-practice']) {
+        await page.locator('#' + mode).click();
+        assert.equal(await familyButton('rational').getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('#workshop-title').innerText(), 'Racionālo funkciju darbnīca');
+        assert.equal(await page.locator('#practice-type').inputValue(), 'domain');
+        await page.locator('#show-explorer').click();
+      }
+      await page.locator('#show-practice').click();
+      await familyButton('hyperbola').click();
+      assert.equal(await page.locator('#practice-type').inputValue(), 'point');
+    }
+    await page.close();
+  }
+});
