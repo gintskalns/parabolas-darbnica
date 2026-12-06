@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Check that index.html matches its sources
+        run: node tools/build_workshop.cjs --check
       - name: Check CSP for both workshops
         run: python3 tools/check_csp.py
       - run: node --test
