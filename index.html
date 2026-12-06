@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-QSzjPwxIVHcPULiE8PXUF8Fg44+Qwr/SBliII2WJIag='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-UsKQJXRR6oTRcMKzj++hg8lvdmK4M+UAp4Xc0XkF6u4='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -478,8 +478,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <label class="example-library" hidden>Gatavais piemērs <select class="example-choice"><option value="box">Kubveida kaste · y = x³</option><option value="vessels">Četri trauki · y = x³ + 2x + 1</option></select></label>
   </div>
   <p id="box-question">Tev ir divas kubveida kastes. Mazākā kaste iekšpusē ir 2 dm gara, 2 dm plata un 2 dm augsta. Lielākajai kastei katrs no šiem izmēriem ir 4 dm. Kā tev šķiet — vai lielākajā kastē ietilpst divreiz vairāk ūdens?</p>
-  <p id="vessels-question" hidden>Tev jāpiepilda viena kubveida kaste, divi vienādi iegareni trauki un viena litra pudele. Kā to kopējo ietilpību apraksta tava formula?</p>
-  <p id="unmatched-polynomial" hidden>Šai funkcijai dzīves piemērs vēl nav sagatavots</p>
+  <p id="vessels-question" hidden>Tev jāpiepilda viena kubveida kaste, divi vienādi iegareni trauki un viena litra pudele. Kastes šķautne ir x dm. Katrs iegarenais trauks ir x dm garš, 1 dm plats un 1 dm augsts. Kā to kopējo ietilpību apraksta formula y = x³ + 2x + 1?</p>
+  <p id="unmatched-polynomial" hidden>Šai funkcijai dzīves piemērs vēl nav sagatavots. Gatavie piemēri ir formulām y = x³ un y = x³ + 2x + 1.</p>
   <button type="button" class="coefficient-reset" aria-expanded="false" aria-controls="cube-example">Parādīt piemēru grafikā</button>
   <figure id="cube-example" hidden>
     <h3 id="cube-steps-title">Aprēķins pa soļiem</h3>
@@ -493,6 +493,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         </li>
         <li><strong>Kas mainās lielākajā kastē?</strong>
           <p>Tagad uz dibena ir četras rindas, katrā pa četriem kubiņiem. Vienā slānī ir <span class="example-math">4 · 4 = 16</span> kubiņi. Kaste ir 4 dm augsta, tāpēc tajā ietilpst četri šādi slāņi. Kopā ir <span class="example-math">16 · 4 = 64</span> kubiņi jeb 64 litri. Salīdzini abas kastes: <span class="example-math">64 ÷ 8 = 8</span>. Kāpēc astoņas reizes? Gan garums, gan platums, gan augstums ir dubultojies. Tāpēc tilpums pieaug <span class="example-math">2 · 2 · 2 = 8</span> reizes.</p>
+          <p>Tātad atbilde uz jautājumu ir nē: lielākajā kastē ietilpst nevis divreiz, bet astoņas reizes vairāk ūdens. Vispārīgi: ja kuba šķautni palielina k reizes, tilpums pieaug k³ reizes. Piemēram, trīs reizes garāka šķautne dod <span class="example-math">3³ = 27</span> reizes lielāku tilpumu.</p>
         </li>
         <li><strong>No kurienes rodas formula V = a³, un kā to lasīt grafikā?</strong>
           <p>Ar a apzīmējam kastes iekšējās šķautnes garumu decimetros. Viena slāņa kubiņu skaitu ieguvām, reizinot garumu ar platumu. Lai iegūtu visas kastes tilpumu, reizinām arī ar augstumu. Kubam visi trīs izmēri ir vienādi, tāpēc <span class="example-math">V = a · a · a = a³</span>. Rezultāts ir kubikdecimetros, un <span class="example-math">1 dm³ = 1 L</span>.</p>
@@ -507,13 +508,18 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
           <p>Katrs iegarenais trauks ir x dm garš, 1 dm plats un 1 dm augsts. Vienā ietilpst <span class="example-math">x · 1 · 1 = x</span> litri. Diviem tādiem traukiem kopā vajag 2x litrus.</p>
         </li>
         <li><strong>Ko nozīmē +1?</strong>
-          <p>Pudelē vienmēr ietilpst vēl viens litrs. Saskaitot visu četru trauku ietilpību, iegūstam <span class="example-math">V(x) = x³ + 2x + 1</span>.</p>
+          <p>Pudeles tilpums nav atkarīgs no x — tajā vienmēr ietilpst 1 L. Saskaitot visu četru trauku ietilpību, iegūstam <span class="example-math">V(x) = x³ + 2x + 1</span>.</p>
         </li>
-        <li>Ja x = 2, kastē ietilpst 8 L, abos iegarenajos traukos pa 2 L un pudelē 1 L. Kopā <span class="example-math">8 + 2 + 2 + 1 = 13 L</span>. Tas ir punkts <span class="example-math">(2; 13)</span>. Ja x = 4, kopā ir <span class="example-math">64 + 4 + 4 + 1 = 73 L</span>. Tas ir punkts <span class="example-math">(4; 73)</span>.</li>
-        <li>Tagad varam uzdot arī pretēju jautājumu. Kādam jābūt x, lai kopā ietilptu 13 L? To pieraksta kā vienādojumu <span class="example-math">x³ + 2x + 1 = 13</span>. Ievietojot x = 2, abas puses ir vienādas. Tātad der 2 dm.</li>
+        <li><strong>Ko rāda punkti grafikā?</strong>
+          <p>Ja x = 2, kastē ietilpst 8 L, abos iegarenajos traukos pa 2 L un pudelē 1 L. Kopā <span class="example-math">8 + 2 + 2 + 1 = 13 L</span>. Tas ir punkts <span class="example-math">(2; 13)</span>. Ja x = 4, kopā ir <span class="example-math">64 + 4 + 4 + 1 = 73 L</span>. Tas ir punkts <span class="example-math">(4; 73)</span>.</p>
+        </li>
+        <li><strong>Kā atrast x, ja zināma kopējā ietilpība?</strong>
+          <p>Kādam jābūt x, lai kopā ietilptu 13 L? To pieraksta kā vienādojumu <span class="example-math">x³ + 2x + 1 = 13</span>. No 4. soļa jau zinām, ka x = 2 der: <span class="example-math">2³ + 2 · 2 + 1 = 8 + 4 + 1 = 13</span>. Grafikā uz y ass atrodi 13, virzies pa labi līdz līknei un tad lejup līdz x asij — tur ir 2 dm. Citu atbilžu nav: jo lielāks x, jo lielāka ir gan kaste, gan abi iegarenie trauki, tāpēc kopējā ietilpība visu laiku aug.</p>
+        </li>
       </ol>
       <div>
-        <p id="box-connection">Šeit x ir kastes iekšējās šķautnes garums decimetros, bet f(x) ir tilpums litros. Tāpēc kastes formula V = a³ matemātikas pierakstā ir f(x) = x³, kur x &gt; 0.</p>
+        <p id="box-connection">Grafikā x ir kastes iekšējās šķautnes garums decimetros, y ir tilpums litros. Tāpēc V = a³ grafikā ir y = x³. Kastei ar šķautni 0 dm nav tilpuma, tāpēc x &gt; 0, un grafika sākumā ir tukšs aplītis.</p>
+        <p id="vessels-connection" hidden>Grafikā x ir garums decimetros, y ir kopējā ietilpība litros, tāpēc V(x) = x³ + 2x + 1 grafikā ir y = x³ + 2x + 1, kur x &gt; 0. Ja x būtu 0, paliktu tikai pudele ar 1 L — tāpēc līkne sākas pie (0; 1), bet pats punkts ir tukšs aplītis, jo x &gt; 0.</p>
         <p id="capacity-formula" class="formula graph-equation"></p>
         <svg viewBox="0 0 350 316" role="img" aria-labelledby="cube-title cube-desc">
           <title id="cube-title">Kastes tilpums</title>
@@ -2570,12 +2576,12 @@ function drawPreparedStory(card, story) {
  }
  document.getElementById(id+'-curve').setAttribute('d',path);
  if (story.powerLimit) {
-  const y = axes.plotY(story.powerLimit), right = axes.plotX(view.xMax);
+  const y = axes.plotY(story.powerLimit), left = axes.plotX(view.xMin), right = axes.plotX(view.xMax);
   document.getElementById(id+'-grid').append(svgElement('line',{
-   x1:axes.plotX(view.xMin), x2:right, y1:y, y2:y,
+   x1:left, x2:right, y1:y, y2:y,
    class:'power-limit', stroke:'var(--axis)', 'stroke-width':1.5, 'stroke-dasharray':'6 4'
   }));
-  points.append(svgElement('text',{x:right-2,y:y-9,'text-anchor':'end',class:'example-point-label'},story.powerLimit+' W'));
+  points.append(svgElement('text',{x:left+6,y:y-9,class:'example-point-label'},story.powerLimit+' W'));
  }
  const labels = marks.map((x,i) => {
   let offset = {dx:0,dy:-10,anchor:'middle'};
@@ -2600,6 +2606,7 @@ function drawCapacityGraph(example) {
  document.getElementById('box-steps').hidden = !isBox;
  document.getElementById('box-connection').hidden = !isBox;
  document.getElementById('vessels-steps').hidden = isBox;
+ document.getElementById('vessels-connection').hidden = isBox;
  document.getElementById('cube-title').textContent = example.title;
  document.getElementById('capacity-formula').textContent = 'y = ' + polynomialText(example.coefficients) + ', x > 0';
  const coefficients = example.coefficients.map(decimalNumber);
