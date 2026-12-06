@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-joO45q7AHX6ZfYK4DIjEQJhFE6Ia2ef88Hyst3ZRAxY='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-OLBvZbXLlIKL6lwLJZfbgKNEK6BB1JOTmzrzkUKpZzw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -303,6 +303,29 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #k { display:block; margin:6px 0; }
 .asymptote-label { fill:var(--axis-label); stroke:var(--plot); stroke-width:4px; paint-order:stroke; font-size:17px; }
 #graph.has-asymptotes :is(#x-axis, #y-axis) { stroke-dasharray:6 4; }
+.mobile-power-editor { display:none; }
+@media (max-width:720px) {
+  #explorer-view .workspace > .card { padding:12px; }
+  .workspace > section > h2 { margin-bottom:6px; }
+  .workspace > section > .formula { display:none; }
+  .workspace .fields .field, .mobile-coefficient-row {
+    display:grid; grid-template-columns:auto minmax(4em, .55fr) minmax(6em, 1fr);
+    gap:4px 8px; align-items:center; margin:4px 0;
+  }
+  .workspace .fields .field label, .mobile-coefficient-row label { font-size:1rem; margin:0; }
+  .workspace .fields input[type="range"], .mobile-coefficient-row input[type="range"] {
+    grid-column:3; grid-row:1; padding:0; min-height:44px; accent-color:var(--accent);
+  }
+  .workspace .field .slider-label, .mobile-coefficient-row .slider-label {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+  }
+  #k { margin:0; }
+  .mobile-coefficient-row select { max-width:min(100%, 7rem); min-height:44px; font:inherit; }
+  .mobile-power-editor { display:block; }
+  #graph-figure { margin:8px 0; }
+  #graph-figure .formula { font-size:1rem; padding:6px; max-height:5.5em; overflow:auto; }
+  #graph { margin:4px auto; max-height:46svh; }
+}
 </style>
 </head>
 <body>
@@ -358,14 +381,23 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 <section class="card" data-hyperbola aria-labelledby="hyperbola-title">
   <h2 id="hyperbola-title">1. Izvēlies koeficientu</h2>
   <p class="formula">y = k/x</p>
-  <label for="k">Koeficients k</label>
+  <div class="mobile-coefficient-row"><label for="k">Koeficients k</label>
   <input id="k" type="text" value="2" maxlength="128" autocomplete="off" aria-describedby="k-status">
   <label for="k-slider" class="slider-label">Maini k no −10 līdz 10</label>
-  <input id="k-slider" type="range" min="-10" max="10" step="0.1" value="2">
+  <input id="k-slider" type="range" min="-10" max="10" step="0.1" value="2"></div>
   <p id="k-status" role="status"></p>
   <p>Pie x = 0 funkcija nav definēta, jo ar nulli dalīt nevar.</p>
 </section>
 <section class="card" data-parabola aria-labelledby="controls-title"><h2 id="controls-title">1. Izvēlies koeficientus</h2><div class="formula">y = ax² + bx + c</div><div class="fields"><div class="field"><label for="a">a</label><input id="a" type="number" step="any" value="1"><label class="slider-label" for="a-slider">Koeficienta a slīdnis</label><input id="a-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="1" aria-describedby="slider-help a-slider-state"><p id="a-slider-state" class="hint slider-state"></p></div><div class="field"><label for="b">b</label><input id="b" type="number" step="any" value="-3"><label class="slider-label" for="b-slider">Koeficienta b slīdnis</label><input id="b-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="-3" aria-describedby="slider-help b-slider-state"><p id="b-slider-state" class="hint slider-state"></p></div><div class="field"><label for="c">c</label><input id="c" type="number" step="any" value="2"><label class="slider-label" for="c-slider">Koeficienta c slīdnis</label><input id="c-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="2" aria-describedby="slider-help c-slider-state"><p id="c-slider-state" class="hint slider-state"></p></div></div><p id="slider-help" class="hint">Slīdņi: no −10 līdz 10, solis 0,1. Skaitļa laukā vari ievadīt arī citas vērtības; aprēķini izmanto tieši tās.</p><div class="coefficient-animation-controls"><label for="coefficient-choice">Animē koeficientu</label><select id="coefficient-choice" aria-describedby="coefficient-animation-help"><option value="a">a</option><option value="b">b</option><option value="c">c</option></select><button id="coefficient-animation" type="button" aria-pressed="false" aria-controls="a b c a-slider b-slider c-slider graph" aria-describedby="coefficient-animation-help coefficient-animation-status">Animēt koeficientu a</button></div><p id="coefficient-animation-help" class="hint">Izvēlētais koeficients 10 sekundēs šķērso slīdņa diapazonu un atgriežas (solis 0,1). Pārējie koeficienti un grafika mērogs nemainās. Manuāla ievade pauzē animāciju. Vienlaikus kustas tikai viens: punkts P vai koeficients.</p><p id="coefficient-animation-status" class="hint" role="status"></p><button id="coefficient-reset" class="coefficient-reset" type="button" aria-describedby="coefficient-reset-help">Atjaunot koeficientus</button><p id="coefficient-reset-help" class="hint">Atjauno a = 1, b = −3, c = 2. Punkta P x koordināta, precizitāte un grafika mērogs nemainās.</p><div class="precision"><label for="precision">Cipari aiz komata</label><select id="precision" aria-describedby="precision-help"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select><p id="precision-help" class="hint">Noapaļošana maina tikai attēlojumu; aprēķini un grafiks saglabā pilnu precizitāti. ≈ apzīmē aptuvenu vērtību. Ļoti mazus un lielus skaitļus rāda formā 1,23 × 10^−8 (1,23 reiz 10 mīnus astotajā pakāpē).</p></div><p id="input-error" role="alert"></p><div class="results" aria-live="polite"><div class="result wide"><span class="caption">FUNKCIJAS VEIDS</span><div id="function-kind" class="value"></div></div><div class="result wide"><span class="caption">DISKRIMINANTS D = b² − 4ac</span><div id="discriminant" class="value"></div></div><div class="result wide"><span class="caption">SAKNES · KUR y = 0</span><div id="roots" class="value"></div></div></div></section>
+<section class="card mobile-power-editor" data-power-sum aria-labelledby="power-editor-title">
+  <h2 id="power-editor-title">Izvēlies koeficientu</h2>
+  <div class="mobile-coefficient-row">
+    <select id="power-term" aria-label="Izvēlies locekli"></select>
+    <input id="power-value" aria-label="Izvēlētā locekļa koeficients" inputmode="decimal" maxlength="160" autocomplete="off">
+    <input id="power-slider" aria-label="Izvēlētā koeficienta slīdnis" type="range" min="-10" max="10" step="0.1">
+  </div>
+  <p id="power-error" role="status" class="hint"></p>
+</section>
 <section class="card" aria-labelledby="graph-title"><div class="graph-head"><h2 id="graph-title">2. Izpēti grafiku</h2><span class="badge" id="viewport-range" aria-live="polite">x ∈ [−5; 5] · y ∈ [−10; 10]</span></div>
 <div id="explorer-graph-controls">
 <div data-parabola>
@@ -1057,6 +1089,7 @@ document.getElementById('formula-entry').addEventListener('submit', event => {
   return;
  }
  selectFamily(family);
+ revealMobileGraph();
 });
 function polynomialText(coefficients,scientific=false,operand='x'){
  const terms=[];
@@ -2828,6 +2861,110 @@ function isPowerSumFamily(family) {
  return family === 'polynomial' || family === 'rational';
 }
 
+// Move the same live graph between layouts so zoom, markers and pointer handlers survive rotation.
+const mobileGraphLayout = matchMedia('(max-width:720px)');
+const liveFigure = document.getElementById('graph-figure');
+const figureHome = document.createComment('Explorer graph');
+liveFigure.before(figureHome);
+const powerTerm = document.getElementById('power-term');
+const termValueField = document.getElementById('power-value');
+const powerSlider = document.getElementById('power-slider');
+const powerError = document.getElementById('power-error');
+function positionExplorerGraph() {
+ if (!mobileGraphLayout.matches) {
+  figureHome.after(liveFigure);
+  return;
+ }
+ const family = workshop.dataset.family;
+ const anchor = family === 'parabola' ? document.querySelector('.workspace .fields') :
+  family === 'hyperbola' ? kSlider.parentElement : powerError;
+ anchor.after(liveFigure);
+ if (isPowerSumFamily(family)) populatePowerTerms();
+}
+mobileGraphLayout.addEventListener('change', positionExplorerGraph);
+function revealMobileGraph() {
+ if (!mobileGraphLayout.matches || liveFigure.hidden) return;
+ // Scroll only the distance needed to bring the plot under the inputs into view.
+ liveFigure.scrollIntoView({block:'nearest'});
+}
+
+function termName(power) {
+ if (power === 0) return 'Konstante';
+ const degree = Math.abs(power);
+ const suffix = degree === 1 ? '' : [...String(degree)].map(n => superscriptDigits[Number(n)]).join('');
+ return (power < 0 ? '1/x' : 'x') + suffix;
+}
+function powerCoefficients(power) {
+ if (workshop.dataset.family === 'polynomial') return explorerPolynomial;
+ return power < 0 ? explorerRational.reciprocal : explorerRational.coefficients;
+}
+function syncPowerValue() {
+ const power = Number(powerTerm.value), list = powerCoefficients(power);
+ const value = list[list.length - 1 - Math.abs(power)] ?? parseDecimal('0');
+ termValueField.value = practiceDecimalCommas(workedDecimal(value, false));
+ powerSlider.value = String(decimalNumber(value));
+ powerError.textContent = decimalSame(value, parseDecimal(powerSlider.value)) ? '' :
+  'Aprēķinos izmanto ievadīto vērtību. Slīdņa solis ir 0,1 un diapazons ir no −10 līdz 10.';
+ termValueField.removeAttribute('aria-invalid');
+}
+function populatePowerTerms() {
+ const selected = powerTerm.value;
+ const options = [];
+ function addTerms(list, sign) {
+  list.forEach((value,i) => {
+   const power = sign * (list.length - 1 - i);
+   if (value.n !== 0n && (sign > 0 || power !== 0)) options.push(new Option(termName(power), String(power)));
+  });
+ }
+ addTerms(powerCoefficients(0), 1);
+ if (workshop.dataset.family === 'rational') {
+  addTerms(explorerRational.reciprocal, -1);
+  if (!options.some(option => Number(option.value) < 0)) options.push(new Option('1/x', '-1'));
+ }
+ if (!options.length) options.push(new Option('Konstante', '0'));
+ powerTerm.replaceChildren(...options);
+ if (options.some(option => option.value === selected)) powerTerm.value = selected;
+ syncPowerValue();
+}
+function editPowerCoefficient(raw) {
+ let value;
+ try {
+  value = parseLocalizedDecimal(raw);
+  if (!Number.isFinite(decimalFinite(value))) throw new Error();
+ } catch {
+  termValueField.setAttribute('aria-invalid','true');
+  powerError.textContent = 'Ievadi derīgu koeficientu.';
+  return;
+ }
+ const power = Number(powerTerm.value);
+ const list = [...powerCoefficients(power)];
+ while (list.length <= Math.abs(power)) list.unshift(parseDecimal('0'));
+ list[list.length - 1 - Math.abs(power)] = value;
+ const family = workshop.dataset.family;
+ if (family === 'polynomial') explorerPolynomial = list;
+ else {
+  const part = power < 0 ? 'reciprocal' : 'coefficients';
+  explorerRational = {...explorerRational, [part]:list};
+  const terms = [];
+  explorerRational.reciprocal.forEach((coef, i, coefficients) => {
+   if (coef.n === 0n) return;
+   const denominator = termName(coefficients.length - 1 - i);
+   terms.push(workedDecimal(coef, false) + '/' + denominator);
+  });
+  // Keep the excluded origin when all reciprocal terms cancel.
+  if (!terms.length) terms.push('0/x');
+  const whole = polynomialText(explorerRational.coefficients);
+  if (whole !== '0') terms.push(whole);
+  explorerRational.expression = practiceDecimalCommas(terms.join(' + ').replaceAll('+ −','− '));
+ }
+ syncPowerValue();
+ updatePowerSum(family);
+}
+powerTerm.addEventListener('change', syncPowerValue);
+termValueField.addEventListener('change', () => editPowerCoefficient(termValueField.value));
+termValueField.addEventListener('keydown', event => { if (event.key === 'Enter') termValueField.blur(); });
+powerSlider.addEventListener('input', () => editPowerCoefficient(powerSlider.value));
+
 function updatePowerSum(family) {
  const rational = family === 'rational';
  if (!rational) refreshExampleQuestion(capacityCard);
@@ -2862,7 +2999,7 @@ function updatePowerSum(family) {
  document.getElementById('power-sum-curve').setAttribute('d', path.join(' '));
  const hole = document.getElementById('excluded-point');
  const intercept = coefficients[coefficients.length - 1];
- const hasHole = rational && reciprocal.length === 1 && inside(0, intercept);
+ const hasHole = rational && reciprocal.every(coef => coef === 0) && inside(0, intercept);
  hole.setAttribute('visibility', hasHole ? 'visible' : 'hidden');
  if (hasHole) {
   hole.setAttribute('cx', U(0));
@@ -2877,6 +3014,7 @@ function setWorkshopFamily(family) {
  pauseAnimations();
  endPointDrag();
  workshop.dataset.family = family;
+ positionExplorerGraph();
  for (const option of familyButtons) option.setAttribute('aria-pressed', String(option.value === family));
  const hyperbola = family === 'hyperbola';
  const titles = {parabola:'Parabolas darbnīca', hyperbola:'Hiperbolas darbnīca', polynomial:'Polinomu darbnīca', rational:'Racionālo funkciju darbnīca'};
@@ -2899,6 +3037,7 @@ function selectFamily(family) {
 }
 for (const button of familyButtons) button.addEventListener('click', () => {
  if (button.value !== workshop.dataset.family) selectFamily(button.value);
+ if (!explorerView.hidden) revealMobileGraph();
 });
 kField.addEventListener('input', updateHyperbola);
 kSlider.addEventListener('input', () => {
@@ -3443,7 +3582,10 @@ function chooseView(mode) {
 }
 practiceButton.addEventListener('click', () => switchPracticeMode('practice'));
 answerOnlyButton.addEventListener('click', () => switchPracticeMode('answer'));
-explorerButton.addEventListener('click', () => chooseView('explore'));
+explorerButton.addEventListener('click', () => {
+ chooseView('explore');
+ revealMobileGraph();
+});
 
 // A student's parabola may extend beyond the fixed exercise grid.
 let practiceXUnit = 1, practiceYUnit = 1;
@@ -4713,6 +4855,7 @@ practiceSolution.addEventListener('toggle', syncPracticeSolution);
 loadNotebook();
 checkButton.disabled = false;
 chooseView(practiceMode);
+positionExplorerGraph();
 drawViewport();update();
 </script>
 </body>
