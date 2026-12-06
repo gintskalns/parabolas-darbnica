@@ -315,3 +315,49 @@ test('A half-unit axis accepts decimal and exact fractional vertex coordinates',
     assert.equal(assessVertex(task, x, '2,2').message, 'x koordināta ir pareiza. Ievieto šo x funkcijā, lai atrastu y.');
   }
 });
+
+test('Symmetry exercise grades the axis and each open interval independently', () => {
+  const signs = ['+','−','+'];
+  for (const axis of ['1,5','1.5']) assert.equal(context.assessSymmetry(two,axis,signs).status,'correct');
+  const partial = context.assessSymmetry(two,'1,5',['+','+','+']);
+  assert.equal(partial.status,'incorrect');
+  assert.equal(partial.axisOK,true);
+  assert.deepEqual(Array.from(partial.signsOK),[true,false,true]);
+  assert.match(partial.hint,/starp saknēm grafiks ir virs vai zem x ass/);
+  assert.equal(context.assessSymmetry(exercise([-1,3,-2]),'1.5',['−','+','−']).status,'correct');
+  assert.equal(context.assessSymmetry(two,'',['','','']).status,'empty');
+});
+
+test('Generated symmetry sets have four distinct tasks, both openings and two visible roots', () => {
+  const next = vm.runInContext('() => (symmetrySeries.set = newSymmetrySet())', context);
+  let previous = new Set();
+  for (let i=0; i<100; i++) {
+    const set = next();
+    const keys = new Set(Array.from(set,String));
+    assert.equal(keys.size,4);
+    assert.ok(set.some(([,a])=>a>0) && set.some(([,a])=>a<0));
+    for (const task of set) {
+      assert.ok(context.validSymmetry(task) && !previous.has(String(task)));
+      const roots = context.exerciseForWork({symmetry:task}).roots;
+      assert.equal(roots.length,2);
+      assert.notEqual(roots[0],roots[1]);
+      assert.ok(roots.every(x => Number.isInteger(x) && Math.abs(x)<4));
+    }
+    previous = keys;
+  }
+});
+
+test('Errors filter recognizes stored checks and never grades untouched fields', () => {
+  const saved = {kind:'saved',coefficients:[1,-3,2],notes:'',answer:'1; 3',noRoots:false,status:'incorrect',time:1};
+  const restore = change => context.readRecord(JSON.stringify({...saved,...change}));
+  assert.equal(context.hasCheckedError(restore({})),true);
+  assert.equal(context.hasCheckedError(restore({status:'idle'})),false);
+  assert.equal(context.hasCheckedError(restore({answer:'1; 2',status:'correct',vertexX:'1,5',vertexY:'0',vertexChecked:true})),true);
+  assert.equal(context.hasCheckedError(restore({status:'idle',vertexX:'',vertexY:'',vertexChecked:true})),false);
+  assert.equal(context.hasCheckedError(restore({status:'idle',discriminant:'1',rootCount:'',discriminantChecked:true})),false);
+  assert.equal(context.hasCheckedError(restore({status:'idle',discriminant:'1',rootCount:'0',discriminantChecked:true})),true);
+  assert.equal(context.hasCheckedError(restore({status:'idle',discriminant:'9',rootCount:'',discriminantChecked:true})),true);
+  const symmetry = {kind:'saved',symmetry:['symmetry',1,-3,2],notes:'',answer:'1,5',signs:['+','+','+'],noRoots:false,status:'incorrect',time:1};
+  assert.equal(context.hasCheckedError(context.readRecord(JSON.stringify(symmetry))),true);
+  assert.equal(context.readRecord(JSON.stringify({...symmetry,signs:['+','?','+']})),null);
+});

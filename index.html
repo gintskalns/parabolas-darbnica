@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-ly9G/biOv5CnVRwtdBFMcFajI0KCjlVZNPoaNShaqfw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-joO45q7AHX6ZfYK4DIjEQJhFE6Ia2ef88Hyst3ZRAxY='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -165,6 +165,10 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 #power-table small { display:block; line-height:1.3; }
 #power-table input[aria-invalid="true"], .domain-task input[aria-invalid="true"] { border:2px solid var(--incorrect-border); }
 #power-graph-controls label { margin-bottom:8px; }
+.sign-intervals { display:grid; gap:8px; margin:12px 0; padding:10px 12px; border:1px solid var(--control-border); border-radius:9px; }
+.sign-intervals label { display:grid; grid-template-columns:1fr 6rem; align-items:center; gap:8px; }
+.sign-intervals select[aria-invalid="true"], .symmetry-task #practice-answer[aria-invalid="true"] { border:2px solid var(--incorrect-border); }
+.symmetry-task #practice-key { white-space:pre-line; }
 .practice.power-task #practice-key, .practice.domain-task #practice-key { white-space:pre-line; }
 @media (max-width:760px) { :is(.power-task,.domain-task) .practice-layout > :last-child { order:-1; } }
 .practice { margin-top: 16px; }
@@ -607,6 +611,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <div class="practice-picker">
       <select id="practice-type" data-guided aria-label="Vingrinājuma veids">
         <option value="roots">Parabola · atrodi saknes</option>
+        <option value="symmetry">Parabola · Simetrijas ass un zīmju intervāli</option>
         <option value="point">Hiperbola · Atrodi k pēc punkta</option>
         <option value="domain">Hiperbola · Atrodi saknes un izslēgto x vērtību</option>
         <option value="powers">Hiperbola · Salīdzini pakāpes saucējā</option>
@@ -737,6 +742,9 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <label for="practice-answer">Vienādojuma saknes</label>
     <input id="practice-answer" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" aria-describedby="practice-help">
     <p class="hint" id="practice-help" aria-live="polite">Divas dažādas saknes atdali ar semikolu, piemēram: 1; 2. Var rakstīt arī x₁ = 1 vai daļu 6/5. Divkāršu sakni ievadi vienreiz.</p>
+    <fieldset id="sign-intervals" class="sign-intervals" hidden>
+      <legend>Funkcijas zīme katrā intervālā</legend>
+    </fieldset>
     <label class="fit-choice"><input id="practice-no-roots" type="checkbox"> Nav reālu sakņu</label>
     <label id="excluded-label" for="excluded-answer" hidden>Izslēgtā x vērtība</label>
     <input id="excluded-answer" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" hidden>
@@ -759,6 +767,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <details id="notebook" class="card notebook">
     <summary>Mani risinājumi</summary>
     <p class="hint">Melnraksti un saglabātie mēģinājumi glabājas šīs ierīces pārlūkā.</p>
+    <label for="work-filter">Rādīt</label>
+    <select id="work-filter"><option value="all">Visi</option><option value="errors">Ar kļūdām</option></select>
     <div id="work-list"></div>
     <button id="clear-work" class="work-button" type="button">Dzēst mācību datus šajā ierīcē</button>
   </details>
@@ -2972,7 +2982,7 @@ const practiceHelp = document.getElementById('practice-help');
 const numericRootsHelp = practiceHelp.textContent;
 const rootScaleText = document.getElementById('practice-scale').textContent;
 function syncRootInput() {
-  if (series === pointSeries) {
+  if (series === pointSeries || series === symmetrySeries) {
     practiceAnswer.disabled = false;
     practiceHelp.textContent = 'Ievadi vienu skaitli.';
     return;
@@ -3022,7 +3032,7 @@ function exactQuotient(top, bottom) {
   return {...decimalNormalize(n/gcd,0), denominator:d/gcd};
 }
 function exerciseForWork(work) {
-  if (!work.own) return practiceExercise(work.coefficients.map(String));
+  if (!work.own) return practiceExercise((work.symmetry ? work.symmetry.slice(1) : work.coefficients).map(String));
   const exercise = decimalAnalysis(work.coefficients);
   const [a,b,c] = exercise.coefficients;
   if (!a.n) throw new Error('Kvadrātfunkcijai vajadzīgs a ≠ 0.');
@@ -3084,15 +3094,16 @@ function assessDomain(work) {
  const none = work.noRoots || work.answer.trim().toLocaleLowerCase('lv')==='nav reālu sakņu';
  const rootVerdict = assessAnswer(domainRoots(work.domain[1]),work.answer,none);
  const rootStatus = rootVerdict.status;
- let excludedOK = false;
- try { excludedOK = parsePracticeNumber(work.excluded).n===0n; } catch { /* Empty or unfinished input. */ }
+ const excluded = checkedNumber(work.excluded,parseDecimal('0'));
+ const excludedOK = excluded === true;
+ const hasError = excluded === false || rootStatus === 'incorrect';
  const rootsOK = rootStatus==='correct';
- if (rootStatus==='invalid' && rootVerdict.hint) return {...rootVerdict, rootsOK, excludedOK};
+ if (rootStatus==='invalid' && rootVerdict.hint) return {...rootVerdict, rootsOK, excludedOK, hasError};
  const status = rootsOK && excludedOK ? 'correct' :
   rootStatus==='empty' || !work.excluded.trim() ? 'empty' : 'incorrect';
  const hint = rootsOK ? 'Saknes ir pareizas. Pārbaudi izslēgto x vērtību.' :
   excludedOK ? 'Izslēgtā x vērtība ir pareiza. Pārbaudi saknes.' : 'Pārbaudi saknes un izslēgto x vērtību.';
- return {status, rootsOK, excludedOK, hint:status==='correct' ? undefined : hint};
+ return {status, rootsOK, excludedOK, hasError, hint:status==='correct' ? undefined : hint};
 }
 function syncDomainFeedback(work, scroll=false) {
  const result = assessDomain(work), checked = work.status!=='idle';
@@ -3155,21 +3166,23 @@ function newPowers() {
   return [k];
  });
 }
-function seriesOf(work) { return work.domain ? domainSeries : work.power ? powerSeries : work.point ? pointSeries : rootsSeries; }
+function seriesOf(work) { return work.symmetry ? symmetrySeries : work.domain ? domainSeries : work.power ? powerSeries : work.point ? pointSeries : rootsSeries; }
 function assessPowers(k, values) {
+ let hasError = false;
  const cells = values.map((value,i)=>{
   if (!value.trim()) return 'Ievadi skaitli.';
   try {
    const expected = powerValue(k, powerRows[Math.floor(i/2)], powerXs[i%2]);
    const answer = parsePracticeNumber(value);
    if (practiceNumberEquals(answer,parseDecimal(String(expected)))) return 'Pareizi!';
+   hasError = true;
    if (practiceNumberEquals(answer,parseDecimal(String(-expected)))) return 'Pārbaudi zīmi.';
    return 'Pārbaudi vērtību.';
   } catch { return 'Pārbaudi pierakstu.'; }
  });
  const status = cells.every(cell=>cell==='Pareizi!') ? 'correct' :
   cells.includes('Ievadi skaitli.') ? 'empty' : cells.includes('Pārbaudi pierakstu.') ? 'invalid' : 'incorrect';
- return {cells,status};
+ return {cells,status,hasError};
 }
 function showPowerVerdict(work, scroll=false) {
  const {cells} = assessPowers(work.power[0],work.values);
@@ -3235,7 +3248,7 @@ function powerSteps(k) {
 
 let series = rootsSeries;
 const practiceType = document.getElementById('practice-type');
-function taskData(work) { return work.domain ?? work.power ?? work.point ?? work.coefficients; }
+function taskData(work) { return work.symmetry ?? work.domain ?? work.power ?? work.point ?? work.coefficients; }
 function pointText(point) { return '(' + point.join('; ').replaceAll('-', '−') + ')'; }
 
 function newPoints() {
@@ -3342,6 +3355,25 @@ function simplerParabolas() {
 const simplerPools = simplerParabolas();
 const simplerEquationKeys = new Set(simplerPools[2].map(item => equationKey(item.equation)));
 const integerEquationKeys = new Set(simplerPools[1].map(item => equationKey(item.equation)));
+// Reuse the integer-root exercises. Keep both outer intervals visible on the graph.
+const symmetryPool = simplerPools[1].filter(({rootCase,equation:[a,b,c]}) =>
+  rootCase === -1 && [4,-4].every(x => a*x*x+b*x+c !== 0)).map(({equation}) => ['symmetry', ...equation]);
+const initialSymmetry = [[1,-3,2],[-1,3,-2],[1,0,-1],[-1,0,1]].map(c => ['symmetry', ...c]);
+const symmetrySeries = {set:initialSymmetry, solved:new Set()};
+function validSymmetry(data) {
+  return Array.isArray(data) && data.length === 4 && symmetryPool.some(item => sameEquation(item,data));
+}
+function newSymmetrySet() {
+  const available = symmetryPool.filter(task => !symmetrySeries.set.some(old => sameEquation(old,task)));
+  const signs = [-1,-1,1,1];
+  return Array.from({length:4}, () => {
+    const opening = drawItem(signs);
+    const candidates = available.filter(task => Math.sign(task[1]) === opening);
+    const chosen = drawItem(candidates);
+    available.splice(available.indexOf(chosen),1);
+    return chosen;
+  });
+}
 function fitsLevel(equation, level) {
   if (level === 3 || firstIntegerSet.some(c => sameEquation(c, equation))) return true;
   return (level === 1 ? integerEquationKeys : simplerEquationKeys).has(equationKey(equation));
@@ -3373,7 +3405,7 @@ function parabolasForLevel(level) {
 }
 // PRACTICE_GENERATOR_END
 function newExerciseSet() {
-  series.set = series === domainSeries ? newDomainSet() : series === powerSeries ? newPowers() : series === pointSeries ? newPoints() : parabolasForLevel(rootsSeries.level);
+  series.set = series === symmetrySeries ? newSymmetrySet() : series === domainSeries ? newDomainSet() : series === powerSeries ? newPowers() : series === pointSeries ? newPoints() : parabolasForLevel(rootsSeries.level);
   series.solved.clear();
   startExercise(series.set[0]);
 }
@@ -3423,7 +3455,7 @@ function drawPracticeAxes() {
  const axes = document.getElementById('practice-axes');
  axes.replaceChildren();
  const maxY = series === domainSeries ? 8 : 4;
- const minY = series === rootsSeries ? -1 : -maxY;
+ const minY = series === rootsSeries || series === symmetrySeries ? -1 : -maxY;
  const bottom = practiceY(minY * practiceYUnit);
  const height = bottom - 18;
  const svg = document.getElementById('practice-graph');
@@ -3579,16 +3611,52 @@ vertexSolution.addEventListener('toggle', () => {
   vertexKey.textContent = 'V('+coordinates.join('; ')+')';
 });
 
+const signIntervals = document.getElementById('sign-intervals');
+const signFields = Array.from({length:3}, () => {
+  const label = document.createElement('label');
+  const interval = document.createElement('span');
+  const select = document.createElement('select');
+  for (const sign of ['','+','−']) select.add(new Option(sign || 'Izvēlies',sign));
+  label.append(interval, select);
+  signIntervals.append(label);
+  return select;
+});
+function intervalLabels(exercise) {
+  const [left,right] = [...exercise.roots].sort((a,b)=>a-b).map(exampleNumber);
+  return ['x < '+left, left+' < x < '+right, 'x > '+right];
+}
+function showSymmetryFeedback(work, scroll=false) {
+  const result = assessSymmetry(currentExercise,work.answer,work.signs);
+  const checked = work.status !== 'idle';
+  practiceAnswer.setAttribute('aria-invalid',String(checked && !result.axisOK));
+  signFields.forEach((field,i) => field.setAttribute('aria-invalid',String(checked && !result.signsOK[i])));
+  displayVerdict(work.status,scroll,checked ? result.hint : undefined);
+}
+function explainSymmetry(exercise) {
+  const [left,right] = [...exercise.roots].sort((a,b)=>a-b);
+  const [axis,value] = decimalVertex(exercise);
+  const px = practiceX(axis);
+  practiceMarks.append(svgElement('line',{x1:px,x2:px,y1:18,y2:practiceY(-1),stroke:'var(--axis)','stroke-width':2,'stroke-dasharray':'6 4'}));
+  practiceMarks.append(svgElement('text',{x:px+5,y:36,fill:'var(--text)','font-size':16},'x = '+exampleNumber(axis)));
+  const interval = intervalLabels(exercise);
+  const signs = symmetrySigns(exercise);
+  return 'Simetrijas ass: x = ('+exampleNumber(left)+' + '+ (right<0?'('+exampleNumber(right)+')':exampleNumber(right)) +') ÷ 2 = '+exampleNumber(axis)+'.\n'+
+    'f('+exampleNumber(axis)+') = '+exampleNumber(value)+', tāpēc starp saknēm grafiks atrodas '+(value<0?'zem':'virs')+' x ass.\n'+
+    interval.map((bounds,i)=>bounds+': '+signs[i]).join(' · ')+'. Pie pašām saknēm f(x) = 0.';
+}
 function displayWork(work) {
   // Vēstures uzdevums var nebūt pašreizējā komplektā. Tā dati pieder mēģinājumam.
   const isPoint = !!work.point;
   const powers = !!work.power, domain = !!work.domain;
+  const symmetry = !!work.symmetry;
   series = seriesOf(work);
+  practiceView.classList.toggle('symmetry-task',symmetry);
+  signIntervals.hidden = !symmetry;
   practiceView.classList.toggle('own-practice', !!work.own);
   document.getElementById('return-to-set').hidden = !work.own;
   document.getElementById('difficulty-label').hidden = series !== rootsSeries;
   difficultyChoice.value = String(rootsSeries.level);
-  setWorkshopFamily(series === rootsSeries ? 'parabola' : 'hyperbola');
+  setWorkshopFamily(work.coefficients || symmetry ? 'parabola' : 'hyperbola');
   practiceView.classList.toggle('power-task',powers);
   practiceView.classList.toggle('domain-task',domain);
   document.getElementById('excluded-label').hidden = !domain;
@@ -3602,14 +3670,22 @@ function displayWork(work) {
   document.getElementById('power-graph-controls').hidden = !powers;
   document.getElementById('power-table').hidden = !powers;
   for (const field of [practiceAnswer,practiceHelp,document.querySelector('label[for="practice-answer"]')]) field.hidden = powers;
-  practiceType.value = domain ? 'domain' : powers ? 'powers' : isPoint ? 'point' : 'roots';
+  practiceType.value = symmetry ? 'symmetry' : domain ? 'domain' : powers ? 'powers' : isPoint ? 'point' : 'roots';
   currentExercise = domain ? {domain:work.domain} : powers ? {power:work.power} : isPoint ? {point:work.point} : exerciseForWork(work);
-  document.getElementById('practice-title').textContent = domain ? domainTitle : powers ? powerTitle : isPoint ? 'Atrodi k pēc punkta' : work.own ? 'Mana formula' : 'Atrodi parabolas saknes';
+  document.getElementById('practice-title').textContent = symmetry ? 'Simetrijas ass un zīmju intervāli' : domain ? domainTitle : powers ? powerTitle : isPoint ? 'Atrodi k pēc punkta' : work.own ? 'Mana formula' : 'Atrodi parabolas saknes';
   document.querySelector('.practice-prompt').textContent = domain ? 'Kur grafiks šķērso x asi? Pie kuras x vērtības izteiksmi nevar aprēķināt?' : powers ? 'Aprēķini abu funkciju vērtības pie x = −2 un x = 2.' : isPoint ? 'Ievieto punkta koordinātas formulā y = k/x un aprēķini k.' : 'Atrodi attēlotās funkcijas reālās saknes.';
-  document.querySelector('label[for="practice-answer"]').textContent = isPoint ? 'Koeficients k' : 'Vienādojuma saknes';
-  checkButton.textContent = (powers || domain) ? 'Pārbaudīt' : isPoint ? 'Pārbaudīt k' : 'Pārbaudīt saknes';
-  noRealRoots.parentElement.hidden = isPoint || powers;
-  for (const element of practiceView.querySelectorAll('#discriminant-practice, #vertex-practice, #practice-hint, #practice-solution h4, #practice-disc, #practice-roots')) element.hidden = isPoint || powers || domain;
+  document.querySelector('label[for="practice-answer"]').textContent = symmetry ? 'Simetrijas ass x =' : isPoint ? 'Koeficients k' : 'Vienādojuma saknes';
+  checkButton.textContent = (symmetry || powers || domain) ? 'Pārbaudīt' : isPoint ? 'Pārbaudīt k' : 'Pārbaudīt saknes';
+  noRealRoots.parentElement.hidden = symmetry || isPoint || powers;
+  for (const element of practiceView.querySelectorAll('#discriminant-practice, #vertex-practice, #practice-hint, #practice-solution h4, #practice-disc, #practice-roots')) element.hidden = symmetry || isPoint || powers || domain;
+  if (symmetry) {
+    const [left,right] = [...currentExercise.roots].sort((a,b)=>a-b).map(exampleNumber);
+    document.querySelector('.practice-prompt').textContent = 'Saknes ir '+left+' un '+right+'. Nosaki simetrijas asi un funkcijas zīmi katrā intervālā.';
+    intervalLabels(currentExercise).forEach((bounds,i) => {
+      signFields[i].previousElementSibling.textContent = bounds;
+      signFields[i].value = work.signs[i];
+    });
+  }
   studentDiscriminant.value = work.discriminant;
   for (const radio of discriminantForm.elements.rootCount) radio.checked = radio.value === work.rootCount;
   document.getElementById('discriminant-practice').open = hasDiscriminantWork(work);
@@ -3641,7 +3717,7 @@ function displayWork(work) {
   }
   drawPracticeAxes();
   const scale = document.getElementById('practice-scale');
-  document.getElementById('practice-curve').setAttribute('stroke', series !== rootsSeries ? 'var(--hyperbola)' : 'var(--curve)');
+  document.getElementById('practice-curve').setAttribute('stroke', isPoint || domain || powers ? 'var(--hyperbola)' : 'var(--curve)');
   if (domain) {
     const k = work.domain[1];
     practiceFormula.textContent = answerEquation.textContent = document.getElementById('domain-equation').textContent = 'y = '+domainExpression(k);
@@ -3665,6 +3741,10 @@ function displayWork(work) {
   const expression = practiceDecimalCommas(polynomialText(currentExercise.coefficients));
   practiceFormula.textContent = work.own ? expression+' = 0' : 'y = '+expression;
   answerEquation.textContent = expression+' = 0';
+  if (symmetry) {
+    answerEquation.textContent = 'y = '+expression;
+    scale.textContent = 'Viena mazā rūtiņa ir 0,2 vienības uz abām asīm.';
+  }
   drawPracticeCurve(currentExercise);
   syncPracticeSolution();
 }
@@ -3672,7 +3752,7 @@ function displayWork(work) {
 function syncPracticeSolution() {
   const key = document.getElementById('practice-key');
   const open = practiceSolution.open;
-  practiceSolution.querySelector('summary').textContent = currentExercise.power || currentExercise.domain
+  practiceSolution.querySelector('summary').textContent = series === symmetrySeries || currentExercise.power || currentExercise.domain
     ? (open ? 'Paslēpt aprēķinu pa soļiem' : 'Parādīt aprēķinu pa soļiem') : open ? 'Paslēpt pareizo atbildi' : 'Parādīt pareizo atbildi';
   practiceMarks.replaceChildren();
   practiceMarks.setAttribute('visibility',open?'visible':'hidden');
@@ -3681,6 +3761,7 @@ function syncPracticeSolution() {
     return;
   }
   if (currentExercise.domain) { key.textContent = domainSteps(currentExercise.domain[1]); return; }
+  if (series === symmetrySeries) { key.textContent = explainSymmetry(currentExercise); return; }
   if (currentExercise.power) {
     key.textContent = powerSteps(currentExercise.power[0]);
     return;
@@ -3710,45 +3791,62 @@ function syncPracticeSolution() {
 }
 
 // PRACTICE_ANSWERS_BEGIN
+function symmetrySigns(exercise) {
+  return exercise.coefficients[0].n > 0n ? ['+','−','+'] : ['−','+','−'];
+}
+// An empty or malformed field has no mathematical verdict.
+function checkedNumber(text, expected) {
+  try { return practiceNumberEquals(parsePracticeNumber(text),expected); } catch { return null; }
+}
+function assessSymmetry(exercise, answer, signs) {
+  const axis = exactQuotient(decimalTimes(exercise.coefficients[1],-1n),decimalTimes(exercise.coefficients[0],2n));
+  const axisMatch = checkedNumber(answer,axis);
+  const axisOK = axisMatch === true, numeric = axisMatch !== null;
+  const signsOK = symmetrySigns(exercise).map((sign,i) => sign === signs[i]);
+  const hints = ['Pārbaudi zīmi pa kreisi no abām saknēm.', 'Pārbaudi, vai starp saknēm grafiks ir virs vai zem x ass.', 'Pārbaudi zīmi pa labi no abām saknēm.'];
+  const wrongSign = signsOK.findIndex((ok,i) => signs[i] && !ok);
+  const incorrect = (numeric && !axisOK) || wrongSign !== -1;
+  const status = incorrect ? 'incorrect' : !answer.trim() || signs.includes('') ? 'empty' : !numeric ? 'invalid' : 'correct';
+  const axisHint = axisOK ? 'Simetrijas ass ir pareiza.' : !answer.trim() ? 'Ievadi simetrijas asi.' : !numeric ? 'Ievadi asi kā skaitli.' : 'Pārbaudi abu sakņu vidējo vērtību.';
+  const signHint = wrongSign >= 0 ? hints[wrongSign] : signs.includes('') ? 'Izvēlies zīmi katrā intervālā.' : '';
+  return {status,axisOK,signsOK,hint:status === 'correct' ? undefined : [axisHint,signHint].filter(Boolean).join(' ')};
+}
 function pointK([x,y]) { return x * y; }
 function assessDiscriminant(exercise, input, rootCount) {
   const prompts = [];
-  let value;
-  try {
-    value = parsePracticeNumber(input);
-  } catch {
+  const correctD = checkedNumber(input,exercise.D);
+  const correctCount = rootCount === '' ? null : Number(rootCount) === exercise.roots.length;
+  const hasError = correctD === false || correctCount === false;
+  if (correctD === null) {
     prompts.push(input.trim() ? 'Pārbaudi D vērtības pierakstu.' : 'Ievadi aprēķināto D vērtību.');
   }
   if (rootCount === '') prompts.push('Izvēlies dažādo reālo sakņu skaitu.');
-  if (prompts.length) return {message:prompts.join(' '), invalid:value ? 'count' : 'D'};
+  if (prompts.length) return {message:prompts.join(' '), invalid:correctD === null ? 'D' : 'count', hasError};
 
   // Abus soļus salīdzinām ar pašreizējo vienādojumu neatkarīgi vienu no otra.
-  const correctD = practiceNumberEquals(value, exercise.D);
-  const correctCount = Number(rootCount) === exercise.roots.length;
   if (correctD && correctCount) return {message:'Pareizi!'};
-  if (correctD) return {message:'Diskriminants ir pareizs. Pārbaudi, ko tā zīme nozīmē sakņu skaitam.'};
-  if (correctCount) return {message:'Sakņu skaits ir pareizs. Pārbaudi b² un reizinājuma 4ac zīmi.'};
-  return {message:'Pārbaudi b² un reizinājuma 4ac zīmi. Pēc tam pēc diskriminanta zīmes nosaki sakņu skaitu.'};
+  if (correctD) return {hasError,message:'Diskriminants ir pareizs. Pārbaudi, ko tā zīme nozīmē sakņu skaitam.'};
+  if (correctCount) return {hasError,message:'Sakņu skaits ir pareizs. Pārbaudi b² un reizinājuma 4ac zīmi.'};
+  return {hasError,message:'Pārbaudi b² un reizinājuma 4ac zīmi. Pēc tam pēc diskriminanta zīmes nosaki sakņu skaitu.'};
 }
 function assessVertex(exercise, x, y) {
   const coordinates = exercise.exactVertex ?? decimalVertex(exercise).map(n => parseDecimal(String(n)));
-  const matches = [];
+  const matches = [x,y].map((input,i) => checkedNumber(input,coordinates[i]));
+  const hasError = matches.includes(false);
   for (const [i, input] of [x, y].entries()) {
-    try {
-      matches.push(practiceNumberEquals(parsePracticeNumber(input), coordinates[i]));
-    } catch {
+    if (matches[i] === null) {
       const label = i === 0 ? 'xᵥ' : 'yᵥ';
       const message = input.trim()
         ? 'Pārbaudi skaitļa pierakstu laukā ' + label + '.'
         : 'Ievadi skaitli laukā ' + label + '.';
-      return {message, invalid:i};
+      return {message, invalid:i, hasError};
     }
   }
   const [xCorrect, yCorrect] = matches;
   if (xCorrect && yCorrect) return {message:'Pareizi!'};
-  if (xCorrect) return {message:'x koordināta ir pareiza. Ievieto šo x funkcijā, lai atrastu y.'};
-  if (yCorrect) return {message:'y koordināta ir pareiza. Pārbaudi simetrijas asi.'};
-  return {message:'Vispirms aprēķini xᵥ = −b/(2a).'};
+  if (xCorrect) return {hasError,message:'x koordināta ir pareiza. Ievieto šo x funkcijā, lai atrastu y.'};
+  if (yCorrect) return {hasError,message:'y koordināta ir pareiza. Pārbaudi simetrijas asi.'};
+  return {hasError,message:'Vispirms aprēķini xᵥ = −b/(2a).'};
 }
 function parseLocalizedDecimal(text) {
   return parseDecimal(text.trim().replace('−', '-').replace(',', '.'));
@@ -3841,6 +3939,7 @@ const pendingWrites = new Set();
 const pendingRemovals = new Set();
 const notebook = document.getElementById('notebook');
 const workList = document.getElementById('work-list');
+const workFilter = document.getElementById('work-filter');
 const workStatus = document.getElementById('work-status');
 const storageWarning = document.getElementById('storage-warning');
 const dateFormat = new Intl.DateTimeFormat('lv-LV', {dateStyle:'medium', timeStyle:'short'});
@@ -3916,7 +4015,7 @@ function displaySubstitution(status) {
   showStudentPoints();
   substitutionPanel.open = false;
   substitutionLines.replaceChildren();
-  substitutionPanel.hidden = !!currentExercise.domain || !!currentExercise.power || !!currentExercise.point || practiceMode !== 'practice' || noRealRoots.checked ||
+  substitutionPanel.hidden = series === symmetrySeries || !!currentExercise.domain || !!currentExercise.power || !!currentExercise.point || practiceMode !== 'practice' || noRealRoots.checked ||
     (status !== 'correct' && status !== 'incorrect');
   studentPointSwitch.parentElement.hidden = substitutionPanel.hidden;
   if (substitutionPanel.hidden) return;
@@ -4006,12 +4105,13 @@ studentPointSwitch.addEventListener('change', () => {
 
 function displayVerdict(status, scroll = false, hint) {
   const state = status === 'empty' || status === 'invalid' ? 'input' : status;
-  const message = (practiceMode === 'practice' || status === 'invalid' || currentExercise.point || currentExercise.power || currentExercise.domain) && hint ? hint : feedbackMessages[status];
+  const message = (practiceMode === 'practice' || series === symmetrySeries || status === 'invalid' || currentExercise.point || currentExercise.power || currentExercise.domain) && hint ? hint : feedbackMessages[status];
   showPracticeFeedback(state, message, scroll);
   displaySubstitution(status);
   renderSetProgress();
 }
 function displayWorkVerdict(work) {
+  if (work.symmetry) { showSymmetryFeedback(work); return; }
   if (work.domain) { syncDomainFeedback(work); return; }
   if (work.power) { showPowerVerdict(work); return; }
   if (work.point) {
@@ -4028,13 +4128,11 @@ function makeId() {
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, '0')).join('');
 }
 function blankWork(values) {
-  const task = validDomain(values) ? {domain:values,excluded:''} : values.length === 1 ? {power:values,values:['','','','']} : values.length === 2 ? {point:values} : {coefficients:values};
+  const task = values[0] === 'symmetry' ? {symmetry:values,signs:['','','']} : validDomain(values) ? {domain:values,excluded:''} : values.length === 1 ? {power:values,values:['','','','']} : values.length === 2 ? {point:values} : {coefficients:values};
   return {kind:'draft', ...task, notes:'', answer:'', noRoots:false, status:'idle', ...emptyExtras, time:Date.now()};
 }
-function hasVertexWork(work) { return !!(work.vertexX || work.vertexY || work.vertexChecked); }
-function hasDiscriminantWork(work) { return !!(work.discriminant || work.rootCount !== '' || work.discriminantChecked); }
 function started(work) {
-  return !!(work.excluded || work.values?.some(Boolean) || work.notes || work.answer || work.noRoots || work.status !== 'idle' || hasVertexWork(work) || hasDiscriminantWork(work));
+  return !!(work.signs?.some(Boolean) || work.excluded || work.values?.some(Boolean) || work.notes || work.answer || work.noRoots || work.status !== 'idle' || hasVertexWork(work) || hasDiscriminantWork(work));
 }
 function forgetRecord(id) {
   records.delete(id);
@@ -4042,8 +4140,24 @@ function forgetRecord(id) {
   if (storedIds.has(id)) pendingRemovals.add(id);
 }
 // PRACTICE_RECORDS_BEGIN
+function hasVertexWork(work) { return !!(work.vertexX || work.vertexY || work.vertexChecked); }
+function hasDiscriminantWork(work) { return !!(work.discriminant || work.rootCount !== '' || work.discriminantChecked); }
 const emptyExtras = {vertexX:'', vertexY:'', vertexChecked:false, discriminant:'', rootCount:'', discriminantChecked:false};
 const statusLabels = {correct:'Pareizi!', incorrect:'Nepareizi', idle:'Nav pārbaudīts', empty:'Nav pārbaudīts', invalid:'Nav pārbaudīts'};
+function hasCheckedError(work) {
+  return work.hadErrors === true || currentAnswerHasError(work);
+}
+function currentAnswerHasError(work) {
+  if (work.status !== 'idle') {
+    if (work.domain) return assessDomain(work).hasError;
+    if (work.power) return assessPowers(work.power[0],work.values).hasError;
+    if (work.status === 'incorrect') return true;
+  }
+  if (!work.vertexChecked && !work.discriminantChecked) return false;
+  const exercise = exerciseForWork(work);
+  return !!((work.vertexChecked && assessVertex(exercise,work.vertexX,work.vertexY).hasError) ||
+    (work.discriminantChecked && assessDiscriminant(exercise,work.discriminant,work.rootCount).hasError));
+}
 function parseStored(text, limit) {
   if (typeof text !== 'string' || text.length > limit) return null;
   try { return JSON.parse(text); } catch { return null; }
@@ -4080,7 +4194,10 @@ function readRecord(text) {
   const r = parseStored(text, 30000);
   if (!r || !['draft','saved'].includes(r.kind)) return null;
   let ownExercise;
-  if ('own' in r) {
+  if ('symmetry' in r) {
+    if (!validSymmetry(r.symmetry) || ['own','domain','point','power','coefficients','slot'].some(key => key in r) ||
+        r.noRoots || !Array.isArray(r.signs) || r.signs.length !== 3 || !r.signs.every(s => ['','+','−'].includes(s))) return null;
+  } else if ('own' in r) {
     if (r.own !== true || 'domain' in r || 'point' in r || 'power' in r || 'slot' in r ||
         !Array.isArray(r.coefficients) || r.coefficients.length !== 3 ||
         !r.coefficients.every(s => typeof s === 'string' && s.length <= 256)) return null;
@@ -4099,11 +4216,12 @@ function readRecord(text) {
       typeof r.noRoots !== 'boolean' || typeof r.status !== 'string' || !Object.hasOwn(statusLabels, r.status) ||
       !Number.isSafeInteger(r.time) || r.time < 0 || r.time > 8640000000000000) return null;
   const c = r.coefficients;
+  if ('hadErrors' in r && typeof r.hadErrors !== 'boolean') return null;
   // Vecajā formātā vieta 4 apzīmēja atsevišķo ģenerēto piemēru. Paturam tā koeficientus.
   if ('slot' in r && (!c || c[0] !== 1 || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > legacyInitialSet.length ||
       (r.slot < legacyInitialSet.length && !sameEquation(legacyInitialSet[r.slot], c)))) return null;
   if (r.status !== 'idle') {
-    const verdict = r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
+    const verdict = r.symmetry ? assessSymmetry(exerciseForWork(r),r.answer,r.signs) : r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
     r.status = verdict.status;
   }
   // Veciem mēģinājumiem papildlauku nav. Saglabātu tekstu neapgriežam un nepārveidojam par skaitli.
@@ -4114,8 +4232,8 @@ function readRecord(text) {
     extras[key] = r[key];
   }
   if (!['','0','1','2'].includes(extras.rootCount)) return null;
-  if ((r.point || r.power || r.domain) && (hasVertexWork(extras) || hasDiscriminantWork(extras))) return null;
-  return {kind:r.kind, ...(r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
+  if ((r.point || r.power || r.domain || r.symmetry) && (hasVertexWork(extras) || hasDiscriminantWork(extras))) return null;
+  return {kind:r.kind, ...(r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
 }
 // PRACTICE_RECORDS_END
 
@@ -4132,12 +4250,13 @@ function mergeSetProgress(pointer) {
   merge(pointSeries, pointer?.pointSet, pointer?.pointSolved);
   merge(powerSeries, pointer?.powerSet, pointer?.powerSolved);
   merge(domainSeries, pointer?.domainSet, pointer?.domainSolved);
+  merge(symmetrySeries, pointer?.symmetrySet, pointer?.symmetrySolved);
 }
 function loadNotebook() {
   let pointer;
   let restoreRootAttempt = true;
   try {
-    pointer = parseStored(localStorage.getItem(activeKey), 1024);
+    pointer = parseStored(localStorage.getItem(activeKey), 2048);
     if (validSet(pointer?.set)) {
       // A set written before levels existed belongs to the original generator.
       rootsSeries.level = Object.hasOwn(pointer, 'level') ? readLevel(pointer.level) : 3;
@@ -4145,6 +4264,9 @@ function loadNotebook() {
       else restoreRootAttempt = false;
     }
     if (validPointSet(pointer?.pointSet)) pointSeries.set = pointer.pointSet;
+    const symmetrySet = pointer?.symmetrySet;
+    if (Array.isArray(symmetrySet) && symmetrySet.length === 4 && symmetrySet.every(validSymmetry) &&
+        new Set(symmetrySet.map(equationKey)).size === 4 && symmetrySet.some(c=>c[1]>0) && symmetrySet.some(c=>c[1]<0)) symmetrySeries.set = symmetrySet;
     const domainSet = pointer?.domainSet;
     if (Array.isArray(domainSet) && domainSet.length===4 && domainSet.every(validDomain) &&
         new Set(domainSet.map(equationKey)).size===4 && domainSet.some(([,k])=>k===4) &&
@@ -4172,6 +4294,7 @@ function loadNotebook() {
   if (records.get(pointer?.lastPoint)?.point) pointSeries.lastId = pointer.lastPoint;
   if (records.get(pointer?.lastDomain)?.domain) domainSeries.lastId = pointer.lastDomain;
   if (records.get(pointer?.lastPower)?.power) powerSeries.lastId = pointer.lastPower;
+  if (records.get(pointer?.lastSymmetry)?.symmetry) symmetrySeries.lastId = pointer.lastSymmetry;
   if (records.has(pointer?.id) && (restoreRootAttempt || !records.get(pointer.id).coefficients)) {
     activeId = pointer.id;
     practiceMode = pointer.mode === 'answer' ? 'answer' : 'practice';
@@ -4193,10 +4316,11 @@ function persistWork() {
       storedIds.add(id);
       pendingWrites.delete(id);
     }
-    mergeSetProgress(parseStored(localStorage.getItem(activeKey), 1024));
+    mergeSetProgress(parseStored(localStorage.getItem(activeKey), 2048));
     localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, lastRoots:rootsSeries.lastId, lastPoint:pointSeries.lastId,
       level:rootsSeries.level, set:rootsSeries.set, solved:[...rootsSeries.solved], pointSet:pointSeries.set, pointSolved:[...pointSeries.solved],
       powerSet:powerSeries.set, powerSolved:[...powerSeries.solved], lastPower:powerSeries.lastId,
+      symmetrySet:symmetrySeries.set, symmetrySolved:[...symmetrySeries.solved], lastSymmetry:symmetrySeries.lastId,
       domainSet:domainSeries.set, domainSolved:[...domainSeries.solved], lastDomain:domainSeries.lastId}));
     renderSetProgress();
     for (const id of pendingRemovals) {
@@ -4216,7 +4340,7 @@ function persistWork() {
 function switchPracticeMode(mode) {
   if (isPowerSumFamily(workshop.dataset.family)) {
     // Power sums belong to the explorer. Resume the last practice family.
-    setWorkshopFamily(series === rootsSeries ? 'parabola' : 'hyperbola');
+    setWorkshopFamily(series === rootsSeries || series === symmetrySeries ? 'parabola' : 'hyperbola');
   }
   switchPracticeSeries(workshop.dataset.family);
   if (practiceMode !== mode) {
@@ -4257,6 +4381,7 @@ function editWork(status, scroll = false, hint) {
   const changed = updateDraft({notes:notesBox.value, answer:practiceAnswer.value, noRoots:noRealRoots.checked, status,
     ...(currentExercise.domain ? {excluded:excludedField.value} : {})});
   if (currentExercise.domain) syncDomainFeedback(activeWork());
+  if (series === symmetrySeries) showSymmetryFeedback(activeWork());
   // Atkārtoti pārbaudot vecu pareizu mēģinājumu, progress var būt jauns.
   if (scroll && !changed) persistWork();
 }
@@ -4265,7 +4390,10 @@ function updateDraft(changes) {
   if (Object.entries(changes).every(([key, value]) => previous[key] === value)) return false;
   // Saglabāts mēģinājums ir momentuzņēmums. Turpmākie labojumi pieder jaunam melnrakstam.
   if (previous.kind === 'saved') activeId = makeId();
-  records.set(activeId, {...previous, ...changes, kind:'draft', time:Date.now()});
+  const draft = {...previous, ...changes, kind:'draft', time:Date.now()};
+  // An explicit retry starts blank. Within a draft, keep evidence of a checked mistake after edits.
+  draft.hadErrors = (previous.kind === 'draft' && hasCheckedError(previous)) || currentAnswerHasError(draft);
+  records.set(activeId, draft);
   pendingWrites.add(activeId);
   workStatus.textContent = '';
   persistWork();
@@ -4286,9 +4414,11 @@ function saveAttempt() {
 function renderNotebook() {
   if (!notebook.open) return;
   workList.replaceChildren();
-  const items = [...records].filter(([id,r]) => r.kind === 'saved' || (id !== activeId && started(r)))
+  const errorsOnly = workFilter.value === 'errors';
+  const items = [...records].filter(([id,r]) => errorsOnly ? r.kind === 'saved' && hasCheckedError(r) :
+    r.kind === 'saved' || (id !== activeId && started(r)))
     .sort((a,b) => b[1].time - a[1].time);
-  if (!items.length) { workList.textContent = 'Šeit parādīsies melnraksti un saglabātie mēģinājumi.'; return; }
+  if (!items.length) { workList.textContent = errorsOnly ? 'Nav saglabātu mēģinājumu ar kļūdām' : 'Šeit parādīsies melnraksti un saglabātie mēģinājumi.'; return; }
   // Tikai saglabāts pareizs mēģinājums noslēdz šī vienādojuma atkārtošanu.
   const solvedEquations = new Set();
   for (const [, work] of items) {
@@ -4297,7 +4427,7 @@ function renderNotebook() {
   for (const [id,r] of items) {
     const card = document.createElement('article');
     const title = document.createElement('h3');
-    title.textContent = r.domain ? 'y = '+domainExpression(r.domain[1]) : r.power ? powerRows.map(e=>powerText(r.power[0],e)).join(' un ') : r.point ? 'y = k/x · punkts ' + pointText(r.point) : practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
+    title.textContent = r.symmetry ? 'Simetrijas ass un zīmju intervāli · y = '+practiceDecimalCommas(polynomialText(exerciseForWork(r).coefficients)) : r.domain ? 'y = '+domainExpression(r.domain[1]) : r.power ? powerRows.map(e=>powerText(r.power[0],e)).join(' un ') : r.point ? 'y = k/x · punkts ' + pointText(r.point) : practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
     if (r.own) title.textContent = 'Mana formula · ' + title.textContent;
     const meta = document.createElement('p');
     meta.className = 'hint';
@@ -4312,6 +4442,25 @@ function renderNotebook() {
     if (r.domain) answer.textContent = 'Saknes: '+(r.noRoots?'Nav reālu sakņu':r.answer || '—')+
       ' · Izslēgtā x vērtība: '+(r.excluded || '—');
     card.append(title, meta, notes, answer);
+    if (r.coefficients && r.status === 'incorrect') {
+      const exercise = exerciseForWork(r);
+      const {hint} = assessAnswer(exercise.exactRoots ?? exercise.roots,r.answer,r.noRoots);
+      if (hint) { const feedback = document.createElement('p'); feedback.textContent = hint; card.append(feedback); }
+    }
+    if (r.symmetry) {
+      const exercise = exerciseForWork(r);
+      answer.textContent = ['Simetrijas ass x = '+(r.answer || '—'),
+        ...intervalLabels(exercise).map((bounds,i)=>bounds+': '+(r.signs[i] || '—'))].join('\n');
+      if (r.status !== 'idle') {
+        const hint = assessSymmetry(exercise,r.answer,r.signs).hint;
+        if (hint) { const feedback = document.createElement('p'); feedback.textContent = hint; card.append(feedback); }
+      }
+    }
+    if (r.hadErrors && !currentAnswerHasError(r)) {
+      const history = document.createElement('p');
+      history.textContent = 'Šajā mēģinājumā iepriekš bija pārbaudīta kļūdaina atbilde.';
+      card.append(history);
+    }
     const vertexStarted = hasVertexWork(r), discriminantStarted = hasDiscriminantWork(r);
     if (vertexStarted || discriminantStarted) {
       const exercise = exerciseForWork(r);
@@ -4330,9 +4479,10 @@ function renderNotebook() {
         card.append(disc);
       }
     }
-    const canRetry = (r.status === 'incorrect' || (r.status === 'idle' && (vertexStarted || discriminantStarted))) &&
-      !solvedEquations.has(equationKey(taskData(r)));
-    if ((r.coefficients || r.power || r.domain) && r.kind === 'saved') {
+    const canRetry = errorsOnly || ((r.symmetry || vertexStarted || discriminantStarted) && hasCheckedError(r)) ||
+      ((hasCheckedError(r) || (r.status === 'idle' && (vertexStarted || discriminantStarted))) &&
+      !solvedEquations.has(equationKey(taskData(r))));
+    if (r.kind === 'saved') {
       const open = document.createElement('button');
       open.type = 'button';
       open.className = 'work-button';
@@ -4357,10 +4507,14 @@ function renderNotebook() {
   }
 }
 function resetNotebook() {
+  workFilter.value = 'all';
   records.clear(); storedIds.clear(); pendingWrites.clear(); pendingRemovals.clear();
   rootsSeries.lastId = pointSeries.lastId = powerSeries.lastId = undefined;
   domainSeries.lastId = undefined;
   domainSeries.set = initialDomain;
+  symmetrySeries.lastId = undefined;
+  symmetrySeries.set = initialSymmetry;
+  symmetrySeries.solved.clear();
   domainSeries.solved.clear();
   powerSeries.set = initialPowers;
   powerSeries.solved.clear();
@@ -4391,6 +4545,7 @@ function clearLearningData() {
   }
 }
 notebook.addEventListener('toggle', renderNotebook);
+workFilter.addEventListener('change', renderNotebook);
 // Citas cilnes mēģinājumi parādās sarakstā. Paralēli iesākts labojums paliek atsevišķs.
 window.addEventListener('storage', event => {
   if (event.key === null || (event.key === activeKey && event.newValue === null)) {
@@ -4399,7 +4554,7 @@ window.addEventListener('storage', event => {
     return;
   }
   if (event.key === activeKey) {
-    mergeSetProgress(parseStored(event.newValue, 1024));
+    mergeSetProgress(parseStored(event.newValue, 2048));
     renderSetProgress();
     return;
   }
@@ -4428,7 +4583,8 @@ document.getElementById('save-work').addEventListener('click', saveAttempt);
 document.getElementById('clear-work').addEventListener('click', clearLearningData);
 
 function switchPracticeSeries(family) {
-  const target = family === 'domain' || (family === 'hyperbola' && series === domainSeries) ? domainSeries :
+  const target = family === 'symmetry' || (family === 'parabola' && series === symmetrySeries) ? symmetrySeries :
+    family === 'domain' || (family === 'hyperbola' && series === domainSeries) ? domainSeries :
     family === 'powers' || (family === 'hyperbola' && series === powerSeries) ? powerSeries :
     family === 'hyperbola' || family === 'point' ? pointSeries : rootsSeries;
   if (series === target) return;
@@ -4496,6 +4652,14 @@ noRealRoots.addEventListener('change', () => {
 });
 const checkButton = document.getElementById('practice-check');
 checkButton.addEventListener('click', () => {
+  if (series === symmetrySeries) {
+    const work = activeWork(), result = assessSymmetry(currentExercise,work.answer,work.signs);
+    if (result.status === 'correct' && practiceChoice.selectedIndex >= 0) series.solved.add(practiceChoice.selectedIndex);
+    if (!updateDraft({status:result.status})) persistWork();
+    showSymmetryFeedback(activeWork(),true);
+    learningAnalytics?.action('check-answer');
+    return;
+  }
   if (currentExercise.power) {
     const work = activeWork(), {status} = assessPowers(work.power[0],work.values);
     if (status==='correct' && practiceChoice.selectedIndex>=0) series.solved.add(practiceChoice.selectedIndex);
@@ -4521,6 +4685,10 @@ checkButton.addEventListener('click', () => {
   if (status === 'correct' && practiceChoice.selectedIndex >= 0) series.solved.add(practiceChoice.selectedIndex);
   editWork(status, true, hint);
   learningAnalytics?.action('check-answer');
+});
+for (const field of signFields) field.addEventListener('change', () => {
+  updateDraft({signs:signFields.map(select=>select.value),status:'idle'});
+  showSymmetryFeedback(activeWork());
 });
 asymptoteSwitch.addEventListener('change',toggleSlant);
 excludedField.addEventListener('input',()=>editWork('idle'));
