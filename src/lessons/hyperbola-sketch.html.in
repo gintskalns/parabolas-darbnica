@@ -5,9 +5,9 @@
       <legend>Kura skice atbilst formulai <strong>y = 2/x</strong>?</legend>
       <div class="sketch-pair">
         <label><span><input type="radio" name="sketch" value="A" aria-describedby="sketch-desc-A"> Skice A</span>
-          <svg viewBox="0 0 160 152" role="img" aria-labelledby="sketch-desc-A"></svg></label>
+          <svg viewBox="0 -16 160 168" role="img" aria-labelledby="sketch-desc-A"></svg></label>
         <label><span><input type="radio" name="sketch" value="B" aria-describedby="sketch-desc-B"> Skice B</span>
-          <svg viewBox="0 0 160 152" role="img" aria-labelledby="sketch-desc-B"></svg></label>
+          <svg viewBox="0 -16 160 168" role="img" aria-labelledby="sketch-desc-B"></svg></label>
       </div>
     </fieldset>
     <fieldset class="sketch-reasons">
