@@ -31,7 +31,8 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
       const submit=page.getByRole('button',{name:'Rādīt risinājumu',exact:true});
       for(const field of [entry,submit]){
         const box=await field.boundingBox();
-        assert.ok(box && box.y>=0 && box.y+box.height<=page.viewportSize().height,'Entry fits the initial screen');
+        assert.ok(box && box.y>=0 && box.y+box.height<=page.viewportSize().height,
+          'Entry fits the initial screen: '+await field.getAttribute('id')+' '+JSON.stringify(box)+' in '+JSON.stringify(page.viewportSize()));
       }
       assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
       const solve=async expr=>{await entry.fill(expr);await entry.press('Enter');};
