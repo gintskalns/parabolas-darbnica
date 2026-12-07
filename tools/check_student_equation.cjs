@@ -136,6 +136,43 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
   }
 });
 
+test('The same fractional roots are graded and checked exactly in both lessons', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({offline:true});
+  await page.goto(url.href);
+  const entry = page.getByLabel('Ieraksti savu uzdevumu', {exact:true});
+  await entry.fill('y = 3x² − x');
+  await entry.press('Enter');
+  await page.getByRole('button', {name:'Risināt pašam', exact:true}).click();
+
+  const practiceAnswer = page.locator('#practice-answer');
+  const practiceCheck = page.locator('#practice-check');
+  const retry = 'Viena sakne ir pareiza. Pārbaudi otru.';
+  await practiceAnswer.fill('0; 1/2');
+  await practiceCheck.click();
+  assert.equal(await page.locator('#practice-feedback').innerText(), retry);
+  await practiceAnswer.fill('0; 1/3');
+  await practiceCheck.click();
+  assert.equal(await page.locator('#practice-feedback').innerText(), 'Pareizi!');
+  await page.locator('#practice-substitution summary').click();
+  await page.locator('#substitution-lines').getByText('f(1/3) = 3·(1/3)² − (1/3) = 0 — ir sakne.', {exact:true}).waitFor();
+
+  await entry.fill('3x² − x = 0');
+  await entry.press('Enter');
+  const equationAnswer = page.getByLabel('Manas saknes');
+  await equationAnswer.fill('0; 1/2');
+  await equationAnswer.press('Enter');
+  assert.equal(await page.locator('#equation-feedback').innerText(), retry);
+  await equationAnswer.fill('0; 1/3');
+  await equationAnswer.press('Enter');
+  assert.equal(await page.locator('#equation-feedback').innerText(), 'Pareizi!');
+  await page.locator('#equation-solution summary').click();
+  await page.locator('#equation-steps').getByText(
+    'Pārbaude pie x = 1/3: kreisā puse 3·(1/3)² − (1/3) = 0, labā puse 0 = 0.', {exact:true}
+  ).waitFor();
+});
+
 const workshopPath = '/parabolas-darbnica/';
 const workshopAddress = 'https://gintskalns.github.io'+workshopPath;
 const collector = 'https://gateway.umami.is/api/send';

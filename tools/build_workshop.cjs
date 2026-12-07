@@ -9,11 +9,17 @@ const root = path.join(__dirname, '..');
 const template = fs.readFileSync(path.join(root, 'src', 'workshop.html.in'), 'utf8');
 const output = path.join(root, 'index.html');
 
+// The two quadratic sections occupy different positions in the standalone script.
+const quadratic = fs.readFileSync(path.join(root, 'src/core/quadratic.js'), 'utf8')
+  .split('// @section rational-roots\n');
+if (quadratic.length !== 2) throw new Error('Expected one rational-roots section in core/quadratic.js');
+
 // Each source replaces one complete marker line and supplies its own trailing newline.
 let assembled = template;
-for (const [file, marker] of [
+for (const [file, marker, section] of [
   ['core/decimal.js', '// @include core/decimal.js'],
-  ['core/quadratic.js', '// @include core/quadratic.js'],
+  ['core/quadratic.js', '// @include core/quadratic.js#decimal', quadratic[0]],
+  ['core/quadratic.js', '// @include core/quadratic.js#rational-roots', quadratic[1]],
   ['core/polynomial-parser.js', '// @include core/polynomial-parser.js'],
   ['lessons/hyperbola-determinant.html.in', '<!-- @include lessons/hyperbola-determinant.html.in -->'],
   ['lessons/hyperbola-determinant.css', '/* @include lessons/hyperbola-determinant.css */'],
@@ -36,7 +42,7 @@ for (const [file, marker] of [
 ]) {
   const parts = assembled.split(marker + '\n');
   if (parts.length !== 2) throw new Error('Expected one workshop include for ' + file);
-  assembled = parts.join(fs.readFileSync(path.join(root, 'src', file), 'utf8'));
+  assembled = parts.join(section ?? fs.readFileSync(path.join(root, 'src', file), 'utf8'));
 }
 const html = Buffer.from(assembled, 'utf8');
 

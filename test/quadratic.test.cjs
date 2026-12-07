@@ -40,3 +40,15 @@ test('Standalone quadratic value: 0.1x² + 0.2x at x = 0.1 is exactly 0.021', ()
   // Compare exact decimal parts without converting the result to Number.
   assert.deepEqual(value, core.parseDecimal('0.021'));
 });
+
+test('Standalone rational roots preserve the plus/minus branch order and exact thirds', () => {
+  const core = loadQuadraticCore();
+  const analysis = core.decimalAnalysis(['3', '-1', '0']);
+  const roots = core.rationalQuadraticRoots(analysis, core.rationalRadical(analysis.D));
+
+  // Compare exact numerators, decimal exponents and denominators before any display sorting.
+  assert.deepEqual(Array.from(roots, ({n, e, denominator}) => [n, e, denominator]), [
+    [1n, 0, 3n],
+    [0n, 0, 1n],
+  ]);
+});
