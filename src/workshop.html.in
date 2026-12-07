@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-3rCc8N7X36nBvQflcbG+snZJGIXm98OKwoAifEIR91g='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-X/9ENYqRJHcOhxD8ugg/kARkPi6o5+u+326wNas9Dng='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -894,7 +894,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <p class="hint" id="clear-work-status" role="status"></p>
   <h3>Lietošanas statistika</h3>
   <p>Publiskajā darbnīcā Umami uzskaita lapas skatījumus un tādas darbības kā vingrinājumu ģenerēšana, atbilžu pārbaude un špikera atvēršana. Tas saņem arī ekrāna izmēru, mācību režīmu un tajā pavadīto laiku, kamēr cilne ir redzama. Vienādojumus, atbildes un pierakstus Umami nesūta.</p>
-  <div id="analytics-settings">
+  <div id="analytics-settings" hidden>
     <label class="fit-choice"><input type="checkbox" id="analytics-opt-out" autocomplete="off" aria-describedby="analytics-status"> Neuzskaitīt šo pārlūku</label>
     <p id="analytics-status" class="hint" role="status"></p>
   </div>
@@ -912,6 +912,7 @@ const learningAnalytics = (() => {
 
   const analyticsOptions = new URLSearchParams(location.search).getAll('analytics');
   const settingsPage = analyticsOptions.includes('settings');
+  document.getElementById('analytics-settings').hidden = !settingsPage;
   const optOut = document.getElementById('analytics-opt-out');
   const status = document.getElementById('analytics-status');
   const excludedLink = settingsPage || analyticsOptions.includes('off');
