@@ -81,6 +81,8 @@ test('Choose a sketch and correct the explanation for y = 2/x', async t => {
       const reason = value=>dialog.locator('input[name="reason"][value="'+value+'"]');
       const check = dialog.getByRole('button',{name:'Pārbaudīt'});
       const note = dialog.getByRole('status');
+      const example = dialog.locator('#sketch-example');
+      assert.ok(await example.isHidden());
       await check.click();
       assert.match(await note.innerText(),/Izvēlies skici/);
       await choice(wrong).check();
@@ -92,11 +94,17 @@ test('Choose a sketch and correct the explanation for y = 2/x', async t => {
       assert.equal(await note.innerText(),'Skice ir pareiza. Pārbaudi, vai 2 var dalīt ar 0.');
       assert.ok(await choice(correct).isChecked());
       await reason('division').check();
+      assert.ok(await example.isHidden());
       await check.click();
       assert.equal(await dialog.locator('#sketch-feedback').innerText(),'Pareizi!');
-      const illustration = await dialog.locator('#sketch-example').innerText();
-      assert.match(illustration,/x = −0,1 iegūst y = −20.*x = 0,1 iegūst y = 20/);
-      assert.match(illustration,/kreisais zars iet lejup, bet labais — augšup/);
+      assert.ok(await choice(correct).isChecked());
+      assert.ok(await example.isVisible());
+      // Check the rendered lines so that hidden text or joined equations cannot pass.
+      assert.deepEqual((await example.innerText()).split('\n'), [
+        'Pie x = −0,1: 2 ÷ (−0,1) = −20',
+        'Pie x = 0,1: 2 ÷ 0,1 = 20',
+        'Tuvojoties nullei, kreisais zars iet lejup, bet labais — augšup.',
+      ], width + ' px, correct sketch ' + correct);
       await dialog.getByRole('button',{name:'Atgriezties pie vingrinājumiem'}).click();
       assert.equal(await picker.inputValue(),'point');
     }

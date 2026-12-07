@@ -18,7 +18,11 @@
     <button class="primary-action" type="submit">Pārbaudīt</button>
     <div role="status" aria-atomic="true">
       <p id="sketch-feedback"></p>
-      <p id="sketch-example" hidden>Pie x = −0,1 iegūst y = −20, bet pie x = 0,1 iegūst y = 20. Tuvojoties nullei, kreisais zars iet lejup, bet labais — augšup.</p>
+      <p id="sketch-example" hidden>
+        Pie x = −0,1: 2 ÷ (−0,1) = −20<br>
+        Pie x = 0,1: 2 ÷ 0,1 = 20<br>
+        Tuvojoties nullei, kreisais zars iet lejup, bet labais — augšup.
+      </p>
     </div>
   </form>
   <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
