@@ -25,3 +25,32 @@ function decimalRoots(analysis){
 function exactPolynomialValue([a,b,c],x){
  return decimalAdd(decimalAdd(decimalMultiply(a,decimalMultiply(x,x)),decimalMultiply(b,x)),c);
 }
+// @section rational-roots
+// Newton iteration with integer division. A decimal has a rational square root
+// exactly when its significand is a square after making the exponent even.
+function rationalRadical(D) {
+  if (D.n === 0n) return D;
+  const odd = Math.abs(D.e % 2);
+  const n = D.n * (odd ? 10n : 1n);
+  let root = 1n << BigInt(Math.ceil(n.toString(2).length / 2));
+  for (;;) {
+    const next = (root + n / root) / 2n;
+    if (next >= root) break;
+    root = next;
+  }
+  return root * root === n ? decimalNormalize(root, (D.e - odd) / 2) : null;
+}
+function exactQuotient(top, bottom) {
+  const scale = top.e - bottom.e;
+  let n = top.n * decimalPower(Math.max(0,scale));
+  let d = bottom.n * decimalPower(Math.max(0,-scale));
+  if (d < 0n) { n = -n; d = -d; }
+  const gcd = decimalGcd(n < 0n ? -n : n, d);
+  return {...decimalNormalize(n/gcd,0), denominator:d/gcd};
+}
+function rationalQuadraticRoots({coefficients:[a,b], sign}, radical) {
+  const minusB = decimalTimes(b,-1n), divisor = decimalTimes(a,2n);
+  const roots = [exactQuotient(decimalAdd(minusB,radical),divisor)];
+  if (sign > 0) roots.push(exactQuotient(decimalAdd(minusB,decimalTimes(radical,-1n)),divisor));
+  return roots;
+}
