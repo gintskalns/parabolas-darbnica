@@ -9,7 +9,7 @@ const core = vm.createContext({});
 for (const name of ['EXACT_DECIMAL','PRACTICE_EXERCISE','PRACTICE_ANSWERS']) {
   vm.runInContext(app.split('// '+name+'_BEGIN')[1].split('// '+name+'_END')[0],core);
 }
-vm.runInContext(app.slice(app.indexOf('const superscriptDigits'),app.indexOf('function clearFormulaFeedback')),core);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'..','src','core','polynomial-parser.js'),'utf8'),core);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'..','src','lessons','equation.js'),'utf8'),core);
 const cases = [
   ['T01','x²=4',16,[-2,2]], ['T02','x²=2x+3',16,[-1,3]], ['T03','2x²−3x+1=0',1,[0.5,1]],
