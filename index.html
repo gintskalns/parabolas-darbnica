@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-pnxb18AwvvOhEQLgxGhQzuikuTwA8AE2pt93HtIX4lQ='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-UhF6Xj+nN9V4XfjQCkRWvCuZiC2GtkqJO9t7/AWBVPY='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -434,6 +434,22 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #sketch-feedback { font-weight: 650; }
 #sketch-feedback:empty { display: none; }
 #sketch-lesson form[method="dialog"] { margin-top: .75rem; }
+.parabola-game {
+  box-sizing: border-box; width: min(32rem, calc(100% - 1rem)); max-height: 94dvh;
+  padding: clamp(12px, 3vw, 22px); border: 1px solid var(--control-border);
+  border-radius: 12px; background: var(--surface); color: var(--text);
+}
+.parabola-game::backdrop { background: rgb(0 0 0 / 45%); }
+.parabola-game h2 { margin: 0 0 .45em; }
+.parabola-game p { margin: .6em 0; }
+.parabola-game .game-graph { width: 100%; max-height: 38dvh; display: block; background: var(--plot); }
+.game-graph text { font-size: 15px; }
+.parabola-game fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: .65em; border: 0; margin: .6em 0; padding: 0; }
+.parabola-game legend, #guess-form > label, #sketch-fix-label { display: block; margin: .4em 0; font-weight: 650; }
+#guess-form input { width: 100%; margin-bottom: .5em; }
+.parabola-game [role="status"]:not(:empty) { padding: .6em .8em; background: var(--surface-tinted); border-radius: 8px; }
+.parabola-game form[method="dialog"] { margin-top: .75em; }
+#sketch-repair select { max-width: 100%; margin-bottom: .5em; }
 #task-entry { margin-top:12px; }
 #task-entry input { flex:1 1 11rem; }
 #task-error { color:var(--error-text); }
@@ -1012,6 +1028,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <select id="practice-type" data-guided aria-label="Vingrinājuma veids">
         <option value="roots">Parabola · atrodi saknes</option>
         <option value="symmetry">Parabola · Simetrijas ass un zīmju intervāli</option>
+        <option value="guess">Parabola · Uzmini formulu pēc grafika</option>
+        <option value="basket">Parabola · Iemet bumbu grozā</option>
         <option value="point">Hiperbola · Atrodi k pēc punkta</option>
         <option value="shift">Hiperbola · Pārbīdi hiperbolu</option>
         <option value="sketch">Hiperbola · Atrodi kļūdu grafikā</option>
@@ -1099,6 +1117,55 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       </p>
     </div>
   </form>
+  <form id="sketch-repair" hidden>
+    <label for="sketch-fix" id="sketch-fix-label"></label>
+    <select id="sketch-fix" required>
+      <option value="">Izvēlies labojumu</option>
+      <option value="point">Pievienot punktu koordinātu sākumpunktā</option>
+      <option value="remove">Noņemt nogriezni starp zariem</option>
+    </select>
+    <button class="primary-action">Labot skici</button>
+    <p id="sketch-repair-result" role="status"></p>
+  </form>
+  <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
+</dialog>
+<dialog id="guess-lesson" class="parabola-game" aria-labelledby="guess-title">
+  <h2 id="guess-title">Uzmini formulu pēc grafika</h2>
+  <p>1. pakāpe. Nosaki parabolas formulu, ja a = 1 vai a = −1.</p>
+  <svg class="game-graph" viewBox="0 0 350 280" role="img" aria-label="Parabola ar atzīmētu virsotni un krustpunktu ar y asi">
+    <defs><clipPath id="guess-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
+    <g id="guess-grid"></g><g id="guess-axes" fill="var(--axis-label)"></g>
+    <path id="guess-curve" clip-path="url(#guess-window)" fill="none" stroke="var(--curve)" stroke-width="3"></path>
+    <g id="guess-points"></g>
+  </svg>
+  <form id="guess-form">
+    <label for="guess-formula">Tava formula</label>
+    <input id="guess-formula" maxlength="160" placeholder="y = …" autocomplete="off" required>
+    <button class="primary-action">Pārbaudīt</button>
+    <button type="button" class="coefficient-reset" id="guess-next">Nākamais grafiks</button>
+  </form>
+  <p role="status" id="guess-result"></p>
+  <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
+</dialog>
+<dialog id="basket-lesson" class="parabola-game" aria-labelledby="basket-title">
+  <h2 id="basket-title">Iemet bumbu grozā</h2>
+  <label for="basket-level">Līmenis</label>
+  <select id="basket-level"><option>1</option><option>2</option><option>3</option></select>
+  <p id="basket-target"></p>
+  <svg class="game-graph" viewBox="0 0 350 280" role="img" aria-label="Metiena laukums ar sākumpunktu un grozu">
+    <defs><clipPath id="basket-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
+    <g id="basket-grid"></g><g id="basket-axes" fill="var(--axis-label)"></g>
+    <path id="basket-curve" clip-path="url(#basket-window)" fill="none" stroke="var(--curve)" stroke-width="3"></path>
+    <g id="basket-points"></g>
+  </svg>
+  <form id="basket-form">
+    <fieldset><legend>Izvēlies metiena virsotni (p; q)</legend>
+      <label>p <select id="basket-p"></select></label>
+      <label>q <select id="basket-q"><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <button class="primary-action">Mest</button>
+    </fieldset>
+  </form>
+  <p role="status" id="basket-result"></p>
   <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
 </dialog>
   <div class="practice-layout">
@@ -5904,7 +5971,26 @@ const openSketchLesson = (() => {
   const form = dialog.querySelector('#sketch-form');
   const feedback = dialog.querySelector('#sketch-feedback');
   const example = dialog.querySelector('#sketch-example');
+  const repair = dialog.querySelector('#sketch-repair');
+  const repairResult = dialog.querySelector('#sketch-repair-result');
   let correctSketch;
+  let wrongGraph;
+  function resetRepair() {
+    repair.hidden = true;
+    repair.reset();
+    repairResult.textContent = '';
+  }
+  repair.addEventListener('submit', event => {
+    event.preventDefault();
+    if (repair.elements['sketch-fix'].value !== 'remove') {
+      repairResult.textContent = 'Pie x = 0 funkcija nav definēta. Kas šķērso y asi?';
+      return;
+    }
+    drawSketch(wrongGraph, correctSketch === 'A' ? 'B' : 'A', false);
+    repairResult.textContent = 'Izlabots! Pie y ass zari ir atdalīti.';
+    repair.querySelector('button').disabled = true;
+    repair.querySelector('select').disabled = true;
+  });
 
   function drawSketch(svg, letter, connected) {
     const view = {xMin:-3, xMax:3, yMin:-3, yMax:3};
@@ -5946,19 +6032,169 @@ const openSketchLesson = (() => {
     else {
       feedback.textContent = 'Pareizi!';
       example.hidden = false;
+      repair.hidden = false;
+      // Keep the original answer while the student edits the other drawing.
+      for (const field of form.querySelectorAll('fieldset,button')) field.disabled = true;
     }
   });
 
   return () => {
     practiceType.value = 'point';
+    for (const field of dialog.querySelectorAll('fieldset,button,select')) field.disabled = false;
+    resetRepair();
     form.reset();
     clearFeedback();
     correctSketch = Math.random() < 0.5 ? 'A' : 'B';
     for (const input of form.querySelectorAll('input[name="sketch"]')) {
-      drawSketch(input.closest('label').querySelector('svg'), input.value, input.value !== correctSketch);
+      const svg = input.closest('label').querySelector('svg');
+      if (input.value !== correctSketch) {
+        wrongGraph = svg;
+        dialog.querySelector('#sketch-fix-label').textContent = 'Kā izlabosi skici ' + input.value + '?';
+      }
+      drawSketch(svg, input.value, input.value !== correctSketch);
     }
     dialog.showModal();
   };
+})();
+const openFormulaGuess = (() => {
+  const dialog = document.getElementById('guess-lesson');
+  const input = dialog.querySelector('#guess-formula');
+  const result = dialog.querySelector('#guess-result');
+  // Each pair of roots and the vertex lie on the integer grid at this level.
+  const graphs = [[1,2,-1], [-1,1,4], [1,-1,-4], [-1,-2,1]];
+  let index = 0, misses = 0, coefficients;
+
+  function draw() {
+    const [a,h,k] = graphs[index];
+    coefficients = [a,-2*a*h,a*h*h+k];
+    const c = coefficients[2];
+    const axes = drawExampleAxes('guess', {xMin:-5, xMax:5, yMin:-5, yMax:5,
+      xStep:1, yStep:1, xLabel:'arguments', yLabel:'vērtība'});
+    const value = x => polynomialValue(coefficients,x);
+    const startSlope = 2*a*axes.xMin + coefficients[1];
+    dialog.querySelector('#guess-curve').setAttribute('d',
+      quadraticStoryPath(axes, axes.xMin, axes.xMax, value, startSlope));
+    const points = dialog.querySelector('#guess-points');
+    points.replaceChildren();
+    for (const [x,y] of [[h,k],[0,c]]) {
+      drawExamplePoint(points, axes.plotX(x), axes.plotY(y),
+        '(' + exampleNumber(x) + '; ' + exampleNumber(y) + ')');
+    }
+    input.value = '';
+    result.textContent = '';
+    misses = 0;
+  }
+  dialog.querySelector('#guess-form').addEventListener('submit', event => {
+    event.preventDefault();
+    let sum;
+    try {
+      const expression = input.value.trim().replace(/^y\s*=\s*/i,'').replaceAll('−','-').replaceAll(',','.');
+      sum = readPowerSum(expression,2);
+    } catch (error) {
+      result.textContent = error.message;
+      return;
+    }
+    if (!sum.reciprocal && sum.coefficients.length === 3 &&
+        sum.coefficients.every((v,i) => decimalSame(v,parseDecimal(String(coefficients[i]))))) {
+      result.textContent = 'Pareizi!';
+      return;
+    }
+    const [a,h,k] = graphs[index];
+    const hints = ['Apskati zaru virzienu. Zari vērsti ' + (a>0 ? 'uz augšu.' : 'uz leju.'),
+      'Virsotne ir (' + exampleNumber(h) + '; ' + exampleNumber(k) + '). Kādai jābūt vērtībai pie šī x?',
+      'Pārbaudi krustpunktu ar y asi. Pie x = 0 jāiegūst ' + exampleNumber(coefficients[2]) + '.'];
+    result.textContent = hints[Math.min(misses++,hints.length-1)];
+  });
+  dialog.querySelector('#guess-next').addEventListener('click', () => {
+    index = (index+1) % graphs.length;
+    draw();
+    input.focus();
+  });
+  return () => { index = 0; draw(); dialog.showModal(); };
+})();
+
+const openBasketLesson = (() => {
+  const dialog = document.getElementById('basket-lesson');
+  const level = dialog.querySelector('#basket-level');
+  const pField = dialog.querySelector('#basket-p'), qField = dialog.querySelector('#basket-q');
+  const curve = dialog.querySelector('#basket-curve'), points = dialog.querySelector('#basket-points');
+  const result = dialog.querySelector('#basket-result');
+  const distances = [8,6,10];
+  let frame, basketX, axes, ball;
+
+  function position(x,y) {
+    ball.setAttribute('cx', axes.plotX(x));
+    ball.setAttribute('cy', axes.plotY(y));
+  }
+  function drawCourt(endHeight = 2) {
+    cancelAnimationFrame(frame);
+    axes = drawExampleAxes('basket', {xMin:-1, xMax:basketX+1, yMin:Math.min(0,Math.floor(endHeight)-1), yMax:9,
+      xStep:1, yStep:1, xLabel:'attālums', yLabel:'augstums'});
+    points.replaceChildren();
+    curve.removeAttribute('d');
+    result.textContent = '';
+    const x = axes.plotX(basketX), y = axes.plotY(2);
+    points.append(svgElement('circle', {cx:axes.plotX(0),cy:y,r:3,fill:'var(--axis)'}),
+      svgElement('path', {d:'M'+(x-8)+' '+y+' h16 l-4 9 h-8 z',fill:'none',stroke:'var(--axis)','stroke-width':2}));
+    ball = svgElement('circle', {r:5,fill:'#ed812a',stroke:'var(--axis)','stroke-width':1.5});
+    points.append(ball);
+    position(0,2);
+  }
+  function progress() {
+    [...level.options].forEach((option,i) => {
+      let solved = false;
+      try { solved = localStorage.getItem(learningPrefix+'basket.'+i) === '1'; } catch { /* Optional storage. */ }
+      option.textContent = (i+1) + '. līmenis' + (solved ? ' · trāpīts' : '');
+    });
+  }
+  function startLevel() {
+    basketX = distances[level.selectedIndex];
+    const middle = basketX/2;
+    pField.replaceChildren(...[middle-1,middle,middle+1].map(n=>new Option(String(n),String(n))));
+    pField.value = String(middle+1);
+    qField.value = '7';
+    dialog.querySelector('#basket-target').textContent = 'Met no (0; 2). Grozs ir punktā (' + basketX + '; 2).';
+    drawCourt();
+  }
+  dialog.querySelector('#basket-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const p = Number(pField.value), q = Number(qField.value);
+    const a = (2-q)/(p*p);
+    const value = x => a*(x-p)**2 + q;
+    const height = value(basketX), difference = height-2;
+    drawCourt(height);
+    curve.setAttribute('d',quadraticStoryPath(axes,0,basketX,value,-2*a*p));
+    points.prepend(svgElement('line', {x1:axes.plotX(p), x2:axes.plotX(p), y1:axes.plotY(0), y2:axes.plotY(q),
+      stroke:'var(--axis)', 'stroke-dasharray':'4 4'}));
+    drawExamplePoint(points,axes.plotX(p),axes.plotY(q),'(' + p + '; ' + q + ')');
+    function finish() {
+      position(basketX,height);
+      if (Math.abs(difference) <= 0.3) {
+        result.textContent = 'Trāpījums! Sākumpunkts un grozs ir vienādā attālumā no simetrijas ass x = ' + p + '.';
+        try { localStorage.setItem(learningPrefix+'basket.'+level.selectedIndex,'1'); } catch { /* Optional storage. */ }
+        progress();
+      } else {
+        const format = n => exampleNumber(Number(n.toFixed(2)));
+        result.textContent = 'Garām! Pie groza bumbas augstums ir ' + format(height) + ' — ' +
+          format(Math.abs(difference)) + ' vienības par ' + (difference>0 ? 'augstu.' : 'zemu.') + ' Maini virsotni un mēģini vēlreiz.';
+      }
+    }
+    if (document.documentElement.dataset.motion === 'off') { finish(); return; }
+    const start = performance.now();
+    function fly(now) {
+      if (!dialog.open) return;
+      const t = Math.min(1,(now-start)/850);
+      if (t >= 1 || document.documentElement.dataset.motion === 'off') { finish(); return; }
+      const x = basketX*t;
+      position(x,value(x));
+      frame = requestAnimationFrame(fly);
+    }
+    frame = requestAnimationFrame(fly);
+  });
+  level.addEventListener('change',startLevel);
+  for (const field of [pField,qField]) field.addEventListener('change',()=>drawCourt());
+  dialog.addEventListener('close',()=>cancelAnimationFrame(frame));
+  return () => { level.selectedIndex = 0; progress(); startLevel(); dialog.showModal(); };
 })();
 practiceType.addEventListener('change', () => {
   const choice = practiceType.value;
@@ -5966,6 +6202,11 @@ practiceType.addEventListener('change', () => {
     switchPracticeSeries('hyperbola');
     if (choice === 'shift') openShiftLesson();
     else openSketchLesson();
+  } else if (choice === 'guess' || choice === 'basket') {
+    switchPracticeSeries('roots');
+    practiceType.value = 'roots';
+    if (choice === 'guess') openFormulaGuess();
+    else openBasketLesson();
   } else {
     switchPracticeSeries(practiceType.value);
   }

@@ -3,7 +3,26 @@ const openSketchLesson = (() => {
   const form = dialog.querySelector('#sketch-form');
   const feedback = dialog.querySelector('#sketch-feedback');
   const example = dialog.querySelector('#sketch-example');
+  const repair = dialog.querySelector('#sketch-repair');
+  const repairResult = dialog.querySelector('#sketch-repair-result');
   let correctSketch;
+  let wrongGraph;
+  function resetRepair() {
+    repair.hidden = true;
+    repair.reset();
+    repairResult.textContent = '';
+  }
+  repair.addEventListener('submit', event => {
+    event.preventDefault();
+    if (repair.elements['sketch-fix'].value !== 'remove') {
+      repairResult.textContent = 'Pie x = 0 funkcija nav definēta. Kas šķērso y asi?';
+      return;
+    }
+    drawSketch(wrongGraph, correctSketch === 'A' ? 'B' : 'A', false);
+    repairResult.textContent = 'Izlabots! Pie y ass zari ir atdalīti.';
+    repair.querySelector('button').disabled = true;
+    repair.querySelector('select').disabled = true;
+  });
 
   function drawSketch(svg, letter, connected) {
     const view = {xMin:-3, xMax:3, yMin:-3, yMax:3};
@@ -45,16 +64,26 @@ const openSketchLesson = (() => {
     else {
       feedback.textContent = 'Pareizi!';
       example.hidden = false;
+      repair.hidden = false;
+      // Keep the original answer while the student edits the other drawing.
+      for (const field of form.querySelectorAll('fieldset,button')) field.disabled = true;
     }
   });
 
   return () => {
     practiceType.value = 'point';
+    for (const field of dialog.querySelectorAll('fieldset,button,select')) field.disabled = false;
+    resetRepair();
     form.reset();
     clearFeedback();
     correctSketch = Math.random() < 0.5 ? 'A' : 'B';
     for (const input of form.querySelectorAll('input[name="sketch"]')) {
-      drawSketch(input.closest('label').querySelector('svg'), input.value, input.value !== correctSketch);
+      const svg = input.closest('label').querySelector('svg');
+      if (input.value !== correctSketch) {
+        wrongGraph = svg;
+        dialog.querySelector('#sketch-fix-label').textContent = 'Kā izlabosi skici ' + input.value + '?';
+      }
+      drawSketch(svg, input.value, input.value !== correctSketch);
     }
     dialog.showModal();
   };

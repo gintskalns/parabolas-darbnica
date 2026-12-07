@@ -45,7 +45,7 @@ test('Choose a sketch and correct the explanation for y = 2/x', async t => {
     t.after(()=>page.close());
     const errors = [];
     page.on('pageerror', e=>errors.push(e.message));
-    const url = pathToFileURL(path.resolve(__dirname,'..','index.html'));
+    const url = new URL(process.env.WORKSHOP_URL || pathToFileURL(path.resolve(__dirname,'..','index.html')));
     url.searchParams.set('analytics','off');
     await page.goto(url.href);
     await page.getByRole('button',{name:'Hiperbola',exact:true}).click();
@@ -80,8 +80,9 @@ test('Choose a sketch and correct the explanation for y = 2/x', async t => {
       const choice = value=>dialog.locator('input[name="sketch"][value="'+value+'"]');
       const reason = value=>dialog.locator('input[name="reason"][value="'+value+'"]');
       const check = dialog.getByRole('button',{name:'Pārbaudīt'});
-      const note = dialog.getByRole('status');
+      const note = dialog.locator('#sketch-form').getByRole('status');
       const example = dialog.locator('#sketch-example');
+      assert.ok(await dialog.locator('#sketch-repair').isHidden());
       assert.ok(await example.isHidden());
       await check.click();
       assert.match(await note.innerText(),/Izvēlies skici/);
@@ -105,8 +106,23 @@ test('Choose a sketch and correct the explanation for y = 2/x', async t => {
         'Pie x = 0,1: 2 ÷ 0,1 = 20',
         'Tuvojoties nullei, kreisais zars iet lejup, bet labais — augšup.',
       ], width + ' px, correct sketch ' + correct);
+      const repair = dialog.locator('#sketch-repair');
+      const wrongSvg = cards.nth(wrong==='A' ? 0 : 1).locator('svg');
+      assert.ok(await repair.isVisible());
+      await repair.locator('select').selectOption('point');
+      await repair.getByRole('button').click();
+      assert.match(await repair.innerText(), /šķērso y asi/);
+      assert.equal((await inspectSketch(wrongSvg)).joined,true);
+      await repair.locator('select').selectOption({label:'Noņemt nogriezni starp zariem'});
+      await repair.getByRole('button').click();
+      const fixed = await inspectSketch(wrongSvg);
+      assert.deepEqual(fixed.branches,graphs[0].branches);
+      assert.ok(fixed.separated && !fixed.joined);
+      assert.match(await repair.innerText(), /Izlabots!/);
+      assert.ok(await example.isVisible());
       await dialog.getByRole('button',{name:'Atgriezties pie vingrinājumiem'}).click();
       assert.equal(await picker.inputValue(),'point');
+      assert.equal(await page.getByRole('button',{name:'Hiperbola',exact:true}).getAttribute('aria-pressed'),'true');
     }
     assert.deepEqual(errors,[]);
   });
