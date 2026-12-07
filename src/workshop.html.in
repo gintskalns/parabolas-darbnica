@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-QAJO9b4XAvCLN1LljGDLkl6AEV1FPQb7Gy3Ud9ujX50='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-eDoH5DY1aeRM66WYpcfUGbj2gyxNffqlPrEODiVlZl0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -191,7 +191,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .practice { margin-top: 16px; }
 .practice #practice-form { max-width: 36rem; }
 .practice input[type="text"] { width: min(100%, 20rem); display: block; }
-.practice select, .notebook select, .practice-picker select, .example-picker select { max-width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--surface); color: inherit; font: inherit; }
+.practice select, #poly-type, .notebook select, .practice-picker select, .example-picker select { max-width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--surface); color: inherit; font: inherit; }
 .practice button, .notebook button, #poly-practice button { min-height: 44px; }
 .practice .practice-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: 12px; }
 .practice input:focus-visible, .practice button:focus-visible, .notebook button:focus-visible, .fit-choice input:focus-visible {
@@ -367,6 +367,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 /* @include lessons/parabola-games.css */
 /* @include lessons/equation.css */
 #poly-practice { max-width: 38rem; margin-inline: auto; }
+#poly-picker, #poly-root-choices { margin-block:var(--space-2); }
+#poly-root-choices div { display:flex; flex-wrap:wrap; gap:.5rem; }
+#poly-root-choices label { display:inline-flex; align-items:center; gap:.35rem; min-height:44px; padding-inline:.4rem; }
+#poly-root-choices input { width:auto; }
 #poly-practice svg { max-width: 27rem; margin-inline: auto; }
 #poly-feedback:empty, #poly-worked:empty { display: none; }
 /* @include lessons/teacher-tools.css */
@@ -427,7 +431,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <button id="show-answer-only" type="button" aria-pressed="false" aria-controls="practice-view">Tikai atbilde</button>
   <button id="show-explorer" type="button" aria-pressed="false" aria-controls="explorer-view">Izpēti funkciju</button>
 </div>
-<p id="polynomial-mode-note" class="hint" hidden>Izvēlies vingrinājumu, lai aprēķinātu polinoma vērtību, vai izpēti savu formulu.</p>
+<p id="polynomial-mode-note" class="hint" hidden>Aprēķini polinoma vērtību, atrodi saknes vai izpēti savu formulu.</p>
 </header>
 <form id="task-entry" class="formula-entry" novalidate>
   <label for="student-task">Ieraksti savu uzdevumu</label>
@@ -3423,7 +3427,10 @@ function powerSteps(k) {
 let series = rootsSeries;
 const practiceType = document.getElementById('practice-type');
 function taskData(work) {
- if (work.polynomial) return ['polynomial', ...work.polynomial.coefficients, work.polynomial.x];
+ if (work.polynomial) {
+   const {coefficients, candidates, x} = work.polynomial;
+   return candidates ? ['polynomial-roots', ...coefficients, ...candidates] : ['polynomial', ...coefficients, x];
+ }
  return work.symmetry ?? work.domain ?? work.power ?? work.point ?? work.coefficients;
 }
 function pointText(point) { return '(' + point.join('; ').replaceAll('-', '−') + ')'; }
@@ -4477,7 +4484,9 @@ function readRecord(text) {
   if ('polynomial' in r) {
     const task = r.polynomial;
     if (r.kind !== 'saved' || !task || !Array.isArray(task.coefficients) || task.coefficients.length !== 4 ||
-        !task.coefficients.every(Number.isSafeInteger) || !Number.isFinite(task.x) ||
+        !task.coefficients.every(Number.isSafeInteger) ||
+        ('candidates' in task ? !Array.isArray(task.candidates) || task.candidates.length !== 4 ||
+         !task.candidates.every(Number.isSafeInteger) || new Set(task.candidates).size !== 4 || 'x' in task : !Number.isFinite(task.x)) ||
         !['practice','answer'].includes(r.mode) || !['correct','incorrect','invalid'].includes(r.status) ||
         ['own','symmetry','domain','point','power','coefficients','slot'].some(key => key in r)) return null;
   } else if ('symmetry' in r) {
