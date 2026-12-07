@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-X/9ENYqRJHcOhxD8ugg/kARkPi6o5+u+326wNas9Dng='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-h63kFxG/ZvBg/6d9+g3/IXx9S2QuUYd7KYFMnMiHsNI='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -450,6 +450,9 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #equation-controls #fit-points { display:none; }
 #equation-controls { margin:8px 0 12px; }
 @media (max-width:720px) { .equation-layout { grid-template-columns:minmax(0,1fr); } }
+#poly-practice { max-width: 38rem; margin-inline: auto; }
+#poly-practice svg { max-width: 27rem; margin-inline: auto; }
+#poly-feedback:empty, #poly-worked:empty { display: none; }
 #equation-projector {
   inset:0; width:100%; height:100dvh; max-width:none; max-height:none; margin:0;
   padding:clamp(16px,2.5dvh,32px) clamp(16px,3vw,48px); border:0; color:var(--text); background:var(--page);
@@ -582,7 +585,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <button id="show-answer-only" type="button" aria-pressed="false" aria-controls="practice-view">Tikai atbilde</button>
   <button id="show-explorer" type="button" aria-pressed="false" aria-controls="explorer-view">Izpēti funkciju</button>
 </div>
-<p id="polynomial-mode-note" class="hint" hidden>Polinomam pašlaik vari ievadīt savu formulu un izpētīt tās grafiku.</p>
+<p id="polynomial-mode-note" class="hint" hidden>Polinomam vari izpētīt savu formulu vai režīmā «Risini pats» aprēķināt tā vērtību punktā.</p>
 </header>
 <form id="task-entry" class="formula-entry" novalidate>
   <label for="student-task">Ieraksti savu uzdevumu</label>
@@ -972,6 +975,25 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 </section>
 <footer data-parabola>Aprēķini vienādojumam ax² + bx + c = 0. Pogas “Tuvināt” un “Tālināt” maina mērogu ap (0; 0), bet pēc punktu ietilpināšanas — ap virsotni (ja pieejama), citādi ap skata centru. Pēc skata pārvietošanas mērogs mainās ap pārvietotā skata centru; punktu ietilpināšana aizstāj šo pārvietojumu. Koeficientu atiestatīšana saglabā skatu. “Atjaunot skatu” atgriež sākuma diapazonu, saglabājot koeficientus, x vērtību un precizitāti.</footer>
 </div>
+<section id="poly-practice" class="card" hidden aria-labelledby="poly-practice-title">
+  <h2 id="poly-practice-title">Aprēķini polinoma vērtību punktā</h2>
+  <p class="formula" id="poly-practice-formula"></p>
+  <form id="poly-value-form">
+    <label for="poly-answer">Cik ir f(−2)?</label>
+    <div class="formula-entry-row">
+      <input id="poly-answer" type="text" inputmode="decimal" autocomplete="off">
+      <button class="coefficient-reset" type="submit">Pārbaudīt</button>
+    </div>
+  </form>
+  <p id="poly-feedback" role="status"></p>
+  <svg viewBox="0 0 350 280" role="img" aria-labelledby="poly-practice-formula" aria-describedby="poly-worked">
+    <g id="poly-grid"></g><g id="poly-axes" fill="var(--axis-label)"></g>
+    <defs><clipPath id="poly-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
+    <path id="poly-curve" clip-path="url(#poly-window)" fill="none" stroke="var(--curve)" stroke-width="2.5"></path>
+    <g id="poly-points"></g>
+  </svg>
+  <p id="poly-worked"></p>
+</section>
 <section id="practice-view" class="practice" aria-labelledby="practice-title">
   <div class="practice-head">
     <h2 id="practice-title">Atrodi parabolas saknes</h2>
@@ -3546,14 +3568,12 @@ function setWorkshopFamily(family) {
  pauseAnimations();
  endPointDrag();
  workshop.dataset.family = family;
- const exploreOnly = family === 'polynomial';
+ const polynomial = family === 'polynomial';
  const note = document.getElementById('polynomial-mode-note');
- note.hidden = !exploreOnly;
- for (const button of [practiceButton, answerOnlyButton]) {
-  button.disabled = exploreOnly;
-  if (exploreOnly) button.setAttribute('aria-describedby', note.id);
-  else button.removeAttribute('aria-describedby');
- }
+ note.hidden = !polynomial;
+ answerOnlyButton.disabled = polynomial;
+ if (polynomial) answerOnlyButton.setAttribute('aria-describedby', note.id);
+ else answerOnlyButton.removeAttribute('aria-describedby');
  positionExplorerGraph();
  for (const option of familyButtons) option.setAttribute('aria-pressed', String(option.value === family));
  const hyperbola = family === 'hyperbola';
@@ -4215,15 +4235,63 @@ document.getElementById('intersection-next').addEventListener('click', () => {
  crossingGuess.focus();
 });
 
+// Use the explorer's Horner evaluation for both the curve and the checked point.
+const polynomialExercise = (() => {
+ const coefficients = [1, 0, -1, 0];
+ const decimals = coefficients.map(n => parseDecimal(String(n)));
+ const x = -2;
+ const value = at => polynomialValue(coefficients, at);
+ const y = value(x);
+ const answer = document.getElementById('poly-answer');
+ const feedback = document.getElementById('poly-feedback');
+ const worked = document.getElementById('poly-worked');
+ const points = document.getElementById('poly-points');
+ const axes = drawExampleAxes('poly', {xMin:-3, xMax:3, yMin:-8, yMax:8, xStep:1, yStep:4,
+  xLabel:'arguments', yLabel:'funkcijas vērtība'});
+ document.getElementById('poly-practice-formula').textContent = 'f(x) = ' + polynomialText(decimals);
+ const path = [];
+ for (let i=0; i<=300; i++) {
+  const at = -3 + i/50;
+  path.push((i ? 'L' : 'M') + axes.plotX(at) + ' ' + axes.plotY(value(at)));
+ }
+ document.getElementById('poly-curve').setAttribute('d', path.join(' '));
+ function clearFeedback() {
+  feedback.textContent = '';
+  worked.textContent = '';
+  points.replaceChildren();
+ }
+ answer.addEventListener('input', clearFeedback);
+ document.getElementById('poly-value-form').addEventListener('submit', event => {
+  event.preventDefault();
+  clearFeedback();
+  let entered;
+  try { entered = parsePracticeNumber(answer.value); }
+  catch { feedback.textContent = 'Ievadi skaitlisku atbildi.'; return; }
+  if (!practiceNumberEquals(entered, parseDecimal(String(y)))) {
+   feedback.textContent = 'Ievieto −2 abās x vietās un pievērs uzmanību mīnusam pirms otrā x.';
+   return;
+  }
+  feedback.textContent = 'Pareizi!';
+  const operand = '(' + exampleNumber(x) + ')';
+  const cube = polynomialValue([1,0,0,0], x);
+  worked.textContent = 'f' + operand + ' = ' + polynomialText(decimals, false, operand) + ' = ' +
+    exampleNumber(cube) + ' + ' + exampleNumber(-x) + ' = ' + exampleNumber(y) + '.';
+  drawExamplePoint(points, axes.plotX(x), axes.plotY(y), '(' + exampleNumber(x) + '; ' + exampleNumber(y) + ')', {dx:11, dy:12});
+ });
+ return document.getElementById('poly-practice');
+})();
+
 function chooseView(mode) {
+ const polynomialPractice = mode === 'practice' && workshop.dataset.family === 'polynomial';
  if (mode !== 'practice') clearRootSetFragment();
  if (mode !== 'explore') closeStudentEquation();
- document.getElementById('task-entry').hidden = mode === 'explore' && !activeEquation;
+ document.getElementById('task-entry').hidden = polynomialPractice || (mode === 'explore' && !activeEquation);
  setCrossingMode(mode);
  learningAnalytics?.setMode(mode);
  const exploring = mode === 'explore';
  const answerOnly = mode === 'answer';
- practiceView.hidden = exploring;
+ polynomialExercise.hidden = !polynomialPractice;
+ practiceView.hidden = exploring || polynomialPractice;
  explorerView.hidden = !exploring;
  practiceView.classList.toggle('answer-only', answerOnly);
  for (const element of practiceView.querySelectorAll('[data-guided]')) element.hidden = answerOnly;
@@ -5218,7 +5286,10 @@ function practiceFamily(taskSeries) {
   return taskSeries === pointSeries ? 'hyperbola' : 'parabola';
 }
 function switchPracticeMode(mode) {
-  if (workshop.dataset.family === 'polynomial') return;
+  if (workshop.dataset.family === 'polynomial') {
+    if (mode === 'practice') chooseView(mode);
+    return;
+  }
   switchPracticeSeries(workshop.dataset.family);
   if (practiceMode !== mode) {
     practiceMode = mode;
