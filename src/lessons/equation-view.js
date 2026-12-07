@@ -1,0 +1,167 @@
+const taskEntry = document.getElementById('task-entry');
+const taskInput = document.getElementById('student-task');
+const taskError = document.getElementById('task-error');
+const equationPanel = document.getElementById('equation-panel');
+const equationAnswer = document.getElementById('equation-answer');
+const answerKind = document.getElementById('equation-answer-kind');
+const equationFeedback = document.getElementById('equation-feedback');
+const equationSolution = document.getElementById('equation-solution');
+let linkedStudentTask = false;
+
+// The existing plot, zoom buttons, grid and precision selector keep their event handlers.
+const equationTools = [zoomIn.parentElement, gridToggle.parentElement, precision.parentElement].map(element=>{
+  const home = document.createComment('Explorer control');
+  element.before(home);
+  return {element,home};
+});
+function writeTaskFragment(value) {
+  const hash = value ? '#f='+encodeURIComponent(value) : '';
+  linkedStudentTask = Boolean(value);
+  if (location.hash===hash || (!value && !location.hash.startsWith('#f='))) return;
+  const url = new URL(location.href);
+  url.hash = hash;
+  history.replaceState(history.state,'',url);
+}
+function closeStudentEquation() {
+  if (linkedStudentTask) writeTaskFragment('');
+  if (!activeEquation) return;
+  activeEquation = null;
+  equationPanel.hidden = true;
+  explorerView.classList.remove('equation-mode');
+  for (const {element,home} of equationTools) home.after(element);
+  positionExplorerGraph();
+  graph.setAttribute('aria-describedby',parabolaDescription);
+  document.getElementById('svg-title').textContent = 'Funkcijas grafiks';
+  taskInput.value = '';
+  taskEntry.hidden = !explorerView.hidden;
+  equationSolution.open = false;
+  equationAnswer.value = '';
+  document.getElementById('equation-steps').replaceChildren();
+  equationFeedback.textContent = '';
+}
+function drawStudentEquation(model) {
+  const {analysis,nativeRoots,vertex} = model;
+  const expression = practiceDecimalCommas(polynomialText(analysis.coefficients));
+  currentFormula.textContent = 'y = '+expression;
+  drawCurve(analysis);
+  clearExtrema();
+  if (vertex.length) updateVertexOverlays(...vertex);
+  renderIntercepts(analysis,nativeRoots);
+  const items = studentEquationSteps(model).map(step=>{
+    const item = document.createElement('li');
+    item.textContent = step;
+    return item;
+  });
+  document.getElementById('equation-steps').replaceChildren(...items);
+}
+function showStudentEquation(model) {
+  setWorkshopFamily('parabola');
+  activeEquation = model;
+  inputs.forEach((input,i)=>{ input.value = model.fieldValues[i]; });
+  taskInput.value = model.original;
+  const understood = practiceDecimalCommas(polynomialText(model.left)+' = '+polynomialText(model.right));
+  document.getElementById('equation-original').textContent = 'Tava ievade: '+model.original;
+  document.getElementById('equation-understood').textContent = understood;
+  document.getElementById('equation-reduced').textContent = '→ '+practiceDecimalCommas(polynomialText(model.analysis.coefficients))+' = 0';
+  equationAnswer.value = '';
+  answerKind.value = 'roots';
+  equationAnswer.disabled = false;
+  equationFeedback.textContent = '';
+  document.getElementById('equation-answer-help').textContent = model.roots.some(r=>!r.exact)
+    ? 'Divas saknes atdali ar semikolu. Tuvinātās saknes ievadi ar vismaz četrām zīmēm aiz komata.'
+    : 'Divas saknes atdali ar semikolu. Var ievadīt arī daļu.';
+  equationSolution.open = false;
+  equationPanel.hidden = false;
+  explorerView.classList.add('equation-mode');
+  document.getElementById('equation-controls').append(...equationTools.map(t=>t.element));
+  positionExplorerGraph();
+  graph.setAttribute('aria-describedby','difference-help');
+  document.getElementById('svg-title').textContent = 'Starpības grafiks';
+  viewport = {base:defaultBase(),level:0,anchor:{x:0,y:0}};
+  drawViewport();
+  chooseView('explore');
+  document.getElementById('equation-heading').focus();
+}
+function submitStudentTask(text, field = taskInput, errorBox = taskError) {
+  errorBox.textContent = '';
+  field.removeAttribute('aria-invalid');
+  try {
+    if (text.length > 512) throw new Error(taskLengthError);
+    if (!text.trim()) throw new Error('Ievadi vienādojumu vai funkcijas formulu.');
+    if (isEquationInput(text)) {
+      showStudentEquation(readStudentEquation(text));
+    } else {
+      // Let the existing form handle y=, simple expressions and the other function families.
+      closeStudentEquation();
+      chooseView('explore');
+      studentFormula.value = text;
+      document.getElementById('formula-entry').requestSubmit();
+      if (studentFormula.getAttribute('aria-invalid')==='true') throw new Error(formulaFeedback.textContent);
+    }
+    writeTaskFragment(text);
+  } catch (problem) {
+    if (field===taskInput) {
+      chooseView(practiceMode);
+      taskInput.value = text;
+    }
+    field.setAttribute('aria-invalid','true');
+    errorBox.textContent = problem.message;
+    field.focus();
+  }
+}
+function restoreStudentTask() {
+  if (!location.hash.startsWith('#f=')) {
+    if (activeEquation) chooseView(practiceMode);
+    return;
+  }
+  let text;
+  try {
+    const encoded = location.hash.slice(3);
+    if (encoded.length>512*12) throw new Error(taskLengthError);
+    text = decodeURIComponent(encoded);
+  } catch (problem) {
+    chooseView(practiceMode);
+    taskInput.setAttribute('aria-invalid','true');
+    taskError.textContent = problem instanceof URIError ? 'Adresē uzdevums ir nepareizi kodēts.' : problem.message;
+    return;
+  }
+  submitStudentTask(text);
+}
+taskEntry.addEventListener('submit',event=>{
+  event.preventDefault();
+  submitStudentTask(taskInput.value);
+});
+taskInput.addEventListener('input',()=>{
+  if (activeEquation) {
+    const draft = taskInput.value;
+    chooseView(practiceMode);
+    taskInput.value = draft;
+  }
+  taskInput.removeAttribute('aria-invalid');
+  taskError.textContent = '';
+});
+document.getElementById('explore-difference').addEventListener('click',()=>{
+  closeStudentEquation();
+  chooseView('explore');
+  studentFormula.focus();
+});
+equationSolution.addEventListener('toggle',()=>{
+  equationSolution.querySelector('summary').textContent = equationSolution.open
+    ? 'Paslēpt atbildi un aprēķina soļus' : 'Parādīt atbildi un aprēķina soļus';
+});
+document.getElementById('equation-answer-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  if (!activeEquation) return;
+  const result = assessStudentEquation(activeEquation,answerKind.value,equationAnswer.value);
+  equationFeedback.textContent = result.hint || feedbackMessages[result.status];
+});
+answerKind.addEventListener('change',()=>{
+  equationAnswer.disabled = answerKind.value!=='roots';
+  equationFeedback.textContent = '';
+});
+equationAnswer.addEventListener('input',()=>{ equationFeedback.textContent = ''; });
+window.addEventListener('hashchange',restoreStudentTask);
+explorerView.addEventListener('input',event=>{
+  if (linkedStudentTask && !activeEquation && (event.target===studentFormula ||
+      event.target.closest('.fields,.mobile-coefficient-row,.mobile-power-editor'))) writeTaskFragment('');
+});

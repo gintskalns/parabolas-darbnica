@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-3Qu0lOoG9PjEYrMmTZlBTCLNGZcMMuzVeinXGHWxF3o='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-F8rO9mqtM2tk1vdD8kxg2qx7aGBMO2CLEt7gC6horRA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -331,6 +331,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 /* @include lessons/hyperbola-intersections.css */
 /* @include lessons/hyperbola-shift.css */
 /* @include lessons/hyperbola-sketch.css */
+/* @include lessons/equation.css */
 </style>
 </head>
 <body>
@@ -366,11 +367,19 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <button id="show-answer-only" type="button" aria-pressed="false" aria-controls="practice-view">Tikai atbilde</button>
   <button id="show-explorer" type="button" aria-pressed="false" aria-controls="explorer-view">Izpēti funkciju</button>
 </div></header>
+<form id="task-entry" class="formula-entry" novalidate>
+  <label for="student-task">Ieraksti savu uzdevumu</label>
+  <p class="hint" id="task-example">Piemērs: x² = 2x + 3</p>
+  <div class="formula-entry-row"><input id="student-task" type="text" autocomplete="off" spellcheck="false" aria-describedby="task-example task-error">
+    <button class="coefficient-reset" type="submit">Rādīt risinājumu</button></div>
+  <p id="task-error" role="status" aria-live="polite"></p>
+</form>
 <div id="analytics-settings" hidden>
   <label class="fit-choice"><input type="checkbox" id="analytics-opt-out" autocomplete="off"> Neuzskaitīt šo pārlūku</label>
   <span id="analytics-status" class="hint" role="status"></span>
 </div>
 <div id="explorer-view" hidden>
+<!-- @include lessons/equation.html.in -->
 <form id="formula-entry" class="formula-entry">
   <label for="student-formula">Sava formula</label>
   <p class="hint" id="formula-example">Piemēri: x^3+2x+1, 2x²−3x+1, 2/x un 2/x² + 2x + 1. Pakāpi raksti ar ^, piemēram, x^4. Kvadrātam der arī x2.</p>
@@ -820,6 +829,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 
 </main>
 <script id="workshop-script">
+let activeEquation = null;
 'use strict';
 // Ārpus publicētās darbnīcas statistikas modulis paliek neaktīvs.
 const learningAnalytics = (() => {
@@ -951,7 +961,11 @@ function panView(axis,direction){
  drawViewport();update();
 }
 let tickDigits=6;
-const tick=v=>{const n=Number(v.toPrecision(tickDigits));return (n!==v?'≈ ':'')+String(n===0?0:n).replace('-','−');};
+const tick=v=>{
+ const n=Number(v.toPrecision(tickDigits));
+ const label=(n!==v?'≈ ':'')+String(n===0?0:n).replace('-','−');
+ return activeEquation ? practiceDecimalCommas(label) : label;
+};
 // Tick positions use plot coordinates so the subdivisions also work in translated and zoomed views.
 function drawGrid(target, left, top, width, height, xUnits, yUnits, xParts, yParts) {
  target.replaceChildren();
@@ -1013,7 +1027,7 @@ function coefficientList(powers) {
 }
 
 // Store P(x) and Q(1/x) separately, so like powers can be added exactly.
-function readPowerSum(expression) {
+function readPowerSum(expression, degreeLimit = maxPolynomialDegree) {
  if (expression.endsWith('/')) throw new Error('Aiz dalīšanas zīmes ieraksti saucēju, piemēram, x vai x^2.');
  if (expression.endsWith('-')) throw new Error('Aiz mīnusa zīmes trūkst locekļa.');
  if (expression.endsWith('+')) throw new Error('Aiz plusa zīmes trūkst locekļa.');
@@ -1030,10 +1044,11 @@ function readPowerSum(expression) {
    throw new Error('Daļu raksti kā skaitli, dalītu ar x vai x pakāpi, piemēram, 2/x vai 2/x^3.');
   }
   if (!match || (!match[2] && !match[4])) {
-   throw new Error('Pārbaudi locekli «' + term.trim() + '». Pakāpei lieto veselu skaitli no 0 līdz ' + maxPolynomialDegree + ', piemēram, x^3.');
+   throw new Error('Pārbaudi locekli «' + term.trim() + '». Pakāpei lieto veselu skaitli no 0 līdz ' + degreeLimit + ', piemēram, x^' + Math.min(3,degreeLimit) + '.');
   }
   const [, sign, number, division, variable, exponent] = match;
   const power = variable ? Number(exponent ?? 1) : 0;
+  if (degreeLimit === 2 && power > degreeLimit) throw new Error('Vienādojumā atbalstītas pakāpes līdz 2.');
   if (division && power === 0) throw new Error('Saucējā lieto pozitīvu x pakāpi. Ja saucējs ir 1, ieraksti tikai skaitītāju.');
   if (power > maxPolynomialDegree) throw new Error('Lielākā atbalstītā pakāpe ir ' + maxPolynomialDegree + '.');
   const coefficient = parseDecimal(sign + (number || '1'));
@@ -1070,6 +1085,15 @@ studentFormula.addEventListener('input', () => {
 });
 document.getElementById('formula-entry').addEventListener('submit', event => {
  event.preventDefault();
+ if (isEquationInput(studentFormula.value)) {
+  submitStudentTask(studentFormula.value, studentFormula, formulaFeedback);
+  return;
+ }
+ if (studentFormula.value.length > 512) {
+  studentFormula.setAttribute('aria-invalid', 'true');
+  formulaFeedback.textContent = taskLengthError;
+  return;
+ }
  const expression = studentFormula.value.trim().replace(/^y\s*=\s*/i, '').replaceAll('−', '-').replaceAll(',', '.');
  let family;
  try {
@@ -2849,6 +2873,10 @@ const termValueField = document.getElementById('power-value');
 const powerSlider = document.getElementById('power-slider');
 const powerError = document.getElementById('power-error');
 function positionExplorerGraph() {
+ if (activeEquation) {
+  document.getElementById('equation-plot').append(liveFigure);
+  return;
+ }
  if (!mobileGraphLayout.matches) {
   figureHome.after(liveFigure);
   return;
@@ -2988,6 +3016,7 @@ function updatePowerSum(family) {
 }
 
 function setWorkshopFamily(family) {
+ closeStudentEquation();
  closeExampleCards();
  pauseAnimations();
  endPointDrag();
@@ -3024,6 +3053,13 @@ kSlider.addEventListener('input', () => {
 });
 
 function update({animationFrame=false}={}){
+ if (activeEquation) {
+  if (inputs.every((field,i) => field.value === activeEquation.fieldValues[i])) {
+   drawStudentEquation(activeEquation);
+   return;
+  }
+  closeStudentEquation();
+ }
  if (isPowerSumFamily(workshop.dataset.family)) { updatePowerSum(workshop.dataset.family); return; }
  if (workshop.dataset.family === 'hyperbola') { updateHyperbola(); return; }
  // Redraw the independent snapshot with the same viewport, even for invalid inputs.
@@ -3148,12 +3184,18 @@ function exactQuotient(top, bottom) {
   const gcd = decimalGcd(n < 0n ? -n : n, d);
   return {...decimalNormalize(n/gcd,0), denominator:d/gcd};
 }
+function rationalQuadraticRoots({coefficients:[a,b], sign}, radical) {
+  const minusB = decimalTimes(b,-1n), divisor = decimalTimes(a,2n);
+  const roots = [exactQuotient(decimalAdd(minusB,radical),divisor)];
+  if (sign > 0) roots.push(exactQuotient(decimalAdd(minusB,decimalTimes(radical,-1n)),divisor));
+  return roots;
+}
 function exerciseForWork(work) {
   if (!work.own) return practiceExercise((work.symmetry ? work.symmetry.slice(1) : work.coefficients).map(String));
   const exercise = decimalAnalysis(work.coefficients);
   const [a,b,c] = exercise.coefficients;
   if (!a.n) throw new Error('Kvadrātfunkcijai vajadzīgs a ≠ 0.');
-  const exactRoots = [];
+  let exactRoots = [];
   // With b = 0, x² = r exactly when c = −a·r.
   const radicand = b.n === 0n ? [2n,3n,5n].find(r => decimalSame(c,decimalTimes(a,-r))) : undefined;
   if (radicand !== undefined) {
@@ -3164,9 +3206,7 @@ function exerciseForWork(work) {
     if (!radical) {
       throw new Error('Šai formulai iracionālu sakņu ievade vingrinājumā vēl nav pieejama. Vari turpināt pētīt grafiku.');
     }
-    const minusB = decimalTimes(b,-1n), divisor = decimalTimes(a,2n);
-    exactRoots.push(exactQuotient(decimalAdd(minusB,radical),divisor));
-    if (exercise.sign > 0) exactRoots.push(exactQuotient(decimalAdd(minusB,decimalTimes(radical,-1n)),divisor));
+    exactRoots = rationalQuadraticRoots(exercise, radical);
   }
   // Only the graph needs floating-point coordinates; grading uses exactRoots.
   const roots = exactRoots.map(r => r.radicand === undefined ? decimalRatio(r,{n:r.denominator,e:0}) :
@@ -3538,6 +3578,8 @@ const notesBox = document.getElementById('practice-notes');
 // @include lessons/hyperbola-intersections.js
 
 function chooseView(mode) {
+ if (mode !== 'explore') closeStudentEquation();
+ document.getElementById('task-entry').hidden = mode === 'explore' && !activeEquation;
  setCrossingMode(mode);
  learningAnalytics?.setMode(mode);
  const exploring = mode === 'explore';
@@ -4023,7 +4065,8 @@ function assessPoint(point, answer) {
     return {status:'invalid', hint:'Ievadi k vērtību kā skaitli.'};
   }
 }
-function assessAnswer(roots, answer, none) {
+function assessAnswer(roots, answer, none, equals = practiceNumberEquals,
+    numericalHint = 'Ievieto katru savu x vērtību sākotnējā vienādojumā. Vai iegūsti 0?') {
   if (none) {
     return roots.length === 0 ? {status:'correct'} : {
       status:'incorrect', hint:'Pārbaudi diskriminanta zīmi. Kad vienādojumam nav reālu sakņu?'
@@ -4044,11 +4087,11 @@ function assessAnswer(roots, answer, none) {
   }
   // Skaitām dažādās atrastās saknes, lai atkārtots skaitlis nedotu otru sakni.
   const expected = roots.map(value => typeof value === 'number' ? parseDecimal(String(value)) : value);
-  const matched = expected.filter(root => numbers.some(number => practiceNumberEquals(number, root))).length;
+  const matched = expected.filter(root => numbers.some(number => equals(number, root))).length;
   if (numbers.length === expected.length && matched === expected.length) return {status:'correct'};
   const hint = expected.length === 2 && matched === 1
     ? 'Viena sakne ir pareiza. Pārbaudi otru.'
-    : 'Ievieto katru savu x vērtību sākotnējā vienādojumā. Vai iegūsti 0?';
+    : numericalHint;
   return {status:'incorrect', hint};
 }
 
@@ -4849,11 +4892,14 @@ for (const field of powerFields) {
 exponentChoice.addEventListener('change',drawPowerExercise);
 showPowerPoints.addEventListener('change',drawPowerExercise);
 practiceSolution.addEventListener('toggle', syncPracticeSolution);
+// @include lessons/equation.js
+// @include lessons/equation-view.js
 loadNotebook();
 checkButton.disabled = false;
 chooseView(practiceMode);
 positionExplorerGraph();
 drawViewport();update();
+restoreStudentTask();
 </script>
 </body>
 </html>
