@@ -4,6 +4,7 @@
   <select id="poly-type">
     <option value="value">Aprēķini polinoma vērtību punktā</option>
     <option value="roots">Kuri skaitļi ir polinoma saknes?</option>
+    <option value="behavior">Vai grafiks šķērso x asi vai tai pieskaras?</option>
   </select>
   <div id="poly-picker" class="practice-picker">
     <select id="poly-choice" aria-label="Izvēlies polinoma vingrinājumu">
@@ -16,6 +17,7 @@
   <button type="button" class="work-button" id="poly-return" hidden>Atgriezties pie komplekta</button>
   <p class="formula" id="poly-practice-formula"></p>
   <form id="poly-value-form">
+    <div id="poly-predictions" hidden></div>
     <fieldset id="poly-root-choices" hidden>
       <legend>Atzīmē visas saknes starp dotajiem skaitļiem.</legend>
       <div></div>
