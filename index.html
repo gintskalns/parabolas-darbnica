@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-DBEy+Qm6HQkIC92xJ1Xssy77gtCWScywtT+6aYpehX0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-3Qu0lOoG9PjEYrMmTZlBTCLNGZcMMuzVeinXGHWxF3o='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -277,8 +277,9 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 
 .story-choices { flex-basis:100%; min-width:0; margin:0; padding:0; border:0; }
 .story-choices legend { padding:0; font-weight:650; }
-.story-choices label { display:flex; align-items:baseline; gap:8px; padding:5px 0; cursor:pointer; }
-.story-choices input { flex:none; margin:0; }
+.story-choices label { display:flex; align-items:baseline; gap:8px; min-height:44px; padding:5px 0; cursor:pointer; }
+.story-choices input { flex:none; width:1.125rem; height:1.125rem; margin:0; padding:0; }
+.story-choices label span { flex:1; overflow-wrap:normal; }
 .application-card p { margin:10px 0; }
 .application-card figure { margin:14px 0 0; }
 #bucket-example .formula { color:var(--hyperbola); }
@@ -360,7 +361,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #intersection-question select { min-height:44px; font:inherit; }
 #intersection-card ol { padding-left:1.5em; }
 #intersection-card li + li { margin-top:.4em; }
-#shift-lesson {
+#shift-lesson, #sketch-lesson {
   box-sizing: border-box;
   width: min(32rem, calc(100% - 1rem));
   max-height: 94dvh;
@@ -370,8 +371,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   background: var(--surface);
   color: var(--text);
 }
-#shift-lesson::backdrop { background: rgb(0 0 0 / 45%); }
-#shift-lesson h2 { margin: 0 0 .6em; }
+#shift-lesson::backdrop, #sketch-lesson::backdrop { background: rgb(0 0 0 / 45%); }
+#shift-lesson h2, #sketch-lesson h2 { margin: 0 0 .6em; }
 #shift-example { max-width: 100%; margin-left: .4em; font-weight: 650; }
 #shift-lesson p { margin: .5em 0; }
 #shift-graph { display: block; width: 100%; max-height: 33dvh; margin: 0 auto; }
@@ -384,6 +385,25 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #shift-feedback p:empty { display: none; }
 #shift-feedback strong { color: var(--correct-text); }
 #shift-lesson .worked-steps { margin: .65em 0; }
+#sketch-lesson { width: min(36rem, calc(100% - 1rem)); }
+#sketch-lesson fieldset { border: 0; min-width: 0; padding: 0; margin: 0 0 1rem; }
+#sketch-lesson legend { padding: 0; margin-bottom: .5rem; }
+#sketch-lesson legend strong { white-space: nowrap; color: var(--hyperbola); }
+.sketch-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+#sketch-form label {
+  border: 1px solid var(--control-border); border-radius: 9px;
+  padding: .5rem; cursor: pointer; display: block;
+}
+#sketch-form label:has(input:checked) { border-color: var(--accent); background: var(--surface-tinted); }
+#sketch-form label:has(input:focus-visible) { outline: 2px solid var(--accent); }
+#sketch-form input[type="radio"] { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; padding: 0; accent-color: var(--accent); }
+.sketch-pair span, #sketch-form .sketch-reasons label { display: flex; align-items: center; gap: .55rem; }
+.sketch-pair span { font-weight: 650; }
+.sketch-pair svg { margin: .35rem 0 0; background: var(--plot); }
+.sketch-reasons label { min-height: 44px; margin-bottom: .35rem; }
+#sketch-feedback { font-weight: 650; }
+#sketch-feedback:empty { display: none; }
+#sketch-lesson form[method="dialog"] { margin-top: .75rem; }
 </style>
 </head>
 <body>
@@ -766,6 +786,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <option value="symmetry">Parabola · Simetrijas ass un zīmju intervāli</option>
         <option value="point">Hiperbola · Atrodi k pēc punkta</option>
         <option value="shift">Hiperbola · Pārbīdi hiperbolu</option>
+        <option value="sketch">Hiperbola · Atrodi kļūdu grafikā</option>
         <option value="domain">Racionāla funkcija · Atrodi saknes un izslēgto x vērtību</option>
         <option value="powers">Racionāla funkcija · Salīdzini pakāpes saucējā</option>
       </select>
@@ -816,6 +837,35 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <details class="worked-steps" id="shift-solution">
     <summary>Parādīt risinājumu</summary><ol></ol>
   </details>
+  <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
+</dialog>
+<dialog id="sketch-lesson" aria-labelledby="sketch-title">
+  <h2 id="sketch-title">Atrodi kļūdu grafikā</h2>
+  <form id="sketch-form">
+    <fieldset>
+      <legend>Kura skice atbilst formulai <strong>y = 2/x</strong>?</legend>
+      <div class="sketch-pair">
+        <label><span><input type="radio" name="sketch" value="A" aria-describedby="sketch-desc-A"> Skice A</span>
+          <svg viewBox="0 0 160 152" role="img" aria-labelledby="sketch-desc-A"></svg></label>
+        <label><span><input type="radio" name="sketch" value="B" aria-describedby="sketch-desc-B"> Skice B</span>
+          <svg viewBox="0 0 160 152" role="img" aria-labelledby="sketch-desc-B"></svg></label>
+      </div>
+    </fieldset>
+    <fieldset class="sketch-reasons">
+      <legend>Kāpēc izvēlējies šo skici?</legend>
+      <label><input type="radio" name="reason" value="zero"> Pie x = 0 funkcijas vērtība ir 0.</label>
+      <label><input type="radio" name="reason" value="division"> Pie x = 0 ar nulli būtu jādala, tāpēc grafikam uz y ass nav punkta.</label>
+    </fieldset>
+    <button class="primary-action" type="submit">Pārbaudīt</button>
+    <div role="status" aria-atomic="true">
+      <p id="sketch-feedback"></p>
+      <p id="sketch-example" hidden>
+        Pie x = −0,1: 2 ÷ (−0,1) = −20<br>
+        Pie x = 0,1: 2 ÷ 0,1 = 20<br>
+        Tuvojoties nullei, kreisais zars iet lejup, bet labais — augšup.
+      </p>
+    </div>
+  </form>
   <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
 </dialog>
   <div class="practice-layout">
@@ -5184,10 +5234,73 @@ const openShiftLesson = (() => {
     dialog.showModal();
   };
 })();
+const openSketchLesson = (() => {
+  const dialog = document.getElementById('sketch-lesson');
+  const form = dialog.querySelector('#sketch-form');
+  const feedback = dialog.querySelector('#sketch-feedback');
+  const example = dialog.querySelector('#sketch-example');
+  let correctSketch;
+
+  function drawSketch(svg, letter, connected) {
+    const view = {xMin:-3, xMax:3, yMin:-3, yMax:3};
+    const plotX = x => 80 + 22*x;
+    const plotY = y => 76 - 22*y;
+    const grid = svgElement('g', {opacity:0.45});
+    drawGrid(grid, plotX(-3), plotY(3), 132, 132, 6, 6, 1, 1);
+    const description = connected ? 'Starp abiem zariem ir nogrieznis, kas šķērso y asi.' : 'Starp abiem zariem pie y ass ir atstarpe.';
+    const axes = svgElement('g', {fill:'var(--axis-label)', 'font-size':13});
+    axes.append(svgElement('path', {d:'M14 76 H146 M80 142 V10', fill:'none', stroke:'var(--axis)', 'stroke-width':1.5}),
+      svgElement('text', {x:146, y:70}, 'x'), svgElement('text', {x:68, y:13}, 'y'),
+      svgElement('text', {x:plotX(2), y:91, 'text-anchor':'middle'}, '2'),
+      svgElement('text', {x:75, y:plotY(2)+4, 'text-anchor':'end'}, '2'));
+    const curve = svgElement('g', {fill:'none', stroke:'var(--hyperbola)', 'stroke-width':2.8, 'stroke-linecap':'round'});
+    for (const sign of [-1, 1]) {
+      curve.append(svgElement('path', {d:hyperbolaBranch(2, sign, view, plotX, plotY)}));
+    }
+    // Only the teaching sketch joins the visible ends of the two branches.
+    if (connected) {
+      curve.append(svgElement('line', {x1:plotX(2/view.yMin), y1:plotY(view.yMin),
+        x2:plotX(2/view.yMax), y2:plotY(view.yMax)}));
+    }
+    svg.replaceChildren(svgElement('desc', {id:'sketch-desc-'+letter}, description), grid, axes, curve);
+  }
+
+  function clearFeedback() {
+    feedback.textContent = '';
+    example.hidden = true;
+  }
+  form.addEventListener('change', clearFeedback);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const sketch = form.elements.sketch.value;
+    const reason = form.elements.reason.value;
+    if (!sketch) feedback.textContent = 'Izvēlies skici A vai B.';
+    else if (sketch !== correctSketch) feedback.textContent = 'Apskati vietu, kur līnija šķērso y asi. Kāda tur ir x vērtība?';
+    else if (!reason) feedback.textContent = 'Skice ir pareiza. Izvēlies arī pamatojumu.';
+    else if (reason !== 'division') feedback.textContent = 'Skice ir pareiza. Pārbaudi, vai 2 var dalīt ar 0.';
+    else {
+      feedback.textContent = 'Pareizi!';
+      example.hidden = false;
+    }
+  });
+
+  return () => {
+    practiceType.value = 'point';
+    form.reset();
+    clearFeedback();
+    correctSketch = Math.random() < 0.5 ? 'A' : 'B';
+    for (const input of form.querySelectorAll('input[name="sketch"]')) {
+      drawSketch(input.closest('label').querySelector('svg'), input.value, input.value !== correctSketch);
+    }
+    dialog.showModal();
+  };
+})();
 practiceType.addEventListener('change', () => {
-  if (practiceType.value === 'shift') {
+  const choice = practiceType.value;
+  if (choice === 'shift' || choice === 'sketch') {
     switchPracticeSeries('hyperbola');
-    openShiftLesson();
+    if (choice === 'shift') openShiftLesson();
+    else openSketchLesson();
   } else {
     switchPracticeSeries(practiceType.value);
   }
