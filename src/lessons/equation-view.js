@@ -110,6 +110,7 @@ function submitStudentTask(text, field = taskInput, errorBox = taskError) {
   }
 }
 function restoreStudentTask() {
+  if (restoreSharedRootSet()) return;
   if (!location.hash.startsWith('#f=')) {
     if (activeEquation) chooseView(practiceMode);
     return;

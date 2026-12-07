@@ -153,6 +153,106 @@ async function localWorkshop(page,receive) {
   });
 }
 
+test('A teacher shares the displayed root set without sharing work', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const home = workshopAddress + '?analytics=off';
+  const seeded = home + '#prakse=saknes&grutiba=1&seed=4821';
+  const expected = ['2x² + 12x + 18', '−x² + 3x', '−x² − 4x − 3', 'x² + 2x + 2'].map(f => 'y = ' + f);
+
+  for (const width of [375,1200]) await t.test(width + ' px', async t => {
+    async function freshProfile(address) {
+      const context = await browser.newContext({viewport:{width,height:800}, permissions:['clipboard-read','clipboard-write']});
+      t.after(() => context.close());
+      const page = await context.newPage();
+      await localWorkshop(page, () => assert.fail('Unexpected analytics request'));
+      await page.goto(address);
+      return page;
+    }
+    async function equations(page) {
+      const choice = page.locator('#practice-choice'), original = await choice.inputValue(), formulas = [];
+      for (let i=0; i<4; i++) {
+        await choice.selectOption(String(i));
+        formulas.push(await page.locator('#practice-function').innerText());
+      }
+      await choice.selectOption(original);
+      return formulas;
+    }
+    async function copy(page) {
+      await page.getByRole('button',{name:'Kopēt saiti uz šo skatu'}).click();
+      await page.getByText('Saite nokopēta',{exact:true}).waitFor();
+      return page.evaluate(() => navigator.clipboard.readText());
+    }
+    async function verifyRecipient(page, level, formulas) {
+      assert.equal(await page.locator('#show-practice').getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('#practice-type').inputValue(),'roots');
+      assert.equal(await page.locator('#practice-difficulty').inputValue(),level);
+      assert.equal(await page.locator('#set-progress').innerText(),'Atrisināti 0 no 4');
+      assert.equal(await page.locator('#practice-answer').inputValue(),'');
+      assert.equal(await page.locator('#practice-notes').inputValue(),'');
+      assert.deepEqual(await equations(page),formulas);
+    }
+    const seededTeacher = await freshProfile(seeded);
+    await verifyRecipient(seededTeacher,'1',expected);
+    await seededTeacher.locator('#practice-answer').fill('−3');
+    await seededTeacher.locator('#practice-check').click();
+    const seedLink = await copy(seededTeacher);
+    assert.equal(seedLink,seeded);
+    await verifyRecipient(await freshProfile(seedLink),'1',expected);
+    await seededTeacher.reload();
+    assert.equal(await seededTeacher.locator('#set-progress').innerText(),'Atrisināti 1 no 4');
+    assert.equal(await seededTeacher.locator('#practice-answer').inputValue(),'−3');
+    await seededTeacher.locator('#new-exercise-set').click();
+    const next = await equations(seededTeacher);
+    assert.ok(next.every(formula => !expected.includes(formula)));
+    await seededTeacher.reload();
+    assert.deepEqual(await equations(seededTeacher),next);
+    await verifyRecipient(await freshProfile(await copy(seededTeacher)),'1',next);
+
+    const teacher = await freshProfile(home);
+    const starter = await equations(teacher);
+    await teacher.locator('#practice-notes').fill('Skolotāja pieraksts');
+    await teacher.locator('#practice-answer').fill('1; 2');
+    await teacher.locator('#practice-check').click();
+    const copied = await copy(teacher);
+    assert.equal(copied,home + '#prakse=saknes&grutiba=1&seed=0');
+    await verifyRecipient(await freshProfile(copied),'1',starter);
+    assert.equal(await teacher.locator('#set-progress').innerText(),'Atrisināti 1 no 4');
+    assert.equal(await teacher.locator('#practice-notes').inputValue(),'Skolotāja pieraksts');
+
+    for (const level of ['1','2','3']) {
+      if (level==='1') await teacher.locator('#new-exercise-set').click();
+      else await teacher.locator('#practice-difficulty').selectOption(level);
+      const generated = await equations(teacher);
+      assert.notDeepEqual(generated,starter);
+      const link = await copy(teacher);
+      assert.match(link,new RegExp('#prakse=saknes&grutiba=' + level + '&seed=[1-9]\\d*$'));
+      await teacher.reload();
+      assert.equal(await copy(teacher),link);
+      await verifyRecipient(await freshProfile(link),level,generated);
+    }
+    const entry = teacher.locator('#student-task');
+    await entry.fill('x² = 4');
+    await entry.press('Enter');
+    const pupil = await freshProfile(teacher.url());
+    assert.ok(await pupil.locator('#equation-panel').isVisible());
+    assert.equal(await pupil.locator('#student-task').inputValue(),'x² = 4');
+    assert.equal(await pupil.locator('#equation-answer').inputValue(),'');
+
+    // A pre-SP5 browser already has its four equations, but no seed to reproduce them.
+    const old = await freshProfile(seeded);
+    await old.evaluate(() => {
+      const key = 'parabolas-darbnica.learning.v1.active';
+      const pointer = JSON.parse(localStorage.getItem(key));
+      delete pointer.seed;
+      localStorage.setItem(key,JSON.stringify(pointer));
+    });
+    await old.goto(home);
+    await old.reload();
+    await verifyRecipient(await freshProfile(await copy(old)),'1',expected);
+  });
+});
+
 test('Equation fragments and answers stay out of analytics payloads',async t=>{
   const browser = await chromium.launch();
   t.after(()=>browser.close());

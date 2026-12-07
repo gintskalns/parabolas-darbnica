@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-/B5/E64v2K1XIXBtEEnhvPCOItKatGH/AA14c5nQY7Q='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-E6mEE79DFNfgE6V1+MqlW2gGTPc3wdi77dzfATIust0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -221,6 +221,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .student-point-label { fill: var(--text); stroke: var(--plot); stroke-width: 5; paint-order: stroke; font-size: 21px; font-weight: 650; }
 #practice-function, #answer-equation { color: var(--equation); margin: 0 0 6px; font-size: 1.55rem; }
 .practice.answer-only { max-width: 40rem; }
+.answer-only #share-root-set { display: none; }
 .answer-only .practice-layout { grid-template-columns: minmax(0, 1fr); }
 .practice-prompt { margin: 0 0 12px; }
 .practice #practice-form { margin-top: 16px; }
@@ -688,6 +689,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <span id="set-progress" role="status" aria-atomic="true">Atrisināti 0 no 4</span>
       <button type="button" id="return-to-set" hidden>Atgriezties pie komplekta</button>
       <button type="button" id="new-exercise-set">4 jauni vingrinājumi</button>
+      <div id="share-root-set" hidden>
+        <button type="button" id="copy-root-link">Kopēt saiti uz šo skatu</button>
+        <span id="copy-root-status" role="status"></span>
+      </div>
     </div>
   </div>
   <div id="intersection-practice-slot" data-guided data-hyperbola></div>
@@ -3177,7 +3182,8 @@ const legacyInitialSet = [[1,-3,2], [1,2,1], [1,0,1], [1,-1.4,0.4]];
 const practiceCoordinates = [-3,-2,-1,1,2,3];
 const initialPoints = [[3,-2], [-2,-1], [-1,3], [2,2]];
 const firstIntegerSet = [[1,-3,2], [1,2,1], [2,-4,4], [-2,0,2]];
-const rootsSeries = {set:firstIntegerSet, level:1, solved:new Set()};
+// Seed zero identifies the familiar first level's fixed starter.
+const rootsSeries = {set:firstIntegerSet, level:1, seed:0, solved:new Set()};
 // PRACTICE_EXERCISE_END
 const pointSeries = {set:initialPoints, solved:new Set()};
 const domainTitle = 'Atrodi saknes un izslēgto x vērtību';
@@ -3391,27 +3397,23 @@ function equationKey(coefficients) {
   return coefficients.join(',');
 }
 
-function drawItem(items) {
-  return items.splice(Math.floor(Math.random() * items.length), 1)[0];
+function drawItem(items, random = Math.random) {
+  return items.splice(Math.floor(random() * items.length), 1)[0];
 }
 
-function newParabolas() {
-  // Neizmantojam iepriekšējās simetrijas asis, arī ja mainās koeficients a.
-  const centers = [];
-  for (let tick = -10; tick <= 10; tick++) {
-    if (!rootsSeries.set.some(([a,b]) => b === -2 * a * tick / ticksPerUnit)) centers.push(tick);
-  }
+function newParabolas(random) {
+  const centers = Array.from({length:21}, (_,i) => i - 10);
   // Katrā četriniekā ir visi trīs sakņu gadījumi. Režģa iedaļas rēķinām veselos skaitļos.
-  const signs = [-1, 0, 1, Math.floor(Math.random() * 3) - 1];
+  const signs = [-1, 0, 1, Math.floor(random() * 3) - 1];
   // Jebkuras četras no šīm piecām vērtībām dod abus virzienus un dažādus platumus.
   const availableA = [...leadingCoefficients];
   return Array.from({length: initialSet.length}, () => {
-    const a = drawItem(availableA);
-    const center = drawItem(centers);
-    const sign = drawItem(signs);
+    const a = drawItem(availableA, random);
+    const center = drawItem(centers, random);
+    const sign = drawItem(signs, random);
     // Zem x ass redzama viena vienība. Tur virsotni turam virs rāmja apakšmalas.
     const maxRadius = a * sign < 0 ? 3 : 5;
-    const radius = 2 + Math.floor(Math.random() * (maxRadius - 1));
+    const radius = 2 + Math.floor(random() * (maxRadius - 1));
     const b = -2 * a * center / ticksPerUnit;
     const c = a * (center ** 2 + sign * radius ** 2) / ticksPerUnit ** 2;
     return [a, b, c];
@@ -3489,13 +3491,19 @@ function fitsLevel(equation, level) {
   if (level === 3 || firstIntegerSet.some(c => sameEquation(c, equation))) return true;
   return (level === 1 ? integerEquationKeys : simplerEquationKeys).has(equationKey(equation));
 }
-function parabolasForLevel(level) {
-  if (level === 3) return newParabolas();
-  const previous = new Set(rootsSeries.set.map(equationKey));
-  const available = simplerPools[level].filter(item => !previous.has(equationKey(item.equation)));
+function rootSetFromSeed(level, seed) {
+  if (level === 1 && seed === 0) return firstIntegerSet;
+  // Keep the 32-bit sequence and draw order stable for previously copied links.
+  let state = seed;
+  function random() {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  }
+  if (level === 3) return newParabolas(random);
+  const available = simplerPools[level];
   const centers = new Set();
   const equations = [];
-  for (const rootCase of [-1, 0, 1, drawItem([-1, 0, 1])]) {
+  for (const rootCase of [-1, 0, 1, drawItem([-1, 0, 1], random)]) {
     const choices = available.filter(item => {
       if (item.rootCase !== rootCase || centers.has(item.center)) return false;
       // Use the double-root slot to guarantee both opening directions and two widths.
@@ -3505,18 +3513,34 @@ function parabolasForLevel(level) {
     // In level 1, give each eligible gap the same chance, regardless of its pool size.
     let eligible = choices;
     if (level === 1 && rootCase === -1) {
-      const gap = drawItem([...new Set(choices.map(item => item.gap))]);
+      const gap = drawItem([...new Set(choices.map(item => item.gap))], random);
       eligible = choices.filter(item => item.gap === gap);
     }
-    const chosen = drawItem(eligible);
+    const chosen = drawItem(eligible, random);
     equations.push(chosen.equation);
     centers.add(chosen.center);
   }
-  return Array.from({length:equations.length}, () => drawItem(equations));
+  return Array.from({length:equations.length}, () => drawItem(equations, random));
+}
+function nextRootSet(level, previous) {
+  // Reject a whole candidate so reproducing it never needs the teacher's history.
+  let seed = Math.floor(Math.random() * 0xffffffff) + 1;
+  for (;;) {
+    const set = rootSetFromSeed(level, seed);
+    const repeats = set.some(c => previous.some(old => level === 3
+      ? c[1] * old[0] === old[1] * c[0] : sameEquation(c, old)));
+    if (!repeats) return {seed, set};
+    seed = seed === 0xffffffff ? 1 : seed + 1;
+  }
 }
 // PRACTICE_GENERATOR_END
 function newExerciseSet() {
-  series.set = series === symmetrySeries ? newSymmetrySet() : series === domainSeries ? newDomainSet() : series === powerSeries ? newPowers() : series === pointSeries ? newPoints() : parabolasForLevel(rootsSeries.level);
+  if (series === rootsSeries) {
+    Object.assign(rootsSeries, nextRootSet(rootsSeries.level, rootsSeries.set));
+    clearRootSetFragment();
+  } else {
+    series.set = series === symmetrySeries ? newSymmetrySet() : series === domainSeries ? newDomainSet() : series === powerSeries ? newPowers() : newPoints();
+  }
   series.solved.clear();
   startExercise(series.set[0]);
 }
@@ -3532,6 +3556,7 @@ const notesBox = document.getElementById('practice-notes');
 // @include lessons/hyperbola-intersections.js
 
 function chooseView(mode) {
+ if (mode !== 'practice') clearRootSetFragment();
  if (mode !== 'explore') closeStudentEquation();
  document.getElementById('task-entry').hidden = mode === 'explore' && !activeEquation;
  setCrossingMode(mode);
@@ -3818,6 +3843,9 @@ function displayWork(work) {
   vertexKey.textContent = '';
   document.getElementById('vertex-practice').open = hasVertexWork(work);
   const slot = work.own ? -1 : series.set.findIndex(c => sameEquation(c, taskData(work)));
+  if (series !== rootsSeries || slot < 0) clearRootSetFragment();
+  document.getElementById('share-root-set').hidden = series !== rootsSeries || slot < 0;
+  document.getElementById('copy-root-status').textContent = '';
   practiceChoice.selectedIndex = slot;
   document.getElementById('history-choice').hidden = slot !== -1;
   if (slot === -1) practiceChoice.setAttribute('aria-describedby', 'history-choice');
@@ -4381,9 +4409,13 @@ function loadNotebook() {
     pointer = parseStored(localStorage.getItem(activeKey), 2048);
     if (validSet(pointer?.set)) {
       // A set written before levels existed belongs to the original generator.
-      rootsSeries.level = Object.hasOwn(pointer, 'level') ? readLevel(pointer.level) : 3;
-      if (pointer.set.every(c => fitsLevel(c, rootsSeries.level))) rootsSeries.set = pointer.set;
-      else restoreRootAttempt = false;
+      const level = Object.hasOwn(pointer, 'level') ? readLevel(pointer.level) : 3;
+      if (pointer.set.every(c => fitsLevel(c, level))) {
+        rootsSeries.level = level;
+        rootsSeries.set = pointer.set;
+        const seed = pointer.seed ?? 0;
+        rootsSeries.seed = validRootSeed(seed) && sameRootSet(rootSetFromSeed(level, seed), pointer.set) ? seed : null;
+      } else restoreRootAttempt = false;
     }
     if (validPointSet(pointer?.pointSet)) pointSeries.set = pointer.pointSet;
     const symmetrySet = pointer?.symmetrySet;
@@ -4440,7 +4472,7 @@ function persistWork() {
     }
     mergeSetProgress(parseStored(localStorage.getItem(activeKey), 2048));
     localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, lastRoots:rootsSeries.lastId, lastPoint:pointSeries.lastId,
-      level:rootsSeries.level, set:rootsSeries.set, solved:[...rootsSeries.solved], pointSet:pointSeries.set, pointSolved:[...pointSeries.solved],
+      level:rootsSeries.level, seed:rootsSeries.seed, set:rootsSeries.set, solved:[...rootsSeries.solved], pointSet:pointSeries.set, pointSolved:[...pointSeries.solved],
       powerSet:powerSeries.set, powerSolved:[...powerSeries.solved], lastPower:powerSeries.lastId,
       symmetrySet:symmetrySeries.set, symmetrySolved:[...symmetrySeries.solved], lastSymmetry:symmetrySeries.lastId,
       domainSet:domainSeries.set, domainSolved:[...domainSeries.solved], lastDomain:domainSeries.lastId}));
@@ -4644,6 +4676,8 @@ function resetNotebook() {
   powerSeries.set = initialPowers;
   powerSeries.solved.clear();
   rootsSeries.level = 1;
+  rootsSeries.seed = 0;
+  clearRootSetFragment();
   rootsSeries.set = firstIntegerSet;
   rootsSeries.solved.clear();
   pointSeries.set = initialPoints;
@@ -4848,6 +4882,7 @@ showPowerPoints.addEventListener('change',drawPowerExercise);
 practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include lessons/equation.js
 // @include lessons/equation-view.js
+// @include lessons/share-root-set.js
 loadNotebook();
 checkButton.disabled = false;
 chooseView(practiceMode);

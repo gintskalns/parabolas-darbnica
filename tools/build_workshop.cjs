@@ -30,6 +30,7 @@ for (const [file, marker] of [
   ['lessons/hyperbola-sketch.js', '// @include lessons/hyperbola-sketch.js'],
   ['lessons/equation.js', '// @include lessons/equation.js'],
   ['lessons/equation-view.js', '// @include lessons/equation-view.js'],
+  ['lessons/share-root-set.js', '// @include lessons/share-root-set.js'],
   ['lessons/equation.html.in', '<!-- @include lessons/equation.html.in -->'],
   ['lessons/equation.css', '/* @include lessons/equation.css */'],
 ]) {
