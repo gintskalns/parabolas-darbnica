@@ -2,4 +2,5 @@
 /index.html text eol=lf
 /src/workshop.html.in text eol=lf
 /src/core/decimal.js text eol=lf
+/src/core/quadratic.js text eol=lf
 /src/lessons/* text eol=lf

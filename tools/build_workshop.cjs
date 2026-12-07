@@ -13,6 +13,7 @@ const output = path.join(root, 'index.html');
 let assembled = template;
 for (const [file, marker] of [
   ['core/decimal.js', '// @include core/decimal.js'],
+  ['core/quadratic.js', '// @include core/quadratic.js'],
   ['lessons/hyperbola-determinant.html.in', '<!-- @include lessons/hyperbola-determinant.html.in -->'],
   ['lessons/hyperbola-determinant.css', '/* @include lessons/hyperbola-determinant.css */'],
   ['lessons/hyperbola-determinant.js', '// @include lessons/hyperbola-determinant.js'],
