@@ -25,5 +25,15 @@
       </p>
     </div>
   </form>
+  <form id="sketch-repair" hidden>
+    <label for="sketch-fix" id="sketch-fix-label"></label>
+    <select id="sketch-fix" required>
+      <option value="">Izvēlies labojumu</option>
+      <option value="point">Pievienot punktu koordinātu sākumpunktā</option>
+      <option value="remove">Noņemt nogriezni starp zariem</option>
+    </select>
+    <button class="primary-action">Labot skici</button>
+    <p id="sketch-repair-result" role="status"></p>
+  </form>
   <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
 </dialog>

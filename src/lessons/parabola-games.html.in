@@ -1,0 +1,39 @@
+<dialog id="guess-lesson" class="parabola-game" aria-labelledby="guess-title">
+  <h2 id="guess-title">Uzmini formulu pēc grafika</h2>
+  <p>1. pakāpe. Nosaki parabolas formulu, ja a = 1 vai a = −1.</p>
+  <svg class="game-graph" viewBox="0 0 350 280" role="img" aria-label="Parabola ar atzīmētu virsotni un krustpunktu ar y asi">
+    <defs><clipPath id="guess-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
+    <g id="guess-grid"></g><g id="guess-axes" fill="var(--axis-label)"></g>
+    <path id="guess-curve" clip-path="url(#guess-window)" fill="none" stroke="var(--curve)" stroke-width="3"></path>
+    <g id="guess-points"></g>
+  </svg>
+  <form id="guess-form">
+    <label for="guess-formula">Tava formula</label>
+    <input id="guess-formula" maxlength="160" placeholder="y = …" autocomplete="off" required>
+    <button class="primary-action">Pārbaudīt</button>
+    <button type="button" class="coefficient-reset" id="guess-next">Nākamais grafiks</button>
+  </form>
+  <p role="status" id="guess-result"></p>
+  <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
+</dialog>
+<dialog id="basket-lesson" class="parabola-game" aria-labelledby="basket-title">
+  <h2 id="basket-title">Iemet bumbu grozā</h2>
+  <label for="basket-level">Līmenis</label>
+  <select id="basket-level"><option>1</option><option>2</option><option>3</option></select>
+  <p id="basket-target"></p>
+  <svg class="game-graph" viewBox="0 0 350 280" role="img" aria-label="Metiena laukums ar sākumpunktu un grozu">
+    <defs><clipPath id="basket-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
+    <g id="basket-grid"></g><g id="basket-axes" fill="var(--axis-label)"></g>
+    <path id="basket-curve" clip-path="url(#basket-window)" fill="none" stroke="var(--curve)" stroke-width="3"></path>
+    <g id="basket-points"></g>
+  </svg>
+  <form id="basket-form">
+    <fieldset><legend>Izvēlies metiena virsotni (p; q)</legend>
+      <label>p <select id="basket-p"></select></label>
+      <label>q <select id="basket-q"><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <button class="primary-action">Mest</button>
+    </fieldset>
+  </form>
+  <p role="status" id="basket-result"></p>
+  <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
+</dialog>

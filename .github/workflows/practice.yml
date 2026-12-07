@@ -76,4 +76,4 @@ jobs:
       - name: Measure graph units in Chromium
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
-        run: node --test tools/check_equal_scale.cjs
+        run: node --test tools/check_equal_scale.cjs tools/check_parabola_games.cjs

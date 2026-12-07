@@ -121,6 +121,11 @@ for (const width of [375,1200]) test('Graph units and animation preference at '+
   for (const [family,mode] of [['parabola','roots'],['parabola','symmetry'],['hyperbola','point'],['rational','domain'],['rational','powers']]) {
     await choose(family); await practice(); await type(mode); await measure(page,'#practice-axes');
   }
+  await choose('parabola'); await practice();
+  for (const id of ['guess','basket']) {
+    await type(id); await measure(page,'#'+id+'-axes');
+    await page.keyboard.press('Escape');
+  }
   await choose('hyperbola'); await explore();
   await page.locator('#intersection-card summary').first().click(); await measure(page,'#intersection-axes');
   await page.locator('#open-determinant').click(); await measure(page,'#det-axes');
