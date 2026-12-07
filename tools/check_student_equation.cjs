@@ -5,6 +5,7 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
 const {readFileSync} = require('node:fs');
+const {createServer} = require('node:http');
 
 const url=pathToFileURL(path.resolve(__dirname,'..','index.html'));
 url.searchParams.set('analytics','off');
@@ -135,32 +136,51 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
   }
 });
 
+const workshopPath = '/parabolas-darbnica/';
+const workshopAddress = 'https://gintskalns.github.io'+workshopPath;
+const collector = 'https://gateway.umami.is/api/send';
+
+// Serve the release HTML from disk under its normal origin. All traffic is intercepted.
+async function localWorkshop(page,receive) {
+  const html = readFileSync(path.resolve(__dirname,'..','index.html'));
+  await page.route('**/*',async route=>{
+    const request = route.request();
+    const address = new URL(request.url());
+    if (address.origin+address.pathname===workshopAddress)
+      return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
+    if (address.href===collector && request.method()==='POST') return receive(route);
+    return route.abort();
+  });
+}
+
 test('Equation fragments and answers stay out of analytics payloads',async t=>{
   const browser = await chromium.launch();
   t.after(()=>browser.close());
-  const origin = 'https://gintskalns.github.io';
-  const workshopPath = '/parabolas-darbnica/';
-  const html = readFileSync(path.resolve(__dirname,'..','index.html'));
   for (const search of ['?analytics=off','']) {
     const page = await browser.newPage();
     const events = [];
-    // Both the document and the collector are served in memory. No request goes to either host.
-    await page.route('**/*',async route=>{
-      const request = route.request();
-      const address = new URL(request.url());
-      if (address.origin===origin && address.pathname===workshopPath)
-        return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
-      if (address.href==='https://gateway.umami.is/api/send' && request.method()==='POST') {
-        events.push(request.postDataJSON().payload);
-        return route.fulfill({status:200,body:'{}'});
-      }
-      return route.abort();
-    });
-    await page.goto(origin+workshopPath+search+'#f='+encodeURIComponent('x²=1369'));
+    const receive = route=>{
+      events.push(route.request().postDataJSON().payload);
+      return route.fulfill({status:200,body:'{}'});
+    };
+    await localWorkshop(page,receive);
+    await page.goto(workshopAddress+search);
+    const entry = page.getByLabel('Ieraksti savu uzdevumu',{exact:true});
+    await entry.fill('x²=1369');
+    await entry.press('Enter');
     const answer = page.getByLabel('Manas saknes');
     await answer.fill('−37; 37');
     await answer.press('Enter');
     assert.equal(await page.locator('#equation-feedback').innerText(),'Pareizi!');
+    const link = page.url();
+    assert.equal(decodeURIComponent(new URL(link).hash),'#f=x²=1369');
+    const classmate = await browser.newPage();
+    await localWorkshop(classmate,receive);
+    await classmate.goto(link,{waitUntil:'networkidle'});
+    assert.equal(await classmate.locator('#student-task').inputValue(),'x²=1369');
+    assert.ok(await classmate.locator('#equation-panel').isVisible());
+    assert.equal(await classmate.getByLabel('Manas saknes').inputValue(),'');
+    await classmate.close();
     await page.getByRole('button',{name:'Risini pats',exact:true}).click();
     await page.waitForLoadState('networkidle');
     assert.equal(events.length===0,Boolean(search));
@@ -170,4 +190,84 @@ test('Equation fragments and answers stay out of analytics payloads',async t=>{
     }
     await page.close();
   }
+});
+
+test('About this page lets students delete work and persistently opt out',async t=>{
+  const browser = await chromium.launch();
+  t.after(()=>browser.close());
+  const receipts = [];
+  const server = createServer(async (req,res)=>{
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    receipts.push(JSON.parse(Buffer.concat(chunks).toString()).payload);
+    res.writeHead(204).end();
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const localAddress = 'http://127.0.0.1:'+server.address().port+'/api/send';
+  for (const width of [375,1200]) await t.test(width+' px',async t=>{
+    const context = await browser.newContext({viewport:{width,height:800},hasTouch:width===375,colorScheme:width===375?'dark':'light'});
+    t.after(()=>context.close());
+    const page = await context.newPage();
+    const requests = [];
+    page.on('request',req=>{if(req.url()===collector)requests.push(req.url());});
+    await localWorkshop(page,async route=>{
+      const response = await route.fetch({url:localAddress});
+      await route.fulfill({response});
+    });
+    const start = receipts.length;
+    await page.goto(workshopAddress,{waitUntil:'networkidle'});
+    assert.equal(receipts.length,start+1,'One page view reaches the local receiver before opt-out');
+    const about = page.getByRole('region',{name:'Par šo lapu'});
+    const optOut = about.getByLabel('Neuzskaitīt šo pārlūku');
+    const remove = about.getByRole('button',{name:'Dzēst mācību datus šajā ierīcē'});
+    assert.equal(await optOut.isChecked(),false);
+    await about.scrollIntoViewIfNeeded();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    for (const target of [remove,optOut.locator('..')]) {
+      const box = await target.boundingBox();
+      assert.ok(box && box.x>=0 && box.x+box.width<=width && box.height>=44);
+    }
+    if(width===375 && process.env.ABOUT_SCREENSHOT) {
+      const clip = await about.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return {x:0,y:r.top+scrollY,width:innerWidth,height:r.height};
+      });
+      await page.screenshot({path:process.env.ABOUT_SCREENSHOT,fullPage:true,clip});
+    }
+    await page.locator('#practice-notes').fill('SP6a testa pieraksts');
+    await page.locator('#practice-answer').fill('1; 2');
+    await page.locator('#practice-check').click();
+    await page.locator('#save-work').click();
+    const notebook = page.locator('#notebook');
+    const savedNotes = notebook.locator('article').getByText('Pieraksti: SP6a testa pieraksts',{exact:true});
+    await notebook.locator('summary').click();
+    await savedNotes.waitFor();
+    await page.reload({waitUntil:'networkidle'});
+    await notebook.locator('summary').click();
+    await savedNotes.waitFor();
+    assert.ok(receipts.slice(start).some(e=>e.name==='check-answer'));
+    assert.ok(receipts.slice(start).every(e=>e.url===workshopPath && !JSON.stringify(e).includes('SP6a testa pieraksts') && !JSON.stringify(e).includes('1; 2')));
+    await optOut.check();
+    const checkedRequests=requests.length, checkedReceipts=receipts.length;
+    page.once('dialog',dialog=>dialog.dismiss());
+    await remove.click();
+    assert.ok(await savedNotes.isVisible());
+    page.once('dialog',dialog=>dialog.accept());
+    await remove.click();
+    assert.equal(await about.locator('#clear-work-status').innerText(),'Mācību dati dzēsti.');
+    await page.reload({waitUntil:'networkidle'});
+    assert.equal(await optOut.isChecked(),true);
+    await notebook.locator('summary').click();
+    await notebook.getByText('Šeit parādīsies melnraksti un saglabātie mēģinājumi.').waitFor();
+    assert.equal(await notebook.locator('article').count(),0);
+    await page.locator('#practice-answer').fill('1; 2');
+    await page.locator('#practice-check').click();
+    await page.getByRole('button',{name:'Izpēti funkciju',exact:true}).click();
+    assert.ok(await about.isVisible());
+    await page.waitForLoadState('networkidle');
+    assert.equal(requests.length-checkedRequests,0);
+    assert.equal(receipts.length-checkedReceipts,0);
+    t.diagnostic('Confirmed a saved attempt before deletion, 0 entries after reload, and 0 collector requests/receipts after opt-out.');
+  });
 });
