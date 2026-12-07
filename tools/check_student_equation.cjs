@@ -503,7 +503,7 @@ test('Equation fragments and answers stay out of analytics payloads',async t=>{
   }
 });
 
-test('About this page lets students delete work and persistently opt out',async t=>{
+test('Public pages hide the opt-out control and respect the preference saved in settings',async t=>{
   const browser = await chromium.launch();
   t.after(()=>browser.close());
   const receipts = [];
@@ -522,23 +522,23 @@ test('About this page lets students delete work and persistently opt out',async 
     const page = await context.newPage();
     const requests = [];
     page.on('request',req=>{if(req.url()===collector)requests.push(req.url());});
-    await localWorkshop(page,async route=>{
+    const receive = async route=>{
       const response = await route.fetch({url:localAddress});
       await route.fulfill({response});
-    });
+    };
+    await localWorkshop(page,receive);
     const start = receipts.length;
     await page.goto(workshopAddress,{waitUntil:'networkidle'});
     assert.equal(receipts.length,start+1,'One page view reaches the local receiver before opt-out');
     const about = page.getByRole('region',{name:'Par šo lapu'});
     const optOut = about.getByLabel('Neuzskaitīt šo pārlūku');
     const remove = about.getByRole('button',{name:'Dzēst mācību datus šajā ierīcē'});
-    assert.equal(await optOut.isChecked(),false);
+    assert.ok(await optOut.isHidden());
+    assert.ok(await about.locator('#analytics-status').isHidden());
     await about.scrollIntoViewIfNeeded();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    for (const target of [remove,optOut.locator('..')]) {
-      const box = await target.boundingBox();
-      assert.ok(box && box.x>=0 && box.x+box.width<=width && box.height>=44);
-    }
+    const box = await remove.boundingBox();
+    assert.ok(box && box.x>=0 && box.x+box.width<=width && box.height>=44);
     if(width===375 && process.env.ABOUT_SCREENSHOT) {
       const clip = await about.evaluate(el=>{
         const r=el.getBoundingClientRect();
@@ -559,7 +559,12 @@ test('About this page lets students delete work and persistently opt out',async 
     await savedNotes.waitFor();
     assert.ok(receipts.slice(start).some(e=>e.name==='check-answer'));
     assert.ok(receipts.slice(start).every(e=>e.url===workshopPath && !JSON.stringify(e).includes('SP6a testa pieraksts') && !JSON.stringify(e).includes('1; 2')));
-    await optOut.check();
+    const settings = await context.newPage();
+    await localWorkshop(settings,receive);
+    await settings.goto(workshopAddress+'?analytics=settings');
+    await settings.getByLabel('Neuzskaitīt šo pārlūku').check();
+    await page.waitForFunction(()=>document.getElementById('analytics-opt-out').checked);
+    await settings.close();
     const checkedRequests=requests.length, checkedReceipts=receipts.length;
     page.once('dialog',dialog=>dialog.dismiss());
     await remove.click();
@@ -568,7 +573,7 @@ test('About this page lets students delete work and persistently opt out',async 
     await remove.click();
     assert.equal(await about.locator('#clear-work-status').innerText(),'Mācību dati dzēsti.');
     await page.reload({waitUntil:'networkidle'});
-    assert.equal(await optOut.isChecked(),true);
+    assert.ok(await optOut.isHidden());
     await notebook.locator('summary').click();
     await notebook.getByText('Šeit parādīsies melnraksti un saglabātie mēģinājumi.').waitFor();
     assert.equal(await notebook.locator('article').count(),0);
@@ -576,6 +581,7 @@ test('About this page lets students delete work and persistently opt out',async 
     await page.locator('#practice-check').click();
     await page.getByRole('button',{name:'Izpēti funkciju',exact:true}).click();
     assert.ok(await about.isVisible());
+    assert.ok(await optOut.isHidden());
     await page.waitForLoadState('networkidle');
     assert.equal(requests.length-checkedRequests,0);
     assert.equal(receipts.length-checkedReceipts,0);
