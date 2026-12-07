@@ -96,7 +96,7 @@ test('Every real root in 500 generated sets accepts five forms and rejects a one
       return seed / 2 ** 32;
     };
   `, context);
-  const nextSet = vm.runInContext('() => (rootsSeries.set = newParabolas())', context);
+  const nextSet = vm.runInContext('() => (rootsSeries.set = nextRootSet(3, rootsSeries.set).set)', context);
   for (let set = 0; set < 500; set++) {
     for (const coeffs of nextSet()) {
       // Solve independently on the 0.2 grid using integer coefficients and ticks.
@@ -143,7 +143,7 @@ test('Legacy saved work survives regrading and an unchecked draft stays unchecke
 
 for (const level of [1, 2, 3]) {
   test('Level ' + level + ': 1000 sets meet the number, root, graph and storage rules', () => {
-    const next = vm.runInContext('(level) => (rootsSeries.set = parabolasForLevel(level))', context);
+    const next = vm.runInContext('(level) => (rootsSeries.set = nextRootSet(level, rootsSeries.set).set)', context);
     let previous = [];
     for (let i = 0; i < 1000; i++) {
       const set = next(level);
@@ -180,6 +180,11 @@ for (const level of [1, 2, 3]) {
     }
   });
 }
+
+test('A level 1 link with seed 4821 always opens these four equations in order', () => {
+  const set = context.rootSetFromSeed(1, 4821);
+  assert.deepEqual(Array.from(set, context.equationKey), ['2,12,18','-1,3,0','-1,-4,-3','1,2,2']);
+});
 
 test('Storage accepts only the three levels and classifies the original integer starter', () => {
   for (const bad of [null, undefined, '7', '<img>', [], {}, true, '02']) {
@@ -286,7 +291,7 @@ test('Level 1 distributes two-root slots across four gaps in 1000 reproducible s
     };
     series.set = vm.runInContext('firstIntegerSet', context);
     for (let i = 0; i < 1000; i++) {
-      series.set = context.parabolasForLevel(1);
+      series.set = context.nextRootSet(1, series.set).set;
       let hasHalfAxis = false;
       for (const [a,b,c] of series.set) {
         const d = b*b - 4*a*c;
