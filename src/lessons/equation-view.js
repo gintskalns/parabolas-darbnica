@@ -79,7 +79,12 @@ function showStudentEquation(model) {
   positionExplorerGraph();
   graph.setAttribute('aria-describedby','difference-help');
   document.getElementById('svg-title').textContent = 'Starpības grafiks';
-  viewport = {base:defaultBase(),level:0,anchor:{x:0,y:0}};
+  const initial = defaultBase();
+  const xs = [0, ...model.nativeRoots], ys = [0, decimalNumber(model.analysis.coefficients[2])];
+  if (model.vertex.length) { xs.push(model.vertex[0]); ys.push(model.vertex[1]); }
+  const fitted = equalBounds(Math.min(initial.xMin,...xs.map(x=>1.1*x)), Math.max(initial.xMax,...xs.map(x=>1.1*x)),
+    Math.min(initial.yMin,...ys.map(y=>1.1*y)), Math.max(initial.yMax,...ys.map(y=>1.1*y)), plotAspect);
+  viewport = {base:safeView(fitted)?fitted:initial,level:0,anchor:{x:0,y:0}};
   drawViewport();
   chooseView('explore');
   document.getElementById('equation-heading').focus();

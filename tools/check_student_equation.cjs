@@ -54,8 +54,8 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
         assert.equal(await page.locator('#svg-title').textContent(),'Starpības grafiks');
         assert.equal(await solution.getAttribute('open'),null);
         const reading=await page.locator('#graph').evaluate((svg,{roots,vertex})=>{
-          // The lesson starts at x in [-5,5], y in [-10,10]. Check the real SVG geometry.
-          const coord=([x,y])=>new DOMPoint(50+(x+5)*53,20+(10-y)*16.5);
+          // The lesson starts centered at zero with 26.5 SVG units per coordinate unit. Check the real SVG geometry.
+          const coord=([x,y])=>new DOMPoint(315+x*26.5,185-y*26.5);
           const markers=[...svg.querySelectorAll('#intercept-markers circle')].map(e=>[+e.getAttribute('cx'),+e.getAttribute('cy')]);
           const vp=svg.querySelector('#vertex-marker').points.getItem(0);
           const v=coord(vertex),curve=svg.querySelector('#curve');
@@ -90,11 +90,11 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
         assert.equal(await panel.locator('#intercept-markers circle[visibility="visible"]').count(),markerCount);
         if(expr==='2x²+x=2x²+3') {
           assert.ok(await page.locator('#curve').evaluate(p=>[-1,0,3].every(x=>
-            p.isPointInStroke(new DOMPoint(50+(x+5)*53,20+(10-(x-3))*16.5)))));
+            p.isPointInStroke(new DOMPoint(315+x*26.5,185-(x-3)*26.5)))));
         }
         if(height!==null) {
           const points=await page.locator('#curve').evaluate(p=>[0,.25,.5,.75,1].map(f=>p.getPointAtLength(f*p.getTotalLength()).y));
-          assert.ok(points.every(y=>y===20+(10-height)*16.5));
+          assert.ok(points.every(y=>y===185-height*26.5));
           assert.equal(await panel.locator('#vertex-marker').getAttribute('visibility'),'hidden');
         }
       }
@@ -228,11 +228,11 @@ test('Student equation answers, worked text and visible graph agree', async t =>
       await solve(equation);
       assert.equal(await answer.inputValue(), '', equation);
       assert.equal(await feedback.innerText(), '', equation);
-      // The visible x-axis crosses y=185, with x=0 at 315 and 53 SVG units per x unit.
+      // The visible x-axis crosses y=185, with x=0 at 315 and 26.5 SVG units per x unit.
       const markers = await page.locator('#graph #intercept-markers circle:visible').evaluateAll(
         circles => circles.map(c => [c.cx.baseVal.value, c.cy.baseVal.value]).sort((a,b) => a[0]-b[0])
       );
-      assert.deepEqual(markers, roots.map(x => [315 + 53*x, 185]), equation);
+      assert.deepEqual(markers, roots.map(x => [315 + 26.5*x, 185]), equation);
       const text = await steps.innerText();
       assert.deepEqual(cases.filter(c => text.includes(c.result)).map(c => c.result), [result], text);
       const substitutions = [...text.matchAll(/Pārbaude pie x = ([^:]+):/g)].map(m => m[1]);

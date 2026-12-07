@@ -14,8 +14,10 @@ async function checkGraph(dialog, x, y, h, k) {
     const x0 = Number(tick('middle',0).getAttribute('x'));
     const axes = svg.querySelector('#shift-axes path');
     const y0 = axes.getPointAtLength(axes.getTotalLength()).y;
-    const X = v => x0 + v*(tick('middle',2).getAttribute('x')-x0)/2;
-    const Y = v => y0 + v*(tick('end',2).getAttribute('y')-tick('end',0).getAttribute('y'))/2;
+    const xTick = ticks.find(t => t.dataset.axis==='x' && Number(t.dataset.value)>0);
+    const yTick = ticks.find(t => t.dataset.axis==='y' && Number(t.dataset.value)>0);
+    const X = v => x0 + v*(xTick.getAttribute('x')-x0)/Number(xTick.dataset.value);
+    const Y = v => y0 + v*(yTick.getAttribute('y')-tick('end',0).getAttribute('y'))/Number(yTick.dataset.value);
     const [vertical,horizontal] = svg.querySelectorAll('#shift-guides line');
     const lines = [vertical.x1,vertical.x2,horizontal.y1,horizontal.y2].map(length=>length.baseVal.value);
     const curves = [...svg.querySelectorAll('#shift-branches path')];

@@ -72,3 +72,8 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
         run: node --test tools/check_student_equation.cjs
+
+      - name: Measure graph units in Chromium
+        env:
+          NODE_PATH: ${{ runner.temp }}/label-check/node_modules
+        run: node --test tools/check_equal_scale.cjs
