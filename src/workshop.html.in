@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-E6mEE79DFNfgE6V1+MqlW2gGTPc3wdi77dzfATIust0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-Iz4NTCXJ9aJO4H/TbqhQHHYEQD0tk6/tHXVU9FjqCBU='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -340,6 +340,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 /* @include lessons/hyperbola-shift.css */
 /* @include lessons/hyperbola-sketch.css */
 /* @include lessons/equation.css */
+/* @include lessons/teacher-tools.css */
 </style>
 </head>
 <body>
@@ -691,6 +692,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <button type="button" id="new-exercise-set">4 jauni vingrinājumi</button>
       <div id="share-root-set" hidden>
         <button type="button" id="copy-root-link">Kopēt saiti uz šo skatu</button>
+        <button type="button" id="open-worksheet">Drukāt darba lapu</button>
         <span id="copy-root-status" role="status"></span>
       </div>
     </div>
@@ -852,6 +854,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   </div>
 </section>
 </main>
+<!-- @include lessons/worksheet.html.in -->
 <script id="workshop-script">
 let activeEquation = null;
 'use strict';
@@ -2833,7 +2836,8 @@ const powerSlider = document.getElementById('power-slider');
 const powerError = document.getElementById('power-error');
 function positionExplorerGraph() {
  if (activeEquation) {
-  document.getElementById('equation-plot').append(liveFigure);
+  const projecting = document.getElementById('equation-projector').open;
+  document.getElementById(projecting ? 'projector-plot' : 'equation-plot').append(liveFigure);
   return;
  }
  if (!mobileGraphLayout.matches) {
@@ -4883,6 +4887,7 @@ practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include lessons/equation.js
 // @include lessons/equation-view.js
 // @include lessons/share-root-set.js
+// @include lessons/teacher-tools.js
 loadNotebook();
 checkButton.disabled = false;
 chooseView(practiceMode);

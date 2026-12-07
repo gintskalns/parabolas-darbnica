@@ -25,6 +25,7 @@ function writeTaskFragment(value) {
 function closeStudentEquation() {
   if (linkedStudentTask) writeTaskFragment('');
   if (!activeEquation) return;
+  if (projector.open) projector.close();
   activeEquation = null;
   equationPanel.hidden = true;
   explorerView.classList.remove('equation-mode');
@@ -47,7 +48,7 @@ function drawStudentEquation(model) {
   clearExtrema();
   if (vertex.length) updateVertexOverlays(...vertex);
   renderIntercepts(analysis,nativeRoots);
-  const items = studentEquationSteps(model).map(step=>{
+  const items = studentEquationSteps(model).steps.map(step=>{
     const item = document.createElement('li');
     item.textContent = step;
     return item;
@@ -55,6 +56,7 @@ function drawStudentEquation(model) {
   document.getElementById('equation-steps').replaceChildren(...items);
 }
 function showStudentEquation(model) {
+  if (projector.open) projector.close();
   setWorkshopFamily('parabola');
   activeEquation = model;
   inputs.forEach((input,i)=>{ input.value = model.fieldValues[i]; });
