@@ -64,6 +64,21 @@ function check(input, actual, expected) {
   assert.deepEqual(actual, expected, `${input}: expected ${inspect(expected)}, got ${inspect(actual)}`);
 }
 
+function checkFactorRoots(core, input, [a, b, c], expected) {
+  const analysis = core.decimalAnalysis([a, b, c].map(String));
+  const radical = core.rationalRadical(analysis.D);
+  assert.ok(radical, `${input}: expected a rational square root of D, got ${inspect(radical)}`);
+  const actual = Array.from(core.rationalQuadraticRoots(analysis, radical), asFraction);
+  check(input + ' root count', actual.length, expected.length);
+  for (const [num, den] of expected) {
+    assert.ok(actual.some(([u, v]) => v !== 0n && u*den === num*v),
+      `${input}: expected root ${num}/${den}, got ${inspect(actual)}`);
+  }
+  for (const [u, v] of actual) {
+    check(`${input}, x = ${u}/${v}, a·u² + b·u·v + c·v²`, a*u*u + b*u*v + c*v*v, 0n);
+  }
+}
+
 // Each row describes (qx − p)(sx − r). Scaling by −1 preserves its roots.
 const factorPairs = [
   {q:3n, p:-2n, s:2n, r:1n},   // 6x² + x − 2
@@ -79,19 +94,8 @@ for (const {q, p, s, r} of factorPairs) {
     const input = `a,b,c = [${a}, ${b}, ${c}]`;
     test('Exact roots from factors: ' + input, () => {
       const core = loadQuadraticCore();
-      const analysis = core.decimalAnalysis([a, b, c].map(String));
-      const radical = core.rationalRadical(analysis.D);
-      assert.ok(radical, `${input}: expected a rational square root of D, got ${inspect(radical)}`);
-      const actual = Array.from(core.rationalQuadraticRoots(analysis, radical), asFraction);
       const expected = p*s === r*q ? [[p, q]] : [[p, q], [r, s]];
-      check(input + ' root count', actual.length, expected.length);
-      for (const [num, den] of expected) {
-        assert.ok(actual.some(([u, v]) => v !== 0n && u*den === num*v),
-          `${input}: expected root ${num}/${den}, got ${inspect(actual)}`);
-      }
-      for (const [u, v] of actual) {
-        check(`${input}, x = ${u}/${v}, a·u² + b·u·v + c·v²`, a*u*u + b*u*v + c*v*v, 0n);
-      }
+      checkFactorRoots(core, input, [a, b, c], expected);
     });
   }
 }
@@ -101,6 +105,19 @@ test('No real roots: x² + 1 = 0', () => {
   const analysis = core.decimalAnalysis(['1', '0', '1']);
   check('x² + 1 = 0, real roots', Array.from(core.decimalRoots(analysis)), []);
 });
+
+function checkVertex(core, input, {a, h, k, d}) {
+  const analysis = core.decimalAnalysis([a, -2*a*h, a*h*h + k].map(String));
+  check(input + ' vertex', Array.from(core.decimalVertex(analysis)), [h, k]);
+  // The constructed values are multiples of 1/8. Cross-multiply to check f(x) exactly.
+  const sideValue = k + a*d*d;
+  for (const [x, expected] of [[h, k], [h-d, sideValue], [h+d, sideValue]]) {
+    const value = core.exactPolynomialValue(analysis.coefficients, core.parseDecimal(String(x)));
+    const [u, v] = asFraction(value);
+    assert.ok(v !== 0n && 8n*u === BigInt(8*expected)*v,
+      `${input}, f(${x}): expected ${expected}, got ${u}/${v}`);
+  }
+}
 
 // Small integers and halves make expansion of a(x − h)² + k exact in JavaScript.
 const vertexCases = [
@@ -113,17 +130,17 @@ for (const {a, h, k, d} of vertexCases) {
   const input = `a=${a}, h=${h}, k=${k}, d=${d}`;
   test('Vertex and symmetry: ' + input, () => {
     const core = loadQuadraticCore();
-    const analysis = core.decimalAnalysis([a, -2*a*h, a*h*h + k].map(String));
-    check(input + ' vertex', Array.from(core.decimalVertex(analysis)), [h, k]);
-    // The chosen values are multiples of 1/8. Cross-multiply to check f(x) exactly.
-    const sideValue = k + a*d*d;
-    for (const [x, expected] of [[h, k], [h-d, sideValue], [h+d, sideValue]]) {
-      const value = core.exactPolynomialValue(analysis.coefficients, core.parseDecimal(String(x)));
-      const [u, v] = asFraction(value);
-      assert.ok(v !== 0n && 8n*u === BigInt(8*expected)*v,
-        `${input}, f(${x}): expected ${expected}, got ${u}/${v}`);
-    }
+    checkVertex(core, input, {a, h, k, d});
   });
+}
+
+function checkRealRoots(core, input, analysis, sign, count) {
+  check(input + ' discriminant sign', analysis.sign, sign);
+  const roots = Array.from(core.decimalRoots(analysis));
+  assert.ok(roots.every(Number.isFinite), `${input}: expected finite real roots, got ${inspect(roots)}`);
+  check(input + ' root count', roots.length, count);
+  check(input + ' distinct root count', new Set(roots).size, count);
+  return roots;
 }
 
 // D = 4(1 − c). Passing the original string keeps the digits on either side of 1.
@@ -132,11 +149,82 @@ for (const [c, sign, count] of [['0.9999999999999999', 1, 2], ['1', 0, 1], ['1.0
   test('Discriminant boundary: ' + input, () => {
     const core = loadQuadraticCore();
     const analysis = core.decimalAnalysis(['1', '-2', c]);
-    check(input + ' discriminant sign', analysis.sign, sign);
-    const roots = Array.from(core.decimalRoots(analysis));
-    assert.ok(roots.every(Number.isFinite), `${input}: expected finite real roots, got ${inspect(roots)}`);
-    check(input + ' root count', roots.length, count);
-    check(input + ' distinct root count', new Set(roots).size, count);
+    const roots = checkRealRoots(core, input, analysis, sign, count);
     if (sign === 0) check(input + ' repeated root', roots, [1]);
   });
 }
+
+// Each group starts its own copy of the same generator, so it can be replayed alone.
+const propertySeed = 20261208;
+function seededIntegers() {
+  let state = propertySeed;
+  return (min, max) => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return min + Math.floor(state / 2**32 * (max-min+1));
+  };
+}
+
+function generatedCase(number, input, expected, verify) {
+  const label = `seed=${propertySeed}, case=${number}, ${inspect(input, {breakLength:Infinity})}`;
+  // Include reproduction details even if the core throws before returning a value.
+  assert.doesNotThrow(() => verify(label), label + ': expected ' + inspect(expected));
+}
+
+test('Seeded properties: 1000 factored equations have the constructed exact roots', () => {
+  const core = loadQuadraticCore(), integer = seededIntegers();
+  for (let i=1; i<=1000; i++) {
+    const q = BigInt(integer(1,12));
+    let p = BigInt(integer(-18,18)), s = BigInt(integer(1,12)), r = BigInt(integer(-18,18));
+    // Reserve cases for zero, negative and repeated roots, including unreduced factors.
+    switch (i % 5) {
+      case 0: p = 0n; break;
+      case 1: p = -BigInt(integer(1,18)); break;
+      case 2: {
+        const multiple = BigInt(integer(1,4));
+        r = p*multiple;
+        s = q*multiple;
+        break;
+      }
+    }
+    const coefficients = [q*s, -(q*r + s*p), p*r];
+    const expected = p*s === r*q ? [[p,q]] : [[p,q],[r,s]];
+    generatedCase(i, {p,q,r,s,coefficients}, expected, label => {
+      checkFactorRoots(core, label, coefficients, expected);
+    });
+  }
+});
+
+test('Seeded properties: 1000 vertices and symmetric pairs match vertex form', () => {
+  const core = loadQuadraticCore(), integer = seededIntegers();
+  for (let i=1; i<=1000; i++) {
+    const a = (i%2 === 0 ? 1 : -1) * integer(1,10)/2;
+    const h = integer(-16,16)/2, k = integer(-20,20)/2, d = integer(1,12)/2;
+    const input = {a,h,k,d};
+    generatedCase(i, input, {vertex:[h,k], sideValue:k+a*d*d}, label => {
+      checkVertex(core, label, input);
+    });
+  }
+});
+
+test('Seeded properties: 334 complete discriminant triplets (1002 equations)', () => {
+  const core = loadQuadraticCore(), integer = seededIntegers();
+  let number = 0;
+  for (let triple=0; triple<334; triple++) {
+    const u = BigInt(integer(1,12)) * (triple%2 === 0 ? 1n : -1n);
+    const v = BigInt(integer(-16,16));
+    const places = integer(1,18), scale = 10n**BigInt(places);
+    const epsilonUnits = BigInt(integer(1,9));
+    for (const [direction, sign, count] of [[-1n,1,2], [0n,0,1], [1n,-1,0]]) {
+      // Form c = v² + t in integer units of 10^(-places), and keep that precision in the input.
+      const tUnits = direction*epsilonUnits;
+      const coefficients = [String(u*u), String(2n*u*v), `${v*v*scale+tUnits}e-${places}`];
+      const expectedDUnits = -4n*u*u*tUnits;
+      generatedCase(++number, {u,v,tUnits,places,coefficients}, {sign,count,expectedDUnits}, label => {
+        const analysis = core.decimalAnalysis(coefficients);
+        const [n,den] = asFraction(analysis.D);
+        check(label + ' discriminant in scaled units', n*scale, expectedDUnits*den);
+        checkRealRoots(core, label, analysis, sign, count);
+      });
+    }
+  }
+});
