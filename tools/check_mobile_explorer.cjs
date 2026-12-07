@@ -127,3 +127,61 @@ test('Rational workshop keeps its family when switching practice modes', async t
     await page.close();
   }
 });
+
+test('Polynomial stays in exploration when practice is requested', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const url = pathToFileURL(path.resolve(__dirname, '..', 'index.html'));
+  url.searchParams.set('analytics', 'off');
+  for (const width of [375, 1200]) {
+    const page = await browser.newPage({viewport:{width, height:812}, hasTouch:width === 375});
+    const family = name => page.locator('.family-picker button[value=' + name + ']');
+    const modes = ['#show-practice', '#show-answer-only'];
+    const formula = page.locator('#student-formula');
+    const curve = page.locator('#power-sum-curve');
+    const explorer = page.locator('#show-explorer');
+    const note = page.locator('#polynomial-mode-note');
+    for (const start of ['hyperbola', 'parabola']) {
+      for (const startMode of modes) {
+        await page.goto(url.href);
+        await family(start).click();
+        await page.locator(startMode).click();
+        await family('polynomial').click();
+        assert.equal(await note.innerText(), 'Polinomam pašlaik vari ievadīt savu formulu un izpētīt tās grafiku.');
+        assert.ok(await note.isVisible());
+        await formula.fill('x³ − x');
+        await page.getByRole('button', {name:'Uzzīmēt', exact:true}).click();
+        const expression = await formula.inputValue();
+        assert.equal(expression.replaceAll(' ', ''), 'x³−x');
+        const plot = await curve.getAttribute('d');
+        assert.ok(plot && await curve.isVisible());
+        await family('rational').focus();
+        await page.keyboard.press('Tab');
+        assert.ok(await explorer.evaluate(el => el === document.activeElement));
+        for (const mode of modes) {
+          const button = page.locator(mode);
+          assert.ok(await button.isDisabled());
+          assert.equal(await button.getAttribute('aria-describedby'), 'polynomial-mode-note');
+          // Native click tests the disabled control. Dispatch also exercises the handler's guard.
+          await button.evaluate(el => el.click());
+          await button.dispatchEvent('click');
+          assert.equal(await page.locator('#workshop-title').innerText(), 'Polinomu darbnīca');
+          assert.equal(await explorer.getAttribute('aria-pressed'), 'true');
+          assert.equal(await formula.inputValue(), expression);
+          assert.ok(await curve.isVisible());
+          assert.equal(await curve.getAttribute('d'), plot);
+        }
+        await family('rational').click();
+        assert.ok(await note.isHidden());
+        for (const mode of modes) {
+          await page.locator(mode).click();
+          assert.equal(await page.locator(mode).getAttribute('aria-pressed'), 'true');
+          assert.equal(await page.locator('#workshop-title').innerText(), 'Racionālo funkciju darbnīca');
+          assert.ok(await page.locator('#practice-view').isVisible());
+          assert.equal(await page.locator('#practice-type').inputValue(), 'domain');
+        }
+      }
+    }
+    await page.close();
+  }
+});
