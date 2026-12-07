@@ -22,7 +22,7 @@
   axes.append(svgElement('text', {x:17, y:plotY(y)+5, 'text-anchor':'end'}, String(y)));
  }
  axes.append(svgElement('text', {x:312, y:plotY(0)+5}, 'x'),
-             svgElement('text', {x:plotX(0)+5, y:18}, 'y'));
+             svgElement('text', {x:plotX(0)+5, y:10}, 'y'));
 
  function drawLesson() {
   const b = slider.valueAsNumber;
