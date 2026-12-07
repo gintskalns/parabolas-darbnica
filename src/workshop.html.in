@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-F8rO9mqtM2tk1vdD8kxg2qx7aGBMO2CLEt7gC6horRA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPo11eUorYEDCXDcBDA27xd8HMk6bwypZ5ldQ6qVqUg=' 'sha256-/B5/E64v2K1XIXBtEEnhvPCOItKatGH/AA14c5nQY7Q='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -194,6 +194,13 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 #history-choice { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .practice-picker button, .work-button { padding: 6px 12px; border: 1px solid var(--control-border); border-radius: 9px; background: var(--surface-tinted); color: var(--accent-text); font: inherit; font-weight: 650; cursor: pointer; }
 .notebook { margin-top: 16px; }
+.notebook a { color:var(--accent-text); }
+.about-workshop { margin-top:24px; }
+.about-workshop p { max-width:72ch; }
+.about-workshop h3 { margin:18px 0 4px; }
+.about-workshop h3 + p { margin-top:0; }
+.about-workshop .fit-choice, .about-workshop .work-button { min-height:44px; }
+.about-workshop [role="status"]:empty { display:none; }
 .notebook summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; }
 .notebook article { border-top: 1px solid var(--border); padding-block: 14px; overflow-wrap: anywhere; }
 .notebook article h3, .notebook article p { margin: 0 0 6px; }
@@ -374,10 +381,6 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <button class="coefficient-reset" type="submit">Rādīt risinājumu</button></div>
   <p id="task-error" role="status" aria-live="polite"></p>
 </form>
-<div id="analytics-settings" hidden>
-  <label class="fit-choice"><input type="checkbox" id="analytics-opt-out" autocomplete="off"> Neuzskaitīt šo pārlūku</label>
-  <span id="analytics-status" class="hint" role="status"></span>
-</div>
 <div id="explorer-view" hidden>
 <!-- @include lessons/equation.html.in -->
 <form id="formula-entry" class="formula-entry">
@@ -823,10 +826,26 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <label for="work-filter">Rādīt</label>
     <select id="work-filter"><option value="all">Visi</option><option value="errors">Ar kļūdām</option></select>
     <div id="work-list"></div>
-    <button id="clear-work" class="work-button" type="button">Dzēst mācību datus šajā ierīcē</button>
+    <a href="#clear-work">Pāriet uz mācību datu dzēšanu</a>
   </details>
 </section>
 
+<section class="card about-workshop" aria-labelledby="about-title">
+  <h2 id="about-title">Par šo lapu</h2>
+  <p>Darbnīcā vari pētīt funkciju grafikus un risināt vienādojumus bez reģistrēšanās. Šeit nav reklāmu.</p>
+  <h3>Izmēģini klasē</h3>
+  <p>Laukā «Ieraksti savu uzdevumu» ievadi <strong>x²&nbsp;=&nbsp;4</strong> un nospied «Rādīt risinājumu». Mēģini atrast abas saknes, atdali tās ar semikolu un nospied «Pārbaudīt saknes». Tad atver risinājuma soļus un salīdzini tos ar savu aprēķinu.</p>
+  <h3>Tavs darbs un uzdevuma saite</h3>
+  <p>Melnraksti, saglabātie mēģinājumi un pieraksti glabājas šīs ierīces pārlūkā. Ja pēc vienādojuma atvēršanas nosūtīsi tā saiti klasesbiedram, viņš varēs atvērt to pašu vienādojumu. Tavas atbildes un pieraksti saitē nav iekļauti.</p>
+  <button id="clear-work" class="work-button" type="button">Dzēst mācību datus šajā ierīcē</button>
+  <p class="hint" id="clear-work-status" role="status"></p>
+  <h3>Lietošanas statistika</h3>
+  <p>Publiskajā darbnīcā Umami uzskaita lapas skatījumus un tādas darbības kā vingrinājumu ģenerēšana, atbilžu pārbaude un špikera atvēršana. Tas saņem arī ekrāna izmēru, mācību režīmu un tajā pavadīto laiku, kamēr cilne ir redzama. Vienādojumus, atbildes un pierakstus Umami nesūta.</p>
+  <div id="analytics-settings">
+    <label class="fit-choice"><input type="checkbox" id="analytics-opt-out" autocomplete="off" aria-describedby="analytics-status"> Neuzskaitīt šo pārlūku</label>
+    <p id="analytics-status" class="hint" role="status"></p>
+  </div>
+</section>
 </main>
 <script id="workshop-script">
 let activeEquation = null;
@@ -834,12 +853,11 @@ let activeEquation = null;
 // Ārpus publicētās darbnīcas statistikas modulis paliek neaktīvs.
 const learningAnalytics = (() => {
   const page = '/parabolas-darbnica/';
-  if (location.origin !== 'https://gintskalns.github.io' ||
-      ![page, page + 'index.html'].includes(location.pathname)) return;
+  const publishedWorkshop = location.origin === 'https://gintskalns.github.io' &&
+    [page, page + 'index.html'].includes(location.pathname);
 
   const analyticsOptions = new URLSearchParams(location.search).getAll('analytics');
   const settingsPage = analyticsOptions.includes('settings');
-  document.getElementById('analytics-settings').hidden = !settingsPage;
   const optOut = document.getElementById('analytics-opt-out');
   const status = document.getElementById('analytics-status');
   const excludedLink = settingsPage || analyticsOptions.includes('off');
@@ -855,12 +873,13 @@ const learningAnalytics = (() => {
   function showStatus() {
     status.textContent = optOut.checked
       ? 'Šajā pārlūkā uzskaite ir izslēgta.'
-      : 'Atverot parasto lietotnes saiti, šī pārlūka apmeklējumi tiks uzskaitīti.';
+      : !publishedWorkshop || excludedLink ? 'Šajā lapas atvēršanas reizē uzskaite ir izslēgta.'
+      : 'Šī pārlūka apmeklējumi tiek uzskaitīti.';
   }
   let mode = null;
   let startedAt = null;
   function maySend() {
-    return !excludedLink && !optOut.checked;
+    return publishedWorkshop && !excludedLink && !optOut.checked;
   }
 
   // Atļautie lauki ietver tikai režīmu un laiku. URL parametri un skolēna darbs paliek pārlūkā.
@@ -4687,9 +4706,9 @@ function clearLearningData() {
     }
     localStorage.removeItem(activeKey);
     storageWarning.textContent = '';
-    workStatus.textContent = 'Mācību dati dzēsti.';
+    document.getElementById('clear-work-status').textContent = 'Mācību dati dzēsti.';
   } catch {
-    storageWarning.textContent = 'Neizdevās dzēst visus datus pārlūkā. Mēģini vēlreiz.';
+    document.getElementById('clear-work-status').textContent = 'Neizdevās dzēst visus datus pārlūkā. Mēģini vēlreiz.';
   }
 }
 notebook.addEventListener('toggle', renderNotebook);
