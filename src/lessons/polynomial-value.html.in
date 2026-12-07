@@ -8,6 +8,7 @@
       <option>4. vingrinājums</option>
     </select>
   </div>
+  <button type="button" class="work-button" id="poly-return" hidden>Atgriezties pie komplekta</button>
   <p class="formula" id="poly-practice-formula"></p>
   <form id="poly-value-form">
     <label for="poly-answer">Cik ir f(−2)?</label>
@@ -17,6 +18,8 @@
     </div>
   </form>
   <p id="poly-feedback" role="status"></p>
+  <button type="button" class="work-button" id="poly-save" disabled>Saglabāt mēģinājumu</button>
+  <p class="hint" id="poly-save-status" role="status"></p>
   <svg viewBox="0 0 350 280" role="img" aria-labelledby="poly-practice-formula" aria-describedby="poly-worked">
     <g id="poly-grid"></g><g id="poly-axes" fill="var(--axis-label)"></g>
     <defs><clipPath id="poly-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>

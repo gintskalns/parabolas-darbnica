@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-Zg+aGOYN0UJkiEDJoNMOS37gJWpoblbQmOK8NQxfc+w='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-pnxb18AwvvOhEQLgxGhQzuikuTwA8AE2pt93HtIX4lQ='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -191,10 +191,10 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .practice { margin-top: 16px; }
 .practice #practice-form { max-width: 36rem; }
 .practice input[type="text"] { width: min(100%, 20rem); display: block; }
-.practice select, .practice-picker select, .example-picker select { max-width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--surface); color: inherit; font: inherit; }
-.practice button { min-height: 44px; }
+.practice select, .notebook select, .practice-picker select, .example-picker select { max-width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--surface); color: inherit; font: inherit; }
+.practice button, .notebook button, #poly-practice button { min-height: 44px; }
 .practice .practice-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: 12px; }
-.practice input:focus-visible, .practice button:focus-visible, .fit-choice input:focus-visible {
+.practice input:focus-visible, .practice button:focus-visible, .notebook button:focus-visible, .fit-choice input:focus-visible {
   outline: 3px solid var(--accent); outline-offset: 3px;
 }
 [hidden] { display: none !important; }
@@ -202,7 +202,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .view-switch button { border: 0; border-radius: 8px; background: none; padding: 10px 16px; min-height: 44px; color: var(--text); font: inherit; font-weight: 650; cursor: pointer; }
 .view-switch button[aria-pressed="true"], .practice .primary-action { background: var(--action); color: var(--on-action); }
 .view-switch button:disabled { background:var(--surface-muted); color:var(--muted); cursor:not-allowed; }
-.view-switch button:focus-visible, .practice summary:focus-visible, .practice textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.view-switch button:focus-visible, .practice summary:focus-visible, .notebook summary:focus-visible, .practice textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .practice { margin: 0; }
 .practice-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; }
 .practice-head h2 { margin: 0; font-size: 1.4rem; }
@@ -985,6 +985,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <option>4. vingrinājums</option>
     </select>
   </div>
+  <button type="button" class="work-button" id="poly-return" hidden>Atgriezties pie komplekta</button>
   <p class="formula" id="poly-practice-formula"></p>
   <form id="poly-value-form">
     <label for="poly-answer">Cik ir f(−2)?</label>
@@ -994,6 +995,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     </div>
   </form>
   <p id="poly-feedback" role="status"></p>
+  <button type="button" class="work-button" id="poly-save" disabled>Saglabāt mēģinājumu</button>
+  <p class="hint" id="poly-save-status" role="status"></p>
   <svg viewBox="0 0 350 280" role="img" aria-labelledby="poly-practice-formula" aria-describedby="poly-worked">
     <g id="poly-grid"></g><g id="poly-axes" fill="var(--axis-label)"></g>
     <defs><clipPath id="poly-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
@@ -1225,6 +1228,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   </div>
 
   </div></div>
+</section>
   <details id="notebook" class="card notebook">
     <summary>Mani risinājumi</summary>
     <p class="hint">Melnraksti un saglabātie mēģinājumi glabājas šīs ierīces pārlūkā.</p>
@@ -1233,7 +1237,6 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <div id="work-list"></div>
     <a href="#clear-work">Pāriet uz mācību datu dzēšanu</a>
   </details>
-</section>
 
 <section class="card about-workshop" aria-labelledby="about-title">
   <h2 id="about-title">Par šo lapu</h2>
@@ -3984,7 +3987,10 @@ function powerSteps(k) {
 
 let series = rootsSeries;
 const practiceType = document.getElementById('practice-type');
-function taskData(work) { return work.symmetry ?? work.domain ?? work.power ?? work.point ?? work.coefficients; }
+function taskData(work) {
+ if (work.polynomial) return ['polynomial', ...work.polynomial.coefficients, work.polynomial.x];
+ return work.symmetry ?? work.domain ?? work.power ?? work.point ?? work.coefficients;
+}
 function pointText(point) { return '(' + point.join('; ').replaceAll('-', '−') + ')'; }
 
 function newPoints() {
@@ -4272,6 +4278,10 @@ const polynomialExercise = (() => {
  const picker = document.getElementById('poly-picker');
  const newSet = document.getElementById('new-exercise-set');
  const answer = document.getElementById('poly-answer');
+ const saveButton = document.getElementById('poly-save');
+ const saveStatus = document.getElementById('poly-save-status');
+ const returnButton = document.getElementById('poly-return');
+ let historyAttempt = null;
  const feedback = document.getElementById('poly-feedback');
  const worked = document.getElementById('poly-worked');
  const points = document.getElementById('poly-points');
@@ -4280,7 +4290,7 @@ const polynomialExercise = (() => {
  let state = fresh([0,1,2,3]);
 
  function fresh(set) {
-  return {set, slot:0, answers:set.map(() => ''), checked:set.map(() => false), solved:[], view:null};
+  return {set, slot:0, answers:set.map(() => ''), checked:set.map(() => false), solved:[], view:null, savedIds:[], hadErrors:[]};
  }
  function save() {
   state.view = mode;
@@ -4297,7 +4307,9 @@ const polynomialExercise = (() => {
        !Array.isArray(s.answers) || s.answers.length !== 4 || !s.answers.every(a => typeof a === 'string' && a.length <= 160) ||
        !Array.isArray(s.checked) || s.checked.length !== 4 || !s.checked.every(c => typeof c === 'boolean') ||
        !Array.isArray(s.solved) || !s.solved.every(slotOK) || new Set(s.solved).size !== s.solved.length) return;
-   state = s;
+   // Sets written by PR #85 have neither notebook field.
+   state = {...s, savedIds:Array.isArray(s.savedIds) ? s.savedIds.slice(0,4) : [],
+    hadErrors:Array.isArray(s.hadErrors) ? s.hadErrors.slice(0,4) : []};
   } catch { /* The lesson also works when browser storage is unavailable. */ }
  }
  function resume() {
@@ -4311,27 +4323,45 @@ const polynomialExercise = (() => {
   setWorkshopFamily('polynomial');
   chooseView(state.view);
  }
+ function title(task) {
+  return 'f(x) = ' + polynomialText(task.coefficients.map(n => parseDecimal(String(n)))) + ' · x = ' + exampleNumber(task.x);
+ }
+ function task() {
+  if (historyAttempt) return historyAttempt.polynomial;
+  const [coefficients, x] = catalogue[state.set[state.slot]];
+  return {coefficients, x};
+ }
  function grade(y) {
   try { return practiceNumberEquals(parsePracticeNumber(answer.value), parseDecimal(String(y))) ? 'correct' : 'incorrect'; }
   catch { return 'invalid'; }
  }
  function render() {
   const {slot} = state;
-  const [coefficients, x] = catalogue[state.set[slot]];
+  const {coefficients, x} = task();
   const decimals = coefficients.map(n => parseDecimal(String(n)));
   const y = polynomialValue(coefficients, x);
   const xText = exampleNumber(x);
   selector.selectedIndex = slot;
-  answer.value = state.answers[slot];
+  answer.value = historyAttempt ? historyAttempt.answer : state.answers[slot];
+  const viewing = historyAttempt?.readOnly === true;
+  answer.readOnly = viewing;
+  panel.querySelector('button[type="submit"]').hidden = viewing;
+  returnButton.hidden = !historyAttempt;
+  selector.hidden = newSet.hidden = !!historyAttempt;
   panel.querySelector('label[for="poly-answer"]').textContent = 'Cik ir f(' + xText + ')?';
   document.getElementById('poly-practice-formula').textContent = 'f(x) = ' + polynomialText(decimals);
-  const status = state.checked[slot] ? grade(y) : 'idle';
+  const status = historyAttempt ? historyAttempt.status : state.checked[slot] ? grade(y) : 'idle';
+  saveButton.hidden = viewing;
+  const savedId = historyAttempt ? historyAttempt.savedId : state.savedIds[slot];
+  saveButton.disabled = status === 'idle' || storedIds.has(savedId);
+  saveStatus.textContent = viewing ? 'Saglabātais mēģinājums.' :
+   storedIds.has(savedId) ? 'Mēģinājums saglabāts sadaļā «Mani risinājumi».' : '';
   feedback.textContent = '';
   if (status === 'correct') feedback.textContent = 'Pareizi!';
   if (status === 'invalid') feedback.textContent = 'Ievadi skaitlisku atbildi.';
   if (status === 'incorrect') {
    if (mode === 'answer') feedback.textContent = feedbackMessages.incorrect;
-   else if (state.set[slot] === 0) feedback.textContent = 'Ievieto −2 abās x vietās un pievērs uzmanību mīnusam pirms otrā x.';
+   else if (x === -2 && sameEquation(coefficients, catalogue[0][0])) feedback.textContent = 'Ievieto −2 abās x vietās un pievērs uzmanību mīnusam pirms otrā x.';
    else feedback.textContent = 'Ievieto ' + xText + ' katra x vietā formulā ' + polynomialText(decimals) + '. Vispirms aprēķini pakāpi.';
   }
   updateSetCounter(state.solved.length, state.set.length);
@@ -4364,11 +4394,13 @@ const polynomialExercise = (() => {
    picker.append(setProgress, newSet);
    render();
   } else {
+   historyAttempt = null;
+   newSet.hidden = false;
    document.getElementById('return-to-set').before(setProgress);
    document.getElementById('share-root-set').before(newSet);
    renderSetProgress();
   }
-  if (persist) save();
+  if (persist && !historyAttempt) save();
  }
  function generate() {
   const available = catalogue.map((_,i) => i).filter(i => !state.set.includes(i));
@@ -4376,28 +4408,76 @@ const polynomialExercise = (() => {
   render();
   save();
  }
+ function open(id, work, retry) {
+  historyAttempt = {...work, answer:retry ? '' : work.answer, status:retry ? 'idle' : work.status,
+   readOnly:!retry, hadErrors:!retry && work.hadErrors, savedId:retry ? null : id};
+  if (workshop.dataset.family !== 'polynomial') setWorkshopFamily('polynomial');
+  chooseView(retry ? 'practice' : work.mode);
+  answer.focus();
+ }
+ returnButton.addEventListener('click', () => {
+  historyAttempt = null;
+  chooseView(state.view || mode);
+  selector.focus();
+ });
+ saveButton.addEventListener('click', () => {
+  const polynomial = task();
+  const status = historyAttempt ? historyAttempt.status : grade(polynomialValue(polynomial.coefficients, polynomial.x));
+  if (saveButton.disabled || historyAttempt?.readOnly || status === 'idle') return;
+  const priorId = historyAttempt ? historyAttempt.savedId : state.savedIds[state.slot];
+  const id = records.has(priorId) ? priorId : snapshotAttempt({
+   polynomial, answer:answer.value, status, mode, hadErrors:historyAttempt ? historyAttempt.hadErrors : !!state.hadErrors[state.slot],
+   notes:'', noRoots:false, ...emptyExtras
+  });
+  if (historyAttempt) historyAttempt.savedId = id;
+  else state.savedIds[state.slot] = id;
+  const written = persistWork();
+  if (!historyAttempt) save();
+  render();
+  if (!written) saveStatus.textContent = storageWarning.textContent;
+  renderNotebook();
+ });
  selector.addEventListener('change', () => {
   state.slot = selector.selectedIndex;
   render();
   save();
  });
  answer.addEventListener('input', () => {
-  state.answers[state.slot] = answer.value;
-  state.checked[state.slot] = false;
+  if (historyAttempt) {
+   historyAttempt.answer = answer.value;
+   historyAttempt.status = 'idle';
+   if (historyAttempt.savedId) historyAttempt.hadErrors = false;
+   historyAttempt.savedId = null;
+  } else {
+   if (state.savedIds[state.slot]) state.hadErrors[state.slot] = false;
+   state.savedIds[state.slot] = null;
+   state.answers[state.slot] = answer.value;
+   state.checked[state.slot] = false;
+  }
+  saveButton.disabled = true;
+  saveStatus.textContent = '';
   feedback.textContent = worked.textContent = '';
   points.replaceChildren();
-  save();
+  if (!historyAttempt) save();
  });
  document.getElementById('poly-value-form').addEventListener('submit', event => {
   event.preventDefault();
-  const [coefficients,x] = catalogue[state.set[state.slot]];
-  state.checked[state.slot] = true;
-  if (grade(polynomialValue(coefficients,x)) === 'correct' && !state.solved.includes(state.slot)) state.solved.push(state.slot);
+  if (historyAttempt?.readOnly) return;
+  const {coefficients, x} = task();
+  const status = grade(polynomialValue(coefficients,x));
+  if (historyAttempt) {
+   historyAttempt.status = status;
+   if (status === 'incorrect') historyAttempt.hadErrors = true;
+  } else {
+   state.checked[state.slot] = true;
+   if (status === 'incorrect') state.hadErrors[state.slot] = true;
+   if (status === 'correct' && !state.solved.includes(state.slot)) state.solved.push(state.slot);
+   save();
+  }
   render();
-  save();
   learningAnalytics?.action('check-answer');
  });
- return {show, load, resume, generate, visible:() => !panel.hidden, reset() { show(null, false); state = fresh([0,1,2,3]); }};
+ return {show, load, resume, open, title, generate, visible:() => !panel.hidden, reset() { show(null, false); state = fresh([0,1,2,3]); }};
 })();
 
 function chooseView(mode) {
@@ -4411,6 +4491,7 @@ function chooseView(mode) {
  const answerOnly = mode === 'answer';
  polynomialExercise.show(polynomialPractice ? mode : null);
  practiceView.hidden = exploring || polynomialPractice;
+ notebook.hidden = exploring;
  explorerView.hidden = !exploring;
  practiceView.classList.toggle('answer-only', answerOnly);
  for (const element of practiceView.querySelectorAll('[data-guided]')) element.hidden = answerOnly;
@@ -5256,7 +5337,13 @@ function readRecord(text) {
   const r = parseStored(text, 30000);
   if (!r || !['draft','saved'].includes(r.kind)) return null;
   let ownExercise;
-  if ('symmetry' in r) {
+  if ('polynomial' in r) {
+    const task = r.polynomial;
+    if (r.kind !== 'saved' || !task || !Array.isArray(task.coefficients) || task.coefficients.length !== 4 ||
+        !task.coefficients.every(Number.isSafeInteger) || !Number.isFinite(task.x) ||
+        !['practice','answer'].includes(r.mode) || !['correct','incorrect','invalid'].includes(r.status) ||
+        ['own','symmetry','domain','point','power','coefficients','slot'].some(key => key in r)) return null;
+  } else if ('symmetry' in r) {
     if (!validSymmetry(r.symmetry) || ['own','domain','point','power','coefficients','slot'].some(key => key in r) ||
         r.noRoots || !Array.isArray(r.signs) || r.signs.length !== 3 || !r.signs.every(s => ['','+','−'].includes(s))) return null;
   } else if ('own' in r) {
@@ -5274,7 +5361,7 @@ function readRecord(text) {
   } else if ('point' in r) {
     if (!validPoint(r.point) || 'coefficients' in r || r.noRoots) return null;
   } else if (!validEquation(r.coefficients)) return null;
-  if (typeof r.notes !== 'string' || r.notes.length > 4000 || typeof r.answer !== 'string' || r.answer.length > 128 ||
+  if (typeof r.notes !== 'string' || r.notes.length > 4000 || typeof r.answer !== 'string' || r.answer.length > (r.polynomial ? 160 : 128) ||
       typeof r.noRoots !== 'boolean' || typeof r.status !== 'string' || !Object.hasOwn(statusLabels, r.status) ||
       !Number.isSafeInteger(r.time) || r.time < 0 || r.time > 8640000000000000) return null;
   const c = r.coefficients;
@@ -5282,7 +5369,7 @@ function readRecord(text) {
   // Vecajā formātā vieta 4 apzīmēja atsevišķo ģenerēto piemēru. Paturam tā koeficientus.
   if ('slot' in r && (!c || c[0] !== 1 || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > legacyInitialSet.length ||
       (r.slot < legacyInitialSet.length && !sameEquation(legacyInitialSet[r.slot], c)))) return null;
-  if (r.status !== 'idle') {
+  if (!r.polynomial && r.status !== 'idle') {
     const verdict = r.symmetry ? assessSymmetry(exerciseForWork(r),r.answer,r.signs) : r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
     r.status = verdict.status;
   }
@@ -5294,8 +5381,8 @@ function readRecord(text) {
     extras[key] = r[key];
   }
   if (!['','0','1','2'].includes(extras.rootCount)) return null;
-  if ((r.point || r.power || r.domain || r.symmetry) && (hasVertexWork(extras) || hasDiscriminantWork(extras))) return null;
-  return {kind:r.kind, ...(r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
+  if ((r.polynomial || r.point || r.power || r.domain || r.symmetry) && (hasVertexWork(extras) || hasDiscriminantWork(extras))) return null;
+  return {kind:r.kind, ...(r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
 }
 // PRACTICE_RECORDS_END
 
@@ -5361,7 +5448,7 @@ function loadNotebook() {
   if (records.get(pointer?.lastDomain)?.domain) domainSeries.lastId = pointer.lastDomain;
   if (records.get(pointer?.lastPower)?.power) powerSeries.lastId = pointer.lastPower;
   if (records.get(pointer?.lastSymmetry)?.symmetry) symmetrySeries.lastId = pointer.lastSymmetry;
-  if (records.has(pointer?.id) && (restoreRootAttempt || !records.get(pointer.id).coefficients)) {
+  if (records.has(pointer?.id) && !records.get(pointer.id).polynomial && (restoreRootAttempt || !records.get(pointer.id).coefficients)) {
     activeId = pointer.id;
     practiceMode = pointer.mode === 'answer' ? 'answer' : 'practice';
   } else {
@@ -5431,6 +5518,7 @@ function openWork(id, work) {
   activeId = id;
   records.set(id, work);
   displayWork(work);
+  if (polynomialExercise.visible()) chooseView(practiceMode);
   if (!storedIds.has(id)) pendingWrites.add(id);
   persistWork();
   renderNotebook();
@@ -5469,12 +5557,18 @@ function updateDraft(changes) {
   persistWork();
   return true;
 }
+// A saved attempt has its own identity, even when it came from a retry.
+function snapshotAttempt(work) {
+  const id = makeId();
+  records.set(id, {...work, kind:'saved', time:Date.now()});
+  pendingWrites.add(id);
+  return id;
+}
 function saveAttempt() {
   const work = activeWork();
   if (work.kind === 'draft') {
     forgetRecord(activeId);
-    activeId = makeId();
-    records.set(activeId, {...work, kind:'saved', time:Date.now()});
+    activeId = snapshotAttempt(work);
   }
   if (!storedIds.has(activeId)) pendingWrites.add(activeId);
   const saved = persistWork();
@@ -5497,11 +5591,11 @@ function renderNotebook() {
   for (const [id,r] of items) {
     const card = document.createElement('article');
     const title = document.createElement('h3');
-    title.textContent = r.symmetry ? 'Simetrijas ass un zīmju intervāli · y = '+practiceDecimalCommas(polynomialText(exerciseForWork(r).coefficients)) : r.domain ? 'y = '+domainExpression(r.domain[1]) : r.power ? powerRows.map(e=>powerText(r.power[0],e)).join(' un ') : r.point ? 'y = k/x · punkts ' + pointText(r.point) : practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
+    title.textContent = r.polynomial ? polynomialExercise.title(r.polynomial) : r.symmetry ? 'Simetrijas ass un zīmju intervāli · y = '+practiceDecimalCommas(polynomialText(exerciseForWork(r).coefficients)) : r.domain ? 'y = '+domainExpression(r.domain[1]) : r.power ? powerRows.map(e=>powerText(r.power[0],e)).join(' un ') : r.point ? 'y = k/x · punkts ' + pointText(r.point) : practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
     if (r.own) title.textContent = 'Mana formula · ' + title.textContent;
     const meta = document.createElement('p');
     meta.className = 'hint';
-    meta.textContent = [r.kind === 'draft' ? 'Melnraksts' : 'Saglabāts mēģinājums', dateFormat.format(r.time), statusLabels[r.status]].join(' · ');
+    meta.textContent = [r.kind === 'draft' ? 'Melnraksts' : 'Saglabāts mēģinājums', dateFormat.format(r.time), r.polynomial && r.status === 'invalid' ? 'Nederīga ievade' : statusLabels[r.status]].join(' · ');
     if (pendingWrites.has(id)) meta.textContent += ' · Tikai šajā lapā';
     const notes = document.createElement('p');
     notes.className = 'work-notes';
@@ -5511,7 +5605,9 @@ function renderNotebook() {
     answer.textContent = r.power ? powerRows.map((e,i)=>powerText(r.power[0],e)+': '+powerXs.map((x,j)=>'x = '+exampleNumber(x)+' → '+(r.values[i*2+j] || '—')).join(', ')).join(' · ') : 'Atbilde: ' + ([r.noRoots ? 'Nav reālu sakņu' : '', r.answer].filter(Boolean).join(' · ') || '—');
     if (r.domain) answer.textContent = 'Saknes: '+(r.noRoots?'Nav reālu sakņu':r.answer || '—')+
       ' · Izslēgtā x vērtība: '+(r.excluded || '—');
-    card.append(title, meta, notes, answer);
+    card.append(title, meta);
+    if (!r.polynomial) card.append(notes);
+    card.append(answer);
     if (r.coefficients && r.status === 'incorrect') {
       const exercise = exerciseForWork(r);
       const {hint} = assessAnswer(exercise.exactRoots ?? exercise.roots,r.answer,r.noRoots);
@@ -5557,7 +5653,11 @@ function renderNotebook() {
       open.type = 'button';
       open.className = 'work-button';
       open.textContent = 'Atvērt mēģinājumu';
-      open.addEventListener('click',()=>{ openWork(id,r); (r.power ? powerFields[0] : r.domain ? excludedField : r.noRoots ? noRealRoots : practiceAnswer).focus(); });
+      open.addEventListener('click',()=>{
+        if (r.polynomial) { polynomialExercise.open(id, r, false); return; }
+        openWork(id,r);
+        (r.power ? powerFields[0] : r.domain ? excludedField : r.noRoots ? noRealRoots : practiceAnswer).focus();
+      });
       card.append(open);
     }
     if (r.kind === 'draft' || canRetry) {
@@ -5566,6 +5666,7 @@ function renderNotebook() {
       button.className = 'work-button';
       button.textContent = r.kind === 'draft' ? 'Turpināt melnrakstu' : 'Risināt vēlreiz';
       button.addEventListener('click', () => {
+        if (r.polynomial) { polynomialExercise.open(id, r, true); return; }
         if (r.kind === 'draft') openWork(id, r);
         else if (r.own) openWork(makeId(), {...blankWork(r.coefficients), own:true});
         else startExercise(taskData(r));
