@@ -44,7 +44,7 @@ async function checkPracticeFeedback(browser, workshop, measureLabels, checkSpac
     try {
       await page.goto(workshop.href);
       const effective=()=>page.locator('html').getAttribute('data-motion');
-      const picker=page.getByLabel('Kustības',{exact:true});
+      const picker=page.getByLabel('Punktu parādīšanās animācija',{exact:true});
       assert.equal(await picker.inputValue(),'system');
       assert.equal(await effective(),colorScheme==='dark'?'off':'on');
       await page.emulateMedia({reducedMotion:'reduce'});
