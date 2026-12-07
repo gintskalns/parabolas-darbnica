@@ -35,7 +35,15 @@ jobs:
       - name: Check graph labels in Chromium
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
+          DZ_CAPTURES: ${{ runner.temp }}/workshop-screens
         run: node tools/check_labels.cjs
+      - name: Save workshop screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: workshop-screens
+          path: ${{ runner.temp }}/workshop-screens/*.png
+          if-no-files-found: error
       - name: Check cart square-root explanations in Chromium
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
