@@ -1,0 +1,113 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {test} = require('node:test');
+const {chromium} = require('playwright');
+
+// Measure the rendered SVG. Adjacent samples distinguish a crossing from a touch.
+async function plottedHeights(curve, xs) {
+  return curve.evaluate((line,xs) => {
+    function scale(axis) {
+      const ticks = [...line.ownerSVGElement.querySelectorAll('[data-axis="'+axis+'"]')];
+      const [[a,p],[b,q]] = ticks.map(t => [+t.dataset.value,+t.getAttribute(axis) - (axis === 'y' ? 5 : 0)]);
+      const unit = (q-p)/(b-a);
+      return {unit, origin:p-a*unit};
+    }
+    const x = scale('x'), y = scale('y');
+    return xs.map(at => {
+      let lo = 0, hi = line.getTotalLength();
+      for (let i=0; i<32; i++) {
+        const mid = (lo+hi)/2;
+        if (line.getPointAtLength(mid).x < x.origin+at*x.unit) lo = mid;
+        else hi = mid;
+      }
+      return (line.getPointAtLength((lo+hi)/2).y-y.origin)/y.unit;
+    });
+  }, xs);
+}
+
+test('Predict how a cubic meets the axis and retain both checked attempts', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  for (const width of [375,1200]) await t.test(width+' px', async t => {
+    const page = await browser.newPage({viewport:{width,height:812}});
+    t.after(() => page.close());
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const current = path.resolve(__dirname,'..','index.html');
+    let html = process.env.POLY_BEHAVIOR_PRIOR_HTML || current;
+    const url = 'http://workshop.test/?analytics=off';
+    await page.route(url, route => route.fulfill({path:html, contentType:'text/html; charset=utf-8'}));
+    await page.goto(url);
+    const guided = page.locator('#show-practice'), short = page.locator('#show-answer-only');
+    await page.locator('.family-picker button[value=polynomial]').click();
+    await guided.click();
+    const type = page.locator('#poly-type'), save = page.locator('#poly-save');
+    const check = page.locator('#poly-value-form button'), feedback = page.locator('#poly-feedback');
+    await type.selectOption('roots');
+    const oldChoices = page.locator('#poly-root-choices input');
+    for (const i of [0,1,2]) await oldChoices.nth(i).check();
+    await check.click();
+    await save.click();
+    html = current;
+    await page.reload();
+    assert.equal(await type.inputValue(),'roots');
+    await type.selectOption('behavior');
+    const groups = page.locator('#poly-predictions fieldset');
+    const first = groups.nth(0).getByLabel('Šķērso asi');
+    const second = groups.nth(1).getByLabel('Šķērso asi');
+    const touch = groups.nth(1).getByLabel('Pieskaras asij un paliek tajā pašā pusē');
+    const curve = page.locator('#poly-curve');
+    for (const [slot,sign] of [[0,1],[1,-1]]) {
+      await page.locator('#poly-choice').selectOption({index:slot});
+      assert.equal(await page.locator('#poly-practice-formula').innerText(),
+        sign > 0 ? 'f(x) = x³ − 3x + 2' : 'f(x) = −x³ + 3x − 2');
+      assert.deepEqual(await groups.locator('legend').allTextContents(),['Pie saknes x = −2','Pie saknes x = 1']);
+      assert.equal(await groups.locator('input:checked').count(),0);
+      assert.ok(await curve.isHidden());
+      await first.press('Space'); await second.press('Space'); await check.press('Enter');
+      const hint = await feedback.innerText();
+      assert.match(hint,/Pie x = −2 izvēle ir pareiza/);
+      assert.ok(hint.includes(sign > 0 ? 'f(0) = 2 un f(2) = 4 ar f(1) = 0' : 'f(0) = −2 un f(2) = −4 ar f(1) = 0'));
+      if (slot === 0) await save.click();
+      await short.click(); await check.click();
+      assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.');
+      await touch.press('Space');
+      assert.ok(await first.isChecked());
+      await check.press('Enter');
+      assert.equal(await feedback.innerText(),'Pareizi!');
+      await guided.click();
+      assert.equal(await feedback.innerText(),'Pareizi!');
+      assert.deepEqual(await page.locator('#poly-points text').allTextContents(),['(−2; 0)','(1; 0)']);
+      assert.match(await page.locator('#poly-worked').innerText(), sign > 0 ? /maina zīmi.*pozitīva/ : /maina zīmi.*negatīva/);
+      const [l,z,r,before,tangent,after] = await plottedHeights(curve,[-2.15,-2,-1.85,0.75,1,1.25]);
+      assert.ok(l*sign < 0 && r*sign > 0 && Math.abs(z)<0.004);
+      assert.ok(before*sign > 0.15 && after*sign > 0.15 && Math.abs(tangent)<0.002);
+      assert.match(await page.locator('#set-progress').innerText(),new RegExp((slot+1)+' no 4'));
+      if (slot === 0) await save.click();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await page.reload();
+    const notebook = page.locator('#notebook'), cards = notebook.locator('article');
+    await notebook.locator('summary').click();
+    const filter = notebook.locator('select');
+    await filter.selectOption('all');
+    const predictions = cards.filter({hasText:'Šķērso vai pieskaras?'});
+    assert.equal(await predictions.count(),2);
+    const wrong = predictions.filter({hasText:'x = 1 — Šķērso asi'});
+    const correct = predictions.filter({hasText:'x = 1 — Pieskaras asij'});
+    assert.match(await wrong.innerText(),/Nepareizi/);
+    assert.match(await correct.innerText(),/Pareizi!/);
+    await filter.selectOption('errors');
+    assert.equal(await cards.count(),1);
+    await wrong.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    assert.ok(await first.isChecked() && await second.isChecked());
+    await page.locator('#poly-return').click();
+    await filter.selectOption('all');
+    await cards.filter({hasText:'Atzīmē saknes'}).getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    assert.equal(await type.inputValue(),'roots');
+    assert.deepEqual(await oldChoices.evaluateAll(inputs => inputs.filter(i=>i.checked).map(i=>i.value)),['−1','0','1']);
+    assert.equal(await feedback.innerText(),'Pareizi!');
+    assert.deepEqual(errors,[]);
+  });
+});
+
