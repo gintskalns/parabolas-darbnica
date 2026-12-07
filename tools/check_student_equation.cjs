@@ -174,6 +174,74 @@ test('The same fractional roots are graded and checked exactly in both lessons',
   ).waitFor();
 });
 
+test('Student equation answers, worked text and visible graph agree', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({offline:true});
+  await page.goto(url.href);
+  const entry = page.getByLabel('Ieraksti savu uzdevumu', {exact:true});
+  const answer = page.getByLabel('Manas saknes');
+  const feedback = page.locator('#equation-feedback');
+  const steps = page.locator('#equation-steps');
+  async function solve(equation) {
+    await entry.fill(equation);
+    await entry.press('Enter');
+    await page.locator('#equation-solution summary').click();
+    assert.ok(await steps.isVisible(), equation);
+  }
+  async function grade(text) {
+    await answer.fill(text);
+    await answer.press('Enter');
+    return feedback.innerText();
+  }
+
+  await t.test('Decimal separators in the equation and the answer', async () => {
+    for (const equation of ['0,5x² = 1,125', '0.5x² = 1.125']) {
+      await solve(equation);
+      assert.equal(await page.locator('#equation-original').innerText(), 'Tava ievade: ' + equation);
+      assert.match(await steps.innerText(), /x₁ = −1,5, x₂ = 1,5\./);
+      for (const text of ['−1,5; 1,5', '−1.5; 1.5']) {
+        assert.equal(await grade(text), 'Pareizi!', equation + ' with ' + text);
+      }
+    }
+  });
+
+  await t.test('Rounded roots are graded and described as approximations', async () => {
+    await solve('x² = 2');
+    assert.equal(await grade('−1,4142; 1,4142'), 'Pareizi!');
+    assert.match(await grade('−1,4; 1,4'), /Ievieto katru savu x vērtību/);
+    const text = await steps.innerText();
+    assert.match(text, /x₁ ≈ −1,4142, x₂ ≈ 1,4142\./);
+    for (const x of ['−1,4142', '1,4142']) {
+      assert.ok(text.includes('(' + x + ')² = 1,99996164'), text);
+    }
+    assert.doesNotMatch(text, /1,4142\)?²\s*=\s*2\b/);
+  });
+
+  await t.test('Switching equations replaces the root markers and worked answer', async () => {
+    const cases = [
+      {equation:'x² = 4', roots:[-2, 2], result:'x₁ = −2, x₂ = 2.'},
+      {equation:'x² + 2x + 1 = 0', roots:[-1], result:'x = −1.'},
+      {equation:'x² + 1 = 0', roots:[], result:'Reālu sakņu nav.'},
+    ];
+    for (const {equation, roots, result} of cases) {
+      await solve(equation);
+      assert.equal(await answer.inputValue(), '', equation);
+      assert.equal(await feedback.innerText(), '', equation);
+      // The visible x-axis crosses y=185, with x=0 at 315 and 53 SVG units per x unit.
+      const markers = await page.locator('#graph #intercept-markers circle:visible').evaluateAll(
+        circles => circles.map(c => [c.cx.baseVal.value, c.cy.baseVal.value]).sort((a,b) => a[0]-b[0])
+      );
+      assert.deepEqual(markers, roots.map(x => [315 + 53*x, 185]), equation);
+      const text = await steps.innerText();
+      assert.deepEqual(cases.filter(c => text.includes(c.result)).map(c => c.result), [result], text);
+      const substitutions = [...text.matchAll(/Pārbaude pie x = ([^:]+):/g)].map(m => m[1]);
+      assert.deepEqual(substitutions, roots.map(x => String(x).replace('-', '−')), equation);
+      if (roots.length) assert.equal(await grade(roots.join('; ')), 'Pareizi!');
+    }
+  });
+});
+
 const workshopPath = '/parabolas-darbnica/';
 const workshopAddress = 'https://gintskalns.github.io'+workshopPath;
 const collector = 'https://gateway.umami.is/api/send';
