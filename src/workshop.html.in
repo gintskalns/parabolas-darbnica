@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-D5apP3w8PSaFOmsk+K2Xk6LMfrMDNh0SN/29uWs7Fws='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-3rCc8N7X36nBvQflcbG+snZJGIXm98OKwoAifEIR91g='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parabolas darbnīca</title>
 <script id="appearance-script">
@@ -201,6 +201,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .view-switch { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 4px; margin-top: 16px; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); gap: 3px; }
 .view-switch button { border: 0; border-radius: 8px; background: none; padding: 10px 16px; min-height: 44px; color: var(--text); font: inherit; font-weight: 650; cursor: pointer; }
 .view-switch button[aria-pressed="true"], .practice .primary-action { background: var(--action); color: var(--on-action); }
+.view-switch button:disabled { background:var(--surface-muted); color:var(--muted); cursor:not-allowed; }
 .view-switch button:focus-visible, .practice summary:focus-visible, .practice textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .practice { margin: 0; }
 .practice-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; }
@@ -418,7 +419,9 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <button id="show-practice" type="button" aria-pressed="true" aria-controls="practice-view">Risini pats</button>
   <button id="show-answer-only" type="button" aria-pressed="false" aria-controls="practice-view">Tikai atbilde</button>
   <button id="show-explorer" type="button" aria-pressed="false" aria-controls="explorer-view">Izpēti funkciju</button>
-</div></header>
+</div>
+<p id="polynomial-mode-note" class="hint" hidden>Polinomam pašlaik vari ievadīt savu formulu un izpētīt tās grafiku.</p>
+</header>
 <form id="task-entry" class="formula-entry" novalidate>
   <label for="student-task">Ieraksti savu uzdevumu</label>
   <p class="hint" id="task-example">Piemērs: x² = 2x + 3</p>
@@ -3027,6 +3030,14 @@ function setWorkshopFamily(family) {
  pauseAnimations();
  endPointDrag();
  workshop.dataset.family = family;
+ const exploreOnly = family === 'polynomial';
+ const note = document.getElementById('polynomial-mode-note');
+ note.hidden = !exploreOnly;
+ for (const button of [practiceButton, answerOnlyButton]) {
+  button.disabled = exploreOnly;
+  if (exploreOnly) button.setAttribute('aria-describedby', note.id);
+  else button.removeAttribute('aria-describedby');
+ }
  positionExplorerGraph();
  for (const option of familyButtons) option.setAttribute('aria-pressed', String(option.value === family));
  const hyperbola = family === 'hyperbola';
@@ -4578,9 +4589,7 @@ function practiceFamily(taskSeries) {
   return taskSeries === pointSeries ? 'hyperbola' : 'parabola';
 }
 function switchPracticeMode(mode) {
-  if (workshop.dataset.family === 'polynomial') {
-    setWorkshopFamily(practiceFamily(series));
-  }
+  if (workshop.dataset.family === 'polynomial') return;
   switchPracticeSeries(workshop.dataset.family);
   if (practiceMode !== mode) {
     practiceMode = mode;
