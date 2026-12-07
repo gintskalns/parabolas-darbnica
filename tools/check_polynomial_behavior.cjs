@@ -64,7 +64,11 @@ test('Predict how a cubic meets the axis and retain both checked attempts', asyn
       assert.deepEqual(await groups.locator('legend').allTextContents(),['Pie saknes x = −2','Pie saknes x = 1']);
       assert.equal(await groups.locator('input:checked').count(),0);
       assert.ok(await curve.isHidden());
-      await first.press('Space'); await second.press('Space'); await check.press('Enter');
+      await first.press('Space');
+      await check.press('Enter');
+      assert.equal(await feedback.innerText(),'Izvēlies atbildi pie katras saknes.');
+      assert.ok(await first.isChecked() && await curve.isHidden());
+      await second.press('Space'); await check.press('Enter');
       const hint = await feedback.innerText();
       assert.match(hint,/Pie x = −2 izvēle ir pareiza/);
       assert.ok(hint.includes(sign > 0 ? 'f(0) = 2 un f(2) = 4 ar f(1) = 0' : 'f(0) = −2 un f(2) = −4 ar f(1) = 0'));
@@ -76,6 +80,7 @@ test('Predict how a cubic meets the axis and retain both checked attempts', asyn
       await check.press('Enter');
       assert.equal(await feedback.innerText(),'Pareizi!');
       await guided.click();
+      await check.press('Enter');
       assert.equal(await feedback.innerText(),'Pareizi!');
       assert.deepEqual(await page.locator('#poly-points text').allTextContents(),['(−2; 0)','(1; 0)']);
       assert.match(await page.locator('#poly-worked').innerText(), sign > 0 ? /maina zīmi.*pozitīva/ : /maina zīmi.*negatīva/);
@@ -110,4 +115,3 @@ test('Predict how a cubic meets the axis and retain both checked attempts', asyn
     assert.deepEqual(errors,[]);
   });
 });
-
