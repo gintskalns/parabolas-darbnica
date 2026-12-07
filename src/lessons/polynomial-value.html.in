@@ -1,0 +1,19 @@
+<section id="poly-practice" class="card" hidden aria-labelledby="poly-practice-title">
+  <h2 id="poly-practice-title">Aprēķini polinoma vērtību punktā</h2>
+  <p class="formula" id="poly-practice-formula"></p>
+  <form id="poly-value-form">
+    <label for="poly-answer">Cik ir f(−2)?</label>
+    <div class="formula-entry-row">
+      <input id="poly-answer" type="text" inputmode="decimal" autocomplete="off">
+      <button class="coefficient-reset" type="submit">Pārbaudīt</button>
+    </div>
+  </form>
+  <p id="poly-feedback" role="status"></p>
+  <svg viewBox="0 0 350 280" role="img" aria-labelledby="poly-practice-formula" aria-describedby="poly-worked">
+    <g id="poly-grid"></g><g id="poly-axes" fill="var(--axis-label)"></g>
+    <defs><clipPath id="poly-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
+    <path id="poly-curve" clip-path="url(#poly-window)" fill="none" stroke="var(--curve)" stroke-width="2.5"></path>
+    <g id="poly-points"></g>
+  </svg>
+  <p id="poly-worked"></p>
+</section>

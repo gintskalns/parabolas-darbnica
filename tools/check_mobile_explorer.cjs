@@ -128,7 +128,7 @@ test('Rational workshop keeps its family when switching practice modes', async t
   }
 });
 
-test('Polynomial stays in exploration when practice is requested', async t => {
+test('Polynomial value practice preserves the student’s exploration', async t => {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const url = pathToFileURL(path.resolve(__dirname, '..', 'index.html'));
@@ -147,30 +147,54 @@ test('Polynomial stays in exploration when practice is requested', async t => {
         await family(start).click();
         await page.locator(startMode).click();
         await family('polynomial').click();
-        assert.equal(await note.innerText(), 'Polinomam pašlaik vari ievadīt savu formulu un izpētīt tās grafiku.');
         assert.ok(await note.isVisible());
-        await formula.fill('x³ − x');
+        await formula.fill('x³ + 2x + 1');
         await page.getByRole('button', {name:'Uzzīmēt', exact:true}).click();
         const expression = await formula.inputValue();
-        assert.equal(expression.replaceAll(' ', ''), 'x³−x');
+        assert.equal(expression.replaceAll(' ', ''), 'x³+2x+1');
         const plot = await curve.getAttribute('d');
         assert.ok(plot && await curve.isVisible());
-        await family('rational').focus();
-        await page.keyboard.press('Tab');
-        assert.ok(await explorer.evaluate(el => el === document.activeElement));
-        for (const mode of modes) {
-          const button = page.locator(mode);
-          assert.ok(await button.isDisabled());
-          assert.equal(await button.getAttribute('aria-describedby'), 'polynomial-mode-note');
-          // Native click tests the disabled control. Dispatch also exercises the handler's guard.
-          await button.evaluate(el => el.click());
-          await button.dispatchEvent('click');
-          assert.equal(await page.locator('#workshop-title').innerText(), 'Polinomu darbnīca');
-          assert.equal(await explorer.getAttribute('aria-pressed'), 'true');
-          assert.equal(await formula.inputValue(), expression);
-          assert.ok(await curve.isVisible());
-          assert.equal(await curve.getAttribute('d'), plot);
+        const answerOnly = page.locator('#show-answer-only');
+        assert.ok(await answerOnly.isDisabled());
+        assert.equal(await answerOnly.getAttribute('aria-describedby'), 'polynomial-mode-note');
+        await answerOnly.dispatchEvent('click');
+        assert.ok(await curve.isVisible());
+
+        await page.locator('#show-practice').click();
+        await answerOnly.dispatchEvent('click');
+        const lesson = page.locator('#poly-practice');
+        assert.ok(await lesson.isVisible());
+        assert.equal(await page.locator('#workshop-title').innerText(), 'Polinomu darbnīca');
+        assert.equal(await page.locator('#poly-practice-formula').innerText(), 'f(x) = x³ − x');
+        const point = lesson.locator('#poly-points circle');
+        const answer = lesson.getByLabel('Cik ir f(−2)?');
+        assert.equal(await answer.inputValue(), '');
+        assert.equal(await point.count(), 0);
+        assert.ok(await lesson.locator('#poly-curve').isVisible());
+        await answer.fill('-10');
+        await lesson.getByRole('button', {name:'Pārbaudīt', exact:true}).click();
+        assert.equal(await point.count(), 0);
+        assert.equal(await page.locator('#poly-worked').innerText(), '');
+        assert.equal(await page.locator('#poly-feedback').innerText(),
+          'Ievieto −2 abās x vietās un pievērs uzmanību mīnusam pirms otrā x.');
+        await answer.fill(startMode === '#show-practice' ? '-6' : '−6');
+        await answer.press('Enter');
+        assert.equal(await page.locator('#poly-feedback').innerText(), 'Pareizi!');
+        assert.equal(await page.locator('#poly-worked').innerText(), 'f(−2) = (−2)³ − (−2) = −8 + 2 = −6.');
+        assert.ok(await point.evaluate(p => document.querySelector('#poly-curve').isPointInStroke(
+          new DOMPoint(p.cx.baseVal.value, p.cy.baseVal.value))));
+        const label = lesson.locator('#poly-points text');
+        assert.equal(await label.textContent(), '(−2; −6)');
+        const bounds = await label.boundingBox();
+        assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width);
+        if (width === 375 && process.env.POLY_PHONE_CAPTURE) {
+          await lesson.evaluate(el => el.scrollIntoView({block:'start'}));
+          await page.screenshot({path:process.env.POLY_PHONE_CAPTURE});
         }
+        await explorer.click();
+        assert.equal(await formula.inputValue(), expression);
+        assert.ok(await curve.isVisible());
+        assert.equal(await curve.getAttribute('d'), plot);
         await family('rational').click();
         assert.ok(await note.isHidden());
         for (const mode of modes) {
