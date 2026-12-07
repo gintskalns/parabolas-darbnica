@@ -11,15 +11,19 @@ const cases = [
   { name: 'linear equation', inputs: ['0', '2', '-6'], d: 4, roots: [3] },
 ];
 
+function loadQuadraticCore() {
+  // Load only the two source files, in the same order as the workshop.
+  const core = vm.createContext({});
+  for (const file of ['decimal.js', 'quadratic.js']) {
+    const filename = path.join(__dirname, '..', 'src', 'core', file);
+    vm.runInContext(fs.readFileSync(filename, 'utf8'), core, { filename });
+  }
+  return core;
+}
+
 for (const { name, inputs, d, roots, vertex } of cases) {
   test('Standalone decimal core: ' + name, () => {
-    // Load only the two source files, in the same order as the workshop.
-    const core = vm.createContext({});
-    for (const file of ['decimal.js', 'quadratic.js']) {
-      const filename = path.join(__dirname, '..', 'src', 'core', file);
-      vm.runInContext(fs.readFileSync(filename, 'utf8'), core, { filename });
-    }
-
+    const core = loadQuadraticCore();
     const analysis = core.decimalAnalysis(inputs);
     assert.equal(core.decimalNumber(analysis.D), d);
     assert.equal(analysis.sign, Math.sign(d));
@@ -28,3 +32,11 @@ for (const { name, inputs, d, roots, vertex } of cases) {
     if (vertex) assert.deepEqual(Array.from(core.decimalVertex(analysis)), vertex);
   });
 }
+
+test('Standalone quadratic value: 0.1x² + 0.2x at x = 0.1 is exactly 0.021', () => {
+  const core = loadQuadraticCore();
+  const coefficients = ['0.1', '0.2', '0'].map(core.parseDecimal);
+  const value = core.exactPolynomialValue(coefficients, core.parseDecimal('0.1'));
+  // Compare exact decimal parts without converting the result to Number.
+  assert.deepEqual(value, core.parseDecimal('0.021'));
+});

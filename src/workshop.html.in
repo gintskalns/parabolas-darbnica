@@ -1150,9 +1150,6 @@ function displayNumber(value){
 // EXACT_DECIMAL_BEGIN
 // @include core/decimal.js
 // @include core/quadratic.js
-function exactPolynomialValue([a,b,c],x){
- return decimalAdd(decimalAdd(decimalMultiply(a,decimalMultiply(x,x)),decimalMultiply(b,x)),c);
-}
 function decimalPoint(texts,xText){
  const {coefficients}=decimalAnalysis(texts),x=parseDecimal(xText);
  if(x.n!==0n&&Number(xText)===0)throw new RangeError(DECIMAL_LIMIT);
