@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
+const { checkPracticeFeedback } = require('./check_practice_feedback.cjs');
 
 const workshop = pathToFileURL(path.resolve(__dirname, '..', 'index.html'));
 workshop.searchParams.set('analytics', 'off');
@@ -107,9 +108,14 @@ function measureLabels(svg, graph) {
   const samples = Array.from({ length: intervals + 1 }, (_, i) =>
     curve.getPointAtLength(length * i / intervals));
   const results = [];
-  for (const label of svg.querySelectorAll('.example-point-label')) {
+  const selector = graph === 'practice' ? '.student-point-label' : '.example-point-label';
+  for (const label of svg.querySelectorAll(selector)) {
     if (!label.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
-    const { x, y, width, height } = label.getBBox();
+    const box = label.getBBox();
+    // Practice markers translate their labels. Measure all boxes in the curve's coordinates.
+    const transform = svg.getScreenCTM().inverse().multiply(label.getScreenCTM());
+    const {x,y} = new DOMPoint(box.x,box.y).matrixTransform(transform);
+    const {width,height} = box;
     const right = x + width, bottom = y + height;
     const outside = x < view.x || y < view.y || right > view.x + view.width || bottom > view.y + view.height;
     const margin = 2;
@@ -206,6 +212,7 @@ async function main() {
   const browser = await chromium.launch();
   const failures = [];
   try {
+    await checkPracticeFeedback(browser, workshop, measureLabels, checkLabelSpacing);
     for (const width of [375, 1200]) await checkWidth(browser, width, failures);
   } finally {
     await browser.close();
@@ -215,6 +222,6 @@ async function main() {
 }
 
 main().catch(error => {
-  console.error(error.message);
+  console.error(error);
   process.exitCode = 1;
 });
