@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-UhF6Xj+nN9V4XfjQCkRWvCuZiC2GtkqJO9t7/AWBVPY='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-QAJO9b4XAvCLN1LljGDLkl6AEV1FPQb7Gy3Ud9ujX50='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -300,6 +300,9 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 :is([data-family="polynomial"], [data-family="rational"]) .workspace { grid-template-columns:minmax(0,1fr); }
 [data-family="hyperbola"] #current-formula { color:var(--hyperbola); }
 [data-family="parabola"] #current-formula { color:var(--curve); }
+.plot-grid-major, .plot-grid-minor { vector-effect:non-scaling-stroke; }
+.plot-grid-major { stroke:var(--grid-major); stroke-width:0.65px; }
+.plot-grid-minor { stroke:var(--grid-minor); stroke-width:0.35px; }
 #graph-figure { margin:12px 0 0; }
 .application-card { background:var(--hint-surface); border-color:var(--hint-border); }
 .example-picker { display:flex; flex-wrap:wrap; gap:8px 16px; margin:12px 0; }
@@ -654,7 +657,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 </details>
 <figure id="graph-figure">
 <p id="current-formula" class="formula" role="status" aria-label="Pašreizējā funkcija" aria-atomic="true" style="overflow-wrap:anywhere">Parabola · y = x² − 3x + 2</p>
-<svg id="graph" viewBox="0 0 600 400" role="img" aria-labelledby="svg-title svg-desc" aria-describedby="point-legend vertex-legend symmetry-legend intercept-legend"><title id="svg-title">Funkcijas grafiks</title><desc id="svg-desc">Horizontālā ass ir x, vertikālā ass ir y. Abām asīm ir vienāds mērogs.</desc><defs><clipPath id="plot-clip"><rect x="50" y="20" width="530" height="330"></rect></clipPath></defs><rect x="50" y="20" width="530" height="330" fill="var(--plot)" stroke="var(--grid-major)"></rect><g id="grid"></g><line id="x-axis" x1="50" y1="185" x2="580" y2="185" stroke="var(--axis)" stroke-width="1.5"></line><line id="y-axis" x1="315" y1="20" x2="315" y2="350" stroke="var(--axis)" stroke-width="1.5"></line><g id="scales" fill="var(--axis-label)" font-family="system-ui,sans-serif" font-size="17"></g><g id="parabola-overlays" data-parabola><line id="symmetry-line" stroke="var(--vertex)" stroke-width="1.8" stroke-dasharray="8 6" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></line><path id="curve" fill="none" stroke="var(--curve)" stroke-width="2px" stroke-opacity="1" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)"></path><g id="intercept-markers" clip-path="url(#plot-clip)" pointer-events="none" aria-hidden="true">
+<svg id="graph" viewBox="0 -12 600 412" role="img" aria-labelledby="svg-title svg-desc" aria-describedby="point-legend vertex-legend symmetry-legend intercept-legend"><title id="svg-title">Funkcijas grafiks</title><desc id="svg-desc">Horizontālā ass ir x, vertikālā ass ir y. Abām asīm ir vienāds mērogs.</desc><defs><clipPath id="plot-clip"><rect x="50" y="20" width="530" height="330"></rect></clipPath></defs><rect x="50" y="20" width="530" height="330" fill="var(--plot)" stroke="var(--grid-major)"></rect><g id="grid"></g><line id="x-axis" x1="50" y1="185" x2="580" y2="185" stroke="var(--axis)" stroke-width="1.5"></line><line id="y-axis" x1="315" y1="20" x2="315" y2="350" stroke="var(--axis)" stroke-width="1.5"></line><g id="scales" fill="var(--axis-label)" font-family="system-ui,sans-serif" font-size="17"></g><g id="parabola-overlays" data-parabola><line id="symmetry-line" stroke="var(--vertex)" stroke-width="1.8" stroke-dasharray="8 6" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></line><path id="curve" fill="none" stroke="var(--curve)" stroke-width="2px" stroke-opacity="1" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)"></path><g id="intercept-markers" clip-path="url(#plot-clip)" pointer-events="none" aria-hidden="true">
  <rect id="y-intercept-marker" width="22.48110317577854" height="22.48110317577854" fill="none" stroke="var(--intercept)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></rect>
  <circle id="root-marker-1" r="8.874119674649425" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></circle>
  <circle id="root-marker-2" r="8.874119674649425" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></circle>
@@ -766,7 +769,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <label class="fit-choice"><input type="checkbox" id="show-power-points"> Parādīt abus punktus</label>
     </div>
     <figure class="practice-plot">
-      <svg id="practice-graph" viewBox="0 0 568 358" role="img" aria-labelledby="practice-function" aria-describedby="practice-scale">
+      <svg id="practice-graph" viewBox="0 -12 568 370" role="img" aria-labelledby="practice-function" aria-describedby="practice-scale">
         <defs><clipPath id="practice-clip"><rect x="44" y="18" width="496" height="310"></rect></clipPath></defs>
         <rect x="44" y="18" width="496" height="310" fill="var(--plot)" stroke="var(--grid-major)"></rect>
         <g id="practice-grid"></g><g id="practice-axes"></g>
@@ -1066,8 +1069,7 @@ function drawGrid(target, left, top, width, height, xUnits, yUnits, xParts, yPar
     ? {x1:position, x2:position, y1:top, y2:top+height}
     : {y1:position, y2:position, x1:left, x2:left+width};
    const major = i % parts === 0;
-   target.append(svgElement('line', {...segment, stroke:major?'var(--grid-major)':'var(--grid-minor)',
-    'stroke-width':major?1:0.75, 'vector-effect':'non-scaling-stroke'}));
+   target.append(svgElement('line', {...segment, class:major?'plot-grid-major':'plot-grid-minor'}));
   }
  }
  lines(true, xUnits, xParts);
@@ -1095,14 +1097,14 @@ function drawViewport(){
   eachTick(b[axis+'Min'], b[axis+'Max'], step/5, (v, i) => {
    const major = i % 5 === 0;
    const line = horizontal ? {x1:U(v),x2:U(v),y1:20,y2:350} : {x1:50,x2:580,y1:V(v),y2:V(v)};
-   grid.append(svgElement('line',{...line,stroke:major?'var(--grid-major)':'var(--grid-minor)','stroke-width':major?1:0.75}));
+   grid.append(svgElement('line',{...line,class:major?'plot-grid-major':'plot-grid-minor'}));
    if (major) {
     const pos = horizontal ? {x:U(v),y:374,'text-anchor':'middle'} : {x:46,y:V(v)+5,'text-anchor':'end'};
     scales.append(svgElement('text',{...pos,'data-axis':axis,'data-value':v,'font-size':15},tick(v)));
    }
   });
  }
- scales.append(svgElement('text',{x:580,y:396,'text-anchor':'end'},'x'));scales.append(svgElement('text',{x:320,y:16},'y'));
+ scales.append(svgElement('text',{x:580,y:396,'text-anchor':'end'},'x'));scales.append(svgElement('text',{x:320,y:7},'y'));
  for(const [id,attrs] of [['x-axis',{x1:50,x2:580,y1:V(0),y2:V(0),visibility:b.yMin<=0&&b.yMax>=0?'visible':'hidden'}],['y-axis',{x1:U(0),x2:U(0),y1:20,y2:350,visibility:b.xMin<=0&&b.xMax>=0?'visible':'hidden'}]])for(const [k,v] of Object.entries(attrs))document.getElementById(id).setAttribute(k,v);
  const range='x ∈ ['+tick(b.xMin)+'; '+tick(b.xMax)+'] · y ∈ ['+tick(b.yMin)+'; '+tick(b.yMax)+']';
  document.getElementById('viewport-range').textContent=range;document.getElementById('svg-desc').textContent='Horizontālā ass x, vertikālā ass y. '+range;
@@ -2262,11 +2264,11 @@ function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, 
    const pos = horizontal ? {x:plotX(value),y:bottom+(equalScale?32:20),'text-anchor':'middle'} :
     {x:left-6,y:plotY(value)+5,'text-anchor':'end'};
    const line = horizontal ? {x1:pos.x,x2:pos.x,y1:top,y2:bottom} : {x1:left,x2:right,y1:plotY(value),y2:plotY(value)};
-   gridGroup.append(svgElement('line',{...line,stroke:'var(--grid-major)','stroke-width':1}));
+   gridGroup.append(svgElement('line',{...line,class:'plot-grid-major'}));
    axes.append(svgElement('text',{...pos,'data-axis':axis,'data-value':value},exampleNumber(value)));
   });
  }
- axes.append(svgElement('text', {x:left, y:top-10}, 'y · '+yLabel));
+ axes.append(svgElement('text', {x:left, y:top-14}, 'y · '+yLabel));
  axes.append(svgElement('text', {x:right, y:xTitleY, 'text-anchor':'end'}, 'x · '+xLabel));
  return {plotX, plotY, xMin, xMax, yMin, yMax};
 }
@@ -3667,7 +3669,7 @@ function drawPracticeAxes() {
  const bottom = practiceY(minY * practiceYUnit);
  const height = bottom - 18;
  const svg = document.getElementById('practice-graph');
- svg.setAttribute('viewBox', '0 0 568 ' + (bottom + 30));
+ svg.setAttribute('viewBox', '0 -12 568 ' + (bottom + 42));
  for (const rect of svg.querySelectorAll('rect')) rect.setAttribute('height', height);
  drawGrid(practiceGrid,44,18,496,height,8,maxY-minY,ticksPerUnit,series===domainSeries?1:ticksPerUnit);
  function line(x1,y1,x2,y2) {
@@ -3689,7 +3691,7 @@ function drawPracticeAxes() {
   label(36,practiceY(value)+5,exampleNumber(value),'end');
  }
  label(559,practiceY(0)+5,'x','middle');
- label(practiceX(0)+12,15,'y','middle');
+ label(practiceX(0)+12,5,'y','middle');
 }
 const practiceGridSwitch = document.getElementById('practice-show-grid');
 practiceGridSwitch.addEventListener('change',() => {

@@ -11,7 +11,7 @@
     <input id="det-slider" type="range" min="1" max="3" step="0.1" value="1" aria-controls="det-graph det-reading">
   </label>
   <figure>
-    <svg id="det-graph" viewBox="0 0 360 212" role="img" aria-labelledby="det-graph-title" aria-describedby="det-reading">
+    <svg id="det-graph" viewBox="0 -10 360 222" role="img" aria-labelledby="det-graph-title" aria-describedby="det-reading">
       <title id="det-graph-title">Daļveida funkcijas grafiks</title>
       <g id="det-grid"></g>
       <g id="det-axes"></g>
