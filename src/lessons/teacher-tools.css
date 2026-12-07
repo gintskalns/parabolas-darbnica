@@ -1,0 +1,75 @@
+#equation-projector {
+  inset:0; width:100%; height:100dvh; max-width:none; max-height:none; margin:0;
+  padding:clamp(16px,2.5dvh,32px) clamp(16px,3vw,48px); border:0; color:var(--text); background:var(--page);
+  font-size:1.5rem; line-height:1.4;
+}
+#equation-projector::backdrop { background:var(--page); }
+.projector-top, .projector-nav, .worksheet-toolbar {
+  display:flex; gap:1rem; align-items:center; justify-content:space-between; flex-wrap:wrap;
+}
+.projector-top { padding-bottom:1rem; border-bottom:1px solid var(--control-border); }
+.projector-top p, .projector-top h2, .projector-columns h3 { margin:0; }
+.projector-top p { color:var(--accent-text); font-weight:650; }
+.projector-top h2 { font-size:clamp(2rem,4vw,3.8rem); overflow-wrap:anywhere; }
+#equation-projector button { font:inherit; font-weight:650; }
+#projector-next, #print-worksheet {
+  min-height:44px; padding:.45em .85em; border:1px solid var(--action); border-radius:9px;
+  background:var(--action); color:var(--on-action); font:inherit; font-weight:650; cursor:pointer;
+}
+#projector-next:disabled { background:var(--disabled); border-color:var(--disabled); cursor:default; }
+.worksheet-toolbar > div, #share-root-set { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.projector-columns { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:3vw; margin-top:1.1em; }
+.projector-columns h3 { font-size:1.1em; }
+#projector-plot .formula { font-size:1em; }
+#projector-plot #graph { width:100%; max-height:54dvh; }
+#projector-plot #curve { stroke-width:4px; }
+#projector-plot :is(#x-axis,#y-axis,#root-marker-1,#root-marker-2) { stroke-width:3px; }
+#projector-plot :is(#saved-curve,#vertex-marker,#point-marker,#symmetry-line,#y-intercept-marker),
+#equation-projector:not(.show-roots) #intercept-markers { display:none; }
+.projector-work { display:flex; flex-direction:column; align-self:start; }
+#projector-steps { padding-left:1.65em; margin:.6em 0; max-height:48dvh; overflow-y:auto; }
+#projector-steps li { padding:.28em 0; white-space:pre-line; overflow-wrap:anywhere; }
+#projector-steps li::marker { font-weight:700; color:var(--accent-text); }
+.projector-nav { justify-content:flex-start; margin-top:.4em; }
+#projector-count { font-size:.85em; color:var(--muted); font-variant-numeric:tabular-nums; }
+@media (max-width:720px) {
+  .projector-columns { grid-template-columns:minmax(0,1fr); }
+  #projector-plot #graph { max-height:38dvh; }
+}
+
+#worksheet-preview { max-width:210mm; margin:auto; padding:16px 0; }
+.worksheet-toolbar { padding:0 12px 12px; }
+.worksheet-toolbar h2 { margin:0; font-size:1.25rem; }
+.worksheet-page {
+  background:white; color:black; color-scheme:light; border:1px solid #aaa;
+  padding:12mm 16mm; margin:0 0 16px; display:flex; flex-direction:column;
+  min-height:297mm; line-height:1.4;
+}
+.worksheet-info { font-size:11pt; font-weight:650; margin:0 0 3mm; }
+.worksheet-page h2 { margin:0 0 6mm; font-size:22pt; }
+.worksheet-student { display:flex; gap:8mm; font-size:11pt; }
+.worksheet-student span { flex:2; border-bottom:1px solid #666; padding-bottom:5mm; }
+.worksheet-student span:last-child { flex:1; }
+.worksheet-page ol { padding-left:2em; margin:2mm 0 6mm; font-size:15pt; font-weight:650; }
+.worksheet-page li { break-inside:avoid; padding:2mm 0; }
+#worksheet-tasks li::after {
+  content:""; display:block; height:30mm; margin:4mm 0 3mm;
+  border-top:1px solid #aaa; border-bottom:1px solid #aaa;
+}
+#worksheet-answers li { padding:4mm 0; border-bottom:1px solid #aaa; }
+#worksheet-answers p { margin:2mm 0; font-size:13pt; font-weight:400; }
+.worksheet-page footer { display:flex; justify-content:space-between; color:#333; border-top:1px solid #555; padding-top:2mm; margin-top:auto; font-size:10pt; }
+@media screen and (max-width:600px) {
+  .worksheet-page { padding:6mm; min-height:0; }
+}
+@page root-worksheet { size:A4 portrait; margin:15mm 17mm; }
+@media print {
+  body:has(#worksheet-preview:not([hidden])) { background:white; }
+  #worksheet-preview { max-width:none; margin:0; padding:0; }
+  #worksheet-preview .worksheet-toolbar { display:none; }
+  .worksheet-page {
+    page:root-worksheet; border:0; margin:0; padding:0; min-height:264mm;
+    font-size:12pt; break-inside:avoid;
+  }
+  .worksheet-page + .worksheet-page { break-before:page; }
+}

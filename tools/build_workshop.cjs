@@ -37,6 +37,9 @@ for (const [file, marker, section] of [
   ['lessons/equation.js', '// @include lessons/equation.js'],
   ['lessons/equation-view.js', '// @include lessons/equation-view.js'],
   ['lessons/share-root-set.js', '// @include lessons/share-root-set.js'],
+  ['lessons/teacher-tools.js', '// @include lessons/teacher-tools.js'],
+  ['lessons/teacher-tools.css', '/* @include lessons/teacher-tools.css */'],
+  ['lessons/worksheet.html.in', '<!-- @include lessons/worksheet.html.in -->'],
   ['lessons/equation.html.in', '<!-- @include lessons/equation.html.in -->'],
   ['lessons/equation.css', '/* @include lessons/equation.css */'],
 ]) {

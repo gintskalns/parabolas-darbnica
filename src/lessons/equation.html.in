@@ -3,6 +3,7 @@
     <h2 tabindex="-1" id="equation-heading">Tavs vienādojums</h2>
     <p id="equation-original"></p>
     <p class="formula" id="equation-normal"><span id="equation-understood"></span> <span id="equation-reduced"></span></p>
+    <button class="coefficient-reset" id="open-projector" type="button" aria-haspopup="dialog">Projektora režīms</button>
     <form id="equation-answer-form">
       <label for="equation-answer-kind">Atbildes veids</label>
       <select id="equation-answer-kind">
@@ -26,4 +27,21 @@
     <div id="equation-controls"></div>
     <button type="button" class="coefficient-reset" id="explore-difference">Izpētīt koeficientus</button>
   </div>
+  <dialog id="equation-projector" aria-labelledby="projector-title">
+    <div class="projector-top">
+      <div><p>Projektora režīms</p><h2 id="projector-title"></h2></div>
+      <button class="coefficient-reset" id="close-projector" type="button">Iziet no projektora režīma</button>
+    </div>
+    <div class="projector-columns">
+      <section><h3>Starpības grafiks</h3><div id="projector-plot"></div></section>
+      <section class="projector-work">
+        <h3>Risinājuma soļi</h3>
+        <ol id="projector-steps" aria-live="polite" aria-relevant="additions"></ol>
+        <div class="projector-nav">
+          <button type="button" id="projector-next" class="primary-action" aria-keyshortcuts="ArrowRight" autofocus>Nākamais solis</button>
+          <span id="projector-count"></span>
+        </div>
+      </section>
+    </div>
+  </dialog>
 </section>

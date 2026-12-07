@@ -94,6 +94,7 @@ function studentEquationSteps(model) {
     steps.push(all ? '0 = 0 ir patiesa vienādība katram x. Atrisinājums: visi reālie x.' :
       workedDecimal(c)+' = 0 nav patiesa vienādība. Atrisinājumu nav.');
   }
+  const rootStep = roots.length ? steps.length + 1 : null;
   if (roots.length) {
     steps.push(roots.map((root,i)=>{
       const value=equationRootText(root);
@@ -109,5 +110,5 @@ function studentEquationSteps(model) {
     steps.push((root.exact?'Pārbaude pie x = ':'Pārbaude ar tuvināto x = ')+operand+
       ': kreisā puse '+check(left)+', labā puse '+check(right)+'.');
   }
-  return steps.map(practiceDecimalCommas);
+  return {steps:steps.map(practiceDecimalCommas), rootStep};
 }

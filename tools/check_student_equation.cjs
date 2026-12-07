@@ -290,6 +290,111 @@ test('A teacher shares the displayed root set without sharing work', async t => 
   });
 });
 
+test('Projector reveals the existing equation steps one at a time', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport:{width:1366,height:768}});
+  await localWorkshop(page, () => assert.fail('Unexpected analytics'));
+  await page.goto(workshopAddress+'?analytics=off');
+  const entry = page.locator('#student-task');
+  await entry.fill('x² = 4');
+  await entry.press('Enter');
+  await page.locator('#equation-answer').fill('2');
+  const previousURL = page.url();
+  const steps = await page.locator('#equation-steps li').allTextContents();
+  const rootIndex = steps.findIndex(text => text.includes('x₁ = −2, x₂ = 2'));
+  assert.ok(rootIndex > 0);
+  const plot = page.locator('#graph');
+  const curve = await page.locator('#curve').getAttribute('d');
+  const enter = page.getByRole('button',{name:'Projektora režīms',exact:true});
+  await enter.click();
+  const dialog = page.getByRole('dialog',{name:'x² = 4'});
+  const shown = dialog.locator('ol li');
+  assert.equal(await shown.count(),0);
+  const next = dialog.getByRole('button',{name:'Nākamais solis'});
+  for (const element of [dialog.getByRole('heading',{name:'x² = 4'}),plot,next]) {
+    const box = await element.boundingBox();
+    assert.ok(box && box.width>0 && box.height>0 && box.y>=0 && box.y+box.height<=768);
+  }
+  assert.ok(await dialog.evaluate(el => el.scrollHeight<=el.clientHeight+1 && getComputedStyle(el).fontSize==='24px'));
+  assert.equal(await page.locator('#curve').evaluate(el=>getComputedStyle(el).strokeWidth),'4px');
+  for(let i=0;i<steps.length;i++){
+    assert.equal(await dialog.locator('#root-marker-1').isVisible(), i>rootIndex);
+    if(i%2===0) await next.click(); else await page.keyboard.press('ArrowRight');
+    assert.deepEqual(await shown.allTextContents(),steps.slice(0,i+1));
+    if(i===rootIndex) {
+      for (const id of ['root-marker-1','root-marker-2']) assert.ok(await dialog.locator('#'+id).isVisible());
+      if(process.env.SP5_ARTIFACTS) await page.screenshot({path:path.join(process.env.SP5_ARTIFACTS,'projektors.png')});
+    }
+  }
+  assert.ok(await next.isDisabled());
+  await dialog.getByRole('button',{name:'Iziet no projektora režīma'}).click();
+  await page.locator('#equation-plot #graph').waitFor();
+  assert.equal(await page.locator('#curve').getAttribute('d'),curve);
+  assert.equal(page.url(),previousURL);
+  assert.equal(await page.locator('#equation-answer').inputValue(),'2');
+  await enter.click();
+  assert.equal(await shown.count(),0);
+  await page.keyboard.press('Escape');
+  await page.locator('#equation-plot #graph').waitFor();
+});
+
+test('The A4 worksheet prints the shared set and keeps personal work private', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext({viewport:{width:375,height:812},permissions:['clipboard-read','clipboard-write']});
+  const page = await context.newPage();
+  await localWorkshop(page, () => assert.fail('Unexpected analytics'));
+  const url = workshopAddress+'?analytics=off#prakse=saknes&grutiba=1&seed=4821';
+  await page.goto(url);
+  const equations = [];
+  for(let i=0;i<4;i++){
+    await page.locator('#practice-choice').selectOption(String(i));
+    equations.push((await page.locator('#practice-function').innerText()).replace(/^y = /,'')+' = 0');
+  }
+  await page.locator('#practice-choice').selectOption('0');
+  const note = 'Privāta skolotāja piezīme', answer = 'x₁ = −3';
+  await page.locator('#practice-notes').fill(note);
+  await page.locator('#practice-answer').fill(answer);
+  await page.locator('#practice-check').click();
+  const progress = page.locator('#set-progress');
+  assert.equal(await progress.innerText(),'Atrisināti 1 no 4');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const open = page.getByRole('button',{name:'Drukāt darba lapu'});
+  await open.click();
+  const preview = page.locator('#worksheet-preview');
+  assert.deepEqual(await preview.locator('#worksheet-tasks li').allTextContents(),equations);
+  assert.deepEqual(await preview.locator('#worksheet-answers li p').allTextContents(),[
+    'x = −3 (dubultsakne)','x = 0 un x = 3','x = −3 un x = −1','Nav reālu sakņu.'
+  ]);
+  assert.ok(!(await preview.innerText()).includes(note) && !(await preview.innerText()).includes(answer));
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await preview.getByRole('button',{name:'Aizvērt priekšskatījumu'}).click();
+  assert.equal(await progress.innerText(),'Atrisināti 1 no 4');
+  await open.click();
+  // Use Chromium's paginated print output as well as the on-screen preview.
+  const pdf = await page.pdf({preferCSSPageSize:true,displayHeaderFooter:false,
+    path:process.env.SP5_ARTIFACTS && path.join(process.env.SP5_ARTIFACTS,'darba-lapa-4821.pdf')});
+  assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,2);
+  await preview.waitFor({state:'hidden'});
+  assert.equal(await progress.innerText(),'Atrisināti 1 no 4');
+  assert.equal(await page.locator('#practice-notes').inputValue(),note);
+  assert.equal(await page.locator('#practice-answer').inputValue(),answer);
+  await page.getByRole('button',{name:'Kopēt saiti uz šo skatu'}).click();
+  await page.getByText('Saite nokopēta',{exact:true}).waitFor();
+  const copied = await page.evaluate(()=>navigator.clipboard.readText());
+  assert.equal(copied,url);
+  const pupil = await browser.newPage({viewport:{width:375,height:812}});
+  await localWorkshop(pupil, () => assert.fail('Unexpected analytics'));
+  await pupil.goto(copied);
+  assert.equal(await pupil.locator('#set-progress').innerText(),'Atrisināti 0 no 4');
+  assert.equal(await pupil.locator('#practice-notes').inputValue(),'');
+  for (let i=0;i<4;i++) {
+    await pupil.locator('#practice-choice').selectOption(String(i));
+    assert.equal((await pupil.locator('#practice-function').innerText()).slice(4)+' = 0',equations[i]);
+  }
+});
+
 test('Equation fragments and answers stay out of analytics payloads',async t=>{
   const browser = await chromium.launch();
   t.after(()=>browser.close());
