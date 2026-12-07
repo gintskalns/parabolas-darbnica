@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-UmO7rqt3DFmuHY8wpk8Psa9LAR6i2XYiDiZawfcq1/I='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-Zg+aGOYN0UJkiEDJoNMOS37gJWpoblbQmOK8NQxfc+w='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -191,7 +191,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .practice { margin-top: 16px; }
 .practice #practice-form { max-width: 36rem; }
 .practice input[type="text"] { width: min(100%, 20rem); display: block; }
-.practice select, .example-picker select { max-width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--surface); color: inherit; font: inherit; }
+.practice select, .practice-picker select, .example-picker select { max-width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--surface); color: inherit; font: inherit; }
 .practice button { min-height: 44px; }
 .practice .practice-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: 12px; }
 .practice input:focus-visible, .practice button:focus-visible, .fit-choice input:focus-visible {
@@ -423,7 +423,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <button id="show-answer-only" type="button" aria-pressed="false" aria-controls="practice-view">Tikai atbilde</button>
   <button id="show-explorer" type="button" aria-pressed="false" aria-controls="explorer-view">Izpēti funkciju</button>
 </div>
-<p id="polynomial-mode-note" class="hint" hidden>Polinomam vari izpētīt savu formulu vai režīmā «Risini pats» aprēķināt tā vērtību punktā.</p>
+<p id="polynomial-mode-note" class="hint" hidden>Izvēlies vingrinājumu, lai aprēķinātu polinoma vērtību, vai izpēti savu formulu.</p>
 </header>
 <form id="task-entry" class="formula-entry" novalidate>
   <label for="student-task">Ieraksti savu uzdevumu</label>
@@ -3059,9 +3059,6 @@ function setWorkshopFamily(family) {
  const polynomial = family === 'polynomial';
  const note = document.getElementById('polynomial-mode-note');
  note.hidden = !polynomial;
- answerOnlyButton.disabled = polynomial;
- if (polynomial) answerOnlyButton.setAttribute('aria-describedby', note.id);
- else answerOnlyButton.removeAttribute('aria-describedby');
  positionExplorerGraph();
  for (const option of familyButtons) option.setAttribute('aria-pressed', String(option.value === family));
  const hyperbola = family === 'hyperbola';
@@ -3612,7 +3609,7 @@ const notesBox = document.getElementById('practice-notes');
 // @include lessons/polynomial-value.js
 
 function chooseView(mode) {
- const polynomialPractice = mode === 'practice' && workshop.dataset.family === 'polynomial';
+ const polynomialPractice = mode !== 'explore' && workshop.dataset.family === 'polynomial';
  if (mode !== 'practice') clearRootSetFragment();
  if (mode !== 'explore') closeStudentEquation();
  document.getElementById('task-entry').hidden = polynomialPractice || (mode === 'explore' && !activeEquation);
@@ -3620,7 +3617,7 @@ function chooseView(mode) {
  learningAnalytics?.setMode(mode);
  const exploring = mode === 'explore';
  const answerOnly = mode === 'answer';
- polynomialExercise.hidden = !polynomialPractice;
+ polynomialExercise.show(polynomialPractice ? mode : null);
  practiceView.hidden = exploring || polynomialPractice;
  explorerView.hidden = !exploring;
  practiceView.classList.toggle('answer-only', answerOnly);
@@ -4165,11 +4162,13 @@ const feedbackMessages = {
 let activeId;
 let practiceMode = 'practice';
 
-function renderSetProgress() {
-  const count = series.solved.size;
-  const complete = count === series.set.length;
-  const label = 'Atrisināti ' + count + ' no ' + series.set.length + (complete ? ' — komplekts pabeigts!' : '');
+function updateSetCounter(count, total) {
+  const label = 'Atrisināti ' + count + ' no ' + total + (count === total ? ' — komplekts pabeigts!' : '');
   if (setProgress.textContent !== label) setProgress.textContent = label;
+}
+function renderSetProgress() {
+  const complete = series.solved.size === series.set.length;
+  if (!polynomialExercise.visible()) updateSetCounter(series.solved.size, series.set.length);
   nextExercise.hidden = complete || !series.solved.has(practiceChoice.selectedIndex) ||
     practiceFeedback.dataset.state !== 'correct';
 }
@@ -4618,7 +4617,7 @@ function practiceFamily(taskSeries) {
 }
 function switchPracticeMode(mode) {
   if (workshop.dataset.family === 'polynomial') {
-    if (mode === 'practice') chooseView(mode);
+    chooseView(mode);
     return;
   }
   switchPracticeSeries(workshop.dataset.family);
@@ -4786,6 +4785,8 @@ function renderNotebook() {
   }
 }
 function resetNotebook() {
+  const wasPolynomial = polynomialExercise.visible();
+  polynomialExercise.reset();
   workFilter.value = 'all';
   records.clear(); storedIds.clear(); pendingWrites.clear(); pendingRemovals.clear();
   rootsSeries.lastId = pointSeries.lastId = powerSeries.lastId = undefined;
@@ -4808,6 +4809,7 @@ function resetNotebook() {
   activeId = makeId();
   records.set(activeId, blankWork(series.set[0]));
   displayWork(activeWork());
+  if (wasPolynomial) chooseView(practiceMode);
   renderNotebook();
 }
 function clearLearningData() {
@@ -4929,7 +4931,8 @@ nextExercise.addEventListener('click', () => {
   }
 });
 document.getElementById('new-exercise-set').addEventListener('click', () => {
-  newExerciseSet();
+  if (polynomialExercise.visible()) polynomialExercise.generate();
+  else newExerciseSet();
   learningAnalytics?.action('generate-set');
 });
 const practiceHint = document.getElementById('practice-hint');
@@ -5006,12 +5009,14 @@ practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include lessons/equation-view.js
 // @include lessons/share-root-set.js
 // @include lessons/teacher-tools.js
+polynomialExercise.load();
 loadNotebook();
 checkButton.disabled = false;
 chooseView(practiceMode);
 positionExplorerGraph();
 drawViewport();update();
 restoreStudentTask();
+if (!location.hash) polynomialExercise.resume();
 </script>
 </body>
 </html>

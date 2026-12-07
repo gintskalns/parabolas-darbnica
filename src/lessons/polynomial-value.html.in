@@ -1,10 +1,18 @@
 <section id="poly-practice" class="card" hidden aria-labelledby="poly-practice-title">
   <h2 id="poly-practice-title">Aprēķini polinoma vērtību punktā</h2>
+  <div id="poly-picker" class="practice-picker">
+    <select id="poly-choice" aria-label="Izvēlies polinoma vingrinājumu">
+      <option>1. vingrinājums</option>
+      <option>2. vingrinājums</option>
+      <option>3. vingrinājums</option>
+      <option>4. vingrinājums</option>
+    </select>
+  </div>
   <p class="formula" id="poly-practice-formula"></p>
   <form id="poly-value-form">
     <label for="poly-answer">Cik ir f(−2)?</label>
     <div class="formula-entry-row">
-      <input id="poly-answer" type="text" inputmode="decimal" autocomplete="off">
+      <input id="poly-answer" type="text" maxlength="160" inputmode="decimal" autocomplete="off">
       <button class="coefficient-reset" type="submit">Pārbaudīt</button>
     </div>
   </form>
