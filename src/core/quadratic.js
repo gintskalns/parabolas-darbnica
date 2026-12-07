@@ -22,3 +22,6 @@ function decimalRoots(analysis){
  const qd=parseDecimal(String(q));qd.e+=scale;
  return [decimalRatio(qd,a),decimalRatio(c,qd)];
 }
+function exactPolynomialValue([a,b,c],x){
+ return decimalAdd(decimalAdd(decimalMultiply(a,decimalMultiply(x,x)),decimalMultiply(b,x)),c);
+}
