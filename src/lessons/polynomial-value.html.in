@@ -1,5 +1,10 @@
 <section id="poly-practice" class="card" hidden aria-labelledby="poly-practice-title">
   <h2 id="poly-practice-title">Aprēķini polinoma vērtību punktā</h2>
+  <label for="poly-type">Vingrinājuma veids</label>
+  <select id="poly-type">
+    <option value="value">Aprēķini polinoma vērtību punktā</option>
+    <option value="roots">Kuri skaitļi ir polinoma saknes?</option>
+  </select>
   <div id="poly-picker" class="practice-picker">
     <select id="poly-choice" aria-label="Izvēlies polinoma vingrinājumu">
       <option>1. vingrinājums</option>
@@ -11,6 +16,10 @@
   <button type="button" class="work-button" id="poly-return" hidden>Atgriezties pie komplekta</button>
   <p class="formula" id="poly-practice-formula"></p>
   <form id="poly-value-form">
+    <fieldset id="poly-root-choices" hidden>
+      <legend>Atzīmē visas saknes starp dotajiem skaitļiem.</legend>
+      <div></div>
+    </fieldset>
     <label for="poly-answer">Cik ir f(−2)?</label>
     <div class="formula-entry-row">
       <input id="poly-answer" type="text" maxlength="160" inputmode="decimal" autocomplete="off">

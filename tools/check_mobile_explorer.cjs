@@ -396,3 +396,100 @@ test('PR #85 polynomial progress resumes in answer-only mode and preserves decim
     await page.close();
   }
 });
+
+test('Polynomial root choices, tangent and notebook retry survive mode switches and reload', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  for (const width of [375,1200]) {
+    const page = await browser.newPage({viewport:{width,height:812}});
+    const url = pathToFileURL(path.resolve(__dirname,'..','index.html'));
+    url.searchParams.set('analytics','off');
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    // Locally this also exercises a real record written by the previous release.
+    if (process.env.POLY_ROOTS_PRIOR_HTML) {
+      await page.route(url.href, route => route.fulfill({path:process.env.POLY_ROOTS_PRIOR_HTML,contentType:'text/html'}), {times:1});
+    }
+    await page.goto(url.href);
+    await page.locator('.family-picker button[value=polynomial]').click();
+    await page.locator('#show-practice').click();
+    await page.locator('#poly-answer').fill('−6');
+    await page.locator('#poly-answer').press('Enter');
+    await page.locator('#poly-save').click();
+    await page.reload();
+    await page.locator('#poly-type').selectOption('roots');
+    const boxes = page.locator('#poly-root-choices input');
+    const check = page.locator('#poly-value-form button');
+    const feedback = page.locator('#poly-feedback');
+    const progress = page.locator('#set-progress');
+    const notebook = page.locator('#notebook');
+    const cards = notebook.locator('article');
+    const filter = notebook.locator('select');
+    async function selected() {
+      return boxes.evaluateAll(inputs => inputs.filter(box => box.checked).map(box => box.value));
+    }
+    async function toggle(i) { await boxes.nth(i).press('Space'); }
+    for (const i of [0,1,3]) await toggle(i);
+    await check.press('Enter');
+    assert.equal(await feedback.innerText(),'f(2) = 2³ − 2 = 6. Saknē funkcijas vērtība ir 0. Atrodi vēl vienu sakni.');
+    assert.deepEqual(await selected(),['−1','0','2']);
+    await page.locator('#poly-save').click();
+    assert.match(await progress.innerText(),/0 no 4/);
+    await notebook.locator('summary').click();
+    await filter.selectOption('errors');
+    await cards.getByRole('button',{name:'Risināt vēlreiz'}).click();
+    assert.deepEqual(await selected(),[]);
+    for (const i of [0,1,2]) await toggle(i);
+    await check.press('Enter');
+    assert.equal(await feedback.innerText(),'Pareizi!');
+    assert.deepEqual(await page.locator('#poly-points text').allTextContents(),['(−1; 0)','(0; 0)','(1; 0)']);
+    await page.locator('#poly-save').click();
+    await page.reload();
+    await notebook.locator('summary').click();
+    await filter.selectOption('all');
+    assert.equal(await cards.count(),3);
+    const wrong = cards.filter({hasText:'Atbilde: −1; 0; 2'});
+    const right = cards.filter({hasText:'Atbilde: −1; 0; 1'});
+    assert.match(await wrong.innerText(),/Nepareizi/);
+    assert.match(await right.innerText(),/Pareizi!/);
+    await cards.filter({hasText:'Atbilde: −6'}).getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    assert.equal(await page.locator('#poly-type').inputValue(),'value');
+    assert.equal(await page.locator('#poly-answer').inputValue(),'−6');
+    assert.equal(await page.locator('label[for=poly-answer]').innerText(),'Cik ir f(−2)?');
+    await page.locator('#poly-return').click();
+    await filter.selectOption('errors');
+    assert.equal(await cards.count(),1);
+    assert.equal(await wrong.count(),1);
+    await notebook.locator('summary').click();
+    await toggle(3);
+    await toggle(2);
+    await check.press('Enter');
+    assert.match(await progress.innerText(),/1 no 4/);
+    for (const [slot, indices] of [[1,[0,2,3]],[2,[0,2]],[3,[1]]]) {
+      await page.locator('#poly-choice').selectOption({index:slot});
+      for (const i of indices) await toggle(i);
+      await check.press('Enter');
+      assert.equal(await feedback.innerText(),'Pareizi!');
+      if (slot === 2) {
+        assert.match(await page.locator('#poly-worked').innerText(),/pieskaras x asij.*f\(1\) = 0/);
+        assert.deepEqual(await page.locator('#poly-points text').allTextContents(),['(−2; 0)','(1; 0)']);
+        if (width === 375 && process.env.POLY_ROOTS_CAPTURE) {
+          await page.locator('#poly-worked').evaluate(el => el.scrollIntoView({block:'end'}));
+          await page.screenshot({path:process.env.POLY_ROOTS_CAPTURE});
+        }
+      }
+    }
+    await page.locator('#show-answer-only').click();
+    await page.reload();
+    assert.equal(await page.locator('#poly-choice').evaluate(s => s.selectedIndex),3);
+    assert.deepEqual(await selected(),['0']);
+    await check.press('Enter');
+    assert.match(await progress.innerText(),/4 no 4/);
+    assert.equal(await feedback.innerText(),'Pareizi!');
+    await page.locator('#new-exercise-set').click();
+    assert.match(await progress.innerText(),/0 no 4/);
+    assert.deepEqual(await selected(),[]);
+    assert.deepEqual(errors,[]);
+    await page.close();
+  }
+});
