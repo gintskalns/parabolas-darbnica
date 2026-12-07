@@ -2,9 +2,9 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-h63kFxG/ZvBg/6d9+g3/IXx9S2QuUYd7KYFMnMiHsNI='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-UmO7rqt3DFmuHY8wpk8Psa9LAR6i2XYiDiZawfcq1/I='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Parabolas darbnīca</title>
+<title>Matemātikas laboratorija</title>
 <script id="appearance-script">
 // Uzreiz lietojam saglabāto izvēli. Līdz pirmajai manuālajai maiņai sekojam ierīcei.
 (() => {
@@ -546,7 +546,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 <main data-family="parabola">
 <header>
 <div class="header-top">
-  <div class="eyebrow">MATEMĀTIKAS LABORATORIJA</div>
+  <div class="eyebrow">Matemātikas laboratorija</div>
   <div class="appearance-settings">
   <div class="appearance">
     <label for="appearance">Izskats</label>
@@ -921,7 +921,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 </details>
 <figure id="graph-figure">
 <p id="current-formula" class="formula" role="status" aria-label="Pašreizējā funkcija" aria-atomic="true" style="overflow-wrap:anywhere">Parabola · y = x² − 3x + 2</p>
-<svg id="graph" viewBox="0 0 600 400" role="img" aria-labelledby="svg-title svg-desc" aria-describedby="point-legend vertex-legend symmetry-legend intercept-legend"><title id="svg-title">Funkcijas grafiks</title><desc id="svg-desc">Horizontālā ass ir x, vertikālā ass ir y. Redzamais intervāls: x no mīnus pieci līdz pieci, y no mīnus desmit līdz desmit.</desc><defs><clipPath id="plot-clip"><rect x="50" y="20" width="530" height="330"></rect></clipPath></defs><rect x="50" y="20" width="530" height="330" fill="var(--plot)" stroke="var(--grid-major)"></rect><g id="grid"></g><line id="x-axis" x1="50" y1="185" x2="580" y2="185" stroke="var(--axis)" stroke-width="1.5"></line><line id="y-axis" x1="315" y1="20" x2="315" y2="350" stroke="var(--axis)" stroke-width="1.5"></line><g id="scales" fill="var(--axis-label)" font-family="system-ui,sans-serif" font-size="17"></g><g id="parabola-overlays" data-parabola><line id="symmetry-line" stroke="var(--vertex)" stroke-width="1.8" stroke-dasharray="8 6" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></line><path id="curve" fill="none" stroke="var(--curve)" stroke-width="2px" stroke-opacity="1" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)"></path><g id="intercept-markers" clip-path="url(#plot-clip)" pointer-events="none" aria-hidden="true">
+<svg id="graph" viewBox="0 0 600 400" role="img" aria-labelledby="svg-title svg-desc" aria-describedby="point-legend vertex-legend symmetry-legend intercept-legend"><title id="svg-title">Funkcijas grafiks</title><desc id="svg-desc">Horizontālā ass ir x, vertikālā ass ir y. Abām asīm ir vienāds mērogs.</desc><defs><clipPath id="plot-clip"><rect x="50" y="20" width="530" height="330"></rect></clipPath></defs><rect x="50" y="20" width="530" height="330" fill="var(--plot)" stroke="var(--grid-major)"></rect><g id="grid"></g><line id="x-axis" x1="50" y1="185" x2="580" y2="185" stroke="var(--axis)" stroke-width="1.5"></line><line id="y-axis" x1="315" y1="20" x2="315" y2="350" stroke="var(--axis)" stroke-width="1.5"></line><g id="scales" fill="var(--axis-label)" font-family="system-ui,sans-serif" font-size="17"></g><g id="parabola-overlays" data-parabola><line id="symmetry-line" stroke="var(--vertex)" stroke-width="1.8" stroke-dasharray="8 6" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></line><path id="curve" fill="none" stroke="var(--curve)" stroke-width="2px" stroke-opacity="1" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)"></path><g id="intercept-markers" clip-path="url(#plot-clip)" pointer-events="none" aria-hidden="true">
  <rect id="y-intercept-marker" width="22.48110317577854" height="22.48110317577854" fill="none" stroke="var(--intercept)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></rect>
  <circle id="root-marker-1" r="8.874119674649425" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></circle>
  <circle id="root-marker-2" r="8.874119674649425" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></circle>
@@ -1268,7 +1268,7 @@ let activeEquation = null;
 'use strict';
 // Ārpus publicētās darbnīcas statistikas modulis paliek neaktīvs.
 const learningAnalytics = (() => {
-  const page = '/parabolas-darbnica/';
+  const page = location.pathname.startsWith('/Matematikas-Laboratorija/') ? '/Matematikas-Laboratorija/' : '/parabolas-darbnica/';
   const publishedWorkshop = location.origin === 'https://gintskalns.github.io' &&
     [page, page + 'index.html'].includes(location.pathname);
 
@@ -1368,7 +1368,14 @@ const learningAnalytics = (() => {
 // SVG koordinātu pārveidošana: matemātiskais punkts kļūst par ekrāna punktu.
 const ns='http://www.w3.org/2000/svg';
 // One viewport owns base bounds, zoom level and the fixed mathematical anchor.
-const defaultBase=()=>({xMin:-5,xMax:5,yMin:-10,yMax:10});
+const plotAspect = 530 / 330;
+function equalBounds(xMin, xMax, yMin, yMax, aspect) {
+ const halfWidth = Math.max(xMax-xMin, (yMax-yMin)*aspect)/2;
+ const halfHeight = halfWidth/aspect;
+ const cx = xMin/2+xMax/2, cy = yMin/2+yMax/2;
+ return {xMin:cx-halfWidth, xMax:cx+halfWidth, yMin:cy-halfHeight, yMax:cy+halfHeight};
+}
+const defaultBase=()=>equalBounds(-10,10,-6,6,plotAspect);
 let viewport={base:defaultBase(),level:0,anchor:{x:0,y:0}};
 function bounds(level=viewport.level){
  // A pan snapshot makes subsequent zooms use the translated view center.
@@ -1420,20 +1427,34 @@ function drawGrid(target, left, top, width, height, xUnits, yUnits, xParts, yPar
  lines(true, xUnits, xParts);
  lines(false, yUnits, yParts);
 }
+// Round up to a readable interval; enumerate by index to avoid accumulating rounding error.
+function gridStep(minimum) {
+ const power = 10 ** Math.floor(Math.log10(minimum));
+ return ([1,2,5,10].find(n => n*power >= minimum) ?? 10)*power;
+}
+function eachTick(min,max,step,draw) {
+ const first = Math.ceil(min/step-1e-10);
+ const count = Math.min(256, Math.floor(max/step+1e-10)-first+1);
+ for (let n=0; n<count; n++) draw((first+n)*step, first+n);
+}
 function drawViewport(){
  pauseAnimations();endPointDrag();
  const b=bounds();tickDigits=Math.min(17,Math.max(6,3+Math.ceil(Math.log10(Math.max(1,Math.abs(b.xMin),Math.abs(b.xMax),Math.abs(b.yMin),Math.abs(b.yMax))/Math.min(b.xMax-b.xMin,b.yMax-b.yMin)))));scales.replaceChildren();
- drawGrid(grid,50,20,530,330,10,10,5,4);
- const formatStep = value => Number(value.toPrecision(4)).toLocaleString('lv-LV', {maximumSignificantDigits:4});
- document.getElementById('grid-help').textContent = 'Mazā iedaļa uz x ass ≈ '+formatStep((b.xMax-b.xMin)/50)+' un uz y ass ≈ '+formatStep((b.yMax-b.yMin)/40)+'.';
- for(let i=0;i<=10;i++){
-  const x=b.xMin+(b.xMax-b.xMin)*i/10,y=b.yMin+(b.yMax-b.yMin)*i/10;
-  if([0,5,10].includes(i) || tick(x).length<=3){
-   scales.append(svgElement('text',{x:U(x),y:374,'text-anchor':i===0?'start':i===10?'end':'middle','data-axis':'x','data-value':x,'font-size':17,textLength:Math.min(150,tick(x).length*9),lengthAdjust:'spacingAndGlyphs'},tick(x)));
-  }
-  if([0,5,10].includes(i)){
-   scales.append(svgElement('text',{x:48,y:V(y)+4,'text-anchor':'end','data-axis':'y','data-value':y,'font-size':17,textLength:Math.min(48,tick(y).length*9),lengthAdjust:'spacingAndGlyphs'},tick(y)));
-  }
+ // Use the same mathematical tick interval on both axes at every zoom level.
+ grid.replaceChildren();
+ const step = gridStep((b.xMax-b.xMin)/20);
+ document.getElementById('grid-help').textContent = 'Viena mazā rūtiņa uz abām asīm: '+tick(step/5)+'.';
+ for (const axis of ['x','y']) {
+  const horizontal = axis === 'x';
+  eachTick(b[axis+'Min'], b[axis+'Max'], step/5, (v, i) => {
+   const major = i % 5 === 0;
+   const line = horizontal ? {x1:U(v),x2:U(v),y1:20,y2:350} : {x1:50,x2:580,y1:V(v),y2:V(v)};
+   grid.append(svgElement('line',{...line,stroke:major?'var(--grid-major)':'var(--grid-minor)','stroke-width':major?1:0.75}));
+   if (major) {
+    const pos = horizontal ? {x:U(v),y:374,'text-anchor':'middle'} : {x:46,y:V(v)+5,'text-anchor':'end'};
+    scales.append(svgElement('text',{...pos,'data-axis':axis,'data-value':v,'font-size':15},tick(v)));
+   }
+  });
  }
  scales.append(svgElement('text',{x:580,y:396,'text-anchor':'end'},'x'));scales.append(svgElement('text',{x:320,y:16},'y'));
  for(const [id,attrs] of [['x-axis',{x1:50,x2:580,y1:V(0),y2:V(0),visibility:b.yMin<=0&&b.yMax>=0?'visible':'hidden'}],['y-axis',{x1:U(0),x2:U(0),y1:20,y2:350,visibility:b.xMin<=0&&b.xMax>=0?'visible':'hidden'}]])for(const [k,v] of Object.entries(attrs))document.getElementById(id).setAttribute(k,v);
@@ -2115,8 +2136,7 @@ function fitPoints(){
  const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
  const cx=xmin/2+xmax/2,cy=ymin/2+ymax/2;
  let width=Math.max(2,(xmax-xmin)*1.2),height=Math.max(4,(ymax-ymin)*1.2);
- width=Math.max(width,height/2);height=Math.max(height,width*2);
- const base={xMin:cx-width/2,xMax:cx+width/2,yMin:cy-height/2,yMax:cy+height/2};
+ const base=equalBounds(cx-width/2,cx+width/2,cy-height/2,cy+height/2,plotAspect);
  if(!safeView(base)||unique.some(([x,y])=>!inside(x,y,base))){status.textContent='Skatu nevar ietilpināt: skaitliskā diapazona robeža ir ±10¹². Iepriekšējais skats saglabāts.';return;}
  viewport={base,level:0,anchor:anchor||{x:cx,y:cy}};drawViewport();update();
  status.textContent=omitted?'Ietilpināti attēlojamie punkti; daļa nepieciešamo punktu nav pieejama skaitlisko robežu dēļ.':'Punkti ietilpināti. Tuvināšana saglabā virsotnes vietu, ja tā ir pieejama.';
@@ -2679,30 +2699,31 @@ function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, 
  const left = id === 'cube' ? 38 : 54, right = 326, top = 32;
  // A physical cross-section needs the same distance per metre on both axes.
  if (equalScale) bottom = top + (right-left)*(yMax-yMin)/(xMax-xMin);
+ ({xMin,xMax,yMin,yMax} = equalBounds(xMin,xMax,yMin,yMax,(right-left)/(bottom-top)));
  const plotX = x => left + (right-left)*(x-xMin)/(xMax-xMin);
  const plotY = y => bottom - (bottom-top)*((y-yMin)/(yMax-yMin));
- const nx = Math.min(20, Math.round((xMax-xMin)/xStep)), ny = Math.min(20, Math.round((yMax-yMin)/yStep));
- drawGrid(document.getElementById(id+'-grid'), left, top, right-left, bottom-top, nx, ny, 1, 1);
+ const gridGroup = document.getElementById(id+'-grid');
+ gridGroup.replaceChildren();
  const axes = document.getElementById(id+'-axes');
  const xTitleY = bottom + (equalScale ? 64 : 46);
  if (id === 'garden') axes.ownerSVGElement.setAttribute('viewBox','0 0 350 '+(xTitleY+10));
  axes.replaceChildren();
  axes.append(svgElement('path', {d:'M'+plotX(0)+' '+top+' V'+bottom+' M'+left+' '+plotY(0)+' H'+right, fill:'none', stroke:'var(--axis)', 'stroke-width':2}));
- for (let i=0; i<=nx; i++) {
-  const x = xMin+(xMax-xMin)*(i/nx);
-  axes.append(svgElement('text', {x:plotX(x), y:bottom+(equalScale ? 32 : 20), 'text-anchor':'middle'},exampleNumber(x)));
- }
- for (let i=0; i<=ny; i++) {
-  const y = yMin+(yMax-yMin)*(i/ny);
-  if (y===0 && yMin===0) continue;
-  const label = exampleNumber(y);
-  const attrs = {x:left-6,y:plotY(y)+5,'text-anchor':'end'};
-  if (label.length>4) Object.assign(attrs,{textLength:left-10,lengthAdjust:'spacingAndGlyphs'});
-  axes.append(svgElement('text',attrs,label));
+ const scale = (right-left)/(xMax-xMin);
+ for (const axis of ['x','y']) {
+  const horizontal = axis==='x';
+  const step = Math.max(horizontal?xStep:yStep, gridStep((horizontal?38:22)/scale));
+  eachTick(horizontal?xMin:yMin,horizontal?xMax:yMax,step, value => {
+   const pos = horizontal ? {x:plotX(value),y:bottom+(equalScale?32:20),'text-anchor':'middle'} :
+    {x:left-6,y:plotY(value)+5,'text-anchor':'end'};
+   const line = horizontal ? {x1:pos.x,x2:pos.x,y1:top,y2:bottom} : {x1:left,x2:right,y1:plotY(value),y2:plotY(value)};
+   gridGroup.append(svgElement('line',{...line,stroke:'var(--grid-major)','stroke-width':1}));
+   axes.append(svgElement('text',{...pos,'data-axis':axis,'data-value':value},exampleNumber(value)));
+  });
  }
  axes.append(svgElement('text', {x:left, y:top-10}, 'y · '+yLabel));
  axes.append(svgElement('text', {x:right, y:xTitleY, 'text-anchor':'end'}, 'x · '+xLabel));
- return {plotX, plotY};
+ return {plotX, plotY, xMin, xMax, yMin, yMax};
 }
 
 // Coordinates relative to the intersection of the asymptotes are u = x + 1 and v = y − 2.
@@ -2714,10 +2735,10 @@ function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, 
  const curves = lesson.querySelector('#det-curves');
  const points = lesson.querySelector('#det-points');
  const view = {xMin:-4, xMax:4, yMin:-3, yMax:3};
- const plotX = x => 24 + (x + 5) * 35;
+ const plotX = x => 52 + (x + 5) * 27;
  const plotY = y => 24 + (5 - y) * 27;
 
- drawGrid(lesson.querySelector('#det-grid'), plotX(-5), plotY(5), 280, 162, 8, 6, 1, 1);
+ drawGrid(lesson.querySelector('#det-grid'), plotX(-5), plotY(5), 216, 162, 8, 6, 1, 1);
  axes.append(svgElement('path', {
   d:'M' + plotX(-5) + ' ' + plotY(0) + 'H' + plotX(3) + 'M' + plotX(0) + ' ' + plotY(-1) + 'V' + plotY(5),
   fill:'none', stroke:'var(--axis)', 'stroke-width':1.5
@@ -2919,7 +2940,7 @@ function drawBucketGraph(coefficient) {
   xLabel:filling?'Plūsma (L/min)':'Laiks (s)', yLabel:filling?'Laiks (min)':'Ātrums (m/s)'});
  document.getElementById('bucket-curve').setAttribute('d', hyperbolaBranch(k, 1, view, axes.plotX, axes.plotY));
  document.getElementById('bucket-points').replaceChildren();
- const labels = [2,4].map(x => storyPoint('bucket', axes, x, value(x), {dx:8,dy:filling?-10:26}));
+ const labels = [2,4].map(x => storyPoint('bucket', axes, x, value(x), {dx:8,dy:filling?(x===2?-35:-10):(x===2?50:26)}));
  document.getElementById('bucket-desc').textContent = title + '. Punkti ' + labels.join(' un ') + '.';
 }
 
@@ -3232,9 +3253,9 @@ function drawPreparedStory(card, story) {
  }
  const labels = story.focusHeight ? drawAntennaDistances(story,axes,points) : marks.map((x,i) => {
   let offset = {dx:0,dy:-10,anchor:'middle'};
-  if (!parabola) offset = {dx:8,dy:i===0?-16:-9};
-  else if (x === view.xMin) offset = {dx:24,dy:-10};
-  else if (x === view.xMax) offset = {dx:-24,dy:-10,anchor:'end'};
+  if (!parabola) offset = {dx:8,dy:i%2===0?-40:-9};
+  else if (x === view.xMin) offset = axes.plotX(x)>110 ? {dx:-8,dy:-10,anchor:'end'} : {dx:24,dy:-10};
+  else if (x === view.xMax) offset = axes.plotX(x)<240 ? {dx:8,dy:-10} : {dx:-24,dy:-10,anchor:'end'};
   return storyPoint(id, axes, x, value(x), offset);
  });
  const title = story.title.endsWith('?') ? story.title : story.title+'.';
@@ -3579,7 +3600,6 @@ function setWorkshopFamily(family) {
  const hyperbola = family === 'hyperbola';
  const titles = {parabola:'Parabolas darbnīca', hyperbola:'Hiperbolas darbnīca', polynomial:'Polinomu darbnīca', rational:'Racionālo funkciju darbnīca'};
  workshopTitle.textContent = titles[family];
- document.title = titles[family];
  graph.setAttribute('aria-describedby', hyperbola ? 'hyperbola-legend' : isPowerSumFamily(family) ? 'current-formula power-sum-status' : parabolaDescription);
  document.getElementById('svg-title').textContent = ({hyperbola:'Hiperbolas grafiks', polynomial:'Polinoma grafiks', rational:'Racionālas funkcijas grafiks'})[family] || 'Funkcijas grafiks';
  graph.classList.remove('has-asymptotes');
@@ -3831,11 +3851,11 @@ function drawDomainGraph(k) {
  const path = [];
  // Start a separate SVG path on each side of the zero denominator.
  for (const sign of [-1,1]) for (let i=1;i<=200;i++) {
-  const x = sign*i/50;
+  const x = sign*i*practiceXUnit/50;
   path.push((i===1?'M':'L')+practiceX(x)+' '+practiceY(x+k/x));
  }
  document.getElementById('practice-curve').setAttribute('d',path.join(' '));
- document.getElementById('slant-line').setAttribute('d','M'+practiceX(-4)+' '+practiceY(-4)+' L'+practiceX(4)+' '+practiceY(4));
+ document.getElementById('slant-line').setAttribute('d','M'+practiceX(-4*practiceXUnit)+' '+practiceY(-4*practiceXUnit)+' L'+practiceX(4*practiceXUnit)+' '+practiceY(4*practiceXUnit));
 }
 function domainSteps(k) {
  const term = k<0?' − '+Math.abs(k):' + '+k;
@@ -4193,12 +4213,12 @@ function renderCrossing(checked = false) {
  crossingSteps.querySelector('ol').replaceChildren(...explanation.map(text => {
   const li = document.createElement('li'); li.textContent = text; return li;
  }));
- const view = {xMin:-6, xMax:6, yMin:-6, yMax:6};
- const {plotX,plotY} = drawExampleAxes('intersection',{...view,xStep:2,yStep:2,xLabel:'arguments',yLabel:'vērtība'});
+ const view = drawExampleAxes('intersection',{xMin:-6,xMax:6,yMin:-6,yMax:6,xStep:2,yStep:2,xLabel:'arguments',yLabel:'vērtība'});
+ const {plotX,plotY} = view;
  document.getElementById('intersection-curve').setAttribute('d',
   [-1,1].map(sign => hyperbolaBranch(4,sign,view,plotX,plotY)).join(' '));
  document.getElementById('intersection-line').setAttribute('d',
-  'M'+plotX(b-6)+' '+plotY(6)+' L'+plotX(6)+' '+plotY(b-6));
+  'M'+plotX(b-view.yMax)+' '+plotY(view.yMax)+' L'+plotX(view.xMax)+' '+plotY(b-view.xMax));
  const markers = document.getElementById('intersection-points');
  markers.replaceChildren();
  for (const point of points) {
@@ -4251,7 +4271,7 @@ const polynomialExercise = (() => {
  document.getElementById('poly-practice-formula').textContent = 'f(x) = ' + polynomialText(decimals);
  const path = [];
  for (let i=0; i<=300; i++) {
-  const at = -3 + i/50;
+  const at = axes.xMin + (axes.xMax-axes.xMin)*i/300;
   path.push((i ? 'L' : 'M') + axes.plotX(at) + ' ' + axes.plotY(value(at)));
  }
  document.getElementById('poly-curve').setAttribute('d', path.join(' '));
@@ -4321,13 +4341,13 @@ explorerButton.addEventListener('click', () => {
 // A student's parabola may extend beyond the fixed exercise grid.
 let practiceXUnit = 1, practiceYUnit = 1;
 const practiceX = x => 44 + (x / practiceXUnit + 4) * 62;
-const practiceY = y => series === domainSeries ? 18 + (8-y)*31 : 18 + (4-y/practiceYUnit)*62;
+const practiceY = y => 18 + (4-y/practiceYUnit)*62;
 const practiceMarks = document.getElementById('practice-marks');
 const practiceGrid = document.getElementById('practice-grid');
 function drawPracticeAxes() {
  const axes = document.getElementById('practice-axes');
  axes.replaceChildren();
- const maxY = series === domainSeries ? 8 : 4;
+ const maxY = 4;
  const minY = series === rootsSeries || series === symmetrySeries ? -1 : -maxY;
  const bottom = practiceY(minY * practiceYUnit);
  const height = bottom - 18;
@@ -4591,12 +4611,12 @@ function displayWork(work) {
   practiceSolution.open = false;
   displayWorkVerdict(work);
   workStatus.textContent = '';
-  practiceXUnit = practiceYUnit = 1;
-  if (work.own) {
+  practiceXUnit = practiceYUnit = domain ? 2 : 1;
+  if (series===rootsSeries || series===symmetrySeries) {
     const [vx,vy] = decimalVertex(currentExercise);
     const reach = Math.max(Math.abs(vx),...currentExercise.roots.map(Math.abs));
     practiceXUnit = Math.max(1, Math.ceil(reach / 3.5));
-    practiceYUnit = Math.max(1, Math.ceil(vy >= 0 ? vy / 3.5 : -vy));
+    practiceXUnit = practiceYUnit = Math.max(practiceXUnit, Math.ceil(vy >= 0 ? vy / 3.5 : -vy));
   }
   drawPracticeAxes();
   const scale = document.getElementById('practice-scale');
@@ -4866,6 +4886,7 @@ function fitStudentPoints() {
       xUnit = Math.max(xUnit, Math.ceil(Math.abs(plotX) / 4));
       yUnit = Math.max(yUnit, Math.ceil(plotY / 4), Math.ceil(-plotY));
     }
+    xUnit = yUnit = Math.max(xUnit, yUnit);
     if (xUnit === practiceXUnit && yUnit === practiceYUnit) return;
     // Keep an extreme input in the text comparison if the curve would overflow SVG coordinates.
     const [a,b,c] = currentExercise.coefficients.map(decimalNumber);
@@ -5578,9 +5599,9 @@ const openShiftLesson = (() => {
       const end = 6 * Math.max(1, Math.ceil(Math.abs(value) / 6));
       return Number.isFinite(600 * end) ? end : 6;
     };
-    const right = extent(x), top = extent(y);
-    const {plotX, plotY} = drawExampleAxes('shift', {
-      xMin:-right, xMax:right, yMin:-top, yMax:top, xStep:right/3, yStep:top/3,
+    const requestedX = extent(x), requestedY = extent(y);
+    const {plotX, plotY, xMax:right, yMax:top} = drawExampleAxes('shift', {
+      xMin:-requestedX, xMax:requestedX, yMin:-requestedY, yMax:requestedY, xStep:requestedX/3, yStep:requestedY/3,
       xLabel:'arguments', yLabel:'vērtība'
     });
     const {h,k} = example;
@@ -6052,7 +6073,12 @@ function showStudentEquation(model) {
   positionExplorerGraph();
   graph.setAttribute('aria-describedby','difference-help');
   document.getElementById('svg-title').textContent = 'Starpības grafiks';
-  viewport = {base:defaultBase(),level:0,anchor:{x:0,y:0}};
+  const initial = defaultBase();
+  const xs = [0, ...model.nativeRoots], ys = [0, decimalNumber(model.analysis.coefficients[2])];
+  if (model.vertex.length) { xs.push(model.vertex[0]); ys.push(model.vertex[1]); }
+  const fitted = equalBounds(Math.min(initial.xMin,...xs.map(x=>1.1*x)), Math.max(initial.xMax,...xs.map(x=>1.1*x)),
+    Math.min(initial.yMin,...ys.map(y=>1.1*y)), Math.max(initial.yMax,...ys.map(y=>1.1*y)), plotAspect);
+  viewport = {base:safeView(fitted)?fitted:initial,level:0,anchor:{x:0,y:0}};
   drawViewport();
   chooseView('explore');
   document.getElementById('equation-heading').focus();

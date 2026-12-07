@@ -30,9 +30,9 @@ const openShiftLesson = (() => {
       const end = 6 * Math.max(1, Math.ceil(Math.abs(value) / 6));
       return Number.isFinite(600 * end) ? end : 6;
     };
-    const right = extent(x), top = extent(y);
-    const {plotX, plotY} = drawExampleAxes('shift', {
-      xMin:-right, xMax:right, yMin:-top, yMax:top, xStep:right/3, yStep:top/3,
+    const requestedX = extent(x), requestedY = extent(y);
+    const {plotX, plotY, xMax:right, yMax:top} = drawExampleAxes('shift', {
+      xMin:-requestedX, xMax:requestedX, yMin:-requestedY, yMax:requestedY, xStep:requestedX/3, yStep:requestedY/3,
       xLabel:'arguments', yLabel:'vērtība'
     });
     const {h,k} = example;

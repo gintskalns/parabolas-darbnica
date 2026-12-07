@@ -38,12 +38,12 @@ function renderCrossing(checked = false) {
  crossingSteps.querySelector('ol').replaceChildren(...explanation.map(text => {
   const li = document.createElement('li'); li.textContent = text; return li;
  }));
- const view = {xMin:-6, xMax:6, yMin:-6, yMax:6};
- const {plotX,plotY} = drawExampleAxes('intersection',{...view,xStep:2,yStep:2,xLabel:'arguments',yLabel:'vērtība'});
+ const view = drawExampleAxes('intersection',{xMin:-6,xMax:6,yMin:-6,yMax:6,xStep:2,yStep:2,xLabel:'arguments',yLabel:'vērtība'});
+ const {plotX,plotY} = view;
  document.getElementById('intersection-curve').setAttribute('d',
   [-1,1].map(sign => hyperbolaBranch(4,sign,view,plotX,plotY)).join(' '));
  document.getElementById('intersection-line').setAttribute('d',
-  'M'+plotX(b-6)+' '+plotY(6)+' L'+plotX(6)+' '+plotY(b-6));
+  'M'+plotX(b-view.yMax)+' '+plotY(view.yMax)+' L'+plotX(view.xMax)+' '+plotY(b-view.xMax));
  const markers = document.getElementById('intersection-points');
  markers.replaceChildren();
  for (const point of points) {

@@ -7,10 +7,10 @@
  const curves = lesson.querySelector('#det-curves');
  const points = lesson.querySelector('#det-points');
  const view = {xMin:-4, xMax:4, yMin:-3, yMax:3};
- const plotX = x => 24 + (x + 5) * 35;
+ const plotX = x => 52 + (x + 5) * 27;
  const plotY = y => 24 + (5 - y) * 27;
 
- drawGrid(lesson.querySelector('#det-grid'), plotX(-5), plotY(5), 280, 162, 8, 6, 1, 1);
+ drawGrid(lesson.querySelector('#det-grid'), plotX(-5), plotY(5), 216, 162, 8, 6, 1, 1);
  axes.append(svgElement('path', {
   d:'M' + plotX(-5) + ' ' + plotY(0) + 'H' + plotX(3) + 'M' + plotX(0) + ' ' + plotY(-1) + 'V' + plotY(5),
   fill:'none', stroke:'var(--axis)', 'stroke-width':1.5

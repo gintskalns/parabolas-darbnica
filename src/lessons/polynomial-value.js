@@ -14,7 +14,7 @@ const polynomialExercise = (() => {
  document.getElementById('poly-practice-formula').textContent = 'f(x) = ' + polynomialText(decimals);
  const path = [];
  for (let i=0; i<=300; i++) {
-  const at = -3 + i/50;
+  const at = axes.xMin + (axes.xMax-axes.xMin)*i/300;
   path.push((i ? 'L' : 'M') + axes.plotX(at) + ' ' + axes.plotY(value(at)));
  }
  document.getElementById('poly-curve').setAttribute('d', path.join(' '));
