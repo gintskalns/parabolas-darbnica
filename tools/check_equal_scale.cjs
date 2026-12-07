@@ -55,6 +55,21 @@ for (const width of [375,1200]) test('Graph units and animation preference at '+
   for (const f of ['parabola','hyperbola','polynomial','rational']) {
     await choose(f); await explore(); await preference(); await measure(page,'#scales');
   }
+  const gridStyle = await page.locator('#graph').evaluate(svg => {
+    const grid = svg.querySelector('#grid');
+    const y = [...svg.querySelectorAll('#scales text')].find(label => label.textContent === 'y');
+    const label = y.getBoundingClientRect();
+    const major = grid.querySelector('.plot-grid-major'), minor = grid.querySelector('.plot-grid-minor');
+    return {
+      gap: grid.getBoundingClientRect().top - label.bottom,
+      topMargin: label.top - svg.getBoundingClientRect().top,
+      major: parseFloat(getComputedStyle(major).strokeWidth),
+      minor: parseFloat(getComputedStyle(minor).strokeWidth)
+    };
+  });
+  assert.ok(gridStyle.topMargin >= 0 && gridStyle.gap >= 2, JSON.stringify(gridStyle));
+  assert.ok(gridStyle.minor > 0 && gridStyle.minor < gridStyle.major && gridStyle.major < 1);
+
   // Recover the coordinate transform from the visible tick labels and probe the rendered path.
   const geometry = () => page.locator('#scales').evaluate(group => {
     function coord(axis,n) {

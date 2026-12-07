@@ -14,7 +14,7 @@ const openSketchLesson = (() => {
     const description = connected ? 'Starp abiem zariem ir nogrieznis, kas šķērso y asi.' : 'Starp abiem zariem pie y ass ir atstarpe.';
     const axes = svgElement('g', {fill:'var(--axis-label)', 'font-size':13});
     axes.append(svgElement('path', {d:'M14 76 H146 M80 142 V10', fill:'none', stroke:'var(--axis)', 'stroke-width':1.5}),
-      svgElement('text', {x:146, y:70}, 'x'), svgElement('text', {x:68, y:13}, 'y'),
+      svgElement('text', {x:146, y:70}, 'x'), svgElement('text', {x:68, y:0}, 'y'),
       svgElement('text', {x:plotX(2), y:91, 'text-anchor':'middle'}, '2'),
       svgElement('text', {x:75, y:plotY(2)+4, 'text-anchor':'end'}, '2'));
     const curve = svgElement('g', {fill:'none', stroke:'var(--hyperbola)', 'stroke-width':2.8, 'stroke-linecap':'round'});
