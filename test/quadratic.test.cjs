@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { inspect } = require('node:util');
+const { seededIntegers } = require('../tools/seeded-integers.cjs');
 
 const cases = [
   { name: 'two roots in solver order', inputs: ['1', '-2', '-3'], d: 16, roots: [3, -1], vertex: [1, -4] },
@@ -66,6 +67,10 @@ function check(input, actual, expected) {
 
 function checkFactorRoots(core, input, [a, b, c], expected) {
   const analysis = core.decimalAnalysis([a, b, c].map(String));
+  // The factors give both endpoints, including coincident roots. Round only their final ratio.
+  const [p, q] = expected[0], [r, s] = expected.at(-1);
+  const midpoint = Number(p*s + r*q) / Number(2n*q*s);
+  check(input + ' vertex x at root midpoint', core.decimalVertex(analysis)[0], midpoint);
   const radical = core.rationalRadical(analysis.D);
   assert.ok(radical, `${input}: expected a rational square root of D, got ${inspect(radical)}`);
   const actual = Array.from(core.rationalQuadraticRoots(analysis, radical), asFraction);
@@ -156,13 +161,6 @@ for (const [c, sign, count] of [['0.9999999999999999', 1, 2], ['1', 0, 1], ['1.0
 
 // Each group starts its own copy of the same generator, so it can be replayed alone.
 const propertySeed = 20261208;
-function seededIntegers() {
-  let state = propertySeed;
-  return (min, max) => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return min + Math.floor(state / 2**32 * (max-min+1));
-  };
-}
 
 function generatedCase(number, input, expected, verify) {
   const label = `seed=${propertySeed}, case=${number}, ${inspect(input, {breakLength:Infinity})}`;
@@ -170,8 +168,8 @@ function generatedCase(number, input, expected, verify) {
   assert.doesNotThrow(() => verify(label), label + ': expected ' + inspect(expected));
 }
 
-test('Seeded properties: 1000 factored equations have the constructed exact roots', () => {
-  const core = loadQuadraticCore(), integer = seededIntegers();
+test('Seeded properties: 1000 factored equations have exact roots and their vertex at the midpoint', () => {
+  const core = loadQuadraticCore(), integer = seededIntegers(propertySeed);
   for (let i=1; i<=1000; i++) {
     const q = BigInt(integer(1,12));
     let p = BigInt(integer(-18,18)), s = BigInt(integer(1,12)), r = BigInt(integer(-18,18));
@@ -195,7 +193,7 @@ test('Seeded properties: 1000 factored equations have the constructed exact root
 });
 
 test('Seeded properties: 1000 vertices and symmetric pairs match vertex form', () => {
-  const core = loadQuadraticCore(), integer = seededIntegers();
+  const core = loadQuadraticCore(), integer = seededIntegers(propertySeed);
   for (let i=1; i<=1000; i++) {
     const a = (i%2 === 0 ? 1 : -1) * integer(1,10)/2;
     const h = integer(-16,16)/2, k = integer(-20,20)/2, d = integer(1,12)/2;
@@ -207,7 +205,7 @@ test('Seeded properties: 1000 vertices and symmetric pairs match vertex form', (
 });
 
 test('Seeded properties: 334 complete discriminant triplets (1002 equations)', () => {
-  const core = loadQuadraticCore(), integer = seededIntegers();
+  const core = loadQuadraticCore(), integer = seededIntegers(propertySeed);
   let number = 0;
   for (let triple=0; triple<334; triple++) {
     const u = BigInt(integer(1,12)) * (triple%2 === 0 ? 1n : -1n);

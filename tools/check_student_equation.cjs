@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
+const {seededIntegers} = require('./seeded-integers.cjs');
 const {readFileSync} = require('node:fs');
 const {createServer} = require('node:http');
 
@@ -240,6 +241,66 @@ test('Student equation answers, worked text and visible graph agree', async t =>
       if (roots.length) assert.equal(await grade(roots.join('; ')), 'Pareizi!');
     }
   });
+});
+
+test('Generated Latvian equation explanations use decimal commas and valid signs', async t => {
+  const seed = 20261208, integer = seededIntegers(seed);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({offline:true});
+  await page.goto(url.href);
+
+  for (let number=1; number<=1000; number++) {
+    // Construct a(x − h)² − a·offset = 0, or a linear/constant difference.
+    const a = integer(1,8) * (integer(0,1) ? 1 : -1);
+    const h = integer(-15,15)/2;
+    const distance = integer(1,8)/2;
+    const right = integer(0,100) + 0.5;
+    const kind = number % 7;
+    let left;
+    if (kind < 4) {
+      const squared = distance*distance;
+      const offset = [squared, 0, -squared, 2][kind];
+      left = a+'x² '+signed(-2*a*h)+'x '+signed(a*(h*h-offset)+right);
+    } else if (kind === 4) {
+      left = a+'x '+signed(right-h);
+    } else {
+      left = String(kind === 5 ? right : right+1);
+    }
+    const raw = left+' = '+right;
+    const equation = number%2 ? raw : raw.replaceAll('.',',');
+    const label = 'seed='+seed+', case='+number+', equation='+equation;
+
+    // Use the real submission path. Exclude the student's verbatim input from formatting checks.
+    const rendered = await page.evaluate(value => {
+      const entry = document.querySelector('#student-task');
+      entry.value = value;
+      entry.form.requestSubmit();
+      const solution = document.querySelector('#equation-solution');
+      solution.open = true;
+      return {
+        original:document.querySelector('#equation-original').innerText,
+        understood:document.querySelector('#equation-understood').innerText,
+        reduced:document.querySelector('#equation-reduced').innerText,
+        steps:[...solution.querySelectorAll('li')].map(step=>step.innerText),
+        visible:solution.getBoundingClientRect().height>0,
+      };
+    },equation);
+    assert.equal(rendered.original,'Tava ievade: '+equation,label);
+    assert.ok(rendered.visible && rendered.steps.length>=2,label+' missing visible solution');
+    // Every right-hand side has a known fractional digit, even in the constant cases.
+    const decimal = String(right).replace('.',',');
+    assert.ok(rendered.understood.endsWith(' = '+decimal),label+' got '+rendered.understood);
+    assert.ok(rendered.steps[0].includes('('+decimal+')'),label+' got '+rendered.steps[0]);
+    for (const text of [rendered.understood,rendered.reduced,...rendered.steps]) {
+      assert.ok(text.trim(),label+' empty generated line');
+      assert.doesNotMatch(text,/NaN|undefined|\+\s*[−-]|\d\.\d/u,label+' got '+text);
+    }
+  }
+
+  function signed(value) {
+    return (value<0 ? '− ' : '+ ')+Math.abs(value);
+  }
 });
 
 const workshopPath = '/parabolas-darbnica/';
