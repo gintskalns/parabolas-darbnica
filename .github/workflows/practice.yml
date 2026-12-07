@@ -51,7 +51,7 @@ jobs:
       - name: Check mobile coefficient controls with the graph
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
-        run: node --test tools/check_mobile_explorer.cjs tools/check_polynomial_behavior.cjs
+        run: node --test tools/check_mobile_explorer.cjs tools/check_polynomial_behavior.cjs tools/check_graph_point_controls.cjs
       - name: Check the hyperbola determinant lesson
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules

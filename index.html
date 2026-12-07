@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-uXRvbaC1jD+qtZTGAEFRNgzcXfEuPcWNehulC46TOu4='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-wwWS06q7MO5lQNhvIW6Cs6b/OkbkK1Cc18y/o2DBTR8='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -766,7 +766,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 <div data-parabola>
 <div class="zoom-controls" role="group" aria-label="Funkciju salīdzināšana"><button id="save-comparison" type="button" aria-describedby="comparison-help comparison-status">Saglabāt salīdzināšanai</button><button id="toggle-comparison" type="button" aria-controls="saved-curve" aria-describedby="comparison-help saved-legend comparison-status" aria-pressed="false" hidden>Parādīt salīdzinājumu</button><button id="remove-comparison" type="button" aria-describedby="comparison-help comparison-status" hidden>Noņemt salīdzinājumu</button></div><p id="comparison-help" class="hint"></p><p id="saved-legend" class="legend" hidden style="color:var(--point-blue);overflow-wrap:anywhere"><strong>Saglabātā funkcija</strong> · zila pārtraukta līnija: <span id="saved-formula"></span></p><p id="comparison-status" class="hint" role="status"></p>
 </div>
-<div class="zoom-controls" role="group" aria-label="Grafika mērogs"><button id="zoom-in" type="button" aria-controls="graph">Tuvināt</button><button id="zoom-out" type="button" aria-controls="graph">Tālināt</button><button id="zoom-reset" type="button" aria-controls="graph">Atjaunot skatu</button><button id="fit-points" data-parabola type="button" aria-controls="graph" aria-describedby="fit-help view-status fit-status">Ietilpināt punktus</button></div><div class="zoom-controls" role="group" aria-label="Grafika pārvietošana" aria-describedby="pan-help"><button id="pan-left" type="button" aria-controls="graph">Pa kreisi</button><button id="pan-right" type="button" aria-controls="graph">Pa labi</button><button id="pan-up" type="button" aria-controls="graph">Uz augšu</button><button id="pan-down" type="button" aria-controls="graph">Uz leju</button></div><p id="pan-help" class="hint">Katrs klikšķis pārvieto redzamo intervālu par 20% no tā platuma vai augstuma, nemainot mērogu. Pa labi rāda lielākus x, uz augšu — lielākus y; pretējie virzieni rāda mazākas vērtības. Pēc pārvietošanas tuvināšana notiek ap skata centru.</p><div data-parabola><label class="fit-choice"><input id="fit-include-p" type="checkbox" checked aria-describedby="fit-help"> Iekļaut P</label><p id="fit-help" class="hint">Ietilpina virsotni, reālās saknes un (0; c); derīgu P iekļauj, ja izvēlēts “Iekļaut P”. Izvēle darbojas pēc pogas “Ietilpināt punktus” nospiešanas. Visu neierobežoto līkni ietilpināt nevar.</p><p id="view-status" role="status"></p><p id="fit-status" role="status"></p></div>
+<div class="zoom-controls" role="group" aria-label="Grafika mērogs"><button id="zoom-in" type="button" aria-controls="graph">Tuvināt</button><button id="zoom-out" type="button" aria-controls="graph">Tālināt</button><button id="zoom-reset" type="button" aria-controls="graph">Atjaunot skatu</button><button id="fit-points" data-parabola type="button" aria-controls="graph" aria-describedby="fit-help view-status fit-status">Ietilpināt punktus</button></div><div class="zoom-controls" role="group" aria-label="Grafika pārvietošana" aria-describedby="pan-help"><button id="pan-left" type="button" aria-controls="graph">Pa kreisi</button><button id="pan-right" type="button" aria-controls="graph">Pa labi</button><button id="pan-up" type="button" aria-controls="graph">Uz augšu</button><button id="pan-down" type="button" aria-controls="graph">Uz leju</button></div><p id="pan-help" class="hint">Katrs klikšķis pārvieto redzamo intervālu par 20% no tā platuma vai augstuma, nemainot mērogu. Pa labi rāda lielākus x, uz augšu — lielākus y; pretējie virzieni rāda mazākas vērtības. Pēc pārvietošanas tuvināšana notiek ap skata centru.</p><div data-parabola><label class="fit-choice"><input id="fit-include-p" type="checkbox" checked aria-describedby="fit-help"> Iekļaut arī pārbaudāmo punktu P</label><p id="fit-help" class="hint">Sadaļā «Pārbaudi punktu» ievadi x, lai iegūtu punktu P. Nospiežot «Ietilpināt punktus», skatā ietilpst virsotne, reālās saknes un (0; c). Ja ķeksis ir atzīmēts, skatā iekļauj arī derīgu P. Visu neierobežoto līkni ietilpināt nevar.</p><p id="view-status" role="status"></p><p id="fit-status" role="status"></p></div>
 <label class="fit-choice"><input id="show-grid" type="checkbox" autocomplete="off" checked aria-controls="grid" aria-describedby="grid-help"> Rādīt režģi</label>
 <p id="grid-help" class="hint">Paslēpj tikai palīglīnijas; asis un to atzīmes paliek redzamas.</p>
 </div>
@@ -1197,7 +1197,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     </div>
     <div id="power-graph-controls" hidden>
       <label>Formula grafikā <select id="power-graph-choice"><option value="2"></option><option value="3"></option></select></label>
-      <label class="fit-choice"><input type="checkbox" id="show-power-points"> Parādīt abus punktus</label>
+      <label class="fit-choice"><input type="checkbox" id="show-power-points" aria-controls="given-point" aria-describedby="power-points-help"> <span id="power-points-label"></span></label>
+      <p class="hint" id="power-points-help">Abi punkti atrodas uz izvēlētās funkcijas grafika. Katra punkta otrā koordināta ir y vērtība attiecīgajā tabulas ailē.</p>
     </div>
     <figure class="practice-plot">
       <svg id="practice-graph" viewBox="0 -12 568 370" role="img" aria-labelledby="practice-function" aria-describedby="practice-scale">
@@ -1308,7 +1309,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <summary>Pārbaude ar ievietošanu</summary>
       <div id="substitution-lines"></div>
     </details>
-    <label class="fit-choice" hidden><input type="checkbox" id="show-student-points" autocomplete="off" aria-controls="student-points student-comparison"> Parādīt manus punktus grafikā</label>
+    <label class="fit-choice" hidden><input type="checkbox" id="show-student-points" autocomplete="off" aria-controls="student-points student-comparison" aria-describedby="practice-scale"> Parādīt grafikā manu sakņu pārbaudi</label>
     <button id="save-work" class="work-button" type="button">Saglabāt risinājumu</button>
     <p id="work-status" class="hint work-status" role="status"></p>
     <p id="storage-warning" class="work-status" role="status"></p>
@@ -4043,6 +4044,8 @@ function drawPowerExercise() {
 }
 function setupPowerExercise(work) {
  const k = work.power[0];
+ document.getElementById('power-points-label').textContent =
+   'Parādīt punktus pie '+powerXs.map(x=>'x = '+exampleNumber(x)).join(' un ');
  powerRows.forEach((e,i)=>{
   const formula = powerText(k,e);
   document.getElementById('power-row-'+e).textContent = formula;
@@ -5318,8 +5321,12 @@ const checkedInputs = [];
 let previousPointScale;
 let vertexComparison = null;
 function writeRootScale() {
-  document.getElementById('practice-scale').textContent = practiceXUnit === 1 && practiceYUnit === 1 ? rootScaleText :
+  const scale = document.getElementById('practice-scale');
+  scale.textContent = practiceXUnit === 1 && practiceYUnit === 1 ? rootScaleText :
     'Viena mazā rūtiņa uz x ass ir '+exampleNumber(practiceXUnit / ticksPerUnit)+', uz y ass — '+exampleNumber(practiceYUnit / ticksPerUnit)+'.';
+  if (series === rootsSeries && practiceMode === 'practice') {
+    scale.textContent += ' Sakņu pārbaudē tavs minējums ir uz x ass. Punkts uz parabolas rāda faktisko y pie tā paša x. Ja y = 0, abi punkti sakrīt.';
+  }
 }
 function fitStudentPoints() {
   const base = previousPointScale?.exercise === currentExercise ? previousPointScale :
