@@ -270,3 +270,129 @@ test('Polynomial exercise sets survive mode changes and reloads independently of
     await page.close();
   }
 });
+
+test('A successful polynomial retry keeps the original checked answer in the notebook', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const url = pathToFileURL(path.resolve(__dirname, '..', 'index.html'));
+  url.searchParams.set('analytics','off');
+  for (const width of [375,1200]) {
+    const page = await browser.newPage({viewport:{width,height:812}});
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(url.href);
+    await page.locator('.family-picker button[value=polynomial]').click();
+    await page.locator('#show-practice').click();
+    const answer = page.locator('#poly-answer');
+    const save = page.getByRole('button',{name:'Saglabāt mēģinājumu',exact:true});
+    const notebook = page.locator('#notebook');
+    const cards = notebook.locator('article');
+    const progress = page.locator('#set-progress');
+    const formula = page.locator('#poly-practice-formula');
+    const filter = notebook.locator('select');
+    async function check(value) { await answer.fill(value); await answer.press('Enter'); }
+    async function signatures() {
+      const selector = page.locator('#poly-choice');
+      const current = await selector.inputValue();
+      const tasks = [];
+      for (let i=0; i<4; i++) {
+        await selector.selectOption({index:i});
+        tasks.push(await formula.innerText() + await page.locator('label[for=poly-answer]').innerText());
+      }
+      await selector.selectOption(current);
+      return tasks;
+    }
+    assert.ok(await save.isDisabled());
+    await check('−10');
+    await save.click();
+    assert.equal(await progress.innerText(), 'Atrisināti 0 no 4');
+    await page.locator('#new-exercise-set').click();
+    const newSet = await signatures();
+    await page.reload();
+    await notebook.locator('summary').click();
+    await filter.selectOption('errors');
+    assert.equal(await cards.count(),1);
+    assert.match(await cards.first().innerText(),/f\(x\) = x³ − x · x = −2/);
+    assert.match(await cards.first().innerText(),/Nepareizi/);
+    assert.match(await cards.first().innerText(),/Atbilde: −10/);
+    await cards.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    assert.equal(await formula.innerText(),'f(x) = x³ − x');
+    assert.equal(await answer.inputValue(),'−10');
+    assert.ok(await answer.evaluate(input => input.readOnly));
+    assert.match(await page.locator('#poly-feedback').innerText(),/Ievieto −2/);
+    await page.locator('#poly-return').click();
+    assert.deepEqual(await signatures(),newSet);
+    await cards.getByRole('button',{name:'Risināt vēlreiz'}).click();
+    assert.equal(await answer.inputValue(),'');
+    await check('−6');
+    assert.equal(await page.locator('#poly-feedback').innerText(),'Pareizi!');
+    assert.equal(await page.locator('#poly-points text').textContent(),'(−2; −6)');
+    await save.click();
+    assert.equal(await progress.innerText(),'Atrisināti 0 no 4');
+    await page.reload();
+    assert.deepEqual(await signatures(),newSet);
+    await notebook.locator('summary').click();
+    await filter.selectOption('all');
+    assert.equal(await cards.count(),2);
+    const correct = cards.filter({hasText:'Atbilde: −6'});
+    const wrong = cards.filter({hasText:'Atbilde: −10'});
+    assert.match(await correct.innerText(),/Pareizi!/);
+    assert.match(await wrong.innerText(),/Nepareizi/);
+    if (width === 375 && process.env.POLY_NOTEBOOK_CAPTURE) {
+      await notebook.evaluate(el => el.scrollIntoView({block:'start'}));
+      await page.screenshot({path:process.env.POLY_NOTEBOOK_CAPTURE});
+    }
+    await filter.selectOption('errors');
+    assert.equal(await cards.count(),1);
+    assert.equal(await wrong.count(),1);
+    assert.deepEqual(errors,[]);
+    await page.close();
+  }
+});
+
+test('PR #85 polynomial progress resumes in answer-only mode and preserves decimal spelling', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const current = path.resolve(__dirname,'..','index.html');
+  for (const width of [375,1200]) {
+    const page = await browser.newPage({viewport:{width,height:812}});
+    let html = process.env.POLY_PRIOR_HTML || current;
+    // Keep a single origin as the browser moves between the two releases.
+    const url = 'http://workshop.test/?analytics=off';
+    await page.route(url, route => route.fulfill({path:html, contentType:'text/html; charset=utf-8'}));
+    await page.goto(url);
+    const answer = page.locator('#poly-answer');
+    if (process.env.POLY_PRIOR_HTML) {
+      await page.locator('.family-picker button[value=polynomial]').click();
+      await page.locator('#show-practice').click();
+      await answer.fill('−6'); await answer.press('Enter');
+      await page.locator('#show-answer-only').click();
+      await page.locator('#poly-choice').selectOption({index:1});
+      await answer.fill('13'); await answer.press('Enter');
+    } else {
+      // The exact set state stored by PR #85, before notebook fields existed.
+      await page.evaluate(() => localStorage.setItem('parabolas-darbnica.learning.v1.polynomial',JSON.stringify({
+        set:[0,1,2,3], slot:1, answers:['−6','13','',''], checked:[true,true,false,false],
+        solved:[0,1], view:'answer', explorer:['1e0','0e0','2e0','1e0']
+      })));
+    }
+    html = current;
+    await page.reload();
+    assert.equal(await page.locator('#show-answer-only').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#poly-choice').evaluate(s => s.selectedIndex),1);
+    assert.equal(await answer.inputValue(),'13');
+    assert.equal(await page.locator('#set-progress').innerText(),'Atrisināti 2 no 4');
+    await page.locator('#poly-choice').selectOption({index:3});
+    await answer.fill('0.625'); await answer.press('Enter');
+    await page.locator('#poly-save').click();
+    await page.reload();
+    await page.locator('#notebook summary').click();
+    const card = page.locator('#work-list article');
+    assert.match(await card.innerText(),/Atbilde: 0\.625/);
+    await card.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await page.locator('#show-practice').click();
+    assert.equal(await answer.inputValue(),'0.625');
+    assert.match(await page.locator('#poly-worked').innerText(),/= 0,625\.$/);
+    await page.close();
+  }
+});
