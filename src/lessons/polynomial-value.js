@@ -11,6 +11,16 @@ const polynomialExercise = (() => {
   [[1,0,-1,0], [-2,-1,0,2]], [[-1,0,4,0], [-2,-1,1,2]],
   [[1,0,-3,-2], [-2,-1,1,2]], [[1,0,2,0], [-2,-1,0,2]]
  ];
+ // Each pair contains all distinct roots. Students predict the behavior at both.
+ const behaviorCatalogue = [
+  [[1,0,-3,2], [-2,1]], [[-1,0,3,-2], [-2,1]],
+  [[1,0,-3,-2], [-1,2]], [[-1,0,3,2], [-1,2]],
+  [[1,1,0,0], [-1,0]], [[-1,-1,0,0], [-1,0]],
+  [[1,-1,0,0], [0,1]], [[-1,1,0,0], [0,1]]
+ ];
+ const catalogues = {value:catalogue, roots:rootCatalogue, behavior:behaviorCatalogue};
+ const predictions = document.getElementById('poly-predictions');
+ const predictionLabels = {cross:'Šķērso asi', touch:'Pieskaras asij un paliek tajā pašā pusē'};
  const type = document.getElementById('poly-type');
  const choices = document.getElementById('poly-root-choices');
  const question = document.querySelector('label[for="poly-answer"]');
@@ -31,7 +41,7 @@ const polynomialExercise = (() => {
  let kind = 'value';
  let sets = initialSets();
  function initialSets() {
-  return {value:fresh([0,1,2,3]), roots:fresh([0,1,2,3])};
+  return {value:fresh([0,1,2,3]), roots:fresh([0,1,2,3]), behavior:fresh([0,1,2,3])};
  }
  let state = sets[kind];
 
@@ -41,7 +51,7 @@ const polynomialExercise = (() => {
  function save() {
   state.view = mode;
   state.explorer = explorerPolynomial.map(({n,e}) => n.toString() + 'e' + e);
-  try { localStorage.setItem(learningPrefix + 'polynomial', JSON.stringify({...state, kind, other:sets[kind === 'value' ? 'roots' : 'value']})); }
+  try { localStorage.setItem(learningPrefix + 'polynomial', JSON.stringify({kind, sets})); }
   catch { storageWarning.textContent = 'Neizdevās saglabāt polinoma vingrinājumus šajā pārlūkā.'; }
  }
  function restoreSet(s, catalogueSize) {
@@ -60,11 +70,10 @@ const polynomialExercise = (() => {
   try {
    const s = parseStored(localStorage.getItem(learningPrefix + 'polynomial'), 32768);
    if (!s) return;
-   kind = s.kind === 'roots' ? 'roots' : 'value';
-   const other = kind === 'roots' ? 'value' : 'roots';
-   const size = key => key === 'roots' ? rootCatalogue.length : catalogue.length;
-   sets[kind] = restoreSet(s, size(kind)) || sets[kind];
-   sets[other] = restoreSet(s.other, size(other)) || sets[other];
+   kind = Object.hasOwn(catalogues,s.kind) ? s.kind : 'value';
+   // PR #90 stored the active set at the top level and the second one under "other".
+   const saved = s.sets ?? {[kind]:s, [kind === 'roots' ? 'value' : 'roots']:s.other};
+   for (const key of Object.keys(sets)) sets[key] = restoreSet(saved[key],catalogues[key].length) || sets[key];
    state = sets[kind];
   } catch { /* The lesson also works when browser storage is unavailable. */ }
  }
@@ -80,13 +89,13 @@ const polynomialExercise = (() => {
   chooseView(state.view);
  }
  function title(task) {
-  return 'f(x) = ' + polynomialText(task.coefficients.map(n => parseDecimal(String(n)))) + (task.candidates ? ' · Atzīmē saknes' : ' · x = ' + exampleNumber(task.x));
+  return 'f(x) = ' + polynomialText(task.coefficients.map(n => parseDecimal(String(n)))) + (task.behavior ? ' · Šķērso vai pieskaras?' : task.candidates ? ' · Atzīmē saknes' : ' · x = ' + exampleNumber(task.x));
  }
  function task() {
   if (historyAttempt) return historyAttempt.polynomial;
-  if (kind === 'roots') {
-   const [coefficients, candidates] = rootCatalogue[state.set[state.slot]];
-   return {coefficients, candidates};
+  if (kind !== 'value') {
+   const [coefficients, candidates] = catalogues[kind][state.set[state.slot]];
+   return kind === 'behavior' ? {coefficients, candidates, behavior:true} : {coefficients, candidates};
   }
   const [coefficients, x] = catalogue[state.set[state.slot]];
   return {coefficients, x};
@@ -98,7 +107,60 @@ const polynomialExercise = (() => {
  function rootsOf(task) {
   return task.candidates.filter(x => polynomialValue(task.coefficients, x) === 0);
  }
+ function behaviorAtRoots(task) {
+  const roots = rootsOf(task);
+  // Sample on each side without reaching the neighboring root.
+  const step = Math.min(1, Math.abs(roots[1]-roots[0])/2);
+  return roots.map(root => {
+   const left = polynomialValue(task.coefficients, root-step);
+   const right = polynomialValue(task.coefficients, root+step);
+   return {root, step, left, right, expected:Math.sign(left) === Math.sign(right) ? 'touch' : 'cross'};
+  });
+ }
+ function describePredictions(task, raw) {
+  const selected = raw.split(';');
+  return task.candidates.map((root,i) => 'x = ' + exampleNumber(root) + ' — ' + (predictionLabels[selected[i]] || 'Nav izvēlēts')).join(' · ');
+ }
+ function renderPredictions(task, viewing) {
+  const selected = response().split(';');
+  const groups = rootsOf(task).map((root,i) => {
+   const group = document.createElement('fieldset');
+   const legend = document.createElement('legend');
+   legend.textContent = 'Pie saknes x = ' + exampleNumber(root);
+   group.append(legend);
+   for (const [value,text] of Object.entries(predictionLabels)) {
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'poly-prediction-' + i;
+    input.value = value;
+    input.checked = value === selected[i];
+    input.disabled = viewing;
+    const label = document.createElement('label');
+    label.append(input,text);
+    group.append(label);
+   }
+   return group;
+  });
+  predictions.replaceChildren(...groups);
+ }
+ function explainBehavior(task, correct) {
+  const selected = response().split(';');
+  return behaviorAtRoots(task).map(({root,step,left,right,expected},i) => {
+   const n = exampleNumber(root);
+   if (correct) return 'Pie x = ' + n + (expected === 'cross' ? ' funkcijas vērtība maina zīmi.' :
+    ' abās pusēs funkcijas vērtība ir ' + (left > 0 ? 'pozitīva.' : 'negatīva.'));
+   if (selected[i] === expected) return 'Pie x = ' + n + ' izvēle ir pareiza.';
+   return 'Pie x = ' + n + ' salīdzini f(' + exampleNumber(root-step) + ') = ' + exampleNumber(left) +
+    ' un f(' + exampleNumber(root+step) + ') = ' + exampleNumber(right) + ' ar f(' + n + ') = 0. Vai zīme mainās?';
+  }).join(' ');
+ }
  function grade(task) {
+  if (task.behavior) {
+   const selected = response().split(';');
+   const roots = behaviorAtRoots(task);
+   if (roots.some((_,i) => !Object.hasOwn(predictionLabels, selected[i]))) return 'invalid';
+   return roots.every(({expected},i) => selected[i] === expected) ? 'correct' : 'incorrect';
+  }
   if (task.candidates) {
    const expected = rootsOf(task).map(exampleNumber).join('; ');
    return response() === expected ? 'correct' : 'incorrect';
@@ -114,7 +176,7 @@ const polynomialExercise = (() => {
   const decimals = coefficients.map(n => parseDecimal(String(n)));
   const y = candidates ? 0 : polynomialValue(coefficients, x);
   const xText = candidates ? '' : exampleNumber(x);
-  type.value = candidates ? 'roots' : 'value';
+  type.value = current.behavior ? 'behavior' : candidates ? 'roots' : 'value';
   type.disabled = !!historyAttempt;
   document.getElementById('poly-practice-title').textContent = type.selectedOptions[0].textContent;
   selector.selectedIndex = slot;
@@ -125,9 +187,11 @@ const polynomialExercise = (() => {
   returnButton.hidden = !historyAttempt;
   selector.hidden = newSet.hidden = !!historyAttempt;
   question.hidden = answer.hidden = !!candidates;
-  choices.hidden = !candidates;
+  predictions.hidden = !current.behavior;
+  choices.hidden = !candidates || !!current.behavior;
   const selected = response().split('; ');
-  if (candidates) {
+  if (current.behavior) renderPredictions(current,viewing);
+  else if (candidates) {
    const labels = candidates.map(value => {
     const label = document.createElement('label');
     const box = document.createElement('input');
@@ -149,9 +213,10 @@ const polynomialExercise = (() => {
    storedIds.has(savedId) ? 'Mēģinājums saglabāts sadaļā «Mani risinājumi».' : '';
   feedback.textContent = '';
   if (status === 'correct') feedback.textContent = 'Pareizi!';
-  if (status === 'invalid') feedback.textContent = 'Ievadi skaitlisku atbildi.';
+  if (status === 'invalid') feedback.textContent = current.behavior ? 'Izvēlies atbildi pie katras saknes.' : 'Ievadi skaitlisku atbildi.';
   if (status === 'incorrect') {
    if (mode === 'answer') feedback.textContent = feedbackMessages.incorrect;
+   else if (current.behavior) feedback.textContent = explainBehavior(current,false);
    else if (candidates) {
     const wrong = candidates.find(n => selected.includes(exampleNumber(n)) && polynomialValue(coefficients,n) !== 0);
     const missing = rootsOf(current).filter(n => !selected.includes(exampleNumber(n))).length;
@@ -170,10 +235,12 @@ const polynomialExercise = (() => {
   updateSetCounter(state.solved.length, state.set.length);
   worked.textContent = '';
   points.replaceChildren();
-  graph.style.display = mode === 'answer' ? 'none' : '';
-  if (mode === 'answer') return;
+  const showGraph = mode !== 'answer' && (!current.behavior || status === 'correct');
+  graph.style.display = showGraph ? '' : 'none';
+  if (!showGraph) return;
   const step = Math.max(2, Math.ceil((Math.abs(y) + 1) / 4));
-  const axes = drawExampleAxes('poly', {xMin:-3, xMax:3, yMin:candidates ? -2 : -4*step, yMax:candidates ? 4 : 4*step, xStep:1, yStep:candidates ? 1 : 2*step,
+  const reflected = current.behavior && coefficients[0] < 0;
+  const axes = drawExampleAxes('poly', {xMin:-3, xMax:3, yMin:candidates ? (reflected ? -4 : -2) : -4*step, yMax:candidates ? (reflected ? 2 : 4) : 4*step, xStep:1, yStep:candidates ? 1 : 2*step,
    xLabel:'arguments', yLabel:'funkcijas vērtība'});
   const path = [];
   for (let i=0; i<=300; i++) {
@@ -188,6 +255,10 @@ const polynomialExercise = (() => {
     drawExamplePoint(points, axes.plotX(root), axes.plotY(0), '(' + exampleNumber(root) + '; 0)',
      {dx:i === 0 ? -8 : 0, dy:i % 2 ? 22 : -12, anchor:i === 0 ? 'end' : 'middle'});
    });
+   if (current.behavior) {
+    worked.textContent = explainBehavior(current,true);
+    return;
+   }
    // A cubic's double root is a turning point on the axis.
    const [a,b,c] = coefficients;
    const touching = roots.find(x => polynomialValue([3*a,2*b,c],x) === 0 && 6*a*x + 2*b !== 0);
@@ -221,7 +292,7 @@ const polynomialExercise = (() => {
   if (persist && !historyAttempt) save();
  }
  function generate() {
-  const available = (kind === 'roots' ? rootCatalogue : catalogue).map((_,i) => i).filter(i => !state.set.includes(i));
+  const available = catalogues[kind].map((_,i) => i).filter(i => !state.set.includes(i));
   state = sets[kind] = fresh(Array.from({length:4}, () => drawItem(available)));
   render();
   save();
@@ -231,7 +302,8 @@ const polynomialExercise = (() => {
    readOnly:!retry, hadErrors:!retry && work.hadErrors, savedId:retry ? null : id};
   if (workshop.dataset.family !== 'polynomial') setWorkshopFamily('polynomial');
   chooseView(retry ? 'practice' : work.mode);
-  if (retry && work.polynomial.candidates) choices.querySelector('input').focus();
+  if (retry && work.polynomial.behavior) predictions.querySelector('input').focus();
+  else if (retry && work.polynomial.candidates) choices.querySelector('input').focus();
   else if (!work.polynomial.candidates) answer.focus();
   else returnButton.focus();
  }
@@ -272,6 +344,11 @@ const polynomialExercise = (() => {
  choices.addEventListener('change', () => {
   edit(Array.from(choices.querySelectorAll('input:checked'), box => box.value).join('; '));
  });
+ predictions.addEventListener('change', () => {
+  const groups = predictions.querySelectorAll('fieldset');
+  edit(Array.from(groups,group => group.querySelector('input:checked')?.value || '').join(';'));
+  graph.style.display = 'none';
+ });
  function edit(value) {
   if (historyAttempt) {
    historyAttempt.answer = value;
@@ -306,5 +383,5 @@ const polynomialExercise = (() => {
   render();
   learningAnalytics?.action('check-answer');
  });
- return {show, load, resume, open, title, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
+ return {show, load, resume, open, title, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
 })();
