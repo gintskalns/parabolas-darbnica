@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-iim/M1ojVB5F0gv959nowRiRST6ucPiytxpOUxKLomM='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-AtLnWgEVprX3I42AOihmFIHl37kQdmUDDVEOJCus1dU='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -173,14 +173,18 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .worked-steps summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:3px}
 .worked-steps h3{font-size:1rem;margin:14px 0 4px}
 .worked-steps p{margin:6px 0;white-space:pre-line;font-variant-numeric:tabular-nums}
-/* Leave room for wrapped substitutions as b changes. Longer formulas can still grow. */
+/* Linear and quadratic solutions need different numbers of lines; keep each step in place. */
 #worked-steps-results{container:worked-calculations / inline-size}
+#worked-discriminant{min-block-size:2lh}
+#worked-roots{min-block-size:4lh}
+#worked-vertex{min-block-size:5lh}
 @container worked-calculations (max-width:50ch){
+  #worked-discriminant{min-block-size:4lh}
   #worked-roots{min-block-size:5lh}
   #worked-vertex{min-block-size:6lh}
 }
 @container worked-calculations (max-width:29ch){
-  #worked-discriminant{min-block-size:3lh}
+  #worked-discriminant{min-block-size:5lh}
   #worked-roots,#worked-vertex{min-block-size:7lh}
 }
 #intercept-legend{overflow-wrap:anywhere}
@@ -201,10 +205,23 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .function-forms .form-note{color:var(--muted)}
 /* Keep optional text in the line layout at its actual font and available width. */
 .reserve-text{visibility:hidden}
+[data-family="parabola"] #intercept-roots,[data-family="parabola"] #roots{min-block-size:2lh}
+[data-family="parabola"] #view-status,#point-status{min-block-size:1lh}
+.point-panel{container:point-controls / inline-size}
+#animation-status{min-block-size:2lh}
+@container point-controls (max-width:45ch){#animation-status{min-block-size:3lh}}
+@container point-controls (max-width:30ch){#animation-status{min-block-size:5lh}}
+/* Size the control for its recovery action even when its shorter label is visible. */
+#point-animation{display:inline-grid;max-inline-size:100%;place-items:center}
+#point-animation > span,#point-animation::after{grid-area:1 / 1}
+#point-animation::after{content:attr(data-outside-label);visibility:hidden}
+#extremum-note{min-block-size:3lh}
 @media (max-width:760px){
   [data-family="parabola"] #intercept-roots{min-block-size:3lh}
-  #vertex,#global-extremum{min-block-size:3lh}
-  #form-factored,#form-vertex{min-block-size:2lh}
+  #vertex,#symmetry-axis,#global-extremum{min-block-size:3lh}
+  [data-family="parabola"] #view-status,#symmetry-legend,#point-status{min-block-size:2lh}
+  #extremum-note{min-block-size:6lh}
+  #form-factored,#form-vertex{min-block-size:3lh}
   [data-family="parabola"] #graph-figure #current-formula{min-block-size:calc(2lh + 12px)}
 }
 #power-table { width:100%; table-layout:fixed; border-spacing:6px; margin:12px 0; }
@@ -743,7 +760,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
  <p id="intercept-y"></p>
 </div>
 <p id="vertex-legend" class="legend">◇ V — parabolas virsotne. Zilais P var atrasties tās pašā centrā.</p><p id="symmetry-legend" class="legend"></p>
-<section class="point-panel" aria-labelledby="point-title"><h3 id="point-title">Pārbaudi punktu</h3><div class="point-field"><label for="point-x">x vērtība</label><span class="point-x-wrap"><input id="point-x" type="number" step="any" value="0" aria-describedby="point-status point-legend"><span id="point-x-preview" hidden aria-hidden="true"></span></span><button id="point-animation" type="button" aria-controls="graph point-x" aria-pressed="false" aria-describedby="animation-help animation-status">Animēt punktu P</button><label for="point-animation-speed">P animācijas ātrums</label><select id="point-animation-speed" aria-describedby="animation-help"><option value="0.1">0,1×</option><option value="0.2">0,2×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><p id="animation-help" class="hint">Animācija sākas tikai pēc pogas nospiešanas. Ar ātrumu 1× P šķērso redzamo x intervālu 10 sekundēs un atgriežas; salīdzinājumā ar 1× ātrumu 0,1× kustas desmitreiz lēnāk, 0,2× — piecreiz lēnāk, 0,5× — uz pusi lēnāk, 2× — divreiz ātrāk. Ātruma izvēle nesāk kustību un nemaina koeficienta animācijas tempu; vari jebkurā brīdī pauzēt vai pats mainīt punktu.</p><p id="animation-status" class="hint" role="status"></p><p id="point-legend" class="legend">Punkts P — zilais punkts ar baltu apmali grafikā. Velc P pa līkni vai ievadi x vērtību.</p><div class="point-values" aria-live="polite" aria-atomic="true"><output id="point-y" for="point-x a b c precision"></output><output id="point-coordinates" for="point-x a b c precision"></output><p id="point-status"></p></div></section>
+<section class="point-panel" aria-labelledby="point-title"><h3 id="point-title">Pārbaudi punktu</h3><div class="point-field"><label for="point-x">x vērtība</label><span class="point-x-wrap"><input id="point-x" type="number" step="any" value="0" aria-describedby="point-status point-legend"><span id="point-x-preview" hidden aria-hidden="true"></span></span><button id="point-animation" data-outside-label="Pārvietot P redzamajā līknē un sākt punkta P animāciju" type="button" aria-controls="graph point-x" aria-pressed="false" aria-describedby="animation-help animation-status"><span>Animēt punktu P</span></button><label for="point-animation-speed">P animācijas ātrums</label><select id="point-animation-speed" aria-describedby="animation-help"><option value="0.1">0,1×</option><option value="0.2">0,2×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><p id="animation-help" class="hint">Animācija sākas tikai pēc pogas nospiešanas. Ar ātrumu 1× P šķērso redzamo x intervālu 10 sekundēs un atgriežas; salīdzinājumā ar 1× ātrumu 0,1× kustas desmitreiz lēnāk, 0,2× — piecreiz lēnāk, 0,5× — uz pusi lēnāk, 2× — divreiz ātrāk. Ātruma izvēle nesāk kustību un nemaina koeficienta animācijas tempu; vari jebkurā brīdī pauzēt vai pats mainīt punktu.</p><p id="animation-status" class="hint" role="status"></p><p id="point-legend" class="legend">Punkts P — zilais punkts ar baltu apmali grafikā. Velc P pa līkni vai ievadi x vērtību.</p><div class="point-values" aria-live="polite" aria-atomic="true"><output id="point-y" for="point-x a b c precision"></output><output id="point-coordinates" for="point-x a b c precision"></output><p id="point-status"></p></div></section>
 <div class="results" aria-live="polite" aria-atomic="true"><div class="result"><span class="caption">VIRSOTNE</span><div id="vertex" class="value"></div></div><div class="result"><span class="caption">SIMETRIJAS ASS</span><div id="symmetry-axis" class="value"></div></div><div class="result wide"><span class="caption">GLOBĀLAIS EKSTRĒMS · x ∈ ℝ</span><div id="global-extremum" class="value"></div></div><div class="result wide"><p id="extremum-note"></p></div></div>
 </div></section></div>
 <section class="lesson" data-parabola><h2>3. Saproti rezultātu</h2><p><strong>a ≠ 0:</strong> grafiks ir parabola. Ja a &gt; 0, tās zari vērsti uz augšu; ja a &lt; 0 — uz leju.</p><p><strong>Virsotnes formula:</strong> xᵥ = −b/(2a), yᵥ = axᵥ² + bxᵥ + c. Virsotni pieraksta V(xᵥ; yᵥ). Taisne x = xᵥ ir simetrijas ass: vienādos attālumos pa kreisi un pa labi funkcijas vērtības sakrīt.</p><p><strong>Visa reālā definīcijas kopa:</strong> ja a &gt; 0, yᵥ ir globālais minimums; ja a &lt; 0, yᵥ ir globālais maksimums. Tas attiecas uz visiem x ∈ ℝ, arī tad, ja virsotne atrodas ārpus grafika loga.</p><p><strong>D &gt; 0:</strong> divas reālas saknes. <strong>D = 0:</strong> viena atkārtota sakne. <strong>D &lt; 0:</strong> reālu sakņu nav.</p><p><strong>a = 0:</strong> tā nav kvadrātfunkcija, un tai nav parabolas virsotnes vai simetrijas ass. Ja b ≠ 0, lineārai funkcijai nav globāla minimuma vai maksimuma uz ℝ. Ja b = 0, konstanta funkcija sasniedz minimumu un maksimumu c pie katra reāla x. Pamēģini a = 0, b = 2, c = −4!</p>
@@ -1475,8 +1492,9 @@ function syncPointAnimation(){
  if(pointAnimation.running&&!valid){pausePointAnimation('Animācija apturēta: ievadi derīgu x vai koeficientus.');return;}
  const outside=valid&&!inside(x,y),segments=!pointAnimation.running&&outside?pointAnimationOffer():[];
  // Button text also supplies its accessible name; outside-view recovery takes priority.
- const label=pointAnimation.running?'Pauzēt punkta P animāciju':outside?'Pārvietot P redzamajā līknē un sākt punkta P animāciju':pointAnimation.started?'Turpināt punkta P animāciju':'Animēt punktu P',pressed=String(pointAnimation.running);
- if(animationButton.textContent!==label)animationButton.textContent=label;
+ const label=pointAnimation.running?'Pauzēt punkta P animāciju':outside?animationButton.dataset.outsideLabel:pointAnimation.started?'Turpināt punkta P animāciju':'Animēt punktu P',pressed=String(pointAnimation.running);
+ const buttonLabel=animationButton.firstElementChild;
+ if(buttonLabel.textContent!==label)buttonLabel.textContent=label;
  if(animationButton.getAttribute('aria-pressed')!==pressed)animationButton.setAttribute('aria-pressed',pressed);
  animationButton.disabled=!pointAnimation.running&&(!valid||(outside&&segments.length===0)||!!pointDrag||pointMapping()===null);
  const live=pointAnimation.running||coefficientAnimation.running?'off':'polite';if(pointValues.getAttribute('aria-live')!==live)pointValues.setAttribute('aria-live',live);
@@ -3272,7 +3290,6 @@ function update({animationFrame=false}={}){
   document.getElementById('graph-title').textContent = document.getElementById('garden-title').textContent;
  }
  const expression = practiceDecimalCommas(polynomialText(analysis.coefficients));
- currentFormula.textContent='Parabola · y = '+expression;
  syncFormulaEntry(expression);
  const rootValues=decimalRoots(analysis);
  // Precīzo D klasificējam pirms pārvēršanas par peldošā komata skaitli.
@@ -3288,6 +3305,8 @@ function update({animationFrame=false}={}){
   if(analysis.sign<0)roots.textContent='Reālu sakņu nav.';
   else showRoots([...rootValues]);
  }
+ const graphKind=a!==0?'Parabola':kind.textContent;
+ currentFormula.textContent=graphKind+' · y = '+expression;
  const vertexValues=updateExtrema(a,b,c,analysis);
  renderWorkedSteps(analysis,rootValues,vertexValues);
  renderForms(analysis,rootValues,vertexValues);
