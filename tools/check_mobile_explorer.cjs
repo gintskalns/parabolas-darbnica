@@ -495,8 +495,9 @@ test('Polynomial root choices, tangent and notebook retry survive mode switches 
 });
 
 // Advance Chromium's frame clock so the application visits every tenth, even on a busy CI runner.
-for (const width of [375,1200]) for (const largeText of [false,true]) {
-  test('Parabola reading position at '+width+' px'+(largeText?' with larger text':''), async t => {
+for (const width of [375,1200]) for (const largeText of [false,true]) for (const open of [false,true]) {
+  const state = open ? ' with steps open' : ' with steps closed';
+  test('Parabola reading position at '+width+' px'+state+(largeText?' with larger text':''), async t => {
     const browser = await chromium.launch({args:largeText ? ['--blink-settings=minimumFontSize=21'] : []});
     t.after(() => browser.close());
     const page = await browser.newPage({viewport:{width,height:812}});
@@ -523,11 +524,14 @@ for (const width of [375,1200]) for (const largeText of [false,true]) {
     await control.click();
     assert.equal(await control.getAttribute('aria-pressed'),'true');
     const steps = page.locator('#worked-steps summary');
+    if (open) await steps.click();
     await steps.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
     await page.clock.runFor(64);
 
-    const measurement = page.evaluate(() => new Promise(resolve => {
+    assert.equal(await steps.evaluate(el => el.parentElement.open),open);
+    const measurement = page.evaluate(open => new Promise(resolve => {
       const field = document.querySelector('#b'), curve = document.querySelector('#curve');
+      const formula = document.querySelector(open ? '#worked-roots' : '#form-general');
       const landmarks = ['#worked-steps summary','#about-title'].map(s => document.querySelector(s));
       const samples = [], paths = new Set(), formulas = new Set(), start = performance.now();
       function sample() {
@@ -535,13 +539,13 @@ for (const width of [375,1200]) for (const largeText of [false,true]) {
         if (b !== samples.at(-1)?.b) {
           samples.push({b,top:landmarks.map(el => el.getBoundingClientRect().top),scroll:scrollY});
           paths.add(curve.getAttribute('d'));
-          formulas.add(document.querySelector('#form-general').innerText);
+          formulas.add(formula.innerText);
         }
         if (performance.now()-start >= 10000) resolve({frames:samples,paths:paths.size,formulas:formulas.size});
         else requestAnimationFrame(sample);
       }
       sample();
-    }));
+    }),open);
     // Start sampling before advancing the paused clock.
     await page.clock.runFor(10100);
     const {frames,paths,formulas} = await measurement;
@@ -557,10 +561,10 @@ for (const width of [375,1200]) for (const largeText of [false,true]) {
     }
     await steps.click();
     await page.clock.runFor(64);
-    assert.equal(await steps.innerText(),'Paslēpt aprēķina soļus');
+    assert.equal(await steps.innerText(),open?'Parādīt aprēķina soļus':'Paslēpt aprēķina soļus');
     await steps.click();
     await page.clock.runFor(64);
-    assert.equal(await steps.innerText(),'Parādīt aprēķina soļus');
+    assert.equal(await steps.innerText(),open?'Paslēpt aprēķina soļus':'Parādīt aprēķina soļus');
     assert.equal(await control.getAttribute('aria-pressed'),'true');
   });
 }
