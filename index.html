@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-13j+nLbtIZVmux5YJH/e22qFtnlhtX5YOwVJ11M5idE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-dEfQzqxY3IP91l+ntbyrmlTBGYmy7rXDgVxireZZOF4='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -255,9 +255,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .student-comparison .curve, .student-comparison .vertex { color: var(--point-blue); }
 .student-point-label { fill: var(--text); stroke: var(--plot); stroke-width: 5; paint-order: stroke; font-size: 21px; font-weight: 650; }
 #practice-function, #answer-equation { color: var(--equation); margin: 0 0 6px; font-size: 1.55rem; }
-#printer-practice form label { display:block; margin-bottom:var(--space-2); }
-#printer-hours { width:8em; max-width:100%; }
-.printer-task .practice-layout, .printer-task .practice-picker > :not(#practice-type) { display:none; }
+.rational-practice form label { display:block; margin-bottom:var(--space-2); }
+.rational-practice input[type=text] { width:8em; max-width:100%; }
+.rational-story-task .practice-layout, .rational-story-task .practice-picker > :not(#practice-type) { display:none; }
 .practice.answer-only { max-width: 40rem; }
 .answer-only #share-root-set { display: none; }
 .answer-only .practice-layout { grid-template-columns: minmax(0, 1fr); }
@@ -1160,6 +1160,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <option value="shift">Hiperbola · Pārbīdi hiperbolu</option>
         <option value="sketch">Hiperbola · Atrodi kļūdu grafikā</option>
         <option value="domain">Racionāla funkcija · Atrodi saknes un izslēgto x vērtību</option>
+        <option value="trip">Racionāla funkcija · Cik skolēniem jābrauc ekskursijā?</option>
         <option value="printer">Racionāla funkcija · Cik ātram jābūt otrajam printerim?</option>
         <option value="powers">Racionāla funkcija · Salīdzini pakāpes saucējā</option>
       </select>
@@ -1297,7 +1298,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <p role="status" id="basket-result"></p>
   <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
 </dialog>
-<section class="card application-card" id="printer-practice" aria-labelledby="practice-title" hidden>
+<section class="card application-card rational-practice" id="printer-practice" aria-labelledby="practice-title" hidden>
   <p>Pirmais printeris viens pats pasūtījumu izdrukā 6 stundās. Abi printeri kopā to pabeidz tieši 4 stundās. Cik stundās otrais printeris viens pats izdrukātu visu pasūtījumu?</p>
   <p class="hint">Abi drukā vienmērīgi, un darbu var sadalīt.</p>
   <form id="printer-time-form">
@@ -1333,6 +1334,39 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   </div>
   <button type="button" class="work-button" id="printer-save" disabled>Saglabāt mēģinājumu</button>
   <span id="printer-save-status" role="status"></span>
+</section>
+<section class="card application-card rational-practice" id="trip-practice" aria-labelledby="practice-title" hidden>
+  <p>Autobusa noma visai grupai maksā 120 €. Šo summu skolēni sadala vienādi, un katrs vēl maksā 4 € par muzeja biļeti. Cik skolēniem jābrauc, lai katrs kopā maksātu tieši 10 €?</p>
+  <form>
+    <label for="trip-size">Skolēnu skaits</label>
+    <input id="trip-size" type="text" inputmode="numeric" maxlength="128" autocomplete="off">
+    <button type="submit" class="primary-action">Pārbaudīt</button>
+  </form>
+  <p id="trip-feedback" role="status"></p>
+  <div id="trip-result" hidden>
+    <ol class="example-steps" id="trip-steps">
+      <li>No katra skolēna maksājuma autobusam paliek 10 − 4 = 6 €.</li>
+      <li>Lai samaksātu par autobusu, jābrauc 120 ÷ 6 = 20 skolēniem.</li>
+    </ol>
+    <figure>
+      <p class="formula" id="trip-equation"></p>
+      <svg viewBox="0 0 350 280" role="img" aria-labelledby="trip-graph-title trip-reading">
+        <title id="trip-graph-title">Ekskursijas cena vienam skolēnam atkarībā no grupas lieluma</title>
+        <g id="trip-grid"></g>
+        <g id="trip-axes" fill="var(--axis-label)" font-size="16"></g>
+        <g id="trip-points" font-size="17"></g>
+      </svg>
+      <figcaption id="trip-reading">Punkts (20; 10) nozīmē: 20 skolēni, katram jāmaksā 10 €.</figcaption>
+    </figure>
+    <form>
+      <label for="trip-limit">Cik skolēniem jābrauc vismaz, lai katrs maksātu ne vairāk kā 11 €?</label>
+      <input id="trip-limit" type="text" inputmode="numeric" maxlength="128" autocomplete="off">
+      <button type="submit" class="work-button">Pārbaudīt papildatbildi</button>
+      <p id="trip-limit-feedback" role="status"></p>
+    </form>
+  </div>
+  <button type="button" class="work-button" id="trip-save" disabled>Saglabāt mēģinājumu</button>
+  <span id="trip-save-status" role="status"></span>
 </section>
   <div class="practice-layout">
   <div class="card practice-card" data-guided>
@@ -3569,6 +3603,11 @@ function jointPrintingTime(x) {
  return 1 / (1/6 + 1/x);
 }
 
+const tripBusCost = 120, tripTicketPrice = 4;
+function tripPrice(students) {
+ return tripBusCost/students + tripTicketPrice;
+}
+
 const rationalStories = {
  trip: {
   context: 'Autobuss visai klasei maksā 120 €. Muzeja biļete katram skolēnam maksā 4 €.',
@@ -3576,7 +3615,7 @@ const rationalStories = {
   choices: ['Jā', 'Nē'], answer: 'Nē',
   equation: 'y = 120/x + 4',
   axes: {xMax:24, yMax:128, xStep:4, yStep:32, xLabel:'Skolēnu skaits', yLabel:'Cena vienam skolēnam (€)'},
-  points: Array.from({length:24}, (_, i) => {const x = i+1; return [x, 120/x+4];}),
+  points: Array.from({length:24}, (_, i) => {const x = i+1; return [x, tripPrice(x)];}),
   marked: [10,20],
   steps: ['10 skolēni: 120 ÷ 10 + 4 = 12 + 4 = 16 € katram.',
           '20 skolēni: 120 ÷ 20 + 4 = 6 + 4 = 10 € katram.'],
@@ -3643,10 +3682,10 @@ function drawPrinterCurve(group, {plotX, plotY, xMax, yMax}) {
    fill:'var(--surface)', stroke:'var(--accent)', 'stroke-width':2}));
 }
 
-function drawRationalStory(story) {
- const axes = drawExampleAxes('rational-life', {...story.axes, expandToEqualUnits:false});
+function drawRationalStory(story, graphId = 'rational-life') {
+ const axes = drawExampleAxes(graphId, {...story.axes, expandToEqualUnits:false});
  const {plotX, plotY} = axes;
- const group = document.getElementById('rational-life-points');
+ const group = document.getElementById(graphId+'-points');
  group.replaceChildren();
  story.drawCurve?.(group, axes);
  for (const [x,y] of story.points) {
@@ -4313,7 +4352,7 @@ function newPowers() {
   return [k];
  });
 }
-function seriesOf(work) { return work.printer ? printerSeries : work.symmetry ? symmetrySeries : work.domain ? domainSeries : work.power ? powerSeries : work.point ? pointSeries : rootsSeries; }
+function seriesOf(work) { return work.trip ? tripSeries : work.printer ? printerSeries : work.symmetry ? symmetrySeries : work.domain ? domainSeries : work.power ? powerSeries : work.point ? pointSeries : rootsSeries; }
 function assessPowers(k, values) {
  let hasError = false;
  const cells = values.map((value,i)=>{
@@ -4399,6 +4438,7 @@ function powerSteps(k) {
 let series = rootsSeries;
 const practiceType = document.getElementById('practice-type');
 function taskData(work) {
+ if (work.trip) return ['trip'];
  if (work.printer) return ['printer'];
  if (work.polynomial) {
    if (work.polynomial.lesson) return ['polynomial', work.polynomial.lesson];
@@ -5334,7 +5374,7 @@ function chooseView(mode) {
  practiceView.classList.toggle('answer-only', answerOnly);
  for (const element of practiceView.querySelectorAll('[data-guided]')) element.hidden = answerOnly;
  if (workshop.dataset.family === 'rational') practiceType.hidden = false;
- if (!exploring && series === printerSeries) renderPrinterPractice(activeWork());
+ if (!exploring && series.render) series.render(activeWork());
  answerEquation.hidden = !answerOnly;
  document.getElementById('domain-equation').hidden = answerOnly || series !== domainSeries;
  practiceButton.setAttribute('aria-pressed', String(mode === 'practice'));
@@ -5576,15 +5616,16 @@ function displayWork(work) {
   const symmetry = !!work.symmetry;
   series = seriesOf(work);
   practiceType.hidden = practiceMode === 'answer' && practiceFamily(series) !== 'rational';
-  printerPanel.hidden = !work.printer;
-  practiceView.classList.toggle('printer-task', !!work.printer);
-  if (work.printer) {
+  printerSeries.panel.hidden = !work.printer;
+  tripSeries.panel.hidden = !work.trip;
+  practiceView.classList.toggle('rational-story-task', !!series.render);
+  if (series.render) {
     if (workshop.dataset.family !== 'rational') setWorkshopFamily('rational');
     practiceView.classList.remove('own-practice');
-    currentExercise = {printer:true};
-    practiceType.value = 'printer';
-    document.getElementById('practice-title').textContent = printerTitle;
-    renderPrinterPractice(work);
+    currentExercise = {[series.key]:true};
+    practiceType.value = series.key;
+    document.getElementById('practice-title').textContent = series.title;
+    series.render(work);
     return;
   }
   practiceView.classList.toggle('symmetry-task',symmetry);
@@ -5692,7 +5733,7 @@ function displayWork(work) {
 }
 
 function syncPracticeSolution() {
-  if (series === printerSeries) return;
+  if (series.render) return;
   const key = document.getElementById('practice-key');
   const open = practiceSolution.open;
   practiceSolution.querySelector('summary').textContent = series === symmetrySeries || currentExercise.power || currentExercise.domain
@@ -6140,7 +6181,7 @@ function displayVerdict(status, scroll = false, hint) {
   renderSetProgress();
 }
 function displayWorkVerdict(work) {
-  if (work.printer) { renderPrinterPractice(work); return; }
+  if (work.printer || work.trip) { seriesOf(work).render(work); return; }
   if (work.symmetry) { showSymmetryFeedback(work); return; }
   if (work.domain) { syncDomainFeedback(work); return; }
   if (work.power) { showPowerVerdict(work); return; }
@@ -6158,7 +6199,7 @@ function makeId() {
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, '0')).join('');
 }
 function blankWork(values) {
-  const task = values[0] === 'printer' ? {printer:true,limitAnswer:''} : values[0] === 'symmetry' ? {symmetry:values,signs:['','','']} : validDomain(values) ? {domain:values,excluded:''} : values.length === 1 ? {power:values,values:['','','','']} : values.length === 2 ? {point:values} : {coefficients:values};
+  const task = ['printer','trip'].includes(values[0]) ? {[values[0]]:true,limitAnswer:'', ...(values[0] === 'trip' ? {limitChecked:false} : {})} : values[0] === 'symmetry' ? {symmetry:values,signs:['','','']} : validDomain(values) ? {domain:values,excluded:''} : values.length === 1 ? {power:values,values:['','','','']} : values.length === 2 ? {point:values} : {coefficients:values};
   return {kind:'draft', ...task, notes:'', answer:'', noRoots:false, status:'idle', ...emptyExtras, time:Date.now()};
 }
 function started(work) {
@@ -6178,6 +6219,8 @@ function hasCheckedError(work) {
   return work.hadErrors === true || currentAnswerHasError(work);
 }
 function currentAnswerHasError(work) {
+  if (work.trip && work.kind === 'saved' && work.limitChecked &&
+      assessTripLimit(work.limitAnswer).status === 'incorrect') return true;
   if (work.printer && work.limitAnswer === 'yes') return true;
   if (work.point && work.quadrantsChecked && work.quadrants && work.quadrants !== hyperbolaQuadrants(pointK(work.point))) return true;
   if (work.status !== 'idle') {
@@ -6226,7 +6269,11 @@ function readRecord(text) {
   const r = parseStored(text, 30000);
   if (!r || !['draft','saved'].includes(r.kind)) return null;
   let ownExercise;
-  if ('printer' in r) {
+  if ('trip' in r) {
+    if (r.trip !== true || r.noRoots || typeof r.limitAnswer !== 'string' || r.limitAnswer.length > 128 ||
+        typeof r.limitChecked !== 'boolean' ||
+        ['printer','polynomial','own','symmetry','domain','point','power','coefficients','slot'].some(key => key in r)) return null;
+  } else if ('printer' in r) {
     if (r.printer !== true || !['','yes','no'].includes(r.limitAnswer) || r.noRoots ||
         ['polynomial','own','symmetry','domain','point','power','coefficients','slot'].some(key => key in r)) return null;
   } else if ('polynomial' in r) {
@@ -6268,7 +6315,7 @@ function readRecord(text) {
   if ('slot' in r && (!c || c[0] !== 1 || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > legacyInitialSet.length ||
       (r.slot < legacyInitialSet.length && !sameEquation(legacyInitialSet[r.slot], c)))) return null;
   if (!r.polynomial && r.status !== 'idle') {
-    const verdict = r.printer ? assessPrinterTime(r.answer) : r.symmetry ? assessSymmetry(exerciseForWork(r),r.answer,r.signs) : r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
+    const verdict = r.trip ? assessTripSize(r.answer) : r.printer ? assessPrinterTime(r.answer) : r.symmetry ? assessSymmetry(exerciseForWork(r),r.answer,r.signs) : r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
     r.status = verdict.status;
   }
   // Veciem mēģinājumiem papildlauku nav. Saglabātu tekstu neapgriežam un nepārveidojam par skaitli.
@@ -6279,13 +6326,13 @@ function readRecord(text) {
     extras[key] = r[key];
   }
   if (!['','0','1','2'].includes(extras.rootCount)) return null;
-  if ((r.printer || r.polynomial || r.point || r.power || r.domain || r.symmetry) && (hasVertexWork(extras) || hasDiscriminantWork(extras))) return null;
+  if ((r.trip || r.printer || r.polynomial || r.point || r.power || r.domain || r.symmetry) && (hasVertexWork(extras) || hasDiscriminantWork(extras))) return null;
   // Earlier point attempts did not store a quadrant answer.
   if (r.point) {
     extras.quadrants = ['I un III','II un IV'].includes(r.quadrants) ? r.quadrants : '';
     extras.quadrantsChecked = r.quadrantsChecked === true;
   }
-  return {kind:r.kind, ...(r.printer ? {printer:true, limitAnswer:r.limitAnswer} : r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
+  return {kind:r.kind, ...(r.trip ? {trip:true,limitAnswer:r.limitAnswer,limitChecked:r.limitChecked} : r.printer ? {printer:true, limitAnswer:r.limitAnswer} : r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
 }
 // PRACTICE_RECORDS_END
 
@@ -6348,6 +6395,7 @@ function loadNotebook() {
   }
   if (restoreRootAttempt && records.get(pointer?.lastRoots)?.coefficients && !records.get(pointer.lastRoots).own) rootsSeries.lastId = pointer.lastRoots;
   if (records.get(pointer?.lastPoint)?.point) pointSeries.lastId = pointer.lastPoint;
+  if (records.get(pointer?.lastTrip)?.trip) tripSeries.lastId = pointer.lastTrip;
   if (records.get(pointer?.lastPrinter)?.printer) printerSeries.lastId = pointer.lastPrinter;
   if (records.get(pointer?.lastDomain)?.domain) domainSeries.lastId = pointer.lastDomain;
   if (records.get(pointer?.lastPower)?.power) powerSeries.lastId = pointer.lastPower;
@@ -6374,7 +6422,7 @@ function persistWork() {
       pendingWrites.delete(id);
     }
     mergeSetProgress(parseStored(localStorage.getItem(activeKey), 2048));
-    localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, lastRoots:rootsSeries.lastId, lastPrinter:printerSeries.lastId, lastPoint:pointSeries.lastId,
+    localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, lastRoots:rootsSeries.lastId, lastPrinter:printerSeries.lastId, lastTrip:tripSeries.lastId, lastPoint:pointSeries.lastId,
       level:rootsSeries.level, seed:rootsSeries.seed, set:rootsSeries.set, solved:[...rootsSeries.solved], pointSet:pointSeries.set, pointSolved:[...pointSeries.solved],
       powerSet:powerSeries.set, powerSolved:[...powerSeries.solved], lastPower:powerSeries.lastId,
       symmetrySet:symmetrySeries.set, symmetrySolved:[...symmetrySeries.solved], lastSymmetry:symmetrySeries.lastId,
@@ -6395,7 +6443,7 @@ function persistWork() {
   }
 }
 function practiceFamily(taskSeries) {
-  if (taskSeries === printerSeries || taskSeries === domainSeries || taskSeries === powerSeries) return 'rational';
+  if (taskSeries === tripSeries || taskSeries === printerSeries || taskSeries === domainSeries || taskSeries === powerSeries) return 'rational';
   return taskSeries === pointSeries ? 'hyperbola' : 'parabola';
 }
 function switchPracticeMode(mode) {
@@ -6495,7 +6543,7 @@ function renderNotebook() {
   for (const [id,r] of items) {
     const card = document.createElement('article');
     const title = document.createElement('h3');
-    title.textContent = r.printer ? printerTitle : r.polynomial ? polynomialExercise.title(r.polynomial) : r.symmetry ? 'Simetrijas ass un zīmju intervāli · y = '+practiceDecimalCommas(polynomialText(exerciseForWork(r).coefficients)) : r.domain ? 'y = '+domainExpression(r.domain[1]) : r.power ? powerRows.map(e=>powerText(r.power[0],e)).join(' un ') : r.point ? 'y = k/x · punkts ' + pointText(r.point) : practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
+    title.textContent = (r.printer || r.trip) ? seriesOf(r).title : r.polynomial ? polynomialExercise.title(r.polynomial) : r.symmetry ? 'Simetrijas ass un zīmju intervāli · y = '+practiceDecimalCommas(polynomialText(exerciseForWork(r).coefficients)) : r.domain ? 'y = '+domainExpression(r.domain[1]) : r.power ? powerRows.map(e=>powerText(r.power[0],e)).join(' un ') : r.point ? 'y = k/x · punkts ' + pointText(r.point) : practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
     if (r.own) title.textContent = 'Mana formula · ' + title.textContent;
     const meta = document.createElement('p');
     meta.className = 'hint';
@@ -6509,13 +6557,17 @@ function renderNotebook() {
     answer.textContent = r.power ? powerRows.map((e,i)=>powerText(r.power[0],e)+': '+powerXs.map((x,j)=>'x = '+exampleNumber(x)+' → '+(r.values[i*2+j] || '—')).join(', ')).join(' · ') : 'Atbilde: ' + ([r.noRoots ? 'Nav reālu sakņu' : '', r.answer].filter(Boolean).join(' · ') || '—');
     if (r.polynomial?.lesson === 'root-multiplicity-v1') answer.textContent = polynomialMultiplicity.describe(r.answer);
     if (r.polynomial?.lesson === polynomialConstruction.task.lesson) answer.textContent = polynomialConstruction.describe(r.answer);
+    if (r.trip && r.limitAnswer) {
+      const grade = r.limitChecked ? statusLabels[assessTripLimit(r.limitAnswer).status] : statusLabels.idle;
+      answer.textContent += ' · Mazākā grupa: ' + r.limitAnswer + ' · ' + grade;
+    }
     if (r.printer && r.limitAnswer) answer.textContent += ' · Kopā tieši 6 h? ' +
       (r.limitAnswer === 'no' ? 'Nē — pareizi.' : 'Jā — nepareizi.');
     if (r.polynomial?.behavior) answer.textContent = polynomialExercise.describePredictions(r.polynomial,r.answer);
     if (r.domain) answer.textContent = 'Saknes: '+(r.noRoots?'Nav reālu sakņu':r.answer || '—')+
       ' · Izslēgtā x vērtība: '+(r.excluded || '—');
     card.append(title, meta);
-    if (!r.polynomial && !r.printer) card.append(notes);
+    if (!r.polynomial && !r.printer && !r.trip) card.append(notes);
     card.append(answer);
     if (r.coefficients && r.status === 'incorrect') {
       const exercise = exerciseForWork(r);
@@ -6565,7 +6617,7 @@ function renderNotebook() {
       open.addEventListener('click',()=>{
         if (r.polynomial) { polynomialExercise.open(id, r, false); return; }
         openWork(id,r);
-        (r.printer ? printerInput : r.power ? powerFields[0] : r.domain ? excludedField : r.noRoots ? noRealRoots : practiceAnswer).focus();
+        ((r.printer || r.trip) ? seriesOf(r).input : r.power ? powerFields[0] : r.domain ? excludedField : r.noRoots ? noRealRoots : practiceAnswer).focus();
       });
       card.append(open);
     }
@@ -6579,7 +6631,7 @@ function renderNotebook() {
         if (r.kind === 'draft') openWork(id, r);
         else if (r.own) openWork(makeId(), {...blankWork(r.coefficients), own:true});
         else startExercise(taskData(r));
-        (r.printer ? printerInput : r.power ? powerFields[0] : practiceAnswer.disabled ? noRealRoots : practiceAnswer).focus();
+        ((r.printer || r.trip) ? seriesOf(r).input : r.power ? powerFields[0] : practiceAnswer.disabled ? noRealRoots : practiceAnswer).focus();
       });
       card.append(button);
     }
@@ -6592,7 +6644,7 @@ function resetNotebook() {
   workFilter.value = 'all';
   records.clear(); storedIds.clear(); pendingWrites.clear(); pendingRemovals.clear();
   rootsSeries.lastId = pointSeries.lastId = powerSeries.lastId = undefined;
-  printerSeries.lastId = undefined;
+  tripSeries.lastId = printerSeries.lastId = undefined;
   domainSeries.lastId = undefined;
   domainSeries.set = initialDomain;
   symmetrySeries.lastId = undefined;
@@ -6669,7 +6721,8 @@ document.getElementById('save-work').addEventListener('click', saveAttempt);
 document.getElementById('clear-work').addEventListener('click', clearLearningData);
 
 function switchPracticeSeries(family) {
-  const target = family === 'printer' || (family === 'rational' && series === printerSeries) ? printerSeries :
+  const target = family === 'trip' || (family === 'rational' && series === tripSeries) ? tripSeries :
+    family === 'printer' || (family === 'rational' && series === printerSeries) ? printerSeries :
     family === 'symmetry' || (family === 'parabola' && series === symmetrySeries) ? symmetrySeries :
     family === 'powers' || (family === 'rational' && series === powerSeries) ? powerSeries :
     family === 'domain' || family === 'rational' ? domainSeries :
@@ -6683,13 +6736,53 @@ function switchPracticeSeries(family) {
     selectPracticeExercise();
   }
 }
-const printerSeries = {set:[['printer']], solved:new Set()};
-const printerTitle = 'Cik ātram jābūt otrajam printerim?';
-const printerPanel = document.getElementById('printer-practice');
-const printerInput = document.getElementById('printer-hours');
-const printerLimit = document.getElementById('printer-limit');
-const printerSaveStatus = document.getElementById('printer-save-status');
+// Both story exercises use the same check, edit and notebook snapshot flow.
+function bindRationalPractice({key, title, inputId, assess, draw, showLimit}) {
+  const part = name => document.getElementById(key+'-'+name);
+  const panel = part('practice'), input = document.getElementById(inputId);
+  const limit = part('limit'), numericLimit = limit instanceof HTMLInputElement;
+  const saveStatus = part('save-status');
+  const blankLimit = numericLimit ? {limitAnswer:'',limitChecked:false} : {limitAnswer:''};
 
+  function render(work) {
+    input.value = work.answer;
+    const result = work.status === 'idle' ? {status:'idle'} : assess(work.answer);
+    const detail = result.status === 'incorrect' && practiceMode === 'answer' ? '' : result.hint;
+    renderAnswerFeedback(part('feedback'),result.status,detail);
+    part('result').hidden = result.status !== 'correct';
+    part('steps').hidden = practiceMode !== 'practice';
+    part('save').disabled = !['incorrect','correct'].includes(result.status);
+    saveStatus.textContent = '';
+    limit.value = work.limitAnswer;
+    showLimit(work.limitAnswer,work.limitChecked);
+    if (result.status === 'correct') draw();
+  }
+  input.addEventListener('input', () => {
+    updateDraft({answer:input.value,status:'idle',...blankLimit});
+    render(activeWork());
+  });
+  input.form.addEventListener('submit', event => {
+    event.preventDefault();
+    updateDraft({answer:input.value,status:assess(input.value).status});
+    render(activeWork());
+    learningAnalytics?.action('check-answer');
+  });
+  limit.addEventListener(numericLimit ? 'input' : 'change', () => {
+    updateDraft(numericLimit ? {limitAnswer:limit.value,limitChecked:false} : blankLimit);
+    showLimit('',false);
+    saveStatus.textContent = '';
+  });
+  limit.form.addEventListener('submit', event => {
+    event.preventDefault();
+    updateDraft({limitAnswer:limit.value,...(numericLimit ? {limitChecked:true} : {})});
+    showLimit(limit.value,true);
+  });
+  part('save').addEventListener('click', () => {
+    saveAttempt();
+    saveStatus.textContent = workStatus.textContent;
+  });
+  return {key,title,panel,input,render,set:[[key]],solved:new Set()};
+}
 // Invert the shared rate model: x = first × together / (first − together).
 const secondPrinterHours = 6 * 4 / (6 - 4);
 function assessPrinterTime(answer) {
@@ -6730,42 +6823,49 @@ function showPrinterLimit(choice) {
     ? 'Jebkurš otrā printera paveiktais darbs saīsina kopējo laiku. Jo lēnāks ir otrais printeris, jo tuvāk kopējais laiks ir 6 stundām. Taisne y = 6 ir horizontāla asimptota.'
     : 'Padomā, vai pirmajam printerim vēl jāizdrukā viss pasūtījums, ja daļu drukā otrs.');
 }
-function renderPrinterPractice(work) {
-  printerInput.value = work.answer;
-  const result = work.status === 'idle' ? {status:'idle'} : assessPrinterTime(work.answer);
-  const detail = result.status === 'incorrect' && practiceMode === 'answer' ? '' : result.hint;
-  renderAnswerFeedback(document.getElementById('printer-feedback'), result.status, detail);
-  document.getElementById('printer-result').hidden = result.status !== 'correct';
-  document.getElementById('printer-steps').hidden = practiceMode !== 'practice';
-  document.getElementById('printer-save').disabled = !['incorrect','correct'].includes(result.status);
-  printerSaveStatus.textContent = '';
-  printerLimit.value = work.limitAnswer;
-  showPrinterLimit(work.limitAnswer);
-  if (result.status === 'correct') drawPrinterPractice();
+const printerSeries = bindRationalPractice({
+  key:'printer', title:'Cik ātram jābūt otrajam printerim?', inputId:'printer-hours',
+  assess:assessPrinterTime, draw:drawPrinterPractice, showLimit:showPrinterLimit
+});
+const tripExactGroup = tripBusCost / (10 - tripTicketPrice);
+// x(11 − 4) must cover the whole bus. Round the group size up, never the price.
+const tripMinimumGroup = Math.ceil(tripBusCost / (11 - tripTicketPrice));
+function assessTripCount(answer, expected, hint) {
+  if (!answer.trim()) return {status:'empty',hint:'Ievadi skolēnu skaitu.'};
+  try {
+    const correct = practiceNumberEquals(parsePracticeNumber(answer),parseDecimal(String(expected)));
+    return correct ? {status:'correct'} : {status:'incorrect',hint};
+  } catch {
+    return {status:'invalid',hint:'Ievadi skolēnu skaitu kā veselu skaitli.'};
+  }
 }
-printerInput.addEventListener('input', () => {
-  updateDraft({answer:printerInput.value, status:'idle', limitAnswer:''});
-  renderPrinterPractice(activeWork());
-});
-document.getElementById('printer-time-form').addEventListener('submit', event => {
-  event.preventDefault();
-  updateDraft({answer:printerInput.value, status:assessPrinterTime(printerInput.value).status});
-  renderPrinterPractice(activeWork());
-  learningAnalytics?.action('check-answer');
-});
-printerLimit.addEventListener('change', () => {
-  updateDraft({limitAnswer:''});
-  showPrinterLimit('');
-  printerSaveStatus.textContent = '';
-});
-document.getElementById('printer-limit-form').addEventListener('submit', event => {
-  event.preventDefault();
-  updateDraft({limitAnswer:printerLimit.value});
-  showPrinterLimit(printerLimit.value);
-});
-document.getElementById('printer-save').addEventListener('click', () => {
-  saveAttempt();
-  printerSaveStatus.textContent = workStatus.textContent;
+function assessTripSize(answer) {
+  return assessTripCount(answer,tripExactGroup,
+    'No katra skolēna 10 € vispirms samaksā par biļeti. Cik paliek autobusam?');
+}
+function assessTripLimit(answer) {
+  return assessTripCount(answer,tripMinimumGroup,'Pārbaudi, kura ir mazākā grupa, kam ar 11 € no katra pietiek gan biļetēm, gan autobusam.');
+}
+function drawTripPractice() {
+  const story = rationalStories.trip;
+  document.getElementById('trip-equation').textContent = story.equation;
+  drawRationalStory({...story,marked:[tripExactGroup]}, 'trip');
+}
+function showTripLimit(answer, checked) {
+  const feedback = document.getElementById('trip-limit-feedback');
+  if (!checked) { feedback.textContent = ''; return; }
+  const result = assessTripLimit(answer);
+  const detail = practiceMode === 'answer' && result.status === 'incorrect' ? '' : result.hint;
+  renderAnswerFeedback(feedback,result.status,detail);
+  if (result.status !== 'correct' || practiceMode !== 'practice') return;
+  const price = n => tripPrice(n).toFixed(2).replace('.',',');
+  const min = tripMinimumGroup, prev = min-1;
+  feedback.append(' ',prev+' skolēniem cena ir '+tripBusCost+'/'+prev+' + 4 ≈ '+price(prev)+' €, bet '+
+    min+' skolēniem — '+tripBusCost+'/'+min+' + 4 ≈ '+price(min)+' €. Tāpēc '+prev+' vēl nepietiek, bet '+min+' jau pietiek.');
+}
+const tripSeries = bindRationalPractice({
+  key:'trip', title:'Cik skolēniem jābrauc ekskursijā?', inputId:'trip-size',
+  assess:assessTripSize, draw:drawTripPractice, showLimit:showTripLimit
 });
 // In y = 2/(x − h) + k the two translations also give the two asymptotes.
 function makeShiftExample(h, k) {
