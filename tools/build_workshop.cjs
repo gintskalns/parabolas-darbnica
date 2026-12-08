@@ -38,6 +38,7 @@ for (const [file, marker, section] of [
   ['lessons/hyperbola-sketch.js', '// @include lessons/hyperbola-sketch.js'],
   ['lessons/parabola-games.js', '// @include lessons/parabola-games.js'],
   ['lessons/equation.js', '// @include lessons/equation.js'],
+  ['skills/practice-skills.js', '// @include skills/practice-skills.js'],
   ['lessons/equation-view.js', '// @include lessons/equation-view.js'],
   ['lessons/share-root-set.js', '// @include lessons/share-root-set.js'],
   ['lessons/teacher-tools.js', '// @include lessons/teacher-tools.js'],
