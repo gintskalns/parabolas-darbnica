@@ -495,9 +495,53 @@ test('Polynomial root choices, tangent and notebook retry survive mode switches 
 });
 
 // Advance Chromium's frame clock so the application visits every tenth, even on a busy CI runner.
-for (const width of [375,1200]) for (const largeText of [false,true]) for (const open of [false,true]) {
+const readingCases = [
+  {coefficient:'b', open:false}, {coefficient:'b', open:true},
+  {coefficient:'a', open:true, fixedB:0}, {coefficient:'a', open:true, fixedB:1},
+  {coefficient:'c', open:true, fixedB:0}
+];
+
+function checkAnimatedExplanation(coefficient,fixedB,frames) {
+  function at(value) {
+    const frame = frames.find(sample => sample.value===value);
+    assert.ok(frame,'Missing '+coefficient+' = '+value);
+    return frame;
+  }
+  if (coefficient==='b') {
+    for (const value of [0,0.1,3,4]) at(value);
+    return;
+  }
+  if (coefficient==='a') {
+    for (const value of [-0.1,0.1]) {
+      const frame = at(value);
+      assert.equal(frame.kind,'Kvadrātfunkcija');
+      assert.match(frame.vertex,/xᵥ = −b/);
+      if (value<0 || fixedB===1) assert.match(frame.roots,/x₊ =/);
+      else assert.match(frame.roots,/Reālu sakņu nav/);
+    }
+    const zero = at(0);
+    assert.equal(zero.formula,fixedB===0?'y = 2':'y = x + 2');
+    assert.equal(zero.caption,zero.kind+' · '+zero.formula);
+    assert.deepEqual(zero.rootValues,fixedB===0?[]:[-2]);
+    assert.equal(zero.kind,fixedB===0?'Konstanta funkcija':'Lineāra funkcija');
+    assert.match(zero.roots,fixedB===0?/2 = 0\nReālu sakņu nav/:/x = −2\/1 = −2/);
+    assert.match(zero.vertex,/grafiks nav parabola/);
+  } else {
+    assert.deepEqual(at(-0.8).rootValues,[]);
+    assert.deepEqual(at(0).rootValues,[0]);
+    assert.deepEqual(at(0.8).rootValues,[-1,1]);
+    assert.match(at(-0.8).roots,/Reālu sakņu nav/);
+    assert.match(at(0).roots,/divkārša sakne[\s\S]* = 0$/);
+    const two = at(0.8);
+    assert.match(two.roots,/x₊ = .* = −1\nx₋ = .* = 1$/);
+  }
+}
+
+for (const width of [375,1200]) for (const largeText of [false,true]) for (const scenario of readingCases) {
+  const {coefficient,open,fixedB} = scenario;
   const state = open ? ' with steps open' : ' with steps closed';
-  test('Parabola reading position at '+width+' px'+state+(largeText?' with larger text':''), async t => {
+  const animation = coefficient+' animation'+(fixedB===undefined?'':' at b='+fixedB);
+  test('Parabola reading position at '+width+' px'+state+(largeText?' with larger text':'')+' / '+animation, async t => {
     const browser = await chromium.launch({args:largeText ? ['--blink-settings=minimumFontSize=21'] : []});
     t.after(() => browser.close());
     const page = await browser.newPage({viewport:{width,height:812}});
@@ -508,51 +552,66 @@ for (const width of [375,1200]) for (const largeText of [false,true]) for (const
     const b = page.locator('#b');
     await page.locator('#a').fill('-0.8');
     await page.locator('#c').fill('2');
-    // At b = 0 only the factored form is rounded; at 1.2 both forms are exact.
-    for (const [value,factoredRounded,vertexRounded] of [['0',true,false],['0.1',true,true],['1.2',false,false]]) {
-      await b.fill(value);
-      for (const [id,rounded] of [['factored',factoredRounded],['vertex',vertexRounded]]) {
-        const description = page.locator('#form-'+id).locator('..');
-        assert.equal((await description.ariaSnapshot()).includes('≈ apzīmē tuvinātu formu'),rounded);
+    if (coefficient === 'b') {
+      // At b = 0 only the factored form is rounded; at 1.2 both forms are exact.
+      for (const [value,factoredRounded,vertexRounded] of [['0',true,false],['0.1',true,true],['1.2',false,false]]) {
+        await b.fill(value);
+        for (const [id,rounded] of [['factored',factoredRounded],['vertex',vertexRounded]]) {
+          const description = page.locator('#form-'+id).locator('..');
+          assert.equal((await description.ariaSnapshot()).includes('≈ apzīmē tuvinātu formu'),rounded);
+        }
       }
-    }
-    await b.fill('-10');
-    await page.locator('#coefficient-choice').selectOption('b');
+    } else await b.fill(String(fixedB));
+    await page.locator('#'+coefficient).fill('-10');
+    await page.locator('#coefficient-choice').selectOption(coefficient);
     await page.clock.install({time:new Date('2025-01-01T10:00:00Z')});
     await page.clock.pauseAt(new Date('2025-01-01T10:00:01Z'));
     const control = page.locator('#coefficient-animation');
-    await control.click();
-    assert.equal(await control.getAttribute('aria-pressed'),'true');
     const steps = page.locator('#worked-steps summary');
     if (open) await steps.click();
     await steps.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
     await page.clock.runFor(64);
 
     assert.equal(await steps.evaluate(el => el.parentElement.open),open);
-    const measurement = page.evaluate(open => new Promise(resolve => {
-      const field = document.querySelector('#b'), curve = document.querySelector('#curve');
+    // Start the real control at the settled reading position with the frame clock paused.
+    await control.evaluate(button => button.click());
+    assert.equal(await control.getAttribute('aria-pressed'),'true');
+    const measurement = page.evaluate(({open,coefficient}) => new Promise(resolve => {
+      const field = document.getElementById(coefficient), curve = document.querySelector('#curve');
       const formula = document.querySelector(open ? '#worked-roots' : '#form-general');
       const landmarks = ['#worked-steps summary','#about-title'].map(s => document.querySelector(s));
       const samples = [], paths = new Set(), formulas = new Set(), start = performance.now();
       function sample() {
-        const b = field.valueAsNumber;
-        if (b !== samples.at(-1)?.b) {
-          samples.push({b,top:landmarks.map(el => el.getBoundingClientRect().top),scroll:scrollY});
+        const value = field.valueAsNumber;
+        if (value !== samples.at(-1)?.value) {
+          const frame = {value,top:landmarks.map(el => el.getBoundingClientRect().top),scroll:scrollY};
+          if (open && [-0.8,-0.1,0,0.1,0.8].includes(value)) {
+            frame.kind = document.querySelector('#function-kind').innerText;
+            frame.caption = document.querySelector('#current-formula').innerText;
+            frame.rootValues = Array.from(document.querySelectorAll('#roots .root-value'),
+              root => Number(root.innerText.replace('−','-').replace(',','.')));
+            frame.formula = document.querySelector('#form-general').innerText;
+            frame.roots = document.querySelector('#worked-roots').innerText;
+            frame.vertex = document.querySelector('#worked-vertex').innerText;
+          }
+          samples.push(frame);
           paths.add(curve.getAttribute('d'));
           formulas.add(formula.innerText);
         }
-        if (performance.now()-start >= 10000) resolve({frames:samples,paths:paths.size,formulas:formulas.size});
+        if (performance.now()-start >= 10064) resolve({frames:samples,paths:paths.size,formulas:formulas.size});
         else requestAnimationFrame(sample);
       }
       sample();
-    }),open);
+    }),{open,coefficient});
     // Start sampling before advancing the paused clock.
     await page.clock.runFor(10100);
     const {frames,paths,formulas} = await measurement;
     const spread = values => Math.max(...values)-Math.min(...values);
     const offsets = [0,1].map(i => spread(frames.map(f => f.top[i])));
     t.diagnostic('Viewport displacement in CSS px: worked steps '+offsets[0]+', About '+offsets[1]);
-    for (const value of [0,0.1,3,4]) assert.ok(frames.some(f => f.b===value),'Missing frame at b = '+value);
+    assert.equal(frames[0].value,-10);
+    assert.ok(frames.some(frame => frame.value===10));
+    checkAnimatedExplanation(coefficient,fixedB,frames);
     assert.ok(paths>100,'The SVG curve must keep changing');
     assert.ok(formulas>100,'The formula must keep changing');
     for (const [i,offset] of offsets.entries()) {
