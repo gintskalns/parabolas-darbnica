@@ -138,6 +138,10 @@ for (const width of [375,1200]) test('Graph units and animation preference at '+
   await page.locator('#printer-hours').fill('12');
   await page.locator('#printer-hours').press('Enter');
   t.diagnostic('Printer practice CSS px/unit (x,y): '+(await measure(page,'#printer-axes')).join(', '));
+  await type('trip');
+  await page.locator('#trip-size').fill('20');
+  await page.locator('#trip-size').press('Enter');
+  await measure(page,'#trip-axes');
   for (const [family,mode] of [['parabola','roots'],['parabola','symmetry'],['hyperbola','point'],['rational','domain'],['rational','powers']]) {
     await choose(family); await practice(); await type(mode); await measure(page,'#practice-axes');
   }

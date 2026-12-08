@@ -1,10 +1,3 @@
-const printerSeries = {set:[['printer']], solved:new Set()};
-const printerTitle = 'Cik ātram jābūt otrajam printerim?';
-const printerPanel = document.getElementById('printer-practice');
-const printerInput = document.getElementById('printer-hours');
-const printerLimit = document.getElementById('printer-limit');
-const printerSaveStatus = document.getElementById('printer-save-status');
-
 // Invert the shared rate model: x = first × together / (first − together).
 const secondPrinterHours = 6 * 4 / (6 - 4);
 function assessPrinterTime(answer) {
@@ -45,40 +38,7 @@ function showPrinterLimit(choice) {
     ? 'Jebkurš otrā printera paveiktais darbs saīsina kopējo laiku. Jo lēnāks ir otrais printeris, jo tuvāk kopējais laiks ir 6 stundām. Taisne y = 6 ir horizontāla asimptota.'
     : 'Padomā, vai pirmajam printerim vēl jāizdrukā viss pasūtījums, ja daļu drukā otrs.');
 }
-function renderPrinterPractice(work) {
-  printerInput.value = work.answer;
-  const result = work.status === 'idle' ? {status:'idle'} : assessPrinterTime(work.answer);
-  const detail = result.status === 'incorrect' && practiceMode === 'answer' ? '' : result.hint;
-  renderAnswerFeedback(document.getElementById('printer-feedback'), result.status, detail);
-  document.getElementById('printer-result').hidden = result.status !== 'correct';
-  document.getElementById('printer-steps').hidden = practiceMode !== 'practice';
-  document.getElementById('printer-save').disabled = !['incorrect','correct'].includes(result.status);
-  printerSaveStatus.textContent = '';
-  printerLimit.value = work.limitAnswer;
-  showPrinterLimit(work.limitAnswer);
-  if (result.status === 'correct') drawPrinterPractice();
-}
-printerInput.addEventListener('input', () => {
-  updateDraft({answer:printerInput.value, status:'idle', limitAnswer:''});
-  renderPrinterPractice(activeWork());
-});
-document.getElementById('printer-time-form').addEventListener('submit', event => {
-  event.preventDefault();
-  updateDraft({answer:printerInput.value, status:assessPrinterTime(printerInput.value).status});
-  renderPrinterPractice(activeWork());
-  learningAnalytics?.action('check-answer');
-});
-printerLimit.addEventListener('change', () => {
-  updateDraft({limitAnswer:''});
-  showPrinterLimit('');
-  printerSaveStatus.textContent = '';
-});
-document.getElementById('printer-limit-form').addEventListener('submit', event => {
-  event.preventDefault();
-  updateDraft({limitAnswer:printerLimit.value});
-  showPrinterLimit(printerLimit.value);
-});
-document.getElementById('printer-save').addEventListener('click', () => {
-  saveAttempt();
-  printerSaveStatus.textContent = workStatus.textContent;
+const printerSeries = bindRationalPractice({
+  key:'printer', title:'Cik ātram jābūt otrajam printerim?', inputId:'printer-hours',
+  assess:assessPrinterTime, draw:drawPrinterPractice, showLimit:showPrinterLimit
 });

@@ -1,0 +1,33 @@
+<section class="card application-card rational-practice" id="trip-practice" aria-labelledby="practice-title" hidden>
+  <p>Autobusa noma visai grupai maksā 120 €. Šo summu skolēni sadala vienādi, un katrs vēl maksā 4 € par muzeja biļeti. Cik skolēniem jābrauc, lai katrs kopā maksātu tieši 10 €?</p>
+  <form>
+    <label for="trip-size">Skolēnu skaits</label>
+    <input id="trip-size" type="text" inputmode="numeric" maxlength="128" autocomplete="off">
+    <button type="submit" class="primary-action">Pārbaudīt</button>
+  </form>
+  <p id="trip-feedback" role="status"></p>
+  <div id="trip-result" hidden>
+    <ol class="example-steps" id="trip-steps">
+      <li>No katra skolēna maksājuma autobusam paliek 10 − 4 = 6 €.</li>
+      <li>Lai samaksātu par autobusu, jābrauc 120 ÷ 6 = 20 skolēniem.</li>
+    </ol>
+    <figure>
+      <p class="formula" id="trip-equation"></p>
+      <svg viewBox="0 0 350 280" role="img" aria-labelledby="trip-graph-title trip-reading">
+        <title id="trip-graph-title">Ekskursijas cena vienam skolēnam atkarībā no grupas lieluma</title>
+        <g id="trip-grid"></g>
+        <g id="trip-axes" fill="var(--axis-label)" font-size="16"></g>
+        <g id="trip-points" font-size="17"></g>
+      </svg>
+      <figcaption id="trip-reading">Punkts (20; 10) nozīmē: 20 skolēni, katram jāmaksā 10 €.</figcaption>
+    </figure>
+    <form>
+      <label for="trip-limit">Cik skolēniem jābrauc vismaz, lai katrs maksātu ne vairāk kā 11 €?</label>
+      <input id="trip-limit" type="text" inputmode="numeric" maxlength="128" autocomplete="off">
+      <button type="submit" class="work-button">Pārbaudīt papildatbildi</button>
+      <p id="trip-limit-feedback" role="status"></p>
+    </form>
+  </div>
+  <button type="button" class="work-button" id="trip-save" disabled>Saglabāt mēģinājumu</button>
+  <span id="trip-save-status" role="status"></span>
+</section>

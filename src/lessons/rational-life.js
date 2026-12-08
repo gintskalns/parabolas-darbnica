@@ -3,6 +3,11 @@ function jointPrintingTime(x) {
  return 1 / (1/6 + 1/x);
 }
 
+const tripBusCost = 120, tripTicketPrice = 4;
+function tripPrice(students) {
+ return tripBusCost/students + tripTicketPrice;
+}
+
 const rationalStories = {
  trip: {
   context: 'Autobuss visai klasei maksā 120 €. Muzeja biļete katram skolēnam maksā 4 €.',
@@ -10,7 +15,7 @@ const rationalStories = {
   choices: ['Jā', 'Nē'], answer: 'Nē',
   equation: 'y = 120/x + 4',
   axes: {xMax:24, yMax:128, xStep:4, yStep:32, xLabel:'Skolēnu skaits', yLabel:'Cena vienam skolēnam (€)'},
-  points: Array.from({length:24}, (_, i) => {const x = i+1; return [x, 120/x+4];}),
+  points: Array.from({length:24}, (_, i) => {const x = i+1; return [x, tripPrice(x)];}),
   marked: [10,20],
   steps: ['10 skolēni: 120 ÷ 10 + 4 = 12 + 4 = 16 € katram.',
           '20 skolēni: 120 ÷ 20 + 4 = 6 + 4 = 10 € katram.'],
@@ -77,10 +82,10 @@ function drawPrinterCurve(group, {plotX, plotY, xMax, yMax}) {
    fill:'var(--surface)', stroke:'var(--accent)', 'stroke-width':2}));
 }
 
-function drawRationalStory(story) {
- const axes = drawExampleAxes('rational-life', story.axes);
+function drawRationalStory(story, graphId = 'rational-life') {
+ const axes = drawExampleAxes(graphId, story.axes);
  const {plotX, plotY} = axes;
- const group = document.getElementById('rational-life-points');
+ const group = document.getElementById(graphId+'-points');
  group.replaceChildren();
  story.drawCurve?.(group, axes);
  for (const [x,y] of story.points) {
