@@ -60,11 +60,12 @@ for (const skill of hyperbolaSkills) {
 }
 
 const skillList = skillPicker.querySelector('ul');
+const familyNames = new Map(Array.from(familyButtons, button => [button.value, button.textContent.trim()]));
 for (const skill of practiceSkills) {
   const item = document.createElement('li');
   const link = document.createElement('a');
   link.href = skill.href;
-  link.textContent = skill.name;
+  link.textContent = familyNames.get(skill.family) + ' · ' + skill.name;
   link.addEventListener('click', reopenCurrentSkill);
   item.append(link);
   skillList.append(item);
