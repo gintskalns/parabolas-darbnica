@@ -1,4 +1,16 @@
 // Skill IDs identify the maths skill independently of the current exercise set.
+// The menu and the optional next step follow this learning order.
+const polynomialSkills = [
+  ['value', 'Aprēķināt funkcijas vērtību pie dota x'],
+  ['roots', 'Atrast polinoma saknes'],
+  ['multiplicity', 'Noteikt saknes daudzkārtību'],
+  ['behavior', 'Paredzēt, vai grafiks šķērso x asi vai tai pieskaras'],
+  ['construction', 'Izveidot polinomu pēc saknēm un punkta'],
+].map(([exercise, name]) => ({
+  id:'polynomial.' + exercise, name, exercise, family:'polynomial',
+  href:'#prasme=polynomial.' + exercise, target:'poly-practice-title'
+}));
+
 const practiceSkills = [
   {id:'quadratic.discriminant', name:'Aprēķināt diskriminantu',
     family:'parabola', exercise:'roots', href:'#discriminant-practice', target:'discriminant-practice'},
@@ -8,8 +20,7 @@ const practiceSkills = [
     family:'parabola', exercise:'roots', href:'#practice-title', target:'practice-title'},
   {id:'hyperbola.coefficient', name:'Noteikt koeficientu k pēc dota grafika punkta',
     family:'hyperbola', exercise:'point', href:'#prasme=hyperbola.coefficient', target:'practice-title'},
-  {id:'polynomial.value', name:'Aprēķināt funkcijas vērtību pie dota x',
-    family:'polynomial', exercise:'value', href:'#prasme=polynomial.value', target:'poly-practice-title'},
+  ...polynomialSkills,
   {id:'rational.denominator-powers', name:'Salīdzināt funkciju vērtības, ja saucējā ir x² vai x³',
     family:'rational', exercise:'powers', href:'#prasme=rational.denominator-powers', target:'practice-title'},
 ];

@@ -27,19 +27,21 @@ function openPracticeSkill(skill) {
   } else focusHeading();
 }
 
+// A repeated click on the current fragment does not fire hashchange.
+function reopenCurrentSkill(event) {
+  if (this.hash !== location.hash || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openPracticeSkill(practiceSkills.find(skill => skill.href === this.hash));
+}
+document.getElementById('poly-next-skill').addEventListener('click', reopenCurrentSkill);
+
 const skillList = skillPicker.querySelector('ul');
 for (const skill of practiceSkills) {
   const item = document.createElement('li');
   const link = document.createElement('a');
   link.href = skill.href;
   link.textContent = skill.name;
-  link.addEventListener('click', event => {
-    // Following the current fragment again does not fire hashchange.
-    if (location.hash === skill.href && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-      event.preventDefault();
-      openPracticeSkill(skill);
-    }
-  });
+  link.addEventListener('click', reopenCurrentSkill);
   item.append(link);
   skillList.append(item);
 }
