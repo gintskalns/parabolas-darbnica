@@ -21,6 +21,16 @@
       </svg>
       <figcaption id="tile-reading">Punkts (0,5; 144) nozīmē, ka plāksnes mala ir 0,5 m un visai terasei vajag 144 plāksnes. Katrs punkts rāda malas garumu, ar kuru rindā ietilpst vesels plākšņu skaits.</figcaption>
     </figure>
+    <form>
+      <label for="tile-limit">Tagad plākšņu izmēru drīksti izvēlēties no jauna. Vai 6 m × 6 m terasi var pilnībā noklāt ar tieši 72 vienādām kvadrātveida plāksnēm? Plāksnes liek taisnās rindās paralēli terases malām, bez griešanas un spraugām.</label>
+      <select id="tile-limit" required>
+        <option value="">Izvēlies atbildi</option>
+        <option value="yes">Jā</option>
+        <option value="no">Nē</option>
+      </select>
+      <button type="submit" class="work-button">Pārbaudīt papildatbildi</button>
+      <p id="tile-limit-feedback" role="status"></p>
+    </form>
   </div>
   <button type="button" class="work-button" id="tile-save" disabled>Saglabāt mēģinājumu</button>
   <span id="tile-save-status" role="status"></span>
