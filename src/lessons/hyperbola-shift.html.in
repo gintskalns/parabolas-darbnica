@@ -1,5 +1,5 @@
 <dialog id="shift-lesson" aria-labelledby="shift-title">
-  <h2 id="shift-title">Pārbīdi hiperbolu</h2>
+  <h2 id="shift-title" tabindex="-1">Pārbīdi hiperbolu</h2>
   <label for="shift-example">Funkcija</label>
   <select id="shift-example"></select>
   <p>Novieto grafikā vertikālo un horizontālo asimptotu.</p>
@@ -23,5 +23,6 @@
   <details class="worked-steps" id="shift-solution">
     <summary>Parādīt risinājumu</summary><ol></ol>
   </details>
+  <a data-next-hyperbola="shift" hidden></a>
   <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
 </dialog>

@@ -1,5 +1,5 @@
 <dialog id="sketch-lesson" aria-labelledby="sketch-title">
-  <h2 id="sketch-title">Atrodi kļūdu grafikā</h2>
+  <h2 id="sketch-title" tabindex="-1">Atrodi kļūdu grafikā</h2>
   <form id="sketch-form">
     <fieldset>
       <legend>Kura skice atbilst formulai <strong>y = 2/x</strong>?</legend>
@@ -34,6 +34,7 @@
     </select>
     <button class="primary-action">Labot skici</button>
     <p id="sketch-repair-result" role="status"></p>
+    <a data-next-hyperbola="sketch" hidden></a>
   </form>
   <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
 </dialog>

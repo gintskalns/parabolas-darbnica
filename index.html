@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-mn8XtuVRCrhKCGJTz5C1BI9BHD27hDbieaeuxZPfRkc='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-13j+nLbtIZVmux5YJH/e22qFtnlhtX5YOwVJ11M5idE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -494,7 +494,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #skill-picker { margin: 0 0 var(--space-3); }
 #skill-picker summary { padding-block: .5em; }
 #skill-picker ul { margin: 0; padding-inline-start: 1.4em; }
-#skill-picker a, #poly-next-skill:not([hidden]) { display: inline-block; padding-block: .5em; color: var(--accent-text); }
+#skill-picker a, #poly-next-skill:not([hidden]), [data-next-hyperbola]:not([hidden]) { display: inline-block; padding-block: .5em; color: var(--accent-text); }
 #poly-practice { max-width: 38rem; margin-inline: auto; }
 #poly-picker, #poly-root-choices { margin-block:var(--space-2); }
 #poly-root-choices div { display:flex; flex-wrap:wrap; gap:.5rem; }
@@ -1191,7 +1191,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   </div>
   <div id="intersection-practice-slot" data-guided data-hyperbola></div>
 <dialog id="shift-lesson" aria-labelledby="shift-title">
-  <h2 id="shift-title">Pārbīdi hiperbolu</h2>
+  <h2 id="shift-title" tabindex="-1">Pārbīdi hiperbolu</h2>
   <label for="shift-example">Funkcija</label>
   <select id="shift-example"></select>
   <p>Novieto grafikā vertikālo un horizontālo asimptotu.</p>
@@ -1215,10 +1215,11 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <details class="worked-steps" id="shift-solution">
     <summary>Parādīt risinājumu</summary><ol></ol>
   </details>
+  <a data-next-hyperbola="shift" hidden></a>
   <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
 </dialog>
 <dialog id="sketch-lesson" aria-labelledby="sketch-title">
-  <h2 id="sketch-title">Atrodi kļūdu grafikā</h2>
+  <h2 id="sketch-title" tabindex="-1">Atrodi kļūdu grafikā</h2>
   <form id="sketch-form">
     <fieldset>
       <legend>Kura skice atbilst formulai <strong>y = 2/x</strong>?</legend>
@@ -1253,6 +1254,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     </select>
     <button class="primary-action">Labot skici</button>
     <p id="sketch-repair-result" role="status"></p>
+    <a data-next-hyperbola="sketch" hidden></a>
   </form>
   <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
 </dialog>
@@ -1472,6 +1474,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <select id="quadrant-pair"><option value="">Izvēlies kvadrantu pāri</option><option>I un III</option><option>II un IV</option></select>
         <button class="primary-action" type="submit">Pārbaudīt kvadrantus</button>
         <p id="quadrant-feedback" role="status" aria-atomic="true"></p>
+        <a data-next-hyperbola="point" hidden></a>
       </form>
     </div>
     <details id="practice-substitution" class="worked-steps" hidden>
@@ -6112,9 +6115,11 @@ function showQuadrantAnswer(work, status) {
   quadrantForm.hidden = !work.point || status !== 'correct';
   if (quadrantForm.hidden) return;
   quadrantPair.value = work.quadrants || '';
+  const correct = quadrantPair.value === hyperbolaQuadrants(pointK(work.point));
+  quadrantForm.querySelector('a').hidden = !work.quadrantsChecked || !correct;
   if (!work.quadrantsChecked) quadrantFeedback.textContent = '';
   else if (!quadrantPair.value) renderAnswerFeedback(quadrantFeedback, 'empty', 'Izvēlies kvadrantu pāri.');
-  else if (quadrantPair.value === hyperbolaQuadrants(pointK(work.point))) renderAnswerFeedback(quadrantFeedback, 'correct');
+  else if (correct) renderAnswerFeedback(quadrantFeedback, 'correct');
   else renderAnswerFeedback(quadrantFeedback, 'incorrect', 'Apskati x un y zīmes. Kuros kvadrantos to reizinājumam ir tāda pati zīme kā k?');
 }
 function recordQuadrants(checked) {
@@ -6837,6 +6842,7 @@ const openShiftLesson = (() => {
     const correct = answers.map((answer,i) =>
       Number.isFinite(answer.value) && decimalSame(answer.exact, parseDecimal(String(targets[i]))));
     const complete = checked && correct.every(Boolean);
+    dialog.querySelector('[data-next-hyperbola]').hidden = !complete;
     const hints = ['Pie kuras x vērtības '+example.denominator+' ir nulle?',
       'Kurai y vērtībai funkcija tuvojas, kad x kļūst arvien lielāks?'];
     const verdicts = ['Vertikālā taisne ir pareiza.', 'Horizontālā taisne ir pareiza.'];
@@ -6905,6 +6911,7 @@ const openSketchLesson = (() => {
   let wrongGraph;
   function resetRepair() {
     repair.hidden = true;
+    repair.querySelector('a').hidden = true;
     repair.reset();
     repairResult.textContent = '';
   }
@@ -6920,6 +6927,7 @@ const openSketchLesson = (() => {
     }
     drawSketch(wrongGraph, correctSketch === 'A' ? 'B' : 'A', false);
     renderAnswerFeedback(repairResult, 'correct', 'Izlabots! Pie y ass zari ir atdalīti.');
+    repair.querySelector('a').hidden = false;
     repair.querySelector('button').disabled = true;
     repair.querySelector('select').disabled = true;
   });
@@ -7131,9 +7139,9 @@ const openBasketLesson = (() => {
 practiceType.addEventListener('change', () => {
   const choice = practiceType.value;
   if (choice === 'shift' || choice === 'sketch') {
-    switchPracticeSeries('hyperbola');
-    if (choice === 'shift') openShiftLesson();
-    else openSketchLesson();
+    const skill = hyperbolaSkills.find(item => item.exercise === choice);
+    if (location.hash !== skill.href) history.pushState(null, '', skill.href);
+    openPracticeSkill(skill);
   } else if (choice === 'guess' || choice === 'basket') {
     switchPracticeSeries('roots');
     practiceType.value = 'roots';
@@ -7374,6 +7382,15 @@ function studentEquationSteps(model) {
 }
 // Skill IDs identify the maths skill independently of the current exercise set.
 // The menu and the optional next step follow this learning order.
+const hyperbolaSkills = [
+  ['coefficient','point','Noteikt koeficientu k pēc dota grafika punkta','practice-title'],
+  ['sketch','sketch','Atpazīt un izlabot kļūdu hiperbolas skicē','sketch-title'],
+  ['asymptotes','shift','Noteikt pārbīdītas hiperbolas asimptotas','shift-title'],
+  ['intersections','intersections','Paredzēt hiperbolas un taisnes krustpunktu skaitu','intersection-card'],
+].map(([key, exercise, name, target]) => ({
+  id:'hyperbola.' + key, name, exercise, family:'hyperbola', href:'#prasme=hyperbola.' + key, target
+}));
+
 const polynomialSkills = [
   ['value', 'Aprēķināt funkcijas vērtību pie dota x'],
   ['roots', 'Atrast polinoma saknes'],
@@ -7392,8 +7409,7 @@ const practiceSkills = [
     family:'parabola', exercise:'roots', href:'#vertex-practice', target:'vertex-practice'},
   {id:'quadratic.read-roots', name:'Nolasīt parabolas saknes no grafika',
     family:'parabola', exercise:'roots', href:'#practice-title', target:'practice-title'},
-  {id:'hyperbola.coefficient', name:'Noteikt koeficientu k pēc dota grafika punkta',
-    family:'hyperbola', exercise:'point', href:'#prasme=hyperbola.coefficient', target:'practice-title'},
+  ...hyperbolaSkills,
   ...polynomialSkills,
   {id:'rational.denominator-powers', name:'Salīdzināt funkciju vērtības, ja saucējā ir x² vai x³',
     family:'rational', exercise:'powers', href:'#prasme=rational.denominator-powers', target:'practice-title'},
@@ -7408,12 +7424,16 @@ function openPracticeSkill(skill) {
     switchPracticeMode('practice');
     polynomialExercise.selectExercise(skill.exercise);
   } else {
-    switchPracticeSeries(skill.exercise);
+    // The dialogs and the intersections card share the point exercise underneath.
+    switchPracticeSeries(skill.family === 'hyperbola' ? 'point' : skill.exercise);
     if (activeWork().own) returnToPracticeSet();
     switchPracticeMode('practice');
   }
 
   const target = document.getElementById(skill.target);
+  if (skill.exercise === 'sketch') openSketchLesson();
+  if (skill.exercise === 'shift') openShiftLesson();
+  if (skill.target !== 'intersection-card') crossingCard.open = false;
   if (target instanceof HTMLDetailsElement) target.open = true;
   const heading = target.querySelector('summary') ?? target;
   function focusHeading() {
@@ -7434,6 +7454,26 @@ function reopenCurrentSkill(event) {
   openPracticeSkill(practiceSkills.find(skill => skill.href === this.hash));
 }
 document.getElementById('poly-next-skill').addEventListener('click', reopenCurrentSkill);
+
+// Each lesson reveals its link only after its own final check succeeds.
+for (const link of document.querySelectorAll('[data-next-hyperbola]')) {
+  const index = hyperbolaSkills.findIndex(skill => skill.exercise === link.dataset.nextHyperbola);
+  const next = hyperbolaSkills[index + 1];
+  link.href = next.href;
+  link.textContent = 'Nākamā prasme — ' + next.name;
+  link.addEventListener('click', reopenCurrentSkill);
+}
+
+for (const skill of hyperbolaSkills) {
+  const dialog = document.getElementById(skill.target).closest('dialog');
+  if (!dialog) continue;
+  dialog.addEventListener('close', () => {
+    // Following the next link or browser history has already selected another URL.
+    if (location.hash !== skill.href || dialog.open) return;
+    history.replaceState(history.state, '', hyperbolaSkills[0].href);
+    document.getElementById('practice-title').focus();
+  });
+}
 
 const skillList = skillPicker.querySelector('ul');
 for (const skill of practiceSkills) {
@@ -7565,6 +7605,10 @@ function submitStudentTask(text, field = taskInput, errorBox = taskError) {
 }
 function restoreStudentTask() {
   const skill = practiceSkills.find(item => item.href === location.hash);
+  // A hash change can leave a modal through its next link or the browser Back button.
+  for (const dialog of document.querySelectorAll('#sketch-lesson[open], #shift-lesson[open]')) {
+    if (skill?.target !== dialog.getAttribute('aria-labelledby')) dialog.close();
+  }
   if (skill) {
     openPracticeSkill(skill);
     return;

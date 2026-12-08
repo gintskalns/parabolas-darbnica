@@ -73,6 +73,7 @@ const openShiftLesson = (() => {
     const correct = answers.map((answer,i) =>
       Number.isFinite(answer.value) && decimalSame(answer.exact, parseDecimal(String(targets[i]))));
     const complete = checked && correct.every(Boolean);
+    dialog.querySelector('[data-next-hyperbola]').hidden = !complete;
     const hints = ['Pie kuras x vērtības '+example.denominator+' ir nulle?',
       'Kurai y vērtībai funkcija tuvojas, kad x kļūst arvien lielāks?'];
     const verdicts = ['Vertikālā taisne ir pareiza.', 'Horizontālā taisne ir pareiza.'];

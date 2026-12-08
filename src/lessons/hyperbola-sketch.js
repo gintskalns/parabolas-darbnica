@@ -9,6 +9,7 @@ const openSketchLesson = (() => {
   let wrongGraph;
   function resetRepair() {
     repair.hidden = true;
+    repair.querySelector('a').hidden = true;
     repair.reset();
     repairResult.textContent = '';
   }
@@ -24,6 +25,7 @@ const openSketchLesson = (() => {
     }
     drawSketch(wrongGraph, correctSketch === 'A' ? 'B' : 'A', false);
     renderAnswerFeedback(repairResult, 'correct', 'Izlabots! Pie y ass zari ir atdalīti.');
+    repair.querySelector('a').hidden = false;
     repair.querySelector('button').disabled = true;
     repair.querySelector('select').disabled = true;
   });

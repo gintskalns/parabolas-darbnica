@@ -1,5 +1,14 @@
 // Skill IDs identify the maths skill independently of the current exercise set.
 // The menu and the optional next step follow this learning order.
+const hyperbolaSkills = [
+  ['coefficient','point','Noteikt koeficientu k pēc dota grafika punkta','practice-title'],
+  ['sketch','sketch','Atpazīt un izlabot kļūdu hiperbolas skicē','sketch-title'],
+  ['asymptotes','shift','Noteikt pārbīdītas hiperbolas asimptotas','shift-title'],
+  ['intersections','intersections','Paredzēt hiperbolas un taisnes krustpunktu skaitu','intersection-card'],
+].map(([key, exercise, name, target]) => ({
+  id:'hyperbola.' + key, name, exercise, family:'hyperbola', href:'#prasme=hyperbola.' + key, target
+}));
+
 const polynomialSkills = [
   ['value', 'Aprēķināt funkcijas vērtību pie dota x'],
   ['roots', 'Atrast polinoma saknes'],
@@ -18,8 +27,7 @@ const practiceSkills = [
     family:'parabola', exercise:'roots', href:'#vertex-practice', target:'vertex-practice'},
   {id:'quadratic.read-roots', name:'Nolasīt parabolas saknes no grafika',
     family:'parabola', exercise:'roots', href:'#practice-title', target:'practice-title'},
-  {id:'hyperbola.coefficient', name:'Noteikt koeficientu k pēc dota grafika punkta',
-    family:'hyperbola', exercise:'point', href:'#prasme=hyperbola.coefficient', target:'practice-title'},
+  ...hyperbolaSkills,
   ...polynomialSkills,
   {id:'rational.denominator-powers', name:'Salīdzināt funkciju vērtības, ja saucējā ir x² vai x³',
     family:'rational', exercise:'powers', href:'#prasme=rational.denominator-powers', target:'practice-title'},
