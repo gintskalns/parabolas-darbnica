@@ -187,6 +187,7 @@ const polynomialExercise = (() => {
   const y = candidates || constructing ? 0 : polynomialValue(coefficients, x);
   const xText = candidates || constructing ? '' : exampleNumber(x);
   type.value = constructing ? 'construction' : pair ? 'multiplicity' : current.behavior ? 'behavior' : candidates ? 'roots' : 'value';
+  showPracticeReference(panel.querySelectorAll('[data-reference]'), mode === 'practice' ? type.value : '');
   type.disabled = !!historyAttempt;
   document.getElementById('poly-practice-title').textContent = type.selectedOptions[0].textContent;
   selector.selectedIndex = slot;
