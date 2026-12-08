@@ -34,6 +34,7 @@ const polynomialExercise = (() => {
  const returnButton = document.getElementById('poly-return');
  let historyAttempt = null;
  const feedback = document.getElementById('poly-feedback');
+ const nextLink = document.getElementById('poly-next-skill');
  const worked = document.getElementById('poly-worked');
  const points = document.getElementById('poly-points');
  const graph = panel.querySelector('svg');
@@ -260,6 +261,12 @@ const polynomialExercise = (() => {
    else detail = 'Ievieto ' + xText + ' katra x vietā formulā ' + polynomialText(decimals) + '. Vispirms aprēķini pakāpi.';
   }
   renderAnswerFeedback(feedback, status, detail);
+  const nextSkill = polynomialSkills[polynomialSkills.findIndex(skill => skill.exercise === type.value) + 1];
+  nextLink.hidden = mode !== 'practice' || status !== 'correct' || !nextSkill;
+  if (!nextLink.hidden) {
+   nextLink.href = nextSkill.href;
+   nextLink.textContent = 'Nākamā prasme — ' + nextSkill.name;
+  }
   updateSetCounter(state.solved.length, state.set.length);
   worked.textContent = '';
   points.replaceChildren();
@@ -392,7 +399,14 @@ const polynomialExercise = (() => {
   render();
   save();
  }
- type.addEventListener('change', () => selectExercise(type.value));
+ type.addEventListener('change', () => {
+  selectExercise(type.value);
+  // Keep a copied skill URL in sync when the learner uses the exercise selector.
+  if (practiceSkills.some(skill => skill.href === location.hash)) {
+   const skill = polynomialSkills.find(item => item.exercise === kind);
+   history.replaceState(history.state, '', skill.href);
+  }
+ });
  answer.addEventListener('input', () => edit(answer.value));
  choices.addEventListener('change', () => {
   edit(Array.from(choices.querySelectorAll('input:checked'), box => box.value).join('; '));
@@ -426,6 +440,7 @@ const polynomialExercise = (() => {
   }
   saveButton.disabled = true;
   saveStatus.textContent = '';
+  nextLink.hidden = true;
   feedback.textContent = worked.textContent = '';
   points.replaceChildren();
   if (!historyAttempt) save();

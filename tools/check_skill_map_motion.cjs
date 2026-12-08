@@ -126,6 +126,10 @@ const skillRoutes = [
   ['#practice-title','parabola','roots','Atrodi parabolas saknes'],
   ['#prasme=hyperbola.coefficient','hyperbola','point','Atrodi k pēc punkta'],
   ['#prasme=polynomial.value','polynomial','value','Aprēķini polinoma vērtību punktā'],
+  ['#prasme=polynomial.roots','polynomial','roots','Kuri skaitļi ir polinoma saknes?'],
+  ['#prasme=polynomial.multiplicity','polynomial','multiplicity','Nosaki saknes daudzkārtību'],
+  ['#prasme=polynomial.behavior','polynomial','behavior','Vai grafiks šķērso x asi vai tai pieskaras?'],
+  ['#prasme=polynomial.construction','polynomial','construction','Izveido polinomu pēc saknēm un punkta'],
   ['#prasme=rational.denominator-powers','rational','powers','Salīdzini pakāpes saucējā']
 ];
 
@@ -192,11 +196,12 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
   assert.equal(await exercise.evaluate(el=>el.selectedIndex),0);
   assert.equal(await page.locator('#poly-answer').inputValue(),'−6');
   assert.equal(await page.locator('#set-progress').innerText(),'Atrisināti 1 no 4');
-  // The fragment still names the value exercise after manually changing the exercise type.
+  // A copied skill URL also follows a change in the local exercise selector.
   await page.locator('#poly-type').selectOption('construction');
+  assert.equal(new URL(page.url()).hash,'#prasme=polynomial.construction');
   await choose(4);
   assert.equal(await page.locator('#set-progress').innerText(),'Atrisināti 1 no 4');
-  for (const index of [0,5,1,3,2]) await choose(index);
+  for (const index of [0,9,1,3,2]) await choose(index);
   await page.locator('#show-answer-only').click(); assert.ok(await menu.isHidden());
   await page.locator('#show-explorer').click(); assert.ok(await menu.isHidden());
 
@@ -225,4 +230,80 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
   await page.goto(shared.href);
   await choice.waitFor({state:'visible'});
   assert.equal(await page.locator('#practice-function').innerText(),'y = x² + 2x + 2');
+});
+
+for (const width of [375,1200]) test('Follow the five polynomial skills at '+width+' px', async t => {
+  const browser = await chromium.launch();
+  t.after(()=>browser.close());
+  const page = await browser.newPage({viewport:{width,height:812},hasTouch:width===375});
+  page.setDefaultTimeout(5000);
+  const el = selector => page.locator(selector);
+  const type = el('#poly-type'), formula = el('#poly-practice-formula');
+  const feedback = el('#poly-feedback'), progress = el('#set-progress');
+  const next = el('#poly-next-skill'), menu = el('#skill-picker');
+  const check = el('#poly-value-form button[type=submit]');
+  const names = ['value','roots','multiplicity','behavior','construction'];
+  const href = kind => '#prasme=polynomial.'+kind;
+
+  async function arrived(kind) {
+    await page.waitForFunction(()=>document.activeElement?.id==='poly-practice-title');
+    assert.equal(new URL(page.url()).hash,href(kind));
+    assert.equal(await type.inputValue(),kind);
+  }
+  async function follow(kind) {
+    assert.equal(await feedback.innerText(),'Pareizi!');
+    assert.equal(await next.getAttribute('href'),href(kind));
+    const label = await menu.locator('a[href="'+href(kind)+'"]').textContent();
+    assert.equal(await next.innerText(),'Nākamā prasme — '+label);
+    await next.click();
+    await arrived(kind);
+  }
+  async function choose(kind) {
+    await menu.locator('summary').click();
+    await menu.locator('a[href="'+href(kind)+'"]').click();
+    await arrived(kind);
+  }
+  // Start with the value link that learners could copy before this sequence existed.
+  await page.goto(new URL(href('value'),url).href);
+  await arrived('value');
+  assert.deepEqual(await menu.locator('a[href^="#prasme=polynomial."]').evaluateAll(
+    links=>links.map(a=>a.hash)),names.map(href));
+  assert.equal(await formula.innerText(),'f(x) = x³ − x');
+  const value = el('#poly-answer');
+  await value.fill('10'); await check.click();
+  const hint = await feedback.innerText();
+  assert.match(hint,/Nepareizi\..*\nIevieto −2 abās x vietās/);
+  assert.ok(await next.isHidden());
+  await choose('roots'); await choose('value'); await page.reload(); await arrived('value');
+  assert.equal(await value.inputValue(),'10');
+  assert.equal(await feedback.innerText(),hint);
+  assert.equal(await progress.innerText(),'Atrisināti 0 no 4');
+  await value.fill('−6'); await check.click();
+  await follow('roots');
+  assert.equal(await formula.innerText(),'f(x) = x³ − x');
+  const roots = el('#poly-root-choices');
+  for (const root of ['−1','0','1']) await roots.getByLabel(root,{exact:true}).check();
+  await check.click(); await follow('multiplicity');
+  const choices = el('#poly-multiplicities select');
+  for (const [i,v] of ['1','2','touch','1','3','cross'].entries()) await choices.nth(i).selectOption(v);
+  await check.click(); await follow('behavior');
+  const groups = el('#poly-predictions fieldset');
+  assert.deepEqual(await groups.locator('legend').allTextContents(),['Pie saknes x = −2','Pie saknes x = 1']);
+  await groups.nth(0).getByLabel('Šķērso asi').check();
+  await groups.nth(1).getByLabel('Pieskaras asij un paliek tajā pašā pusē').check();
+  await check.click(); await follow('construction');
+  await el('#poly-simple-factor').selectOption('(x + 2)');
+  await el('#poly-double-factor').selectOption('(x − 1)²');
+  await el('#poly-scale').fill('−2'); await check.click();
+  assert.equal(await feedback.innerText(),'Pareizi!');
+  assert.equal(await formula.innerText(),'f(x) = −2(x + 2)(x − 1)²');
+  assert.ok(await next.isHidden());
+  await choose('value'); await page.reload(); await arrived('value');
+  assert.equal(await value.inputValue(),'−6');
+  assert.equal(await feedback.innerText(),'Pareizi!');
+  assert.equal(await progress.innerText(),'Atrisināti 1 no 4');
+  await follow('roots'); await page.reload(); await arrived('roots');
+  assert.deepEqual(await roots.locator('input:checked').evaluateAll(nodes=>nodes.map(n=>n.value)),['−1','0','1']);
+  assert.equal(await feedback.innerText(),'Pareizi!');
+  assert.equal(await progress.innerText(),'Atrisināti 1 no 4');
 });

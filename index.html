@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-atfBm9ESt4K5aUNCjlSYmQI8r0jdAFT/aQ7LWCNgtdY='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-mn8XtuVRCrhKCGJTz5C1BI9BHD27hDbieaeuxZPfRkc='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -494,7 +494,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #skill-picker { margin: 0 0 var(--space-3); }
 #skill-picker summary { padding-block: .5em; }
 #skill-picker ul { margin: 0; padding-inline-start: 1.4em; }
-#skill-picker a { display: inline-block; padding-block: .5em; color: var(--accent-text); }
+#skill-picker a, #poly-next-skill:not([hidden]) { display: inline-block; padding-block: .5em; color: var(--accent-text); }
 #poly-practice { max-width: 38rem; margin-inline: auto; }
 #poly-picker, #poly-root-choices { margin-block:var(--space-2); }
 #poly-root-choices div { display:flex; flex-wrap:wrap; gap:.5rem; }
@@ -1079,8 +1079,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <select id="poly-type">
     <option value="value">Aprēķini polinoma vērtību punktā</option>
     <option value="roots">Kuri skaitļi ir polinoma saknes?</option>
-    <option value="behavior">Vai grafiks šķērso x asi vai tai pieskaras?</option>
     <option value="multiplicity">Nosaki saknes daudzkārtību</option>
+    <option value="behavior">Vai grafiks šķērso x asi vai tai pieskaras?</option>
     <option value="construction">Izveido polinomu pēc saknēm un punkta</option>
   </select>
   <div id="poly-picker" class="practice-picker">
@@ -1134,6 +1134,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     </div>
   </form>
   <p id="poly-feedback" role="status"></p>
+  <a id="poly-next-skill" hidden></a>
   <button type="button" class="work-button" id="poly-save" disabled>Saglabāt mēģinājumu</button>
   <p class="hint" id="poly-save-status" role="status"></p>
   <p id="poly-pair-key" hidden><span>A — nepārtraukta līkne</span><span>B — pārtraukta līkne</span></p>
@@ -4876,6 +4877,7 @@ const polynomialExercise = (() => {
  const returnButton = document.getElementById('poly-return');
  let historyAttempt = null;
  const feedback = document.getElementById('poly-feedback');
+ const nextLink = document.getElementById('poly-next-skill');
  const worked = document.getElementById('poly-worked');
  const points = document.getElementById('poly-points');
  const graph = panel.querySelector('svg');
@@ -5102,6 +5104,12 @@ const polynomialExercise = (() => {
    else detail = 'Ievieto ' + xText + ' katra x vietā formulā ' + polynomialText(decimals) + '. Vispirms aprēķini pakāpi.';
   }
   renderAnswerFeedback(feedback, status, detail);
+  const nextSkill = polynomialSkills[polynomialSkills.findIndex(skill => skill.exercise === type.value) + 1];
+  nextLink.hidden = mode !== 'practice' || status !== 'correct' || !nextSkill;
+  if (!nextLink.hidden) {
+   nextLink.href = nextSkill.href;
+   nextLink.textContent = 'Nākamā prasme — ' + nextSkill.name;
+  }
   updateSetCounter(state.solved.length, state.set.length);
   worked.textContent = '';
   points.replaceChildren();
@@ -5234,7 +5242,14 @@ const polynomialExercise = (() => {
   render();
   save();
  }
- type.addEventListener('change', () => selectExercise(type.value));
+ type.addEventListener('change', () => {
+  selectExercise(type.value);
+  // Keep a copied skill URL in sync when the learner uses the exercise selector.
+  if (practiceSkills.some(skill => skill.href === location.hash)) {
+   const skill = polynomialSkills.find(item => item.exercise === kind);
+   history.replaceState(history.state, '', skill.href);
+  }
+ });
  answer.addEventListener('input', () => edit(answer.value));
  choices.addEventListener('change', () => {
   edit(Array.from(choices.querySelectorAll('input:checked'), box => box.value).join('; '));
@@ -5268,6 +5283,7 @@ const polynomialExercise = (() => {
   }
   saveButton.disabled = true;
   saveStatus.textContent = '';
+  nextLink.hidden = true;
   feedback.textContent = worked.textContent = '';
   points.replaceChildren();
   if (!historyAttempt) save();
@@ -7357,6 +7373,18 @@ function studentEquationSteps(model) {
   return {steps:steps.map(practiceDecimalCommas), rootStep};
 }
 // Skill IDs identify the maths skill independently of the current exercise set.
+// The menu and the optional next step follow this learning order.
+const polynomialSkills = [
+  ['value', 'Aprēķināt funkcijas vērtību pie dota x'],
+  ['roots', 'Atrast polinoma saknes'],
+  ['multiplicity', 'Noteikt saknes daudzkārtību'],
+  ['behavior', 'Paredzēt, vai grafiks šķērso x asi vai tai pieskaras'],
+  ['construction', 'Izveidot polinomu pēc saknēm un punkta'],
+].map(([exercise, name]) => ({
+  id:'polynomial.' + exercise, name, exercise, family:'polynomial',
+  href:'#prasme=polynomial.' + exercise, target:'poly-practice-title'
+}));
+
 const practiceSkills = [
   {id:'quadratic.discriminant', name:'Aprēķināt diskriminantu',
     family:'parabola', exercise:'roots', href:'#discriminant-practice', target:'discriminant-practice'},
@@ -7366,8 +7394,7 @@ const practiceSkills = [
     family:'parabola', exercise:'roots', href:'#practice-title', target:'practice-title'},
   {id:'hyperbola.coefficient', name:'Noteikt koeficientu k pēc dota grafika punkta',
     family:'hyperbola', exercise:'point', href:'#prasme=hyperbola.coefficient', target:'practice-title'},
-  {id:'polynomial.value', name:'Aprēķināt funkcijas vērtību pie dota x',
-    family:'polynomial', exercise:'value', href:'#prasme=polynomial.value', target:'poly-practice-title'},
+  ...polynomialSkills,
   {id:'rational.denominator-powers', name:'Salīdzināt funkciju vērtības, ja saucējā ir x² vai x³',
     family:'rational', exercise:'powers', href:'#prasme=rational.denominator-powers', target:'practice-title'},
 ];
@@ -7400,19 +7427,21 @@ function openPracticeSkill(skill) {
   } else focusHeading();
 }
 
+// A repeated click on the current fragment does not fire hashchange.
+function reopenCurrentSkill(event) {
+  if (this.hash !== location.hash || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openPracticeSkill(practiceSkills.find(skill => skill.href === this.hash));
+}
+document.getElementById('poly-next-skill').addEventListener('click', reopenCurrentSkill);
+
 const skillList = skillPicker.querySelector('ul');
 for (const skill of practiceSkills) {
   const item = document.createElement('li');
   const link = document.createElement('a');
   link.href = skill.href;
   link.textContent = skill.name;
-  link.addEventListener('click', event => {
-    // Following the current fragment again does not fire hashchange.
-    if (location.hash === skill.href && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-      event.preventDefault();
-      openPracticeSkill(skill);
-    }
-  });
+  link.addEventListener('click', reopenCurrentSkill);
   item.append(link);
   skillList.append(item);
 }
