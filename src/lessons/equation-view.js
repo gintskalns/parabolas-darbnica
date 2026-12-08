@@ -119,15 +119,7 @@ function submitStudentTask(text, field = taskInput, errorBox = taskError) {
 function restoreStudentTask() {
   const skill = practiceSkills.find(item => item.href === location.hash);
   if (skill) {
-    setWorkshopFamily(skill.family);
-    switchPracticeSeries(skill.exercise);
-    if (activeWork().own) returnToPracticeSet();
-    switchPracticeMode('practice');
-    const target = document.getElementById(skill.href.slice(1));
-    if (target instanceof HTMLDetailsElement) target.open = true;
-    const heading = target.querySelector('summary') ?? target;
-    heading.focus({preventScroll:true});
-    target.scrollIntoView({block:'start'});
+    openPracticeSkill(skill);
     return;
   }
   if (restoreSharedRootSet()) return;

@@ -1,5 +1,5 @@
 <section id="poly-practice" class="card" hidden aria-labelledby="poly-practice-title">
-  <h2 id="poly-practice-title">Aprēķini polinoma vērtību punktā</h2>
+  <h2 id="poly-practice-title" tabindex="-1">Aprēķini polinoma vērtību punktā</h2>
   <label for="poly-type">Polinoma vingrinājums</label>
   <select id="poly-type">
     <option value="value">Aprēķini polinoma vērtību punktā</option>

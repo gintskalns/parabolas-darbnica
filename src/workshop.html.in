@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-LfI/pvex7vSXjlkJHMP8vPYKAvteP84UDLnbvi9KO+E='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-fejbq0V7OaK8uuy1C71uPZDrfO6RuQd1q36FR7oN0GU='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -386,6 +386,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 /* @include lessons/hyperbola-sketch.css */
 /* @include lessons/parabola-games.css */
 /* @include lessons/equation.css */
+#skill-picker { margin: 0 0 var(--space-3); }
+#skill-picker summary { padding-block: .5em; }
+#skill-picker ul { margin: 0; padding-inline-start: 1.4em; }
+#skill-picker a { display: inline-block; padding-block: .5em; color: var(--accent-text); }
 #poly-practice { max-width: 38rem; margin-inline: auto; }
 #poly-picker, #poly-root-choices { margin-block:var(--space-2); }
 #poly-root-choices div { display:flex; flex-wrap:wrap; gap:.5rem; }
@@ -744,6 +748,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 </section>
 <footer data-parabola>Aprēķini vienādojumam ax² + bx + c = 0. Pogas “Tuvināt” un “Tālināt” maina mērogu ap (0; 0), bet pēc punktu ietilpināšanas — ap virsotni (ja pieejama), citādi ap skata centru. Pēc skata pārvietošanas mērogs mainās ap pārvietotā skata centru; punktu ietilpināšana aizstāj šo pārvietojumu. Koeficientu atiestatīšana saglabā skatu. “Atjaunot skatu” atgriež sākuma diapazonu, saglabājot koeficientus, x vērtību un precizitāti.</footer>
 </div>
+<details id="skill-picker" class="worked-steps" hidden>
+  <summary>Ko vēlies trenēt?</summary>
+  <ul></ul>
+</details>
 <!-- @include lessons/polynomial-value.html.in -->
 <section id="practice-view" class="practice" aria-labelledby="practice-title">
   <div class="practice-head">
@@ -3671,6 +3679,8 @@ function chooseView(mode) {
  learningAnalytics?.setMode(mode);
  const exploring = mode === 'explore';
  const answerOnly = mode === 'answer';
+ skillPicker.hidden = mode !== 'practice';
+ if (skillPicker.hidden) skillPicker.open = false;
  polynomialExercise.show(polynomialPractice ? mode : null);
  practiceView.hidden = exploring || polynomialPractice;
  notebook.hidden = exploring;
@@ -5106,6 +5116,7 @@ showPowerPoints.addEventListener('change',drawPowerExercise);
 practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include lessons/equation.js
 // @include skills/practice-skills.js
+// @include skills/practice-navigation.js
 // @include lessons/equation-view.js
 // @include lessons/share-root-set.js
 // @include lessons/teacher-tools.js
