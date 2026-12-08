@@ -1,7 +1,0 @@
-# The standalone workshop must have the same bytes on every platform.
-/index.html text eol=lf
-/src/workshop.html.in text eol=lf
-/src/core/decimal.js text eol=lf
-/src/core/quadratic.js text eol=lf
-/src/core/polynomial-parser.js text eol=lf
-/src/lessons/* text eol=lf
