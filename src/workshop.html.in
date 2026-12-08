@@ -193,7 +193,8 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .reserve-text{visibility:hidden}
 @media (max-width:760px){
   [data-family="parabola"] #intercept-roots{min-block-size:3lh}
-  #vertex,#global-extremum,.function-forms #form-factored,.function-forms #form-vertex{min-block-size:2lh}
+  #vertex,#global-extremum{min-block-size:3lh}
+  #form-factored,#form-vertex{min-block-size:2lh}
   [data-family="parabola"] #graph-figure #current-formula{min-block-size:calc(2lh + 12px)}
 }
 #power-table { width:100%; table-layout:fixed; border-spacing:6px; margin:12px 0; }
