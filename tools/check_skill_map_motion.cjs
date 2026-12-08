@@ -33,7 +33,10 @@ for (const width of [375,1200]) test('Skill links and motion controls at '+width
   else { await summary.focus(); await page.keyboard.press('Enter'); }
   assert.ok(await help.locator('p').isVisible());
   assert.equal(await help.locator('p').innerText(),helpText);
-  assert.ok(await help.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().right<=innerWidth));
+  assert.ok(await help.locator('p').evaluate(el=>{
+    const box = el.getBoundingClientRect();
+    return el.scrollWidth<=el.clientWidth+1 && box.left>=0 && box.right<=innerWidth;
+  }));
   await summary.focus(); await page.keyboard.press('Space');
   assert.ok(await help.locator('p').isHidden());
 
