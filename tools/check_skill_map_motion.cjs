@@ -131,6 +131,10 @@ const skillRoutes = [
   ['#prasme=polynomial.behavior','polynomial','behavior','Vai grafiks šķērso x asi vai tai pieskaras?'],
   ['#prasme=polynomial.construction','polynomial','construction','Izveido polinomu pēc saknēm un punkta'],
   ['#prasme=rational.denominator-powers','rational','powers','Salīdzini pakāpes saucējā'],
+  ['#prasme=rational.roots-and-domain','rational','domain','Atrodi saknes un izslēgto x vērtību'],
+  ['#prasme=rational.trip','rational','trip','Cik skolēniem jābrauc ekskursijā?'],
+  ['#prasme=rational.tile','rational','tile','Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?'],
+  ['#prasme=rational.printer','rational','printer','Cik ātram jābūt otrajam printerim?'],
   ['#prasme=hyperbola.sketch','hyperbola','point','Atrodi kļūdu grafikā'],
   ['#prasme=hyperbola.asymptotes','hyperbola','point','Pārbīdi hiperbolu'],
   ['#prasme=hyperbola.intersections','hyperbola','point','Hiperbolas un taisnes krustpunkti']
@@ -240,6 +244,92 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
   await page.goto(shared.href);
   await choice.waitFor({state:'visible'});
   assert.equal(await page.locator('#practice-function').innerText(),'y = x² + 2x + 2');
+});
+
+for (const width of [375,1200]) test('Follow the five rational skills at '+width+' px', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport:{width,height:812}});
+  page.setDefaultTimeout(5000);
+  const el = selector => page.locator(selector);
+  const routes = skillRoutes.filter(([,family]) => family === 'rational');
+  const menu = el('#skill-picker');
+  const next = type => el('[data-next-rational="'+type+'"]');
+  async function arrived(index) {
+    const [hash,,type,title] = routes[index];
+    await page.waitForFunction(text => document.activeElement?.textContent === text,title);
+    assert.equal(new URL(page.url()).hash,hash);
+    assert.equal(await el('#practice-type').inputValue(),type);
+  }
+  async function follow(index) {
+    const link = next(routes[index][2]);
+    assert.match(await link.innerText(),/^Nākamā prasme — /);
+    assert.equal(await link.getAttribute('href'),routes[index+1][0]);
+    await link.click();
+    await arrived(index+1);
+  }
+  await page.goto(new URL(routes[0][0],url).href);
+  await arrived(0);
+  await menu.locator('summary').click();
+  const links = menu.getByRole('link',{name:/^Racionāla funkcija · /});
+  assert.deepEqual(await links.evaluateAll(items => items.map(a => a.hash)),routes.map(([hash]) => hash));
+  await menu.locator('summary').click();
+  assert.ok(await next('powers').isHidden());
+  const cells = el('#power-table input');
+  for (const [i,value] of ['2','2','−1','1'].entries()) await cells.nth(i).fill(value);
+  await el('#practice-check').click();
+  await follow(0);
+
+  const roots = el('#practice-answer'), excluded = el('#excluded-answer');
+  const grade = el('#practice-feedback'), progress = el('#set-progress');
+  assert.equal(await el('#domain-equation').innerText(),'y = x − 4/x');
+  await roots.fill('−2; 2');
+  await excluded.fill('2');
+  await el('#practice-check').click();
+  assert.match(await grade.innerText(),/Saknes ir pareizas. Pārbaudi izslēgto x vērtību/);
+  assert.ok(await next('domain').isHidden());
+  assert.equal(await progress.innerText(),'Atrisināti 0 no 4');
+  await excluded.fill('0');
+  await el('#practice-check').click();
+  async function verifySavedRoots() {
+    assert.equal(await roots.inputValue(),'−2; 2');
+    assert.equal(await excluded.inputValue(),'0');
+    assert.equal(await grade.innerText(),'Pareizi!');
+    assert.equal(await progress.innerText(),'Atrisināti 1 no 4');
+  }
+  await verifySavedRoots();
+  await follow(1);
+  await menu.locator('summary').click();
+  await menu.locator('a[href="'+routes[1][0]+'"]').click();
+  await arrived(1);
+  await verifySavedRoots();
+  await page.reload();
+  await arrived(1);
+  await verifySavedRoots();
+  await el('#practice-check').click();
+  await verifySavedRoots();
+  await follow(1);
+
+  for (const [i,input,answer] of [[2,'trip-size','20'],[3,'tile-side','0,5'],[4,'printer-hours','12']]) {
+    const type = routes[i][2];
+    const action = i===4 ? el('#return-to-skills') : next(type);
+    assert.ok(await action.isHidden());
+    await el('#'+input).fill(answer);
+    await el('#'+input).press('Enter');
+    assert.ok(await action.isVisible());
+    assert.ok(await el('#'+type+'-result svg').isVisible());
+    assert.ok(await el('#'+type+'-limit').isVisible());
+    if (i<4) await follow(i);
+  }
+  await el('#return-to-skills').click();
+  assert.ok(await menu.evaluate(details => details.open));
+  assert.equal(await el(':focus').innerText(),'Ko vēlies trenēt?');
+  await menu.locator('summary').click();
+  await el('#practice-type').selectOption('domain');
+  assert.equal(new URL(page.url()).hash,routes[1][0]);
+  await page.reload();
+  await arrived(1);
+  await verifySavedRoots();
 });
 
 for (const width of [375,1200]) test('Follow the five polynomial skills at '+width+' px', async t => {

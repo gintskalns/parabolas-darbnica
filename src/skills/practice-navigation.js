@@ -39,14 +39,23 @@ function reopenCurrentSkill(event) {
 }
 document.getElementById('poly-next-skill').addEventListener('click', reopenCurrentSkill);
 
-// Each lesson reveals its link only after its own final check succeeds.
-for (const link of document.querySelectorAll('[data-next-hyperbola]')) {
-  const index = hyperbolaSkills.findIndex(skill => skill.exercise === link.dataset.nextHyperbola);
-  const next = hyperbolaSkills[index + 1];
-  link.href = next.href;
-  link.textContent = 'Nākamā prasme — ' + next.name;
-  link.addEventListener('click', reopenCurrentSkill);
+// The link order comes from the same skill list as the picker.
+function bindNextSkills(skills, attribute) {
+  for (const link of document.querySelectorAll('[' + attribute + ']')) {
+    const index = skills.findIndex(skill => skill.exercise === link.getAttribute(attribute));
+    const next = skills[index + 1];
+    link.href = next.href;
+    link.textContent = 'Nākamā prasme — ' + next.name;
+    link.addEventListener('click', reopenCurrentSkill);
+  }
 }
+bindNextSkills(hyperbolaSkills, 'data-next-hyperbola');
+bindNextSkills(rationalSkills, 'data-next-rational');
+
+document.getElementById('return-to-skills').addEventListener('click', () => {
+  skillPicker.open = true;
+  skillPicker.querySelector('summary').focus();
+});
 
 for (const skill of hyperbolaSkills) {
   const dialog = document.getElementById(skill.target).closest('dialog');

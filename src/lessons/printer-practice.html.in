@@ -8,6 +8,7 @@
   </form>
   <p id="printer-feedback" role="status"></p>
   <div id="printer-result" hidden>
+    <div data-guided><button type="button" id="return-to-skills">Atgriezties prasmju izvēlnē</button></div>
     <ol class="example-steps" id="printer-steps">
       <li>Abi printeri stundā paveic 1/4 darba. Pirmais stundā paveic 1/6 darba.</li>
       <li>Otrais stundā paveic 1/4 − 1/6 = 1/12 darba.</li>
