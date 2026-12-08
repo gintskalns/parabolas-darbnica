@@ -1,0 +1,27 @@
+<section class="card application-card rational-practice" id="tile-practice" aria-labelledby="practice-title" hidden>
+  <p>6 m × 6 m terasi pilnībā noklāj ar 144 vienādām kvadrātveida plāksnēm. Tās liek taisnās rindās paralēli terases malām, bez griešanas. Šuvju platumu neņem vērā. Kāds ir vienas plāksnes malas garums metros?</p>
+  <form>
+    <label for="tile-side">Plāksnes malas garums (m)</label>
+    <input id="tile-side" type="text" inputmode="decimal" maxlength="128" autocomplete="off">
+    <button type="submit" class="primary-action">Pārbaudīt</button>
+  </form>
+  <p id="tile-feedback" role="status"></p>
+  <div id="tile-result" hidden>
+    <ol class="example-steps" id="tile-steps">
+      <li>Kvadrātveida terasei rindu skaits ir vienāds ar plākšņu skaitu katrā rindā. Tā kā 12 × 12 = 144, gar 6 m malu ietilpst 12 plāksnes.</li>
+      <li>Vienas plāksnes malas garums ir 6 ÷ 12 = 0,5 m. Tātad tās izmēri ir 0,5 m × 0,5 m.</li>
+    </ol>
+    <figure>
+      <p class="formula" id="tile-equation"></p>
+      <svg viewBox="0 0 350 280" role="img" aria-labelledby="tile-title tile-reading">
+        <title id="tile-title">Plākšņu skaits atkarībā no malas garuma</title>
+        <g id="tile-grid"></g>
+        <g id="tile-axes" fill="var(--axis-label)" font-size="16"></g>
+        <g id="tile-points" font-size="17"></g>
+      </svg>
+      <figcaption id="tile-reading">Punkts (0,5; 144) nozīmē, ka plāksnes mala ir 0,5 m un visai terasei vajag 144 plāksnes. Katrs punkts rāda malas garumu, ar kuru rindā ietilpst vesels plākšņu skaits.</figcaption>
+    </figure>
+  </div>
+  <button type="button" class="work-button" id="tile-save" disabled>Saglabāt mēģinājumu</button>
+  <span id="tile-save-status" role="status"></span>
+</section>
