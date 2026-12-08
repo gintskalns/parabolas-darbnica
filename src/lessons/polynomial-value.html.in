@@ -18,6 +18,21 @@
   </div>
   <button type="button" class="work-button" id="poly-return" hidden>Atgriezties pie komplekta</button>
   <p class="formula" id="poly-practice-formula"></p>
+    <details class="worked-steps" data-reference="value" hidden>
+      <summary>Špikeris · negatīva argumenta ievietošana</summary>
+      <p>Katra x vietā ievieto argumentu iekavās. Vispirms aprēķini pakāpes, pēc tam reizinājumus un summu.</p>
+      <p><strong>Piemērs.</strong> Ja g(x) = x² + 5x, tad g(−4) = (−4)² + 5 · (−4) = 16 − 20 = −4.</p>
+    </details>
+    <details class="worked-steps" data-reference="roots behavior multiplicity" hidden>
+      <summary>Špikeris · reizinātāji, saknes un grafiks</summary>
+      <p>Ja (x − r) reizinājumā atkārtojas tieši m reizes, tad r ir m-kārtīga sakne. Ja m ir pāra skaitlis, grafiks pie r pieskaras x asij, bet, ja m ir nepāra skaitlis, tas asi šķērso.</p>
+      <p><strong>Piemērs.</strong> Grafikam g(x) = (x − 4)²(x + 5) sakne 4 ir divkārša — tur grafiks pieskaras x asij. Sakne −5 ir vienkārša — tur grafiks asi šķērso.</p>
+    </details>
+    <details class="worked-steps" data-reference="construction" hidden>
+      <summary>Špikeris · no saknes līdz reizinātājam</summary>
+      <p>Saknei r ar daudzkārtību m atbilst reizinātājs (x − r) pakāpē m. Lai atrastu koeficientu a, ievieto dotā punkta koordinātas.</p>
+      <p><strong>Piemērs.</strong> Vienkārša sakne −5 un divkārša sakne 4 dod g(x) = a(x + 5)(x − 4)². Ja grafiks iet caur (5; 30), tad 30 = a · 10 · 1, tātad a = 3.</p>
+    </details>
   <form id="poly-value-form">
     <fieldset id="poly-construction" hidden>
       <legend>Izvēlies reizinātājus un nosaki a</legend>
