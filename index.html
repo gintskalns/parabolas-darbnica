@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-qqvdS0we2Zup2DiIKFr4MyG7UE36cF9vVrnvupiednc='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-iim/M1ojVB5F0gv959nowRiRST6ucPiytxpOUxKLomM='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -189,6 +189,13 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .form-expression .form-number-wide{word-break:break-all}
 .form-expression .form-number-whole{white-space:pre}
 .function-forms .form-note{color:var(--muted)}
+/* Keep optional text in the line layout at its actual font and available width. */
+.reserve-text{visibility:hidden}
+@media (max-width:760px){
+  [data-family="parabola"] #intercept-roots{min-block-size:3lh}
+  #vertex,#global-extremum,.function-forms #form-factored,.function-forms #form-vertex{min-block-size:2lh}
+  [data-family="parabola"] #graph-figure #current-formula{min-block-size:calc(2lh + 12px)}
+}
 #power-table { width:100%; table-layout:fixed; border-spacing:6px; margin:12px 0; }
 #power-table th { text-align:left; }
 #power-table td { vertical-align:top; }
@@ -1052,9 +1059,9 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <dt>Vispārīgā forma</dt>
   <dd><p>Tajā redzami koeficienti a, b un c.</p><p id="form-general" class="form-expression"></p></dd>
   <dt>Reizinātāju forma</dt>
-  <dd><p>Tajā redzamas funkcijas reālās saknes.</p><p id="form-factored" class="form-expression"></p><p id="form-factored-note" class="form-note" hidden></p></dd>
+  <dd><p>Tajā redzamas funkcijas reālās saknes.</p><p id="form-factored" class="form-expression"></p><p id="form-factored-note" class="form-note reserve-text"></p></dd>
   <dt>Virsotnes forma</dt>
-  <dd><p>Tajā redzamas virsotnes koordinātas V(h; k).</p><p id="form-vertex" class="form-expression"></p><p id="form-vertex-note" class="form-note" hidden></p></dd>
+  <dd><p>Tajā redzamas virsotnes koordinātas V(h; k).</p><p id="form-vertex" class="form-expression"></p><p id="form-vertex-note" class="form-note reserve-text"></p></dd>
  </dl>
 </section>
 <details id="worked-steps" class="worked-steps">
@@ -2468,7 +2475,12 @@ function updateExtrema(a,b,c,analysis){
  extremum.textContent='Globālais '+(a>0?'minimums':'maksimums')+': '+displayNumber(yv)+' pie x = '+displayNumber(xv)+'.';
  note.textContent='Ekstrēms attiecas uz visiem x ∈ ℝ, ne tikai uz redzamo grafika logu.';
  if(!Number.isFinite(xv)||!Number.isFinite(yv)){numericWarning();note.textContent+=' Šiem koeficientiem virsotnes aprēķins pārsniedz skaitlisko precizitāti; izvēlies mazākas koeficientu absolūtās vērtības.';}
- else if(!inside(xv,yv)){note.textContent+=' Virsotne atrodas ārpus redzamā grafika loga.';}
+ else {
+  const outsideNote=document.createElement('span');
+  outsideNote.textContent=' Virsotne atrodas ārpus redzamā grafika loga.';
+  outsideNote.classList.toggle('reserve-text',inside(xv,yv));
+  note.append(outsideNote);
+ }
  return [xv,yv];
 }
 function showRoots(values){roots.replaceChildren();if(values.some(value=>!Number.isFinite(value))){roots.textContent='Sakņu aprēķins pārsniedz skaitliskās robežas.';numericWarning();return;}values.sort((x,y)=>x-y).forEach(value=>{const span=document.createElement('span');span.className='root-value';span.dataset.value=String(value);span.textContent=displayNumber(value);roots.append(span);});}
@@ -2884,8 +2896,8 @@ window.addEventListener('resize',()=>[generalForm,factoredForm,vertexForm].forEa
 function setForm(target,note,expression,message=''){
  target.textContent=expression;
  wrapFormExpression(target);
- note.textContent=message;
- note.hidden=!message;
+ note.textContent=message || approximateFormNote;
+ note.classList.toggle('reserve-text',!message);
 }
 function formShift({decimal,text}){
  if(decimal.n===0n)return 'x';
