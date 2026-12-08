@@ -186,8 +186,8 @@ test('Polynomial exercise sets survive mode changes and reloads independently of
     assert.deepEqual(await signatures(), initial);
     assert.equal(await answer.inputValue(), '');
     assert.equal(await point.count(), 0);
-    await check('−10');
-    assert.equal(await feedback.innerText(), 'Ievieto −2 abās x vietās un pievērs uzmanību mīnusam pirms otrā x.');
+    await check('10');
+    assert.equal(await feedback.innerText(), 'Nepareizi. Vari mēģināt vēlreiz.\nIevieto −2 abās x vietās un pievērs uzmanību mīnusam pirms otrā x.');
     assert.equal(await progress.innerText(), 'Atrisināti 0 no 4');
     assert.equal(await worked.innerText(), '');
     await check('−6');
@@ -431,7 +431,7 @@ test('Polynomial root choices, tangent and notebook retry survive mode switches 
     async function toggle(i) { await boxes.nth(i).press('Space'); }
     for (const i of [0,1,3]) await toggle(i);
     await check.press('Enter');
-    assert.equal(await feedback.innerText(),'f(2) = 2³ − 2 = 6. Saknē funkcijas vērtība ir 0. Atrodi vēl vienu sakni.');
+    assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nPareizi atzīmētās saknes: −1; 0. f(2) = 2³ − 2 = 6. Saknē funkcijas vērtība ir 0. Atrodi vēl vienu sakni.');
     assert.deepEqual(await selected(),['−1','0','2']);
     await page.locator('#poly-save').click();
     assert.match(await progress.innerText(),/0 no 4/);

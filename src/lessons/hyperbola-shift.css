@@ -20,5 +20,4 @@
 .shift-fields input { width: 100%; }
 .shift-fields input[aria-invalid="true"] { border-color: var(--incorrect-border); }
 #shift-feedback p:empty { display: none; }
-#shift-feedback strong { color: var(--correct-text); }
 #shift-lesson .worked-steps { margin: .65em 0; }

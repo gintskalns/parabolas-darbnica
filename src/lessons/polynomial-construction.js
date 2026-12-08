@@ -38,15 +38,16 @@ const polynomialConstruction = (() => {
   const {first,second,number} = unpack(raw);
   return 'Vienkāršās saknes reizinātājs: '+(first || '—')+' · Divkāršās saknes reizinātājs: '+(second || '—')+' · a = '+(number || '—');
  }
- function assess(raw) {
+ function assess(raw,guided = true) {
   const {first,second,number} = unpack(raw);
   if (!first) return {status:'invalid',hint:'Izvēlies reizinātāju pie saknes −2.'};
-  if (first !== factor(root)) return {status:'incorrect',hint:'Ievieto −2 izvēlētajā reizinātājā '+first+'. Vai iznāk nulle?'};
+  if (first !== factor(root)) return {status:'incorrect',hint:guided ? 'Ievieto −2 izvēlētajā reizinātājā '+first+'. Vai iznāk nulle?' : 'Pārbaudi vienkāršās saknes reizinātāju.'};
   if (!second) return {status:'invalid',hint:'Izvēlies reizinātāju pie divkāršās saknes 1.'};
-  if (second !== factor(repeated)+'²') return {status:'incorrect',hint:'Ievieto 1 izvēlētajā reizinātājā. Divkāršajai saknei reizinātājs ir kvadrātā. Vai iznāk nulle?'};
+  if (second !== factor(repeated)+'²') return {status:'incorrect',hint:'Pirmais reizinātājs ir pareizs. '+(guided ? 'Ievieto 1 izvēlētajā reizinātājā. Divkāršajai saknei reizinātājs ir kvadrātā. Vai iznāk nulle?' : 'Pārbaudi divkāršās saknes reizinātāju.')};
   try {
    const a = parsePracticeNumber(number);
    if (practiceNumberEquals(a,parseDecimal(String(correctScale)))) return {status:'correct'};
+   if (!guided) return {status:'incorrect',hint:'Abi reizinātāji ir pareizi. Pārbaudi a vērtību.'};
    const height = formatPracticeRatio(decimalTimes(a,BigInt(unitHeight)),a.denominator ?? 1n).replace('.',',');
    return {status:'incorrect',hint:'Abi reizinātāji ir pareizi. Ar tavu a vērtību f(0) = '+height+', bet dotajam punktam vajag −4. Izlabo a.'};
   } catch {

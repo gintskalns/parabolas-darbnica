@@ -174,7 +174,7 @@ document.getElementById('equation-answer-form').addEventListener('submit',event=
   event.preventDefault();
   if (!activeEquation) return;
   const result = assessStudentEquation(activeEquation,answerKind.value,equationAnswer.value);
-  equationFeedback.textContent = result.hint || feedbackMessages[result.status];
+  renderAnswerFeedback(equationFeedback, result.status, result.status === 'empty' ? 'Ievadi saknes vai izvēlies citu atbildes veidu.' : result.hint);
 });
 answerKind.addEventListener('change',()=>{
   equationAnswer.disabled = answerKind.value!=='roots';

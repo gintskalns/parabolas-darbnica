@@ -87,7 +87,7 @@ for (const width of [375,1200]) test('Three point controls at '+width+' px', asy
     await page.locator('#practice-check').click();
   }
   await grade('1');
-  assert.equal(await feedback.innerText(),'Viena sakne ir pareiza. Pārbaudi otru.');
+  assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nViena sakne ir pareiza. Pārbaudi otru.');
   const labels = page.locator('#student-points g text:visible');
   assert.deepEqual(await labels.allTextContents(),['(1; 0)']);
   async function onCurve() {

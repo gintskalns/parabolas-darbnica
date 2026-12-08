@@ -14,12 +14,16 @@ const openSketchLesson = (() => {
   }
   repair.addEventListener('submit', event => {
     event.preventDefault();
+    if (!repair.elements['sketch-fix'].value) {
+      renderAnswerFeedback(repairResult, 'empty', 'Izvēlies skices labojumu.');
+      return;
+    }
     if (repair.elements['sketch-fix'].value !== 'remove') {
-      repairResult.textContent = 'Pie x = 0 funkcija nav definēta. Kas šķērso y asi?';
+      renderAnswerFeedback(repairResult, 'incorrect', 'Pie x = 0 funkcija nav definēta. Kas šķērso y asi?');
       return;
     }
     drawSketch(wrongGraph, correctSketch === 'A' ? 'B' : 'A', false);
-    repairResult.textContent = 'Izlabots! Pie y ass zari ir atdalīti.';
+    renderAnswerFeedback(repairResult, 'correct', 'Izlabots! Pie y ass zari ir atdalīti.');
     repair.querySelector('button').disabled = true;
     repair.querySelector('select').disabled = true;
   });
@@ -57,12 +61,12 @@ const openSketchLesson = (() => {
     event.preventDefault();
     const sketch = form.elements.sketch.value;
     const reason = form.elements.reason.value;
-    if (!sketch) feedback.textContent = 'Izvēlies skici A vai B.';
-    else if (sketch !== correctSketch) feedback.textContent = 'Apskati vietu, kur līnija šķērso y asi. Kāda tur ir x vērtība?';
-    else if (!reason) feedback.textContent = 'Skice ir pareiza. Izvēlies arī pamatojumu.';
-    else if (reason !== 'division') feedback.textContent = 'Skice ir pareiza. Pārbaudi, vai 2 var dalīt ar 0.';
+    if (!sketch) renderAnswerFeedback(feedback, 'empty', 'Izvēlies skici A vai B.');
+    else if (sketch !== correctSketch) renderAnswerFeedback(feedback, 'incorrect', 'Apskati vietu, kur līnija šķērso y asi. Kāda tur ir x vērtība?');
+    else if (!reason) renderAnswerFeedback(feedback, 'empty', 'Skice ir pareiza. Izvēlies arī pamatojumu.');
+    else if (reason !== 'division') renderAnswerFeedback(feedback, 'incorrect', 'Skice ir pareiza. Pārbaudi, vai 2 var dalīt ar 0.');
     else {
-      feedback.textContent = 'Pareizi!';
+      renderAnswerFeedback(feedback, 'correct', 'Pareizi!');
       example.hidden = false;
       repair.hidden = false;
       // Keep the original answer while the student edits the other drawing.

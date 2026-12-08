@@ -17,7 +17,7 @@
     </div>
     <button class="primary-action" type="submit">Pārbaudīt</button>
     <div role="status" id="shift-feedback">
-      <p id="shift-x-note"></p><p id="shift-y-note"></p><strong id="shift-verdict"></strong>
+      <p id="shift-verdict"></p><p id="shift-x-note"></p><p id="shift-y-note"></p>
     </div>
   </form>
   <details class="worked-steps" id="shift-solution">

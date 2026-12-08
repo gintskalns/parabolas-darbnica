@@ -74,7 +74,7 @@ test('Predict how a cubic meets the axis and retain both checked attempts', asyn
       assert.ok(hint.includes(sign > 0 ? 'f(0) = 2 un f(2) = 4 ar f(1) = 0' : 'f(0) = −2 un f(2) = −4 ar f(1) = 0'));
       if (slot === 0) await save.click();
       await short.click(); await check.click();
-      assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.');
+      assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nPie x = −2 izvēle ir pareiza. Pie x = 1 pārbaudi izvēli.');
       await touch.press('Space');
       assert.ok(await first.isChecked());
       await check.press('Enter');
@@ -161,12 +161,12 @@ test('Compare multiplicities, correct only B and reopen both attempts', async t 
     }
     await choices.last().selectOption('touch');
     await check.click();
-    assert.equal(await feedback.innerText(),'A — pareizi. B — Kad x pāriet no 0,5 uz 1,5, kā mainās (x − 1)³ zīme?');
+    assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nA — pareizi. B — Kad x pāriet no 0,5 uz 1,5, kā mainās (x − 1)³ zīme?');
     assert.ok(await page.locator('#poly-curve').isHidden());
     await save.click();
     await short.click();
     await check.click();
-    assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.');
+    assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nA — pareizi. B — pārbaudi grafika uzvedību.');
     await choices.last().selectOption('cross');
     assert.deepEqual(await answers(),right);
     await check.click();
@@ -257,7 +257,7 @@ test('Build a cubic from roots and a point, correct its scale and preserve both 
     await save.click();
     await short.click();
     await check.click();
-    assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.');
+    assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nAbi reizinātāji ir pareizi. Pārbaudi a vērtību.');
     // Exercise both minus spellings and check that editing a leaves the factors intact.
     const entered = width === 375 ? '−2' : '-2';
     await scale.fill(entered);

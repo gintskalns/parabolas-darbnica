@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aGavxT0Wdpn/bpTet+U7lmuEDEaxWF5qTT/lO5TZrBU='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tNwzgAVudsqqxfQG97RUDKZAMfarc2lWr5oe5p2T9fE='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Matricu darbnīca · 2×2 reizināšana</title>
@@ -203,8 +203,14 @@
     .button-secondary:hover { background: #dfece0; }
     .button-reset { background: transparent; color: var(--muted); border-color: transparent; }
     .button-reset:hover { background: #ecefe5; }
-    .feedback:not(:empty) { margin-top: 17px; padding: 12px 14px; border-radius: 8px; background: #f0f2e9; color: var(--ink); font-size: .89rem; }
-    .feedback.success { background: var(--right-bg); color: var(--right-ink); }
+    .feedback:not(:empty) { margin-top: 12px; padding: 9px 12px; border-left: 3px solid; border-radius: 4px; background: #fff3d4; color: #613e00; }
+    .feedback[data-state="incorrect"] { background: var(--wrong-bg); color: var(--wrong-ink); }
+    @media (prefers-color-scheme: dark) {
+      .feedback[data-state="correct"] { --right-ink: #b4f3ce; --right-bg: #18392e; }
+      .feedback[data-state="incorrect"] { --wrong-ink: #ffc5c6; --wrong-bg: #45282d; }
+      .feedback[data-state="input"] { color: #ffdfa5; background: #3e3421; }
+    }
+    .feedback[data-state="correct"] { background: var(--right-bg); color: var(--right-ink); }
     .feedback p { font-weight: 650; }
     .feedback ul { margin: 5px 0 0; padding-left: 1.2rem; }
     .steps { overflow: hidden; }
@@ -420,7 +426,7 @@
 
     function clearFeedback() {
       feedback.replaceChildren();
-      feedback.classList.remove('success');
+      delete feedback.dataset.state;
     }
 
     const messages = {
@@ -444,6 +450,7 @@
       clearFeedback();
       const issues = document.createElement('ul');
       let correct = 0;
+      let wrong = false;
       inputs.forEach((input, index) => {
         const value = input.value.trim().replace(/^−/, '-');
         const [row, column] = coordinates(index);
@@ -454,6 +461,7 @@
         else if (Number(value) !== left + right) state = 'wrong';
 
         input.dataset.state = state;
+        if (state === 'wrong') wrong = true;
         if (state === 'right') {
           correct++;
           input.removeAttribute('aria-invalid');
@@ -472,8 +480,12 @@
       const message = document.createElement('p');
       if (correct === inputs.length) {
         message.textContent = 'Pareizi! Visi 4 matricas C elementi ir aprēķināti.';
-        feedback.classList.add('success');
+        feedback.dataset.state = 'correct';
       } else {
+        feedback.dataset.state = wrong ? 'incorrect' : 'input';
+        const verdict = document.createElement('p');
+        verdict.textContent = wrong ? 'Nepareizi. Vari mēģināt vēlreiz.' : 'Ievadi veselus skaitļus atzīmētajās šūnās.';
+        feedback.append(verdict);
         message.textContent = 'Pareizi: ' + correct + ' no 4. Pārskati atzīmētās šūnas.';
       }
       feedback.append(message);

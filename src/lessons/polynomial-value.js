@@ -147,13 +147,14 @@ const polynomialExercise = (() => {
   });
   predictions.replaceChildren(...groups);
  }
- function explainBehavior(task, correct) {
+ function explainBehavior(task, correct, guided = true) {
   const selected = response().split(';');
   return behaviorAtRoots(task).map(({root,step,left,right,expected},i) => {
    const n = exampleNumber(root);
    if (correct) return 'Pie x = ' + n + (expected === 'cross' ? ' funkcijas vērtība maina zīmi.' :
     ' abās pusēs funkcijas vērtība ir ' + (left > 0 ? 'pozitīva.' : 'negatīva.'));
    if (selected[i] === expected) return 'Pie x = ' + n + ' izvēle ir pareiza.';
+   if (!guided) return 'Pie x = ' + n + ' pārbaudi izvēli.';
    return 'Pie x = ' + n + ' salīdzini f(' + exampleNumber(root-step) + ') = ' + exampleNumber(left) +
     ' un f(' + exampleNumber(root+step) + ') = ' + exampleNumber(right) + ' ar f(' + n + ') = 0. Vai zīme mainās?';
   }).join(' ');
@@ -168,6 +169,7 @@ const polynomialExercise = (() => {
    return roots.every(({expected},i) => selected[i] === expected) ? 'correct' : 'incorrect';
   }
   if (task.candidates) {
+   if (!response()) return 'invalid';
    const expected = rootsOf(task).map(exampleNumber).join('; ');
    return response() === expected ? 'correct' : 'incorrect';
   }
@@ -225,29 +227,38 @@ const polynomialExercise = (() => {
   saveButton.disabled = status === 'idle' || storedIds.has(savedId);
   saveStatus.textContent = viewing ? 'Saglabātais mēģinājums.' :
    storedIds.has(savedId) ? 'Mēģinājums saglabāts sadaļā «Mani risinājumi».' : '';
-  feedback.textContent = '';
-  if (status === 'correct') feedback.textContent = 'Pareizi!';
-  if (status === 'invalid') feedback.textContent = constructing ? polynomialConstruction.assess(response()).hint : pair ? polynomialMultiplicity.assess(response(),behaviorAtRoots).hint : current.behavior ? 'Izvēlies atbildi pie katras saknes.' : 'Ievadi skaitlisku atbildi.';
+  let detail = '';
+  if (status === 'invalid') {
+   if (constructing) detail = polynomialConstruction.assess(response()).hint;
+   else if (pair) detail = polynomialMultiplicity.assess(response(),behaviorAtRoots).hint;
+   else if (current.behavior) detail = 'Izvēlies atbildi pie katras saknes.';
+   else detail = candidates ? 'Atzīmē iespējamās saknes.' : 'Ievadi skaitlisku atbildi.';
+  }
   if (status === 'incorrect') {
-   if (mode === 'answer') feedback.textContent = feedbackMessages.incorrect;
-   else if (constructing) feedback.textContent = polynomialConstruction.assess(response()).hint;
-   else if (pair) feedback.textContent = polynomialMultiplicity.assess(response(),behaviorAtRoots).hint;
-   else if (current.behavior) feedback.textContent = explainBehavior(current,false);
+   if (constructing) detail = polynomialConstruction.assess(response(),mode !== 'answer').hint;
+   else if (pair) detail = polynomialMultiplicity.assess(response(),behaviorAtRoots,mode !== 'answer').hint;
+   else if (current.behavior) detail = explainBehavior(current,false,mode !== 'answer');
    else if (candidates) {
     const wrong = candidates.find(n => selected.includes(exampleNumber(n)) && polynomialValue(coefficients,n) !== 0);
-    const missing = rootsOf(current).filter(n => !selected.includes(exampleNumber(n))).length;
+    const expected = rootsOf(current).map(exampleNumber);
+    const missing = expected.filter(n => !selected.includes(n)).length;
     const hint = [];
-    if (wrong !== undefined) {
+    const right = selected.filter(n => expected.includes(n));
+    if (right.length) hint.push('Pareizi atzīmētās saknes: ' + right.join('; ') + '.');
+    if (wrong !== undefined && mode !== 'answer') {
      const n = exampleNumber(wrong);
      const operand = wrong < 0 ? '(' + n + ')' : n;
      hint.push('f(' + n + ') = ' + polynomialText(decimals,false,operand) + ' = ' + exampleNumber(polynomialValue(coefficients,wrong)) + '. Saknē funkcijas vērtība ir 0.');
     }
+    if (wrong !== undefined && mode === 'answer') hint.push('Pārbaudi atzīmēto ' + exampleNumber(wrong) + '.');
     if (missing) hint.push(missing === 1 ? 'Atrodi vēl vienu sakni.' : 'Atrodi vēl ' + missing + ' saknes.');
-    feedback.textContent = hint.join(' ');
+    detail = hint.join(' ');
    }
-   else if (x === -2 && sameEquation(coefficients, catalogue[0][0])) feedback.textContent = 'Ievieto −2 abās x vietās un pievērs uzmanību mīnusam pirms otrā x.';
-   else feedback.textContent = 'Ievieto ' + xText + ' katra x vietā formulā ' + polynomialText(decimals) + '. Vispirms aprēķini pakāpi.';
+   else if (mode === 'answer') detail = '';
+   else if (x === -2 && sameEquation(coefficients, catalogue[0][0])) detail = 'Ievieto −2 abās x vietās un pievērs uzmanību mīnusam pirms otrā x.';
+   else detail = 'Ievieto ' + xText + ' katra x vietā formulā ' + polynomialText(decimals) + '. Vispirms aprēķini pakāpi.';
   }
+  renderAnswerFeedback(feedback, status, detail);
   updateSetCounter(state.solved.length, state.set.length);
   worked.textContent = '';
   points.replaceChildren();
