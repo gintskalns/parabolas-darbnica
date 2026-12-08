@@ -20,18 +20,34 @@
   <p class="formula" id="poly-practice-formula"></p>
     <details class="worked-steps" data-reference="value" hidden>
       <summary>Špikeris · negatīva argumenta ievietošana</summary>
-      <p>Katra x vietā ievieto argumentu iekavās. Vispirms aprēķini pakāpes, pēc tam reizinājumus un summu.</p>
-      <p><strong>Piemērs.</strong> Ja g(x) = x² + 5x, tad g(−4) = (−4)² + 5 · (−4) = 16 − 20 = −4.</p>
+      <p>Negatīvu skaitli ievieto iekavās katrā vietā, kur formulā ir x.</p>
+      <p><strong>Piemērs.</strong> Aprēķini g(−4), ja g(x) = x² + 5x.</p>
+      <ol>
+        <li>Abu x vietā ieraksti −4. Iegūsti g(−4) = (−4)² + 5 · (−4).</li>
+        <li>Aprēķini katru locekli. Kvadrāts ir (−4) · (−4) = 16, bet reizinājums ir 5 · (−4) = −20.</li>
+        <li>Saskaiti rezultātus. Iegūsti g(−4) = 16 + (−20) = −4.</li>
+      </ol>
     </details>
     <details class="worked-steps" data-reference="roots behavior multiplicity" hidden>
       <summary>Špikeris · reizinātāji, saknes un grafiks</summary>
-      <p>Ja (x − r) reizinājumā atkārtojas tieši m reizes, tad r ir m-kārtīga sakne. Ja m ir pāra skaitlis, grafiks pie r pieskaras x asij, bet, ja m ir nepāra skaitlis, tas asi šķērso.</p>
-      <p><strong>Piemērs.</strong> Grafikam g(x) = (x − 4)²(x + 5) sakne 4 ir divkārša — tur grafiks pieskaras x asij. Sakne −5 ir vienkārša — tur grafiks asi šķērso.</p>
+      <p>Ja kāds reizinātājs ir nulle, viss reizinājums ir nulle. Saknes daudzkārtība parāda, cik reižu atkārtojas tai atbilstošais reizinātājs.</p>
+      <p><strong>Piemērs.</strong> Izpēti g(x) = (x − 4)²(x + 5).</p>
+      <ol>
+        <li>No x − 4 = 0 iegūsti sakni 4. Kvadrāts nozīmē (x − 4) · (x − 4), tāpēc 4 ir divkārša sakne.</li>
+        <li>No x + 5 = 0 iegūsti sakni −5. Šis reizinātājs formulā ir vienu reizi, tāpēc −5 ir vienkārša sakne.</li>
+        <li>Pie 4 kvadrāts paliek pozitīvs abpus saknei, tāpēc grafiks pieskaras x asij. Pie −5 reizinātājs x + 5 maina zīmi, tāpēc grafiks asi šķērso.</li>
+      </ol>
+      <p>Arī citām polinoma saknēm darbojas tas pats likums. Pie pāra daudzkārtības grafiks paliek vienā ass pusē, pie nepāra daudzkārtības tas pāriet otrā pusē.</p>
     </details>
     <details class="worked-steps" data-reference="construction" hidden>
       <summary>Špikeris · no saknes līdz reizinātājam</summary>
-      <p>Saknei r ar daudzkārtību m atbilst reizinātājs (x − r) pakāpē m. Lai atrastu koeficientu a, ievieto dotā punkta koordinātas.</p>
-      <p><strong>Piemērs.</strong> Vienkārša sakne −5 un divkārša sakne 4 dod g(x) = a(x + 5)(x − 4)². Ja grafiks iet caur (5; 30), tad 30 = a · 10 · 1, tātad a = 3.</p>
+      <p>Trešās pakāpes polinomam ar vienu vienkāršu un vienu divkāršu sakni vari uzrakstīt visus trīs reizinātājus. Dotais grafika punkts palīdz atrast skaitli a, ar kuru reizina to reizinājumu.</p>
+      <p><strong>Piemērs.</strong> Saknes ir −5 (vienkārša) un 4 (divkārša). Grafiks iet caur punktu (5; 30).</p>
+      <ol>
+        <li>Saknei −5 atbilst x − (−5) = x + 5. Saknei 4 divreiz ņem x − 4. Kopā iegūsti g(x) = a(x + 5)(x − 4)².</li>
+        <li>Punkts (5; 30) nozīmē, ka g(5) = 30. Ievieto koordinātas un iegūsti 30 = a · (5 + 5) · (5 − 4)² = a · 10 · 1.</li>
+        <li>Izdali abas puses ar 10. Iegūsti a = 30 ÷ 10 = 3. Meklētais polinoms ir g(x) = 3(x + 5)(x − 4)².</li>
+      </ol>
     </details>
   <form id="poly-value-form">
     <fieldset id="poly-construction" hidden>

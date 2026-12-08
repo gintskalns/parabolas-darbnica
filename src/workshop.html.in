@@ -874,6 +874,12 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <li>Pārbaudi katru atrasto x, ievietojot to sākotnējā vienādojumā. Jāiegūst 0.</li>
       </ol>
       <p>Virsotne V(xᵥ;&nbsp;yᵥ). Aprēķini <math displaystyle="true"><msub><mi>x</mi><mi>v</mi></msub><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>, tad ievieto šo x vērtību funkcijā, lai iegūtu yᵥ&nbsp;=&nbsp;f(xᵥ).</p>
+      <p><strong>Piemērs.</strong> Atrodi funkcijas f(x) = 2x² − 12x + 16 saknes un virsotni.</p>
+      <ol>
+        <li>Koeficienti ir a = 2, b = −12 un c = 16. Tātad D = (−12)² − 4 · 2 · 16 = 144 − 128 = 16.</li>
+        <li>Aprēķini √16 = 4. Ņemot mīnusa zīmi, iegūsti (12 − 4) / 4 = 2. Ņemot plusa zīmi, iegūsti (12 + 4) / 4 = 4. Tās ir abas saknes.</li>
+        <li>Virsotnes x koordināta ir −(−12) / (2 · 2) = 3. Ievietojot 3 formulā, iegūsti f(3) = 2 · 9 − 36 + 16 = −2. Virsotne ir V(3; −2).</li>
+      </ol>
     </details>
   </div>
   <div class="card practice-card">
@@ -884,18 +890,39 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <div data-guided id="family-references">
     <details class="worked-steps" data-reference="point" hidden>
       <summary>Špikeris · koeficients k un hiperbolas zari</summary>
-      <p>Ja y = k/x un k ≠ 0, tad k = x · y. Vienādas x un y zīmes dod k &gt; 0 un zarus I un III kvadrantā. Pretējas zīmes dod k &lt; 0 un zarus II un IV kvadrantā.</p>
-      <p><strong>Piemērs.</strong> Punkts P(4; 5) dod k = 4 · 5 = 20. Abi skaitļi ir pozitīvi, tāpēc punkts ir I kvadrantā, bet otrs zars ir III kvadrantā.</p>
+      <p>Hiperbolai y = k/x koeficientu k var atrast no viena grafika punkta. Pēc k zīmes var noteikt, kuros kvadrantos atrodas zari.</p>
+      <p><strong>Piemērs.</strong> Hiperbola iet caur P(4; 5).</p>
+      <ol>
+        <li>Punkta pirmā koordināta ir x = 4, otrā ir y = 5. Ievieto tās formulā y = k/x un iegūsti 5 = k/4.</li>
+        <li>Reizini abas puses ar 4. Iegūsti k = 5 · 4 = 20.</li>
+        <li>Tagad y = 20/x. Ja x = 4, tad y = 5 (I kvadrants). Ja x = −4, tad y = −5 (III kvadrants). Pozitīvam k abu koordinātu zīmes sakrīt.</li>
+        <li>Ja k ir negatīvs, koordinātu zīmes ir pretējas. Kreisais zars tad ir II kvadrantā, labais — IV kvadrantā.</li>
+      </ol>
     </details>
     <details class="worked-steps" data-reference="domain" hidden>
       <summary>Špikeris · saknes un izslēgtās x vērtības</summary>
-      <p>Vispirms atrodi sākotnējā saucēja nulles un izslēdz tās. Pēc tam meklē skaitītāja nulles tikai starp atļautajām x vērtībām.</p>
-      <p><strong>Piemērs.</strong> Ja y = (x − 5)(x + 4)/(x − 5), tad x = 5 nav atļauts. Skaitītājs ir nulle pie 5 un −4, tāpēc vienīgā sakne ir −4.</p>
+      <p>Sakne ir x vērtība, pie kuras y = 0. Lai daļas vērtība būtu nulle, tās skaitītājam jābūt nullei un saucējam jāatšķiras no nulles.</p>
+      <p><strong>Piemērs.</strong> Atrodi saknes funkcijai
+        <math><mi>y</mi><mo>=</mo><mfrac><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mn>5</mn><mo>)</mo><mo>(</mo><mi>x</mi><mo>+</mo><mn>4</mn><mo>)</mo></mrow><mrow><mi>x</mi><mo>−</mo><mn>5</mn></mrow></mfrac></math>.</p>
+      <ol>
+        <li><strong>Pārbaudi saucēju.</strong> Atrisini x − 5 = 0. Iegūsti x = 5. Dalīt ar nulli nevar, tāpēc 5 ir izslēgtā vērtība.</li>
+        <li><strong>Pārbaudi skaitītāju.</strong> Reizinājums (x − 5)(x + 4) ir nulle, ja vismaz viens reizinātājs ir nulle. No x − 5 = 0 iegūsti x = 5. No x + 4 = 0 iegūsti x = −4.</li>
+        <li><strong>Salīdzini abas vērtības.</strong> Pie x = 5 iznāktu 0/0. Pie x = −4 skaitītājā ir (−9) · 0 = 0, bet saucējā ir −9. Tātad y = 0 / (−9) = 0.</li>
+        <li><strong>Atbilde.</strong> Vienīgā sakne ir −4. Vērtību 5 raksti laukā «Izslēgtā x vērtība».</li>
+      </ol>
+      <p>Ja tavā uzdevumā blakus daļai ir atsevišķs x, arī to vari uzrakstīt kā daļu. Pie x ≠ 0 ir spēkā x = x²/x. Kad saucēji ir vienādi, skaitītājus var saskaitīt vai atņemt.</p>
     </details>
     <details class="worked-steps" data-reference="powers" hidden>
       <summary>Špikeris · pāra un nepāra pakāpe saucējā</summary>
-      <p>Pie pretējiem argumentiem pāra pakāpe dod vienādus saucējus, bet nepāra pakāpe — pretējas zīmes saucējus. Tāpēc pie nemainīga skaitītāja pirmajā gadījumā funkcijas vērtības ir vienādas, otrajā — pretējas.</p>
-      <p><strong>Piemērs.</strong> Pie x = −3 un x = 3 funkcijai 54/x² abas vērtības ir 6. Funkcijai 54/x³ tās ir −2 un 2, jo (−3)³ = −27, bet 3³ = 27.</p>
+      <p><strong>Ko pētām?</strong> Ja x mainās no −3 uz 3, vai mainās arī funkcijas vērtība? Pārbaudi to divreiz. Vispirms lieto x² saucējā, pēc tam x³. Skaitītāju abās reizēs atstāj vienādu.</p>
+      <p><strong>Kāpēc tieši 54?</strong> Tas ir ērts skaitlis šim piemēram. Gan 3² = 9, gan 3³ = 27 ir skaitļa 54 dalītāji, tāpēc atbildes būs veseli skaitļi. Savā uzdevumā lieto tur doto skaitītāju.</p>
+      <p>Salīdzini <math><mfrac><mn>54</mn><msup><mi>x</mi><mn>2</mn></msup></mfrac></math> un <math><mfrac><mn>54</mn><msup><mi>x</mi><mn>3</mn></msup></mfrac></math>. Pakāpē kāpina tikai x.</p>
+      <ol>
+        <li><strong>Kvadrāts.</strong> (−3) · (−3) = 9 un 3 · 3 = 9. Abos gadījumos 54 ÷ 9 = 6.</li>
+        <li><strong>Kubs pie −3.</strong> (−3)³ = 9 · (−3) = −27. Iegūsti 54 ÷ (−27) = −2.</li>
+        <li><strong>Kubs pie 3.</strong> 3³ = 9 · 3 = 27. Iegūsti 54 ÷ 27 = 2.</li>
+      </ol>
+      <p><strong>Ko pamanījām?</strong> Kvadrātā abi pretējie skaitļi dod 9, tāpēc abas atbildes ir 6. Kubā saucējs mainās no −27 uz 27, tāpēc arī atbilde maina zīmi — no −2 uz 2.</p>
     </details>
   </div>
   <details id="practice-solution" class="worked-steps">
