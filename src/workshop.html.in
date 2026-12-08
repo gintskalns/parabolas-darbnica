@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-fejbq0V7OaK8uuy1C71uPZDrfO6RuQd1q36FR7oN0GU='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-m0acqhbJw+6k935nzSivB2SG/CUNKjCE20ztVZH6ds4='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -307,6 +307,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 #formula-feedback { color:var(--error-text); margin:6px 0 0; }
 #formula-feedback:empty { margin:0; }
 main:not([data-family="hyperbola"]) [data-hyperbola],
+main:not([data-family="rational"]) [data-rational],
 main:not([data-family="parabola"]) [data-parabola],
 main:not([data-family="polynomial"]) [data-polynomial],
 main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-sum] { display:none; }
@@ -712,6 +713,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 <figcaption data-hyperbola id="hyperbola-legend" class="legend"></figcaption>
 <figcaption data-power-sum id="power-sum-status" class="legend" role="status"></figcaption>
 </figure>
+<!-- @include lessons/rational-life.html.in -->
 <div id="explorer-graph-notes" data-parabola>
 <p class="legend">Krāsainā līkne rāda y = ax² + bx + c. Saknes ir krustpunkti ar x asi; tās var atrasties arī ārpus attēla.</p>
 <div id="intercept-legend" class="legend">
@@ -2809,7 +2811,9 @@ function drawCapacityGraph(example) {
  document.getElementById('cube-desc').textContent = 'Pie 2 dm ietilpība ir ' + volume(2) + ' L, pie 4 dm — ' + volume(4) + ' L.';
 }
 
-const exampleCards = document.querySelectorAll('.application-card');
+// @include lessons/rational-life.js
+
+const exampleCards = document.querySelectorAll('.application-card:has(.example-source)');
 function showExample(card, show) {
  if (show) pauseAnimations();
  card.querySelector('figure').hidden = !show;
@@ -2830,21 +2834,26 @@ function showExample(card, show) {
  } else if (card === bucketCard) {
   document.getElementById('hyperbola-title').textContent = show ? 'Tavas formulas koeficients k' : '1. Izvēlies koeficientu';
  }
- document.getElementById('graph-title').textContent = show ? card.querySelector('svg title').textContent : '2. Izpēti grafiku';
- for (const id of ['graph-figure', 'explorer-graph-controls', 'explorer-graph-notes', 'viewport-range']) {
-  document.getElementById(id).hidden = show;
- }
+ setExampleGraphView(show ? card.querySelector('svg title').textContent : null);
  const button = card.querySelector('button');
  button.textContent = show ? 'Atgriezties pie savas formulas' : 'Parādīt piemēru grafikā';
  button.setAttribute('aria-expanded', String(show));
 }
+function setExampleGraphView(title) {
+ document.getElementById('graph-title').textContent = title || '2. Izpēti grafiku';
+ for (const id of ['graph-figure', 'explorer-graph-controls', 'explorer-graph-notes', 'viewport-range']) {
+  document.getElementById(id).hidden = Boolean(title);
+ }
+}
 function restoreOwnGraph() {
+ hideRationalResult();
  for (const card of exampleCards) {
   if (!card.querySelector('figure').hidden) showExample(card, false);
  }
 }
 function closeExampleCards() {
  restoreOwnGraph();
+ rationalLifeCard.open = false;
  for (const card of exampleCards) {
   card.querySelector('.example-source').value = 'own';
   card.open = false;
