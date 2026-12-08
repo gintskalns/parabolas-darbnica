@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-cZzUkt68GL1GkSk1ipZZhMGvHC40NtJ693vfel1ssMk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-UFIz4OMPbFX2+GGft3IxYMp8mpZkeg9tlRmE/bRHYMs='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -134,6 +134,19 @@
   --notice-border: #e1ae5a;
 }
 :root[data-motion="off"] { --feedback-duration: 0ms; }
+#motion-controls { display: flex; align-items: center; gap: .25rem; position: relative; }
+#motion-help summary {
+  display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer;
+  border: 1px solid var(--control-border); border-radius: var(--radius-control);
+  background: var(--surface); color: var(--accent-text); font-weight: bold; list-style: none;
+}
+#motion-help summary::-webkit-details-marker { display: none; }
+#motion-help summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#motion-help p {
+  position: absolute; z-index: 4; top: 100%; right: 0; width: min(40ch, calc(100vw - 3rem));
+  margin: .25rem 0 0; padding: .8rem; border: 1px solid var(--control-border);
+  border-radius: var(--radius-control); background: var(--surface); color: var(--text); font-weight: normal;
+}
 .appearance-settings { display:flex; flex-wrap:wrap; gap:var(--space-2) var(--space-4); }
 .header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
 .appearance { display: inline-flex; align-items: center; gap: var(--space-2); font-size: .94rem; font-weight: 650; }
@@ -412,11 +425,17 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   </div>
   <div class="appearance">
     <label for="motion">Punktu parādīšanās animācija</label>
-    <select id="motion">
+    <div id="motion-controls">
+    <select id="motion" aria-details="motion-help">
       <option value="system">Pēc ierīces</option>
       <option value="on">Ieslēgta</option>
       <option value="off">Izslēgta</option>
     </select>
+    <details id="motion-help">
+      <summary aria-label="Kā darbojas punktu parādīšanās animācija?" title="Kā darbojas punktu parādīšanās animācija?">?</summary>
+      <p>Pārbaudot saknes, atzīmētie punkti grafikā parādās pakāpeniski. Spēlē “Iemet bumbu grozā” redzams bumbas lidojums. Izvēloties “Izslēgta”, rezultātu redzi uzreiz. “Pēc ierīces” izmanto ierīces kustības iestatījumu.</p>
+    </details>
+    </div>
   </div>
   </div>
 </div>
@@ -727,7 +746,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 <!-- @include lessons/polynomial-value.html.in -->
 <section id="practice-view" class="practice" aria-labelledby="practice-title">
   <div class="practice-head">
-    <h2 id="practice-title">Atrodi parabolas saknes</h2>
+    <h2 id="practice-title" tabindex="-1">Atrodi parabolas saknes</h2>
     <div class="practice-picker">
       <select id="practice-type" data-guided aria-label="Vingrinājuma veids">
         <option value="roots">Parabola · atrodi saknes</option>
@@ -4979,11 +4998,12 @@ document.getElementById('solve-own').addEventListener('click', () => {
   chooseView('practice');
   document.getElementById('practice-title').scrollIntoView({block:'start'});
 });
-document.getElementById('return-to-set').addEventListener('click', () => {
+function returnToPracticeSet() {
   const id = rootsSeries.lastId, previous = records.get(id);
   if (previous?.coefficients && !previous.own) openWork(id,previous);
   else startExercise(rootsSeries.set[0]);
-});
+}
+document.getElementById('return-to-set').addEventListener('click', returnToPracticeSet);
 practiceChoice.addEventListener('change', selectPracticeExercise);
 difficultyChoice.addEventListener('change', () => {
   rootsSeries.level = readLevel(difficultyChoice.value);
@@ -5075,6 +5095,7 @@ exponentChoice.addEventListener('change',drawPowerExercise);
 showPowerPoints.addEventListener('change',drawPowerExercise);
 practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include lessons/equation.js
+// @include skills/practice-skills.js
 // @include lessons/equation-view.js
 // @include lessons/share-root-set.js
 // @include lessons/teacher-tools.js
