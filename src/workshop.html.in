@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-wwWS06q7MO5lQNhvIW6Cs6b/OkbkK1Cc18y/o2DBTR8='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-cZzUkt68GL1GkSk1ipZZhMGvHC40NtJ693vfel1ssMk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -360,6 +360,13 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   #graph-figure .formula { font-size:1rem; padding:6px; max-height:5.5em; overflow:auto; }
   #graph { margin:4px auto; max-height:46svh; }
 }
+#poly-multiplicities fieldset { min-width:0; margin-block:var(--space-2); }
+#poly-multiplicities label { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); margin-block:.35rem; }
+#poly-multiplicities select { max-width:100%; min-height:44px; font:inherit; }
+#poly-practice-formula, #poly-worked { white-space:pre-line; }
+#poly-pair-key span { display:inline-block; margin-right:1rem; }
+#poly-pair-key span::before { content:""; display:inline-block; width:1.75rem; vertical-align:middle; margin-right:.35rem; border-top:3px solid var(--curve); }
+#poly-pair-key span + span::before { border-top:3px dashed var(--hyperbola); }
 /* @include lessons/hyperbola-determinant.css */
 /* @include lessons/hyperbola-intersections.css */
 /* @include lessons/hyperbola-shift.css */
@@ -3433,6 +3440,7 @@ let series = rootsSeries;
 const practiceType = document.getElementById('practice-type');
 function taskData(work) {
  if (work.polynomial) {
+   if (work.polynomial.lesson === 'root-multiplicity-v1') return ['polynomial', work.polynomial.lesson];
    const {coefficients, candidates, x} = work.polynomial;
    return candidates ? [work.polynomial.behavior ? 'polynomial-behavior' : 'polynomial-roots', ...coefficients, ...candidates] : ['polynomial', ...coefficients, x];
  }
@@ -3627,6 +3635,7 @@ const notesBox = document.getElementById('practice-notes');
 // @include lessons/line-intersections.js
 // @include lessons/hyperbola-intersections.js
 
+// @include lessons/polynomial-multiplicity.js
 // @include lessons/polynomial-value.js
 
 function chooseView(mode) {
@@ -4492,13 +4501,16 @@ function readRecord(text) {
   let ownExercise;
   if ('polynomial' in r) {
     const task = r.polynomial;
-    if (r.kind !== 'saved' || !task || !Array.isArray(task.coefficients) || task.coefficients.length !== 4 ||
+    if (r.kind !== 'saved' || !task || typeof task !== 'object' ||
+        !['practice','answer'].includes(r.mode) || !['correct','incorrect','invalid'].includes(r.status) ||
+        ['own','symmetry','domain','point','power','coefficients','slot'].some(key => key in r)) return null;
+    if ('lesson' in task) {
+      if (task.lesson !== 'root-multiplicity-v1' || Object.keys(task).length !== 1) return null;
+    } else if (!Array.isArray(task.coefficients) || task.coefficients.length !== 4 ||
         !task.coefficients.every(Number.isSafeInteger) ||
         ('behavior' in task && (task.behavior !== true || !Array.isArray(task.candidates))) ||
         ('candidates' in task ? !Array.isArray(task.candidates) || task.candidates.length !== (task.behavior ? 2 : 4) ||
-         !task.candidates.every(Number.isSafeInteger) || new Set(task.candidates).size !== task.candidates.length || 'x' in task : !Number.isFinite(task.x)) ||
-        !['practice','answer'].includes(r.mode) || !['correct','incorrect','invalid'].includes(r.status) ||
-        ['own','symmetry','domain','point','power','coefficients','slot'].some(key => key in r)) return null;
+         !task.candidates.every(Number.isSafeInteger) || new Set(task.candidates).size !== task.candidates.length || 'x' in task : !Number.isFinite(task.x))) return null;
   } else if ('symmetry' in r) {
     if (!validSymmetry(r.symmetry) || ['own','domain','point','power','coefficients','slot'].some(key => key in r) ||
         r.noRoots || !Array.isArray(r.signs) || r.signs.length !== 3 || !r.signs.every(s => ['','+','−'].includes(s))) return null;
@@ -4759,6 +4771,7 @@ function renderNotebook() {
     const answer = document.createElement('p');
     answer.className = 'work-answer';
     answer.textContent = r.power ? powerRows.map((e,i)=>powerText(r.power[0],e)+': '+powerXs.map((x,j)=>'x = '+exampleNumber(x)+' → '+(r.values[i*2+j] || '—')).join(', ')).join(' · ') : 'Atbilde: ' + ([r.noRoots ? 'Nav reālu sakņu' : '', r.answer].filter(Boolean).join(' · ') || '—');
+    if (r.polynomial?.lesson) answer.textContent = polynomialMultiplicity.describe(r.answer);
     if (r.polynomial?.behavior) answer.textContent = polynomialExercise.describePredictions(r.polynomial,r.answer);
     if (r.domain) answer.textContent = 'Saknes: '+(r.noRoots?'Nav reālu sakņu':r.answer || '—')+
       ' · Izslēgtā x vērtība: '+(r.excluded || '—');

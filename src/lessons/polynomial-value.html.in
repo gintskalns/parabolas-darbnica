@@ -5,6 +5,7 @@
     <option value="value">Aprēķini polinoma vērtību punktā</option>
     <option value="roots">Kuri skaitļi ir polinoma saknes?</option>
     <option value="behavior">Vai grafiks šķērso x asi vai tai pieskaras?</option>
+    <option value="multiplicity">Nosaki saknes daudzkārtību</option>
   </select>
   <div id="poly-picker" class="practice-picker">
     <select id="poly-choice" aria-label="Izvēlies polinoma vingrinājumu">
@@ -17,6 +18,7 @@
   <button type="button" class="work-button" id="poly-return" hidden>Atgriezties pie komplekta</button>
   <p class="formula" id="poly-practice-formula"></p>
   <form id="poly-value-form">
+    <div id="poly-multiplicities" hidden></div>
     <div id="poly-predictions" hidden></div>
     <fieldset id="poly-root-choices" hidden>
       <legend>Atzīmē visas saknes starp dotajiem skaitļiem.</legend>
@@ -31,10 +33,12 @@
   <p id="poly-feedback" role="status"></p>
   <button type="button" class="work-button" id="poly-save" disabled>Saglabāt mēģinājumu</button>
   <p class="hint" id="poly-save-status" role="status"></p>
+  <p id="poly-pair-key" hidden><span>A — nepārtraukta līkne</span><span>B — pārtraukta līkne</span></p>
   <svg viewBox="0 0 350 280" role="img" aria-labelledby="poly-practice-formula" aria-describedby="poly-worked">
     <g id="poly-grid"></g><g id="poly-axes" fill="var(--axis-label)"></g>
     <defs><clipPath id="poly-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
     <path id="poly-curve" clip-path="url(#poly-window)" fill="none" stroke="var(--curve)" stroke-width="2.5"></path>
+    <path id="poly-curve-b" clip-path="url(#poly-window)" fill="none" stroke="var(--hyperbola)" stroke-width="2.5" stroke-dasharray="6 3"></path>
     <g id="poly-points"></g>
   </svg>
   <p id="poly-worked"></p>
