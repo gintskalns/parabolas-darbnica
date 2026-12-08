@@ -43,6 +43,7 @@ for (const [file, marker, section] of [
   ['lessons/share-root-set.js', '// @include lessons/share-root-set.js'],
   ['lessons/teacher-tools.js', '// @include lessons/teacher-tools.js'],
   ['lessons/teacher-tools.css', '/* @include lessons/teacher-tools.css */'],
+  ['lessons/polynomial-multiplicity.js', '// @include lessons/polynomial-multiplicity.js'],
   ['lessons/polynomial-value.js', '// @include lessons/polynomial-value.js'],
   ['lessons/polynomial-value.html.in', '<!-- @include lessons/polynomial-value.html.in -->'],
   ['lessons/worksheet.html.in', '<!-- @include lessons/worksheet.html.in -->'],
