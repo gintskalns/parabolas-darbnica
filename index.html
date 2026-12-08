@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-WDmZw6ZIaOWz6ObFHOvPAz3/kq6sBy4WCpbYR6dzcok='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-nisxS5715Hp08ytCw7PmD5gpVAUEmVH0lSd8mcCkBtU='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -260,7 +260,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .answer-only .practice-layout { grid-template-columns: minmax(0, 1fr); }
 .practice-prompt { margin: 0 0 12px; }
 .practice #practice-form { margin-top: 16px; }
-.practice #practice-form > label[for] { display: block; font-weight: 650; }
+.practice #practice-form > label[for], #quadrant-question label { display: block; font-weight: 650; }
 .practice textarea { width: 100%; resize: vertical; min-height: 4.2rem; margin-top: 4px; padding: 9px 11px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); color: inherit; font: inherit; }
 .practice #practice-form input[type="text"] { width: 100%; margin-top: 4px; }
 #practice-answer:disabled { background: var(--surface-muted); color: var(--muted); border-style: dashed; cursor: not-allowed; }
@@ -1090,6 +1090,21 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   </div>
   <button type="button" class="work-button" id="poly-return" hidden>Atgriezties pie komplekta</button>
   <p class="formula" id="poly-practice-formula"></p>
+    <details class="worked-steps" data-reference="value" hidden>
+      <summary>Špikeris · negatīva argumenta ievietošana</summary>
+      <p>Katra x vietā ievieto argumentu iekavās. Vispirms aprēķini pakāpes, pēc tam reizinājumus un summu.</p>
+      <p><strong>Piemērs.</strong> Ja g(x) = x² + 5x, tad g(−4) = (−4)² + 5 · (−4) = 16 − 20 = −4.</p>
+    </details>
+    <details class="worked-steps" data-reference="roots behavior multiplicity" hidden>
+      <summary>Špikeris · reizinātāji, saknes un grafiks</summary>
+      <p>Ja (x − r) reizinājumā atkārtojas tieši m reizes, tad r ir m-kārtīga sakne. Ja m ir pāra skaitlis, grafiks pie r pieskaras x asij, bet, ja m ir nepāra skaitlis, tas asi šķērso.</p>
+      <p><strong>Piemērs.</strong> Grafikam g(x) = (x − 4)²(x + 5) sakne 4 ir divkārša — tur grafiks pieskaras x asij. Sakne −5 ir vienkārša — tur grafiks asi šķērso.</p>
+    </details>
+    <details class="worked-steps" data-reference="construction" hidden>
+      <summary>Špikeris · no saknes līdz reizinātājam</summary>
+      <p>Saknei r ar daudzkārtību m atbilst reizinātājs (x − r) pakāpē m. Lai atrastu koeficientu a, ievieto dotā punkta koordinātas.</p>
+      <p><strong>Piemērs.</strong> Vienkārša sakne −5 un divkārša sakne 4 dod g(x) = a(x + 5)(x − 4)². Ja grafiks iet caur (5; 30), tad 30 = a · 10 · 1, tātad a = 3.</p>
+    </details>
   <form id="poly-value-form">
     <fieldset id="poly-construction" hidden>
       <legend>Izvēlies reizinātājus un nosaki a</legend>
@@ -1347,6 +1362,23 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <h3 id="answer-equation" hidden></h3>
   <p class="formula" id="domain-equation" hidden></p>
   <p class="practice-prompt" data-guided>Atrodi attēlotās funkcijas reālās saknes.</p>
+  <div data-guided id="family-references">
+    <details class="worked-steps" data-reference="point" hidden>
+      <summary>Špikeris · koeficients k un hiperbolas zari</summary>
+      <p>Ja y = k/x un k ≠ 0, tad k = x · y. Vienādas x un y zīmes dod k &gt; 0 un zarus I un III kvadrantā. Pretējas zīmes dod k &lt; 0 un zarus II un IV kvadrantā.</p>
+      <p><strong>Piemērs.</strong> Punkts P(4; 5) dod k = 4 · 5 = 20. Abi skaitļi ir pozitīvi, tāpēc punkts ir I kvadrantā, bet otrs zars ir III kvadrantā.</p>
+    </details>
+    <details class="worked-steps" data-reference="domain" hidden>
+      <summary>Špikeris · saknes un izslēgtās x vērtības</summary>
+      <p>Vispirms atrodi sākotnējā saucēja nulles un izslēdz tās. Pēc tam meklē skaitītāja nulles tikai starp atļautajām x vērtībām.</p>
+      <p><strong>Piemērs.</strong> Ja y = (x − 5)(x + 4)/(x − 5), tad x = 5 nav atļauts. Skaitītājs ir nulle pie 5 un −4, tāpēc vienīgā sakne ir −4.</p>
+    </details>
+    <details class="worked-steps" data-reference="powers" hidden>
+      <summary>Špikeris · pāra un nepāra pakāpe saucējā</summary>
+      <p>Pie pretējiem argumentiem pāra pakāpe dod vienādus saucējus, bet nepāra pakāpe — pretējas zīmes saucējus. Tāpēc pie nemainīga skaitītāja pirmajā gadījumā funkcijas vērtības ir vienādas, otrajā — pretējas.</p>
+      <p><strong>Piemērs.</strong> Pie x = −3 un x = 3 funkcijai 54/x² abas vērtības ir 6. Funkcijai 54/x³ tās ir −2 un 2, jo (−3)³ = −27, bet 3³ = 27.</p>
+    </details>
+  </div>
   <details id="practice-solution" class="worked-steps">
     <summary>Parādīt pareizo atbildi</summary>
     <p id="practice-key" class="answer-key"></p>
@@ -1391,6 +1423,14 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <button id="practice-check" class="primary-action" type="button" disabled>Pārbaudīt saknes</button>
       <p id="practice-feedback" role="status" aria-atomic="true">Ja pārbaude neaktivizējas, atver lejupielādēto HTML failu pārlūkā ar ieslēgtu JavaScript.</p>
       <button type="button" id="next-exercise" class="work-button" hidden>Nākamais vingrinājums</button>
+    </div>
+    <div data-guided>
+      <form id="quadrant-question" hidden>
+        <label for="quadrant-pair">Kuros divos kvadrantos atrodas šīs hiperbolas zari?</label>
+        <select id="quadrant-pair"><option value="">Izvēlies kvadrantu pāri</option><option>I un III</option><option>II un IV</option></select>
+        <button class="primary-action" type="submit">Pārbaudīt kvadrantus</button>
+        <p id="quadrant-feedback" role="status" aria-atomic="true"></p>
+      </form>
     </div>
     <details id="practice-substitution" class="worked-steps" hidden>
       <summary>Pārbaude ar ievietošanu</summary>
@@ -3708,6 +3748,8 @@ function ownMotionOpen() {
 coefficientAnimationButton.addEventListener('click', () => { if (!ownMotionOpen()) restoreOwnGraph(); });
 document.getElementById('coefficient-reset').addEventListener('click', restoreOwnGraph);
 
+// For y = k/x with nonzero k, the sign of xy determines the two quadrants.
+function hyperbolaQuadrants(k) { return k > 0 ? 'I un III' : 'II un IV'; }
 function updateHyperbola() {
  let coefficient;
  try { coefficient = parseLocalizedDecimal(kField.value); } catch { /* Nepabeigta skaitļa ievade. */ }
@@ -3728,7 +3770,7 @@ function updateHyperbola() {
  const status = document.getElementById('k-status');
  if (k === 0) status.textContent = zeroHyperbolaHint;
  else if (!valid) status.textContent = 'Ievadi derīgu, nenulles k vērtību.';
- else status.textContent = k > 0 ? 'k > 0: zari ir I un III kvadrantā.' : 'k < 0: zari ir II un IV kvadrantā.';
+ else status.textContent = (k > 0 ? 'k > 0' : 'k < 0') + ': zari ir ' + hyperbolaQuadrants(k) + ' kvadrantā.';
 
  const view = bounds();
  document.getElementById('negative-x-branch').setAttribute('d', valid ? hyperbolaBranch(k,-1,view) : '');
@@ -4121,7 +4163,7 @@ const initialSet = [[1,-3,2], [0.5,1,0.5], [2,0,1], [-2,0,2]];
 // Vecajos saglabātajos mēģinājumos vietas numurs attiecas uz sākotnējo komplektu.
 const legacyInitialSet = [[1,-3,2], [1,2,1], [1,0,1], [1,-1.4,0.4]];
 const practiceCoordinates = [-3,-2,-1,1,2,3];
-const initialPoints = [[3,-2], [-2,-1], [-1,3], [2,2]];
+const initialPoints = [[2,-3], [-2,-1], [-1,3], [2,2]];
 const firstIntegerSet = [[1,-3,2], [1,2,1], [2,-4,4], [-2,0,2]];
 // Seed zero identifies the familiar first level's fixed starter.
 const rootsSeries = {set:firstIntegerSet, level:1, seed:0, solved:new Set()};
@@ -4945,6 +4987,7 @@ const polynomialExercise = (() => {
   const y = candidates || constructing ? 0 : polynomialValue(coefficients, x);
   const xText = candidates || constructing ? '' : exampleNumber(x);
   type.value = constructing ? 'construction' : pair ? 'multiplicity' : current.behavior ? 'behavior' : candidates ? 'roots' : 'value';
+  showPracticeReference(panel.querySelectorAll('[data-reference]'), mode === 'practice' ? type.value : '');
   type.disabled = !!historyAttempt;
   document.getElementById('poly-practice-title').textContent = type.selectedOptions[0].textContent;
   selector.selectedIndex = slot;
@@ -5206,6 +5249,12 @@ const polynomialExercise = (() => {
  return {show, load, resume, open, selectExercise, title, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
 })();
 
+function showPracticeReference(cards, topic) {
+ for (const card of cards) {
+  card.hidden = !card.dataset.reference.split(' ').includes(topic);
+  if (card.hidden) card.open = false;
+ }
+}
 function chooseView(mode) {
  const polynomialPractice = mode !== 'explore' && workshop.dataset.family === 'polynomial';
  if (mode !== 'practice') clearRootSetFragment();
@@ -5485,6 +5534,7 @@ function displayWork(work) {
   document.getElementById('power-table').hidden = !powers;
   for (const field of [practiceAnswer,practiceHelp,document.querySelector('label[for="practice-answer"]')]) field.hidden = powers;
   practiceType.value = symmetry ? 'symmetry' : domain ? 'domain' : powers ? 'powers' : isPoint ? 'point' : 'roots';
+  showPracticeReference(practiceView.querySelectorAll('[data-reference]'), practiceType.value);
   currentExercise = domain ? {domain:work.domain} : powers ? {power:work.power} : isPoint ? {point:work.point} : exerciseForWork(work);
   document.getElementById('practice-title').textContent = symmetry ? 'Simetrijas ass un zīmju intervāli' : domain ? domainTitle : powers ? powerTitle : isPoint ? 'Atrodi k pēc punkta' : work.own ? 'Mana formula' : 'Atrodi parabolas saknes';
   document.querySelector('.practice-prompt').textContent = domain ? 'Kur grafiks šķērso x asi? Pie kuras x vērtības izteiksmi nevar aprēķināt?' : powers ? 'Aprēķini abu funkciju vērtības pie x = −2 un x = 2.' : isPoint ? 'Ievieto punkta koordinātas formulā y = k/x un aprēķini k.' : 'Atrodi attēlotās funkcijas reālās saknes.';
@@ -5982,7 +6032,29 @@ studentPointSwitch.addEventListener('change', () => {
   if (studentPointSwitch.checked) revealPracticeComparison();
 });
 
+const quadrantForm = document.getElementById('quadrant-question');
+const quadrantPair = document.getElementById('quadrant-pair');
+const quadrantFeedback = document.getElementById('quadrant-feedback');
+function showQuadrantAnswer(work, status) {
+  quadrantForm.hidden = !work.point || status !== 'correct';
+  if (quadrantForm.hidden) return;
+  quadrantPair.value = work.quadrants || '';
+  if (!work.quadrantsChecked) quadrantFeedback.textContent = '';
+  else if (!quadrantPair.value) renderAnswerFeedback(quadrantFeedback, 'empty', 'Izvēlies kvadrantu pāri.');
+  else if (quadrantPair.value === hyperbolaQuadrants(pointK(work.point))) renderAnswerFeedback(quadrantFeedback, 'correct');
+  else renderAnswerFeedback(quadrantFeedback, 'incorrect', 'Apskati x un y zīmes. Kuros kvadrantos to reizinājumam ir tāda pati zīme kā k?');
+}
+function recordQuadrants(checked) {
+  updateDraft({quadrants:quadrantPair.value, quadrantsChecked:checked});
+  showQuadrantAnswer(activeWork(), activeWork().status);
+}
+quadrantPair.addEventListener('change', () => recordQuadrants(false));
+quadrantForm.addEventListener('submit', event => {
+  event.preventDefault();
+  recordQuadrants(true);
+});
 function displayVerdict(status, scroll = false, hint) {
+  showQuadrantAnswer(activeWork(), status);
   const message = hint || feedbackMessages[status];
   renderAnswerFeedback(practiceFeedback, status, message);
   if (scroll) practiceFeedback.scrollIntoView?.({block:'nearest', inline:'nearest'});
@@ -6027,6 +6099,7 @@ function hasCheckedError(work) {
   return work.hadErrors === true || currentAnswerHasError(work);
 }
 function currentAnswerHasError(work) {
+  if (work.point && work.quadrantsChecked && work.quadrants && work.quadrants !== hyperbolaQuadrants(pointK(work.point))) return true;
   if (work.status !== 'idle') {
     if (work.domain) return assessDomain(work).hasError;
     if (work.power) return assessPowers(work.power[0],work.values).hasError;
@@ -6124,6 +6197,11 @@ function readRecord(text) {
   }
   if (!['','0','1','2'].includes(extras.rootCount)) return null;
   if ((r.polynomial || r.point || r.power || r.domain || r.symmetry) && (hasVertexWork(extras) || hasDiscriminantWork(extras))) return null;
+  // Earlier point attempts did not store a quadrant answer.
+  if (r.point) {
+    extras.quadrants = ['I un III','II un IV'].includes(r.quadrants) ? r.quadrants : '';
+    extras.quadrantsChecked = r.quadrantsChecked === true;
+  }
   return {kind:r.kind, ...(r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
 }
 // PRACTICE_RECORDS_END
