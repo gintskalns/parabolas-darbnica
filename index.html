@@ -173,6 +173,16 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .worked-steps summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:3px}
 .worked-steps h3{font-size:1rem;margin:14px 0 4px}
 .worked-steps p{margin:6px 0;white-space:pre-line;font-variant-numeric:tabular-nums}
+/* Leave room for wrapped substitutions as b changes. Longer formulas can still grow. */
+#worked-steps-results{container:worked-calculations / inline-size}
+@container worked-calculations (max-width:50ch){
+  #worked-roots{min-block-size:5lh}
+  #worked-vertex{min-block-size:6lh}
+}
+@container worked-calculations (max-width:29ch){
+  #worked-discriminant{min-block-size:3lh}
+  #worked-roots,#worked-vertex{min-block-size:7lh}
+}
 #intercept-legend{overflow-wrap:anywhere}
 #intercept-legend p{margin:4px 0;white-space:pre-line}
 .root-symbol{color:var(--accent)}
