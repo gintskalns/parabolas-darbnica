@@ -21,7 +21,19 @@ function drawTilePractice() {
   drawRationalStory({...story, axes:{...story.axes, yLabel:'Plākšņu skaits (gab.)'}, marked:[targetTileSide]}, 'tile');
 }
 
+function showTileLimit(choice) {
+  const feedback = document.getElementById('tile-limit-feedback');
+  if (!choice) { feedback.textContent = ''; return; }
+  const correct = choice === 'no';
+  renderAnswerFeedback(feedback, correct ? 'correct' : 'incorrect');
+  if (practiceMode === 'practice') {
+    feedback.append(' ', correct
+      ? 'Ja rindā ir n plāksnes, arī rindu ir n. Kopā vajag n × n plāksnes. Ar 8 rindām pa 8 sanāk 64, ar 9 rindām pa 9 — 81. Starp 8 un 9 nav cita vesela rindu skaita, tāpēc tieši 72 plāksnes šādi izvietot nevar.'
+      : 'Ja gar vienu terases malu ietilpst 8 plāksnes, cik ietilpst gar otru tikpat garo malu? Cik plākšņu sanāktu kopā? Pamēģini arī ar 9.');
+  }
+}
+
 const tileSeries = bindRationalPractice({
   key:'tile', title:'Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?', inputId:'tile-side',
-  assess:assessTileSide, draw:drawTilePractice
+  assess:assessTileSide, draw:drawTilePractice, showLimit:showTileLimit
 });
