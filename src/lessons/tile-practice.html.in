@@ -7,6 +7,7 @@
   </form>
   <p id="tile-feedback" role="status"></p>
   <div id="tile-result" hidden>
+    <div data-guided><a data-next-rational="tile"></a></div>
     <ol class="example-steps" id="tile-steps">
       <li>Kvadrātveida terasei rindu skaits ir vienāds ar plākšņu skaitu katrā rindā. Tā kā 12 × 12 = 144, gar 6 m malu ietilpst 12 plāksnes.</li>
       <li>Vienas plāksnes malas garums ir 6 ÷ 12 = 0,5 m. Tātad tās izmēri ir 0,5 m × 0,5 m.</li>

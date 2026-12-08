@@ -20,6 +20,17 @@ const polynomialSkills = [
   href:'#prasme=polynomial.' + exercise, target:'poly-practice-title'
 }));
 
+const rationalSkills = [
+  ['denominator-powers','powers','Salīdzināt funkciju vērtības, ja saucējā ir x² vai x³'],
+  ['roots-and-domain','domain','Atrast saknes un izslēgto x vērtību'],
+  ['trip','trip','Aprēķināt ekskursijas dalībnieku skaitu'],
+  ['tile','tile','Noteikt bruģa plāksnes malas garumu'],
+  ['printer','printer','Aprēķināt otrā printera darba laiku'],
+].map(([key, exercise, name]) => ({
+  id:'rational.' + key, name, exercise, family:'rational',
+  href:'#prasme=rational.' + key, target:'practice-title'
+}));
+
 const practiceSkills = [
   {id:'quadratic.discriminant', name:'Aprēķināt diskriminantu',
     family:'parabola', exercise:'roots', href:'#discriminant-practice', target:'discriminant-practice'},
@@ -29,6 +40,5 @@ const practiceSkills = [
     family:'parabola', exercise:'roots', href:'#practice-title', target:'practice-title'},
   ...hyperbolaSkills,
   ...polynomialSkills,
-  {id:'rational.denominator-powers', name:'Salīdzināt funkciju vērtības, ja saucējā ir x² vai x³',
-    family:'rational', exercise:'powers', href:'#prasme=rational.denominator-powers', target:'practice-title'},
+  ...rationalSkills,
 ];

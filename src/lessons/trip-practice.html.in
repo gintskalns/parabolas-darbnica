@@ -7,6 +7,7 @@
   </form>
   <p id="trip-feedback" role="status"></p>
   <div id="trip-result" hidden>
+    <div data-guided><a data-next-rational="trip"></a></div>
     <ol class="example-steps" id="trip-steps">
       <li>No katra skolēna maksājuma autobusam paliek 10 − 4 = 6 €.</li>
       <li>Lai samaksātu par autobusu, jābrauc 120 ÷ 6 = 20 skolēniem.</li>
