@@ -23,14 +23,23 @@ async function inspectGraph(figure) {
       return rect.left >= bounds.left && rect.right <= bounds.right &&
         rect.top >= bounds.top && rect.bottom <= bounds.bottom;
     });
-    const dots = [...svg.querySelectorAll('circle')].map(dot => [
+    const dots = [...svg.querySelectorAll('circle:not(.open-endpoint)')].map(dot => [
       fromPixels('x',dot.cx.baseVal.value), fromPixels('y',dot.cy.baseVal.value)
     ]);
-    return {dots, inside, labels:labels.map(n=>n.textContent)};
+    const curve = svg.querySelector('#rational-life-points path');
+    const samples = [];
+    if (curve) {
+      const length = curve.getTotalLength();
+      for (let i=0; i<=Math.ceil(length); i++) {
+        const p = curve.getPointAtLength(Math.min(i,length));
+        samples.push([fromPixels('x',p.x),fromPixels('y',p.y)]);
+      }
+    }
+    return {dots, samples, inside, labels:labels.map(n=>n.textContent)};
   });
 }
 
-for (const width of [375,1200]) test('Predict and compare discrete rational models at '+width+' px', async t => {
+for (const width of [375,1200]) test('Predict and compare rational models at '+width+' px', async t => {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage({viewport:{width,height:812}});
@@ -71,7 +80,8 @@ for (const width of [375,1200]) test('Predict and compare discrete rational mode
     assert.ok(await figure.isVisible());
     assert.equal(await figure.locator('.graph-equation').innerText(),equation);
     assert.equal(await page.locator('#graph-figure').isVisible(),false);
-    const {dots,inside,labels} = await inspectGraph(figure);
+    const {dots,inside,labels,samples} = await inspectGraph(figure);
+    assert.equal(samples.length,0);
     assert.ok(inside,'All graph labels must fit');
     for (const label of ['x · '+axes[0],'y · '+axes[1],...marked]) assert.ok(labels.includes(label),label);
     const trip = story === 'Klases ekskursija';
@@ -90,6 +100,39 @@ for (const width of [375,1200]) test('Predict and compare discrete rational mode
       await card.evaluate(element => element.scrollIntoView({block:'start'}));
       await page.screenshot({path:process.env.RATIONAL_LIFE_SCREENSHOT});
     }
+  }
+  await card.getByRole('combobox',{name:'Piemērs',exact:true}).selectOption({label:'Divi printeri'});
+  assert.equal(await prediction.inputValue(),'');
+  assert.deepEqual(await prediction.locator('option').allTextContents(),['Izvēlies atbildi','2 h','4,5 h','9 h']);
+  const check = card.getByRole('button',{name:'Pārbaudīt paredzējumu'});
+  await prediction.selectOption('4,5 h');
+  await check.click();
+  const verdict = card.getByRole('status');
+  assert.match(await verdict.innerText(), /4,5 h ir abu laiku vidējais.*Ātrākais printeris viens pats pabeidz 3 stundās/);
+  assert.ok(await figure.isHidden());
+  assert.ok(await page.locator('#graph-figure').isVisible());
+  await prediction.selectOption('2 h');
+  await check.click();
+  assert.equal(await verdict.innerText(),'Pareizi!');
+  assert.equal(await figure.locator('.graph-equation').innerText(),'y = 1/(1/6 + 1/x) = 6x/(x + 6)');
+  assert.match(await figure.locator('ol').innerText(),/1\/6 \+ 1\/3 = 1\/2/);
+  assert.match(await figure.locator('.reading').innerText(),/6 stundu darbu sadala uz pusēm un pabeidz 3 stundās/);
+  const printer = await inspectGraph(figure);
+  for (const label of ['x · Otrā printera laiks vienatnē (h)','y · Abu printeru kopējais laiks (h)','(3; 2)','(6; 3)']) {
+    assert.ok(printer.labels.includes(label), label);
+  }
+  assert.ok(printer.inside);
+  assert.deepEqual(printer.dots.map(point => point.map(v=>Number(v.toFixed(5)))), [[3,2],[6,3]]);
+  assert.ok(printer.samples.length > 200);
+  assert.ok(printer.samples[0][0] < 0.1 && Math.abs(printer.samples.at(-1)[0]-12) < 0.001);
+  for (const [x,y] of printer.samples) {
+    assert.ok(x > 0 && Math.abs(y-6*x/(x+6)) < 0.001, 'Unexpected point on the printer curve: '+[x,y]);
+  }
+  assert.equal(await figure.locator('circle.open-endpoint').count(),1);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+  if (width === 375 && process.env.PRINTER_SCREENSHOT) {
+    await prediction.evaluate(el=>el.scrollIntoView({block:'start'}));
+    await page.screenshot({path:process.env.PRINTER_SCREENSHOT});
   }
   await card.getByRole('button',{name:'Atgriezties pie savas formulas'}).click();
   assert.ok(await page.locator('#graph-figure').isVisible());

@@ -5,6 +5,7 @@
       <select id="rational-story">
         <option value="trip">Klases ekskursija</option>
         <option value="tiles">Bruģa plāksnes</option>
+        <option value="printers">Divi printeri</option>
       </select>
     </label>
     <div class="story-choices">
