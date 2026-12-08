@@ -6,6 +6,7 @@
     <option value="roots">Kuri skaitļi ir polinoma saknes?</option>
     <option value="behavior">Vai grafiks šķērso x asi vai tai pieskaras?</option>
     <option value="multiplicity">Nosaki saknes daudzkārtību</option>
+    <option value="construction">Izveido polinomu pēc saknēm un punkta</option>
   </select>
   <div id="poly-picker" class="practice-picker">
     <select id="poly-choice" aria-label="Izvēlies polinoma vingrinājumu">
@@ -18,6 +19,18 @@
   <button type="button" class="work-button" id="poly-return" hidden>Atgriezties pie komplekta</button>
   <p class="formula" id="poly-practice-formula"></p>
   <form id="poly-value-form">
+    <fieldset id="poly-construction" hidden>
+      <legend>Izvēlies reizinātājus un nosaki a</legend>
+      <label>Reizinātājs pie vienkāršās saknes −2
+        <select id="poly-simple-factor"><option value="">Izvēlies…</option><option>(x − 2)</option><option>(x + 2)</option></select>
+      </label>
+      <label>Reizinātājs pie divkāršās saknes 1
+        <select id="poly-double-factor"><option value="">Izvēlies…</option><option>(x − 1)²</option><option>(x + 1)²</option></select>
+      </label>
+      <label>Skaitliskais reizinātājs a
+        <input id="poly-scale" type="text" inputmode="decimal" maxlength="128">
+      </label>
+    </fieldset>
     <div id="poly-multiplicities" hidden></div>
     <div id="poly-predictions" hidden></div>
     <fieldset id="poly-root-choices" hidden>
