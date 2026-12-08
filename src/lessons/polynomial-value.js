@@ -18,7 +18,7 @@ const polynomialExercise = (() => {
   [[1,1,0,0], [-1,0]], [[-1,-1,0,0], [-1,0]],
   [[1,-1,0,0], [0,1]], [[-1,1,0,0], [0,1]]
  ];
- const catalogues = {value:catalogue, roots:rootCatalogue, behavior:behaviorCatalogue, multiplicity:[polynomialMultiplicity.task]};
+ const catalogues = {value:catalogue, roots:rootCatalogue, behavior:behaviorCatalogue, multiplicity:[polynomialMultiplicity.task], construction:[polynomialConstruction.task]};
  const predictions = document.getElementById('poly-predictions');
  const predictionLabels = {cross:'Šķērso asi', touch:'Pieskaras asij un paliek tajā pašā pusē'};
  const type = document.getElementById('poly-type');
@@ -41,7 +41,7 @@ const polynomialExercise = (() => {
  let kind = 'value';
  let sets = initialSets();
  function initialSets() {
-  return {value:fresh([0,1,2,3]), roots:fresh([0,1,2,3]), behavior:fresh([0,1,2,3]), multiplicity:fresh([0])};
+  return {value:fresh([0,1,2,3]), roots:fresh([0,1,2,3]), behavior:fresh([0,1,2,3]), multiplicity:fresh([0]), construction:fresh([0])};
  }
  let state = sets[kind];
 
@@ -90,12 +90,13 @@ const polynomialExercise = (() => {
   chooseView(state.view);
  }
  function title(task) {
+  if (task.lesson === polynomialConstruction.task.lesson) return 'Izveido polinomu pēc saknēm un punkta · '+polynomialConstruction.prompt;
   if (task.lesson) return 'Nosaki saknes daudzkārtību · ' + polynomialMultiplicity.title;
   return 'f(x) = ' + polynomialText(task.coefficients.map(n => parseDecimal(String(n)))) + (task.behavior ? ' · Šķērso vai pieskaras?' : task.candidates ? ' · Atzīmē saknes' : ' · x = ' + exampleNumber(task.x));
  }
  function task() {
   if (historyAttempt) return historyAttempt.polynomial;
-  if (kind === 'multiplicity') return polynomialMultiplicity.task;
+  if (catalogues[kind].length === 1) return catalogues[kind][0];
   if (kind !== 'value') {
    const [coefficients, candidates] = catalogues[kind][state.set[state.slot]];
    return kind === 'behavior' ? {coefficients, candidates, behavior:true} : {coefficients, candidates};
@@ -158,6 +159,7 @@ const polynomialExercise = (() => {
   }).join(' ');
  }
  function grade(task) {
+  if (task.lesson === polynomialConstruction.task.lesson) return polynomialConstruction.assess(response()).status;
   if (task.lesson) return polynomialMultiplicity.assess(response(),behaviorAtRoots).status;
   if (task.behavior) {
    const selected = response().split(';');
@@ -177,26 +179,29 @@ const polynomialExercise = (() => {
   const {slot} = state;
   const current = task();
   const pair = current.lesson === 'root-multiplicity-v1';
-  const {coefficients, x, candidates} = pair ? polynomialMultiplicity.curves[0] : current;
+  const constructing = current.lesson === polynomialConstruction.task.lesson;
+  const {coefficients, x, candidates} = constructing ? polynomialConstruction : pair ? polynomialMultiplicity.curves[0] : current;
   const decimals = coefficients.map(n => parseDecimal(String(n)));
-  const y = candidates ? 0 : polynomialValue(coefficients, x);
-  const xText = candidates ? '' : exampleNumber(x);
-  type.value = pair ? 'multiplicity' : current.behavior ? 'behavior' : candidates ? 'roots' : 'value';
+  const y = candidates || constructing ? 0 : polynomialValue(coefficients, x);
+  const xText = candidates || constructing ? '' : exampleNumber(x);
+  type.value = constructing ? 'construction' : pair ? 'multiplicity' : current.behavior ? 'behavior' : candidates ? 'roots' : 'value';
   type.disabled = !!historyAttempt;
   document.getElementById('poly-practice-title').textContent = type.selectedOptions[0].textContent;
   selector.selectedIndex = slot;
-  answer.value = candidates ? '' : response();
+  answer.value = candidates || constructing ? '' : response();
   const viewing = historyAttempt?.readOnly === true;
   answer.readOnly = viewing;
   panel.querySelector('button[type="submit"]').hidden = viewing;
   returnButton.hidden = !historyAttempt;
-  selector.hidden = newSet.hidden = !!historyAttempt || pair;
-  question.hidden = answer.hidden = !!candidates;
+  selector.hidden = newSet.hidden = !!historyAttempt || !!current.lesson;
+  question.hidden = answer.hidden = !!candidates || constructing;
   predictions.hidden = !current.behavior;
   polynomialMultiplicity.controls.hidden = !pair;
   choices.hidden = !candidates || !!current.behavior || pair;
+  polynomialConstruction.controls.hidden = !constructing;
   const selected = response().split('; ');
-  if (pair) polynomialMultiplicity.render(response(),viewing);
+  if (constructing) polynomialConstruction.render(response(),viewing);
+  else if (pair) polynomialMultiplicity.render(response(),viewing);
   else if (current.behavior) renderPredictions(current,viewing);
   else if (candidates) {
    const labels = candidates.map(value => {
@@ -211,8 +216,10 @@ const polynomialExercise = (() => {
    });
    choices.querySelector('div').replaceChildren(...labels);
   } else question.textContent = 'Cik ir f(' + xText + ')?';
-  document.getElementById('poly-practice-formula').textContent = pair ? polynomialMultiplicity.title : 'f(x) = ' + polynomialText(decimals);
   const status = historyAttempt ? historyAttempt.status : state.checked[slot] ? grade(current) : 'idle';
+  const formula = document.getElementById('poly-practice-formula');
+  if (constructing) formula.textContent = status === 'correct' ? polynomialConstruction.formula : polynomialConstruction.preview(response());
+  else formula.textContent = pair ? polynomialMultiplicity.title : 'f(x) = ' + polynomialText(decimals);
   saveButton.hidden = viewing;
   const savedId = historyAttempt ? historyAttempt.savedId : state.savedIds[slot];
   saveButton.disabled = status === 'idle' || storedIds.has(savedId);
@@ -220,9 +227,10 @@ const polynomialExercise = (() => {
    storedIds.has(savedId) ? 'Mēģinājums saglabāts sadaļā «Mani risinājumi».' : '';
   feedback.textContent = '';
   if (status === 'correct') feedback.textContent = 'Pareizi!';
-  if (status === 'invalid') feedback.textContent = pair ? polynomialMultiplicity.assess(response(),behaviorAtRoots).hint : current.behavior ? 'Izvēlies atbildi pie katras saknes.' : 'Ievadi skaitlisku atbildi.';
+  if (status === 'invalid') feedback.textContent = constructing ? polynomialConstruction.assess(response()).hint : pair ? polynomialMultiplicity.assess(response(),behaviorAtRoots).hint : current.behavior ? 'Izvēlies atbildi pie katras saknes.' : 'Ievadi skaitlisku atbildi.';
   if (status === 'incorrect') {
    if (mode === 'answer') feedback.textContent = feedbackMessages.incorrect;
+   else if (constructing) feedback.textContent = polynomialConstruction.assess(response()).hint;
    else if (pair) feedback.textContent = polynomialMultiplicity.assess(response(),behaviorAtRoots).hint;
    else if (current.behavior) feedback.textContent = explainBehavior(current,false);
    else if (candidates) {
@@ -247,14 +255,22 @@ const polynomialExercise = (() => {
   document.getElementById('poly-pair-key').hidden = !showPair;
   const secondCurve = document.getElementById('poly-curve-b');
   secondCurve.removeAttribute('d');
-  const showGraph = pair ? showPair : mode !== 'answer' && (!current.behavior || status === 'correct');
+  const showGraph = current.lesson ? status === 'correct' : mode !== 'answer' && (!current.behavior || status === 'correct');
   graph.style.display = showGraph ? '' : 'none';
   if (!showGraph) return;
   const step = Math.max(2, Math.ceil((Math.abs(y) + 1) / 4));
   const reflected = current.behavior && coefficients[0] < 0;
-  const axes = drawExampleAxes('poly', {xMin:-3, xMax:3, yMin:candidates ? (reflected ? -4 : -2) : -4*step, yMax:candidates ? (reflected ? 2 : 4) : 4*step, xStep:1, yStep:candidates ? 1 : 2*step,
-   xLabel:'arguments', yLabel:'funkcijas vērtība'});
+  // Independent axis scales keep the three construction points separated on a phone.
+  const bounds = constructing ? {yMin:-10,yMax:6,yStep:2,expandToEqualUnits:false} : {
+   yMin:candidates ? (reflected ? -4 : -2) : -4*step,
+   yMax:candidates ? (reflected ? 2 : 4) : 4*step, yStep:candidates ? 1 : 2*step
+  };
+  const axes = drawExampleAxes('poly', {...bounds,xMin:-3,xMax:3,xStep:1,xLabel:'arguments',yLabel:'funkcijas vērtība'});
   drawCurve(document.getElementById('poly-curve'),axes,coefficients);
+  if (constructing) {
+   polynomialConstruction.showSolution(points,axes,worked,mode === 'practice');
+   return;
+  }
   if (showPair) {
    drawCurve(secondCurve,axes,polynomialMultiplicity.curves[1].coefficients);
    if (mode !== 'answer') worked.textContent = polynomialMultiplicity.solution();
@@ -322,7 +338,8 @@ const polynomialExercise = (() => {
    readOnly:!retry, hadErrors:!retry && work.hadErrors, savedId:retry ? null : id};
   if (workshop.dataset.family !== 'polynomial') setWorkshopFamily('polynomial');
   chooseView(retry ? 'practice' : work.mode);
-  if (retry && work.polynomial.lesson) polynomialMultiplicity.controls.querySelector('select').focus();
+  if (retry && work.polynomial.lesson === polynomialConstruction.task.lesson) polynomialConstruction.controls.querySelector('select').focus();
+  else if (retry && work.polynomial.lesson) polynomialMultiplicity.controls.querySelector('select').focus();
   else if (work.polynomial.lesson) returnButton.focus();
   else if (retry && work.polynomial.behavior) predictions.querySelector('input').focus();
   else if (retry && work.polynomial.candidates) choices.querySelector('input').focus();
@@ -375,6 +392,11 @@ const polynomialExercise = (() => {
   edit(polynomialMultiplicity.read());
   graph.style.display = 'none';
   document.getElementById('poly-pair-key').hidden = true;
+ });
+ polynomialConstruction.controls.addEventListener('input', () => {
+  edit(polynomialConstruction.read());
+  document.getElementById('poly-practice-formula').textContent = polynomialConstruction.preview(response());
+  graph.style.display = 'none';
  });
  function edit(value) {
   if (historyAttempt) {
