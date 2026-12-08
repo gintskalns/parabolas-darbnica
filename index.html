@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-13j+nLbtIZVmux5YJH/e22qFtnlhtX5YOwVJ11M5idE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-fmUxZyME8REB8xaZjjB3YAxk9ACI4ywQveQXuo6CfqY='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -2965,11 +2965,11 @@ function hyperbolaBranch(k, xSign, view, plotX = U, plotY = V, anchor = 1) {
 }
 
 // Each example has its own axes. Zoom and grid settings belong to the student's graph.
-function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, equalScale=false, expandToEqualUnits=true, bottom=224}) {
+function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, equalScale=false, bottom=224}) {
  const left = id === 'cube' ? 38 : 54, right = 326, top = 32;
  // A physical cross-section needs the same distance per metre on both axes.
  if (equalScale) bottom = top + (right-left)*(yMax-yMin)/(xMax-xMin);
- if (expandToEqualUnits) ({xMin,xMax,yMin,yMax} = equalBounds(xMin,xMax,yMin,yMax,(right-left)/(bottom-top)));
+ ({xMin,xMax,yMin,yMax} = equalBounds(xMin,xMax,yMin,yMax,(right-left)/(bottom-top)));
  const plotX = x => left + (right-left)*(x-xMin)/(xMax-xMin);
  const plotY = y => bottom - (bottom-top)*((y-yMin)/(yMax-yMin));
  const gridGroup = document.getElementById(id+'-grid');
@@ -3644,7 +3644,7 @@ function drawPrinterCurve(group, {plotX, plotY, xMax, yMax}) {
 }
 
 function drawRationalStory(story) {
- const axes = drawExampleAxes('rational-life', {...story.axes, expandToEqualUnits:false});
+ const axes = drawExampleAxes('rational-life', story.axes);
  const {plotX, plotY} = axes;
  const group = document.getElementById('rational-life-points');
  group.replaceChildren();
@@ -3652,7 +3652,7 @@ function drawRationalStory(story) {
  for (const [x,y] of story.points) {
   if (story.marked.includes(x)) {
    const label = '('+exampleNumber(x)+'; '+exampleNumber(y)+')';
-   const position = story.labelPosition ?? (x === 20 ? {dx:0, dy:-12, anchor:'middle'} : {dx:8, dy:-10});
+   const position = story.labelPosition ?? (story === rationalStories.trip && x === 10 ? {dx:-8, dy:-10, anchor:'end'} : {dx:8, dy:-10});
    drawExamplePoint(group, plotX(x), plotY(y), label, position);
   } else {
    group.append(svgElement('circle', {cx:plotX(x), cy:plotY(y), r:3, fill:'var(--accent)'}));
@@ -5125,8 +5125,7 @@ const polynomialExercise = (() => {
   if (!showGraph) return;
   const step = Math.max(2, Math.ceil((Math.abs(y) + 1) / 4));
   const reflected = current.behavior && coefficients[0] < 0;
-  // Independent axis scales keep the three construction points separated on a phone.
-  const bounds = constructing ? {yMin:-10,yMax:6,yStep:2,expandToEqualUnits:false} : {
+  const bounds = constructing ? {yMin:-10,yMax:6,yStep:2} : {
    yMin:candidates ? (reflected ? -4 : -2) : -4*step,
    yMax:candidates ? (reflected ? 2 : 4) : 4*step, yStep:candidates ? 1 : 2*step
   };
@@ -5170,8 +5169,10 @@ const polynomialExercise = (() => {
  }
  function drawCurve(element,axes,coefficients) {
   const path = [];
-  for (let i=0; i<=300; i++) {
-   const at = axes.xMin + (axes.xMax-axes.xMin)*i/300;
+  // Keep the curve accurate near its roots when equal units widen the x interval.
+  const samples = Math.min(1200, Math.max(300, Math.ceil((axes.xMax-axes.xMin)*50)));
+  for (let i=0; i<=samples; i++) {
+   const at = axes.xMin + (axes.xMax-axes.xMin)*i/samples;
    path.push((i ? 'L' : 'M') + axes.plotX(at) + ' ' + axes.plotY(polynomialValue(coefficients, at)));
   }
   element.setAttribute('d',path.join(' '));
@@ -6708,7 +6709,7 @@ function assessPrinterTime(answer) {
 
 function drawPrinterPractice() {
   const axes = drawExampleAxes('printer', {...rationalStories.printers.axes,
-    xMax:24, yMax:7, xStep:6, yStep:2, expandToEqualUnits:false});
+    xMax:24, yMax:7, xStep:6, yStep:2});
   const group = document.getElementById('printer-marks');
   group.replaceChildren();
   drawPrinterCurve(group, axes);

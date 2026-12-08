@@ -82,7 +82,8 @@ for (const width of [375,1200]) test('Graph units and animation preference at '+
     const curve=document.querySelector('#power-sum-curve');
     const screen=q=>q.matrixTransform(group.getScreenCTM());
     const a=screen(p(0,0)), b=screen(p(1,1));
-    return {turns:[[-1,-3],[1,5]].map(([x,y])=>curve.isPointInStroke(p(x,y))),
+    const window = document.querySelector('#plot-clip rect');
+    return {turns:[[-1,-3],[1,5]].map(([x,y])=>window.isPointInFill(p(x,y)) && curve.isPointInStroke(p(x,y))),
       branches:(curve.getAttribute('d')?.match(/M/g)||[]).length, diagonal:[-1,0,1].every(x=>curve.isPointInStroke(p(x,x))),
       angle:Math.atan2(a.y-b.y,b.x-a.x)*180/Math.PI};
   });
@@ -118,6 +119,25 @@ for (const width of [375,1200]) test('Graph units and animation preference at '+
     await measure(page,'#'+id+'-axes');
   }
   await practice(); await measure(page,'#poly-axes');
+  await page.locator('#poly-type').selectOption('construction');
+  await page.locator('#poly-simple-factor').selectOption('(x + 2)');
+  await page.locator('#poly-double-factor').selectOption('(x − 1)²');
+  await page.locator('#poly-scale').fill('−2');
+  await page.locator('#poly-value-form button[type=submit]').click();
+  t.diagnostic('Construction CSS px/unit (x,y): '+(await measure(page,'#poly-axes')).join(', '));
+  await choose('rational'); await explore();
+  const stories = page.locator('#rational-life');
+  await stories.locator('summary').first().click();
+  for (const [story,answer] of [['trip','Nē'],['tiles','Četras reizes'],['printers','2 h']]) {
+    await stories.locator('#rational-story').selectOption(story);
+    await stories.locator('#rational-prediction').selectOption(answer);
+    await stories.getByRole('button',{name:'Pārbaudīt paredzējumu'}).click();
+    t.diagnostic(story+' CSS px/unit (x,y): '+(await measure(page,'#rational-life-axes')).join(', '));
+  }
+  await practice(); await type('printer');
+  await page.locator('#printer-hours').fill('12');
+  await page.locator('#printer-hours').press('Enter');
+  t.diagnostic('Printer practice CSS px/unit (x,y): '+(await measure(page,'#printer-axes')).join(', '));
   for (const [family,mode] of [['parabola','roots'],['parabola','symmetry'],['hyperbola','point'],['rational','domain'],['rational','powers']]) {
     await choose(family); await practice(); await type(mode); await measure(page,'#practice-axes');
   }

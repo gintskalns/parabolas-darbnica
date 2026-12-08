@@ -23,7 +23,7 @@ function assessPrinterTime(answer) {
 
 function drawPrinterPractice() {
   const axes = drawExampleAxes('printer', {...rationalStories.printers.axes,
-    xMax:24, yMax:7, xStep:6, yStep:2, expandToEqualUnits:false});
+    xMax:24, yMax:7, xStep:6, yStep:2});
   const group = document.getElementById('printer-marks');
   group.replaceChildren();
   drawPrinterCurve(group, axes);

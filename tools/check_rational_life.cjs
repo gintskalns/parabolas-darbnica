@@ -24,7 +24,7 @@ async function inspectGraph(figure) {
         rect.top >= bounds.top && rect.bottom <= bounds.bottom;
     });
     const dots = [...svg.querySelectorAll('circle:not(.open-endpoint)')].map(dot => [
-      fromPixels('x',dot.cx.baseVal.value), fromPixels('y',dot.cy.baseVal.value)
+      fromPixels('x',Number(dot.getAttribute('cx'))), fromPixels('y',Number(dot.getAttribute('cy')))
     ]);
     const curve = svg.querySelector('#rational-life-points path');
     const samples = [];
