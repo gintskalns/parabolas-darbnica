@@ -8,12 +8,16 @@ function openPracticeSkill(skill) {
     switchPracticeMode('practice');
     polynomialExercise.selectExercise(skill.exercise);
   } else {
-    switchPracticeSeries(skill.exercise);
+    // The dialogs and the intersections card share the point exercise underneath.
+    switchPracticeSeries(skill.family === 'hyperbola' ? 'point' : skill.exercise);
     if (activeWork().own) returnToPracticeSet();
     switchPracticeMode('practice');
   }
 
   const target = document.getElementById(skill.target);
+  if (skill.exercise === 'sketch') openSketchLesson();
+  if (skill.exercise === 'shift') openShiftLesson();
+  if (skill.target !== 'intersection-card') crossingCard.open = false;
   if (target instanceof HTMLDetailsElement) target.open = true;
   const heading = target.querySelector('summary') ?? target;
   function focusHeading() {
@@ -34,6 +38,26 @@ function reopenCurrentSkill(event) {
   openPracticeSkill(practiceSkills.find(skill => skill.href === this.hash));
 }
 document.getElementById('poly-next-skill').addEventListener('click', reopenCurrentSkill);
+
+// Each lesson reveals its link only after its own final check succeeds.
+for (const link of document.querySelectorAll('[data-next-hyperbola]')) {
+  const index = hyperbolaSkills.findIndex(skill => skill.exercise === link.dataset.nextHyperbola);
+  const next = hyperbolaSkills[index + 1];
+  link.href = next.href;
+  link.textContent = 'Nākamā prasme — ' + next.name;
+  link.addEventListener('click', reopenCurrentSkill);
+}
+
+for (const skill of hyperbolaSkills) {
+  const dialog = document.getElementById(skill.target).closest('dialog');
+  if (!dialog) continue;
+  dialog.addEventListener('close', () => {
+    // Following the next link or browser history has already selected another URL.
+    if (location.hash !== skill.href || dialog.open) return;
+    history.replaceState(history.state, '', hyperbolaSkills[0].href);
+    document.getElementById('practice-title').focus();
+  });
+}
 
 const skillList = skillPicker.querySelector('ul');
 for (const skill of practiceSkills) {

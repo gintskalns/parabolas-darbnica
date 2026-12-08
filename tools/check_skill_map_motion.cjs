@@ -130,7 +130,10 @@ const skillRoutes = [
   ['#prasme=polynomial.multiplicity','polynomial','multiplicity','Nosaki saknes daudzkārtību'],
   ['#prasme=polynomial.behavior','polynomial','behavior','Vai grafiks šķērso x asi vai tai pieskaras?'],
   ['#prasme=polynomial.construction','polynomial','construction','Izveido polinomu pēc saknēm un punkta'],
-  ['#prasme=rational.denominator-powers','rational','powers','Salīdzini pakāpes saucējā']
+  ['#prasme=rational.denominator-powers','rational','powers','Salīdzini pakāpes saucējā'],
+  ['#prasme=hyperbola.sketch','hyperbola','point','Atrodi kļūdu grafikā'],
+  ['#prasme=hyperbola.asymptotes','hyperbola','point','Pārbīdi hiperbolu'],
+  ['#prasme=hyperbola.intersections','hyperbola','point','Hiperbolas un taisnes krustpunkti']
 ];
 
 for (const width of [375,1200]) test('Choose a skill across families at '+width+' px', async t => {
@@ -306,4 +309,95 @@ for (const width of [375,1200]) test('Follow the five polynomial skills at '+wid
   assert.deepEqual(await roots.locator('input:checked').evaluateAll(nodes=>nodes.map(n=>n.value)),['−1','0','1']);
   assert.equal(await feedback.innerText(),'Pareizi!');
   assert.equal(await progress.innerText(),'Atrisināti 1 no 4');
+});
+
+for (const width of [375,1200]) test('Follow the four hyperbola skills at '+width+' px', async t => {
+  const browser = await chromium.launch();
+  t.after(()=>browser.close());
+  const page = await browser.newPage({viewport:{width,height:812},hasTouch:width===375});
+  page.setDefaultTimeout(5000);
+  const el = selector => page.locator(selector);
+  const menu = el('#skill-picker');
+  const keys = ['coefficient','sketch','asymptotes','intersections'];
+  const href = key => '#prasme=hyperbola.'+key;
+  const next = exercise => el('[data-next-hyperbola="'+exercise+'"]');
+  const headings = ['#practice-title','#sketch-title','#shift-title','#intersection-card > summary'];
+  async function arrived(index) {
+    await page.waitForFunction(selector=>document.activeElement?.matches(selector),headings[index]);
+    assert.equal(new URL(page.url()).hash,href(keys[index]));
+    assert.equal(await el('.family-picker button[value="hyperbola"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await el('#show-practice').getAttribute('aria-pressed'),'true');
+  }
+  async function choose(index) {
+    await menu.locator('summary').click();
+    await menu.locator('a[href="'+href(keys[index])+'"]').click();
+    await arrived(index);
+  }
+  async function follow(exercise,index) {
+    const link = next(exercise);
+    assert.equal(await link.getAttribute('href'),href(keys[index]));
+    assert.equal(await link.innerText(),'Nākamā prasme — '+await menu.locator('[href="'+href(keys[index])+'"]').textContent());
+    await link.click();
+    await arrived(index);
+  }
+  await page.goto(url.href);
+  assert.deepEqual(await menu.locator('a[href^="#prasme=hyperbola."]').evaluateAll(
+    links=>links.map(a=>a.hash)),keys.map(href));
+  await choose(0);
+  assert.match(await el('#practice-scale').innerText(),/\(2; −3\)/);
+  await el('#practice-answer').fill('−6');
+  await el('#practice-check').click();
+  assert.equal(await el('#practice-feedback').innerText(),'Pareizi!');
+  assert.ok(await next('point').isHidden());
+  const quadrants = el('#quadrant-pair'), quadrantCheck = el('#quadrant-question button');
+  await quadrants.selectOption('I un III'); await quadrantCheck.click();
+  assert.ok(await next('point').isHidden());
+  await quadrants.selectOption('II un IV'); await quadrantCheck.click();
+  assert.equal(await el('#quadrant-feedback').innerText(),'Pareizi!');
+  assert.equal(await el('#set-progress').innerText(),'Atrisināti 1 no 4');
+  await follow('point',1);
+
+  const sketches = el('.sketch-pair label');
+  const joined = sketches.filter({has:el('svg > g:last-child line')});
+  assert.equal(await joined.count(),1);
+  // Identify the correct drawing from its actual paths before repairing the other one.
+  const wrongLetter = await joined.locator('input').inputValue();
+  const correctLetter = wrongLetter==='A'?'B':'A';
+  await el('#sketch-form input[value="'+correctLetter+'"]').check();
+  await el('#sketch-form input[value="division"]').check();
+  await el('#sketch-form button').click();
+  assert.equal(await el('#sketch-feedback').innerText(),'Pareizi!');
+  assert.ok(await next('sketch').isHidden());
+  await el('#sketch-fix').selectOption('point'); await el('#sketch-repair button').click();
+  assert.ok(await next('sketch').isHidden());
+  await el('#sketch-fix').selectOption('remove'); await el('#sketch-repair button').click();
+  assert.equal(await joined.count(),0);
+  const branches = sketches.filter({has:el('input[value="'+wrongLetter+'"]')}).locator('svg > g:last-child path');
+  assert.equal(await branches.count(),2);
+  assert.ok(await branches.evaluateAll(([left,right])=>left.getBBox().x+left.getBBox().width<right.getBBox().x));
+  await follow('sketch',2);
+
+  assert.equal(await el('#shift-example option:checked').innerText(),'y = 2/(x − 1) + 3');
+  await el('#shift-x').fill('1'); await el('#shift-y').fill('2');
+  await el('#shift-form button').click();
+  assert.ok(await next('shift').isHidden());
+  await el('#shift-y').fill('3'); await el('#shift-form button').click();
+  assert.equal(await el('#shift-verdict').innerText(),'Pareizi!');
+  assert.deepEqual(await el('#shift-guides text').allTextContents(),['x = 1','y = 3']);
+  await follow('shift',3);
+  assert.equal(await el('dialog[open]').count(),0);
+  assert.equal(await el('#intersection-equations').innerText(),'y = 4/x un y = −x + 5');
+  await el('#intersection-guess').selectOption('2'); await el('#intersection-question button[type="submit"]').click();
+  assert.match(await el('#intersection-result').innerText(),/^Pareizi!.*\(1; 4\).*\(4; 1\)/);
+  assert.deepEqual(await el('#intersection-points text').allTextContents(),['(1; 4)','(4; 1)']);
+  for (const [index,dialog] of [[1,'sketch'],[2,'shift']]) {
+    await choose(index);
+    await el('#'+dialog+'-lesson form[method="dialog"] button').click();
+    await arrived(0);
+  }
+  await page.reload(); await arrived(0);
+  assert.equal(await el('#practice-answer').inputValue(),'−6');
+  assert.equal(await quadrants.inputValue(),'II un IV');
+  assert.equal(await el('#quadrant-feedback').innerText(),'Pareizi!');
+  assert.equal(await el('#set-progress').innerText(),'Atrisināti 1 no 4');
 });
