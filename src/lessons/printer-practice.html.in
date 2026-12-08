@@ -1,0 +1,37 @@
+<section class="card application-card" id="printer-practice" aria-labelledby="practice-title" hidden>
+  <p>Pirmais printeris viens pats pasūtījumu izdrukā 6 stundās. Abi printeri kopā to pabeidz tieši 4 stundās. Cik stundās otrais printeris viens pats izdrukātu visu pasūtījumu?</p>
+  <p class="hint">Abi drukā vienmērīgi, un darbu var sadalīt.</p>
+  <form id="printer-time-form">
+    <label for="printer-hours">Otrā printera laiks vienatnē (h)</label>
+    <input id="printer-hours" type="text" inputmode="decimal" maxlength="128" autocomplete="off">
+    <button type="submit" class="primary-action">Pārbaudīt</button>
+  </form>
+  <p id="printer-feedback" role="status"></p>
+  <div id="printer-result" hidden>
+    <ol class="example-steps" id="printer-steps">
+      <li>Abi printeri stundā paveic 1/4 darba. Pirmais stundā paveic 1/6 darba.</li>
+      <li>Otrais stundā paveic 1/4 − 1/6 = 1/12 darba.</li>
+      <li>Visam darbam otrajam printerim vajag 1 ÷ (1/12) = 12 stundas.</li>
+    </ol>
+    <figure>
+      <p class="formula">y = 6x/(x + 6), x &gt; 0</p>
+      <svg viewBox="0 0 350 280" role="img" aria-labelledby="printer-graph-title printer-reading">
+        <title id="printer-graph-title">Printeru kopējais darba laiks</title>
+        <g id="printer-grid"></g>
+        <g id="printer-axes" fill="var(--axis-label)" font-size="16"></g>
+        <g id="printer-marks" font-size="17"></g>
+      </svg>
+      <figcaption id="printer-reading">Punkts (12; 4) rāda, ka otrais printeris viens pats darbu paveic 12 stundās, bet abi kopā — 4 stundās.</figcaption>
+    </figure>
+    <form id="printer-limit-form">
+      <label for="printer-limit">Pirmais printeris viens pats darbu pabeidz 6 stundās. Vai abi kopā varētu to pabeigt tieši 6 stundās, ja arī otrais visu laiku drukā ar pozitīvu ātrumu?</label>
+      <select id="printer-limit" required>
+        <option value="">Izvēlies atbildi</option><option value="yes">Jā</option><option value="no">Nē</option>
+      </select>
+      <button type="submit" class="work-button">Pārbaudīt papildatbildi</button>
+      <p id="printer-limit-feedback" role="status"></p>
+    </form>
+  </div>
+  <button type="button" class="work-button" id="printer-save" disabled>Saglabāt mēģinājumu</button>
+  <span id="printer-save-status" role="status"></span>
+</section>
