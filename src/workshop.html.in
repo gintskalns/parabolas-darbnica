@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-VdfGd30bpRrWSHWPoMM2Eu32BCvlebi+z63QtPjfTOA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-LfI/pvex7vSXjlkJHMP8vPYKAvteP84UDLnbvi9KO+E='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -374,8 +374,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   #graph { margin:4px auto; max-height:46svh; }
 }
 #poly-multiplicities fieldset { min-width:0; margin-block:var(--space-2); }
-#poly-multiplicities label { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); margin-block:.35rem; }
-#poly-multiplicities select { max-width:100%; min-height:44px; font:inherit; }
+#poly-construction label, #poly-multiplicities label { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); margin-block:.35rem; }
+#poly-construction select, #poly-construction input, #poly-multiplicities select { max-width:100%; min-height:44px; font:inherit; }
 #poly-practice-formula, #poly-worked { white-space:pre-line; }
 #poly-pair-key span { display:inline-block; margin-right:1rem; }
 #poly-pair-key span::before { content:""; display:inline-block; width:1.75rem; vertical-align:middle; margin-right:.35rem; border-top:3px solid var(--curve); }
@@ -2276,11 +2276,11 @@ function hyperbolaBranch(k, xSign, view, plotX = U, plotY = V, anchor = 1) {
 }
 
 // Each example has its own axes. Zoom and grid settings belong to the student's graph.
-function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, equalScale=false, bottom=224}) {
+function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, equalScale=false, expandToEqualUnits=true, bottom=224}) {
  const left = id === 'cube' ? 38 : 54, right = 326, top = 32;
  // A physical cross-section needs the same distance per metre on both axes.
  if (equalScale) bottom = top + (right-left)*(yMax-yMin)/(xMax-xMin);
- ({xMin,xMax,yMin,yMax} = equalBounds(xMin,xMax,yMin,yMax,(right-left)/(bottom-top)));
+ if (expandToEqualUnits) ({xMin,xMax,yMin,yMax} = equalBounds(xMin,xMax,yMin,yMax,(right-left)/(bottom-top)));
  const plotX = x => left + (right-left)*(x-xMin)/(xMax-xMin);
  const plotY = y => bottom - (bottom-top)*((y-yMin)/(yMax-yMin));
  const gridGroup = document.getElementById(id+'-grid');
@@ -3463,7 +3463,7 @@ let series = rootsSeries;
 const practiceType = document.getElementById('practice-type');
 function taskData(work) {
  if (work.polynomial) {
-   if (work.polynomial.lesson === 'root-multiplicity-v1') return ['polynomial', work.polynomial.lesson];
+   if (work.polynomial.lesson) return ['polynomial', work.polynomial.lesson];
    const {coefficients, candidates, x} = work.polynomial;
    return candidates ? [work.polynomial.behavior ? 'polynomial-behavior' : 'polynomial-roots', ...coefficients, ...candidates] : ['polynomial', ...coefficients, x];
  }
@@ -3659,6 +3659,7 @@ const notesBox = document.getElementById('practice-notes');
 // @include lessons/hyperbola-intersections.js
 
 // @include lessons/polynomial-multiplicity.js
+// @include lessons/polynomial-construction.js
 // @include lessons/polynomial-value.js
 
 function chooseView(mode) {
@@ -4532,7 +4533,7 @@ function readRecord(text) {
         !['practice','answer'].includes(r.mode) || !['correct','incorrect','invalid'].includes(r.status) ||
         ['own','symmetry','domain','point','power','coefficients','slot'].some(key => key in r)) return null;
     if ('lesson' in task) {
-      if (task.lesson !== 'root-multiplicity-v1' || Object.keys(task).length !== 1) return null;
+      if (!['root-multiplicity-v1','roots-and-point-v1'].includes(task.lesson) || Object.keys(task).length !== 1) return null;
     } else if (!Array.isArray(task.coefficients) || task.coefficients.length !== 4 ||
         !task.coefficients.every(Number.isSafeInteger) ||
         ('behavior' in task && (task.behavior !== true || !Array.isArray(task.candidates))) ||
@@ -4798,7 +4799,8 @@ function renderNotebook() {
     const answer = document.createElement('p');
     answer.className = 'work-answer';
     answer.textContent = r.power ? powerRows.map((e,i)=>powerText(r.power[0],e)+': '+powerXs.map((x,j)=>'x = '+exampleNumber(x)+' → '+(r.values[i*2+j] || '—')).join(', ')).join(' · ') : 'Atbilde: ' + ([r.noRoots ? 'Nav reālu sakņu' : '', r.answer].filter(Boolean).join(' · ') || '—');
-    if (r.polynomial?.lesson) answer.textContent = polynomialMultiplicity.describe(r.answer);
+    if (r.polynomial?.lesson === 'root-multiplicity-v1') answer.textContent = polynomialMultiplicity.describe(r.answer);
+    if (r.polynomial?.lesson === polynomialConstruction.task.lesson) answer.textContent = polynomialConstruction.describe(r.answer);
     if (r.polynomial?.behavior) answer.textContent = polynomialExercise.describePredictions(r.polynomial,r.answer);
     if (r.domain) answer.textContent = 'Saknes: '+(r.noRoots?'Nav reālu sakņu':r.answer || '—')+
       ' · Izslēgtā x vērtība: '+(r.excluded || '—');

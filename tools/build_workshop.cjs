@@ -44,6 +44,7 @@ for (const [file, marker, section] of [
   ['lessons/teacher-tools.js', '// @include lessons/teacher-tools.js'],
   ['lessons/teacher-tools.css', '/* @include lessons/teacher-tools.css */'],
   ['lessons/polynomial-multiplicity.js', '// @include lessons/polynomial-multiplicity.js'],
+  ['lessons/polynomial-construction.js', '// @include lessons/polynomial-construction.js'],
   ['lessons/polynomial-value.js', '// @include lessons/polynomial-value.js'],
   ['lessons/polynomial-value.html.in', '<!-- @include lessons/polynomial-value.html.in -->'],
   ['lessons/worksheet.html.in', '<!-- @include lessons/worksheet.html.in -->'],
@@ -52,7 +53,9 @@ for (const [file, marker, section] of [
 ]) {
   const parts = assembled.split(marker + '\n');
   if (parts.length !== 2) throw new Error('Expected one workshop include for ' + file);
-  assembled = parts.join(section ?? fs.readFileSync(path.join(root, 'src', file), 'utf8'));
+  // Git may check out included text with CRLF on Windows. The standalone file uses LF.
+  const source = section ?? fs.readFileSync(path.join(root, 'src', file), 'utf8');
+  assembled = parts.join(source.replace(/\r\n/g, '\n'));
 }
 const html = Buffer.from(assembled, 'utf8');
 

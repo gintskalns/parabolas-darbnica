@@ -1,3 +1,14 @@
+// Multiply the simple factor by one copy of the repeated factor per occurrence.
+function coefficientsFromRoots(simpleRoot,repeatedRoot,power) {
+ let coefficients = [1,-simpleRoot];
+ for (let i=0; i<power; i++) {
+  const product = [...coefficients,0];
+  coefficients.forEach((c,j) => { product[j+1] -= repeatedRoot*c; });
+  coefficients = product;
+ }
+ return coefficients;
+}
+
 // The saved lesson ID represents this fixed pair of factored polynomials.
 const polynomialMultiplicity = (() => {
  const task = {lesson:'root-multiplicity-v1'};
@@ -5,13 +16,7 @@ const polynomialMultiplicity = (() => {
  const selects = [];
  const actions = {cross:'Šķērso', touch:'Pieskaras'};
  function model(name, power) {
-  // Start with (x + 2), then multiply by (x − 1) once for each occurrence.
-  let coefficients = [1,2];
-  for (let i=0; i<power; i++) {
-   const product = [...coefficients,0];
-   coefficients.forEach((c,j) => { product[j+1] -= c; });
-   coefficients = product;
-  }
+  const coefficients = coefficientsFromRoots(-2,1,power);
   return {name,power,coefficients,candidates:[-2,1], formula:name+'(x) = (x + 2)(x − 1)'+(power === 2 ? '²' : '³')};
  }
  const curves = [model('A',2),model('B',3)];
