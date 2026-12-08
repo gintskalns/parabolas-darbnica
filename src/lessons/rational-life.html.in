@@ -1,0 +1,35 @@
+<details id="rational-life" class="worked-steps application-card" data-rational>
+  <summary>Kur to izmanto dzīvē?</summary>
+  <form class="example-picker">
+    <label>Piemērs
+      <select id="rational-story">
+        <option value="trip">Klases ekskursija</option>
+        <option value="tiles">Bruģa plāksnes</option>
+      </select>
+    </label>
+    <div class="story-choices">
+      <p id="rational-context"></p>
+      <p><strong id="rational-question"></strong></p>
+    </div>
+    <label>Mans paredzējums
+      <select id="rational-prediction" aria-describedby="rational-question" required></select>
+    </label>
+    <button class="coefficient-reset" type="submit">Pārbaudīt paredzējumu</button>
+  </form>
+  <p id="rational-verdict" role="status"></p>
+  <figure hidden>
+    <p class="formula graph-equation"></p>
+    <svg viewBox="0 0 350 280" role="img" aria-labelledby="rational-life-title rational-life-desc">
+      <title id="rational-life-title"></title>
+      <desc id="rational-life-desc"></desc>
+      <g id="rational-life-grid"></g>
+      <g id="rational-life-axes" fill="var(--axis-label)" font-size="16"></g>
+      <g id="rational-life-points" font-size="17"></g>
+    </svg>
+    <figcaption>
+      <ol class="example-steps"></ol>
+      <p class="reading"></p>
+    </figcaption>
+    <button class="coefficient-reset" type="button">Atgriezties pie savas formulas</button>
+  </figure>
+</details>
