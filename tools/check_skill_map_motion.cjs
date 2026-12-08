@@ -41,9 +41,10 @@ for (const width of [375,1200]) test('Skill links and motion controls at '+width
   assert.ok(await help.locator('p').isHidden());
 
   const formula = page.locator('#practice-function');
-  assert.deepEqual(Array.from(skills,s=>s.id).sort(),Object.keys(targets).sort());
+  const parabolaSkills = skills.filter(skill=>skill.family==='parabola');
+  assert.deepEqual(Array.from(parabolaSkills,s=>s.id).sort(),Object.keys(targets).sort());
   async function visitSkills(expectedFormula) {
-    for (const skill of skills) {
+    for (const skill of parabolaSkills) {
       const [name,heading,field] = targets[skill.id];
       assert.equal(skill.name,name);
       await page.goto(new URL(skill.href,url).href);
@@ -117,4 +118,111 @@ for (const width of [375,1200]) test('Skill links and motion controls at '+width
   await page.waitForFunction(x=>document.querySelector('#point-x').value!==x,before);
   await animate.click();
   assert.equal(await animate.getAttribute('aria-pressed'),'false');
+});
+
+const skillRoutes = [
+  ['#discriminant-practice','parabola','roots','Diskriminants un sakņu skaits'],
+  ['#vertex-practice','parabola','roots','Atrodi virsotni'],
+  ['#practice-title','parabola','roots','Atrodi parabolas saknes'],
+  ['#prasme=hyperbola.coefficient','hyperbola','point','Atrodi k pēc punkta'],
+  ['#prasme=polynomial.value','polynomial','value','Aprēķini polinoma vērtību punktā'],
+  ['#prasme=rational.denominator-powers','rational','powers','Salīdzini pakāpes saucējā']
+];
+
+for (const width of [375,1200]) test('Choose a skill across families at '+width+' px', async t => {
+  const browser = await chromium.launch();
+  t.after(()=>browser.close());
+  const context = await browser.newContext({viewport:{width,height:812},hasTouch:width===375});
+  context.setDefaultTimeout(5000);
+  const page = await context.newPage();
+  await page.goto(url.href);
+  const menu = page.locator('#skill-picker'), summary = menu.locator('summary');
+  const links = menu.getByRole('link');
+  assert.equal(await summary.innerText(),'Ko vēlies trenēt?');
+  assert.equal(await menu.evaluate(el=>el.open),false);
+  async function expand() {
+    if (width===375) await summary.tap();
+    else { await summary.focus(); await page.keyboard.press('Enter'); }
+  }
+  async function verifyRoute(view, [fragment,family,type,title]) {
+    await view.waitForFunction(text=>document.activeElement?.textContent.trim()===text,title);
+    assert.equal(new URL(view.url()).hash,fragment);
+    assert.equal(await view.locator('.family-picker button[value="'+family+'"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await view.locator('#show-practice').getAttribute('aria-pressed'),'true');
+    const selector = view.locator(family==='polynomial'?'#poly-type':'#practice-type');
+    assert.equal(await selector.inputValue(),type);
+    const heading = view.locator(':focus');
+    assert.ok(await heading.isVisible());
+    assert.ok(await heading.evaluate(el=>{const box=el.getBoundingClientRect();return box.top>=-1 && box.bottom<=innerHeight+1;}));
+    assert.equal(await view.locator('#skill-picker').evaluate(el=>el.open),false);
+  }
+  async function choose(index) {
+    await expand();
+    const [fragment] = skillRoutes[index];
+    const link = menu.locator('a[href="'+fragment+'"]');
+    if (width===375) await link.tap();
+    else { await link.focus(); await page.keyboard.press('Enter'); }
+    await verifyRoute(page,skillRoutes[index]);
+  }
+  await expand();
+  assert.deepEqual((await links.evaluateAll(items=>items.map(a=>a.getAttribute('href')))).sort(),
+    skillRoutes.map(([href])=>href).sort());
+  assert.deepEqual(await links.allTextContents(),Array.from(skills,s=>s.name));
+  await summary.click();
+  const exercise = page.locator('#poly-choice'), formula = page.locator('#poly-practice-formula');
+  async function polynomialSet() {
+    const slot = await exercise.inputValue(), examples = [];
+    for (let i=0;i<4;i++) {
+      await exercise.selectOption({index:i});
+      examples.push([await formula.innerText(),await page.locator('label[for="poly-answer"]').innerText()]);
+    }
+    await exercise.selectOption(slot);
+    return examples;
+  }
+  await choose(4);
+  const original = await polynomialSet();
+  assert.deepEqual(original[0],['f(x) = x³ − x','Cik ir f(−2)?']);
+  await page.locator('#poly-answer').fill('−6');
+  await page.locator('#poly-answer').press('Enter');
+  assert.equal(await page.locator('#poly-feedback').innerText(),'Pareizi!');
+  assert.equal(await page.locator('#set-progress').innerText(),'Atrisināti 1 no 4');
+  await choose(3);
+  await choose(4);
+  assert.deepEqual(await polynomialSet(),original);
+  assert.equal(await exercise.evaluate(el=>el.selectedIndex),0);
+  assert.equal(await page.locator('#poly-answer').inputValue(),'−6');
+  assert.equal(await page.locator('#set-progress').innerText(),'Atrisināti 1 no 4');
+  // The fragment still names the value exercise after manually changing the exercise type.
+  await page.locator('#poly-type').selectOption('construction');
+  await choose(4);
+  assert.equal(await page.locator('#set-progress').innerText(),'Atrisināti 1 no 4');
+  for (const index of [0,5,1,3,2]) await choose(index);
+  await page.locator('#show-answer-only').click(); assert.ok(await menu.isHidden());
+  await page.locator('#show-explorer').click(); assert.ok(await menu.isHidden());
+
+  for (const route of skillRoutes) {
+    const direct = await context.newPage();
+    await direct.goto(new URL(route[0],url).href);
+    await verifyRoute(direct,route);
+    await direct.reload();
+    await verifyRoute(direct,route);
+    await direct.close();
+  }
+
+  // This is a previously copied teacher link. Its four equations are fixed by the seed.
+  await page.locator('#show-practice').click();
+  await choose(4);
+  const shared = new URL('#prakse=saknes&grutiba=1&seed=4821',url);
+  await page.goto(shared.href);
+  const choice = page.locator('#practice-choice');
+  await choice.waitFor({state:'visible'});
+  for (const [i,expected] of ['2x² + 12x + 18','−x² + 3x','−x² − 4x − 3','x² + 2x + 2'].entries()) {
+    await choice.selectOption({index:i});
+    assert.equal(await page.locator('#practice-function').innerText(),'y = '+expected);
+  }
+  assert.equal(new URL(page.url()).hash,shared.hash);
+  await choose(4);
+  await page.goto(shared.href);
+  await choice.waitFor({state:'visible'});
+  assert.equal(await page.locator('#practice-function').innerText(),'y = x² + 2x + 2');
 });
