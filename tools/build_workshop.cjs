@@ -29,6 +29,8 @@ for (const [file, marker, section] of [
   ['lessons/line-intersections.js', '// @include lessons/line-intersections.js'],
   ['lessons/hyperbola-intersections.js', '// @include lessons/hyperbola-intersections.js'],
   ['lessons/hyperbola-shift.html.in', '<!-- @include lessons/hyperbola-shift.html.in -->'],
+  ['lessons/printer-practice.js', '// @include lessons/printer-practice.js'],
+  ['lessons/printer-practice.html.in', '<!-- @include lessons/printer-practice.html.in -->'],
   ['lessons/rational-life.js', '// @include lessons/rational-life.js'],
   ['lessons/rational-life.html.in', '<!-- @include lessons/rational-life.html.in -->'],
   ['lessons/hyperbola-shift.css', '/* @include lessons/hyperbola-shift.css */'],
