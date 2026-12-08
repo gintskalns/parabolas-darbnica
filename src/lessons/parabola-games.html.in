@@ -7,7 +7,7 @@
     <path id="guess-curve" clip-path="url(#guess-window)" fill="none" stroke="var(--curve)" stroke-width="3"></path>
     <g id="guess-points"></g>
   </svg>
-  <form id="guess-form">
+  <form id="guess-form" novalidate>
     <label for="guess-formula">Tava formula</label>
     <input id="guess-formula" maxlength="160" placeholder="y = …" autocomplete="off" required>
     <button class="primary-action">Pārbaudīt</button>

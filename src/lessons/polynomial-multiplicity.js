@@ -50,7 +50,7 @@ const polynomialMultiplicity = (() => {
    return name+' · pie −2: '+(simple || '—')+', pie 1: '+(repeated || '—')+' · '+(actions[prediction] || '—');
   }).join('\n');
  }
- function assess(raw,behaviorAtRoots) {
+ function assess(raw,behaviorAtRoots,guided = true) {
   const values = raw.split(';');
   if (values.length !== 6 || values.some(v => !v)) return {status:'invalid', hint:'Izvēlies abu sakņu daudzkārtību un grafika uzvedību katram polinomam.'};
   let correct = true;
@@ -64,6 +64,7 @@ const polynomialMultiplicity = (() => {
    }
    if (!problems.length) return curve.name+' — pareizi.';
    correct = false;
+   if (!guided) return curve.name+' — pārbaudi '+(simple !== '1' || repeated !== String(curve.power) ? 'daudzkārtību.' : 'grafika uzvedību.');
    return curve.name+' — '+problems.join(' ');
   });
   return {status:correct ? 'correct' : 'incorrect',hint:hints.join(' ')};

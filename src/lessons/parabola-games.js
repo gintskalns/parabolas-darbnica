@@ -33,19 +33,19 @@ const openFormulaGuess = (() => {
       const expression = input.value.trim().replace(/^y\s*=\s*/i,'').replaceAll('−','-').replaceAll(',','.');
       sum = readPowerSum(expression,2);
     } catch (error) {
-      result.textContent = error.message;
+      renderAnswerFeedback(result, 'invalid', input.value.trim() ? error.message : 'Ievadi parabolas formulu.');
       return;
     }
     if (!sum.reciprocal && sum.coefficients.length === 3 &&
         sum.coefficients.every((v,i) => decimalSame(v,parseDecimal(String(coefficients[i]))))) {
-      result.textContent = 'Pareizi!';
+      renderAnswerFeedback(result, 'correct');
       return;
     }
     const [a,h,k] = graphs[index];
     const hints = ['Apskati zaru virzienu. Zari vērsti ' + (a>0 ? 'uz augšu.' : 'uz leju.'),
       'Virsotne ir (' + exampleNumber(h) + '; ' + exampleNumber(k) + '). Kādai jābūt vērtībai pie šī x?',
       'Pārbaudi krustpunktu ar y asi. Pie x = 0 jāiegūst ' + exampleNumber(coefficients[2]) + '.'];
-    result.textContent = hints[Math.min(misses++,hints.length-1)];
+    renderAnswerFeedback(result, 'incorrect', hints[Math.min(misses++,hints.length-1)]);
   });
   dialog.querySelector('#guess-next').addEventListener('click', () => {
     index = (index+1) % graphs.length;
@@ -112,13 +112,13 @@ const openBasketLesson = (() => {
     function finish() {
       position(basketX,height);
       if (Math.abs(difference) <= 0.3) {
-        result.textContent = 'Trāpījums! Sākumpunkts un grozs ir vienādā attālumā no simetrijas ass x = ' + p + '.';
+        renderAnswerFeedback(result, 'correct', 'Trāpījums! Sākumpunkts un grozs ir vienādā attālumā no simetrijas ass x = ' + p + '.');
         try { localStorage.setItem(learningPrefix+'basket.'+level.selectedIndex,'1'); } catch { /* Optional storage. */ }
         progress();
       } else {
         const format = n => exampleNumber(Number(n.toFixed(2)));
-        result.textContent = 'Garām! Pie groza bumbas augstums ir ' + format(height) + ' — ' +
-          format(Math.abs(difference)) + ' vienības par ' + (difference>0 ? 'augstu.' : 'zemu.') + ' Maini virsotni un mēģini vēlreiz.';
+        renderAnswerFeedback(result, 'incorrect', 'Garām! Pie groza bumbas augstums ir ' + format(height) + ' — ' +
+          format(Math.abs(difference)) + ' vienības par ' + (difference>0 ? 'augstu.' : 'zemu.') + ' Maini virsotni un mēģini vēlreiz.');
       }
     }
     if (document.documentElement.dataset.motion === 'off') { finish(); return; }

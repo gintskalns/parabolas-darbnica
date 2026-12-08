@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-UFIz4OMPbFX2+GGft3IxYMp8mpZkeg9tlRmE/bRHYMs='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-VdfGd30bpRrWSHWPoMM2Eu32BCvlebi+z63QtPjfTOA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -272,7 +272,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .vertex-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-3); margin: 12px 0; }
 .vertex-fields label { font-weight: 650; }
 .vertex-fields input { margin-top: 4px; }
-#vertex-practice-feedback:not(:empty), #discriminant-feedback:not(:empty) { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--surface); }
 .root-count-options { margin: 12px 0; padding: 0; border: 0; min-width: 0; }
 .root-count-options .fit-choice { min-width: 3.5rem; }
 .practice .worked-steps h4 { margin: 9px 0 0; font-size: .95rem; }
@@ -284,10 +283,11 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .practice-root-line msqrt > mn { position: relative; top: 0.12em; padding-inline: 0.1em 0.06em; }
 .practice .worked-steps ol { margin: 10px 0 0; padding-left: 1.35rem; font-size: .93rem; }
 .practice .worked-steps li + li { margin-top: 5px; }
-#practice-feedback { flex: 1 1 12rem; margin: 0; padding: 9px 12px; border-left: 3px solid var(--control-border); background: var(--surface-muted); color: var(--muted); border-radius: 4px; }
-#practice-feedback[data-state="correct"] { color: var(--correct-text); background: var(--correct-bg); border-color: var(--correct-border); font-weight: 700; }
-#practice-feedback[data-state="incorrect"] { color: var(--incorrect-text); background: var(--incorrect-bg); border-color: var(--incorrect-border); font-weight: 700; }
-#practice-feedback[data-state="input"] { color: var(--notice-text); background: var(--notice-bg); border-color: var(--notice-border); }
+#practice-feedback { flex: 1 1 12rem; margin: 0; }
+.answer-feedback:not(:empty) { white-space: pre-line; overflow-wrap: anywhere; padding: 9px 12px; border-left: 3px solid var(--control-border); background: var(--surface-muted); color: var(--muted); border-radius: 4px; }
+.answer-feedback[data-state="correct"]:not(:empty) { color: var(--correct-text); background: var(--correct-bg); border-color: var(--correct-border); font-weight: 700; }
+.answer-feedback[data-state="incorrect"]:not(:empty) { color: var(--incorrect-text); background: var(--incorrect-bg); border-color: var(--incorrect-border); font-weight: 700; }
+.answer-feedback[data-state="input"]:not(:empty) { color: var(--notice-text); background: var(--notice-bg); border-color: var(--notice-border); }
 .practice .practice-actions { align-items: center; }
 .practice .primary-action:disabled { background: var(--disabled); cursor: default; }
 @media (max-width: 760px) {
@@ -394,7 +394,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #poly-predictions fieldset { margin-block:var(--space-2); min-width:0; }
 #poly-predictions label { display:flex; align-items:center; gap:.5rem; min-height:44px; }
 #poly-practice svg { max-width: 27rem; margin-inline: auto; }
-#poly-feedback:empty, #poly-worked:empty { display: none; }
+#poly-feedback:empty { margin: 0; }
+#poly-worked:empty { display: none; }
 /* @include lessons/teacher-tools.css */
 @media (max-width: 480px) {
   .appearance-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); width: 100%; }
@@ -3305,7 +3306,9 @@ function assessDomain(work) {
  const excludedOK = excluded === true;
  const hasError = excluded === false || rootStatus === 'incorrect';
  const rootsOK = rootStatus==='correct';
- if (rootStatus==='invalid' && rootVerdict.hint) return {...rootVerdict, rootsOK, excludedOK, hasError};
+ if (rootStatus==='invalid') return {...rootVerdict, hint:rootVerdict.hint || 'Pārbaudi sakņu skaitlisko pierakstu.', rootsOK, excludedOK, hasError};
+ if (excluded === null) return {status:work.excluded.trim() ? 'invalid' : 'empty', rootsOK, excludedOK, hasError,
+  hint:(rootsOK ? 'Saknes ir pareizas. ' : '') + 'Ievadi izslēgto x vērtību kā skaitli.'};
  const status = rootsOK && excludedOK ? 'correct' :
   rootStatus==='empty' || !work.excluded.trim() ? 'empty' : 'incorrect';
  const hint = rootsOK ? 'Saknes ir pareizas. Pārbaudi izslēgto x vērtību.' :
@@ -3398,7 +3401,8 @@ function showPowerVerdict(work, scroll=false) {
   field.nextElementSibling.textContent = checked ? cells[i] : '';
   field.setAttribute('aria-invalid',String(checked && cells[i] !== 'Pareizi!'));
  });
- const hint = work.status==='incorrect' ? 'Pārbaudi atzīmētos laukus un mēģini vēlreiz.' :
+ const count = cells.filter(cell=>cell==='Pareizi!').length;
+ const hint = work.status==='incorrect' ? 'Pareizi aizpildīti '+count+' no 4 laukiem. Pārbaudi atzīmētos laukus.' :
   work.status==='empty' || work.status==='invalid' ? 'Pārbaudi ievadi atzīmētajos laukos.' : undefined;
  displayVerdict(work.status,scroll,hint);
 }
@@ -3759,10 +3763,16 @@ function drawPracticeCurve(exercise) {
  document.getElementById('practice-curve').setAttribute('d',
   'M '+practiceX(start)+' '+practiceY(f(start))+' Q '+practiceX(middle)+' '+practiceY(controlY)+' '+practiceX(end)+' '+practiceY(f(end)));
 }
-function showPracticeFeedback(state, message, scroll = false) {
-  practiceFeedback.dataset.state = state;
-  practiceFeedback.textContent = message;
-  if (scroll) practiceFeedback.scrollIntoView?.({block:'nearest', inline:'nearest'});
+// Put the verdict first so visual and screen-reader users receive it before the hint.
+function renderAnswerFeedback(element, status, detail = '') {
+  element.classList.add('answer-feedback');
+  element.dataset.state = status === 'empty' || status === 'invalid' ? 'input' : status;
+  const verdict = feedbackMessages[status] || '';
+  if (status === 'incorrect' && detail && detail !== verdict) {
+    element.textContent = verdict + '\n' + detail;
+  } else {
+    element.textContent = detail || (status === 'idle' ? '' : verdict);
+  }
 }
 
 // Vingrinājuma tekstā lietojam decimālkomatu arī kopīgās aprēķinu funkcijas izvadē.
@@ -3811,7 +3821,7 @@ function showDiscriminantResult(work, focusInvalid = false) {
   clearDiscriminantFeedback();
   if (!work.discriminantChecked) return;
   const {message, invalid} = assessDiscriminant(currentExercise, work.discriminant, work.rootCount);
-  discriminantFeedback.textContent = message;
+  renderAnswerFeedback(discriminantFeedback, invalid !== undefined ? 'invalid' : message === 'Pareizi!' ? 'correct' : 'incorrect', message);
   if (invalid === 'D') studentDiscriminant.setAttribute('aria-invalid', 'true');
   if (invalid && focusInvalid) (invalid === 'D' ? studentDiscriminant : discriminantForm.elements.rootCount[0]).focus();
 }
@@ -3839,7 +3849,7 @@ function showVertexResult(work, focusInvalid = false) {
   clearVertexFeedback();
   if (!work.vertexChecked) return;
   const {message, invalid} = assessVertex(currentExercise, work.vertexX, work.vertexY);
-  vertexFeedback.textContent = message;
+  renderAnswerFeedback(vertexFeedback, invalid !== undefined ? 'invalid' : message === 'Pareizi!' ? 'correct' : 'incorrect', message);
   if (invalid !== undefined) {
     vertexFields[invalid].setAttribute('aria-invalid', 'true');
     if (focusInvalid) vertexFields[invalid].focus();
@@ -4182,10 +4192,8 @@ function assessAnswer(roots, answer, none, equals = practiceNumberEquals,
   const expected = roots.map(value => typeof value === 'number' ? parseDecimal(String(value)) : value);
   const matched = expected.filter(root => numbers.some(number => equals(number, root))).length;
   if (numbers.length === expected.length && matched === expected.length) return {status:'correct'};
-  const hint = expected.length === 2 && matched === 1
-    ? 'Viena sakne ir pareiza. Pārbaudi otru.'
-    : numericalHint;
-  return {status:'incorrect', hint};
+  const partial = expected.length === 2 && matched === 1 ? 'Viena sakne ir pareiza. Pārbaudi otru.' : undefined;
+  return {status:'incorrect', hint:partial || numericalHint, partial};
 }
 
 // PRACTICE_ANSWERS_END
@@ -4428,9 +4436,9 @@ studentPointSwitch.addEventListener('change', () => {
 });
 
 function displayVerdict(status, scroll = false, hint) {
-  const state = status === 'empty' || status === 'invalid' ? 'input' : status;
-  const message = (practiceMode === 'practice' || series === symmetrySeries || status === 'invalid' || currentExercise.point || currentExercise.power || currentExercise.domain) && hint ? hint : feedbackMessages[status];
-  showPracticeFeedback(state, message, scroll);
+  const message = hint || feedbackMessages[status];
+  renderAnswerFeedback(practiceFeedback, status, message);
+  if (scroll) practiceFeedback.scrollIntoView?.({block:'nearest', inline:'nearest'});
   displaySubstitution(status, scroll);
   renderSetProgress();
 }
@@ -4442,9 +4450,9 @@ function displayWorkVerdict(work) {
     displayVerdict(work.status, false, work.status === 'idle' ? undefined : assessPoint(work.point, work.answer).hint);
     return;
   }
-  const hint = work.status === 'invalid' || (practiceMode === 'practice' && work.status === 'incorrect')
-    ? assessAnswer(currentExercise.exactRoots ?? currentExercise.roots, work.answer, work.noRoots).hint
-    : undefined;
+  if (work.status === 'idle') { displayVerdict('idle'); return; }
+  const result = assessAnswer(currentExercise.exactRoots ?? currentExercise.roots, work.answer, work.noRoots);
+  const hint = practiceMode === 'answer' && work.status === 'incorrect' ? result.partial : result.hint;
   displayVerdict(work.status, false, hint);
 }
 function activeWork() { return records.get(activeId); }
@@ -5065,9 +5073,9 @@ checkButton.addEventListener('click', () => {
     learningAnalytics?.action('check-answer');
     return;
   }
-  const {status, hint} = currentExercise.point ? assessPoint(currentExercise.point, practiceAnswer.value) : assessAnswer(currentExercise.exactRoots ?? currentExercise.roots, practiceAnswer.value, noRealRoots.checked);
+  const {status, hint, partial} = currentExercise.point ? assessPoint(currentExercise.point, practiceAnswer.value) : assessAnswer(currentExercise.exactRoots ?? currentExercise.roots, practiceAnswer.value, noRealRoots.checked);
   if (status === 'correct' && practiceChoice.selectedIndex >= 0) series.solved.add(practiceChoice.selectedIndex);
-  editWork(status, true, hint);
+  editWork(status, true, practiceMode === 'answer' && status === 'incorrect' ? partial : hint);
   learningAnalytics?.action('check-answer');
 });
 for (const field of signFields) field.addEventListener('change', () => {

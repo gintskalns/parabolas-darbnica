@@ -85,7 +85,12 @@ const openShiftLesson = (() => {
       }
       dialog.querySelector('#'+field.id+'-note').textContent = note;
     });
-    dialog.querySelector('#shift-verdict').textContent = complete ? 'Pareizi!' : '';
+    const verdict = dialog.querySelector('#shift-verdict');
+    if (!checked) verdict.textContent = '';
+    else if (complete) renderAnswerFeedback(verdict, 'correct');
+    else if (answers.some(answer => !Number.isFinite(answer.value))) {
+      renderAnswerFeedback(verdict, 'invalid', 'Ievadi skaitlisku atbildi atzīmētajā laukā.');
+    } else renderAnswerFeedback(verdict, 'incorrect');
   }
 
   function startExample() {

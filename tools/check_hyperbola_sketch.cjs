@@ -88,11 +88,11 @@ test('Choose a sketch and correct the explanation for y = 2/x', async t => {
       assert.match(await note.innerText(),/Izvēlies skici/);
       await choice(wrong).check();
       await check.click();
-      assert.equal(await note.innerText(),'Apskati vietu, kur līnija šķērso y asi. Kāda tur ir x vērtība?');
+      assert.equal(await note.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nApskati vietu, kur līnija šķērso y asi. Kāda tur ir x vērtība?');
       await choice(correct).check();
       await reason('zero').check();
       await check.click();
-      assert.equal(await note.innerText(),'Skice ir pareiza. Pārbaudi, vai 2 var dalīt ar 0.');
+      assert.equal(await note.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nSkice ir pareiza. Pārbaudi, vai 2 var dalīt ar 0.');
       assert.ok(await choice(correct).isChecked());
       await reason('division').check();
       assert.ok(await example.isHidden());

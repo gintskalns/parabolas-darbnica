@@ -76,7 +76,7 @@ for (const width of [375,1200]) test('Read a parabola and aim three shots at '+w
   for (const [level,p] of [[1,3],[2,5]]) {
     await basket.locator('#basket-level').selectOption({index:level});
     await shoot(p+1,7);
-    await basket.getByText(/^Garām!/).waitFor();
+    await result.filter({hasText:/^Nepareizi\. Vari mēģināt vēlreiz\.\s+Garām!/}).waitFor();
     await shoot(p,6);
     await basket.getByText(/^Trāpījums!/).waitFor();
     assert.deepEqual(await hits('basket',[[0,2],[p,6],[2*p,2]]),[true,true,true]);

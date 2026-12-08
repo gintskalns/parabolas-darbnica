@@ -150,7 +150,7 @@ test('The same fractional roots are graded and checked exactly in both lessons',
 
   const practiceAnswer = page.locator('#practice-answer');
   const practiceCheck = page.locator('#practice-check');
-  const retry = 'Viena sakne ir pareiza. Pārbaudi otru.';
+  const retry = 'Nepareizi. Vari mēģināt vēlreiz.\nViena sakne ir pareiza. Pārbaudi otru.';
   await practiceAnswer.fill('0; 1/2');
   await practiceCheck.click();
   assert.equal(await page.locator('#practice-feedback').innerText(), retry);

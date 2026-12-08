@@ -11,6 +11,5 @@
 .parabola-game fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: .65em; border: 0; margin: .6em 0; padding: 0; }
 .parabola-game legend, #guess-form > label, #sketch-fix-label { display: block; margin: .4em 0; font-weight: 650; }
 #guess-form input { width: 100%; margin-bottom: .5em; }
-.parabola-game [role="status"]:not(:empty) { padding: .6em .8em; background: var(--surface-tinted); border-radius: 8px; }
 .parabola-game form[method="dialog"] { margin-top: .75em; }
 #sketch-repair select { max-width: 100%; margin-bottom: .5em; }

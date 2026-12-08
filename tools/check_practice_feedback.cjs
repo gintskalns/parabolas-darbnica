@@ -97,7 +97,7 @@ async function checkPracticeFeedback(browser, workshop, measureLabels, checkSpac
         assert.equal(await page.locator('#practice-function').innerText(),'y = x² − 5x + 6');
         await answer.fill('2; 4');
         await page.locator('#practice-check').click();
-        assert.equal(await feedback.innerText(),'Viena sakne ir pareiza. Pārbaudi otru.');
+        assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nViena sakne ir pareiza. Pārbaudi otru.');
         assert.deepEqual(await labels.allTextContents(),['(2; 0)','(4; 0)','(4; 2)']);
         assert.ok((await compare.innerText()).includes(message));
         const line=marks.locator('.guess-distance');
@@ -128,7 +128,7 @@ async function checkPracticeFeedback(browser, workshop, measureLabels, checkSpac
         await page.getByRole('button',{name:'Pārbaudīt virsotni'}).click();
         assert.deepEqual(await labels.allTextContents(),['x = 2,5','(2; 0)','(2,5; −0,25)']);
         assert.ok((await compare.innerText()).includes('× Tavs punkts'));
-        assert.equal(await page.locator('#vertex-practice-feedback').innerText(),'Vispirms aprēķini xᵥ = −b/(2a).');
+        assert.equal(await page.locator('#vertex-practice-feedback').innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nVispirms aprēķini xᵥ = −b/(2a).');
         assert.equal(await marks.locator('g').first().evaluate(e=>getComputedStyle(e).animationName),motion==='off'?'none':'show-practice-marks');
         assert.ok(await marks.evaluate(g=>{
           const axis=g.querySelector('line'), point=g.querySelector('g:last-of-type').transform.baseVal[0].matrix;

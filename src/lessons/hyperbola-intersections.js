@@ -24,8 +24,16 @@ function renderCrossing(checked = false) {
  document.getElementById('intersection-answer').hidden = !reveal;
  result.textContent = '';
  if (!reveal) return;
- const verdict = !practice ? '' : Number(crossingGuess.value) === points.length ? 'Pareizi! ' : 'Pārbaudi diskriminanta zīmi. ';
- result.textContent = verdict + 'D = '+exampleNumber(d)+'. '+finding;
+ const calculation = 'D = '+exampleNumber(d)+'. '+finding;
+ if (practice) {
+  const correct = Number(crossingGuess.value) === points.length;
+  renderAnswerFeedback(result, correct ? 'correct' : 'incorrect',
+   (correct ? 'Pareizi! ' : 'Pārbaudi diskriminanta zīmi. ') + calculation);
+ } else {
+  result.classList.remove('answer-feedback');
+  delete result.dataset.state;
+  result.textContent = calculation;
+ }
  document.getElementById('intersection-graph-title').textContent = equations+'. '+finding;
  const explanation = [
   'Krustpunktā abām funkcijām ir vienāds y, tāpēc 4/x = −x + '+b+'.',
@@ -69,6 +77,10 @@ crossingSlider.addEventListener('input', event => { event.stopPropagation(); ren
 crossingGuess.addEventListener('change', () => { crossingSteps.open=false; renderCrossing(); });
 crossingQuestion.addEventListener('submit', event => {
  event.preventDefault();
+ if (!crossingGuess.value) {
+  renderAnswerFeedback(document.getElementById('intersection-result'), 'empty', 'Izvēlies krustpunktu skaitu.');
+  return;
+ }
  renderCrossing(true);
  crossingSteps.open = true;
 });

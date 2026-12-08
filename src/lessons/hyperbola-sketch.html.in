@@ -25,7 +25,7 @@
       </p>
     </div>
   </form>
-  <form id="sketch-repair" hidden>
+  <form id="sketch-repair" hidden novalidate>
     <label for="sketch-fix" id="sketch-fix-label"></label>
     <select id="sketch-fix" required>
       <option value="">Izvēlies labojumu</option>
