@@ -27,6 +27,8 @@ for (const width of [375,1200]) {
       await side.fill(value);
       await side.press('Enter');
     }
+    const choice = page.locator('#tile-limit'), verdict = page.locator('#tile-limit-feedback');
+    const check = page.getByRole('button',{name:'Pārbaudīt papildatbildi'});
     await submit('−0,5');
     assert.match(await feedback.innerText(),/^Nepareizi/);
     await submit('0,25');
@@ -34,6 +36,7 @@ for (const width of [375,1200]) {
     const hint = '36 m² ÷ 144 = 0,25 m². Tu atradi vienas plāksnes laukumu. Kāds malas garums kvadrātam dod šādu laukumu?';
     assert.equal((await feedback.innerText()).includes(hint), mode === 'Risini pats');
     assert.ok(await graph.isHidden());
+    assert.ok(await choice.isHidden());
     await save.click();
 
     await submit('0,5');
@@ -55,8 +58,33 @@ for (const width of [375,1200]) {
       assert.ok(await graph.getByText(label,{exact:true}).isVisible());
     }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    // The discrete model contains the adjacent square counts but no arrangement for 72.
+    const counts = dots.map(([,y]) => Math.round(y));
+    assert.ok(counts.includes(64) && counts.includes(81) && !counts.includes(72));
+    const progress = () => page.evaluate(() => [tileSeries.solved.size, setProgress.textContent]);
+    const afterFirst = await progress();
+    assert.equal(await choice.inputValue(),'');
+    for (const answer of ['yes','no']) {
+      await choice.selectOption(answer);
+      assert.equal(await verdict.innerText(),'');
+      await check.click();
+      const message = await verdict.innerText();
+      if (answer === 'yes') {
+        assert.match(message,/^Nepareizi/);
+        assert.equal(message.includes('Pamēģini arī ar 9.'), mode === 'Risini pats');
+      } else if (mode === 'Risini pats') {
+        assert.match(message,/^Pareizi!.*64.*81.*tieši 72 plāksnes šādi izvietot nevar/);
+      } else {
+        assert.equal(message,'Pareizi!');
+      }
+      assert.equal(await side.inputValue(),'0,5');
+      assert.equal(await feedback.innerText(),'Pareizi!');
+      assert.ok(await feedback.isVisible());
+      assert.deepEqual(await progress(),afterFirst);
+      await save.click();
+    }
     if (mode === 'Risini pats' && width === 375 && process.env.TILE_PRACTICE_SCREENSHOT) {
-      await page.locator('#tile-practice form').evaluate(el => el.scrollIntoView({block:'start'}));
+      await verdict.evaluate(el => el.scrollIntoView({block:'end'}));
       await page.screenshot({path:process.env.TILE_PRACTICE_SCREENSHOT});
     }
     await submit('0.5');
@@ -64,13 +92,15 @@ for (const width of [375,1200]) {
     await page.reload();
     await page.locator('#notebook summary').first().click();
     const cards = page.locator('#work-list article');
-    await cards.nth(1).waitFor();
-    assert.equal(await cards.count(),2);
+    await cards.nth(3).waitFor();
+    assert.equal(await cards.count(),4);
     assert.match(await cards.first().innerText(),/Pareizi![\s\S]*Atbilde: 0,5/);
+    assert.match(await cards.first().innerText(),/Tieši 72 plāksnes\? Nē — pareizi/);
     assert.match(await cards.last().innerText(),/Nepareizi[\s\S]*Atbilde: 0,25/);
     await page.locator('#work-filter').selectOption('errors');
-    assert.equal(await cards.count(),1);
-    await cards.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    assert.equal(await cards.count(),2);
+    assert.match(await cards.first().innerText(),/Tieši 72 plāksnes\? Jā — nepareizi/);
+    await cards.last().getByRole('button',{name:'Atvērt mēģinājumu'}).click();
     assert.equal(await side.inputValue(),'0,25');
     assert.match(await feedback.innerText(),/^Nepareizi/);
     assert.deepEqual(errors,[]);
