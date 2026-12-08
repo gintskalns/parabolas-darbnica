@@ -493,3 +493,74 @@ test('Polynomial root choices, tangent and notebook retry survive mode switches 
     await page.close();
   }
 });
+
+// Advance Chromium's frame clock so the application visits every tenth, even on a busy CI runner.
+for (const width of [375,1200]) for (const largeText of [false,true]) {
+  test('Parabola reading position at '+width+' px'+(largeText?' with larger text':''), async t => {
+    const browser = await chromium.launch({args:largeText ? ['--blink-settings=minimumFontSize=21'] : []});
+    t.after(() => browser.close());
+    const page = await browser.newPage({viewport:{width,height:812}});
+    const url = new URL(process.env.WORKSHOP_URL || pathToFileURL(path.resolve(__dirname,'..','index.html')));
+    url.searchParams.set('analytics','off');
+    await page.goto(url.href);
+    await page.locator('#show-explorer').click();
+    const b = page.locator('#b');
+    await page.locator('#a').fill('-0.8');
+    await page.locator('#c').fill('2');
+    // At b = 0 only the factored form is rounded; at 1.2 both forms are exact.
+    for (const [value,factoredRounded,vertexRounded] of [['0',true,false],['0.1',true,true],['1.2',false,false]]) {
+      await b.fill(value);
+      for (const [id,rounded] of [['factored',factoredRounded],['vertex',vertexRounded]]) {
+        const description = page.locator('#form-'+id).locator('..');
+        assert.equal((await description.ariaSnapshot()).includes('≈ apzīmē tuvinātu formu'),rounded);
+      }
+    }
+    await b.fill('-10');
+    await page.locator('#coefficient-choice').selectOption('b');
+    await page.clock.install({time:new Date('2025-01-01T10:00:00Z')});
+    await page.clock.pauseAt(new Date('2025-01-01T10:00:01Z'));
+    const control = page.locator('#coefficient-animation');
+    await control.click();
+    assert.equal(await control.getAttribute('aria-pressed'),'true');
+    const steps = page.locator('#worked-steps summary');
+    await steps.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.clock.runFor(64);
+
+    const measurement = page.evaluate(() => new Promise(resolve => {
+      const field = document.querySelector('#b'), curve = document.querySelector('#curve');
+      const landmarks = ['#worked-steps summary','#about-title'].map(s => document.querySelector(s));
+      const samples = [], paths = new Set(), formulas = new Set(), start = performance.now();
+      function sample() {
+        const b = field.valueAsNumber;
+        if (b !== samples.at(-1)?.b) {
+          samples.push({b,top:landmarks.map(el => el.getBoundingClientRect().top),scroll:scrollY});
+          paths.add(curve.getAttribute('d'));
+          formulas.add(document.querySelector('#form-general').innerText);
+        }
+        if (performance.now()-start >= 10000) resolve({frames:samples,paths:paths.size,formulas:formulas.size});
+        else requestAnimationFrame(sample);
+      }
+      sample();
+    }));
+    // Start sampling before advancing the paused clock.
+    await page.clock.runFor(10100);
+    const {frames,paths,formulas} = await measurement;
+    const spread = values => Math.max(...values)-Math.min(...values);
+    const offsets = [0,1].map(i => spread(frames.map(f => f.top[i])));
+    t.diagnostic('Viewport displacement in CSS px: worked steps '+offsets[0]+', About '+offsets[1]);
+    for (const value of [0,0.1,3,4]) assert.ok(frames.some(f => f.b===value),'Missing frame at b = '+value);
+    assert.ok(paths>100,'The SVG curve must keep changing');
+    assert.ok(formulas>100,'The formula must keep changing');
+    for (const [i,offset] of offsets.entries()) {
+      assert.ok(offset<=1,'Viewport displacement: '+offset+' CSS px for landmark '+i);
+      assert.ok(spread(frames.map(f => f.top[i]+f.scroll))<=1,'Document content moved above landmark '+i);
+    }
+    await steps.click();
+    await page.clock.runFor(64);
+    assert.equal(await steps.innerText(),'Paslēpt aprēķina soļus');
+    await steps.click();
+    await page.clock.runFor(64);
+    assert.equal(await steps.innerText(),'Parādīt aprēķina soļus');
+    assert.equal(await control.getAttribute('aria-pressed'),'true');
+  });
+}
