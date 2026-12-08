@@ -59,6 +59,7 @@ function restoreSharedRootSet() {
   if (!same) rootsSeries.solved.clear();
   Object.assign(rootsSeries, {level, seed, set});
   practiceMode = 'practice';
+  if (workshop.dataset.family !== 'parabola') setWorkshopFamily('parabola');
   chooseView('practice');
   if (keepDraft) {
     displayWork(activeWork());

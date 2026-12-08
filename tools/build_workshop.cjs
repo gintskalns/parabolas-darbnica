@@ -41,6 +41,7 @@ for (const [file, marker, section] of [
   ['lessons/parabola-games.js', '// @include lessons/parabola-games.js'],
   ['lessons/equation.js', '// @include lessons/equation.js'],
   ['skills/practice-skills.js', '// @include skills/practice-skills.js'],
+  ['skills/practice-navigation.js', '// @include skills/practice-navigation.js'],
   ['lessons/equation-view.js', '// @include lessons/equation-view.js'],
   ['lessons/share-root-set.js', '// @include lessons/share-root-set.js'],
   ['lessons/teacher-tools.js', '// @include lessons/teacher-tools.js'],

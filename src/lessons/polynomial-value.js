@@ -384,12 +384,14 @@ const polynomialExercise = (() => {
   render();
   save();
  });
- type.addEventListener('change', () => {
-  kind = type.value;
+ function selectExercise(exercise) {
+  historyAttempt = null;
+  kind = exercise;
   state = sets[kind];
   render();
   save();
- });
+ }
+ type.addEventListener('change', () => selectExercise(type.value));
  answer.addEventListener('input', () => edit(answer.value));
  choices.addEventListener('change', () => {
   edit(Array.from(choices.querySelectorAll('input:checked'), box => box.value).join('; '));
@@ -443,5 +445,5 @@ const polynomialExercise = (() => {
   render();
   learningAnalytics?.action('check-answer');
  });
- return {show, load, resume, open, title, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
+ return {show, load, resume, open, selectExercise, title, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
 })();

@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-120DaN45+7lvEwydTlMT1U8517Lrq2G6ivAsj/VDqsg='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-m0acqhbJw+6k935nzSivB2SG/CUNKjCE20ztVZH6ds4='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -488,6 +488,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #equation-controls #fit-points { display:none; }
 #equation-controls { margin:8px 0 12px; }
 @media (max-width:720px) { .equation-layout { grid-template-columns:minmax(0,1fr); } }
+#skill-picker { margin: 0 0 var(--space-3); }
+#skill-picker summary { padding-block: .5em; }
+#skill-picker ul { margin: 0; padding-inline-start: 1.4em; }
+#skill-picker a { display: inline-block; padding-block: .5em; color: var(--accent-text); }
 #poly-practice { max-width: 38rem; margin-inline: auto; }
 #poly-picker, #poly-root-choices { margin-block:var(--space-2); }
 #poly-root-choices div { display:flex; flex-wrap:wrap; gap:.5rem; }
@@ -1061,8 +1065,12 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 </section>
 <footer data-parabola>Aprēķini vienādojumam ax² + bx + c = 0. Pogas “Tuvināt” un “Tālināt” maina mērogu ap (0; 0), bet pēc punktu ietilpināšanas — ap virsotni (ja pieejama), citādi ap skata centru. Pēc skata pārvietošanas mērogs mainās ap pārvietotā skata centru; punktu ietilpināšana aizstāj šo pārvietojumu. Koeficientu atiestatīšana saglabā skatu. “Atjaunot skatu” atgriež sākuma diapazonu, saglabājot koeficientus, x vērtību un precizitāti.</footer>
 </div>
+<details id="skill-picker" class="worked-steps" hidden>
+  <summary>Ko vēlies trenēt?</summary>
+  <ul></ul>
+</details>
 <section id="poly-practice" class="card" hidden aria-labelledby="poly-practice-title">
-  <h2 id="poly-practice-title">Aprēķini polinoma vērtību punktā</h2>
+  <h2 id="poly-practice-title" tabindex="-1">Aprēķini polinoma vērtību punktā</h2>
   <label for="poly-type">Polinoma vingrinājums</label>
   <select id="poly-type">
     <option value="value">Aprēķini polinoma vērtību punktā</option>
@@ -5086,12 +5094,14 @@ const polynomialExercise = (() => {
   render();
   save();
  });
- type.addEventListener('change', () => {
-  kind = type.value;
+ function selectExercise(exercise) {
+  historyAttempt = null;
+  kind = exercise;
   state = sets[kind];
   render();
   save();
- });
+ }
+ type.addEventListener('change', () => selectExercise(type.value));
  answer.addEventListener('input', () => edit(answer.value));
  choices.addEventListener('change', () => {
   edit(Array.from(choices.querySelectorAll('input:checked'), box => box.value).join('; '));
@@ -5145,7 +5155,7 @@ const polynomialExercise = (() => {
   render();
   learningAnalytics?.action('check-answer');
  });
- return {show, load, resume, open, title, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
+ return {show, load, resume, open, selectExercise, title, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
 })();
 
 function chooseView(mode) {
@@ -5157,6 +5167,8 @@ function chooseView(mode) {
  learningAnalytics?.setMode(mode);
  const exploring = mode === 'explore';
  const answerOnly = mode === 'answer';
+ skillPicker.hidden = mode !== 'practice';
+ if (skillPicker.hidden) skillPicker.open = false;
  polynomialExercise.show(polynomialPractice ? mode : null);
  practiceView.hidden = exploring || polynomialPractice;
  notebook.hidden = exploring;
@@ -7070,12 +7082,63 @@ function studentEquationSteps(model) {
 // Skill IDs identify the maths skill independently of the current exercise set.
 const practiceSkills = [
   {id:'quadratic.discriminant', name:'Aprēķināt diskriminantu',
-    family:'parabola', exercise:'roots', href:'#discriminant-practice'},
+    family:'parabola', exercise:'roots', href:'#discriminant-practice', target:'discriminant-practice'},
   {id:'quadratic.vertex', name:'Noteikt parabolas virsotnes koordinātas',
-    family:'parabola', exercise:'roots', href:'#vertex-practice'},
+    family:'parabola', exercise:'roots', href:'#vertex-practice', target:'vertex-practice'},
   {id:'quadratic.read-roots', name:'Nolasīt parabolas saknes no grafika',
-    family:'parabola', exercise:'roots', href:'#practice-title'},
+    family:'parabola', exercise:'roots', href:'#practice-title', target:'practice-title'},
+  {id:'hyperbola.coefficient', name:'Noteikt koeficientu k pēc dota grafika punkta',
+    family:'hyperbola', exercise:'point', href:'#prasme=hyperbola.coefficient', target:'practice-title'},
+  {id:'polynomial.value', name:'Aprēķināt funkcijas vērtību pie dota x',
+    family:'polynomial', exercise:'value', href:'#prasme=polynomial.value', target:'poly-practice-title'},
+  {id:'rational.denominator-powers', name:'Salīdzināt funkciju vērtības, ja saucējā ir x² vai x³',
+    family:'rational', exercise:'powers', href:'#prasme=rational.denominator-powers', target:'practice-title'},
 ];
+const skillPicker = document.getElementById('skill-picker');
+
+function openPracticeSkill(skill) {
+  skillPicker.open = false;
+  clearRootSetFragment();
+  setWorkshopFamily(skill.family);
+  if (skill.family === 'polynomial') {
+    switchPracticeMode('practice');
+    polynomialExercise.selectExercise(skill.exercise);
+  } else {
+    switchPracticeSeries(skill.exercise);
+    if (activeWork().own) returnToPracticeSet();
+    switchPracticeMode('practice');
+  }
+
+  const target = document.getElementById(skill.target);
+  if (target instanceof HTMLDetailsElement) target.open = true;
+  const heading = target.querySelector('summary') ?? target;
+  function focusHeading() {
+    if (location.hash !== skill.href) return;
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start'});
+  }
+  // On first load Chromium scrolls to the fragment after parsing the document.
+  if (document.readyState === 'loading') {
+    window.addEventListener('load', () => requestAnimationFrame(focusHeading), {once:true});
+  } else focusHeading();
+}
+
+const skillList = skillPicker.querySelector('ul');
+for (const skill of practiceSkills) {
+  const item = document.createElement('li');
+  const link = document.createElement('a');
+  link.href = skill.href;
+  link.textContent = skill.name;
+  link.addEventListener('click', event => {
+    // Following the current fragment again does not fire hashchange.
+    if (location.hash === skill.href && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      openPracticeSkill(skill);
+    }
+  });
+  item.append(link);
+  skillList.append(item);
+}
 const taskEntry = document.getElementById('task-entry');
 const taskInput = document.getElementById('student-task');
 const taskError = document.getElementById('task-error');
@@ -7197,15 +7260,7 @@ function submitStudentTask(text, field = taskInput, errorBox = taskError) {
 function restoreStudentTask() {
   const skill = practiceSkills.find(item => item.href === location.hash);
   if (skill) {
-    setWorkshopFamily(skill.family);
-    switchPracticeSeries(skill.exercise);
-    if (activeWork().own) returnToPracticeSet();
-    switchPracticeMode('practice');
-    const target = document.getElementById(skill.href.slice(1));
-    if (target instanceof HTMLDetailsElement) target.open = true;
-    const heading = target.querySelector('summary') ?? target;
-    heading.focus({preventScroll:true});
-    target.scrollIntoView({block:'start'});
+    openPracticeSkill(skill);
     return;
   }
   if (restoreSharedRootSet()) return;
@@ -7325,6 +7380,7 @@ function restoreSharedRootSet() {
   if (!same) rootsSeries.solved.clear();
   Object.assign(rootsSeries, {level, seed, set});
   practiceMode = 'practice';
+  if (workshop.dataset.family !== 'parabola') setWorkshopFamily('parabola');
   chooseView('practice');
   if (keepDraft) {
     displayWork(activeWork());
