@@ -174,7 +174,14 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
   await expand();
   assert.deepEqual((await links.evaluateAll(items=>items.map(a=>a.getAttribute('href')))).sort(),
     skillRoutes.map(([href])=>href).sort());
-  assert.deepEqual(await links.allTextContents(),Array.from(skills,s=>s.name));
+  const familyNames = {parabola:'Parabola', hyperbola:'Hiperbola', polynomial:'Polinoms', rational:'Racionāla funkcija'};
+  for (const [index,skill] of skills.entries()) {
+    const name = familyNames[skill.family] + ' · ' + skill.name;
+    const link = menu.getByRole('link',{name,exact:true});
+    assert.equal(await links.nth(index).innerText(),name);
+    assert.equal(await link.getAttribute('href'),skill.href);
+    assert.ok(await link.evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1));
+  }
   await summary.click();
   const exercise = page.locator('#poly-choice'), formula = page.locator('#poly-practice-formula');
   async function polynomialSet() {
@@ -256,7 +263,7 @@ for (const width of [375,1200]) test('Follow the five polynomial skills at '+wid
   async function follow(kind) {
     assert.equal(await feedback.innerText(),'Pareizi!');
     assert.equal(await next.getAttribute('href'),href(kind));
-    const label = await menu.locator('a[href="'+href(kind)+'"]').textContent();
+    const label = skills.find(skill=>skill.href===href(kind)).name;
     assert.equal(await next.innerText(),'Nākamā prasme — '+label);
     await next.click();
     await arrived(kind);
@@ -336,7 +343,8 @@ for (const width of [375,1200]) test('Follow the four hyperbola skills at '+widt
   async function follow(exercise,index) {
     const link = next(exercise);
     assert.equal(await link.getAttribute('href'),href(keys[index]));
-    assert.equal(await link.innerText(),'Nākamā prasme — '+await menu.locator('[href="'+href(keys[index])+'"]').textContent());
+    const label = skills.find(skill=>skill.href===href(keys[index])).name;
+    assert.equal(await link.innerText(),'Nākamā prasme — '+label);
     await link.click();
     await arrived(index);
   }
