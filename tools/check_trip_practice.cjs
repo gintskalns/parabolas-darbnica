@@ -7,26 +7,10 @@ const {chromium} = require('playwright');
 const url = pathToFileURL(path.resolve(__dirname, '../index.html'));
 url.searchParams.set('analytics','off');
 
+const readStoryGraph = require('./read_story_graph.cjs');
+
 async function checkTripGraph(graph) {
-  const measured = await graph.evaluate(svg => {
-    // Use the axis ticks as rulers instead of reusing the drawing functions.
-    function value(axis,pixel) {
-      const ticks = svg.querySelectorAll('[data-axis="'+axis+'"]');
-      const first = ticks[0], last = ticks[ticks.length-1];
-      const position = el => Number(el.getAttribute(axis)) - (axis === 'y' ? 5 : 0);
-      return +first.dataset.value + (pixel-position(first)) *
-        (last.dataset.value-first.dataset.value)/(position(last)-position(first));
-    }
-    const dots = [...svg.querySelectorAll('#trip-points circle')].map(dot =>
-      [value('x',dot.cx.baseVal.value),value('y',dot.cy.baseVal.value)]);
-    const bounds = svg.getBoundingClientRect();
-    const fits = [...svg.querySelectorAll('text')].every(label => {
-      const box = label.getBoundingClientRect();
-      return box.left >= bounds.left && box.right <= bounds.right &&
-        box.top >= bounds.top && box.bottom <= bounds.bottom;
-    });
-    return {dots,fits};
-  });
+  const measured = await readStoryGraph(graph);
   assert.equal(await graph.locator('#trip-points path, #trip-points polyline').count(),0);
   assert.deepEqual(await graph.locator('.example-point-label').allTextContents(),['(20; 10)']);
   assert.ok(measured.fits);

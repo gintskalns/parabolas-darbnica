@@ -8,6 +8,11 @@ function tripPrice(students) {
  return tripBusCost/students + tripTicketPrice;
 }
 
+// A row must span the full six-metre terrace without cutting any tiles.
+function tileSideForRow(tilesPerRow) {
+ return 6 / tilesPerRow;
+}
+
 const rationalStories = {
  trip: {
   context: 'Autobuss visai klasei maksā 120 €. Muzeja biļete katram skolēnam maksā 4 €.',
@@ -28,7 +33,7 @@ const rationalStories = {
   equation: 'y = (6/x)² = 36/x²',
   axes: {xMax:2, yMax:160, xStep:0.5, yStep:40, xLabel:'Plāksnes mala (m)', yLabel:'Plākšņu skaits'},
   // The visible window fits 3–12 tiles per row. Generating from that count avoids rounding 6/x.
-  points: Array.from({length:10}, (_, i) => {const n = 3+i; return [6/n, n*n];}),
+  points: Array.from({length:10}, (_, i) => {const n = 3+i; return [tileSideForRow(n), n*n];}),
   marked: [0.5,1],
   steps: ['0,5 m mala: rindā ir 6 ÷ 0,5 = 12 plāksnes. Kopā 12 × 12 = 144.',
           '1 m mala: rindā ir 6 ÷ 1 = 6 plāksnes. Kopā 6 × 6 = 36.'],
