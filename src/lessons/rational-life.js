@@ -88,7 +88,7 @@ function drawPrinterCurve(group, {plotX, plotY, xMax, yMax}) {
 }
 
 function drawRationalStory(story, graphId = 'rational-life') {
- const axes = drawExampleAxes(graphId, {...story.axes, expandToEqualUnits:false});
+ const axes = drawExampleAxes(graphId, story.axes);
  const {plotX, plotY} = axes;
  const group = document.getElementById(graphId+'-points');
  group.replaceChildren();
@@ -96,7 +96,7 @@ function drawRationalStory(story, graphId = 'rational-life') {
  for (const [x,y] of story.points) {
   if (story.marked.includes(x)) {
    const label = '('+exampleNumber(x)+'; '+exampleNumber(y)+')';
-   const position = story.labelPosition ?? (x === 20 ? {dx:0, dy:-12, anchor:'middle'} : {dx:8, dy:-10});
+   const position = story.labelPosition ?? (story === rationalStories.trip && x === 10 ? {dx:-8, dy:-10, anchor:'end'} : {dx:8, dy:-10});
    drawExamplePoint(group, plotX(x), plotY(y), label, position);
   } else {
    group.append(svgElement('circle', {cx:plotX(x), cy:plotY(y), r:3, fill:'var(--accent)'}));
