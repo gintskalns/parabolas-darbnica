@@ -279,8 +279,7 @@ const polynomialExercise = (() => {
   if (!showGraph) return;
   const step = Math.max(2, Math.ceil((Math.abs(y) + 1) / 4));
   const reflected = current.behavior && coefficients[0] < 0;
-  // Independent axis scales keep the three construction points separated on a phone.
-  const bounds = constructing ? {yMin:-10,yMax:6,yStep:2,expandToEqualUnits:false} : {
+  const bounds = constructing ? {yMin:-10,yMax:6,yStep:2} : {
    yMin:candidates ? (reflected ? -4 : -2) : -4*step,
    yMax:candidates ? (reflected ? 2 : 4) : 4*step, yStep:candidates ? 1 : 2*step
   };
@@ -324,8 +323,10 @@ const polynomialExercise = (() => {
  }
  function drawCurve(element,axes,coefficients) {
   const path = [];
-  for (let i=0; i<=300; i++) {
-   const at = axes.xMin + (axes.xMax-axes.xMin)*i/300;
+  // Keep the curve accurate near its roots when equal units widen the x interval.
+  const samples = Math.min(1200, Math.max(300, Math.ceil((axes.xMax-axes.xMin)*50)));
+  for (let i=0; i<=samples; i++) {
+   const at = axes.xMin + (axes.xMax-axes.xMin)*i/samples;
    path.push((i ? 'L' : 'M') + axes.plotX(at) + ' ' + axes.plotY(polynomialValue(coefficients, at)));
   }
   element.setAttribute('d',path.join(' '));
