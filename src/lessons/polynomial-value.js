@@ -178,6 +178,20 @@ const polynomialExercise = (() => {
   try { return practiceNumberEquals(parsePracticeNumber(response()), parseDecimal(String(y))) ? 'correct' : 'incorrect'; }
   catch { return 'invalid'; }
  }
+ function valueSteps(coefficients, decimals, x, y) {
+  const xText = exampleNumber(x);
+  const operand = x < 0 ? '(' + xText + ')' : xText;
+  const terms = coefficients.flatMap((c,i) => c ? [c * x ** (coefficients.length - 1 - i)] : []);
+  const sum = terms.map((v,i) => i === 0 ? exampleNumber(v) : (v < 0 ? ' − ' : ' + ') + exampleNumber(Math.abs(v))).join('');
+  return 'f(' + xText + ') = ' + polynomialText(decimals, false, operand) + ' = ' + sum + ' = ' + exampleNumber(y) + '.';
+ }
+ function worksheetRows() {
+  return sets.value.set.map(id => {
+   const [coefficients, x] = catalogue[id];
+   const decimals = coefficients.map(n => parseDecimal(String(n)));
+   return {prompt:'f(x) = ' + polynomialText(decimals) + ', ja x = ' + exampleNumber(x), answer:valueSteps(coefficients, decimals, x, polynomialValue(coefficients,x))};
+  });
+ }
  function render() {
   const {slot} = state;
   const current = task();
@@ -197,6 +211,7 @@ const polynomialExercise = (() => {
   answer.readOnly = viewing;
   panel.querySelector('button[type="submit"]').hidden = viewing;
   returnButton.hidden = !historyAttempt;
+  document.getElementById('poly-worksheet').hidden = mode !== 'practice' || kind !== 'value' || !!historyAttempt;
   selector.hidden = newSet.hidden = !!historyAttempt || !!current.lesson;
   question.hidden = answer.hidden = !!candidates || constructing;
   predictions.hidden = !current.behavior;
@@ -314,10 +329,7 @@ const polynomialExercise = (() => {
    }
    return;
   }
-  const operand = x < 0 ? '(' + xText + ')' : xText;
-  const terms = coefficients.flatMap((c,i) => c ? [c * x ** (coefficients.length - 1 - i)] : []);
-  const sum = terms.map((v,i) => i === 0 ? exampleNumber(v) : (v < 0 ? ' − ' : ' + ') + exampleNumber(Math.abs(v))).join('');
-  worked.textContent = 'f(' + xText + ') = ' + polynomialText(decimals, false, operand) + ' = ' + sum + ' = ' + exampleNumber(y) + '.';
+  worked.textContent = valueSteps(coefficients, decimals, x, y);
   drawExamplePoint(points, axes.plotX(x), axes.plotY(y), '(' + xText + '; ' + exampleNumber(y) + ')',
    x > 0 ? {dx:-11, dy:-8, anchor:'end'} : {dx:11, dy:12});
  }
@@ -469,5 +481,5 @@ const polynomialExercise = (() => {
   render();
   learningAnalytics?.action('check-answer');
  });
- return {show, load, resume, open, selectExercise, title, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
+ return {show, load, resume, open, selectExercise, title, worksheetRows, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
 })();

@@ -10,9 +10,9 @@
     <button id="close-worksheet" class="coefficient-reset" type="button">Aizvērt priekšskatījumu</button></div>
   </div>
   <article class="worksheet-page">
-    <p class="worksheet-info"></p><h2>Atrodi parabolas saknes</h2>
+    <p class="worksheet-info"></p><h2 id="worksheet-title"></h2>
     <div class="worksheet-student"><span>Vārds, uzvārds</span><span>Datums</span></div>
-    <p>Katram vienādojumam atrodi visas reālās saknes. Pieraksti aprēķinu.</p>
+    <p id="worksheet-instructions"></p>
     <ol id="worksheet-tasks"></ol>
     <footer>Darba lapa <span id="worksheet-task-number">1 / 1</span></footer>
   </article>

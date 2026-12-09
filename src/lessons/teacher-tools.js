@@ -38,7 +38,7 @@ document.getElementById('close-projector').addEventListener('click', () => proje
 projector.addEventListener('close', positionExplorerGraph);
 
 const worksheetPreview = document.getElementById('worksheet-preview');
-const openWorksheet = document.getElementById('open-worksheet');
+let worksheetOpener;
 const worksheetOptions = document.getElementById('worksheet-options');
 let worksheetScrollY = 0;
 
@@ -48,28 +48,62 @@ function updateWorksheetPages() {
   document.getElementById('worksheet-task-number').textContent = withAnswers ? '1 / 2' : '1 / 1';
 }
 worksheetOptions.addEventListener('change', updateWorksheetPages);
-openWorksheet.addEventListener('click', () => {
+function rootsWorksheet() {
+  let info = 'Parabolas darbnīca · ' + rootsSeries.level + '. līmenis';
+  if (rootsSeries.seed !== null) info += ' · Komplekts ' + rootsSeries.seed;
+  const rows = rootsSeries.set.map(coefficients => {
+    const exercise = practiceExercise(coefficients.map(String));
+    const roots = [...exercise.roots].sort((a,b) => a-b);
+    let answer = roots.length ? roots.map(x => 'x = ' + exampleNumber(x)).join(' un ') : 'Nav reālu sakņu.';
+    if (roots.length === 1) answer += ' (dubultsakne)';
+    return {prompt:practiceDecimalCommas(polynomialText(exercise.coefficients)) + ' = 0', answer};
+  });
+  return {info, title:'Atrodi parabolas saknes', instructions:'Katram vienādojumam atrodi visas reālās saknes. Pieraksti aprēķinu.', rows};
+}
+function practiceWorksheet() {
+  const title = document.getElementById('practice-title').textContent;
+  if (series === pointSeries) {
+    return {info:'Hiperbola', title, instructions:'Aprēķini k un nosaki, kuros kvadrantos atrodas zari.',
+      fields:['k aprēķins','Zaru kvadranti'], rows:pointSeries.set.map(point => ({
+        prompt:'y = k/x · punkts ' + pointText(point),
+        answer:'k = ' + pointProduct(point) + '. Zari atrodas ' + hyperbolaQuadrants(pointK(point)) + ' kvadrantā.'
+      }))};
+  }
+  if (series === domainSeries) {
+    return {info:'Racionāla funkcija', title, instructions:'Pieraksti aprēķinu un aizpildi abas atbildes.',
+      fields:['Reālās saknes','Izslēgtā x vērtība'], rows:domainSeries.set.map(([,k]) => {
+        const roots = domainRoots(k);
+        const answer = roots.length ? 'Reālās saknes: ' + roots.map(exampleNumber).join(' un ') + '.' : 'Nav reālu sakņu.';
+        return {prompt:'y = ' + domainExpression(k), answer:answer + ' Izslēgtā x vērtība: 0.'};
+      })};
+  }
+  return rootsWorksheet();
+}
+// The preview consumes only ordered problems and solutions. Personal attempts stay in the exercise.
+function showWorksheet(button, {info, title, instructions, fields = [], rows}) {
+  worksheetOpener = button;
   const tasks = document.getElementById('worksheet-tasks');
   const answers = document.getElementById('worksheet-answers');
   tasks.replaceChildren();
   answers.replaceChildren();
-  let info = 'Parabolas darbnīca · ' + rootsSeries.level + '. līmenis';
-  if (rootsSeries.seed !== null) info += ' · Komplekts ' + rootsSeries.seed;
+  document.getElementById('worksheet-title').textContent = title;
+  document.getElementById('worksheet-instructions').textContent = instructions;
   for (const header of worksheetPreview.querySelectorAll('.worksheet-info')) header.textContent = info;
-  // Only the four displayed coefficient triples feed the printout, in their original order.
-  for (const coefficients of rootsSeries.set) {
-    const exercise = practiceExercise(coefficients.map(String));
-    const equation = practiceDecimalCommas(polynomialText(exercise.coefficients)) + ' = 0';
+  for (const {prompt, answer} of rows) {
     const task = document.createElement('li');
-    task.textContent = equation;
+    task.textContent = prompt;
+    for (const field of fields) {
+      const line = document.createElement('div');
+      line.className = 'worksheet-field';
+      line.textContent = field;
+      task.append(line);
+    }
     tasks.append(task);
-    const answer = document.createElement('li');
+    const item = document.createElement('li');
     const value = document.createElement('p');
-    const roots = [...exercise.roots].sort((a,b) => a-b);
-    value.textContent = roots.length ? roots.map(x => 'x = ' + exampleNumber(x)).join(' un ') : 'Nav reālu sakņu.';
-    if (roots.length === 1) value.textContent += ' (dubultsakne)';
-    answer.append(equation, value);
-    answers.append(answer);
+    value.textContent = answer;
+    item.append(prompt, value);
+    answers.append(item);
   }
   // A new preview always starts with the student copy.
   worksheetOptions.querySelector('[value="tasks"]').checked = true;
@@ -79,12 +113,19 @@ openWorksheet.addEventListener('click', () => {
   worksheetPreview.hidden = false;
   window.scrollTo(0,0);
   document.getElementById('worksheet-preview-title').focus({preventScroll:true});
+}
+document.getElementById('open-worksheet').addEventListener('click', event => {
+  showWorksheet(event.currentTarget, practiceWorksheet());
+});
+document.getElementById('poly-worksheet').addEventListener('click', event => {
+  showWorksheet(event.currentTarget, {info:'Polinoms', title:document.getElementById('poly-practice-title').textContent,
+    instructions:'Ievieto doto x vērtību formulā un pieraksti aprēķinu.', rows:polynomialExercise.worksheetRows()});
 });
 function closeWorksheet() {
   if (worksheetPreview.hidden) return;
   worksheetPreview.hidden = true;
   workshop.hidden = false;
-  openWorksheet.focus({preventScroll:true});
+  worksheetOpener.focus({preventScroll:true});
   window.scrollTo(0,worksheetScrollY);
 }
 document.getElementById('print-worksheet').addEventListener('click', () => window.print());

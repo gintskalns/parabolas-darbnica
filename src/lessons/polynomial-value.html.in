@@ -16,6 +16,7 @@
       <option>3. vingrinājums</option>
       <option>4. vingrinājums</option>
     </select>
+    <button type="button" id="poly-worksheet" hidden>Drukāt darba lapu</button>
   </div>
   <button type="button" class="work-button" id="poly-return" hidden>Atgriezties pie komplekta</button>
   <p class="formula" id="poly-practice-formula"></p>
