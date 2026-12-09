@@ -1636,6 +1636,16 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <figcaption data-reading></figcaption>
   </figure>
   <form><p>Aprēķini abus variantus, ja kāpuma garums ir 6 km.</p>
+    <details class="run-help">
+      <summary>Kā risināt?</summary>
+      <p>Vispirms atrodi, cik kilometru paliek pēc kāpuma. No kopējā laika atņem kāpumā pavadīto laiku. Ja paredzēta pietura, atņem arī tās laiku. Lai atrastu tempu, kustībai pieejamās minūtes dali ar atlikušajiem kilometriem.</p>
+      <details>
+        <summary>Parādi aprēķinu</summary>
+        <p>Ja kāpums ir 6 km, atliek 30 − 6 = 24 km. Kopējais laiks ir 3 × 60 = 180 min. Kāpumam vajag 6 × 8 = 48 min.</p>
+        <p><strong>Bez pieturas.</strong> Kustībai paliek 180 − 48 = 132 min. Temps ir 132 ÷ 24 = 5,5 min/km. Pusminūte ir 30 sekundes, tātad temps ir 5:30 min/km.</p>
+        <p><strong>Ar 12 min pieturu.</strong> Tiem pašiem 24 km kustībai paliek 132 − 12 = 120 min. Temps ir 120 ÷ 24 = 5 min/km jeb 5:00 min/km.</p>
+      </details>
+    </details>
     <label>Atlikusī distance abos variantos (km) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
     <fieldset><legend>Bez pieturas</legend>
       <label>Kustībai pieejamais laiks (min) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
