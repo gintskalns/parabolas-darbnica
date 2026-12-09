@@ -39,7 +39,15 @@ projector.addEventListener('close', positionExplorerGraph);
 
 const worksheetPreview = document.getElementById('worksheet-preview');
 const openWorksheet = document.getElementById('open-worksheet');
+const worksheetOptions = document.getElementById('worksheet-options');
 let worksheetScrollY = 0;
+
+function updateWorksheetPages() {
+  const withAnswers = worksheetOptions.querySelector('[value="answers"]').checked;
+  document.getElementById('worksheet-answer-page').hidden = !withAnswers;
+  document.getElementById('worksheet-task-number').textContent = withAnswers ? '1 / 2' : '1 / 1';
+}
+worksheetOptions.addEventListener('change', updateWorksheetPages);
 openWorksheet.addEventListener('click', () => {
   const tasks = document.getElementById('worksheet-tasks');
   const answers = document.getElementById('worksheet-answers');
@@ -63,6 +71,9 @@ openWorksheet.addEventListener('click', () => {
     answer.append(equation, value);
     answers.append(answer);
   }
+  // A new preview always starts with the student copy.
+  worksheetOptions.querySelector('[value="tasks"]').checked = true;
+  updateWorksheetPages();
   worksheetScrollY = window.scrollY;
   workshop.hidden = true;
   worksheetPreview.hidden = false;

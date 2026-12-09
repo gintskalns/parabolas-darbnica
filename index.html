@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-amvcQ10PscibpLXWq/uZqrwJvIt5fPfjCzlOoJZCc2Y='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-aSqoYbxrcabGyvuQmIDxlf7qZT/+SB9ecmOWVm0E2aY='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -546,7 +546,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   font-size:1.5rem; line-height:1.4;
 }
 #equation-projector::backdrop { background:var(--page); }
-.projector-top, .projector-nav, .worksheet-toolbar {
+.projector-top, .projector-nav {
   display:flex; gap:1rem; align-items:center; justify-content:space-between; flex-wrap:wrap;
 }
 .projector-top { padding-bottom:1rem; border-bottom:1px solid var(--control-border); }
@@ -580,7 +580,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 }
 
 #worksheet-preview { max-width:210mm; margin:auto; padding:16px 0; }
-.worksheet-toolbar { padding:0 12px 12px; }
+.worksheet-toolbar { display:grid; gap:8px; padding:0 12px 12px; }
+#worksheet-options { min-width:0; margin:0; padding:0; border:0; }
+#worksheet-options legend { padding:0; font-weight:650; }
+#worksheet-options label { margin-inline-end:1em; }
 .worksheet-toolbar h2 { margin:0; font-size:1.25rem; }
 .worksheet-page {
   background:white; color:black; color-scheme:light; border:1px solid #aaa;
@@ -1726,6 +1729,11 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 <section id="worksheet-preview" aria-labelledby="worksheet-preview-title" hidden>
   <div class="worksheet-toolbar">
     <h2 id="worksheet-preview-title" tabindex="-1">Drukas priekšskatījums</h2>
+    <fieldset id="worksheet-options">
+      <legend>Ko drukāt?</legend>
+      <label class="fit-choice"><input type="radio" name="worksheet-contents" value="tasks" checked>Tikai uzdevumus</label>
+      <label class="fit-choice"><input type="radio" name="worksheet-contents" value="answers">Uzdevumus un atbilžu lapu</label>
+    </fieldset>
     <div><button id="print-worksheet" class="primary-action" type="button">Drukāt</button>
     <button id="close-worksheet" class="coefficient-reset" type="button">Aizvērt priekšskatījumu</button></div>
   </div>
@@ -1734,9 +1742,9 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <div class="worksheet-student"><span>Vārds, uzvārds</span><span>Datums</span></div>
     <p>Katram vienādojumam atrodi visas reālās saknes. Pieraksti aprēķinu.</p>
     <ol id="worksheet-tasks"></ol>
-    <footer>Darba lapa <span>1 / 2</span></footer>
+    <footer>Darba lapa <span id="worksheet-task-number">1 / 1</span></footer>
   </article>
-  <article class="worksheet-page">
+  <article class="worksheet-page" id="worksheet-answer-page" hidden>
     <p class="worksheet-info"></p><h2>Atbildes</h2>
     <ol id="worksheet-answers"></ol>
     <footer>Atbilžu lapa <span>2 / 2</span></footer>
@@ -8267,7 +8275,15 @@ projector.addEventListener('close', positionExplorerGraph);
 
 const worksheetPreview = document.getElementById('worksheet-preview');
 const openWorksheet = document.getElementById('open-worksheet');
+const worksheetOptions = document.getElementById('worksheet-options');
 let worksheetScrollY = 0;
+
+function updateWorksheetPages() {
+  const withAnswers = worksheetOptions.querySelector('[value="answers"]').checked;
+  document.getElementById('worksheet-answer-page').hidden = !withAnswers;
+  document.getElementById('worksheet-task-number').textContent = withAnswers ? '1 / 2' : '1 / 1';
+}
+worksheetOptions.addEventListener('change', updateWorksheetPages);
 openWorksheet.addEventListener('click', () => {
   const tasks = document.getElementById('worksheet-tasks');
   const answers = document.getElementById('worksheet-answers');
@@ -8291,6 +8307,9 @@ openWorksheet.addEventListener('click', () => {
     answer.append(equation, value);
     answers.append(answer);
   }
+  // A new preview always starts with the student copy.
+  worksheetOptions.querySelector('[value="tasks"]').checked = true;
+  updateWorksheetPages();
   worksheetScrollY = window.scrollY;
   workshop.hidden = true;
   worksheetPreview.hidden = false;
