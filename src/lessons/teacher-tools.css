@@ -4,7 +4,7 @@
   font-size:1.5rem; line-height:1.4;
 }
 #equation-projector::backdrop { background:var(--page); }
-.projector-top, .projector-nav, .worksheet-toolbar {
+.projector-top, .projector-nav {
   display:flex; gap:1rem; align-items:center; justify-content:space-between; flex-wrap:wrap;
 }
 .projector-top { padding-bottom:1rem; border-bottom:1px solid var(--control-border); }
@@ -38,7 +38,10 @@
 }
 
 #worksheet-preview { max-width:210mm; margin:auto; padding:16px 0; }
-.worksheet-toolbar { padding:0 12px 12px; }
+.worksheet-toolbar { display:grid; gap:8px; padding:0 12px 12px; }
+#worksheet-options { min-width:0; margin:0; padding:0; border:0; }
+#worksheet-options legend { padding:0; font-weight:650; }
+#worksheet-options label { margin-inline-end:1em; }
 .worksheet-toolbar h2 { margin:0; font-size:1.25rem; }
 .worksheet-page {
   background:white; color:black; color-scheme:light; border:1px solid #aaa;

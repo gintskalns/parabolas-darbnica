@@ -1,6 +1,11 @@
 <section id="worksheet-preview" aria-labelledby="worksheet-preview-title" hidden>
   <div class="worksheet-toolbar">
     <h2 id="worksheet-preview-title" tabindex="-1">Drukas priekšskatījums</h2>
+    <fieldset id="worksheet-options">
+      <legend>Ko drukāt?</legend>
+      <label class="fit-choice"><input type="radio" name="worksheet-contents" value="tasks" checked>Tikai uzdevumus</label>
+      <label class="fit-choice"><input type="radio" name="worksheet-contents" value="answers">Uzdevumus un atbilžu lapu</label>
+    </fieldset>
     <div><button id="print-worksheet" class="primary-action" type="button">Drukāt</button>
     <button id="close-worksheet" class="coefficient-reset" type="button">Aizvērt priekšskatījumu</button></div>
   </div>
@@ -9,9 +14,9 @@
     <div class="worksheet-student"><span>Vārds, uzvārds</span><span>Datums</span></div>
     <p>Katram vienādojumam atrodi visas reālās saknes. Pieraksti aprēķinu.</p>
     <ol id="worksheet-tasks"></ol>
-    <footer>Darba lapa <span>1 / 2</span></footer>
+    <footer>Darba lapa <span id="worksheet-task-number">1 / 1</span></footer>
   </article>
-  <article class="worksheet-page">
+  <article class="worksheet-page" id="worksheet-answer-page" hidden>
     <p class="worksheet-info"></p><h2>Atbildes</h2>
     <ol id="worksheet-answers"></ol>
     <footer>Atbilžu lapa <span>2 / 2</span></footer>

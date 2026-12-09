@@ -469,21 +469,26 @@ test('Projector reveals the existing equation steps one at a time', async t => {
   await page.locator('#equation-plot #graph').waitFor();
 });
 
-test('The A4 worksheet prints the shared set and keeps personal work private', async t => {
+for (const width of [375,1200]) test('The A4 worksheet prints optional answers at '+width+' px', async t => {
+  const seed = width===375 ? 4821 : 0;
+  const slot = seed===4821 ? '0' : '1';
+  const key = seed===4821
+    ? ['x = −3 (dubultsakne)','x = 0 un x = 3','x = −3 un x = −1','Nav reālu sakņu.']
+    : ['x = 1 un x = 2','x = −1 (dubultsakne)','Nav reālu sakņu.','x = −1 un x = 1'];
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const context = await browser.newContext({viewport:{width:375,height:812},permissions:['clipboard-read','clipboard-write']});
+  const context = await browser.newContext({viewport:{width,height:812},permissions:['clipboard-read','clipboard-write']});
   const page = await context.newPage();
-  await localWorkshop(page, () => assert.fail('Unexpected analytics'));
-  const url = workshopAddress+'?analytics=off#prakse=saknes&grutiba=1&seed=4821';
+  if (!process.env.WORKSHOP_URL) await localWorkshop(page, () => assert.fail('Unexpected analytics'));
+  const url = new URL('?analytics=off#prakse=saknes&grutiba=1&seed='+seed,process.env.WORKSHOP_URL || workshopAddress).href;
   await page.goto(url);
   const equations = [];
   for(let i=0;i<4;i++){
     await page.locator('#practice-choice').selectOption(String(i));
     equations.push((await page.locator('#practice-function').innerText()).replace(/^y = /,'')+' = 0');
   }
-  await page.locator('#practice-choice').selectOption('0');
-  const note = 'Privāta skolotāja piezīme', answer = 'x₁ = −3';
+  await page.locator('#practice-choice').selectOption(slot);
+  const note = 'Privāta skolotāja piezīme', answer = seed===4821 ? 'x₁ = −3' : 'x₁ = −1';
   await page.locator('#practice-notes').fill(note);
   await page.locator('#practice-answer').fill(answer);
   await page.locator('#practice-check').click();
@@ -491,31 +496,72 @@ test('The A4 worksheet prints the shared set and keeps personal work private', a
   assert.equal(await progress.innerText(),'Atrisināti 1 no 4');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const open = page.getByRole('button',{name:'Drukāt darba lapu'});
-  await open.click();
   const preview = page.locator('#worksheet-preview');
-  assert.deepEqual(await preview.locator('#worksheet-tasks li').allTextContents(),equations);
-  assert.deepEqual(await preview.locator('#worksheet-answers li p').allTextContents(),[
-    'x = −3 (dubultsakne)','x = 0 un x = 3','x = −3 un x = −1','Nav reālu sakņu.'
-  ]);
-  assert.ok(!(await preview.innerText()).includes(note) && !(await preview.innerText()).includes(answer));
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const tasksOnly = preview.getByRole('radio',{name:'Tikai uzdevumus',exact:true});
+  const withAnswers = preview.getByRole('radio',{name:'Uzdevumus un atbilžu lapu',exact:true});
+  const print = preview.getByRole('button',{name:'Drukāt',exact:true});
+  async function checkPreview(answers) {
+    assert.equal(await tasksOnly.isChecked(),!answers);
+    assert.equal(await withAnswers.isChecked(),answers);
+    assert.deepEqual(await preview.locator('#worksheet-tasks li').allTextContents(),equations);
+    assert.deepEqual(await preview.locator('article:visible footer span').allInnerTexts(),
+      answers ? ['1 / 2','2 / 2'] : ['1 / 1']);
+    assert.equal(await preview.getByRole('heading',{name:'Atbildes',exact:true}).isVisible(),answers);
+    if (answers) assert.deepEqual(await preview.locator('#worksheet-answers li p').allInnerTexts(),key);
+    assert.ok(!(await preview.innerText()).includes(note) && !(await preview.innerText()).includes(answer));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  async function openPreview() {
+    await open.focus();
+    await page.keyboard.press('Enter');
+    await checkPreview(false);
+    await page.keyboard.press('Tab');
+    assert.ok(await tasksOnly.evaluate(el=>el===document.activeElement));
+  }
+  async function checkReturn() {
+    await preview.waitFor({state:'hidden'});
+    assert.ok(await open.evaluate(el=>el===document.activeElement));
+    assert.equal(await page.locator('#practice-choice').inputValue(),slot);
+    assert.equal(await page.locator('#practice-answer').inputValue(),answer);
+    assert.equal(await page.locator('#practice-notes').inputValue(),note);
+    assert.equal(await page.locator('#practice-feedback').innerText(),'Pareizi!');
+    assert.equal(await progress.innerText(),'Atrisināti 1 no 4');
+  }
+  async function printPdf(filename,pages) {
+    const pdf = await page.pdf({preferCSSPageSize:true,displayHeaderFooter:false,
+      path:process.env.SP5_ARTIFACTS && path.join(process.env.SP5_ARTIFACTS,filename)});
+    assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,pages);
+    await checkReturn();
+  }
+  await openPreview();
+  await printPdf('darba-lapa-'+seed+'-uzdevumi.pdf',1);
+  await openPreview();
+  await page.keyboard.press('ArrowRight');
+  await checkPreview(true);
+  await page.keyboard.press('Tab');
+  assert.ok(await print.evaluate(el=>el===document.activeElement));
+  await printPdf('darba-lapa-'+seed+'.pdf',2);
+
+  // Switching back must also remove the answer page from actual pagination.
+  await openPreview();
+  await withAnswers.check();
+  await checkPreview(true);
+  await tasksOnly.check();
+  await checkPreview(false);
+  await printPdf('darba-lapa-'+seed+'-atpakal.pdf',1);
+  await openPreview();
+  await withAnswers.check();
+  await page.keyboard.press('Escape');
+  await checkReturn();
+  await openPreview();
   await preview.getByRole('button',{name:'Aizvērt priekšskatījumu'}).click();
-  assert.equal(await progress.innerText(),'Atrisināti 1 no 4');
-  await open.click();
-  // Use Chromium's paginated print output as well as the on-screen preview.
-  const pdf = await page.pdf({preferCSSPageSize:true,displayHeaderFooter:false,
-    path:process.env.SP5_ARTIFACTS && path.join(process.env.SP5_ARTIFACTS,'darba-lapa-4821.pdf')});
-  assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,2);
-  await preview.waitFor({state:'hidden'});
-  assert.equal(await progress.innerText(),'Atrisināti 1 no 4');
-  assert.equal(await page.locator('#practice-notes').inputValue(),note);
-  assert.equal(await page.locator('#practice-answer').inputValue(),answer);
+  await checkReturn();
   await page.getByRole('button',{name:'Kopēt saiti uz šo skatu'}).click();
   await page.getByText('Saite nokopēta',{exact:true}).waitFor();
   const copied = await page.evaluate(()=>navigator.clipboard.readText());
   assert.equal(copied,url);
   const pupil = await browser.newPage({viewport:{width:375,height:812}});
-  await localWorkshop(pupil, () => assert.fail('Unexpected analytics'));
+  if (!process.env.WORKSHOP_URL) await localWorkshop(pupil, () => assert.fail('Unexpected analytics'));
   await pupil.goto(copied);
   assert.equal(await pupil.locator('#set-progress').innerText(),'Atrisināti 0 no 4');
   assert.equal(await pupil.locator('#practice-notes').inputValue(),'');
