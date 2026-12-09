@@ -139,6 +139,8 @@ const skillRoutes = [
   ['#prasme=hyperbola.asymptotes','hyperbola','point','Pārbīdi hiperbolu'],
   ['#prasme=hyperbola.intersections','hyperbola','point','Hiperbolas un taisnes krustpunkti'],
   ['#prasme=running.pace','hyperbola','pace','Pulkstenis rāda ātrumu. Kāds ir temps?'],
+  ['#prasme=running.reserve','polynomial','reserve','Kurā kilometrā Matīss ir priekšā plānam?'],
+  ['#prasme=running.climb','rational','climb','Kāds temps vajadzīgs pēc kāpuma?'],
   ['#prasme=running.hill','parabola','hill','Kur palika kāpuma metri?']
 ];
 
@@ -162,7 +164,7 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
     assert.equal(new URL(view.url()).hash,fragment);
     assert.equal(await view.locator('.family-picker button[value="'+family+'"]').getAttribute('aria-pressed'),'true');
     assert.equal(await view.locator('#show-practice').getAttribute('aria-pressed'),'true');
-    const selector = view.locator(family==='polynomial'?'#poly-type':'#practice-type');
+    const selector = view.locator(family==='polynomial' && type!=='reserve'?'#poly-type':'#practice-type');
     assert.equal(await selector.inputValue(),type);
     const heading = view.locator(':focus');
     assert.ok(await heading.isVisible());

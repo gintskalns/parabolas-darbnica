@@ -4,7 +4,9 @@ function openPracticeSkill(skill) {
   skillPicker.open = false;
   clearRootSetFragment();
   setWorkshopFamily(skill.family);
-  if (skill.family === 'polynomial') {
+  polynomialRunOpen = skill.exercise === 'reserve';
+  if (skill.family === 'polynomial' && skill.exercise !== 'reserve') {
+    polynomialRunOpen = false;
     switchPracticeMode('practice');
     polynomialExercise.selectExercise(skill.exercise);
   } else {

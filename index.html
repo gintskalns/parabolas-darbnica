@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-aSqoYbxrcabGyvuQmIDxlf7qZT/+SB9ecmOWVm0E2aY='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-C1hwyJHlwlytG1Op9ZDtvX7RoI2v8pR3k1bbJG7w+lk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -291,6 +291,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .student-point-label { fill: var(--text); stroke: var(--plot); stroke-width: 5; paint-order: stroke; font-size: 21px; font-weight: 650; }
 #practice-function, #answer-equation { color: var(--equation); margin: 0 0 6px; font-size: 1.55rem; }
 .rational-practice form label { display:block; margin-bottom:var(--space-2); }
+.rational-practice form label.run-km { display:inline-flex; align-items:center; gap:0.3em; padding:0.4em; }
 .rational-practice input[type=text] { width:8em; max-width:100%; }
 .rational-story-task .practice-layout, .rational-story-task .practice-picker > :not(#practice-type) { display:none; }
 .practice.answer-only { max-width: 40rem; }
@@ -1119,6 +1120,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <option value="roots">Kuri skaitļi ir polinoma saknes?</option>
     <option value="multiplicity">Nosaki saknes daudzkārtību</option>
     <option value="behavior">Vai grafiks šķērso x asi vai tai pieskaras?</option>
+    <option value="reserve">Kurā kilometrā Matīss ir priekšā plānam?</option>
     <option value="construction">Izveido polinomu pēc saknēm un punkta</option>
   </select>
   <div id="poly-picker" class="practice-picker">
@@ -1214,6 +1216,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <option value="shift">Hiperbola · Pārbīdi hiperbolu</option>
         <option value="sketch">Hiperbola · Atrodi kļūdu grafikā</option>
         <option value="domain">Racionāla funkcija · Atrodi saknes un izslēgto x vērtību</option>
+        <option value="reserve">Polinoms · Kurā kilometrā Matīss ir priekšā plānam?</option>
+        <option value="climb">Racionāla funkcija · Kāds temps vajadzīgs pēc kāpuma?</option>
         <option value="pace">Hiperbola · Pulkstenis rāda ātrumu. Kāds ir temps?</option>
         <option value="hill">Parabola · Kur palika kāpuma metri?</option>
         <option value="tile">Racionāla funkcija · Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?</option>
@@ -1515,6 +1519,60 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <p data-finish hidden>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p>
   <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
   <span role="status" data-saved></span>
+</section>
+<section id="run-reserve" class="card application-card rational-practice" aria-labelledby="practice-title" hidden>
+  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <p>Matīss plāno skriet ar tempu 6:00 min/km. Laika rezerve R ir plānotais laiks mīnus faktiskais laiks. Pozitīva rezerve nozīmē, ka Matīss ir priekšā plānam.</p>
+  <figure><p class="formula">R(x) = x(x − 3)(x − 6)/8, 0 ≤ x ≤ 6</p>
+    <svg viewBox="0 0 350 280" role="img" aria-label="Laika rezerve sešu kilometru skrējienā"><g id="reserve-grid"></g><g id="reserve-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g></svg>
+  </figure>
+  <form>
+    <fieldset><legend>Kuros kilometros Matīss ir tieši laikā? Atzīmē visus.</legend>
+      <label class="run-km"><input type="checkbox" value="0"> 0 km</label>
+      <label class="run-km"><input type="checkbox" value="1"> 1 km</label>
+      <label class="run-km"><input type="checkbox" value="2"> 2 km</label>
+      <label class="run-km"><input type="checkbox" value="3"> 3 km</label>
+      <label class="run-km"><input type="checkbox" value="4"> 4 km</label>
+      <label class="run-km"><input type="checkbox" value="5"> 5 km</label>
+      <label class="run-km"><input type="checkbox" value="6"> 6 km</label>
+    </fieldset>
+    <label>Kur Matīss ir priekšā? <select data-answer><option value="">Izvēlies</option><option>0 &lt; x &lt; 3</option><option>3 &lt; x &lt; 6</option></select></label>
+    <label>Kur Matīss atpaliek? <select data-answer><option value="">Izvēlies</option><option>0 &lt; x &lt; 3</option><option>3 &lt; x &lt; 6</option></select></label>
+    <label>Faktiskais laiks pie 2 km (min) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
+    <label>Faktiskais laiks pie 4 km (min) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
+    <button class="primary-action">Pārbaudīt</button>
+  </form>
+  <p data-feedback role="status"></p><p data-worked hidden></p>
+  <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button><span data-saved role="status"></span>
+</section>
+<section id="run-climb" class="card application-card rational-practice" aria-labelledby="practice-title" hidden>
+  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <p>Matīss vēlas noskriet 30 km tieši 3 stundās. Pirmos x kilometrus kāpumā viņš skrien ar tempu 8:00 min/km. Atlikušajā posmā viņš pietur kopā s minūtes.</p>
+  <figure><p class="formula">p(x) = (180 − 8x − s)/(30 − x), 0 ≤ x ≤ 10</p>
+    <label>Kāpuma garums x (km) <input data-distance type="range" min="0" max="10" value="6" step="1"></label>
+    <label>Pieturu ilgums s <select data-stop><option value="0">0 min</option><option value="12">12 min</option></select></label>
+    <svg viewBox="0 0 350 280" role="img" aria-label="Atlikušā posma kustības temps atkarībā no kāpuma garuma"><g id="climb-grid"></g><g id="climb-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g></svg>
+    <figcaption data-reading></figcaption>
+  </figure>
+  <form><p>Aprēķini abus variantus, ja kāpuma garums ir 6 km.</p>
+    <label>Atlikusī distance abos variantos (km) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
+    <fieldset><legend>Bez pieturas</legend>
+      <label>Kustībai pieejamais laiks (min) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
+      <label>Vajadzīgais kustības temps (min/km) <input data-answer type="text" maxlength="32" placeholder="min:sek"></label>
+    </fieldset>
+    <fieldset><legend>Ar 12 min pieturu</legend>
+      <label>Kustībai pieejamais laiks (min) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
+      <label>Vajadzīgais kustības temps (min/km) <input data-answer type="text" maxlength="32" placeholder="min:sek"></label>
+    </fieldset>
+    <button class="primary-action">Pārbaudīt</button>
+  </form>
+  <p data-feedback role="status"></p><p data-worked hidden></p>
+  <form data-checkpoint hidden><h3>Spartatlona KP22</h3>
+    <p>Starts ir 07:00. Kontrolpunkts atrodas pie 79,8 km un tiek slēgts 16:30. Cikos Matīss ierastos, ja visu šo distanci bez pieturām skrietu ar tempu 8:00 min/km?</p>
+    <label>Ierašanās laiks <input data-clock type="text" maxlength="32" placeholder="hh:mm:ss"></label>
+    <button class="work-button">Pārbaudīt ierašanās laiku</button><p data-clock-feedback role="status"></p>
+  </form>
+  <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button><span data-saved role="status"></span>
 </section>
   <div class="practice-layout">
   <div class="card practice-card" data-guided>
@@ -5436,6 +5494,7 @@ const polynomialExercise = (() => {
   save();
  }
  function open(id, work, retry) {
+  polynomialRunOpen = false;
   historyAttempt = {...work, answer:retry ? '' : work.answer, status:retry ? 'idle' : work.status,
    readOnly:!retry, hadErrors:!retry && work.hadErrors, savedId:retry ? null : id};
   if (workshop.dataset.family !== 'polynomial') setWorkshopFamily('polynomial');
@@ -5483,6 +5542,12 @@ const polynomialExercise = (() => {
   save();
  }
  type.addEventListener('change', () => {
+  if (type.value === 'reserve') {
+   const skill = practiceSkills.find(item=>item.exercise==='reserve');
+   history.pushState(null,'',skill.href);
+   openPracticeSkill(skill);
+   return;
+  }
   selectExercise(type.value);
   // Keep a copied skill URL in sync when the learner uses the exercise selector.
   if (practiceSkills.some(skill => skill.href === location.hash)) {
@@ -5553,8 +5618,9 @@ function showPracticeReference(cards, topic) {
   if (card.hidden) card.open = false;
  }
 }
+let polynomialRunOpen = false;
 function chooseView(mode) {
- const polynomialPractice = mode !== 'explore' && workshop.dataset.family === 'polynomial';
+ const polynomialPractice = mode !== 'explore' && workshop.dataset.family === 'polynomial' && !polynomialRunOpen;
  if (mode !== 'practice') clearRootSetFragment();
  if (mode !== 'explore') closeStudentEquation();
  document.getElementById('task-entry').hidden = polynomialPractice || (mode === 'explore' && !activeEquation);
@@ -5812,6 +5878,7 @@ function displayWork(work) {
   const powers = !!work.power, domain = !!work.domain;
   const symmetry = !!work.symmetry;
   series = seriesOf(work);
+  polynomialRunOpen = work.running === 'reserve';
   practiceType.hidden = practiceMode === 'answer' && practiceFamily(series) !== 'rational';
   printerSeries.panel.hidden = !work.printer;
   for (const lesson of Object.values(runningSeries)) lesson.panel.hidden = lesson.key !== work.running;
@@ -6402,7 +6469,7 @@ function makeId() {
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, '0')).join('');
 }
 function blankWork(values) {
-  const task = ['pace','hill'].includes(values[0]) ? {running:values[0], predicted:false} : ['tile','printer','trip'].includes(values[0]) ? {[values[0]]:true,limitAnswer:'', ...(values[0] === 'trip' ? {limitChecked:false} : {})} : values[0] === 'symmetry' ? {symmetry:values,signs:['','','']} : validDomain(values) ? {domain:values,excluded:''} : values.length === 1 ? {power:values,values:['','','','']} : values.length === 2 ? {point:values} : {coefficients:values};
+  const task = Object.hasOwn(runLessons,values[0]) ? {running:values[0], predicted:false} : ['tile','printer','trip'].includes(values[0]) ? {[values[0]]:true,limitAnswer:'', ...(values[0] === 'trip' ? {limitChecked:false} : {})} : values[0] === 'symmetry' ? {symmetry:values,signs:['','','']} : validDomain(values) ? {domain:values,excluded:''} : values.length === 1 ? {power:values,values:['','','','']} : values.length === 2 ? {point:values} : {coefficients:values};
   return {kind:'draft', ...task, notes:'', answer:'', noRoots:false, status:'idle', ...emptyExtras, time:Date.now()};
 }
 function started(work) {
@@ -6422,6 +6489,7 @@ function hasCheckedError(work) {
   return work.hadErrors === true || currentAnswerHasError(work);
 }
 function currentAnswerHasError(work) {
+  if (work.running === 'climb' && work.checkpointChecked && checkpointVerdict(runValues(work.running,work.answer).at(-1)).status === 'incorrect') return true;
   if (work.trip && work.kind === 'saved' && work.limitChecked &&
       assessTripLimit(work.limitAnswer).status === 'incorrect') return true;
   if ((work.printer || work.tile) && work.limitAnswer === 'yes') return true;
@@ -6473,7 +6541,7 @@ function readRecord(text) {
   if (!r || !['draft','saved'].includes(r.kind)) return null;
   let ownExercise;
   if ('running' in r) {
-    if (!['pace','hill'].includes(r.running) || typeof r.predicted !== 'boolean' || r.noRoots ||
+    if (typeof r.running !== 'string' || !Object.hasOwn(runLessons,r.running) || typeof r.predicted !== 'boolean' || r.noRoots ||
         ['tile','trip','printer','polynomial','own','symmetry','domain','point','power','coefficients','slot'].some(key => key in r) || !validRunningAnswer(r.running,r.answer)) return null;
   } else if ('tile' in r) {
     // Earlier tile attempts have no follow-up answer. Preserve their original grade.
@@ -6542,7 +6610,7 @@ function readRecord(text) {
     extras.quadrants = ['I un III','II un IV'].includes(r.quadrants) ? r.quadrants : '';
     extras.quadrantsChecked = r.quadrantsChecked === true;
   }
-  return {kind:r.kind, ...(r.running ? {running:r.running,predicted:r.predicted} : r.tile ? {tile:true,limitAnswer:r.limitAnswer ?? ''} : r.trip ? {trip:true,limitAnswer:r.limitAnswer,limitChecked:r.limitChecked} : r.printer ? {printer:true, limitAnswer:r.limitAnswer} : r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
+  return {kind:r.kind, ...(r.running ? {running:r.running,predicted:r.predicted,...(r.running==='climb' ? {checkpointChecked:r.checkpointChecked===true} : {})} : r.tile ? {tile:true,limitAnswer:r.limitAnswer ?? ''} : r.trip ? {trip:true,limitAnswer:r.limitAnswer,limitChecked:r.limitChecked} : r.printer ? {printer:true, limitAnswer:r.limitAnswer} : r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
 }
 // PRACTICE_RECORDS_END
 
@@ -6682,7 +6750,7 @@ function openWork(id, work) {
   activeId = id;
   records.set(id, work);
   displayWork(work);
-  if (polynomialExercise.visible()) chooseView(practiceMode);
+  if (polynomialExercise.visible() || work.running === 'reserve') chooseView(practiceMode);
   if (!storedIds.has(id)) pendingWrites.add(id);
   persistWork();
   renderNotebook();
@@ -7125,6 +7193,10 @@ const tileSeries = bindRationalPractice({
   assess:assessTileSide, draw:drawTilePractice, showLimit:showTileLimit
 });
 const runLessons = {
+  reserve:{family:'polynomial',title:'Kurā kilometrā Matīss ir priekšā plānam?',
+    fields:['Tieši laikā (km)','Priekšā','Atpaliek','Laiks pie 2 km (min)','Laiks pie 4 km (min)']},
+  climb:{family:'rational',title:'Kāds temps vajadzīgs pēc kāpuma?',
+    fields:['Atlikusī distance (km)','Laiks bez pieturas (min)','Temps bez pieturas','Laiks ar pieturu (min)','Temps ar pieturu','Ierašanās KP22']},
   pace:{family:'hyperbola', title:'Pulkstenis rāda ātrumu. Kāds ir temps?',
     fields:['Temps pie 10 km/h','Decimālminūtes','Ātrums (km/h)']},
   hill:{family:'parabola', title:'Kur palika kāpuma metri?',
@@ -7149,6 +7221,7 @@ function runEquals(text,n) {
   catch { return false; }
 }
 function assessRun(key,values) {
+  if (key==='reserve' || key==='climb') return assessRunningPlan(key,values);
   const peak = hillAt(2,80), climb = peak-hillAt(0,80);
   const expected = key==='pace' ? [paceAt(10),5.5,Number(paceAt(5.5).toFixed(2))] :
     [2,peak,climb,climb,0,uphillSlope(climb)];
@@ -7235,7 +7308,145 @@ function bindRun(key) {
   save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});
   return {...lesson,key,panel,input:fields[0],render,set:[[key]],solved:new Set()};
 }
-const runningSeries = {pace:bindRun('pace'),hill:bindRun('hill')};
+// Both grading and plotting read the same time and pace models.
+function timeReserve(x) {
+  return x * (x - 3) * (x - 6) / 8;
+}
+function remainingRun(x, stop) {
+  const distance = 30 - x;
+  const minutes = 180 - 8 * x - stop;
+  return {distance, minutes, pace:minutes / distance};
+}
+function paceReading(minutes) {
+  const seconds = Math.round(minutes * 60);
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+function clockReading(seconds) {
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map(n => String(n).padStart(2, '0')).join(':');
+}
+const kp22Duration = Math.round(79.8 * 8 * 60);
+const kp22Arrival = 7 * 3600 + kp22Duration;
+function checkpointVerdict(answer) {
+  if (!answer.trim()) return {status:'empty'};
+  if (answer.trim() === clockReading(kp22Arrival)) return {status:'correct'};
+  return {status:'incorrect', hint:answer.trim() === clockReading(kp22Duration)
+    ? 'Tu atradi skrējiena ilgumu. Pieskaiti starta laiku 07:00.'
+    : 'Reizini 79,8 km ar 8 min/km un pieskaiti iegūto ilgumu starta laikam.'};
+}
+function assessRunningPlan(key, values) {
+  let hint;
+  if (key === 'reserve') {
+    const [roots, ahead, behind, two, four] = values;
+    if (roots !== '0, 3, 6') hint = 'Meklē visus punktus, kuros laika rezerve ir nulle.';
+    else if (ahead !== '0 < x < 3' || behind !== '3 < x < 6') hint = 'Kur līkne ir virs nulles un kur zem tās?';
+    else if (!runEquals(two, 6 * 2 - timeReserve(2))) hint = 'Pie 2 km no plānotā laika atņem pozitīvo rezervi.';
+    else if (!runEquals(four, 6 * 4 - timeReserve(4))) hint = 'Matīss šeit atpaliek par minūti. Vai viņš ir skrējis ilgāk vai īsāku laiku par plānotajām 24 minūtēm?';
+  } else {
+    const [distance, minutes, pace, stopMinutes, stopPace] = values;
+    const free = remainingRun(6, 0), stopped = remainingRun(6, 12);
+    if (!runEquals(distance, free.distance)) hint = 'No 30 km atņem kāpumā veiktos 6 km.';
+    else if (!runEquals(minutes, free.minutes)) hint = 'No 180 minūtēm atņem kāpumā pavadīto laiku.';
+    else if (pace.trim() !== paceReading(free.pace) && !runEquals(pace, free.pace)) hint = 'Atlikušo kustības laiku izdali ar atlikušo distanci. Pusminūte ir 30 sekundes.';
+    else if (!runEquals(stopMinutes, stopped.minutes) || (stopPace.trim() !== paceReading(stopped.pace) && !runEquals(stopPace, stopped.pace))) {
+      hint = 'No '+free.minutes+' minūtēm pietura aizņem 12 minūtes. Cik laika paliek kustībai atlikušajos '+free.distance+' km?';
+    }
+  }
+  if (!hint) return {status:'correct'};
+  return {status:values.some(v=>v.trim()) ? 'incorrect' : 'empty', hint};
+}
+function drawRunningPlan(key, panel) {
+  const reserve = key === 'reserve';
+  const axes = drawExampleAxes(key, reserve
+    ? {xMax:6,yMin:-1.5,yMax:1.5,xStep:1,yStep:0.5,xLabel:'Veiktā distance (km)',yLabel:'Laika rezerve pret plānu (min)',separateUnits:true}
+    : {xMax:10,yMin:4,yMax:6.5,xStep:2,yStep:0.5,xLabel:'Kāpuma garums (km)',yLabel:'Atlikušā posma temps (min/km)',separateUnits:true});
+  const stop = reserve ? 0 : Number(panel.querySelector('[data-stop]').value);
+  const model = reserve ? timeReserve : x => remainingRun(x, stop).pace;
+  const curve = panel.querySelector('[data-curve]');
+  const path = [];
+  for (let i=0; i<=180; i++) {
+    const x = axes.xMax * i / 180;
+    path.push((i ? 'L' : 'M') + axes.plotX(x) + ' ' + axes.plotY(model(x)));
+  }
+  curve.replaceChildren(svgElement('path',{d:path.join(' '),fill:'none',stroke:'var(--accent)','stroke-width':3}));
+  if (reserve) {
+    for (const x of [2,4]) {
+      const y = model(x);
+      drawExamplePoint(curve,axes.plotX(x),axes.plotY(y),'('+x+'; '+(y>0?'+':'')+exampleNumber(y)+')',{dx:8,dy:y>0?-9:16});
+    }
+  } else {
+    const x = Number(panel.querySelector('[data-distance]').value), y=model(x);
+    drawExamplePoint(curve,axes.plotX(x),axes.plotY(y),paceReading(y),{dx:x<5?8:-8,dy:-9,anchor:x<5?'start':'end'});
+    panel.querySelector('[data-reading]').textContent = 'Kāpums: '+x+' km. Pieturas: '+stop+' min. Atlikušā posma kustības temps: '+paceReading(y)+' min/km.';
+  }
+}
+function bindRunningPlan(key) {
+  const lesson = runLessons[key], panel = document.getElementById('run-'+key);
+  const form = panel.querySelector('form'), fields = [...form.querySelectorAll('[data-answer]')];
+  const boxes = [...form.querySelectorAll('[type=checkbox]')], clock = panel.querySelector('[data-clock]');
+  const save = panel.querySelector('[data-save]'), feedback = panel.querySelector('[data-feedback]');
+  function answers() {
+    const values = fields.map(field=>field.value);
+    if (boxes.length) values.unshift(boxes.filter(box=>box.checked).map(box=>box.value).join(', '));
+    if (clock) values.push(clock.value);
+    return values;
+  }
+  function render(work) {
+    const values = runValues(key,work.answer);
+    if (boxes.length) {
+      const selected = values[0].split(', ');
+      boxes.forEach(box=>{box.checked=selected.includes(box.value);});
+    }
+    fields.forEach((field,i)=>{field.value=values[boxes.length ? i+1 : i];});
+    const result = work.status === 'idle' ? {status:'idle'} : assessRunningPlan(key,values);
+    renderAnswerFeedback(feedback,result.status,result.hint);
+    const correct = result.status === 'correct', worked = panel.querySelector('[data-worked]');
+    worked.hidden = !correct;
+    worked.textContent = key==='reserve'
+      ? 'Pie 2 km R = +1 min: 12 − 1 = 11 min. Pie 4 km R = −1 min: 24 − (−1) = 25 min.'
+      : 'Atliek 30 − 6 = 24 km. Kāpumam vajag 6 × 8 = 48 min. Bez pieturas: 180 − 48 = 132 min un 132 ÷ 24 = 5:30 min/km. Ar pieturu: 132 − 12 = 120 min un 120 ÷ 24 = 5:00 min/km.';
+    if (clock) {
+      clock.value = values.at(-1);
+      panel.querySelector('[data-checkpoint]').hidden = !correct;
+      const verdict = work.checkpointChecked ? checkpointVerdict(clock.value) : {status:'idle'};
+      const message = panel.querySelector('[data-clock-feedback]');
+      renderAnswerFeedback(message,verdict.status,verdict.hint);
+      if (verdict.status === 'correct') message.append(' 79,8 × 8 = 638,4 min = 10 h 38 min 24 s. Ierašanās '+clockReading(kp22Arrival)+'. Kavējums pret 16:30 ir '+clockReading(kp22Arrival-16.5*3600)+'.');
+    }
+    panel.querySelector('[data-saved]').textContent = '';
+    save.disabled = !['incorrect','correct'].includes(result.status);
+    drawRunningPlan(key,panel);
+  }
+  form.addEventListener('input',()=>{
+    updateDraft({answer:JSON.stringify(answers()),status:'idle',checkpointChecked:false});
+    render(activeWork());
+  });
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const result = assessRunningPlan(key,answers());
+    if (clock && result.status==='correct') {
+      panel.querySelector('[data-distance]').value='6';
+      panel.querySelector('[data-stop]').value='12';
+    }
+    updateDraft({status:result.status});
+    render(activeWork());
+  });
+  if (clock) {
+    for (const control of panel.querySelectorAll('[data-stop],[data-distance]')) control.addEventListener('input',()=>drawRunningPlan(key,panel));
+    clock.addEventListener('input',()=>{
+      updateDraft({answer:JSON.stringify(answers()),checkpointChecked:false});
+      render(activeWork());
+    });
+    clock.form.addEventListener('submit',event=>{
+      event.preventDefault();
+      updateDraft({checkpointChecked:true});
+      render(activeWork());
+    });
+  }
+  save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});
+  return {...lesson,key,panel,input:boxes[0] ?? fields[0],render,set:[[key]],solved:new Set()};
+}
+const runningSeries = {pace:bindRun('pace'),hill:bindRun('hill'),reserve:bindRunningPlan('reserve'),climb:bindRunningPlan('climb')};
 // In y = 2/(x − h) + k the two translations also give the two asymptotes.
 function makeShiftExample(h, k) {
   const denominator = 'x ' + (h < 0 ? '+ ' : '− ') + Math.abs(h);
@@ -7897,6 +8108,8 @@ const practiceSkills = [
   ...polynomialSkills,
   ...rationalSkills,
   {id:'running.pace', name:'Pulkstenis rāda ātrumu. Kāds ir temps?', family:'hyperbola', exercise:'pace', href:'#prasme=running.pace', target:'practice-title'},
+  {id:'running.reserve', name:'Kurā kilometrā Matīss ir priekšā plānam?', family:'polynomial', exercise:'reserve', href:'#prasme=running.reserve', target:'practice-title'},
+  {id:'running.climb', name:'Kāds temps vajadzīgs pēc kāpuma?', family:'rational', exercise:'climb', href:'#prasme=running.climb', target:'practice-title'},
   {id:'running.hill', name:'Kur palika kāpuma metri?', family:'parabola', exercise:'hill', href:'#prasme=running.hill', target:'practice-title'},
 ];
 const skillPicker = document.getElementById('skill-picker');
@@ -7905,7 +8118,9 @@ function openPracticeSkill(skill) {
   skillPicker.open = false;
   clearRootSetFragment();
   setWorkshopFamily(skill.family);
-  if (skill.family === 'polynomial') {
+  polynomialRunOpen = skill.exercise === 'reserve';
+  if (skill.family === 'polynomial' && skill.exercise !== 'reserve') {
+    polynomialRunOpen = false;
     switchPracticeMode('practice');
     polynomialExercise.selectExercise(skill.exercise);
   } else {
