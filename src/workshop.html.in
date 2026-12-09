@@ -464,9 +464,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   .appearance-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); width: 100%; }
   .appearance { display: grid; gap: 2px; }
   .appearance select { width: 100%; min-width: 0; }
-  .family-picker { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
-  .family-picker button { padding-inline: var(--space-2); text-align: left; }
-  .family-picker svg { flex: none; }
+  /* Three short family names share the first row; the two longer names wrap together. */
+  .family-picker { gap: 6px; }
+  .family-picker button { flex: 1 1 auto; justify-content: center; padding-inline: 5px; gap: 4px; font-size: 15px; }
+  .family-picker svg { flex: none; width: 21px; }
   .view-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--space-2); }
   .view-switch button { padding: var(--space-2); line-height: 1.25; }
   #task-entry .formula-entry-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
