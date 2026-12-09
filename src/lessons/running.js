@@ -37,34 +37,81 @@ function assessRun(key,values) {
   if (key==='pace') hint = ['Vienā stundā ir 60 minūtes. Cik minūtes vajag vienam kilometram?',
     'Kādu minūtes daļu veido 30 sekundes?', 'Dali 60 ar tempu decimālminūtēs un noapaļo līdz simtdaļām.'][wrong];
   if (key==='pace' && runEquals(values[1],5.3)) hint = 'Kādu minūtes daļu veido 30 sekundes?';
+  if (key==='pace' && runEquals(values[1],11)) hint = 'Šajā laukā ievadi viena kilometra laiku minūtēs. Ātrumu km/h ievadi nākamajā laukā.';
   if (key==='hill' && runEquals(values[2],0) && runEquals(values[4],0))
     hint = 'Salīdzini starta un virsotnes augstumu grafikā. D+ skaita augšup veikto kāpumu.';
   return {status:values.some(v=>v.trim())?'incorrect':'empty',hint};
 }
-function drawRun(panel,key,value,checked) {
-  const pace = key==='pace';
-  const axes = drawExampleAxes(key, pace ?
-    {xMax:20,yMax:12,xStep:5,yStep:3,xLabel:'Ātrums (km/h)',yLabel:'Temps (min/km)',separateUnits:true} :
-    {xMax:4,yMin:280,yMax:420,xStep:1,yStep:20,xLabel:'Horizontālais attālums (km)',yLabel:'Augstums virs jūras līmeņa (m)',separateUnits:true});
-  const {plotX,plotY} = axes;
+function bindPaceGraph(panel, slider) {
+  const svg = panel.querySelector('svg');
+  const point = svg.querySelector('[data-pace-point]');
+  const label = svg.querySelector('[data-pace-label]');
+  let axes, width, height, drag;
+
+  function render() {
+    if (!svg.clientWidth || !svg.clientHeight) return;
+    if (width !== svg.clientWidth || height !== svg.clientHeight) {
+      width = svg.clientWidth;
+      height = svg.clientHeight;
+      // Keep SVG units at screen size so text and the touch target stay legible on a phone.
+      svg.setAttribute('viewBox','0 0 '+width+' '+height);
+      axes = drawExampleAxes('pace',{xMax:20,yMax:12,xStep:2,yStep:2,
+        xLabel:'Ātrums (km/h)',yLabel:'Temps (min/km)',separateUnits:true,right:width-18,bottom:height-50});
+      svg.querySelector('[data-pace-curve]').setAttribute('d',hyperbolaBranch(60,1,axes,axes.plotX,axes.plotY));
+    }
+
+    const speed = slider.valueAsNumber, minutes = paceAt(speed);
+    const speedText = exampleNumber(speed), time = paceReading(minutes);
+    const x = axes.plotX(speed), y = axes.plotY(minutes);
+    point.setAttribute('cx',x);
+    point.setAttribute('cy',y);
+    label.textContent = '('+speedText+'; '+time+')';
+    // Keep the label above the descending branch, including at the right endpoint.
+    label.setAttribute('x',Math.min(x+8,width-label.getComputedTextLength()-6));
+    label.setAttribute('y',y-14);
+    panel.querySelector('[data-speed]').value = speedText+' km/h';
+    slider.setAttribute('aria-valuetext',speedText+' km/h');
+    const exactSeconds = 36000 % Math.round(speed*10) === 0;
+    panel.querySelector('[data-reading]').textContent = '60 ÷ '+speedText+(exactSeconds?' = ':' ≈ ')+time+' min/km';
+  }
+
+  // On SVG shapes Chromium can start a page pan even after setPointerCapture.
+  // Reserve touches on the handle; the rest of the graph still scrolls normally.
+  point.addEventListener('touchstart',event=>event.preventDefault(),{passive:false});
+  point.addEventListener('pointerdown',event=>{
+    if (!event.isPrimary || event.button!==0 || !axes) return;
+    const x = plotPointer(event,svg);
+    if (x===null) return;
+    drag = {id:event.pointerId,offset:x-axes.plotX(slider.valueAsNumber)};
+    point.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  point.addEventListener('pointermove',event=>{
+    if (!drag || drag.id!==event.pointerId) return;
+    const x = plotPointer(event,svg);
+    if (x===null) return;
+    // Only the horizontal displacement selects v. The slider applies its step and bounds.
+    slider.value = (x-drag.offset-axes.plotX(0))/(axes.plotX(1)-axes.plotX(0));
+    render();
+  });
+  point.addEventListener('lostpointercapture',()=>{drag=null;});
+  slider.addEventListener('input',render);
+  new ResizeObserver(render).observe(svg);
+  return render;
+}
+function drawRunHill(panel,value,checked) {
+  const {plotX,plotY} = drawExampleAxes('hill',{xMax:4,yMin:280,yMax:420,xStep:1,yStep:20,
+    xLabel:'Horizontālais attālums (km)',yLabel:'Augstums virs jūras līmeņa (m)',separateUnits:true});
   const group = panel.querySelector('[data-curve]');
   // A quadratic Bézier draws the full hill exactly, including its two equal endpoints.
-  const path = pace ? hyperbolaBranch(60,1,axes,plotX,plotY) :
-    'M '+plotX(0)+' '+plotY(hillAt(0,value))+' Q '+plotX(2)+' '+plotY(300+2*value)+' '+plotX(4)+' '+plotY(hillAt(4,value));
+  const path = 'M '+plotX(0)+' '+plotY(hillAt(0,value))+' Q '+plotX(2)+' '+plotY(300+2*value)+' '+plotX(4)+' '+plotY(hillAt(4,value));
   group.replaceChildren(svgElement('path',{d:path,fill:'none',stroke:'var(--accent)','stroke-width':3}));
   const reading = panel.querySelector('[data-reading]');
-  if (pace) {
-    const minutes = paceAt(value), seconds = Math.round(minutes*60);
-    const time = Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
-    drawExamplePoint(group,plotX(value),plotY(minutes),time,{dx:-8,dy:-10,anchor:'end'});
-    reading.textContent = value+' km/h → '+time+' min/km. Jo lielāks ātrums, jo mazāk laika vajag vienam kilometram.';
-  } else {
-    reading.textContent = 'A = '+value+' m.';
-    if (checked) {
-      drawExamplePoint(group,plotX(0),plotY(300),'Starts: 300 m',{dx:5,dy:18});
-      drawExamplePoint(group,plotX(2),plotY(hillAt(2,value)),hillAt(2,value)+' m');
-      reading.textContent += ' Starts un finišs ir 300 m augstumā. Virsotne ir pie 2 km, '+hillAt(2,value)+' m augstumā. Vidējais augšupceļa slīpums: '+value+' ÷ 2000 × 100 = '+exampleNumber(uphillSlope(value))+' %.';
-    }
+  reading.textContent = 'A = '+value+' m.';
+  if (checked) {
+    drawExamplePoint(group,plotX(0),plotY(300),'Starts: 300 m',{dx:5,dy:18});
+    drawExamplePoint(group,plotX(2),plotY(hillAt(2,value)),hillAt(2,value)+' m');
+    reading.textContent += ' Starts un finišs ir 300 m augstumā. Virsotne ir pie 2 km, '+hillAt(2,value)+' m augstumā. Vidējais augšupceļa slīpums: '+value+' ÷ 2000 × 100 = '+exampleNumber(uphillSlope(value))+' %.';
   }
 }
 
@@ -72,6 +119,7 @@ function bindRun(key) {
   const lesson = runLessons[key], panel = document.getElementById('run-'+key);
   const fields = [...panel.querySelectorAll('[data-answer]')], slider=panel.querySelector('[type=range]');
   const feedback=panel.querySelector('[data-feedback]'), save=panel.querySelector('[data-save]');
+  const drawGraph = key==='pace' ? bindPaceGraph(panel,slider) : () => drawRunHill(panel,slider.valueAsNumber,activeWork().status!=='idle');
   function render(work) {
     const values=runValues(key,work.answer);
     fields.forEach((f,i)=>{f.value=values[i];});
@@ -91,7 +139,7 @@ function bindRun(key) {
     panel.querySelector('[data-finish]').hidden=result.status!=='correct';
     save.disabled=!['correct','incorrect'].includes(result.status);
     panel.querySelector('[data-saved]').textContent='';
-    if (!panel.querySelector('figure').hidden) drawRun(panel,key,+slider.value,checked);
+    if (!panel.querySelector('figure').hidden) drawGraph();
   }
   function predict() {
     if (!fields[0].value.trim()) {fields[0].focus();return;}
@@ -110,7 +158,7 @@ function bindRun(key) {
     updateDraft({status:assessRun(key,fields.map(f=>f.value)).status});
     render(activeWork());
   });
-  slider.addEventListener('input',()=>drawRun(panel,key,+slider.value,activeWork().status!=='idle'));
+  if (key==='hill') slider.addEventListener('input',drawGraph);
   save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});
   return {...lesson,key,panel,input:fields[0],render,set:[[key]],solved:new Set()};
 }

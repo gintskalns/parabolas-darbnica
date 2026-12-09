@@ -4,10 +4,43 @@ const {resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
 
+async function checkLayout(page,card) {
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(await card.locator('svg').evaluate(svg=>[...svg.querySelectorAll('text')].filter(el=>{
+    const b=el.getBBox(), view=svg.viewBox.baseVal;
+    return b.x<0 || b.y<0 || b.x+b.width>view.width || b.y+b.height>view.height;
+  }).map(el=>el.textContent)),[]);
+}
+// Use the axis ticks to verify the marker coordinates on the actual SVG path.
+async function checkGraph(card, expected) {
+  const readings = await card.locator('svg').evaluate(svg=>{
+    function value(axis, pixel) {
+      const [first, second] = svg.querySelectorAll('text[data-axis="'+axis+'"]');
+      const pixelOf = el => Number(el.getAttribute(axis)) - (axis==='y' ? 5 : 0);
+      const ratio = (pixel-pixelOf(first))/(pixelOf(second)-pixelOf(first));
+      return Number(first.dataset.value) + ratio*(Number(second.dataset.value)-Number(first.dataset.value));
+    }
+    const path=svg.querySelector('[data-curve] path, [data-pace-curve]'), length=path.getTotalLength();
+    return [...svg.querySelectorAll('[data-curve] circle, [data-pace-point]')].map(point=>{
+      const x=Number(point.getAttribute('cx')), y=Number(point.getAttribute('cy'));
+      let distance=Infinity;
+      for(let i=0;i<=length;i+=0.25) {
+        const sample=path.getPointAtLength(i);
+        distance=Math.min(distance,Math.hypot(x-sample.x,y-sample.y));
+      }
+      return [value('x',x),value('y',y),distance];
+    });
+  });
+  assert.equal(readings.length,expected.length);
+  readings.forEach(([x,y,d],i)=>{
+    assert.ok(Math.abs(x-expected[i][0])<0.0001 && Math.abs(y-expected[i][1])<0.0001 && d<0.3);
+  });
+}
+
 for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width+' px', async t=>{
   const browser=await chromium.launch();
   t.after(()=>browser.close());
-  const page=await browser.newPage({viewport:{width,height:812}});
+  const page=await browser.newPage({viewport:{width,height:812},hasTouch:true});
   page.setDefaultTimeout(4500);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -29,17 +62,77 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   }
   const pace=await open('hyperbola','pace');
   const predictions=pace.locator('[data-answer]');
+  const helps=pace.locator('details.pace-help');
+  await helps.first().locator('summary').first().click();
+  assert.ok(await helps.first().locator('details p').isHidden());
+  await helps.first().locator('details summary').click();
+  assert.match(await helps.first().innerText(),/60 ÷ 10 = 6 min/);
   await predictions.nth(0).fill('6:00');
   await pace.locator('[data-predict]').click();
-  assert.match(await pace.locator('figcaption').innerText(),/10 km\/h → 6:00 min\/km/);
-  const mark=pace.locator('circle');
-  const first=await mark.getAttribute('cx');
-  await slide(pace,'12');
-  assert.match(await pace.locator('figcaption').innerText(),/12 km\/h → 5:00 min\/km/);
-  assert.ok(+await mark.getAttribute('cx')>+first);
+  assert.match(await pace.locator('figcaption').innerText(),/60 ÷ 10 = 6:00 min\/km/);
+  const slider=pace.getByRole('slider'), svg=pace.locator('svg');
+  async function checkSpeed(v, reading) {
+    assert.equal(await slider.inputValue(),String(v));
+    const display=String(v).replace('.',',');
+    assert.equal(await pace.locator('output').innerText(),display+' km/h');
+    assert.equal(await pace.locator('[data-pace-label]').textContent(),'('+display+'; '+reading+')');
+    assert.ok((await pace.locator('figcaption').innerText()).endsWith(reading+' min/km'));
+    await checkGraph(pace,[[v,60/v]]);
+    await checkLayout(page,pace);
+  }
+  async function drag(speed,method) {
+    await svg.evaluate(el=>el.scrollIntoView({block:'center'}));
+    const [start,end]=await svg.evaluate((el,target)=>{
+      const marker=el.querySelector('circle'), [a,b]=el.querySelectorAll('[data-axis=x]');
+      const step=(b.x.baseVal[0].value-a.x.baseVal[0].value)/(+b.dataset.value-a.dataset.value);
+      const project=(x,y)=>new DOMPoint(x,y).matrixTransform(el.getScreenCTM()).toJSON();
+      return [project(marker.cx.baseVal.value,marker.cy.baseVal.value),
+        project(a.x.baseVal[0].value+(target-a.dataset.value)*step,marker.cy.baseVal.value+40)];
+    },speed);
+    if (method==='mouse') {
+      await page.mouse.move(start.x,start.y);
+      await page.mouse.down();
+      await page.mouse.move(end.x,end.y,{steps:10});
+      await page.mouse.up();
+    } else {
+      const session=await page.context().newCDPSession(page);
+      const send=(type,points)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:points});
+      await send('touchStart',[{x:start.x,y:start.y}]);
+      for (let i=1;i<=8;i++) await send('touchMove',[{x:start.x+(end.x-start.x)*i/8,y:start.y+(end.y-start.y)*i/8}]);
+      await send('touchEnd',[]);
+      await session.detach();
+    }
+  }
+  const stored=()=>page.evaluate(()=>JSON.stringify(localStorage));
+  const draftBeforeDrag=await stored();
+  await checkSpeed(10,'6:00');
+  await drag(12,'mouse'); await checkSpeed(12,'5:00');
+  await drag(11,'touch'); await checkSpeed(11,'5:27');
+  assert.match(await pace.locator('figcaption').innerText(),/60 ÷ 11 ≈ 5:27/);
+  await slider.press('ArrowRight'); await checkSpeed(11.1,'5:24');
+  await slider.press('Home'); await checkSpeed(6,'10:00');
+  await slider.press('End'); await checkSpeed(18,'3:20');
+  assert.equal(await predictions.nth(0).inputValue(),'6:00');
+  assert.equal(await stored(),draftBeforeDrag);
+  assert.ok(await pace.locator('[data-save]').isDisabled());
+  await slider.fill('11');
+  if (process.env.PACE_GRAPH_CAPTURES) {
+    const dir=process.env.PACE_GRAPH_CAPTURES;
+    require('node:fs').mkdirSync(dir,{recursive:true});
+    await pace.locator('figure').screenshot({path:resolve(dir,'pace-'+width+'.png')});
+  }
   await predictions.nth(1).fill('5,30');
   await pace.locator('[type=submit]').click();
   assert.match(await pace.locator('[data-feedback]').innerText(),/Kādu minūtes daļu veido 30 sekundes/);
+  await predictions.nth(1).fill('11');
+  await pace.locator('[type=submit]').click();
+  assert.match(await pace.locator('[data-feedback]').innerText(),/viena kilometra laiku minūtēs.*nākamajā laukā/);
+  const inverseState=await stored();
+  await helps.last().locator('summary').first().click();
+  assert.ok(await helps.last().locator('ol').isHidden());
+  await helps.last().locator('details summary').click();
+  assert.match(await helps.last().innerText(),/30 ÷ 60 = 0,5.*5 [+] 0,5 = 5,5.*60 ÷ 5,5 ≈ 10,91/s);
+  assert.equal(await stored(),inverseState);
   await predictions.nth(1).fill(width===375?'5,5':'5.5');
   await predictions.nth(2).fill(width===375?'10,91':'10.91');
   await pace.locator('[type=submit]').click();
@@ -97,38 +190,6 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
     await card.waitFor();
     return card;
   }
-  async function checkLayout(card) {
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
-    assert.deepEqual(await card.locator('svg').evaluate(svg=>[...svg.querySelectorAll('text')].filter(el=>{
-      const b=el.getBBox(), view=svg.viewBox.baseVal;
-      return b.x<0 || b.y<0 || b.x+b.width>view.width || b.y+b.height>view.height;
-    }).map(el=>el.textContent)),[]);
-  }
-  // Use the axis ticks to verify the marker coordinates on the actual SVG path.
-  async function checkGraph(card, expected) {
-    const readings = await card.locator('svg').evaluate(svg=>{
-      function value(axis, pixel) {
-        const [first, second] = svg.querySelectorAll('text[data-axis="'+axis+'"]');
-        const pixelOf = el => Number(el.getAttribute(axis)) - (axis==='y' ? 5 : 0);
-        const ratio = (pixel-pixelOf(first))/(pixelOf(second)-pixelOf(first));
-        return Number(first.dataset.value) + ratio*(Number(second.dataset.value)-Number(first.dataset.value));
-      }
-      const path=svg.querySelector('[data-curve] path'), length=path.getTotalLength();
-      return [...svg.querySelectorAll('[data-curve] circle')].map(point=>{
-        const x=Number(point.getAttribute('cx')), y=Number(point.getAttribute('cy'));
-        let distance=Infinity;
-        for(let i=0;i<=length;i+=0.25) {
-          const sample=path.getPointAtLength(i);
-          distance=Math.min(distance,Math.hypot(x-sample.x,y-sample.y));
-        }
-        return [value('x',x),value('y',y),distance];
-      });
-    });
-    assert.equal(readings.length,expected.length);
-    readings.forEach(([x,y,d],i)=>{
-      assert.ok(Math.abs(x-expected[i][0])<0.0001 && Math.abs(y-expected[i][1])<0.0001 && d<0.3);
-    });
-  }
   const reserve = await open('polynomial','reserve');
   const times = reserve.locator('input[type=text]');
   for (const x of [0,3,6]) await reserve.locator('input[value="'+x+'"]').check();
@@ -145,7 +206,7 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   await reserve.locator('[data-save]').click();
   assert.match(await reserve.locator('svg').textContent(),/Laika rezerve pret plānu \(min\).*Veiktā distance \(km\).*\(2; \+1\).*\(4; −1\)/);
   await checkGraph(reserve,[[2,1],[4,-1]]);
-  await checkLayout(reserve);
+  await checkLayout(page,reserve);
   await page.reload();
   await page.locator('#notebook summary').first().click();
   const saved = page.locator('#work-list article').filter({hasText:'Saglabāts mēģinājums'});
@@ -178,7 +239,7 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   assert.match(await climb.locator('figcaption').innerText(),/5:00 min\/km/);
   assert.match(await graph.textContent(),/Atlikušā posma temps \(min\/km\).*Kāpuma garums \(km\)/);
   await checkGraph(climb,[[6,5]]);
-  await checkLayout(climb);
+  await checkLayout(page,climb);
   const fields=climb.locator('[data-answer]');
   for (const [i,v] of ['24','132','5:30','120','5:30'].entries()) await fields.nth(i).fill(v);
   await fields.last().press('Enter');
