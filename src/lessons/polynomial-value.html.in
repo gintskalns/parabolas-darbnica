@@ -1,4 +1,4 @@
-<section id="poly-practice" class="card" hidden aria-labelledby="poly-practice-title">
+<section id="poly-practice" hidden aria-labelledby="poly-practice-title">
   <h2 id="poly-practice-title" tabindex="-1">Aprēķini polinoma vērtību punktā</h2>
   <label for="poly-type">Polinoma vingrinājums</label>
   <select id="poly-type">
@@ -19,74 +19,80 @@
     <button type="button" id="poly-worksheet" hidden>Drukāt darba lapu</button>
   </div>
   <button type="button" class="work-button" id="poly-return" hidden>Atgriezties pie komplekta</button>
-  <p class="formula" id="poly-practice-formula"></p>
-    <details class="worked-steps" data-reference="value" hidden>
-      <summary>Špikeris · negatīva argumenta ievietošana</summary>
-      <p>Negatīvu skaitli ievieto iekavās katrā vietā, kur formulā ir x.</p>
-      <p><strong>Piemērs.</strong> Aprēķini g(−4), ja g(x) = x² + 5x.</p>
-      <ol>
-        <li>Abu x vietā ieraksti −4. Iegūsti g(−4) = (−4)² + 5 · (−4).</li>
-        <li>Aprēķini katru locekli. Kvadrāts ir (−4) · (−4) = 16, bet reizinājums ir 5 · (−4) = −20.</li>
-        <li>Saskaiti rezultātus. Iegūsti g(−4) = 16 + (−20) = −4.</li>
-      </ol>
-    </details>
-    <details class="worked-steps" data-reference="roots behavior multiplicity" hidden>
-      <summary>Špikeris · reizinātāji, saknes un grafiks</summary>
-      <p>Ja kāds reizinātājs ir nulle, viss reizinājums ir nulle. Saknes daudzkārtība parāda, cik reižu atkārtojas tai atbilstošais reizinātājs.</p>
-      <p><strong>Piemērs.</strong> Izpēti g(x) = (x − 4)²(x + 5).</p>
-      <ol>
-        <li>No x − 4 = 0 iegūsti sakni 4. Kvadrāts nozīmē (x − 4) · (x − 4), tāpēc 4 ir divkārša sakne.</li>
-        <li>No x + 5 = 0 iegūsti sakni −5. Šis reizinātājs formulā ir vienu reizi, tāpēc −5 ir vienkārša sakne.</li>
-        <li>Pie 4 kvadrāts paliek pozitīvs abpus saknei, tāpēc grafiks pieskaras x asij. Pie −5 reizinātājs x + 5 maina zīmi, tāpēc grafiks asi šķērso.</li>
-      </ol>
-      <p>Arī citām polinoma saknēm darbojas tas pats likums. Pie pāra daudzkārtības grafiks paliek vienā ass pusē, pie nepāra daudzkārtības tas pāriet otrā pusē.</p>
-    </details>
-    <details class="worked-steps" data-reference="construction" hidden>
-      <summary>Špikeris · no saknes līdz reizinātājam</summary>
-      <p>Trešās pakāpes polinomam ar vienu vienkāršu un vienu divkāršu sakni vari uzrakstīt visus trīs reizinātājus. Dotais grafika punkts palīdz atrast skaitli a, ar kuru reizina to reizinājumu.</p>
-      <p><strong>Piemērs.</strong> Saknes ir −5 (vienkārša) un 4 (divkārša). Grafiks iet caur punktu (5; 30).</p>
-      <ol>
-        <li>Saknei −5 atbilst x − (−5) = x + 5. Saknei 4 divreiz ņem x − 4. Kopā iegūsti g(x) = a(x + 5)(x − 4)².</li>
-        <li>Punkts (5; 30) nozīmē, ka g(5) = 30. Ievieto koordinātas un iegūsti 30 = a · (5 + 5) · (5 − 4)² = a · 10 · 1.</li>
-        <li>Izdali abas puses ar 10. Iegūsti a = 30 ÷ 10 = 3. Meklētais polinoms ir g(x) = 3(x + 5)(x − 4)².</li>
-      </ol>
-    </details>
-  <form id="poly-value-form">
-    <fieldset id="poly-construction" hidden>
-      <legend>Izvēlies reizinātājus un nosaki a</legend>
-      <label>Reizinātājs pie vienkāršās saknes −2
-        <select id="poly-simple-factor"><option value="">Izvēlies…</option><option>(x − 2)</option><option>(x + 2)</option></select>
-      </label>
-      <label>Reizinātājs pie divkāršās saknes 1
-        <select id="poly-double-factor"><option value="">Izvēlies…</option><option>(x − 1)²</option><option>(x + 1)²</option></select>
-      </label>
-      <label>Skaitliskais reizinātājs a
-        <input id="poly-scale" type="text" inputmode="decimal" maxlength="128">
-      </label>
-    </fieldset>
-    <div id="poly-multiplicities" hidden></div>
-    <div id="poly-predictions" hidden></div>
-    <fieldset id="poly-root-choices" hidden>
-      <legend>Atzīmē visas saknes starp dotajiem skaitļiem.</legend>
-      <div></div>
-    </fieldset>
-    <label for="poly-answer">Cik ir f(−2)?</label>
-    <div class="formula-entry-row">
-      <input id="poly-answer" type="text" maxlength="160" inputmode="decimal" autocomplete="off">
-      <button class="coefficient-reset" type="submit">Pārbaudīt</button>
+  <div class="practice-layout">
+    <div class="card">
+      <p class="formula" id="poly-practice-formula"></p>
+      <p id="poly-pair-key" hidden><span>A — nepārtraukta līkne</span><span>B — pārtraukta līkne</span></p>
+      <svg viewBox="0 0 350 280" role="img" aria-labelledby="poly-practice-formula" aria-describedby="poly-worked">
+        <g id="poly-grid"></g><g id="poly-axes" fill="var(--axis-label)"></g>
+        <defs><clipPath id="poly-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
+        <path id="poly-curve" clip-path="url(#poly-window)" fill="none" stroke="var(--curve)" stroke-width="2.5"></path>
+        <path id="poly-curve-b" clip-path="url(#poly-window)" fill="none" stroke="var(--hyperbola)" stroke-width="2.5" stroke-dasharray="6 3"></path>
+        <g id="poly-points"></g>
+      </svg>
+      <p id="poly-worked"></p>
     </div>
-  </form>
-  <p id="poly-feedback" role="status"></p>
-  <a id="poly-next-skill" hidden></a>
-  <button type="button" class="work-button" id="poly-save" disabled>Saglabāt mēģinājumu</button>
-  <p class="hint" id="poly-save-status" role="status"></p>
-  <p id="poly-pair-key" hidden><span>A — nepārtraukta līkne</span><span>B — pārtraukta līkne</span></p>
-  <svg viewBox="0 0 350 280" role="img" aria-labelledby="poly-practice-formula" aria-describedby="poly-worked">
-    <g id="poly-grid"></g><g id="poly-axes" fill="var(--axis-label)"></g>
-    <defs><clipPath id="poly-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
-    <path id="poly-curve" clip-path="url(#poly-window)" fill="none" stroke="var(--curve)" stroke-width="2.5"></path>
-    <path id="poly-curve-b" clip-path="url(#poly-window)" fill="none" stroke="var(--hyperbola)" stroke-width="2.5" stroke-dasharray="6 3"></path>
-    <g id="poly-points"></g>
-  </svg>
-  <p id="poly-worked"></p>
+    <div class="card">
+        <details class="worked-steps" data-reference="value" hidden>
+          <summary>Špikeris · negatīva argumenta ievietošana</summary>
+          <p>Negatīvu skaitli ievieto iekavās katrā vietā, kur formulā ir x.</p>
+          <p><strong>Piemērs.</strong> Aprēķini g(−4), ja g(x) = x² + 5x.</p>
+          <ol>
+            <li>Abu x vietā ieraksti −4. Iegūsti g(−4) = (−4)² + 5 · (−4).</li>
+            <li>Aprēķini katru locekli. Kvadrāts ir (−4) · (−4) = 16, bet reizinājums ir 5 · (−4) = −20.</li>
+            <li>Saskaiti rezultātus. Iegūsti g(−4) = 16 + (−20) = −4.</li>
+          </ol>
+        </details>
+        <details class="worked-steps" data-reference="roots behavior multiplicity" hidden>
+          <summary>Špikeris · reizinātāji, saknes un grafiks</summary>
+          <p>Ja kāds reizinātājs ir nulle, viss reizinājums ir nulle. Saknes daudzkārtība parāda, cik reižu atkārtojas tai atbilstošais reizinātājs.</p>
+          <p><strong>Piemērs.</strong> Izpēti g(x) = (x − 4)²(x + 5).</p>
+          <ol>
+            <li>No x − 4 = 0 iegūsti sakni 4. Kvadrāts nozīmē (x − 4) · (x − 4), tāpēc 4 ir divkārša sakne.</li>
+            <li>No x + 5 = 0 iegūsti sakni −5. Šis reizinātājs formulā ir vienu reizi, tāpēc −5 ir vienkārša sakne.</li>
+            <li>Pie 4 kvadrāts paliek pozitīvs abpus saknei, tāpēc grafiks pieskaras x asij. Pie −5 reizinātājs x + 5 maina zīmi, tāpēc grafiks asi šķērso.</li>
+          </ol>
+          <p>Arī citām polinoma saknēm darbojas tas pats likums. Pie pāra daudzkārtības grafiks paliek vienā ass pusē, pie nepāra daudzkārtības tas pāriet otrā pusē.</p>
+        </details>
+        <details class="worked-steps" data-reference="construction" hidden>
+          <summary>Špikeris · no saknes līdz reizinātājam</summary>
+          <p>Trešās pakāpes polinomam ar vienu vienkāršu un vienu divkāršu sakni vari uzrakstīt visus trīs reizinātājus. Dotais grafika punkts palīdz atrast skaitli a, ar kuru reizina to reizinājumu.</p>
+          <p><strong>Piemērs.</strong> Saknes ir −5 (vienkārša) un 4 (divkārša). Grafiks iet caur punktu (5; 30).</p>
+          <ol>
+            <li>Saknei −5 atbilst x − (−5) = x + 5. Saknei 4 divreiz ņem x − 4. Kopā iegūsti g(x) = a(x + 5)(x − 4)².</li>
+            <li>Punkts (5; 30) nozīmē, ka g(5) = 30. Ievieto koordinātas un iegūsti 30 = a · (5 + 5) · (5 − 4)² = a · 10 · 1.</li>
+            <li>Izdali abas puses ar 10. Iegūsti a = 30 ÷ 10 = 3. Meklētais polinoms ir g(x) = 3(x + 5)(x − 4)².</li>
+          </ol>
+        </details>
+      <form id="poly-value-form">
+        <fieldset id="poly-construction" hidden>
+          <legend>Izvēlies reizinātājus un nosaki a</legend>
+          <label>Reizinātājs pie vienkāršās saknes −2
+            <select id="poly-simple-factor"><option value="">Izvēlies…</option><option>(x − 2)</option><option>(x + 2)</option></select>
+          </label>
+          <label>Reizinātājs pie divkāršās saknes 1
+            <select id="poly-double-factor"><option value="">Izvēlies…</option><option>(x − 1)²</option><option>(x + 1)²</option></select>
+          </label>
+          <label>Skaitliskais reizinātājs a
+            <input id="poly-scale" type="text" inputmode="decimal" maxlength="128">
+          </label>
+        </fieldset>
+        <div id="poly-multiplicities" hidden></div>
+        <div id="poly-predictions" hidden></div>
+        <fieldset id="poly-root-choices" hidden>
+          <legend>Atzīmē visas saknes starp dotajiem skaitļiem.</legend>
+          <div></div>
+        </fieldset>
+        <label for="poly-answer">Cik ir f(−2)?</label>
+        <div class="formula-entry-row">
+          <input id="poly-answer" type="text" maxlength="160" inputmode="decimal" autocomplete="off">
+          <button class="coefficient-reset" type="submit">Pārbaudīt</button>
+        </div>
+      </form>
+      <p id="poly-feedback" role="status"></p>
+      <a id="poly-next-skill" hidden></a>
+      <button type="button" class="work-button" id="poly-save" disabled>Saglabāt mēģinājumu</button>
+      <p class="hint" id="poly-save-status" role="status"></p>
+    </div>
+  </div>
 </section>

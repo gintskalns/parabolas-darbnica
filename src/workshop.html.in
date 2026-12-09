@@ -430,14 +430,15 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #skill-picker summary { padding-block: .5em; }
 #skill-picker ul { margin: 0; padding-inline-start: 1.4em; }
 #skill-picker a, #poly-next-skill:not([hidden]), [data-next-hyperbola]:not([hidden]), [data-next-rational]:not([hidden]) { display: inline-block; padding-block: .5em; color: var(--accent-text); }
-#poly-practice { max-width: 38rem; margin-inline: auto; }
+#poly-practice { margin-block: var(--space-4); }
+@media (max-width: 960px) { #poly-practice .practice-layout { grid-template-columns: minmax(0, 1fr); } }
 #poly-picker, #poly-root-choices { margin-block:var(--space-2); }
 #poly-root-choices div { display:flex; flex-wrap:wrap; gap:.5rem; }
 #poly-root-choices label { display:inline-flex; align-items:center; gap:.35rem; min-height:44px; padding-inline:.4rem; }
 #poly-root-choices input, #poly-predictions input { width:auto; }
 #poly-predictions fieldset { margin-block:var(--space-2); min-width:0; }
 #poly-predictions label { display:flex; align-items:center; gap:.5rem; min-height:44px; }
-#poly-practice svg { max-width: 27rem; margin-inline: auto; }
+#poly-practice svg { width: 100%; height: auto; margin-inline: 0; }
 #poly-feedback:empty { margin: 0; }
 #poly-worked:empty { display: none; }
 /* @include lessons/teacher-tools.css */
