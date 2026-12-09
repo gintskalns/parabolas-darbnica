@@ -81,7 +81,7 @@ jobs:
           PRINTER_PRACTICE_SCREENSHOT: ${{ runner.temp }}/printer-practice-375.png
           PRINTER_SCREENSHOT: ${{ runner.temp }}/printers-375.png
           RATIONAL_LIFE_SCREENSHOT: ${{ runner.temp }}/rational-life-375.png
-        run: node --test tools/check_rational_life.cjs tools/check_printer_practice.cjs tools/check_trip_practice.cjs tools/check_tile_practice.cjs
+        run: node --test tools/check_rational_life.cjs tools/check_printer_practice.cjs tools/check_trip_practice.cjs tools/check_tile_practice.cjs tools/check_running.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: rational-life-phone
