@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-PfdDAVqnGIa7qtrib/5aw4gVQn9+EdZuNTTfsArbVok='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-qOixNL0HNg0TayBBOE35dIWa4c8DlRkv3MysH3vJClA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -382,6 +382,15 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 .application-card th, .application-card td { padding:5px 4px; text-align:center; border-bottom:1px solid var(--hint-border); }
 .application-card th { background:var(--surface-tinted); }
 .application-card svg { max-width:32rem; margin:10px auto; }
+#run-week table input { width:5em; }
+#run-week th[scope="row"] { text-align:left; }
+.week-laps { display:flex; flex-wrap:wrap; gap:var(--space-3); }
+.week-laps input { display:block; }
+#week-plot [role="button"] { cursor:pointer; }
+#week-plot .week-marker { fill:var(--point-blue); }
+#week-plot [aria-pressed="true"] .week-marker { r:8; stroke:var(--text); stroke-width:3; }
+#week-plot [role="button"]:focus-visible { outline:2px solid var(--accent-text); }
+#week-plot figcaption { text-align:center; font-weight:650; }
 #run-pace svg { max-width:none; height:clamp(245px, 30vw, 345px); }
 #run-pace [data-pace-point] { cursor:grab; touch-action:none; pointer-events:all; }
 #run-pace [data-pace-point]:active { cursor:grabbing; }
@@ -690,6 +699,9 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <button type="button" value="rational" aria-pressed="false">
     <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 14 Q9 4 12 23 M16 1 Q18 20 26 9" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg>Racionāla funkcija
   </button>
+  <button type="button" value="linear" aria-pressed="false">
+    <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M3 21 L25 3" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg>Lineārā funkcija
+  </button>
 </div>
 <h1 id="workshop-title">Parabolas darbnīca</h1>
 <div class="view-switch" role="group" aria-label="Darba režīms">
@@ -706,6 +718,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <button class="coefficient-reset" type="submit">Rādīt risinājumu</button></div>
   <p id="task-error" role="status" aria-live="polite"></p>
 </form>
+<section class="card application-card" id="week-explorer" hidden>
+  <h2>Saliec Matīsa treniņu nedēļu</h2>
+  <p>Katrs aplis ir 4 km. A aplī ir 60 m kāpuma, B aplī — 150 m. Izpēti, kā mainās svētdienas kāpums, ja maini trīs apļu sadalījumu.</p>
+</section>
 <div id="explorer-view" hidden>
 <section id="equation-panel" class="equation-layout" aria-label="Vienādojuma risinājums" hidden>
   <div class="card">
@@ -1241,6 +1257,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <option value="reserve">Polinoms · Kurā kilometrā Matīss ir priekšā plānam?</option>
         <option value="climb">Racionāla funkcija · Kāds temps vajadzīgs pēc kāpuma?</option>
         <option value="pace">Hiperbola · Pulkstenis rāda ātrumu. Kāds ir temps?</option>
+        <option value="week">Lineārā funkcija · Saliec Matīsa treniņu nedēļu</option>
         <option value="hill">Parabola · Kur palika kāpuma metri?</option>
         <option value="tile">Racionāla funkcija · Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?</option>
         <option value="trip">Racionāla funkcija · Cik skolēniem jābrauc ekskursijā?</option>
@@ -1612,6 +1629,49 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <button class="work-button">Pārbaudīt ierašanās laiku</button><p data-clock-feedback role="status"></p>
   </form>
   <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button><span data-saved role="status"></span>
+</section>
+<section class="card application-card rational-practice" id="run-week" aria-labelledby="practice-title" hidden>
+  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <p>Nedēļas mērķis ir <strong>60 km</strong> un <strong>1200 m D+</strong>. D+ ir visu kāpumu summa.</p>
+  <form>
+    <p>Cik kilometru un cik kāpuma metru vēl pietrūkst? Papildini svētdienas rindu.</p>
+    <table><caption>Matīsa treniņu nedēļa</caption>
+      <thead><tr><th scope="col">Diena</th><th scope="col">Distance (km)</th><th scope="col">D+ (m)</th></tr></thead>
+      <tbody data-days></tbody>
+      <tbody><tr><th scope="row">Svētdiena</th>
+        <td><input data-answer type="text" inputmode="decimal" maxlength="32" aria-label="Svētdien pietrūkst kilometru"></td>
+        <td><input data-answer type="text" inputmode="decimal" maxlength="32" aria-label="Svētdien pietrūkst kāpuma metru"></td>
+      </tr></tbody>
+    </table>
+    <p>A aplis ir 4 km ar 60 m D+. B aplis arī ir 4 km, bet ar 150 m D+. Cik pilnu katra veida apļu vajag svētdien?</p>
+    <div class="week-laps">
+      <label>A apļu skaits <input data-answer type="text" maxlength="32" inputmode="numeric"></label>
+      <label>B apļu skaits <input data-answer type="text" maxlength="32" inputmode="numeric"></label>
+    </div>
+    <details class="worked-steps"><summary>Kā aprēķināt?</summary>
+      <p>Trīs A apļi dod 180 m. Katru reizi, kad A aizstāj ar B, distance paliek tā pati. Par cik mainās kāpums?</p>
+      <details><summary>Parādīt aprēķinu</summary><p>150 − 60 = 90 m. Ja b ir B apļu skaits, A apļu skaits ir 3 − b. Svētdienas kāpums ir y = 60(3 − b) + 150b = 180 + 90b.</p></details>
+    </details>
+    <button class="primary-action" type="submit">Pārbaudīt</button>
+  </form>
+  <p role="status" data-feedback></p>
+  <div id="week-plot-slot">
+    <figure id="week-plot" hidden>
+      <p><strong>12 km ÷ 4 km = 3 apļi</strong></p>
+      <p>Izvēlies punktu, lai salīdzinātu A un B apļus.</p>
+      <svg viewBox="0 0 360 270" role="group" aria-label="B apļu skaits un svētdienas kāpums">
+        <g id="week-grid"></g><g id="week-axes" fill="var(--axis-label)" font-size="15"></g>
+        <g data-points></g><text data-coordinate class="example-point-label" pointer-events="none"></text>
+      </svg>
+      <figcaption aria-live="polite"></figcaption>
+    </figure>
+  </div>
+  <div data-effort hidden>
+    <p>Nedēļas rādītājs ir 60 + 1200/100 = <strong>72 km-effort</strong>. Kāpēc uz dubļainas takas tas var palikt tāds pats, lai gan skriet ir grūtāk?</p>
+    <details><summary>Salīdzini savu skaidrojumu</summary><p>Distance un kāpums paliek tie paši. Rādītājs neņem vērā takas segumu, bet dubļos katrs solis var prasīt vairāk pūļu.</p></details>
+  </div>
+  <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
+  <span role="status" data-saved></span>
 </section>
   <div class="practice-layout">
   <div class="card practice-card" data-guided>
@@ -4341,7 +4401,7 @@ function setWorkshopFamily(family) {
  positionExplorerGraph();
  for (const option of familyButtons) option.setAttribute('aria-pressed', String(option.value === family));
  const hyperbola = family === 'hyperbola';
- const titles = {parabola:'Parabolas darbnīca', hyperbola:'Hiperbolas darbnīca', polynomial:'Polinomu darbnīca', rational:'Racionālo funkciju darbnīca'};
+ const titles = {linear:'Lineāro funkciju darbnīca', parabola:'Parabolas darbnīca', hyperbola:'Hiperbolas darbnīca', polynomial:'Polinomu darbnīca', rational:'Racionālo funkciju darbnīca'};
  workshopTitle.textContent = titles[family];
  graph.setAttribute('aria-describedby', hyperbola ? 'hyperbola-legend' : isPowerSumFamily(family) ? 'current-formula power-sum-status' : parabolaDescription);
  document.getElementById('svg-title').textContent = ({hyperbola:'Hiperbolas grafiks', polynomial:'Polinoma grafiks', rational:'Racionālas funkcijas grafiks'})[family] || 'Funkcijas grafiks';
@@ -4351,6 +4411,11 @@ function setWorkshopFamily(family) {
  clearFormulaFeedback();
 }
 function selectFamily(family) {
+ if (family==='linear') {
+  setWorkshopFamily(family);
+  switchPracticeMode('practice');
+  return;
+ }
  if (practiceView.hidden || isPowerSumFamily(family)) {
   setWorkshopFamily(family);
   chooseView('explore');
@@ -5671,6 +5736,8 @@ function showPracticeReference(cards, topic) {
 }
 let polynomialRunOpen = false;
 function chooseView(mode) {
+ const linearExplore = mode==='explore' && workshop.dataset.family==='linear';
+ runningSeries.week.showExplorer(linearExplore);
  const polynomialPractice = mode !== 'explore' && workshop.dataset.family === 'polynomial' && !polynomialRunOpen;
  if (mode !== 'practice') clearRootSetFragment();
  if (mode !== 'explore') closeStudentEquation();
@@ -5684,7 +5751,8 @@ function chooseView(mode) {
  polynomialExercise.show(polynomialPractice ? mode : null);
  practiceView.hidden = exploring || polynomialPractice;
  notebook.hidden = exploring;
- explorerView.hidden = !exploring;
+ explorerView.hidden = !exploring || linearExplore;
+ explorerButton.setAttribute('aria-controls',workshop.dataset.family==='linear'?'week-explorer':'explorer-view');
  practiceView.classList.toggle('answer-only', answerOnly);
  for (const element of practiceView.querySelectorAll('[data-guided]')) element.hidden = answerOnly;
  if (workshop.dataset.family === 'rational') practiceType.hidden = false;
@@ -5698,7 +5766,7 @@ function chooseView(mode) {
   practiceSolution.open = false;
   syncPracticeSolution();
  }
- if (exploring) update();
+ if (exploring && !linearExplore) update();
  else {
   closeExampleCards();
   pauseAnimations();
@@ -6900,6 +6968,10 @@ function renderNotebook() {
       (r.tile ? ' · Tieši 72 plāksnes? ' : ' · Kopā tieši 6 h? ') +
       (r.limitAnswer === 'no' ? 'Nē — pareizi.' : 'Jā — nepareizi.');
     if (r.running) answer.textContent = runValues(r.running,r.answer).map((v,i)=>runLessons[r.running].fields[i]+' — '+(v || '…')).join(' · ');
+    if (r.running==='week') {
+      const laps = submittedLaps(runValues('week',r.answer));
+      if (laps) answer.append(' · Svētdien: '+laps.km+' km un '+laps.climb+' m D+');
+    }
     if (r.polynomial?.behavior) answer.textContent = polynomialExercise.describePredictions(r.polynomial,r.answer);
     if (r.domain) answer.textContent = 'Saknes: '+(r.noRoots?'Nav reālu sakņu':r.answer || '—')+
       ' · Izslēgtā x vērtība: '+(r.excluded || '—');
@@ -7059,7 +7131,7 @@ document.getElementById('clear-work').addEventListener('click', clearLearningDat
 
 function switchPracticeSeries(family) {
   if (series.family === family) return;
-  const target = runningSeries[family] ?? (family === 'tile' || (family === 'rational' && series === tileSeries) ? tileSeries :
+  const target = runningSeries[family==='linear'?'week':family] ?? (family === 'tile' || (family === 'rational' && series === tileSeries) ? tileSeries :
     family === 'trip' || (family === 'rational' && series === tripSeries) ? tripSeries :
     family === 'printer' || (family === 'rational' && series === printerSeries) ? printerSeries :
     family === 'symmetry' || (family === 'parabola' && series === symmetrySeries) ? symmetrySeries :
@@ -7247,7 +7319,128 @@ const tileSeries = bindRationalPractice({
   key:'tile', title:'Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?', inputId:'tile-side',
   assess:assessTileSide, draw:drawTilePractice, showLimit:showTileLimit
 });
+const trainingDays = [
+  ['Pirmdiena',0,0], ['Otrdiena',10,100], ['Trešdiena',8,120],
+  ['Ceturtdiena',10,200], ['Piektdiena',0,0], ['Sestdiena',20,420]
+];
+const weekGoal = {km:60, climb:1200};
+const throughSaturday = trainingDays.reduce((sum,[,km,climb]) =>
+  ({km:sum.km+km, climb:sum.climb+climb}), {km:0,climb:0});
+const sundayGoal = {km:weekGoal.km-throughSaturday.km, climb:weekGoal.climb-throughSaturday.climb};
+const lapKm = 4;
+const sundayLaps = sundayGoal.km/lapKm;
+
+function lapTotals(a,b) {
+  return {km:lapKm*(a+b), climb:60*a+150*b};
+}
+
+function submittedLaps(values) {
+  const counts = values.slice(2).map(text => /^\d+$/.test(text.trim()) ? Number(text) : NaN);
+  const [a,b] = counts, totals = lapTotals(a,b);
+  return Number.isSafeInteger(totals.climb) && Number.isSafeInteger(totals.km) ? {a,b,...totals} : null;
+}
+
+function assessTrainingWeek(values) {
+  if (!values.some(v=>v.trim())) return {status:'empty'};
+  const kmOK = runEquals(values[0],sundayGoal.km), climbOK = runEquals(values[1],sundayGoal.climb);
+  if (!kmOK || !climbOK) {
+    const hint = [kmOK ? 'Trūkstošā distance ir pareiza.' : 'No 60 km atņem pirmo sešu dienu distanci.',
+      climbOK ? 'Trūkstošais kāpums ir pareizs.' : 'No 1200 m atņem pirmo sešu dienu kāpumu.'].join(' ');
+    return {status:'incorrect',hint};
+  }
+  if (!values[2].trim() && !values[3].trim()) return {status:'empty',hint:'Pareizi aprēķināts atlikums! Svētdien vajag 12 km un 360 m D+. Tagad izvēlies A un B apļu skaitu.'};
+  const laps = submittedLaps(values);
+  if (!laps) return {status:'incorrect',hint:'Ievadi abu apļu skaitu veselos nenegatīvos skaitļos. Der arī 0 apļi.'};
+  const {km,climb} = laps;
+  if (km===sundayGoal.km && climb===sundayGoal.climb) return {status:'correct'};
+  const distance = km===sundayGoal.km ? 'Distances mērķis sasniegts.' : 'Svētdien sanāk '+km+' km, bet vajag '+sundayGoal.km+' km.';
+  const difference = climb-sundayGoal.climb;
+  let height = difference===0 ? 'Kāpuma mērķis sasniegts.' :
+    'Kāpuma ir par '+Math.abs(difference)+' m '+(difference>0?'vairāk.':'mazāk.');
+  if (km===sundayGoal.km) height += difference>0
+    ? ' Kā mainītos kāpums, ja vienu B apli aizstātu ar A apli?'
+    : ' Kā mainītos kāpums, ja vienu A apli aizstātu ar B apli?';
+  return {status:'incorrect',hint:distance+' '+height};
+}
+
+function bindTrainingWeek() {
+  const panel = document.getElementById('run-week'), form = panel.querySelector('form');
+  const fields = [...form.querySelectorAll('[data-answer]')], feedback = panel.querySelector('[data-feedback]');
+  const save = panel.querySelector('[data-save]'), figure = panel.querySelector('figure');
+  const slot = figure.parentElement, explorer = document.getElementById('week-explorer');
+  const caption = figure.querySelector('figcaption'), coordinate = figure.querySelector('[data-coordinate]');
+  const rows = panel.querySelector('[data-days]');
+  for (const [day,km,climb] of trainingDays) {
+    const row = rows.insertRow(), heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = day;
+    row.append(heading);
+    row.insertCell().textContent = km;
+    row.insertCell().textContent = climb;
+  }
+  const axes = drawExampleAxes('week',{xMax:sundayLaps,yMax:540,xStep:1,yStep:90,separateUnits:true,
+    xLabel:'B apļu skaits',yLabel:'Svētdienas D+ (m)',bottom:209});
+  const markers = [];
+  function selectPoint(b) {
+    const a = sundayLaps-b, {km,climb} = lapTotals(a,b);
+    markers.forEach((point,i)=>point.setAttribute('aria-pressed',String(i===b)));
+    coordinate.setAttribute('text-anchor',b===sundayLaps?'end':'start');
+    coordinate.setAttribute('x',axes.plotX(b)+(b===sundayLaps?-10:10));
+    coordinate.setAttribute('y',axes.plotY(climb)-10);
+    coordinate.textContent = '('+b+'; '+climb+')';
+    caption.textContent = 'A apļi: '+a+' · B apļi: '+b+'. Svētdien: '+km+' km un '+climb+' m D+.';
+  }
+  for (let b=0;b<=sundayLaps;b++) {
+    const {climb} = lapTotals(sundayLaps-b,b);
+    const group = svgElement('g',{role:'button',tabindex:0,'aria-label':'B apļi: '+b+', kāpums '+climb+' m',
+      transform:'translate('+axes.plotX(b)+' '+axes.plotY(climb)+')'});
+    group.append(svgElement('circle',{r:25,fill:'transparent'}),svgElement('circle',{r:6,class:'week-marker'}));
+    group.addEventListener('click',()=>selectPoint(b));
+    group.addEventListener('keydown',event=>{
+      if (event.key==='Enter' || event.key===' ') {event.preventDefault();selectPoint(b);}
+    });
+    markers.push(group);
+    figure.querySelector('[data-points]').append(group);
+  }
+  selectPoint(0);
+
+  function showExplorer(open) {
+    explorer.hidden = !open;
+    const parent = open ? explorer : slot;
+    if (figure.parentElement!==parent) parent.append(figure);
+    if (open) figure.hidden = false;
+  }
+  function render(work) {
+    const values = runValues('week',work.answer), checked = work.status!=='idle';
+    fields.forEach((f,i)=>{f.value=values[i];});
+    const result = checked ? assessTrainingWeek(values) : {status:'idle'};
+    const laps = submittedLaps(values);
+    renderAnswerFeedback(feedback,result.status,result.hint);
+    if (checked && laps) {
+      feedback.append(' Svētdien: '+laps.km+' km un '+laps.climb+' m D+.');
+      if (result.status==='correct') feedback.append(' Nedēļā: '+weekGoal.km+' km un '+weekGoal.climb+' m D+.');
+      if (laps.a+laps.b===sundayLaps) selectPoint(laps.b);
+    }
+    if (explorer.hidden) figure.hidden = !runEquals(values[0],sundayGoal.km);
+    panel.querySelector('[data-effort]').hidden = result.status!=='correct';
+    save.disabled = !['incorrect','correct'].includes(result.status);
+    panel.querySelector('[data-saved]').textContent = '';
+  }
+  form.addEventListener('input',()=>{
+    updateDraft({answer:JSON.stringify(fields.map(f=>f.value)),status:'idle'});
+    render(activeWork());
+  });
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    updateDraft({status:assessTrainingWeek(fields.map(f=>f.value)).status});
+    render(activeWork());
+  });
+  save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});
+  return {...runLessons.week,key:'week',set:[['week']],solved:new Set(),panel,input:fields[0],render,showExplorer};
+}
 const runLessons = {
+  week:{family:'linear',title:'Saliec Matīsa treniņu nedēļu',
+    fields:['Trūkstošā distance (km)','Trūkstošais D+ (m)','A apļi','B apļi']},
   reserve:{family:'polynomial',title:'Kurā kilometrā Matīss ir priekšā plānam?',
     fields:['Tieši laikā (km)','Priekšā','Atpaliek','Laiks pie 2 km (min)','Laiks pie 4 km (min)']},
   climb:{family:'rational',title:'Kāds temps vajadzīgs pēc kāpuma?',
@@ -7276,6 +7469,7 @@ function runEquals(text,n) {
   catch { return false; }
 }
 function assessRun(key,values) {
+  if (key==='week') return assessTrainingWeek(values);
   if (key==='reserve' || key==='climb') return assessRunningPlan(key,values);
   const peak = hillAt(2,80), climb = peak-hillAt(0,80);
   const expected = key==='pace' ? [paceAt(10),5.5,Number(paceAt(5.5).toFixed(2))] :
@@ -7549,7 +7743,7 @@ function bindRunningPlan(key) {
   save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});
   return {...lesson,key,panel,input:boxes[0] ?? fields[0],render,set:[[key]],solved:new Set()};
 }
-const runningSeries = {pace:bindRun('pace'),hill:bindRun('hill'),reserve:bindRunningPlan('reserve'),climb:bindRunningPlan('climb')};
+const runningSeries = {week:bindTrainingWeek(),pace:bindRun('pace'),hill:bindRun('hill'),reserve:bindRunningPlan('reserve'),climb:bindRunningPlan('climb')};
 // In y = 2/(x − h) + k the two translations also give the two asymptotes.
 function makeShiftExample(h, k) {
   const denominator = 'x ' + (h < 0 ? '+ ' : '− ') + Math.abs(h);
@@ -8210,6 +8404,7 @@ const practiceSkills = [
   ...hyperbolaSkills,
   ...polynomialSkills,
   ...rationalSkills,
+  {id:'running.week', name:'Saliec Matīsa treniņu nedēļu', family:'linear', exercise:'week', href:'#prasme=running.week', target:'practice-title'},
   {id:'running.pace', name:'Pulkstenis rāda ātrumu. Kāds ir temps?', family:'hyperbola', exercise:'pace', href:'#prasme=running.pace', target:'practice-title'},
   {id:'running.reserve', name:'Kurā kilometrā Matīss ir priekšā plānam?', family:'polynomial', exercise:'reserve', href:'#prasme=running.reserve', target:'practice-title'},
   {id:'running.climb', name:'Kāds temps vajadzīgs pēc kāpuma?', family:'rational', exercise:'climb', href:'#prasme=running.climb', target:'practice-title'},

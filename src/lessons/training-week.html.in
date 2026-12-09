@@ -1,0 +1,43 @@
+<section class="card application-card rational-practice" id="run-week" aria-labelledby="practice-title" hidden>
+  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <p>Nedēļas mērķis ir <strong>60 km</strong> un <strong>1200 m D+</strong>. D+ ir visu kāpumu summa.</p>
+  <form>
+    <p>Cik kilometru un cik kāpuma metru vēl pietrūkst? Papildini svētdienas rindu.</p>
+    <table><caption>Matīsa treniņu nedēļa</caption>
+      <thead><tr><th scope="col">Diena</th><th scope="col">Distance (km)</th><th scope="col">D+ (m)</th></tr></thead>
+      <tbody data-days></tbody>
+      <tbody><tr><th scope="row">Svētdiena</th>
+        <td><input data-answer type="text" inputmode="decimal" maxlength="32" aria-label="Svētdien pietrūkst kilometru"></td>
+        <td><input data-answer type="text" inputmode="decimal" maxlength="32" aria-label="Svētdien pietrūkst kāpuma metru"></td>
+      </tr></tbody>
+    </table>
+    <p>A aplis ir 4 km ar 60 m D+. B aplis arī ir 4 km, bet ar 150 m D+. Cik pilnu katra veida apļu vajag svētdien?</p>
+    <div class="week-laps">
+      <label>A apļu skaits <input data-answer type="text" maxlength="32" inputmode="numeric"></label>
+      <label>B apļu skaits <input data-answer type="text" maxlength="32" inputmode="numeric"></label>
+    </div>
+    <details class="worked-steps"><summary>Kā aprēķināt?</summary>
+      <p>Trīs A apļi dod 180 m. Katru reizi, kad A aizstāj ar B, distance paliek tā pati. Par cik mainās kāpums?</p>
+      <details><summary>Parādīt aprēķinu</summary><p>150 − 60 = 90 m. Ja b ir B apļu skaits, A apļu skaits ir 3 − b. Svētdienas kāpums ir y = 60(3 − b) + 150b = 180 + 90b.</p></details>
+    </details>
+    <button class="primary-action" type="submit">Pārbaudīt</button>
+  </form>
+  <p role="status" data-feedback></p>
+  <div id="week-plot-slot">
+    <figure id="week-plot" hidden>
+      <p><strong>12 km ÷ 4 km = 3 apļi</strong></p>
+      <p>Izvēlies punktu, lai salīdzinātu A un B apļus.</p>
+      <svg viewBox="0 0 360 270" role="group" aria-label="B apļu skaits un svētdienas kāpums">
+        <g id="week-grid"></g><g id="week-axes" fill="var(--axis-label)" font-size="15"></g>
+        <g data-points></g><text data-coordinate class="example-point-label" pointer-events="none"></text>
+      </svg>
+      <figcaption aria-live="polite"></figcaption>
+    </figure>
+  </div>
+  <div data-effort hidden>
+    <p>Nedēļas rādītājs ir 60 + 1200/100 = <strong>72 km-effort</strong>. Kāpēc uz dubļainas takas tas var palikt tāds pats, lai gan skriet ir grūtāk?</p>
+    <details><summary>Salīdzini savu skaidrojumu</summary><p>Distance un kāpums paliek tie paši. Rādītājs neņem vērā takas segumu, bet dubļos katrs solis var prasīt vairāk pūļu.</p></details>
+  </div>
+  <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
+  <span role="status" data-saved></span>
+</section>

@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-PfdDAVqnGIa7qtrib/5aw4gVQn9+EdZuNTTfsArbVok='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-qOixNL0HNg0TayBBOE35dIWa4c8DlRkv3MysH3vJClA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -382,6 +382,15 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 .application-card th, .application-card td { padding:5px 4px; text-align:center; border-bottom:1px solid var(--hint-border); }
 .application-card th { background:var(--surface-tinted); }
 .application-card svg { max-width:32rem; margin:10px auto; }
+#run-week table input { width:5em; }
+#run-week th[scope="row"] { text-align:left; }
+.week-laps { display:flex; flex-wrap:wrap; gap:var(--space-3); }
+.week-laps input { display:block; }
+#week-plot [role="button"] { cursor:pointer; }
+#week-plot .week-marker { fill:var(--point-blue); }
+#week-plot [aria-pressed="true"] .week-marker { r:8; stroke:var(--text); stroke-width:3; }
+#week-plot [role="button"]:focus-visible { outline:2px solid var(--accent-text); }
+#week-plot figcaption { text-align:center; font-weight:650; }
 #run-pace svg { max-width:none; height:clamp(245px, 30vw, 345px); }
 #run-pace [data-pace-point] { cursor:grab; touch-action:none; pointer-events:all; }
 #run-pace [data-pace-point]:active { cursor:grabbing; }
@@ -507,6 +516,9 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <button type="button" value="rational" aria-pressed="false">
     <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 14 Q9 4 12 23 M16 1 Q18 20 26 9" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg>Racionāla funkcija
   </button>
+  <button type="button" value="linear" aria-pressed="false">
+    <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M3 21 L25 3" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg>Lineārā funkcija
+  </button>
 </div>
 <h1 id="workshop-title">Parabolas darbnīca</h1>
 <div class="view-switch" role="group" aria-label="Darba režīms">
@@ -523,6 +535,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <button class="coefficient-reset" type="submit">Rādīt risinājumu</button></div>
   <p id="task-error" role="status" aria-live="polite"></p>
 </form>
+<section class="card application-card" id="week-explorer" hidden>
+  <h2>Saliec Matīsa treniņu nedēļu</h2>
+  <p>Katrs aplis ir 4 km. A aplī ir 60 m kāpuma, B aplī — 150 m. Izpēti, kā mainās svētdienas kāpums, ja maini trīs apļu sadalījumu.</p>
+</section>
 <div id="explorer-view" hidden>
 <!-- @include lessons/equation.html.in -->
 <form id="formula-entry" class="formula-entry">
@@ -820,6 +836,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <option value="reserve">Polinoms · Kurā kilometrā Matīss ir priekšā plānam?</option>
         <option value="climb">Racionāla funkcija · Kāds temps vajadzīgs pēc kāpuma?</option>
         <option value="pace">Hiperbola · Pulkstenis rāda ātrumu. Kāds ir temps?</option>
+        <option value="week">Lineārā funkcija · Saliec Matīsa treniņu nedēļu</option>
         <option value="hill">Parabola · Kur palika kāpuma metri?</option>
         <option value="tile">Racionāla funkcija · Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?</option>
         <option value="trip">Racionāla funkcija · Cik skolēniem jābrauc ekskursijā?</option>
@@ -860,6 +877,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 <!-- @include lessons/trip-practice.html.in -->
 <!-- @include lessons/tile-practice.html.in -->
 <!-- @include lessons/running.html.in -->
+<!-- @include lessons/training-week.html.in -->
   <div class="practice-layout">
   <div class="card practice-card" data-guided>
     <h3 id="practice-function"></h3>
@@ -3242,7 +3260,7 @@ function setWorkshopFamily(family) {
  positionExplorerGraph();
  for (const option of familyButtons) option.setAttribute('aria-pressed', String(option.value === family));
  const hyperbola = family === 'hyperbola';
- const titles = {parabola:'Parabolas darbnīca', hyperbola:'Hiperbolas darbnīca', polynomial:'Polinomu darbnīca', rational:'Racionālo funkciju darbnīca'};
+ const titles = {linear:'Lineāro funkciju darbnīca', parabola:'Parabolas darbnīca', hyperbola:'Hiperbolas darbnīca', polynomial:'Polinomu darbnīca', rational:'Racionālo funkciju darbnīca'};
  workshopTitle.textContent = titles[family];
  graph.setAttribute('aria-describedby', hyperbola ? 'hyperbola-legend' : isPowerSumFamily(family) ? 'current-formula power-sum-status' : parabolaDescription);
  document.getElementById('svg-title').textContent = ({hyperbola:'Hiperbolas grafiks', polynomial:'Polinoma grafiks', rational:'Racionālas funkcijas grafiks'})[family] || 'Funkcijas grafiks';
@@ -3252,6 +3270,11 @@ function setWorkshopFamily(family) {
  clearFormulaFeedback();
 }
 function selectFamily(family) {
+ if (family==='linear') {
+  setWorkshopFamily(family);
+  switchPracticeMode('practice');
+  return;
+ }
  if (practiceView.hidden || isPowerSumFamily(family)) {
   setWorkshopFamily(family);
   chooseView('explore');
@@ -3815,6 +3838,8 @@ function showPracticeReference(cards, topic) {
 }
 let polynomialRunOpen = false;
 function chooseView(mode) {
+ const linearExplore = mode==='explore' && workshop.dataset.family==='linear';
+ runningSeries.week.showExplorer(linearExplore);
  const polynomialPractice = mode !== 'explore' && workshop.dataset.family === 'polynomial' && !polynomialRunOpen;
  if (mode !== 'practice') clearRootSetFragment();
  if (mode !== 'explore') closeStudentEquation();
@@ -3828,7 +3853,8 @@ function chooseView(mode) {
  polynomialExercise.show(polynomialPractice ? mode : null);
  practiceView.hidden = exploring || polynomialPractice;
  notebook.hidden = exploring;
- explorerView.hidden = !exploring;
+ explorerView.hidden = !exploring || linearExplore;
+ explorerButton.setAttribute('aria-controls',workshop.dataset.family==='linear'?'week-explorer':'explorer-view');
  practiceView.classList.toggle('answer-only', answerOnly);
  for (const element of practiceView.querySelectorAll('[data-guided]')) element.hidden = answerOnly;
  if (workshop.dataset.family === 'rational') practiceType.hidden = false;
@@ -3842,7 +3868,7 @@ function chooseView(mode) {
   practiceSolution.open = false;
   syncPracticeSolution();
  }
- if (exploring) update();
+ if (exploring && !linearExplore) update();
  else {
   closeExampleCards();
   pauseAnimations();
@@ -5044,6 +5070,10 @@ function renderNotebook() {
       (r.tile ? ' · Tieši 72 plāksnes? ' : ' · Kopā tieši 6 h? ') +
       (r.limitAnswer === 'no' ? 'Nē — pareizi.' : 'Jā — nepareizi.');
     if (r.running) answer.textContent = runValues(r.running,r.answer).map((v,i)=>runLessons[r.running].fields[i]+' — '+(v || '…')).join(' · ');
+    if (r.running==='week') {
+      const laps = submittedLaps(runValues('week',r.answer));
+      if (laps) answer.append(' · Svētdien: '+laps.km+' km un '+laps.climb+' m D+');
+    }
     if (r.polynomial?.behavior) answer.textContent = polynomialExercise.describePredictions(r.polynomial,r.answer);
     if (r.domain) answer.textContent = 'Saknes: '+(r.noRoots?'Nav reālu sakņu':r.answer || '—')+
       ' · Izslēgtā x vērtība: '+(r.excluded || '—');
@@ -5203,7 +5233,7 @@ document.getElementById('clear-work').addEventListener('click', clearLearningDat
 
 function switchPracticeSeries(family) {
   if (series.family === family) return;
-  const target = runningSeries[family] ?? (family === 'tile' || (family === 'rational' && series === tileSeries) ? tileSeries :
+  const target = runningSeries[family==='linear'?'week':family] ?? (family === 'tile' || (family === 'rational' && series === tileSeries) ? tileSeries :
     family === 'trip' || (family === 'rational' && series === tripSeries) ? tripSeries :
     family === 'printer' || (family === 'rational' && series === printerSeries) ? printerSeries :
     family === 'symmetry' || (family === 'parabola' && series === symmetrySeries) ? symmetrySeries :
@@ -5223,6 +5253,7 @@ function switchPracticeSeries(family) {
 // @include lessons/printer-practice.js
 // @include lessons/trip-practice.js
 // @include lessons/tile-practice.js
+// @include lessons/training-week.js
 // @include lessons/running.js
 // @include lessons/hyperbola-shift.js
 // @include lessons/hyperbola-sketch.js

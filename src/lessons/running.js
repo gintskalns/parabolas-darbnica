@@ -1,4 +1,6 @@
 const runLessons = {
+  week:{family:'linear',title:'Saliec Matīsa treniņu nedēļu',
+    fields:['Trūkstošā distance (km)','Trūkstošais D+ (m)','A apļi','B apļi']},
   reserve:{family:'polynomial',title:'Kurā kilometrā Matīss ir priekšā plānam?',
     fields:['Tieši laikā (km)','Priekšā','Atpaliek','Laiks pie 2 km (min)','Laiks pie 4 km (min)']},
   climb:{family:'rational',title:'Kāds temps vajadzīgs pēc kāpuma?',
@@ -27,6 +29,7 @@ function runEquals(text,n) {
   catch { return false; }
 }
 function assessRun(key,values) {
+  if (key==='week') return assessTrainingWeek(values);
   if (key==='reserve' || key==='climb') return assessRunningPlan(key,values);
   const peak = hillAt(2,80), climb = peak-hillAt(0,80);
   const expected = key==='pace' ? [paceAt(10),5.5,Number(paceAt(5.5).toFixed(2))] :
@@ -300,4 +303,4 @@ function bindRunningPlan(key) {
   save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});
   return {...lesson,key,panel,input:boxes[0] ?? fields[0],render,set:[[key]],solved:new Set()};
 }
-const runningSeries = {pace:bindRun('pace'),hill:bindRun('hill'),reserve:bindRunningPlan('reserve'),climb:bindRunningPlan('climb')};
+const runningSeries = {week:bindTrainingWeek(),pace:bindRun('pace'),hill:bindRun('hill'),reserve:bindRunningPlan('reserve'),climb:bindRunningPlan('climb')};
