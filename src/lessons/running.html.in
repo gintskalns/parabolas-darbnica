@@ -1,0 +1,51 @@
+<section class="card application-card rational-practice" id="run-pace" aria-labelledby="practice-title" hidden>
+  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <p>Pulkstenis rāda 10 km/h. Paredzi, cik minūtēs Matīss veiks vienu kilometru.</p>
+  <form>
+    <label>Temps pie 10 km/h (min/km) <input data-answer maxlength="32" placeholder="min:sek"></label>
+    <button type="button" class="work-button" data-predict>Pārbaudīt paredzējumu grafikā</button>
+    <div data-inverse hidden>
+      <p>Matīss skrien ar tempu 5:30 min/km. Kāds ir viņa ātrums?</p>
+      <label>Temps decimālminūtēs (min/km) <input data-answer inputmode="decimal" maxlength="32"></label>
+      <label>Ātrums līdz simtdaļām (km/h) <input data-answer inputmode="decimal" maxlength="32"></label>
+    </div>
+    <button class="primary-action" type="submit">Pārbaudīt</button>
+  </form>
+  <p role="status" data-feedback></p>
+  <figure hidden>
+    <p class="formula">p(v) = 60/v, v &gt; 0</p>
+    <label>Ātrums (km/h) <input type="range" min="6" max="18" step="1" value="10"></label>
+    <svg viewBox="0 0 350 280" role="img" aria-label="Temps atkarībā no ātruma">
+      <g id="pace-grid"></g><g id="pace-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g>
+    </svg>
+    <figcaption data-reading></figcaption>
+  </figure>
+  <p data-finish hidden>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p>
+  <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
+  <span role="status" data-saved></span>
+</section>
+<section class="card application-card rational-practice" id="run-hill" aria-labelledby="practice-title" hidden>
+  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <p>Paugura profils ir h(x) = 300 + 80x − 20x², kur 0 ≤ x ≤ 4. Nosaki virsotni, kāpumu, kritumu, finiša augstuma starpību pret startu un vidējo augšupceļa slīpumu.</p>
+  <form>
+    <label>Virsotnes attālums (km) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <label>Virsotnes augstums (m) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <label>Kopējais kāpums D+ (m) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <label>Kopējais kritums D− (m) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <label>Finišs mīnus starts (m) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <label>Vidējais augšupceļa slīpums (%) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <button class="primary-action" type="submit">Pārbaudīt</button>
+  </form>
+  <p role="status" data-feedback></p>
+  <figure>
+    <p class="formula">h(x) = 300 + A·[1 − ((x−2)/2)²]</p>
+    <label>Izpēte pēc pārbaudes · paugura augstums A (m) <input type="range" min="20" max="100" step="10" value="80"></label>
+    <svg viewBox="0 0 350 280" role="img" aria-label="Paugura augstuma profils">
+      <g id="hill-grid"></g><g id="hill-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g>
+    </svg>
+    <figcaption data-reading></figcaption>
+  </figure>
+  <p data-finish hidden>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p>
+  <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
+  <span role="status" data-saved></span>
+</section>
