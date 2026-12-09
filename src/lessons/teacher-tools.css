@@ -59,6 +59,11 @@
   content:""; display:block; height:30mm; margin:4mm 0 3mm;
   border-top:1px solid #aaa; border-bottom:1px solid #aaa;
 }
+/* Two labelled writing lines share the space otherwise reserved for working. */
+#worksheet-tasks li:has(.worksheet-field)::after { display:none; }
+.worksheet-field { display:flex; align-items:baseline; gap:2mm; margin:4mm 0; font-size:11pt; font-weight:400; }
+.worksheet-field::after { content:""; flex:1; border-bottom:1px solid #aaa; }
+.worksheet-field + .worksheet-field { margin-top:10mm; }
 #worksheet-answers li { padding:4mm 0; border-bottom:1px solid #aaa; }
 #worksheet-answers p { margin:2mm 0; font-size:13pt; font-weight:400; }
 .worksheet-page footer { display:flex; justify-content:space-between; color:#333; border-top:1px solid #555; padding-top:2mm; margin-top:auto; font-size:10pt; }

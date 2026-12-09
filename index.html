@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-aSqoYbxrcabGyvuQmIDxlf7qZT/+SB9ecmOWVm0E2aY='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-3qXvKRphY9ko25nj+6YlLm3XGaG3TjY31jMNjsOGy7w='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -294,7 +294,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .rational-practice input[type=text] { width:8em; max-width:100%; }
 .rational-story-task .practice-layout, .rational-story-task .practice-picker > :not(#practice-type) { display:none; }
 .practice.answer-only { max-width: 40rem; }
-.answer-only #share-root-set { display: none; }
+.answer-only #share-root-set, .answer-only #open-worksheet { display: none; }
 .answer-only .practice-layout { grid-template-columns: minmax(0, 1fr); }
 .practice-prompt { margin: 0 0 12px; }
 .practice #practice-form { margin-top: 16px; }
@@ -601,6 +601,11 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   content:""; display:block; height:30mm; margin:4mm 0 3mm;
   border-top:1px solid #aaa; border-bottom:1px solid #aaa;
 }
+/* Two labelled writing lines share the space otherwise reserved for working. */
+#worksheet-tasks li:has(.worksheet-field)::after { display:none; }
+.worksheet-field { display:flex; align-items:baseline; gap:2mm; margin:4mm 0; font-size:11pt; font-weight:400; }
+.worksheet-field::after { content:""; flex:1; border-bottom:1px solid #aaa; }
+.worksheet-field + .worksheet-field { margin-top:10mm; }
 #worksheet-answers li { padding:4mm 0; border-bottom:1px solid #aaa; }
 #worksheet-answers p { margin:2mm 0; font-size:13pt; font-weight:400; }
 .worksheet-page footer { display:flex; justify-content:space-between; color:#333; border-top:1px solid #555; padding-top:2mm; margin-top:auto; font-size:10pt; }
@@ -1128,6 +1133,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <option>3. vingrinājums</option>
       <option>4. vingrinājums</option>
     </select>
+    <button type="button" id="poly-worksheet" hidden>Drukāt darba lapu</button>
   </div>
   <button type="button" class="work-button" id="poly-return" hidden>Atgriezties pie komplekta</button>
   <p class="formula" id="poly-practice-formula"></p>
@@ -1242,9 +1248,9 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <button type="button" id="new-exercise-set">4 jauni vingrinājumi</button>
       <div id="share-root-set" hidden>
         <button type="button" id="copy-root-link">Kopēt saiti uz šo skatu</button>
-        <button type="button" id="open-worksheet">Drukāt darba lapu</button>
         <span id="copy-root-status" role="status"></span>
       </div>
+      <button type="button" id="open-worksheet" hidden>Drukāt darba lapu</button>
     </div>
   </div>
   <div id="intersection-practice-slot" data-guided data-hyperbola></div>
@@ -1738,9 +1744,9 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <button id="close-worksheet" class="coefficient-reset" type="button">Aizvērt priekšskatījumu</button></div>
   </div>
   <article class="worksheet-page">
-    <p class="worksheet-info"></p><h2>Atrodi parabolas saknes</h2>
+    <p class="worksheet-info"></p><h2 id="worksheet-title"></h2>
     <div class="worksheet-student"><span>Vārds, uzvārds</span><span>Datums</span></div>
-    <p>Katram vienādojumam atrodi visas reālās saknes. Pieraksti aprēķinu.</p>
+    <p id="worksheet-instructions"></p>
     <ol id="worksheet-tasks"></ol>
     <footer>Darba lapa <span id="worksheet-task-number">1 / 1</span></footer>
   </article>
@@ -5260,6 +5266,20 @@ const polynomialExercise = (() => {
   try { return practiceNumberEquals(parsePracticeNumber(response()), parseDecimal(String(y))) ? 'correct' : 'incorrect'; }
   catch { return 'invalid'; }
  }
+ function valueSteps(coefficients, decimals, x, y) {
+  const xText = exampleNumber(x);
+  const operand = x < 0 ? '(' + xText + ')' : xText;
+  const terms = coefficients.flatMap((c,i) => c ? [c * x ** (coefficients.length - 1 - i)] : []);
+  const sum = terms.map((v,i) => i === 0 ? exampleNumber(v) : (v < 0 ? ' − ' : ' + ') + exampleNumber(Math.abs(v))).join('');
+  return 'f(' + xText + ') = ' + polynomialText(decimals, false, operand) + ' = ' + sum + ' = ' + exampleNumber(y) + '.';
+ }
+ function worksheetRows() {
+  return sets.value.set.map(id => {
+   const [coefficients, x] = catalogue[id];
+   const decimals = coefficients.map(n => parseDecimal(String(n)));
+   return {prompt:'f(x) = ' + polynomialText(decimals) + ', ja x = ' + exampleNumber(x), answer:valueSteps(coefficients, decimals, x, polynomialValue(coefficients,x))};
+  });
+ }
  function render() {
   const {slot} = state;
   const current = task();
@@ -5279,6 +5299,7 @@ const polynomialExercise = (() => {
   answer.readOnly = viewing;
   panel.querySelector('button[type="submit"]').hidden = viewing;
   returnButton.hidden = !historyAttempt;
+  document.getElementById('poly-worksheet').hidden = mode !== 'practice' || kind !== 'value' || !!historyAttempt;
   selector.hidden = newSet.hidden = !!historyAttempt || !!current.lesson;
   question.hidden = answer.hidden = !!candidates || constructing;
   predictions.hidden = !current.behavior;
@@ -5396,10 +5417,7 @@ const polynomialExercise = (() => {
    }
    return;
   }
-  const operand = x < 0 ? '(' + xText + ')' : xText;
-  const terms = coefficients.flatMap((c,i) => c ? [c * x ** (coefficients.length - 1 - i)] : []);
-  const sum = terms.map((v,i) => i === 0 ? exampleNumber(v) : (v < 0 ? ' − ' : ' + ') + exampleNumber(Math.abs(v))).join('');
-  worked.textContent = 'f(' + xText + ') = ' + polynomialText(decimals, false, operand) + ' = ' + sum + ' = ' + exampleNumber(y) + '.';
+  worked.textContent = valueSteps(coefficients, decimals, x, y);
   drawExamplePoint(points, axes.plotX(x), axes.plotY(y), '(' + xText + '; ' + exampleNumber(y) + ')',
    x > 0 ? {dx:-11, dy:-8, anchor:'end'} : {dx:11, dy:12});
  }
@@ -5544,7 +5562,7 @@ const polynomialExercise = (() => {
   render();
   learningAnalytics?.action('check-answer');
  });
- return {show, load, resume, open, selectExercise, title, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
+ return {show, load, resume, open, selectExercise, title, worksheetRows, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
 })();
 
 function showPracticeReference(cards, topic) {
@@ -5878,6 +5896,7 @@ function displayWork(work) {
   const slot = work.own ? -1 : series.set.findIndex(c => sameEquation(c, taskData(work)));
   if (series !== rootsSeries || slot < 0) clearRootSetFragment();
   document.getElementById('share-root-set').hidden = series !== rootsSeries || slot < 0;
+  document.getElementById('open-worksheet').hidden = slot < 0 || !(series === rootsSeries || isPoint || domain);
   document.getElementById('copy-root-status').textContent = '';
   practiceChoice.selectedIndex = slot;
   document.getElementById('history-choice').hidden = slot !== -1;
@@ -5950,8 +5969,7 @@ function syncPracticeSolution() {
     return;
   }
   if (currentExercise.point) {
-    const factors = currentExercise.point.map(n => n < 0 ? '(−' + Math.abs(n) + ')' : String(n));
-    key.textContent = 'k = x · y = ' + factors.join(' · ') + ' = ' + String(pointK(currentExercise.point)).replace('-', '−');
+    key.textContent = 'k = x · y = ' + pointProduct(currentExercise.point);
     return;
   }
   const exercise = currentExercise;
@@ -5993,6 +6011,10 @@ function assessSymmetry(exercise, answer, signs) {
   const axisHint = axisOK ? 'Simetrijas ass ir pareiza.' : !answer.trim() ? 'Ievadi simetrijas asi.' : !numeric ? 'Ievadi asi kā skaitli.' : 'Pārbaudi abu sakņu vidējo vērtību.';
   const signHint = wrongSign >= 0 ? hints[wrongSign] : signs.includes('') ? 'Izvēlies zīmi katrā intervālā.' : '';
   return {status,axisOK,signsOK,hint:status === 'correct' ? undefined : [axisHint,signHint].filter(Boolean).join(' ')};
+}
+function pointProduct(point) {
+  const factors = point.map(n => n < 0 ? '(' + exampleNumber(n) + ')' : exampleNumber(n));
+  return factors.join(' · ') + ' = ' + exampleNumber(pointK(point));
 }
 function pointK([x,y]) { return x * y; }
 function assessDiscriminant(exercise, input, rootCount) {
@@ -8274,7 +8296,7 @@ document.getElementById('close-projector').addEventListener('click', () => proje
 projector.addEventListener('close', positionExplorerGraph);
 
 const worksheetPreview = document.getElementById('worksheet-preview');
-const openWorksheet = document.getElementById('open-worksheet');
+let worksheetOpener;
 const worksheetOptions = document.getElementById('worksheet-options');
 let worksheetScrollY = 0;
 
@@ -8284,28 +8306,62 @@ function updateWorksheetPages() {
   document.getElementById('worksheet-task-number').textContent = withAnswers ? '1 / 2' : '1 / 1';
 }
 worksheetOptions.addEventListener('change', updateWorksheetPages);
-openWorksheet.addEventListener('click', () => {
+function rootsWorksheet() {
+  let info = 'Parabolas darbnīca · ' + rootsSeries.level + '. līmenis';
+  if (rootsSeries.seed !== null) info += ' · Komplekts ' + rootsSeries.seed;
+  const rows = rootsSeries.set.map(coefficients => {
+    const exercise = practiceExercise(coefficients.map(String));
+    const roots = [...exercise.roots].sort((a,b) => a-b);
+    let answer = roots.length ? roots.map(x => 'x = ' + exampleNumber(x)).join(' un ') : 'Nav reālu sakņu.';
+    if (roots.length === 1) answer += ' (dubultsakne)';
+    return {prompt:practiceDecimalCommas(polynomialText(exercise.coefficients)) + ' = 0', answer};
+  });
+  return {info, title:'Atrodi parabolas saknes', instructions:'Katram vienādojumam atrodi visas reālās saknes. Pieraksti aprēķinu.', rows};
+}
+function practiceWorksheet() {
+  const title = document.getElementById('practice-title').textContent;
+  if (series === pointSeries) {
+    return {info:'Hiperbola', title, instructions:'Aprēķini k un nosaki, kuros kvadrantos atrodas zari.',
+      fields:['k aprēķins','Zaru kvadranti'], rows:pointSeries.set.map(point => ({
+        prompt:'y = k/x · punkts ' + pointText(point),
+        answer:'k = ' + pointProduct(point) + '. Zari atrodas ' + hyperbolaQuadrants(pointK(point)) + ' kvadrantā.'
+      }))};
+  }
+  if (series === domainSeries) {
+    return {info:'Racionāla funkcija', title, instructions:'Pieraksti aprēķinu un aizpildi abas atbildes.',
+      fields:['Reālās saknes','Izslēgtā x vērtība'], rows:domainSeries.set.map(([,k]) => {
+        const roots = domainRoots(k);
+        const answer = roots.length ? 'Reālās saknes: ' + roots.map(exampleNumber).join(' un ') + '.' : 'Nav reālu sakņu.';
+        return {prompt:'y = ' + domainExpression(k), answer:answer + ' Izslēgtā x vērtība: 0.'};
+      })};
+  }
+  return rootsWorksheet();
+}
+// The preview consumes only ordered problems and solutions. Personal attempts stay in the exercise.
+function showWorksheet(button, {info, title, instructions, fields = [], rows}) {
+  worksheetOpener = button;
   const tasks = document.getElementById('worksheet-tasks');
   const answers = document.getElementById('worksheet-answers');
   tasks.replaceChildren();
   answers.replaceChildren();
-  let info = 'Parabolas darbnīca · ' + rootsSeries.level + '. līmenis';
-  if (rootsSeries.seed !== null) info += ' · Komplekts ' + rootsSeries.seed;
+  document.getElementById('worksheet-title').textContent = title;
+  document.getElementById('worksheet-instructions').textContent = instructions;
   for (const header of worksheetPreview.querySelectorAll('.worksheet-info')) header.textContent = info;
-  // Only the four displayed coefficient triples feed the printout, in their original order.
-  for (const coefficients of rootsSeries.set) {
-    const exercise = practiceExercise(coefficients.map(String));
-    const equation = practiceDecimalCommas(polynomialText(exercise.coefficients)) + ' = 0';
+  for (const {prompt, answer} of rows) {
     const task = document.createElement('li');
-    task.textContent = equation;
+    task.textContent = prompt;
+    for (const field of fields) {
+      const line = document.createElement('div');
+      line.className = 'worksheet-field';
+      line.textContent = field;
+      task.append(line);
+    }
     tasks.append(task);
-    const answer = document.createElement('li');
+    const item = document.createElement('li');
     const value = document.createElement('p');
-    const roots = [...exercise.roots].sort((a,b) => a-b);
-    value.textContent = roots.length ? roots.map(x => 'x = ' + exampleNumber(x)).join(' un ') : 'Nav reālu sakņu.';
-    if (roots.length === 1) value.textContent += ' (dubultsakne)';
-    answer.append(equation, value);
-    answers.append(answer);
+    value.textContent = answer;
+    item.append(prompt, value);
+    answers.append(item);
   }
   // A new preview always starts with the student copy.
   worksheetOptions.querySelector('[value="tasks"]').checked = true;
@@ -8315,12 +8371,19 @@ openWorksheet.addEventListener('click', () => {
   worksheetPreview.hidden = false;
   window.scrollTo(0,0);
   document.getElementById('worksheet-preview-title').focus({preventScroll:true});
+}
+document.getElementById('open-worksheet').addEventListener('click', event => {
+  showWorksheet(event.currentTarget, practiceWorksheet());
+});
+document.getElementById('poly-worksheet').addEventListener('click', event => {
+  showWorksheet(event.currentTarget, {info:'Polinoms', title:document.getElementById('poly-practice-title').textContent,
+    instructions:'Ievieto doto x vērtību formulā un pieraksti aprēķinu.', rows:polynomialExercise.worksheetRows()});
 });
 function closeWorksheet() {
   if (worksheetPreview.hidden) return;
   worksheetPreview.hidden = true;
   workshop.hidden = false;
-  openWorksheet.focus({preventScroll:true});
+  worksheetOpener.focus({preventScroll:true});
   window.scrollTo(0,worksheetScrollY);
 }
 document.getElementById('print-worksheet').addEventListener('click', () => window.print());

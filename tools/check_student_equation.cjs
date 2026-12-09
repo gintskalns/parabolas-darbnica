@@ -695,3 +695,119 @@ test('Public pages hide the opt-out control and respect the preference saved in 
     t.diagnostic('Confirmed a saved attempt before deletion, 0 entries after reload, and 0 collector requests/receipts after opt-out.');
   });
 });
+
+// Read the displayed questions before opening print preview. The expected answers
+// below come from the mathematics on screen, independently of worksheet generation.
+const worksheetSkills = [
+  {skill:'hyperbola.coefficient', family:'Hiperbola', title:'Atrodi k pēc punkta', fields:['k aprēķins','Zaru kvadranti']},
+  {skill:'polynomial.value', family:'Polinoms', title:'Aprēķini polinoma vērtību punktā', fields:[]},
+  {skill:'rational.roots-and-domain', family:'Racionāla funkcija', title:'Atrodi saknes un izslēgto x vērtību', fields:['Reālās saknes','Izslēgtā x vērtība']}
+];
+const worksheetNumber = n => String(n).replace('-', '−').replace('.', ',');
+async function displayedQuestion(page, family) {
+  if (family === 'Hiperbola') {
+    const marker = page.locator('#given-point text');
+    assert.ok(await marker.isVisible());
+    const point = await marker.textContent();
+    const [x,y] = point.replace(/[()]/g,'').replaceAll('−','-').split(';').map(Number);
+    const factors = [x,y].map(n => n < 0 ? '(' + worksheetNumber(n) + ')' : String(n));
+    return {prompt:'y = k/x · punkts ' + point, answer:'k = ' + factors.join(' · ') + ' = ' + worksheetNumber(x*y) +
+      '. Zari atrodas ' + (x*y > 0 ? 'I un III' : 'II un IV') + ' kvadrantā.'};
+  }
+  if (family === 'Racionāla funkcija') {
+    const prompt = await page.locator('#practice-function').innerText();
+    const [,sign,n] = /^y = x ([+−]) (\d+)\/x$/.exec(prompt);
+    const roots = sign === '−' ? 'Reālās saknes: −' + Math.sqrt(n) + ' un ' + Math.sqrt(n) + '.' : 'Nav reālu sakņu.';
+    return {prompt, answer:roots + ' Izslēgtā x vērtība: 0.'};
+  }
+  const formula = await page.locator('#poly-practice-formula').innerText();
+  const [,arg] = /f\(([^)]+)\)/.exec(await page.locator('label[for="poly-answer"]').innerText());
+  const x = Number(arg.replace('−','-').replace(',','.'));
+  const terms = formula.slice('f(x) = '.length).replaceAll(' ','').replaceAll('−','-').match(/[+-]?[^+-]+/g);
+  const y = terms.reduce((sum,term) => {
+    const [,sign,n,variable] = /^([+-]?)(\d*)(x³|x²|x)?$/.exec(term);
+    const power = {'x³':3,'x²':2,x:1}[variable] || 0;
+    return sum + (sign==='-' ? -1 : 1) * Number(n || 1) * x ** power;
+  },0);
+  return {prompt:formula+', ja x = '+arg, result:' = '+worksheetNumber(y)+'.'};
+}
+
+for (const width of [375,1200]) for (const {skill,family,title,fields} of worksheetSkills) {
+  test('Family worksheet '+skill+' at '+width+' px', async t => {
+    const browser = await chromium.launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage({viewport:{width,height:812}});
+    page.setDefaultTimeout(5000);
+    if (!process.env.WORKSHOP_URL) await localWorkshop(page,() => assert.fail('Unexpected analytics'));
+    const address = new URL('?analytics=off#prasme='+skill,process.env.WORKSHOP_URL || workshopAddress);
+    await page.goto(address.href);
+    const poly = skill==='polynomial.value';
+    const picker = page.locator(poly ? '#poly-choice' : '#practice-choice');
+    const input = page.locator(poly ? '#poly-answer' : '#practice-answer');
+    const feedback = page.locator(poly ? '#poly-feedback' : '#practice-feedback');
+    const check = page.locator(poly ? '#poly-value-form button[type=submit]' : '#practice-check');
+    const open = page.getByRole('button',{name:'Drukāt darba lapu'});
+    const preview = page.locator('#worksheet-preview');
+    const key = preview.getByRole('radio',{name:'Uzdevumus un atbilžu lapu'});
+    const tasks = preview.getByRole('radio',{name:'Tikai uzdevumus'});
+    const artifacts = process.env.SP5_ARTIFACTS;
+    let previous;
+    for (const set of ['initial','new']) {
+      if (set==='new') await page.getByRole('button',{name:'4 jauni vingrinājumi'}).click();
+      const questions = [];
+      for (let slot=0;slot<4;slot++) {
+        await picker.selectOption({index:slot});
+        questions.push(await displayedQuestion(page,family));
+      }
+      if (previous) assert.notDeepEqual(questions,previous);
+      previous = questions;
+      if (set==='initial') {
+        await picker.selectOption({index:0});
+        await input.fill(poly || family==='Hiperbola' ? '−6' : '−2; 2');
+        if (family==='Racionāla funkcija') await page.locator('#excluded-answer').fill('0');
+        await check.click();
+        assert.match(await feedback.innerText(),/Pareizi!/);
+      }
+      await picker.selectOption({index:1});
+      await input.fill('887766');
+      if (family==='Racionāla funkcija') await page.locator('#excluded-answer').fill('12345');
+      await check.click();
+      const verdict = await feedback.innerText();
+      assert.match(verdict,/Nepareizi/);
+      const progress = await page.locator('#set-progress').innerText();
+      assert.equal(progress,'Atrisināti '+(set==='initial'?1:0)+' no 4');
+      const stem = [skill,width,set].join('-');
+      for (const variant of ['tasks','answers','back']) {
+        await open.click();
+        assert.ok(await tasks.isChecked());
+        assert.equal(await preview.locator('#worksheet-title').innerText(),title);
+        assert.equal(await preview.locator('.worksheet-info').first().innerText(),family);
+        if (variant!=='tasks') await key.check();
+        if (variant==='back') await tasks.check();
+        const withAnswers = variant==='answers';
+        const rows = preview.locator('#worksheet-tasks li');
+        assert.deepEqual(await rows.evaluateAll(items=>items.map(el=>el.firstChild.textContent)), questions.map(q=>q.prompt));
+        assert.deepEqual(await rows.first().locator('.worksheet-field').allInnerTexts(),fields);
+        assert.deepEqual(await preview.locator('article:visible footer span').allInnerTexts(),withAnswers?['1 / 2','2 / 2']:['1 / 1']);
+        const solutions = await preview.locator('#worksheet-answers li p').allTextContents();
+        if (withAnswers) {
+          questions.forEach((q,i) => q.answer ? assert.equal(solutions[i],q.answer) : assert.ok(solutions[i].endsWith(q.result),solutions[i]));
+          if (poly && set==='initial') assert.equal(solutions[0],'f(−2) = (−2)³ − (−2) = −8 + 2 = −6.');
+          if (artifacts) require('node:fs').writeFileSync(path.join(artifacts,stem+'.json'),JSON.stringify({questions,solutions,fields,title,family}));
+        }
+        assert.doesNotMatch(await preview.innerText(),/887766|12345/);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        const pdf = await page.pdf({preferCSSPageSize:true,displayHeaderFooter:false,
+          path:artifacts && path.join(artifacts,stem+'-'+variant+'.pdf')});
+        assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,withAnswers?2:1);
+        await preview.waitFor({state:'hidden'});
+        assert.ok(await open.evaluate(el=>el===document.activeElement));
+        assert.equal(await picker.evaluate(el=>el.selectedIndex),1);
+        assert.equal(await input.inputValue(),'887766');
+        if (family==='Racionāla funkcija') assert.equal(await page.locator('#excluded-answer').inputValue(),'12345');
+        assert.equal(await feedback.innerText(),verdict);
+        assert.equal(await page.locator('#set-progress').innerText(),progress);
+      }
+    }
+  });
+}
