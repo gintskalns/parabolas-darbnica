@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-N3Vk7IEibbBygc95oWQVTT/eZksiAq1e899jceEMaG8='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-PfdDAVqnGIa7qtrib/5aw4gVQn9+EdZuNTTfsArbVok='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -382,6 +382,15 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 .application-card th, .application-card td { padding:5px 4px; text-align:center; border-bottom:1px solid var(--hint-border); }
 .application-card th { background:var(--surface-tinted); }
 .application-card svg { max-width:32rem; margin:10px auto; }
+#run-pace svg { max-width:none; height:clamp(245px, 30vw, 345px); }
+#run-pace [data-pace-point] { cursor:grab; touch-action:none; pointer-events:all; }
+#run-pace [data-pace-point]:active { cursor:grabbing; }
+#run-pace .pace-help { margin-block:var(--space-2); }
+#run-pace .pace-help summary { cursor:pointer; font-weight:600; color:var(--accent-text); }
+#run-pace .pace-help details { margin-inline-start:1em; }
+#run-pace [data-speed], #run-pace figcaption { font-variant-numeric:tabular-nums; }
+#pace-speed { padding:0; accent-color:var(--accent); height:2rem; }
+#run-pace figcaption { font-weight:600; }
 @media (min-width:900px) {
   .cube-explanation { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:24px; align-items:start; }
 }
@@ -1660,8 +1669,8 @@ function endPointDrag(){
  if(pointHit.hasPointerCapture?.(previous.id))pointHit.releasePointerCapture(previous.id);
 }
 // getScreenCTM includes the SVG viewBox, CSS scaling, layout and page scrolling.
-function plotPointer(event){
- const matrix=graph.getScreenCTM();if(!matrix)return null;
+function plotPointer(event,svg=graph){
+ const matrix=svg.getScreenCTM();if(!matrix)return null;
  try{const local=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());return Number.isFinite(local.x)?local.x:null;}
  catch{return null;}
 }
@@ -2398,8 +2407,8 @@ function hyperbolaBranch(k, xSign, view, plotX = U, plotY = V, anchor = 1) {
 }
 
 // Each example has its own axes. Zoom and grid settings belong to the student's graph.
-function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, equalScale=false, separateUnits=false, bottom=224}) {
- const left = id === 'cube' ? 38 : 54, right = 326, top = 32;
+function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, equalScale=false, separateUnits=false, right=326, bottom=224}) {
+ const left = id === 'cube' ? 38 : 54, top = 32;
  // A physical cross-section needs the same distance per metre on both axes.
  if (equalScale) bottom = top + (right-left)*(yMax-yMin)/(xMax-xMin);
  if (!separateUnits) ({xMin,xMax,yMin,yMax} = equalBounds(xMin,xMax,yMin,yMax,(right-left)/(bottom-top)));

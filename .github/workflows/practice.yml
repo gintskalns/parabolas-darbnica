@@ -76,12 +76,18 @@ jobs:
       - name: Check rational-function life examples in Chromium
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
+          PACE_GRAPH_CAPTURES: ${{ runner.temp }}/pace-graph
           TILE_PRACTICE_SCREENSHOT: ${{ runner.temp }}/tile-practice-375.png
           TRIP_PRACTICE_SCREENSHOT: ${{ runner.temp }}/trip-practice-375.png
           PRINTER_PRACTICE_SCREENSHOT: ${{ runner.temp }}/printer-practice-375.png
           PRINTER_SCREENSHOT: ${{ runner.temp }}/printers-375.png
           RATIONAL_LIFE_SCREENSHOT: ${{ runner.temp }}/rational-life-375.png
         run: node --test tools/check_rational_life.cjs tools/check_printer_practice.cjs tools/check_trip_practice.cjs tools/check_tile_practice.cjs tools/check_running.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pace-graphs
+          path: ${{ runner.temp }}/pace-graph/*.png
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: rational-life-phone
