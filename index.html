@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-AtLnWgEVprX3I42AOihmFIHl37kQdmUDDVEOJCus1dU='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-amvcQ10PscibpLXWq/uZqrwJvIt5fPfjCzlOoJZCc2Y='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -1211,6 +1211,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <option value="shift">Hiperbola · Pārbīdi hiperbolu</option>
         <option value="sketch">Hiperbola · Atrodi kļūdu grafikā</option>
         <option value="domain">Racionāla funkcija · Atrodi saknes un izslēgto x vērtību</option>
+        <option value="pace">Hiperbola · Pulkstenis rāda ātrumu. Kāds ir temps?</option>
+        <option value="hill">Parabola · Kur palika kāpuma metri?</option>
         <option value="tile">Racionāla funkcija · Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?</option>
         <option value="trip">Racionāla funkcija · Cik skolēniem jābrauc ekskursijā?</option>
         <option value="printer">Racionāla funkcija · Cik ātram jābūt otrajam printerim?</option>
@@ -1459,6 +1461,57 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   </div>
   <button type="button" class="work-button" id="tile-save" disabled>Saglabāt mēģinājumu</button>
   <span id="tile-save-status" role="status"></span>
+</section>
+<section class="card application-card rational-practice" id="run-pace" aria-labelledby="practice-title" hidden>
+  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <p>Pulkstenis rāda 10 km/h. Paredzi, cik minūtēs Matīss veiks vienu kilometru.</p>
+  <form>
+    <label>Temps pie 10 km/h (min/km) <input data-answer maxlength="32" placeholder="min:sek"></label>
+    <button type="button" class="work-button" data-predict>Pārbaudīt paredzējumu grafikā</button>
+    <div data-inverse hidden>
+      <p>Matīss skrien ar tempu 5:30 min/km. Kāds ir viņa ātrums?</p>
+      <label>Temps decimālminūtēs (min/km) <input data-answer inputmode="decimal" maxlength="32"></label>
+      <label>Ātrums līdz simtdaļām (km/h) <input data-answer inputmode="decimal" maxlength="32"></label>
+    </div>
+    <button class="primary-action" type="submit">Pārbaudīt</button>
+  </form>
+  <p role="status" data-feedback></p>
+  <figure hidden>
+    <p class="formula">p(v) = 60/v, v &gt; 0</p>
+    <label>Ātrums (km/h) <input type="range" min="6" max="18" step="1" value="10"></label>
+    <svg viewBox="0 0 350 280" role="img" aria-label="Temps atkarībā no ātruma">
+      <g id="pace-grid"></g><g id="pace-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g>
+    </svg>
+    <figcaption data-reading></figcaption>
+  </figure>
+  <p data-finish hidden>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p>
+  <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
+  <span role="status" data-saved></span>
+</section>
+<section class="card application-card rational-practice" id="run-hill" aria-labelledby="practice-title" hidden>
+  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <p>Paugura profils ir h(x) = 300 + 80x − 20x², kur 0 ≤ x ≤ 4. Nosaki virsotni, kāpumu, kritumu, finiša augstuma starpību pret startu un vidējo augšupceļa slīpumu.</p>
+  <form>
+    <label>Virsotnes attālums (km) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <label>Virsotnes augstums (m) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <label>Kopējais kāpums D+ (m) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <label>Kopējais kritums D− (m) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <label>Finišs mīnus starts (m) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <label>Vidējais augšupceļa slīpums (%) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <button class="primary-action" type="submit">Pārbaudīt</button>
+  </form>
+  <p role="status" data-feedback></p>
+  <figure>
+    <p class="formula">h(x) = 300 + A·[1 − ((x−2)/2)²]</p>
+    <label>Izpēte pēc pārbaudes · paugura augstums A (m) <input type="range" min="20" max="100" step="10" value="80"></label>
+    <svg viewBox="0 0 350 280" role="img" aria-label="Paugura augstuma profils">
+      <g id="hill-grid"></g><g id="hill-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g>
+    </svg>
+    <figcaption data-reading></figcaption>
+  </figure>
+  <p data-finish hidden>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p>
+  <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
+  <span role="status" data-saved></span>
 </section>
   <div class="practice-layout">
   <div class="card practice-card" data-guided>
@@ -3126,11 +3179,11 @@ function hyperbolaBranch(k, xSign, view, plotX = U, plotY = V, anchor = 1) {
 }
 
 // Each example has its own axes. Zoom and grid settings belong to the student's graph.
-function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, equalScale=false, bottom=224}) {
+function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, equalScale=false, separateUnits=false, bottom=224}) {
  const left = id === 'cube' ? 38 : 54, right = 326, top = 32;
  // A physical cross-section needs the same distance per metre on both axes.
  if (equalScale) bottom = top + (right-left)*(yMax-yMin)/(xMax-xMin);
- ({xMin,xMax,yMin,yMax} = equalBounds(xMin,xMax,yMin,yMax,(right-left)/(bottom-top)));
+ if (!separateUnits) ({xMin,xMax,yMin,yMax} = equalBounds(xMin,xMax,yMin,yMax,(right-left)/(bottom-top)));
  const plotX = x => left + (right-left)*(x-xMin)/(xMax-xMin);
  const plotY = y => bottom - (bottom-top)*((y-yMin)/(yMax-yMin));
  const gridGroup = document.getElementById(id+'-grid');
@@ -3139,7 +3192,7 @@ function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, 
  const xTitleY = bottom + (equalScale ? 64 : 46);
  if (id === 'garden') axes.ownerSVGElement.setAttribute('viewBox','0 0 350 '+(xTitleY+10));
  axes.replaceChildren();
- axes.append(svgElement('path', {d:'M'+plotX(0)+' '+top+' V'+bottom+' M'+left+' '+plotY(0)+' H'+right, fill:'none', stroke:'var(--axis)', 'stroke-width':2}));
+ axes.append(svgElement('path', {d:'M'+plotX(0)+' '+top+' V'+bottom+' M'+left+' '+plotY(Math.max(0,yMin))+' H'+right, fill:'none', stroke:'var(--axis)', 'stroke-width':2}));
  const scale = (right-left)/(xMax-xMin);
  for (const axis of ['x','y']) {
   const horizontal = axis==='x';
@@ -4485,7 +4538,7 @@ function newPowers() {
   return [k];
  });
 }
-function seriesOf(work) { return work.tile ? tileSeries : work.trip ? tripSeries : work.printer ? printerSeries : work.symmetry ? symmetrySeries : work.domain ? domainSeries : work.power ? powerSeries : work.point ? pointSeries : rootsSeries; }
+function seriesOf(work) { return work.running ? runningSeries[work.running] : work.tile ? tileSeries : work.trip ? tripSeries : work.printer ? printerSeries : work.symmetry ? symmetrySeries : work.domain ? domainSeries : work.power ? powerSeries : work.point ? pointSeries : rootsSeries; }
 function assessPowers(k, values) {
  let hasError = false;
  const cells = values.map((value,i)=>{
@@ -4571,6 +4624,7 @@ function powerSteps(k) {
 let series = rootsSeries;
 const practiceType = document.getElementById('practice-type');
 function taskData(work) {
+ if (work.running) return [work.running];
  if (work.tile) return ['tile'];
  if (work.trip) return ['trip'];
  if (work.printer) return ['printer'];
@@ -5752,11 +5806,12 @@ function displayWork(work) {
   series = seriesOf(work);
   practiceType.hidden = practiceMode === 'answer' && practiceFamily(series) !== 'rational';
   printerSeries.panel.hidden = !work.printer;
+  for (const lesson of Object.values(runningSeries)) lesson.panel.hidden = lesson.key !== work.running;
   tileSeries.panel.hidden = !work.tile;
   tripSeries.panel.hidden = !work.trip;
   practiceView.classList.toggle('rational-story-task', !!series.render);
   if (series.render) {
-    if (workshop.dataset.family !== 'rational') setWorkshopFamily('rational');
+    if (workshop.dataset.family !== practiceFamily(series)) setWorkshopFamily(practiceFamily(series));
     practiceView.classList.remove('own-practice');
     currentExercise = {[series.key]:true};
     practiceType.value = series.key;
@@ -6339,7 +6394,7 @@ function makeId() {
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, '0')).join('');
 }
 function blankWork(values) {
-  const task = ['tile','printer','trip'].includes(values[0]) ? {[values[0]]:true,limitAnswer:'', ...(values[0] === 'trip' ? {limitChecked:false} : {})} : values[0] === 'symmetry' ? {symmetry:values,signs:['','','']} : validDomain(values) ? {domain:values,excluded:''} : values.length === 1 ? {power:values,values:['','','','']} : values.length === 2 ? {point:values} : {coefficients:values};
+  const task = ['pace','hill'].includes(values[0]) ? {running:values[0], predicted:false} : ['tile','printer','trip'].includes(values[0]) ? {[values[0]]:true,limitAnswer:'', ...(values[0] === 'trip' ? {limitChecked:false} : {})} : values[0] === 'symmetry' ? {symmetry:values,signs:['','','']} : validDomain(values) ? {domain:values,excluded:''} : values.length === 1 ? {power:values,values:['','','','']} : values.length === 2 ? {point:values} : {coefficients:values};
   return {kind:'draft', ...task, notes:'', answer:'', noRoots:false, status:'idle', ...emptyExtras, time:Date.now()};
 }
 function started(work) {
@@ -6409,7 +6464,10 @@ function readRecord(text) {
   const r = parseStored(text, 30000);
   if (!r || !['draft','saved'].includes(r.kind)) return null;
   let ownExercise;
-  if ('tile' in r) {
+  if ('running' in r) {
+    if (!['pace','hill'].includes(r.running) || typeof r.predicted !== 'boolean' || r.noRoots ||
+        ['tile','trip','printer','polynomial','own','symmetry','domain','point','power','coefficients','slot'].some(key => key in r) || !validRunningAnswer(r.running,r.answer)) return null;
+  } else if ('tile' in r) {
     // Earlier tile attempts have no follow-up answer. Preserve their original grade.
     if (r.tile !== true || r.noRoots || ('limitAnswer' in r && !['','yes','no'].includes(r.limitAnswer)) ||
         ['trip','printer','polynomial','own','symmetry','domain','point','power','coefficients','slot'].some(key => key in r)) return null;
@@ -6450,7 +6508,7 @@ function readRecord(text) {
   } else if ('point' in r) {
     if (!validPoint(r.point) || 'coefficients' in r || r.noRoots) return null;
   } else if (!validEquation(r.coefficients)) return null;
-  if (typeof r.notes !== 'string' || r.notes.length > 4000 || typeof r.answer !== 'string' || r.answer.length > (r.polynomial ? 160 : 128) ||
+  if (typeof r.notes !== 'string' || r.notes.length > 4000 || typeof r.answer !== 'string' || r.answer.length > (r.running ? 600 : r.polynomial ? 160 : 128) ||
       typeof r.noRoots !== 'boolean' || typeof r.status !== 'string' || !Object.hasOwn(statusLabels, r.status) ||
       !Number.isSafeInteger(r.time) || r.time < 0 || r.time > 8640000000000000) return null;
   const c = r.coefficients;
@@ -6459,7 +6517,7 @@ function readRecord(text) {
   if ('slot' in r && (!c || c[0] !== 1 || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > legacyInitialSet.length ||
       (r.slot < legacyInitialSet.length && !sameEquation(legacyInitialSet[r.slot], c)))) return null;
   if (!r.polynomial && r.status !== 'idle') {
-    const verdict = r.tile ? assessTileSide(r.answer) : r.trip ? assessTripSize(r.answer) : r.printer ? assessPrinterTime(r.answer) : r.symmetry ? assessSymmetry(exerciseForWork(r),r.answer,r.signs) : r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
+    const verdict = r.running ? assessRun(r.running,runValues(r.running,r.answer)) : r.tile ? assessTileSide(r.answer) : r.trip ? assessTripSize(r.answer) : r.printer ? assessPrinterTime(r.answer) : r.symmetry ? assessSymmetry(exerciseForWork(r),r.answer,r.signs) : r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
     r.status = verdict.status;
   }
   // Veciem mēģinājumiem papildlauku nav. Saglabātu tekstu neapgriežam un nepārveidojam par skaitli.
@@ -6470,13 +6528,13 @@ function readRecord(text) {
     extras[key] = r[key];
   }
   if (!['','0','1','2'].includes(extras.rootCount)) return null;
-  if ((r.tile || r.trip || r.printer || r.polynomial || r.point || r.power || r.domain || r.symmetry) && (hasVertexWork(extras) || hasDiscriminantWork(extras))) return null;
+  if ((r.running || r.tile || r.trip || r.printer || r.polynomial || r.point || r.power || r.domain || r.symmetry) && (hasVertexWork(extras) || hasDiscriminantWork(extras))) return null;
   // Earlier point attempts did not store a quadrant answer.
   if (r.point) {
     extras.quadrants = ['I un III','II un IV'].includes(r.quadrants) ? r.quadrants : '';
     extras.quadrantsChecked = r.quadrantsChecked === true;
   }
-  return {kind:r.kind, ...(r.tile ? {tile:true,limitAnswer:r.limitAnswer ?? ''} : r.trip ? {trip:true,limitAnswer:r.limitAnswer,limitChecked:r.limitChecked} : r.printer ? {printer:true, limitAnswer:r.limitAnswer} : r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
+  return {kind:r.kind, ...(r.running ? {running:r.running,predicted:r.predicted} : r.tile ? {tile:true,limitAnswer:r.limitAnswer ?? ''} : r.trip ? {trip:true,limitAnswer:r.limitAnswer,limitChecked:r.limitChecked} : r.printer ? {printer:true, limitAnswer:r.limitAnswer} : r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
 }
 // PRACTICE_RECORDS_END
 
@@ -6588,6 +6646,7 @@ function persistWork() {
   }
 }
 function practiceFamily(taskSeries) {
+  if (taskSeries.family) return taskSeries.family;
   if (taskSeries.render || taskSeries === domainSeries || taskSeries === powerSeries) return 'rational';
   return taskSeries === pointSeries ? 'hyperbola' : 'parabola';
 }
@@ -6688,7 +6747,7 @@ function renderNotebook() {
   for (const [id,r] of items) {
     const card = document.createElement('article');
     const title = document.createElement('h3');
-    title.textContent = (r.tile || r.printer || r.trip) ? seriesOf(r).title : r.polynomial ? polynomialExercise.title(r.polynomial) : r.symmetry ? 'Simetrijas ass un zīmju intervāli · y = '+practiceDecimalCommas(polynomialText(exerciseForWork(r).coefficients)) : r.domain ? 'y = '+domainExpression(r.domain[1]) : r.power ? powerRows.map(e=>powerText(r.power[0],e)).join(' un ') : r.point ? 'y = k/x · punkts ' + pointText(r.point) : practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
+    title.textContent = (r.running || r.tile || r.printer || r.trip) ? seriesOf(r).title : r.polynomial ? polynomialExercise.title(r.polynomial) : r.symmetry ? 'Simetrijas ass un zīmju intervāli · y = '+practiceDecimalCommas(polynomialText(exerciseForWork(r).coefficients)) : r.domain ? 'y = '+domainExpression(r.domain[1]) : r.power ? powerRows.map(e=>powerText(r.power[0],e)).join(' un ') : r.point ? 'y = k/x · punkts ' + pointText(r.point) : practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
     if (r.own) title.textContent = 'Mana formula · ' + title.textContent;
     const meta = document.createElement('p');
     meta.className = 'hint';
@@ -6709,11 +6768,12 @@ function renderNotebook() {
     if ((r.printer || r.tile) && r.limitAnswer) answer.textContent +=
       (r.tile ? ' · Tieši 72 plāksnes? ' : ' · Kopā tieši 6 h? ') +
       (r.limitAnswer === 'no' ? 'Nē — pareizi.' : 'Jā — nepareizi.');
+    if (r.running) answer.textContent = runValues(r.running,r.answer).map((v,i)=>runLessons[r.running].fields[i]+' — '+(v || '…')).join(' · ');
     if (r.polynomial?.behavior) answer.textContent = polynomialExercise.describePredictions(r.polynomial,r.answer);
     if (r.domain) answer.textContent = 'Saknes: '+(r.noRoots?'Nav reālu sakņu':r.answer || '—')+
       ' · Izslēgtā x vērtība: '+(r.excluded || '—');
     card.append(title, meta);
-    if (!r.polynomial && !r.printer && !r.trip && !r.tile) card.append(notes);
+    if (!r.polynomial && !r.printer && !r.trip && !r.tile && !r.running) card.append(notes);
     card.append(answer);
     if (r.coefficients && r.status === 'incorrect') {
       const exercise = exerciseForWork(r);
@@ -6763,7 +6823,7 @@ function renderNotebook() {
       open.addEventListener('click',()=>{
         if (r.polynomial) { polynomialExercise.open(id, r, false); return; }
         openWork(id,r);
-        ((r.tile || r.printer || r.trip) ? seriesOf(r).input : r.power ? powerFields[0] : r.domain ? excludedField : r.noRoots ? noRealRoots : practiceAnswer).focus();
+        ((r.running || r.tile || r.printer || r.trip) ? seriesOf(r).input : r.power ? powerFields[0] : r.domain ? excludedField : r.noRoots ? noRealRoots : practiceAnswer).focus();
       });
       card.append(open);
     }
@@ -6777,7 +6837,7 @@ function renderNotebook() {
         if (r.kind === 'draft') openWork(id, r);
         else if (r.own) openWork(makeId(), {...blankWork(r.coefficients), own:true});
         else startExercise(taskData(r));
-        ((r.tile || r.printer || r.trip) ? seriesOf(r).input : r.power ? powerFields[0] : practiceAnswer.disabled ? noRealRoots : practiceAnswer).focus();
+        ((r.running || r.tile || r.printer || r.trip) ? seriesOf(r).input : r.power ? powerFields[0] : practiceAnswer.disabled ? noRealRoots : practiceAnswer).focus();
       });
       card.append(button);
     }
@@ -6867,13 +6927,14 @@ document.getElementById('save-work').addEventListener('click', saveAttempt);
 document.getElementById('clear-work').addEventListener('click', clearLearningData);
 
 function switchPracticeSeries(family) {
-  const target = family === 'tile' || (family === 'rational' && series === tileSeries) ? tileSeries :
+  if (series.family === family) return;
+  const target = runningSeries[family] ?? (family === 'tile' || (family === 'rational' && series === tileSeries) ? tileSeries :
     family === 'trip' || (family === 'rational' && series === tripSeries) ? tripSeries :
     family === 'printer' || (family === 'rational' && series === printerSeries) ? printerSeries :
     family === 'symmetry' || (family === 'parabola' && series === symmetrySeries) ? symmetrySeries :
     family === 'powers' || (family === 'rational' && series === powerSeries) ? powerSeries :
     family === 'domain' || family === 'rational' ? domainSeries :
-    family === 'hyperbola' || family === 'point' ? pointSeries : rootsSeries;
+    family === 'hyperbola' || family === 'point' ? pointSeries : rootsSeries);
   if (series === target) return;
   series = target;
   // Resume the exact attempt, including a non-first slot or a task opened from history.
@@ -7055,6 +7116,118 @@ const tileSeries = bindRationalPractice({
   key:'tile', title:'Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?', inputId:'tile-side',
   assess:assessTileSide, draw:drawTilePractice, showLimit:showTileLimit
 });
+const runLessons = {
+  pace:{family:'hyperbola', title:'Pulkstenis rāda ātrumu. Kāds ir temps?',
+    fields:['Temps pie 10 km/h','Decimālminūtes','Ātrums (km/h)']},
+  hill:{family:'parabola', title:'Kur palika kāpuma metri?',
+    fields:['Virsotne (km)','Augstums (m)','D+ (m)','D− (m)','Finišs mīnus starts (m)','Slīpums (%)']}
+};
+const paceAt = speed => 60/speed;
+const hillAt = (x,A) => 300 + A*(1-((x-2)/2)**2);
+const uphillSlope = A => A/2000*100;
+
+function runValues(key,answer) {
+  return answer ? JSON.parse(answer) : runLessons[key].fields.map(()=>'');
+}
+function validRunningAnswer(key,answer) {
+  try {
+    const values = runValues(key,answer);
+    return typeof answer === 'string' && Array.isArray(values) && values.length === runLessons[key].fields.length &&
+      values.every(v=>typeof v==='string' && v.length<=32);
+  } catch { return false; }
+}
+function runEquals(text,n) {
+  try { return practiceNumberEquals(parsePracticeNumber(text),parseDecimal(String(n))); }
+  catch { return false; }
+}
+function assessRun(key,values) {
+  const peak = hillAt(2,80), climb = peak-hillAt(0,80);
+  const expected = key==='pace' ? [paceAt(10),5.5,Number(paceAt(5.5).toFixed(2))] :
+    [2,peak,climb,climb,0,uphillSlope(climb)];
+  const wrong = expected.findIndex((n,i)=>!(key==='pace' && i===0 && values[i].trim()==='6:00') && !runEquals(values[i],n));
+  if (wrong<0) return {status:'correct'};
+  let hint = 'Pārbaudi lauku «'+runLessons[key].fields[wrong]+'».';
+  if (key==='pace') hint = ['Vienā stundā ir 60 minūtes. Cik minūtes vajag vienam kilometram?',
+    'Kādu minūtes daļu veido 30 sekundes?', 'Dali 60 ar tempu decimālminūtēs un noapaļo līdz simtdaļām.'][wrong];
+  if (key==='pace' && runEquals(values[1],5.3)) hint = 'Kādu minūtes daļu veido 30 sekundes?';
+  if (key==='hill' && runEquals(values[2],0) && runEquals(values[4],0))
+    hint = 'Salīdzini starta un virsotnes augstumu grafikā. D+ skaita augšup veikto kāpumu.';
+  return {status:values.some(v=>v.trim())?'incorrect':'empty',hint};
+}
+function drawRun(panel,key,value,checked) {
+  const pace = key==='pace';
+  const axes = drawExampleAxes(key, pace ?
+    {xMax:20,yMax:12,xStep:5,yStep:3,xLabel:'Ātrums (km/h)',yLabel:'Temps (min/km)',separateUnits:true} :
+    {xMax:4,yMin:280,yMax:420,xStep:1,yStep:20,xLabel:'Horizontālais attālums (km)',yLabel:'Augstums virs jūras līmeņa (m)',separateUnits:true});
+  const {plotX,plotY} = axes;
+  const group = panel.querySelector('[data-curve]');
+  // A quadratic Bézier draws the full hill exactly, including its two equal endpoints.
+  const path = pace ? hyperbolaBranch(60,1,axes,plotX,plotY) :
+    'M '+plotX(0)+' '+plotY(hillAt(0,value))+' Q '+plotX(2)+' '+plotY(300+2*value)+' '+plotX(4)+' '+plotY(hillAt(4,value));
+  group.replaceChildren(svgElement('path',{d:path,fill:'none',stroke:'var(--accent)','stroke-width':3}));
+  const reading = panel.querySelector('[data-reading]');
+  if (pace) {
+    const minutes = paceAt(value), seconds = Math.round(minutes*60);
+    const time = Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+    drawExamplePoint(group,plotX(value),plotY(minutes),time,{dx:-8,dy:-10,anchor:'end'});
+    reading.textContent = value+' km/h → '+time+' min/km. Jo lielāks ātrums, jo mazāk laika vajag vienam kilometram.';
+  } else {
+    reading.textContent = 'A = '+value+' m.';
+    if (checked) {
+      drawExamplePoint(group,plotX(0),plotY(300),'Starts: 300 m',{dx:5,dy:18});
+      drawExamplePoint(group,plotX(2),plotY(hillAt(2,value)),hillAt(2,value)+' m');
+      reading.textContent += ' Starts un finišs ir 300 m augstumā. Virsotne ir pie 2 km, '+hillAt(2,value)+' m augstumā. Vidējais augšupceļa slīpums: '+value+' ÷ 2000 × 100 = '+exampleNumber(uphillSlope(value))+' %.';
+    }
+  }
+}
+
+function bindRun(key) {
+  const lesson = runLessons[key], panel = document.getElementById('run-'+key);
+  const fields = [...panel.querySelectorAll('[data-answer]')], slider=panel.querySelector('[type=range]');
+  const feedback=panel.querySelector('[data-feedback]'), save=panel.querySelector('[data-save]');
+  function render(work) {
+    const values=runValues(key,work.answer);
+    fields.forEach((f,i)=>{f.value=values[i];});
+    const checked=work.status!=='idle';
+    const result=checked ? assessRun(key,values) : {status:'idle'};
+    renderAnswerFeedback(feedback,result.status,result.status==='incorrect'?result.hint:undefined);
+    if (result.status==='correct' && key==='pace') feedback.append(' 5:30 min/km = 5,5 min/km. 60 ÷ 5,5 ≈ 10,91 km/h.');
+    if (key==='pace') {
+      panel.querySelector('[data-inverse]').hidden=!work.predicted;
+      panel.querySelector('figure').hidden=!work.predicted;
+      fields[2].disabled=!runEquals(values[1],5.5);
+    }
+    if (key==='hill') {
+      slider.disabled=result.status!=='correct';
+      if (slider.disabled) slider.value='80';
+    }
+    panel.querySelector('[data-finish]').hidden=result.status!=='correct';
+    save.disabled=!['correct','incorrect'].includes(result.status);
+    panel.querySelector('[data-saved]').textContent='';
+    if (!panel.querySelector('figure').hidden) drawRun(panel,key,+slider.value,checked);
+  }
+  function predict() {
+    if (!fields[0].value.trim()) {fields[0].focus();return;}
+    updateDraft({predicted:true});
+    render(activeWork());
+    fields[1].focus();
+  }
+  panel.querySelector('[data-predict]')?.addEventListener('click',predict);
+  fields.forEach(field=>field.addEventListener('input',()=>{
+    updateDraft({answer:JSON.stringify(fields.map(f=>f.value)),status:'idle'});
+    render(activeWork());
+  }));
+  panel.querySelector('form').addEventListener('submit',event=>{
+    event.preventDefault();
+    if (key==='pace' && !activeWork().predicted) {predict();return;}
+    updateDraft({status:assessRun(key,fields.map(f=>f.value)).status});
+    render(activeWork());
+  });
+  slider.addEventListener('input',()=>drawRun(panel,key,+slider.value,activeWork().status!=='idle'));
+  save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});
+  return {...lesson,key,panel,input:fields[0],render,set:[[key]],solved:new Set()};
+}
+const runningSeries = {pace:bindRun('pace'),hill:bindRun('hill')};
 // In y = 2/(x − h) + k the two translations also give the two asymptotes.
 function makeShiftExample(h, k) {
   const denominator = 'x ' + (h < 0 ? '+ ' : '− ') + Math.abs(h);
@@ -7715,6 +7888,8 @@ const practiceSkills = [
   ...hyperbolaSkills,
   ...polynomialSkills,
   ...rationalSkills,
+  {id:'running.pace', name:'Pulkstenis rāda ātrumu. Kāds ir temps?', family:'hyperbola', exercise:'pace', href:'#prasme=running.pace', target:'practice-title'},
+  {id:'running.hill', name:'Kur palika kāpuma metri?', family:'parabola', exercise:'hill', href:'#prasme=running.hill', target:'practice-title'},
 ];
 const skillPicker = document.getElementById('skill-picker');
 
@@ -7727,7 +7902,7 @@ function openPracticeSkill(skill) {
     polynomialExercise.selectExercise(skill.exercise);
   } else {
     // The dialogs and the intersections card share the point exercise underneath.
-    switchPracticeSeries(skill.family === 'hyperbola' ? 'point' : skill.exercise);
+    switchPracticeSeries(skill.family === 'hyperbola' && skill.exercise !== 'pace' ? 'point' : skill.exercise);
     if (activeWork().own) returnToPracticeSet();
     switchPracticeMode('practice');
   }

@@ -41,7 +41,7 @@ for (const width of [375,1200]) test('Skill links and motion controls at '+width
   assert.ok(await help.locator('p').isHidden());
 
   const formula = page.locator('#practice-function');
-  const parabolaSkills = skills.filter(skill=>skill.family==='parabola');
+  const parabolaSkills = skills.filter(skill=>skill.family==='parabola' && skill.exercise==='roots');
   assert.deepEqual(Array.from(parabolaSkills,s=>s.id).sort(),Object.keys(targets).sort());
   async function visitSkills(expectedFormula) {
     for (const skill of parabolaSkills) {
@@ -137,7 +137,9 @@ const skillRoutes = [
   ['#prasme=rational.printer','rational','printer','Cik ātram jābūt otrajam printerim?'],
   ['#prasme=hyperbola.sketch','hyperbola','point','Atrodi kļūdu grafikā'],
   ['#prasme=hyperbola.asymptotes','hyperbola','point','Pārbīdi hiperbolu'],
-  ['#prasme=hyperbola.intersections','hyperbola','point','Hiperbolas un taisnes krustpunkti']
+  ['#prasme=hyperbola.intersections','hyperbola','point','Hiperbolas un taisnes krustpunkti'],
+  ['#prasme=running.pace','hyperbola','pace','Pulkstenis rāda ātrumu. Kāds ir temps?'],
+  ['#prasme=running.hill','parabola','hill','Kur palika kāpuma metri?']
 ];
 
 for (const width of [375,1200]) test('Choose a skill across families at '+width+' px', async t => {

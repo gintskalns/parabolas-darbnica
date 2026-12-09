@@ -41,4 +41,6 @@ const practiceSkills = [
   ...hyperbolaSkills,
   ...polynomialSkills,
   ...rationalSkills,
+  {id:'running.pace', name:'Pulkstenis rāda ātrumu. Kāds ir temps?', family:'hyperbola', exercise:'pace', href:'#prasme=running.pace', target:'practice-title'},
+  {id:'running.hill', name:'Kur palika kāpuma metri?', family:'parabola', exercise:'hill', href:'#prasme=running.hill', target:'practice-title'},
 ];

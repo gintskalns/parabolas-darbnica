@@ -9,7 +9,7 @@ function openPracticeSkill(skill) {
     polynomialExercise.selectExercise(skill.exercise);
   } else {
     // The dialogs and the intersections card share the point exercise underneath.
-    switchPracticeSeries(skill.family === 'hyperbola' ? 'point' : skill.exercise);
+    switchPracticeSeries(skill.family === 'hyperbola' && skill.exercise !== 'pace' ? 'point' : skill.exercise);
     if (activeWork().own) returnToPracticeSet();
     switchPracticeMode('practice');
   }
