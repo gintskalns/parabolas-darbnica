@@ -62,7 +62,7 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   }
   const pace=await open('hyperbola','pace');
   const predictions=pace.locator('[data-answer]');
-  const helps=pace.locator('details.pace-help');
+  const helps=pace.locator('details.run-help');
   await helps.first().locator('summary').first().click();
   assert.ok(await helps.first().locator('details p').isHidden());
   await helps.first().locator('details summary').click();
@@ -192,10 +192,43 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   }
   const reserve = await open('polynomial','reserve');
   const times = reserve.locator('input[type=text]');
-  for (const x of [0,3,6]) await reserve.locator('input[value="'+x+'"]').check();
-  await reserve.locator('select').nth(0).selectOption({label:'0 < x < 3'});
-  await reserve.locator('select').nth(1).selectOption({label:'3 < x < 6'});
+  await reserve.getByLabel('3 km',{exact:true}).check();
+  const intervals = reserve.locator('select');
+  await intervals.nth(0).selectOption('0 < x < 3');
+  await intervals.nth(1).selectOption('3 < x < 6');
+  await times.nth(0).fill('12');
+  await times.nth(1).fill('24');
+  const plannedHint = 'Plānoto laiku aprēķināji pareizi. Tagad ņem vērā grafikā redzamo rezervi.';
+  const hints = reserve.getByText(plannedHint,{exact:true});
+  assert.equal(await hints.count(),2);
+  assert.ok(await hints.first().isVisible() && await hints.last().isVisible());
+
+  const savedState = () => page.evaluate(()=>JSON.stringify(localStorage));
+  const beforeHelp = await savedState();
+  const helps = reserve.locator('details.run-help');
+  const workedExamples = [/x − 6 = 0.*0, 3 un 6 km/,/0 < x < 3.*3 < x < 6.*galapunktus neiekļauj/,/12 − 1 = 11 min.*24 − [(]−1[)] = 25 min/s];
+  for (const [i,expected] of workedExamples.entries()) {
+    const help = helps.nth(i), worked = help.locator('details');
+    await help.getByText('Kā risināt?',{exact:true}).click();
+    assert.ok(await worked.isVisible());
+    assert.equal(await worked.getAttribute('open'),null);
+    await worked.getByText('Parādi aprēķinu',{exact:true}).click();
+    assert.match(await worked.innerText(),expected);
+  }
+  assert.equal(await savedState(),beforeHelp);
+  assert.ok(await reserve.locator('[data-save]').isDisabled());
+  assert.equal(await reserve.locator('[data-feedback]').innerText(),'');
+  assert.deepEqual(await reserve.locator('input:checked').evaluateAll(boxes=>boxes.map(box=>box.value)),['3']);
+  assert.deepEqual(await times.evaluateAll(fields=>fields.map(f=>f.value)),['12','24']);
+  for (const x of [0,6]) await reserve.getByLabel(x+' km',{exact:true}).check();
+  assert.deepEqual(await intervals.evaluateAll(fields=>fields.map(f=>f.value)),['0 < x < 3','3 < x < 6']);
   await times.nth(0).fill('11');
+  assert.ok(await hints.first().isHidden() && await hints.last().isVisible());
+  await times.nth(1).fill('25');
+  await times.nth(1).press('Enter');
+  assert.ok(await hints.last().isHidden());
+  assert.equal(await reserve.locator('[data-feedback]').innerText(),'Pareizi!');
+
   await times.nth(1).fill('23');
   await times.nth(1).press('Enter');
   assert.match(await reserve.locator('[data-feedback]').innerText(),/Matīss šeit atpaliek par minūti/);
