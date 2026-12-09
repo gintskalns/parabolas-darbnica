@@ -141,6 +141,7 @@ const skillRoutes = [
   ['#prasme=running.pace','hyperbola','pace','Pulkstenis rāda ātrumu. Kāds ir temps?'],
   ['#prasme=running.reserve','polynomial','reserve','Kurā kilometrā Matīss ir priekšā plānam?'],
   ['#prasme=running.climb','rational','climb','Kāds temps vajadzīgs pēc kāpuma?'],
+  ['#prasme=running.week','linear','week','Saliec Matīsa treniņu nedēļu'],
   ['#prasme=running.hill','parabola','hill','Kur palika kāpuma metri?']
 ];
 
@@ -182,7 +183,7 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
   await expand();
   assert.deepEqual((await links.evaluateAll(items=>items.map(a=>a.getAttribute('href')))).sort(),
     skillRoutes.map(([href])=>href).sort());
-  const familyNames = {parabola:'Parabola', hyperbola:'Hiperbola', polynomial:'Polinoms', rational:'Racionāla funkcija'};
+  const familyNames = {linear:'Lineārā funkcija',parabola:'Parabola', hyperbola:'Hiperbola', polynomial:'Polinoms', rational:'Racionāla funkcija'};
   for (const [index,skill] of skills.entries()) {
     const name = familyNames[skill.family] + ' · ' + skill.name;
     const link = menu.getByRole('link',{name,exact:true});

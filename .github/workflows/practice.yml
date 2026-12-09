@@ -76,6 +76,7 @@ jobs:
       - name: Check rational-function life examples in Chromium
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
+          WEEK_SCREENSHOT: ${{ runner.temp }}/training-week-375.png
           PACE_GRAPH_CAPTURES: ${{ runner.temp }}/pace-graph
           TILE_PRACTICE_SCREENSHOT: ${{ runner.temp }}/tile-practice-375.png
           TRIP_PRACTICE_SCREENSHOT: ${{ runner.temp }}/trip-practice-375.png
@@ -83,6 +84,11 @@ jobs:
           PRINTER_SCREENSHOT: ${{ runner.temp }}/printers-375.png
           RATIONAL_LIFE_SCREENSHOT: ${{ runner.temp }}/rational-life-375.png
         run: node --test tools/check_rational_life.cjs tools/check_printer_practice.cjs tools/check_trip_practice.cjs tools/check_tile_practice.cjs tools/check_running.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: training-week-phone
+          path: ${{ runner.temp }}/training-week-375.png
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: pace-graphs

@@ -59,7 +59,7 @@ async function checkPracticeFeedback(browser, workshop, measureLabels, checkSpac
       const lowest=contrasts.reduce((a,b)=>a.ratio<b.ratio?a:b);
       assert.ok(lowest.ratio>=4.5, colorScheme+' '+JSON.stringify(lowest));
       if(width===375) console.log(colorScheme+' minimum tested text contrast: '+lowest.ratio.toFixed(2)+' ('+lowest.fg+'/'+lowest.bg+')');
-      const names=['Parabola','Hiperbola','Polinoms','Racionāla funkcija'];
+      const names=['Parabola','Hiperbola','Polinoms','Racionāla funkcija','Lineārā funkcija'];
       assert.deepEqual(await page.locator('.family-picker button').allInnerTexts(),names);
       for(const name of names) {
         const icon=page.getByRole('button',{name,exact:true}).locator('svg path');

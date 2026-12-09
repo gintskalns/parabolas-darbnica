@@ -255,3 +255,102 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   assert.equal(await climb.locator('[data-feedback]').innerText(),'Pareizi!');
   assert.deepEqual(errors,[]);
 });
+
+for (const width of [375,1200]) test('Matīss builds a training week at '+width+' px', async t=>{
+  const browser = await chromium.launch();
+  t.after(()=>browser.close());
+  const page = await browser.newPage({viewport:{width,height:812},hasTouch:width===375});
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror',e=>errors.push(e.message));
+  const url = pathToFileURL(resolve(__dirname,'../index.html'));
+  url.searchParams.set('analytics','off');
+  await page.goto(url.href);
+  await page.getByRole('button',{name:'Lineārā funkcija',exact:true}).click();
+  await page.locator('#show-practice').click();
+  await page.locator('#skill-picker summary').click();
+  await page.locator('#skill-picker a[href="#prasme=running.week"]').click();
+  const panel = page.locator('#run-week'), fields = panel.locator('[data-answer]');
+  const check = panel.getByRole('button',{name:'Pārbaudīt',exact:true});
+  const save = panel.locator('[data-save]'), feedback = panel.locator('[data-feedback]');
+  const plot = page.locator('#week-plot'), points = plot.locator('[role=button]');
+  assert.equal(await panel.locator('[data-days] tr').count(),6);
+  assert.deepEqual(await panel.locator('[data-days] tr').allInnerTexts(),
+    ['Pirmdiena\t0\t0','Otrdiena\t10\t100','Trešdiena\t8\t120','Ceturtdiena\t10\t200','Piektdiena\t0\t0','Sestdiena\t20\t420']);
+  assert.ok(await plot.isHidden());
+  const help = panel.locator('form details').first();
+  await help.locator('summary').first().click();
+  assert.ok(await help.locator('details p').isHidden());
+  await help.locator('details summary').click();
+  assert.match(await help.innerText(),/150 − 60 = 90.*180 \+ 90b/);
+  await help.locator('summary').first().click();
+  const totals = await page.evaluate(()=>Array.from({length:4},(_,b)=>lapTotals(3-b,b)));
+  assert.deepEqual(totals,[180,270,360,450].map(climb=>({km:12,climb})));
+  assert.equal(await page.evaluate(()=>assessTrainingWeek(['12','360','0,5','2']).status),'incorrect');
+  await fields.nth(0).fill('12'); await fields.nth(1).fill('360');
+  await check.click();
+  assert.match(await feedback.innerText(),/Pareizi aprēķināts atlikums/);
+  assert.ok(await save.isDisabled());
+  await fields.nth(2).fill('0'); await fields.nth(3).fill('3');
+  await check.click();
+  assert.match(await feedback.innerText(),/Distances mērķis sasniegts\. Kāpuma ir par 90 m vairāk\. Kā mainītos kāpums, ja vienu B apli aizstātu ar A apli\?/);
+  assert.match(await feedback.innerText(),/12 km un 450 m D\+/);
+  await save.click();
+  await fields.nth(2).fill('1');
+  await fields.nth(3).fill('2');
+  await fields.nth(3).press('Enter');
+  assert.match(await feedback.innerText(),/^Pareizi!.*12 km un 360 m D\+.*60 km un 1200 m D\+/s);
+  assert.equal(await fields.nth(0).inputValue(),'12');
+  assert.equal(await fields.nth(1).inputValue(),'360');
+  assert.equal(await points.count(),4);
+  assert.equal(await plot.locator('[data-points] path, [data-points] line, [data-points] polyline').count(),0);
+  assert.match(await plot.innerText(),/B apļu skaits/);
+  assert.match(await plot.innerText(),/Svētdienas D\+ \(m\)/);
+  assert.equal(await plot.locator('[data-coordinate]').textContent(),'(2; 360)');
+  assert.match(await plot.locator('figcaption').innerText(),/A apļi: 1 · B apļi: 2/);
+  await checkLayout(page,panel);
+  const coords = await plot.locator('svg').evaluate(svg=>{
+    function fromAxis(axis,position) {
+      const [a,b]=svg.querySelectorAll('[data-axis='+axis+']');
+      const read=t=>Number(t.getAttribute(axis))-(axis==='y'?5:0);
+      return +a.dataset.value+(position-read(a))*(b.dataset.value-a.dataset.value)/(read(b)-read(a));
+    }
+    return [...svg.querySelectorAll('[role=button]')].map(p=>{
+      const {e,f}=p.transform.baseVal.getItem(0).matrix;
+      return [Math.round(fromAxis('x',e)),Math.round(fromAxis('y',f))];
+    });
+  });
+  assert.deepEqual(coords,[[0,180],[1,270],[2,360],[3,450]]);
+  if (width===375 && process.env.WEEK_SCREENSHOT) {
+    await plot.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await page.screenshot({path:process.env.WEEK_SCREENSHOT});
+  }
+  assert.match(await panel.locator('[data-effort]').innerText(),/72 km-effort.*dubļainas/s);
+  await save.click();
+  await page.locator('#show-explorer').click();
+  assert.ok(await page.locator('#week-explorer').isVisible());
+  const stored = ()=>page.evaluate(()=>JSON.stringify(localStorage));
+  const before = await stored();
+  if (width===375) await points.nth(0).tap(); else await points.nth(0).click();
+  assert.match(await plot.locator('figcaption').innerText(),/A apļi: 3 · B apļi: 0/);
+  await points.nth(1).focus(); await page.keyboard.press('Enter');
+  assert.equal(await points.nth(1).getAttribute('aria-pressed'),'true');
+  await page.keyboard.press('Tab'); await page.keyboard.press('Space');
+  assert.equal(await plot.locator('[data-coordinate]').textContent(),'(2; 360)');
+  assert.equal(await stored(),before);
+  await page.locator('#show-practice').click();
+  assert.equal(await fields.nth(3).inputValue(),'2');
+  await page.reload();
+  await page.locator('#notebook summary').first().click();
+  const saved = page.locator('#work-list article').filter({hasText:'Saglabāts mēģinājums'});
+  await saved.nth(1).waitFor();
+  assert.equal(await saved.count(),2);
+  assert.match(await saved.first().innerText(),/Pareizi!.*A apļi — 1.*B apļi — 2.*360 m D\+/s);
+  assert.match(await saved.last().innerText(),/Nepareizi.*A apļi — 0.*B apļi — 3.*450 m D\+/s);
+  await page.locator('#work-filter').selectOption('errors');
+  assert.equal(await saved.count(),1);
+  await saved.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+  assert.equal(await fields.nth(3).inputValue(),'3');
+  assert.match(await feedback.innerText(),/90 m vairāk/);
+  assert.deepEqual(errors,[]);
+});
