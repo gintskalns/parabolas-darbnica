@@ -240,6 +240,7 @@ function drawRunningPlan(key, panel) {
 function bindRunningPlan(key) {
   const lesson = runLessons[key], panel = document.getElementById('run-'+key);
   const form = panel.querySelector('form'), fields = [...form.querySelectorAll('[data-answer]')];
+  const timeFields = form.querySelectorAll('[data-km]');
   const boxes = [...form.querySelectorAll('[type=checkbox]')], clock = panel.querySelector('[data-clock]');
   const save = panel.querySelector('[data-save]'), feedback = panel.querySelector('[data-feedback]');
   function answers() {
@@ -255,6 +256,12 @@ function bindRunningPlan(key) {
       boxes.forEach(box=>{box.checked=selected.includes(box.value);});
     }
     fields.forEach((field,i)=>{field.value=values[boxes.length ? i+1 : i];});
+    for (const field of timeFields) {
+      const hint = document.getElementById('reserve-plan-'+field.dataset.km);
+      hint.hidden = !runEquals(field.value, 6 * Number(field.dataset.km));
+      if (hint.hidden) field.removeAttribute('aria-describedby');
+      else field.setAttribute('aria-describedby',hint.id);
+    }
     const result = work.status === 'idle' ? {status:'idle'} : assessRunningPlan(key,values);
     renderAnswerFeedback(feedback,result.status,result.hint);
     const correct = result.status === 'correct', worked = panel.querySelector('[data-worked]');

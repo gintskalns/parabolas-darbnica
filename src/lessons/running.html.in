@@ -2,7 +2,7 @@
   <p><strong>Matīsa skrējiena laboratorija</strong></p>
   <p>Pulkstenis rāda 10 km/h. Paredzi, cik minūtēs Matīss veiks vienu kilometru.</p>
   <form>
-    <details class="pace-help">
+    <details class="run-help">
       <summary>Kā aprēķināt?</summary>
       <p>Ja Matīss stundā noskrien 10 km, tad 10 kilometriem vajag 60 minūtes. Cik minūšu vajag vienam kilometram?</p>
       <details><summary>Parādīt aprēķinu</summary><p>60 ÷ 10 = 6 min/km. Tagad grafikā pārbaudi, kāds ir temps pie 12 km/h.</p></details>
@@ -11,7 +11,7 @@
     <button type="button" class="work-button" data-predict>Pārbaudīt paredzējumu grafikā</button>
     <div data-inverse hidden>
       <p>Matīss skrien ar tempu 5:30 min/km. Kāds ir viņa ātrums?</p>
-      <details class="pace-help">
+      <details class="run-help">
         <summary>Kā aprēķināt?</summary>
         <p>5:30 min/km nozīmē 5 minūtes un 30 sekundes uz kilometru. Vispirms izsaki sekundes kā minūtes daļu. Tad aprēķini, cik kilometru var veikt stundā.</p>
         <details><summary>Parādīt aprēķinu</summary>
@@ -74,6 +74,13 @@
   </figure>
   <form>
     <fieldset><legend>Kuros kilometros Matīss ir tieši laikā? Atzīmē visus.</legend>
+      <details class="run-help">
+        <summary>Kā risināt?</summary>
+        <p>Tieši laikā nozīmē, ka rezerve ir 0 min. Atrodi visas vietas, kur grafiks atrodas uz horizontālās ass. Pārbaudi arī startu un finišu.</p>
+        <details><summary>Parādi aprēķinu</summary>
+          <p>Ja x(x − 3)(x − 6)/8 = 0, tad skaitītājs ir 0. Vismaz viens reizinātājs ir 0: x = 0, x − 3 = 0 vai x − 6 = 0. Tātad Matīss ir tieši laikā pie 0, 3 un 6 km.</p>
+        </details>
+      </details>
       <label class="run-km"><input type="checkbox" value="0"> 0 km</label>
       <label class="run-km"><input type="checkbox" value="1"> 1 km</label>
       <label class="run-km"><input type="checkbox" value="2"> 2 km</label>
@@ -82,10 +89,27 @@
       <label class="run-km"><input type="checkbox" value="5"> 5 km</label>
       <label class="run-km"><input type="checkbox" value="6"> 6 km</label>
     </fieldset>
+    <details class="run-help">
+      <summary>Kā risināt?</summary>
+      <p>Virs horizontālās ass rezerve ir pozitīva un Matīss ir priekšā plānam. Zem ass rezerve ir negatīva un viņš atpaliek.</p>
+      <details><summary>Parādi aprēķinu</summary>
+        <p>Intervālā 0 &lt; x &lt; 3 grafiks ir virs ass, bet intervālā 3 &lt; x &lt; 6 tas ir zem ass. Pie 0, 3 un 6 km rezerve ir 0 un Matīss ir tieši laikā, tāpēc galapunktus neiekļauj.</p>
+      </details>
+    </details>
     <label>Kur Matīss ir priekšā? <select data-answer><option value="">Izvēlies</option><option>0 &lt; x &lt; 3</option><option>3 &lt; x &lt; 6</option></select></label>
     <label>Kur Matīss atpaliek? <select data-answer><option value="">Izvēlies</option><option>0 &lt; x &lt; 3</option><option>3 &lt; x &lt; 6</option></select></label>
-    <label>Faktiskais laiks pie 2 km (min) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
-    <label>Faktiskais laiks pie 4 km (min) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
+    <details class="run-help">
+      <summary>Kā risināt?</summary>
+      <p>Vispirms aprēķini plānoto laiku: 6 min/km × distance. Tad grafikā nolasi rezervi. Ja Matīss ir priekšā, viņš distanci veicis īsākā laikā; ja atpaliek — ilgākā.</p>
+      <details><summary>Parādi aprēķinu</summary>
+        <ul><li>2 km: plāns 6 × 2 = 12 min, R(2) = +1 min, faktiskais laiks 12 − 1 = 11 min.</li>
+          <li>4 km: plāns 6 × 4 = 24 min, R(4) = −1 min, faktiskais laiks 24 − (−1) = 25 min.</li></ul>
+      </details>
+    </details>
+    <label>Faktiskais laiks pie 2 km (min) <input data-answer data-km="2" type="text" inputmode="decimal" maxlength="32"></label>
+    <p id="reserve-plan-2" class="hint" hidden>Plānoto laiku aprēķināji pareizi. Tagad ņem vērā grafikā redzamo rezervi.</p>
+    <label>Faktiskais laiks pie 4 km (min) <input data-answer data-km="4" type="text" inputmode="decimal" maxlength="32"></label>
+    <p id="reserve-plan-4" class="hint" hidden>Plānoto laiku aprēķināji pareizi. Tagad ņem vērā grafikā redzamo rezervi.</p>
     <button class="primary-action">Pārbaudīt</button>
   </form>
   <p data-feedback role="status"></p><p data-worked hidden></p>
