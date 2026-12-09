@@ -354,6 +354,7 @@ const polynomialExercise = (() => {
   save();
  }
  function open(id, work, retry) {
+  polynomialRunOpen = false;
   historyAttempt = {...work, answer:retry ? '' : work.answer, status:retry ? 'idle' : work.status,
    readOnly:!retry, hadErrors:!retry && work.hadErrors, savedId:retry ? null : id};
   if (workshop.dataset.family !== 'polynomial') setWorkshopFamily('polynomial');
@@ -401,6 +402,12 @@ const polynomialExercise = (() => {
   save();
  }
  type.addEventListener('change', () => {
+  if (type.value === 'reserve') {
+   const skill = practiceSkills.find(item=>item.exercise==='reserve');
+   history.pushState(null,'',skill.href);
+   openPracticeSkill(skill);
+   return;
+  }
   selectExercise(type.value);
   // Keep a copied skill URL in sync when the learner uses the exercise selector.
   if (practiceSkills.some(skill => skill.href === location.hash)) {

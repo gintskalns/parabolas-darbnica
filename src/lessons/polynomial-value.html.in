@@ -6,6 +6,7 @@
     <option value="roots">Kuri skaitļi ir polinoma saknes?</option>
     <option value="multiplicity">Nosaki saknes daudzkārtību</option>
     <option value="behavior">Vai grafiks šķērso x asi vai tai pieskaras?</option>
+    <option value="reserve">Kurā kilometrā Matīss ir priekšā plānam?</option>
     <option value="construction">Izveido polinomu pēc saknēm un punkta</option>
   </select>
   <div id="poly-picker" class="practice-picker">
