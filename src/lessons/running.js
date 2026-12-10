@@ -28,8 +28,8 @@ function runEquals(text,n) {
   try { return practiceNumberEquals(parsePracticeNumber(text),parseDecimal(String(n))); }
   catch { return false; }
 }
-function assessRun(key,values) {
-  if (key==='week') return assessTrainingWeek(values);
+function assessRun(key,values,weekVariant) {
+  if (key==='week') return assessTrainingWeek(values,trainingWeek(weekVariant));
   if (key==='reserve' || key==='climb') return assessRunningPlan(key,values);
   const peak = hillAt(2,80), climb = peak-hillAt(0,80);
   const expected = key==='pace' ? [paceAt(10),5.5,Number(paceAt(5.5).toFixed(2))] :
