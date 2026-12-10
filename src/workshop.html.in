@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-GCcgqYfv+oGIHBV97tUxZ1ckW72Omjyvsfxc56Aiw2I='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-0lYGdMe5IDTgojDLEmUIL0HKfcn82ft5U4alxTuxvrM='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -538,7 +538,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 </form>
 <section class="card application-card" id="week-explorer" hidden>
   <h2>Saliec Matīsa treniņu nedēļu</h2>
-  <p>Katrs aplis ir 4 km. A aplī ir 60 m kāpuma, B aplī — 150 m. Izpēti, kā mainās svētdienas kāpums, ja maini trīs apļu sadalījumu.</p>
+  <p data-week-laps></p>
 </section>
 <div id="explorer-view" hidden>
 <!-- @include lessons/equation.html.in -->
@@ -3627,6 +3627,7 @@ function powerSteps(k) {
 let series = rootsSeries;
 const practiceType = document.getElementById('practice-type');
 function taskData(work) {
+ if (work.running === 'week') return ['week',trainingWeek(work.weekVariant).id];
  if (work.running) return [work.running];
  if (work.tile) return ['tile'];
  if (work.trip) return ['trip'];
@@ -4696,6 +4697,7 @@ function makeId() {
 }
 function blankWork(values) {
   const task = Object.hasOwn(runLessons,values[0]) ? {running:values[0], predicted:false} : ['tile','printer','trip'].includes(values[0]) ? {[values[0]]:true,limitAnswer:'', ...(values[0] === 'trip' ? {limitChecked:false} : {})} : values[0] === 'symmetry' ? {symmetry:values,signs:['','','']} : validDomain(values) ? {domain:values,excluded:''} : values.length === 1 ? {power:values,values:['','','','']} : values.length === 2 ? {point:values} : {coefficients:values};
+  if (task.running==='week') task.weekVariant = values[1] ?? trainingWeekSequence.recent.at(-1);
   return {kind:'draft', ...task, notes:'', answer:'', noRoots:false, status:'idle', ...emptyExtras, time:Date.now()};
 }
 function started(work) {
@@ -4767,6 +4769,7 @@ function readRecord(text) {
   if (!r || !['draft','saved'].includes(r.kind)) return null;
   let ownExercise;
   if ('running' in r) {
+    if ('weekVariant' in r && (r.running !== 'week' || !validTrainingWeekId(r.weekVariant))) return null;
     if (typeof r.running !== 'string' || !Object.hasOwn(runLessons,r.running) || typeof r.predicted !== 'boolean' || r.noRoots ||
         ['tile','trip','printer','polynomial','own','symmetry','domain','point','power','coefficients','slot'].some(key => key in r) || !validRunningAnswer(r.running,r.answer)) return null;
   } else if ('tile' in r) {
@@ -4819,7 +4822,7 @@ function readRecord(text) {
   if ('slot' in r && (!c || c[0] !== 1 || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > legacyInitialSet.length ||
       (r.slot < legacyInitialSet.length && !sameEquation(legacyInitialSet[r.slot], c)))) return null;
   if (!r.polynomial && r.status !== 'idle') {
-    const verdict = r.running ? assessRun(r.running,runValues(r.running,r.answer)) : r.tile ? assessTileSide(r.answer) : r.trip ? assessTripSize(r.answer) : r.printer ? assessPrinterTime(r.answer) : r.symmetry ? assessSymmetry(exerciseForWork(r),r.answer,r.signs) : r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
+    const verdict = r.running ? assessRun(r.running,runValues(r.running,r.answer),r.weekVariant) : r.tile ? assessTileSide(r.answer) : r.trip ? assessTripSize(r.answer) : r.printer ? assessPrinterTime(r.answer) : r.symmetry ? assessSymmetry(exerciseForWork(r),r.answer,r.signs) : r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
     r.status = verdict.status;
   }
   // Veciem mēģinājumiem papildlauku nav. Saglabātu tekstu neapgriežam un nepārveidojam par skaitli.
@@ -4836,7 +4839,7 @@ function readRecord(text) {
     extras.quadrants = ['I un III','II un IV'].includes(r.quadrants) ? r.quadrants : '';
     extras.quadrantsChecked = r.quadrantsChecked === true;
   }
-  return {kind:r.kind, ...(r.running ? {running:r.running,predicted:r.predicted,...(r.running==='climb' ? {checkpointChecked:r.checkpointChecked===true} : {})} : r.tile ? {tile:true,limitAnswer:r.limitAnswer ?? ''} : r.trip ? {trip:true,limitAnswer:r.limitAnswer,limitChecked:r.limitChecked} : r.printer ? {printer:true, limitAnswer:r.limitAnswer} : r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
+  return {kind:r.kind, ...(r.running ? {running:r.running,predicted:r.predicted,...(r.running==='week' ? {weekVariant:trainingWeek(r.weekVariant).id} : {}),...(r.running==='climb' ? {checkpointChecked:r.checkpointChecked===true} : {})} : r.tile ? {tile:true,limitAnswer:r.limitAnswer ?? ''} : r.trip ? {trip:true,limitAnswer:r.limitAnswer,limitChecked:r.limitChecked} : r.printer ? {printer:true, limitAnswer:r.limitAnswer} : r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
 }
 // PRACTICE_RECORDS_END
 
@@ -4860,6 +4863,7 @@ function loadNotebook() {
   let restoreRootAttempt = true;
   try {
     pointer = parseStored(localStorage.getItem(activeKey), 2048);
+    trainingWeekSequence = readTrainingWeekSequence(pointer?.trainingWeek);
     if (validSet(pointer?.set)) {
       // A set written before levels existed belongs to the original generator.
       const level = Object.hasOwn(pointer, 'level') ? readLevel(pointer.level) : 3;
@@ -4898,6 +4902,7 @@ function loadNotebook() {
     storageWarning.textContent = 'Pārlūka krātuve nav pieejama. Vari turpināt risināt šajā lapā.';
   }
   if (restoreRootAttempt && records.get(pointer?.lastRoots)?.coefficients && !records.get(pointer.lastRoots).own) rootsSeries.lastId = pointer.lastRoots;
+  if (records.get(pointer?.lastWeek)?.running==='week') runningSeries.week.lastId = pointer.lastWeek;
   if (records.get(pointer?.lastPoint)?.point) pointSeries.lastId = pointer.lastPoint;
   if (records.get(pointer?.lastTile)?.tile) tileSeries.lastId = pointer.lastTile;
   if (records.get(pointer?.lastTrip)?.trip) tripSeries.lastId = pointer.lastTrip;
@@ -4928,6 +4933,7 @@ function persistWork() {
     }
     mergeSetProgress(parseStored(localStorage.getItem(activeKey), 2048));
     localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, lastRoots:rootsSeries.lastId, lastPrinter:printerSeries.lastId, lastTrip:tripSeries.lastId, lastTile:tileSeries.lastId, lastPoint:pointSeries.lastId,
+      trainingWeek:trainingWeekSequence, lastWeek:activeWork().running==='week' ? activeId : runningSeries.week.lastId,
       level:rootsSeries.level, seed:rootsSeries.seed, set:rootsSeries.set, solved:[...rootsSeries.solved], pointSet:pointSeries.set, pointSolved:[...pointSeries.solved],
       powerSet:powerSeries.set, powerSolved:[...powerSeries.solved], lastPower:powerSeries.lastId,
       symmetrySet:symmetrySeries.set, symmetrySolved:[...symmetrySeries.solved], lastSymmetry:symmetrySeries.lastId,
@@ -4985,7 +4991,7 @@ function startExercise(coefficients) {
   openWork(makeId(), blankWork(coefficients));
 }
 function selectPracticeExercise() {
-  const c = series.set[practiceChoice.selectedIndex];
+  const c = series===runningSeries.week ? ['week',trainingWeekSequence.recent.at(-1)] : series.set[practiceChoice.selectedIndex];
   // Izvēlnē atgriežoties pie uzdevuma, turpinām jaunāko iesākto melnrakstu.
   const draft = [...records].filter(([,r]) => r.kind === 'draft' && !r.own && sameEquation(taskData(r), c))
     .sort((a,b) => b[1].time - a[1].time)[0];
@@ -5072,7 +5078,9 @@ function renderNotebook() {
       (r.limitAnswer === 'no' ? 'Nē — pareizi.' : 'Jā — nepareizi.');
     if (r.running) answer.textContent = runValues(r.running,r.answer).map((v,i)=>runLessons[r.running].fields[i]+' — '+(v || '…')).join(' · ');
     if (r.running==='week') {
-      const laps = submittedLaps(runValues('week',r.answer));
+      const week = trainingWeek(r.weekVariant);
+      title.append(' · '+week.goal.km+' km un '+week.goal.climb+' m D+');
+      const laps = submittedLaps(runValues('week',r.answer),week);
       if (laps) answer.append(' · Svētdien: '+laps.km+' km un '+laps.climb+' m D+');
     }
     if (r.polynomial?.behavior) answer.textContent = polynomialExercise.describePredictions(r.polynomial,r.answer);
@@ -5153,6 +5161,8 @@ function renderNotebook() {
 function resetNotebook() {
   const wasPolynomial = polynomialExercise.visible();
   polynomialExercise.reset();
+  trainingWeekSequence = initialTrainingWeekSequence();
+  runningSeries.week.lastId = undefined;
   workFilter.value = 'all';
   records.clear(); storedIds.clear(); pendingWrites.clear(); pendingRemovals.clear();
   rootsSeries.lastId = pointSeries.lastId = powerSeries.lastId = undefined;

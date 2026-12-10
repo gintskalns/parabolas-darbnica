@@ -359,7 +359,7 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   assert.equal(await plot.locator('[data-coordinate]').textContent(),'(2; 360)');
   assert.match(await plot.locator('figcaption').innerText(),/A apļi: 1 · B apļi: 2/);
   await checkLayout(page,panel);
-  const coords = await plot.locator('svg').evaluate(svg=>{
+  const graphCoordinates = ()=>plot.locator('svg').evaluate(svg=>{
     function fromAxis(axis,position) {
       const [a,b]=svg.querySelectorAll('[data-axis='+axis+']');
       const read=t=>Number(t.getAttribute(axis))-(axis==='y'?5:0);
@@ -370,7 +370,7 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
       return [Math.round(fromAxis('x',e)),Math.round(fromAxis('y',f))];
     });
   });
-  assert.deepEqual(coords,[[0,180],[1,270],[2,360],[3,450]]);
+  assert.deepEqual(await graphCoordinates(),[[0,180],[1,270],[2,360],[3,450]]);
   if (width===375 && process.env.WEEK_SCREENSHOT) {
     await plot.evaluate(el=>el.scrollIntoView({block:'center'}));
     await page.screenshot({path:process.env.WEEK_SCREENSHOT});
@@ -401,6 +401,90 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   assert.equal(await saved.count(),1);
   await saved.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
   assert.equal(await fields.nth(3).inputValue(),'3');
+  assert.match(await feedback.innerText(),/90 m vairāk/);
+
+  // The earlier app saved this exact record without a variant ID.
+  await page.evaluate(()=>{
+    const key = learningPrefix+activeId, legacy = JSON.parse(localStorage.getItem(key));
+    delete legacy.weekVariant;
+    localStorage.setItem(key,JSON.stringify(legacy));
+  });
+  const catalog = await page.evaluate(()=>{
+    const layouts = trainingWeeks.map(week=>JSON.stringify([week.days,week.goal,week.lapKm,week.climbA,week.climbB]));
+    for (const week of trainingWeeks) {
+      const km = week.days.reduce((sum,day)=>sum+day[0],0);
+      const climb = week.days.reduce((sum,day)=>sum+day[1],0);
+      if (week.days.length!==6 || km+week.sunday.km!==week.goal.km || climb+week.sunday.climb!==week.goal.climb ||
+          week.lapKm<=0 || week.climbB<=week.climbA) throw Error('Bad training week totals: '+week.id);
+      const solutions = [];
+      const count = (week.goal.km-km)/week.lapKm;
+      for (let b=0;b<=count;b++) {
+        const a = count-b;
+        const values = [week.goal.km-km,week.goal.climb-climb,a,b].map(String);
+        if (assessTrainingWeek(values,week).status==='correct') solutions.push([a,b]);
+      }
+      if (JSON.stringify(solutions)!==JSON.stringify([[week.a,week.b]])) throw Error('Expected one solution: '+week.id);
+    }
+    return {count:trainingWeeks.length,unique:new Set(layouts).size};
+  });
+  assert.ok(catalog.count>=20);
+  assert.equal(catalog.unique,catalog.count);
+
+  const newWeek = panel.getByRole('button',{name:'Jauna treniņu nedēļa',exact:true});
+  const visibleGoal = panel.locator('[data-week-goal]');
+  const activeWeek = ()=>page.evaluate(()=>trainingWeek(activeWork().weekVariant));
+  const readFields = ()=>fields.evaluateAll(inputs=>inputs.map(input=>input.value));
+  const seen = [(await activeWeek()).id];
+  for (let i=1;i<2*catalog.count;i++) {
+    await newWeek.click();
+    assert.deepEqual(await readFields(),['','','','']);
+    assert.equal(await feedback.innerText(),'');
+    const week = await activeWeek();
+    assert.ok(!seen.slice(-10).includes(week.id), 'Repeated one of the ten most recent weeks at position '+i);
+    seen.push(week.id);
+    assert.equal(await visibleGoal.innerText(),week.goal.km+' km un '+week.goal.climb+' m D+');
+    if (i===1) t.diagnostic('Second issued week: '+JSON.stringify(week));
+    if (i===catalog.count-1 || i===catalog.count) {
+      await fields.first().fill(String(week.sunday.km));
+      const pointer = await page.evaluate(()=>JSON.parse(localStorage.getItem(activeKey)).trainingWeek);
+      await page.reload();
+      assert.equal((await activeWeek()).id,week.id);
+      assert.equal(await fields.first().inputValue(),String(week.sunday.km));
+      assert.deepEqual(await page.evaluate(()=>trainingWeekSequence),pointer);
+    }
+    if (week.id===1 && i<catalog.count) {
+      for (const [j,value] of ['12','320','1','3'].entries()) await fields.nth(j).fill(value);
+      await check.click();
+      assert.match(await feedback.innerText(),/Distances mērķis sasniegts.*par 60 m vairāk/s);
+      assert.deepEqual(await graphCoordinates(),[[0,200],[1,260],[2,320],[3,380],[4,440]]);
+      assert.equal(await plot.locator('[data-coordinate]').textContent(),'(3; 380)');
+      await fields.nth(2).fill('2');
+      await fields.nth(3).fill('2');
+      await check.click();
+      assert.match(await feedback.innerText(),/Pareizi!.*54 km un 1000 m D\+/s);
+      assert.equal(await plot.locator('[data-coordinate]').textContent(),'(2; 320)');
+      await checkLayout(page,panel);
+      assert.match(await panel.locator('[data-effort]').innerText(),/64 km-effort/);
+      await save.click();
+      t.diagnostic('Verified 54 km example with five points, (2; 320), +60 m hint and 64 km-effort.');
+    }
+  }
+  for (let offset=0;offset<seen.length;offset+=catalog.count) {
+    assert.equal(new Set(seen.slice(offset,offset+catalog.count)).size,catalog.count);
+  }
+  const lastWeek = await activeWeek();
+  await page.reload();
+  assert.equal((await activeWeek()).id,lastWeek.id);
+  if (await page.locator('#notebook').getAttribute('open')===null) await page.locator('#notebook summary').first().click();
+  const updated = page.locator('#work-list article').filter({hasText:'54 km un 1000 m D+'});
+  await updated.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+  assert.deepEqual(await readFields(),['12','320','2','2']);
+  assert.equal(await visibleGoal.innerText(),'54 km un 1000 m D+');
+  assert.match(await feedback.innerText(),/^Pareizi!/);
+  const old = page.locator('#work-list article').filter({hasText:'60 km un 1200 m D+'}).filter({hasText:'450 m D+'});
+  await old.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+  assert.deepEqual(await readFields(),['12','360','0','3']);
+  assert.equal(await visibleGoal.innerText(),'60 km un 1200 m D+');
   assert.match(await feedback.innerText(),/90 m vairāk/);
   assert.deepEqual(errors,[]);
 });
