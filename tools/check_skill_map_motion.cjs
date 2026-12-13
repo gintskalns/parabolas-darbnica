@@ -10,6 +10,103 @@ const root = path.resolve(__dirname,'..');
 const url = new URL(process.env.WORKSHOP_URL || pathToFileURL(path.join(root,'index.html')));
 url.searchParams.set('analytics','off');
 const skills = vm.runInNewContext(fs.readFileSync(path.join(root,'src/skills/practice-skills.js'),'utf8')+'\npracticeSkills');
+// The approved first-round ratings are independent of number precision and game stages.
+const expectedLevels = {
+  'quadratic.read-roots':2, 'quadratic.discriminant':2, 'quadratic.vertex':3,
+  'quadratic.basket':3, 'quadratic.symmetry':4, 'quadratic.guess':5,
+  'hyperbola.coefficient':1, 'hyperbola.sketch':2, 'hyperbola.asymptotes':3, 'hyperbola.intersections':4,
+  'polynomial.value':2, 'polynomial.roots':3, 'polynomial.multiplicity':4,
+  'polynomial.behavior':4, 'polynomial.construction':6,
+  'rational.denominator-powers':3, 'rational.trip':3, 'rational.tile':4,
+  'rational.roots-and-domain':5, 'rational.printer':5,
+  'running.pace':3, 'running.week':5, 'running.reserve':5, 'running.climb':5, 'running.hill':5
+};
+
+test('Each exercise has a unique ID, link and approved difficulty', () => {
+  assert.equal(new Set(skills.map(skill=>skill.href)).size,skills.length);
+  assert.deepEqual(Array.from(skills,skill=>skill.id).sort(),Object.keys(expectedLevels).sort());
+  for (const skill of skills) assert.equal(skill.difficulty,expectedLevels[skill.id],skill.id);
+});
+
+for (const width of [375,1200]) for (const colorScheme of ['light','dark']) {
+  test('Difficulty filter and exercise labels at '+width+' px '+colorScheme, async t => {
+    const browser = await chromium.launch();
+    t.after(()=>browser.close());
+    const page = await browser.newPage({viewport:{width,height:812},colorScheme});
+    page.setDefaultTimeout(5000);
+    const el = selector => page.locator(selector);
+    const press = key => page.keyboard.press(key);
+    await page.goto(new URL('#prasme=polynomial.value',url).href);
+    assert.equal(await el('html').getAttribute('data-theme'),colorScheme);
+    assert.equal(await el('#poly-practice-formula').innerText(),'f(x) = x³ − x');
+    assert.equal(await el('label[for="poly-answer"]').innerText(),'Cik ir f(−2)?');
+    await el('#poly-answer').fill('−6');
+    await press('Enter');
+    const checkWork = async () => {
+      assert.equal(await el('#poly-answer').inputValue(),'−6');
+      assert.equal(await el('#poly-feedback').innerText(),'Pareizi!');
+      assert.equal(await el('#set-progress').innerText(),'Atrisināti 1 no 4');
+      assert.equal(await el('#poly-next-skill').getAttribute('href'),'#prasme=polynomial.roots');
+    };
+    await checkWork();
+    await el('#skill-picker summary').focus();
+    await press('Enter');
+    const links = el('#skill-picker a:visible');
+    assert.equal(await links.count(),25);
+    for (const selector of ['#practice-type','#poly-type']) {
+      const options = await el(selector+' option').evaluateAll(items=>items.map(o=>[o.value,o.dataset.skill,o.label]));
+      for (const [value,id,label] of options) {
+        const skill = skills.find(s=>s.id===id);
+        assert.equal(skill.exercise,value);
+        assert.ok(label.startsWith(expectedLevels[id]+'/10 '),label);
+        assert.ok((await el('#skill-picker a[href="'+skill.href+'"]').innerText()).startsWith(expectedLevels[id]+'/10 '));
+      }
+    }
+    assert.equal(await el('#practice-type option[value=roots]').getAttribute('data-skill'),'quadratic.read-roots');
+    assert.equal(await el('#poly-type option[value=roots]').getAttribute('data-skill'),'polynomial.roots');
+    assert.deepEqual(await el('option[value=reserve]').evaluateAll(items=>items.map(o=>o.dataset.skill)),['running.reserve','running.reserve']);
+    await press('Tab');
+    assert.equal(await el(':focus').getAttribute('id'),'skill-from');
+    await press('7');
+    assert.equal(await links.count(),0);
+    assert.match(await el('#skill-count').innerText(),/0.*nav vingrinājumu/);
+    await checkWork();
+    await press('Tab');
+    await press('Tab');
+    assert.equal(await el(':focus').getAttribute('id'),'clear-skill-range');
+    await press('Enter');
+    assert.equal(await links.count(),25);
+    await checkWork();
+    await el('#skill-from').selectOption('3');
+    await el('#skill-to').selectOption('3');
+    assert.equal(await links.count(),7);
+    assert.match(await el('#skill-count').innerText(),/7 no 25/);
+    for (const text of await links.allInnerTexts()) assert.match(text,/^3\/10 /);
+    assert.ok(await el('#skill-picker a[href="#prasme=hyperbola.coefficient"]').isHidden());
+    const pace = el('#skill-picker a[href="#prasme=running.pace"]');
+    assert.ok(await pace.isVisible());
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await pace.focus();
+    await press('Enter');
+    await page.waitForURL(new URL('#prasme=running.pace',url).href);
+    for (const reload of [false,true]) {
+      if (reload) await page.reload();
+      await el('#run-pace').waitFor();
+      assert.equal(await el('#practice-title-difficulty').innerText(),'Grūtība 3/10');
+      assert.equal(await el('#practice-title').innerText(),'Pulkstenis rāda ātrumu. Kāds ir temps?');
+    }
+    // Copied from the pre-change page with the original second precision setting.
+    await page.goto(new URL('#prakse=saknes&grutiba=2&seed=3337952279',url).href);
+    await el('#practice-difficulty').waitFor();
+    assert.equal(await el('#practice-difficulty').inputValue(),'2');
+    const formulas = ['−x² + 6x − 9','x² + 3,2x + 3,2','2x² + 2,4x','0,5x² + 2,2x + 2,5'];
+    for (const [i,formula] of formulas.entries()) {
+      await el('#practice-choice').selectOption({index:i});
+      assert.equal(await el('#practice-function').innerText(),'y = '+formula);
+    }
+  });
+}
+
 const targets = {
   'quadratic.discriminant':['Aprēķināt diskriminantu','Diskriminants un sakņu skaits','#student-discriminant'],
   'quadratic.vertex':['Noteikt parabolas virsotnes koordinātas','Atrodi virsotni','#vertex-practice-x'],
@@ -49,7 +146,7 @@ for (const width of [375,1200]) test('Skill links and motion controls at '+width
       assert.equal(skill.name,name);
       await page.goto(new URL(skill.href,url).href);
       // Waiting for focus also waits for hash navigation and the guided view to finish.
-      await page.waitForFunction(text=>document.activeElement?.textContent.trim()===text,heading);
+      await page.waitForFunction(text=>document.activeElement?.firstChild.textContent.trim()===text,heading);
       assert.equal(await family('parabola').getAttribute('aria-pressed'),'true');
       assert.equal(await page.locator('#show-practice').getAttribute('aria-pressed'),'true');
       assert.equal(await page.locator('#practice-type').inputValue(),'roots');
@@ -142,7 +239,10 @@ const skillRoutes = [
   ['#prasme=running.reserve','polynomial','reserve','Kurā kilometrā Matīss ir priekšā plānam?'],
   ['#prasme=running.climb','rational','climb','Kāds temps vajadzīgs pēc kāpuma?'],
   ['#prasme=running.week','linear','week','Saliec Matīsa treniņu nedēļu'],
-  ['#prasme=running.hill','parabola','hill','Kur palika kāpuma metri?']
+  ['#prasme=running.hill','parabola','hill','Kur palika kāpuma metri?'],
+  ['#prasme=quadratic.guess','parabola','roots','Uzmini formulu pēc grafika'],
+  ['#prasme=quadratic.basket','parabola','roots','Iemet bumbu grozā'],
+  ['#prasme=quadratic.symmetry','parabola','symmetry','Simetrijas ass un zīmju intervāli']
 ];
 
 for (const width of [375,1200]) test('Choose a skill across families at '+width+' px', async t => {
@@ -161,12 +261,16 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
     else { await summary.focus(); await page.keyboard.press('Enter'); }
   }
   async function verifyRoute(view, [fragment,family,type,title]) {
-    await view.waitForFunction(text=>document.activeElement?.textContent.trim()===text,title);
+    await view.waitForFunction(text=>document.activeElement?.firstChild.textContent.trim()===text,title);
     assert.equal(new URL(view.url()).hash,fragment);
     assert.equal(await view.locator('.family-picker button[value="'+family+'"]').getAttribute('aria-pressed'),'true');
     assert.equal(await view.locator('#show-practice').getAttribute('aria-pressed'),'true');
     const selector = view.locator(family==='polynomial' && type!=='reserve'?'#poly-type':'#practice-type');
     assert.equal(await selector.inputValue(),type);
+    const skill = skills.find(item=>item.href===fragment);
+    const level = view.locator('#'+skill.target+'-difficulty');
+    assert.ok(await level.isVisible(),fragment);
+    assert.equal(await level.innerText(),'Grūtība '+expectedLevels[skill.id]+'/10');
     const heading = view.locator(':focus');
     assert.ok(await heading.isVisible());
     assert.ok(await heading.evaluate(el=>{const box=el.getBoundingClientRect();return box.top>=-1 && box.bottom<=innerHeight+1;}));
@@ -185,7 +289,7 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
     skillRoutes.map(([href])=>href).sort());
   const familyNames = {linear:'Lineārā funkcija',parabola:'Parabola', hyperbola:'Hiperbola', polynomial:'Polinoms', rational:'Racionāla funkcija'};
   for (const [index,skill] of skills.entries()) {
-    const name = familyNames[skill.family] + ' · ' + skill.name;
+    const name = expectedLevels[skill.id] + '/10 ' + familyNames[skill.family] + ' · ' + skill.name;
     const link = menu.getByRole('link',{name,exact:true});
     assert.equal(await links.nth(index).innerText(),name);
     assert.equal(await link.getAttribute('href'),skill.href);
@@ -276,7 +380,7 @@ for (const width of [375,1200]) test('Follow the five rational skills at '+width
   await page.goto(new URL(routes[0][0],url).href);
   await arrived(0);
   await menu.locator('summary').click();
-  const links = menu.getByRole('link',{name:/^Racionāla funkcija · /});
+  const links = menu.getByRole('link',{name:/^\d+\/10 Racionāla funkcija · /});
   assert.deepEqual(await links.evaluateAll(items => items.map(a => a.hash)),routes.map(([hash]) => hash));
   await menu.locator('summary').click();
   assert.ok(await next('powers').isHidden());

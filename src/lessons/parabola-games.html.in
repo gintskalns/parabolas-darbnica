@@ -1,6 +1,6 @@
 <dialog id="guess-lesson" class="parabola-game" aria-labelledby="guess-title">
-  <h2 id="guess-title">Uzmini formulu pēc grafika</h2>
-  <label>Līmenis <select id="guess-level"><option>1. līmenis · a = ±1</option><option>2. līmenis · a = ±2</option></select></label>
+  <h2 id="guess-title" tabindex="-1">Uzmini formulu pēc grafika</h2>
+  <label>Spēles līmenis <select id="guess-level"><option>1. līmenis · a = ±1</option><option>2. līmenis · a = ±2</option></select></label>
   <div id="guess-help"></div>
   <svg class="game-graph" viewBox="0 0 350 280" role="img" aria-label="Parabola ar atzīmētu virsotni un vēl vienu punktu">
     <defs><clipPath id="guess-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
@@ -19,8 +19,8 @@
   <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
 </dialog>
 <dialog id="basket-lesson" class="parabola-game" aria-labelledby="basket-title">
-  <h2 id="basket-title">Iemet bumbu grozā</h2>
-  <label for="basket-level">Līmenis</label>
+  <h2 id="basket-title" tabindex="-1">Iemet bumbu grozā</h2>
+  <label for="basket-level">Spēles līmenis</label>
   <select id="basket-level"><option>1</option><option>2</option><option>3</option></select>
   <p id="basket-target"></p>
   <svg class="game-graph" viewBox="0 0 350 280" role="img" aria-label="Metiena laukums ar sākumpunktu un grozu">
