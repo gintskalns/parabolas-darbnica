@@ -1,7 +1,60 @@
 <section class="card application-card rational-practice" id="trip-practice" aria-labelledby="practice-title" hidden>
   <p>Autobusa noma visai grupai maksā 120 €. Šo summu skolēni sadala vienādi, un katrs vēl maksā 4 € par muzeja biļeti. Cik skolēniem jābrauc, lai katrs kopā maksātu tieši 10 €?</p>
+  <template id="trip-guide">
+    <details id="trip-hint">
+      <summary>Špikeris</summary>
+      <p><strong>Kā rodas formula?</strong> Ar x apzīmējam skolēnu skaitu, ar y — viena skolēna kopējo maksu eiro.</p>
+      <ol class="example-steps">
+        <li><strong>Sadali autobusa nomu.</strong> Visa grupa kopā maksā <span data-trip="bus"></span> €. Ja brauc x skolēni, katra daļa ir <span class="example-math" data-trip="share"></span> €. Jo vairāk braucēju, jo mazāka šī daļa.</li>
+        <li><strong>Pieskaiti biļeti.</strong> Katram vajag savu biļeti par <span data-trip="ticket"></span> €. Šī maksa paliek tā pati neatkarīgi no grupas lieluma.</li>
+        <li><strong>Saskaiti abas izmaksas.</strong> Maksa vienam skolēnam ir viņa daļa par autobusu un viņa biļetes cena.
+          <div class="formula"><math displaystyle="true"><mi>y</mi><mo>=</mo><mfrac><mn data-trip="bus"></mn><mi>x</mi></mfrac><mo>+</mo><mn data-trip="ticket"></mn></math></div>
+        </li>
+      </ol>
+      <p><strong>Ko nozīmē «tieši <span data-trip="cost"></span> €»?</strong> Aizstāj y ar <span data-trip="cost"></span>. Vispirms atņem biļetes cenu, lai uzzinātu, cik katrs maksā par autobusu.</p>
+      <div class="trip-equality"><math displaystyle="true"><mfrac><mn data-trip="bus"></mn><mi>x</mi></mfrac><mo>+</mo><mn data-trip="ticket"></mn><mo>=</mo><mn data-trip="cost"></mn></math></div>
+      <details>
+        <summary>Cits piemērs</summary>
+        <p>Citā ekskursijā autobuss maksā 90 €, biļete 2 €, un katram jāmaksā tieši 8 €.</p>
+        <ol class="example-steps">
+          <li>Autobusam no katra paliek <span class="example-math">8 − 2 = 6 €.</span></li>
+          <li>Grupas lielumu iegūst, kopējo nomu dalot ar viena skolēna daļu. <span class="example-math">90 ÷ 6 = 15</span> skolēni.</li>
+          <li>Pārbaudi maksu. <span class="example-math">90 ÷ 15 + 2 = 8 €.</span></li>
+        </ol>
+      </details>
+      <details><summary>Šī uzdevuma aprēķins</summary><ol id="trip-worked-steps" class="example-steps"></ol></details>
+    </details>
+    <details id="trip-preview">
+      <summary>Aplūkot grafiku</summary>
+      <p>Katrs punkts rāda, cik maksā viens skolēns, ja grupā ir x skolēni. Skolēnu skaits ir vesels skaitlis, tāpēc punktus nesavienojam.</p>
+      <figure>
+        <figcaption><span class="trip-line-key" aria-hidden="true"></span> Pārtrauktā līnija rāda prasīto cenu <strong data-trip="target"></strong>.</figcaption>
+        <svg viewBox="0 0 350 280" role="img" aria-labelledby="trip-preview-title" aria-describedby="trip-preview-tip trip-price">
+          <title id="trip-preview-title">Maksa vienam skolēnam atkarībā no skolēnu skaita</title>
+          <g id="trip-preview-grid"></g>
+          <g id="trip-preview-axes" fill="var(--axis-label)" font-size="16"></g>
+          <g id="trip-preview-points"></g>
+          <g id="trip-selection" font-size="16"></g>
+        </svg>
+      </figure>
+      <label class="fit-choice"><input type="checkbox" id="trip-full" autocomplete="off"> Rādīt arī grupas ar 1–9 skolēniem</label>
+      <p id="trip-preview-tip">Izvēlies punktu vai pārvieto slīdni. Kurš punkts atrodas uz pārtrauktās līnijas?</p>
+      <label for="trip-count">Skolēnu skaits <strong id="trip-count-label"></strong></label>
+      <input id="trip-count" type="range" min="10" max="30" step="1" value="10" autocomplete="off" aria-describedby="trip-price">
+      <div id="trip-price" aria-live="polite" aria-atomic="true"></div>
+      <button type="button" class="work-button" id="trip-show-solution">Parādīt risinājumu grafikā</button>
+    </details>
+    <details id="trip-discussion">
+      <summary>Pārrunājiet klasē</summary>
+      <p>Ja 5 skolēnu vietā brauc 10, vai arī kopējā maksa vienam skolēnam samazinās uz pusi?</p>
+      <details><summary>Pamatojums</summary>
+        <p>Uz pusi samazinās viena skolēna daļa par autobusu. Biļetes cena nemainās.</p>
+        <p data-trip="five"></p><p data-trip="ten"></p>
+      </details>
+    </details>
+  </template>
   <form>
-    <label for="trip-size">Skolēnu skaits</label>
+    <label for="trip-size">Tava atbilde · skolēnu skaits</label>
     <input id="trip-size" type="text" inputmode="numeric" maxlength="128" autocomplete="off">
     <button type="submit" class="primary-action">Pārbaudīt</button>
   </form>
@@ -12,6 +65,18 @@
       <li>No katra skolēna maksājuma autobusam paliek 10 − 4 = 6 €.</li>
       <li>Lai samaksātu par autobusu, jābrauc 120 ÷ 6 = 20 skolēniem.</li>
     </ol>
+    <h3 id="trip-bonus-title"></h3>
+    <details id="trip-limit-help" data-guided>
+      <summary>Špikeris · ko nozīmē «vismaz»?</summary>
+      <p>Tagad meklē mazāko grupu, kurai pietiek ar norādīto naudu. Katrs drīkst maksāt arī mazāk. Atņem biļetes cenu no atļautās summas un aprēķini, cik skolēnu vajag, lai segtu visu autobusa nomu.</p>
+      <p>Ja dalījums nav vesels skaitlis, noapaļo uz augšu. Ar vienu skolēnu mazāk naudas autobusam nepietiktu.</p>
+      <details><summary>Papilduzdevuma aprēķins</summary><ol id="trip-limit-steps" class="example-steps"></ol></details>
+      <details>
+        <summary>Salīdzini divus budžetus</summary>
+        <p>Ja autobuss maksā 120 €, biļete 4 € un katrs var maksāt līdz 11 €, salīdzini 17 un 18 skolēnu grupas. Pirmajā katram jāmaksā aptuveni 11,06 €, otrajā aptuveni 10,67 €. Tāpēc vajag vismaz 18 skolēnus.</p>
+        <p>Ja autobuss maksā 150 €, biļete 3 € un katrs var maksāt līdz 10 €, autobusam paliek 7 € no katra. Ar 21 skolēnu nepietiek, jo 21 × 7 = 147 €. Ar 22 pietiek, jo 22 × 7 = 154 €.</p>
+      </details>
+    </details>
     <figure>
       <p class="formula" id="trip-equation"></p>
       <svg viewBox="0 0 350 280" role="img" aria-labelledby="trip-graph-title trip-reading">

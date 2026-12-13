@@ -196,8 +196,51 @@ test('Exact formulas, a reflected pair, shifted roots and an asymmetric hill',as
   }
   await page.keyboard.press('Escape');
   await page.goto(url+'#prasme=rational.roots-and-domain');
+  const openDomainSteps = async row=>{
+    await start(row);
+    await l('#practice-solution > summary').click();
+    await l('#practice-key strong').first().waitFor();
+    const steps = await l('#practice-key').innerText();
+    // Unicode letters matter here: the u in "sakņu" belongs to a Latvian word.
+    const text = steps+' '+await l('#slant-controls').textContent()+' '+await l('[data-reference=domain]').textContent();
+    assert.doesNotMatch(text,/(?<!\p{L})[uk](?!\p{L})|undefined|NaN|likvidē saucēju|izslēdz saucēja nulli/u);
+    return steps;
+  };
+  const worked = await openDomainSteps(['domain',-4]);
+  assert.match(worked,/x ≠ 0/);
+  assert.ok(worked.includes('x · x − x · (4/x) = 0 · x'));
+  assert.ok(worked.includes('x · (4/x) = 4 · (x/x) = 4 · 1 = 4'));
+  assert.match(worked,/y = −2 − 4\/\(−2\) = −2 \+ 2 = 0/);
+  assert.match(worked,/y = 2 − 4\/2 = 2 − 2 = 0/);
+  const fine = l('#domain-fine-grid');
+  const gridLines = ()=>l('#practice-grid').evaluate(grid=>{
+    const visible = [...grid.children].filter(line=>getComputedStyle(line).display!=='none' && getComputedStyle(line).visibility==='visible');
+    return ['x','y'].map(axis=>visible.filter(line=>line.getAttribute(axis+'1')===line.getAttribute(axis+'2')).length);
+  });
+  assert.equal(await fine.isChecked(),false);
+  assert.deepEqual(await gridLines(),[17,17]);
+  await fine.tap();
+  assert.deepEqual(await gridLines(),[33,33]);
+  assert.match(await l('#practice-scale').innerText(),/0,5/);
+  await l('#show-slant').check();
+  await l('#practice-show-grid').uncheck();
+  assert.equal(await fine.isDisabled(),true);
+  assert.deepEqual(await gridLines(),[0,0]);
+  assert.equal(await l('#slant-line').getAttribute('visibility'),'visible');
+  await l('#practice-show-grid').check();
+  assert.deepEqual(await gridLines(),[33,33]);
+  assert.equal(await l('#practice-key').innerText(),worked);
+  assert.match(await openDomainSteps(['domain',-64,2]),/x = 2 − 8 = −6/);
+  assert.deepEqual(await gridLines(),[49,49]);
+  await fine.press('Space');
+  assert.deepEqual(await gridLines(),[25,25]);
+  const none = await openDomainSteps(['domain',4,-1]);
+  assert.ok(none.includes('(x + 1)² = −4') && none.includes('reālu sakņu nav'));
+  assert.equal(await l('#practice-marks text').count(),0);
   for (const [h,roots] of [[1,'−1; 3'],[2,'0; 4']]) {
-    await start(['domain',-4,h]);
+    const steps = await openDomainSteps(['domain',-4,h]);
+    assert.equal(await l('#domain-denominator').textContent(),'x − '+h);
+    assert.ok(steps.includes('x ≠ '+h) && steps.includes('(x − '+h+')² = 4'));
     await l('#practice-answer').fill(roots);
     await l('#excluded-answer').fill('0');
     await l('#practice-check').click();
@@ -227,8 +270,18 @@ test('Exact formulas, a reflected pair, shifted roots and an asymmetric hill',as
   assert.equal(await l('#printer-marks .example-point-label').textContent(),'(24; 6)');
   await start(['hill',3,10]);
   const hill = l('#run-hill');
+  await hill.locator('#hill-hint > summary').click();
+  await hill.locator('#hill-worked > summary').click();
+  assert.match(await hill.locator('#hill-worked').innerText(),/390 − 380 = 10 m.*380 − 300 = 80 m.*90 ÷ 3000 × 100 = 3 %/s);
+  await hill.locator('#hill-preview > summary').click();
+  await hill.locator('#hill-count').fill('3');
+  assert.match(await hill.locator('figcaption').innerText(),/h\(3\).*390 m/);
+  await hill.locator('#hill-compare').click();
+  await hill.locator('#hill-height').fill('40');
+  assert.match(await hill.locator('figcaption').innerText(),/340 m.*2 %/s);
   for (const [i,v] of [3,390,90,10,80,4.5].entries()) await hill.locator('[data-answer]').nth(i).fill(String(v));
   await hill.locator('[type=submit]').click();
+  assert.ok(await hill.locator('#hill-count').isVisible());
   assert.match(await hill.locator('[data-feedback]').innerText(),/Nepareizi/);
   await hill.locator('[data-answer]').last().fill('3');
   await hill.locator('[type=submit]').click();
@@ -247,11 +300,43 @@ test('Inspect candidate points and compare the two simple and two double roots',
   await page.goto(url+'#prasme=polynomial.roots');
   const l = s=>page.locator(s);
   const check = l('#poly-value-form button');
+  const steps = l('#poly-class .poly-root-steps');
+  const grid = l('#poly-show-grid'), fine = l('#poly-fine-grid');
+  const minor = l('#poly-grid .plot-grid-minor').first();
+  assert.ok(await grid.isChecked() && !(await fine.isChecked()));
+  assert.equal(await minor.evaluate(line=>getComputedStyle(line).display),'none');
+  assert.deepEqual(await l('#poly-axes [data-axis=x]').allTextContents(),['−4','−3','−2','−1','0','1','2','3','4']);
+  await l('#poly-class summary').last().press('Enter');
+  assert.deepEqual(await steps.locator('tbody td:first-child').allTextContents(),[
+    'f(−1) = (−1)³ − (−1) = −1 + 1 = 0','f(0) = 0³ − 0 = 0 + 0 = 0',
+    'f(1) = 1³ − 1 = 1 − 1 = 0','f(2) = 2³ − 2 = 8 − 2 = 6'
+  ]);
+  assert.deepEqual(await steps.locator('tbody strong').allTextContents(),['Ir sakne','Ir sakne','Ir sakne','Nav sakne']);
+  await fine.tap();
+  assert.ok(await steps.isVisible());
+  assert.notEqual(await minor.evaluate(line=>getComputedStyle(line).display),'none');
+  // Compare the rendered grid spacing to one unit on each labelled axis.
+  for (const axis of ['x','y']) {
+    const spacing = await l('#poly-grid').evaluate((group,axis)=>{
+      const position = node=>node.getBoundingClientRect()[axis];
+      const labels = group.ownerSVGElement.querySelectorAll('[data-axis="'+axis+'"]');
+      const unit = Math.abs(position(labels[1])-position(labels[0]));
+      const lines = [...group.children].filter(line=>line.getAttribute(axis+'1')===line.getAttribute(axis+'2'));
+      return lines.slice(1).map((line,i)=>Math.abs(position(line)-position(lines[i]))/unit);
+    },axis);
+    assert.ok(spacing.length>0 && spacing.every(n=>Math.abs(n-0.5)<0.001));
+  }
   await l('#poly-choice').selectOption({index:1});
   const candidates = l('#poly-root-choices input');
   await candidates.nth(1).check();
   await check.click();
   await l('#poly-inspect button').nth(1).tap();
+  await grid.press('Space');
+  assert.ok(await fine.isDisabled());
+  assert.equal(await minor.evaluate(line=>getComputedStyle(line).visibility),'hidden');
+  assert.ok(await l('#poly-axes').isVisible() && await l('#poly-curve').isVisible());
+  await grid.press('Space');
+  assert.equal(await minor.evaluate(line=>getComputedStyle(line).visibility),'visible');
   assert.equal(await l('#poly-inspect p').innerText(),'(−1; −3)');
   assert.ok(await candidates.nth(1).isChecked());
   await candidates.nth(1).uncheck();
@@ -261,6 +346,8 @@ test('Inspect candidate points and compare the two simple and two double roots',
   await l('#poly-class summary').first().press('Enter');
   assert.match(await l('#poly-class').innerText(),/f\(0\) = 0/);
   await l('#poly-type').selectOption('behavior');
+  assert.ok(await l('#poly-grid-controls').isHidden());
+  assert.equal(await steps.count(),0);
   const groups = l('#poly-predictions fieldset');
   const checked = [];
   // The initial quartet consists of cubics. Find the controls in the other three.

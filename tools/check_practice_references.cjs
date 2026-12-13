@@ -36,11 +36,32 @@ for (const width of [375,1200]) test('Practice reference cards at '+width+' px',
     if (await card.evaluate(e=>e.open)) await summary.click();
     if (width===375) await summary.tap();
     else { await summary.focus(); await page.keyboard.press('Enter'); }
+    let example = card;
     if (await card.getAttribute('data-reference')==='domain') {
-      const example = card.locator('details');
-      if (!await example.evaluate(e=>e.open)) await example.locator('summary').click();
+      example = card.locator('#domain-example');
+      const current = card.locator('#domain-rewrite'), comparison = card.locator('#domain-comparison');
+      const expand = async section=>{
+        if (await section.evaluate(e=>e.open)) return;
+        const toggle = section.locator(':scope > summary');
+        if (width===375) await toggle.tap();
+        else await toggle.press('Enter');
+      };
+      await expand(example);
+      assert.match(await example.innerText(),/y = x \+ 4/);
+      assert.equal(await example.locator('ol').first().locator('li').count(),4);
+      // Check the numerator and denominator separately, including the factor of one.
+      const fractions = section=>section.locator('mfrac').evaluateAll(nodes=>nodes.map(node=>
+        [...node.children].map(term=>term.textContent.replace(/\s/g,''))));
+      assert.deepEqual(await fractions(example),[['x−5','x−5'],['x−5','x−5'],['(x−5)(x+4)','x−5']]);
+      assert.equal(await current.evaluate(e=>e.open),false);
+      await expand(current);
+      assert.deepEqual(await fractions(current),[['4','x'],['x','x'],['x²','x'],['x²','x'],['4','x'],
+        ['x²−4','x'],['x²−2²','x'],['(x−2)(x+2)','x']]);
+      assert.equal(await comparison.locator('table').isVisible(),false);
+      await expand(comparison);
+      assert.deepEqual(await comparison.locator('td').allTextContents(),['−2 un 2','−4','0','5']);
     }
-    const steps = card.locator('ol').last().locator('li');
+    const steps = example.locator('ol').last().locator('li');
     assert.equal(await steps.count(),expectedSteps.length);
     for (const [i, expected] of expectedSteps.entries()) {
       assert.ok(await steps.nth(i).isVisible());

@@ -7,12 +7,10 @@ function describePrinter(row,panel,help) {
   const lines = ['Stundā abi paveic 1/'+T+' darba, pirmais — 1/'+a+'.',
     'Otrais paveic 1/'+T+' − 1/'+a+' = 1/'+b+' darba stundā. Tātad vajag '+b+' h.'];
   setSteps('printer',lines);
-  lessonHelp(help,'Cik lielu pasūtījuma daļu stundā paveic abi? Cik no tās paveic pirmais?',
-    'Ja abi drukā 3 h, bet pirmais viens pats 12 h, otrs stundā paveic 1/3 − 1/12 = 1/4 darba.',
-    'Kāpēc koplaiks ir mazāks par katru individuālo laiku?',
-    'Abu darba ātrumi saskaitās. Piemēram, 1/6 + 1/12 = 1/4 un 1/8 + 1/24 = 1/6. Lielāks ātrums nozīmē īsāku laiku.',
-    lines.join(' '));
-  panel.querySelector('.formula').textContent = 'y = '+a+'x/(x + '+a+'), x > 0';
+  help.replaceChildren(document.getElementById('printer-guide').content.cloneNode(true));
+  explainPrinterRates(row,help);
+  setupPrinterPreview(row,help);
+  panel.querySelector('#printer-result .formula').textContent = 'y = '+a+'x/(x + '+a+'), x > 0';
   panel.querySelector('#printer-reading').textContent = 'Punkts ('+b+'; '+T+') rāda otrā printera laiku '+b+' h un koplaiku '+T+' h.';
   document.getElementById('printer-rates').replaceChildren(...[a,b].map((time,i)=>{
     const label = document.createElement('label'), bar = document.createElement('progress');
@@ -21,6 +19,87 @@ function describePrinter(row,panel,help) {
     label.append((i?'Otrais':'Pirmais')+' · 1/'+time+' darba stundā ',bar);
     return label;
   }));
+}
+function explainPrinterRates([first,together],help) {
+  const second = printerTime([first,together]);
+  // All exercise times are whole hours. Start with the smallest shared denominator.
+  let common = first;
+  while (common%together) common += first;
+  const bothParts = common/together, firstParts = common/first;
+  const values = {
+    first, firstTime:first+' h', bothTime:together+' h', firstRate:'1/'+first, bothRate:'1/'+together,
+    common:'Mazākais pozitīvais veselais skaitlis, kas dalās gan ar '+together+', gan ar '+first+', ir '+common+'.',
+    check:'Ja otrais viens pats drukā '+second+' h, tad '+together+' stundās pirmais izdrukā '+together+'/'+first+
+      ' un otrais '+together+'/'+second+' no pasūtījuma. Kopā iegūst visu pasūtījumu.',
+    equal:'Ja katram atsevišķi vajag '+first+' h, tad kopā vajag '+exampleNumber(first/2)+' h.'
+  };
+  for (const field of help.querySelectorAll('[data-print]')) field.textContent = values[field.dataset.print];
+  // Use the same stacked fractions as the rational-function reference card.
+  const formula = (id,...parts)=>help.querySelector('#printer-'+id).append(domainFormula(...parts));
+  formula('equation',[1,first],'+',[1,'x'],'=',[1,together]);
+  formula('example-rate',[1,3],'−',[1,12],'=',[3,12],'=',[1,4]);
+  formula('difference',[1,'x'],'=',[1,together],'−',[1,first]);
+  for (const time of [together,first]) {
+    const multiplier = common/time;
+    if (multiplier>1) formula('conversion',[1,time],'=',['1 · '+multiplier,time+' · '+multiplier],'=',[multiplier,common]);
+  }
+  const difference = bothParts-firstParts;
+  formula('rate',[1,'x'],'=',[bothParts,common],'−',[firstParts,common],'=',[difference,common]);
+  if (difference>1) formula('rate',[difference,common],'=',[1,second]);
+  formula('duration','x','=','1','÷',[1,second],'=',second+' h');
+  formula('check-rate',[together,first],'+',[together,second],'=','1');
+  formula('graph-rates',[1,'y'],'=',[1,first],'+',[1,'x']);
+  const denominator = first+'x';
+  formula('graph-sum',['x',denominator],'+',[first,denominator],'=',['x + '+first,denominator]);
+  formula('graph-time','y','=',[denominator,'x + '+first]);
+}
+function setupPrinterPreview(row,help) {
+  const [first,together] = row, answer = printerTime(row);
+  const start = first===answer ? first/2 : first;
+  const svg = help.querySelector('#printer-preview svg');
+  const slider = help.querySelector('#printer-count'), marker = help.querySelector('#printer-selection');
+  const reveal = help.querySelector('#printer-show-solution');
+  const xStep = Math.ceil(Math.max(2*first,1.35*answer)/5);
+  const axes = drawExampleAxes('printer-preview',{...rationalStories.printers.axes,separateUnits:true,
+    xStep,xMax:xStep*5,yMax:first+1,yStep:Math.ceil(first/6)});
+  const {plotX,plotY,xMax} = axes;
+  slider.max = String(xMax);
+  drawPrinterCurve(help.querySelector('#printer-preview-curve'),axes,first);
+  help.querySelector('#printer-preview-grid').append(svgElement('line',{
+    x1:plotX(0),x2:plotX(xMax),y1:plotY(together),y2:plotY(together),
+    stroke:'var(--hyperbola)','stroke-width':2,'stroke-dasharray':'6 4'}));
+  function select(hours) {
+    slider.value = String(hours);
+    const x = slider.valueAsNumber, y = first*x/(first+x);
+    const px = plotX(x), py = plotY(y), solved = x===answer;
+    const rounded = Number(y.toFixed(2));
+    const xText = exampleNumber(x), yText = exampleNumber(rounded);
+    marker.replaceChildren(svgElement('line',{x1:px,x2:px,y1:py,y2:plotY(0),
+      stroke:'var(--point-blue)','stroke-width':1.5,'stroke-dasharray':'3 3'}));
+    // Keep the label on the clear side of the rising curve, inside the plot.
+    const left = px>=plotX(xMax/2), nearBottom = py>plotY(0)-30;
+    let labelY = left ? py-14 : Math.min(py+23,plotY(0)-7);
+    const targetY = plotY(together);
+    if (labelY>targetY-6 && labelY<targetY+19) labelY = left ? targetY-6 : targetY+19;
+    drawExamplePoint(marker,px,py,'('+xText+'; '+yText+')',
+      {dx:left?-9:nearBottom?26:9,dy:labelY-py,anchor:left?'end':'start'});
+    help.querySelector('#printer-count-label').textContent = xText+' h';
+    slider.setAttribute('aria-valuetext',xText+' h');
+    const sign = y===rounded ? ' = ' : ' ≈ ';
+    help.querySelector('#printer-total').textContent =
+      'Abi kopā · y'+sign+yText+' h\n'+first+' · '+xText+' ÷ ('+xText+' + '+first+')'+sign+yText+' h'+
+      (solved?'\nLai abi darbu paveiktu '+together+' stundās, otrajam vienam pašam vajag '+answer+' h.':'');
+    reveal.textContent = solved ? 'Atgriezties pie sākuma punkta' : 'Parādīt risinājumu grafikā';
+  }
+  // Taps and keyboard input share the same half-hour steps. Neither submits the form.
+  svg.addEventListener('click',event=>{
+    const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    if (point.x<plotX(0) || point.x>plotX(xMax) || point.y<plotY(axes.yMax) || point.y>plotY(0)) return;
+    select((point.x-plotX(0))/(plotX(1)-plotX(0)));
+  });
+  slider.addEventListener('input',()=>select(slider.valueAsNumber));
+  reveal.addEventListener('click',()=>select(slider.valueAsNumber===answer?start:answer));
+  select(start);
 }
 function assessPrinterTime(answer,row=storyPools.printer[0]) {
   const [a,T] = row, secondPrinterHours = printerTime(row);

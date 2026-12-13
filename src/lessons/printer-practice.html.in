@@ -1,6 +1,86 @@
 <section class="card application-card rational-practice" id="printer-practice" aria-labelledby="practice-title" hidden>
   <p>Pirmais printeris viens pats pasūtījumu izdrukā 6 stundās. Abi printeri kopā to pabeidz tieši 4 stundās. Cik stundās otrais printeris viens pats izdrukātu visu pasūtījumu?</p>
   <p class="hint">Abi drukā vienmērīgi, un darbu var sadalīt.</p>
+  <template id="printer-guide">
+    <details id="printer-hint">
+      <summary>Špikeris</summary>
+      <p><strong>Kā rodas vienādojums?</strong> Visu pasūtījumu apzīmējam ar 1. Ja darbu sadala vienādās daļās pa stundām, var salīdzināt, cik katrs paveic vienā stundā.</p>
+      <ol class="example-steps">
+        <li><strong>Pirmais printeris.</strong> Viss darbs aizņem <span data-print="firstTime"></span>. Vienā stundā tas izdrukā <span data-print="firstRate"></span> no pasūtījuma.</li>
+        <li><strong>Otrais printeris.</strong> Ar x apzīmējam stundu skaitu, kas tam vajadzīgs vienam pašam. Stundā tas izdrukā 1/x no pasūtījuma.</li>
+        <li><strong>Abi kopā.</strong> Pasūtījums ir gatavs pēc <span data-print="bothTime"></span>. Tātad abi vienā stundā izdrukā <span data-print="bothRate"></span> no visa darba. Tā kā printeri strādā vienlaikus, abu paveiktās daļas saskaita.</li>
+      </ol>
+      <div id="printer-equation" class="formula"></div>
+      <p>Lai atrastu otrā printera daļu, no abu kopā paveiktās daļas atņem pirmā printera daļu.</p>
+      <details>
+        <summary>Cits piemērs</summary>
+        <p>Citā drukātavā pirmais printeris viens pats darbu paveic 12 stundās, bet abi kopā to paveic 3 stundās.</p>
+        <ol class="example-steps">
+          <li>Stundā abi izdrukā 1/3 pasūtījuma, pirmais izdrukā 1/12.</li>
+          <li>Viena trešdaļa ir četras divpadsmitdaļas. Atņem pirmā printera daļu.
+            <div id="printer-example-rate"></div>
+          </li>
+          <li>Otrais printeris stundā izdrukā ceturtdaļu pasūtījuma. Visam pasūtījumam tam vajag 4 stundas.</li>
+        </ol>
+      </details>
+      <details id="printer-worked">
+        <summary>Šī uzdevuma aprēķins</summary>
+        <ol class="example-steps">
+          <li><strong>Atrodi otrā printera daļu stundā.</strong>
+            <div id="printer-difference"></div>
+          </li>
+          <li><strong>Izveido kopīgu saucēju.</strong> <span data-print="common"></span> Reizini katras daļas skaitītāju un saucēju ar vienu un to pašu skaitli.
+            <div id="printer-conversion"></div>
+          </li>
+          <li><strong>Atņem skaitītājus.</strong> Saucēju atstāj nemainīgu.
+            <div id="printer-rate"></div>
+          </li>
+          <li><strong>Aprēķini laiku.</strong> Visu darbu dali ar daļu, ko otrais printeris paveic stundā.
+            <div id="printer-duration"></div>
+          </li>
+          <li><strong>Pārbaudi.</strong> <span data-print="check"></span>
+            <div id="printer-check-rate"></div>
+          </li>
+        </ol>
+      </details>
+    </details>
+    <details id="printer-preview">
+      <summary>Aplūkot grafiku</summary>
+      <p>Uz x ass nolasi, cik stundās pasūtījumu izdrukātu otrais printeris viens pats. Uz y ass nolasi, cik stundās to paveiktu abi kopā.</p>
+      <details id="printer-graph-formula">
+        <summary>Kā iegūst grafika formulu?</summary>
+        <p>Ja abu kopīgais darba laiks ir y stundas, tad stundā abi paveic 1/y darba. Saskaiti abu printeru stundā paveiktās daļas.</p>
+        <div id="printer-graph-rates"></div>
+        <p>Pirmajai daļai skaitītāju un saucēju reizini ar x, otrajai ar <span data-print="first"></span>. Tad saskaiti skaitītājus.</p>
+        <div id="printer-graph-sum"></div>
+        <p>Lai no vienā stundā paveiktās daļas iegūtu stundu skaitu, apgriez daļas abās vienādības pusēs. Laiks ir pozitīvs, tāpēc x &gt; 0 un y &gt; 0.</p>
+        <div id="printer-graph-time"></div>
+      </details>
+      <figure>
+        <figcaption><span class="trip-line-key" aria-hidden="true"></span> Pārtrauktā līnija rāda doto abu printeru kopīgo laiku <strong data-print="bothTime"></strong>.</figcaption>
+        <svg viewBox="0 0 350 280" role="img" aria-labelledby="printer-preview-title" aria-describedby="printer-preview-tip printer-total">
+          <title id="printer-preview-title">Abu printeru darba laiks atkarībā no otrā printera darba laika</title>
+          <g id="printer-preview-grid"></g>
+          <g id="printer-preview-axes" fill="var(--axis-label)" font-size="16"></g>
+          <g id="printer-preview-curve"></g>
+          <g id="printer-selection" font-size="16"></g>
+        </svg>
+      </figure>
+      <p id="printer-preview-tip">Izvēlies punktu grafikā vai pārvieto slīdni pa pusstundai. Kur līkne šķērso pārtraukto līniju?</p>
+      <label for="printer-count">Otrais printeris viens pats <strong id="printer-count-label"></strong></label>
+      <input id="printer-count" type="range" min="0.5" step="0.5" autocomplete="off" aria-describedby="printer-total">
+      <div id="printer-total" aria-live="polite" aria-atomic="true"></div>
+      <button type="button" class="work-button" id="printer-show-solution">Parādīt risinājumu grafikā</button>
+    </details>
+    <details id="printer-discussion">
+      <summary>Pārrunājiet klasē</summary>
+      <p>Kāpēc abi printeri kopā darbu paveic ātrāk nekā katrs atsevišķi? Kas notiktu, ja abi būtu vienādi ātri?</p>
+      <details><summary>Pamatojums</summary>
+        <p>Katru stundu abi kopā izdrukā vairāk nekā katrs atsevišķi. Ja abi ir vienādi ātri, katrs izdrukā pusi pasūtījuma un darba laiks samazinās uz pusi.</p>
+        <p data-print="equal"></p>
+      </details>
+    </details>
+  </template>
   <form id="printer-time-form">
     <label for="printer-hours">Otrā printera laiks vienatnē (h)</label>
     <input id="printer-hours" type="text" inputmode="decimal" maxlength="128" autocomplete="off">

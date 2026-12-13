@@ -71,6 +71,18 @@ const polynomialExercise = (() => {
  const worked = document.getElementById('poly-worked');
  const points = document.getElementById('poly-points');
  const graph = panel.querySelector('svg');
+ const gridControls = document.getElementById('poly-grid-controls');
+ const showGrid = document.getElementById('poly-show-grid');
+ const fineGrid = document.getElementById('poly-fine-grid');
+ const gridLines = document.getElementById('poly-grid');
+ // Only change line visibility. Keep the selected point, answers and open steps intact.
+ function updateRootGrid() {
+  const visible = gridControls.hidden || showGrid.checked;
+  gridLines.setAttribute('visibility',visible ? 'visible' : 'hidden');
+  fineGrid.disabled = !visible;
+  gridLines.classList.toggle('show-fine',fineGrid.checked);
+ }
+ gridControls.addEventListener('change',updateRootGrid);
  let mode = null;
  let kind = 'value';
  let sets = initialSets();
@@ -225,11 +237,14 @@ const polynomialExercise = (() => {
   catch { return 'invalid'; }
  }
  function valueSteps(coefficients, decimals, x, y) {
+  return valueParts(coefficients,decimals,x,y).join(' ') + '.';
+ }
+ function valueParts(coefficients, decimals, x, y) {
   const xText = exampleNumber(x);
   const operand = x < 0 ? '(' + xText + ')' : xText;
   const terms = coefficients.flatMap((c,i) => c ? [c * x ** (coefficients.length - 1 - i)] : []);
   const sum = terms.map((v,i) => i === 0 ? exampleNumber(v) : (v < 0 ? ' − ' : ' + ') + exampleNumber(Math.abs(v))).join('');
-  return 'f(' + xText + ') = ' + polynomialText(decimals, false, operand) + ' = ' + sum + ' = ' + exampleNumber(y) + '.';
+  return ['f(' + xText + ') = ' + polynomialText(decimals, false, operand), '= ' + sum + ' = ' + exampleNumber(y)];
  }
  function worksheetRows() {
   return sets.value.set.map(id => {
@@ -237,6 +252,26 @@ const polynomialExercise = (() => {
    const decimals = coefficients.map(n => parseDecimal(String(n)));
    return {prompt:'f(x) = ' + polynomialText(decimals) + ', ja x = ' + exampleNumber(x), answer:valueSteps(coefficients, decimals, x, polynomialValue(coefficients,x))};
   });
+ }
+ function rootSteps({coefficients,candidates}) {
+  const steps = document.getElementById('poly-root-steps').content.cloneNode(true);
+  const body = steps.querySelector('tbody');
+  const decimals = coefficients.map(n=>parseDecimal(String(n)));
+  // Use the same candidate order and zero test as the answer checker.
+  for (const x of candidates) {
+   const y = polynomialValue(coefficients,x);
+   const row = body.insertRow();
+   // On a narrow screen, keep the evaluated sum and its result together.
+   const [substitution,result] = valueParts(coefficients,decimals,x,y);
+   const total = document.createElement('span');
+   total.textContent = result;
+   row.insertCell().append(substitution,' ',total);
+   const verdict = document.createElement('strong');
+   verdict.dataset.root = String(y===0);
+   verdict.textContent = y===0 ? 'Ir sakne' : 'Nav sakne';
+   row.insertCell().append(verdict);
+  }
+  return steps;
  }
  // Inspecting a point never changes the marked checkboxes or grade.
  function inspections(task,status) {
@@ -263,11 +298,9 @@ const polynomialExercise = (() => {
     'Ja f(x) = −x³ + 4x un doti −2, −1, 1, 2, kura sakne sarakstā nav dota?',
     behavior ? 'Pie ±1 pirmais grafiks šķērso asi, otrais abās vietās pieskaras. Reizinot ar −1, abas zīmes apmainās, bet secinājums saglabājas.' :
     'Sarakstā der −2 un 2. Pie −1 iegūst −3. Trūkst 0, jo f(0) = 0. Vērtē tikai dotos kandidātus.');
-  const decimals = coefficients.map(n=>parseDecimal(String(n)));
   discussion('Parādīt aprēķinu pa soļiem',behavior ? behaviorAtRoots(task).map(({root,left,right,step})=>
     'Pie '+exampleNumber(root)+': f('+exampleNumber(root-step)+') = '+exampleNumber(left)+
-    ', f('+exampleNumber(root+step)+') = '+exampleNumber(right)+'.').join(' ') :
-    candidates.map(x=>valueSteps(coefficients,decimals,x,polynomialValue(coefficients,x))).join(' '));
+    ', f('+exampleNumber(root+step)+') = '+exampleNumber(right)+'.').join(' ') : rootSteps(task));
   if (!['correct','incorrect'].includes(status)) return;
   const reading = document.createElement('p');
   reading.setAttribute('aria-live','polite');
@@ -305,7 +338,7 @@ const polynomialExercise = (() => {
     const label = '('+exampleNumber(x)+'; '+exampleNumber(y)+')';
     reading.textContent = label;
     const axes = drawExampleAxes('poly',{xMin:-3,xMax:3,yMin:Math.min(-2,y-1),yMax:Math.max(4,y+1),
-     xStep:1,yStep:1,xLabel:'arguments',yLabel:'funkcijas vērtība'});
+     xStep:1,yStep:1,unitGrid:true,xLabel:'arguments',yLabel:'funkcijas vērtība'});
     drawCurve(document.getElementById('poly-curve'),axes,coefficients);
     points.replaceChildren();
     drawExamplePoint(points,axes.plotX(x),axes.plotY(y),label,{dx:x<0?8:-8,dy:y>0?20:-10,anchor:x<0?'start':'end'});
@@ -413,6 +446,8 @@ const polynomialExercise = (() => {
   secondCurve.removeAttribute('d');
   const showGraph = current.lesson ? status === 'correct' : mode !== 'answer' && (!current.behavior || status === 'correct');
   graph.style.display = showGraph ? '' : 'none';
+  gridControls.hidden = !showGraph || type.value !== 'roots';
+  updateRootGrid();
   if (!showGraph) return;
   const step = Math.max(2, Math.ceil((Math.abs(y) + 1) / 4));
   const reflected = current.behavior && coefficients[0] < 0;
@@ -421,7 +456,7 @@ const polynomialExercise = (() => {
    yMax:candidates ? (reflected ? 2 : 4) : 4*step, yStep:candidates ? 1 : 2*step
   };
   if (current.behavior && coefficients.length!==4) Object.assign(bounds,{yMin:-5,yMax:5});
-  const axes = drawExampleAxes('poly', {...bounds,xMin:-3,xMax:3,xStep:1,xLabel:'arguments',yLabel:'funkcijas vērtība'});
+  const axes = drawExampleAxes('poly', {...bounds,xMin:-3,xMax:3,xStep:1,unitGrid:type.value==='roots',xLabel:'arguments',yLabel:'funkcijas vērtība'});
   drawCurve(document.getElementById('poly-curve'),axes,coefficients);
   if (constructing) {
    polynomialConstruction.showSolution(points,axes,worked,mode === 'practice');
