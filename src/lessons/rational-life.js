@@ -96,7 +96,11 @@ function drawRationalStory(story, graphId = 'rational-life') {
  for (const [x,y] of story.points) {
   if (story.marked.includes(x)) {
    const label = '('+exampleNumber(x)+'; '+exampleNumber(y)+')';
-   const position = story.labelPosition ?? (story === rationalStories.trip && x === 10 ? {dx:-8, dy:-10, anchor:'end'} : {dx:8, dy:-10});
+   // Centre the excursion captions over their points. Right of (20; 10)
+   // there is too little space for wider system fonts on Linux.
+   const position = story.labelPosition ?? (story === rationalStories.trip
+    ? {dx:0, dy:x===10?-22:-15, anchor:'middle'}
+    : {dx:12, dy:x===0.5?-2:-12});
    drawExamplePoint(group, plotX(x), plotY(y), label, position);
   } else {
    group.append(svgElement('circle', {cx:plotX(x), cy:plotY(y), r:3, fill:'var(--accent)'}));
