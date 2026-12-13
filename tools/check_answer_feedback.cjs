@@ -2,7 +2,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
-const {chromium} = require('playwright');
+const {workshopBrowser} = require('./workshop_browser.cjs');
 
 const workshop = new URL(process.env.WORKSHOP_URL || pathToFileURL(path.resolve(__dirname, '../index.html')));
 workshop.searchParams.set('analytics','off');
@@ -37,9 +37,9 @@ async function verify(panel, state, firstLine) {
 
 for (const width of [375,1200]) for (const colorScheme of ['light','dark']) {
   test('Polynomial feedback '+width+' px '+colorScheme, async t => {
-    const browser = await chromium.launch();
-    t.after(()=>browser.close());
+    const browser = await workshopBrowser();
     const page = await browser.newPage({viewport:{width,height:812},colorScheme});
+    t.after(() => page.close());
     await page.goto(workshop.href);
     await page.locator('.family-picker [value="polynomial"]').click();
     await page.locator('#show-practice').click();
@@ -67,9 +67,9 @@ for (const width of [375,1200]) for (const colorScheme of ['light','dark']) {
   });
 
   test('Guided exercises and matrix feedback '+width+' px '+colorScheme, async t => {
-    const browser = await chromium.launch();
-    t.after(()=>browser.close());
+    const browser = await workshopBrowser();
     const page = await browser.newPage({viewport:{width,height:812},colorScheme});
+    t.after(() => page.close());
     await page.goto(workshop.href);
     const fill = (id,value)=>page.locator(id).fill(value);
     const click = id=>page.locator(id).click();
