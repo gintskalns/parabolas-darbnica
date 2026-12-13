@@ -19,7 +19,7 @@
     </div>
     <details class="worked-steps"><summary>Kā aprēķināt?</summary>
       <p data-week-principle></p>
-      <details><summary>Parādīt aprēķinu</summary><p data-week-calculation></p></details>
+      <details data-solution><summary>Parādīt aprēķinu</summary><p data-week-calculation></p></details>
     </details>
     <button class="primary-action" type="submit">Pārbaudīt</button>
   </form>

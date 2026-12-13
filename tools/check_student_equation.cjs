@@ -66,9 +66,11 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
             axes:[...svg.querySelectorAll('#scales text')].map(el=>el.textContent).filter(v=>v==='x'||v==='y')};
         },{roots,vertex});
         assert.deepEqual(reading,{markers:true,vertex:true,onCurve:true,axes:['x','y']});
+        if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
         await solution.locator('summary').press('Enter');
         const steps=await page.locator('#equation-steps').innerText();
         for(const str of ['D = b² − 4ac',' = '+D,'x = (−b ± √D)',...checks])assert.ok(steps.includes(str),expr+' missing '+str+' in '+steps);
+        if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
         await solution.locator('summary').press('Enter');
         assert.equal(await solution.getAttribute('open'),null);
         if(expr==='x²=4'){
@@ -77,6 +79,7 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
         }
         if(expr==='x²=2x+3' && process.env.EQUATION_SCREENSHOTS && theme===(width===375?'dark':'light')){
           await grade('roots','−1; 3');
+          if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
           await solution.locator('summary').click();
           await panel.scrollIntoViewIfNeeded();
           await page.screenshot({fullPage:width===375,path:path.join(process.env.EQUATION_SCREENSHOTS,'sp1-equation-'+width+'.png')});
@@ -169,6 +172,7 @@ test('The same fractional roots are graded and checked exactly in both lessons',
   await equationAnswer.fill('0; 1/3');
   await equationAnswer.press('Enter');
   assert.equal(await page.locator('#equation-feedback').innerText(), 'Pareizi!');
+  if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
   await page.locator('#equation-solution summary').click();
   await page.locator('#equation-steps').getByText(
     'Pārbaude pie x = 1/3: kreisā puse 3·(1/3)² − (1/3) = 0, labā puse 0 = 0.', {exact:true}
@@ -187,6 +191,7 @@ test('Student equation answers, worked text and visible graph agree', async t =>
   async function solve(equation) {
     await entry.fill(equation);
     await entry.press('Enter');
+    if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
     await page.locator('#equation-solution summary').click();
     assert.ok(await steps.isVisible(), equation);
   }

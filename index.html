@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-11TakiQ8LvitNl9J/SjIuFKYNWHgb2bnbFn/+UrdwHs='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-ViCD774wM8E1P/WGQkuFvgy+Qx4L8WWHk85Ac/i0U30='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -231,6 +231,13 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 #power-table input[aria-invalid="true"], .domain-task input[aria-invalid="true"] { border:2px solid var(--incorrect-border); }
 #power-graph-controls label { margin-bottom:8px; }
 .life-variant { margin:12px 0; }
+.lesson-prompt { margin:12px 0 8px; padding:10px 12px; border-left:4px solid var(--accent); background:var(--plot); overflow-wrap:anywhere; }
+.lesson-prompt strong { display:block; margin-bottom:3px; }
+.lesson-guide { margin:8px 0; overflow-wrap:anywhere; }
+.lesson-guide details, .lesson-guide li, #guess-help li, .life-variant li { margin-block:6px; }
+.lesson-guide ol, #guess-help ol, .life-variant ol { padding-inline-start:1.55em; }
+#capacity-model [data-target] { font-weight:bold; box-shadow:inset 0 -3px var(--accent); }
+#capacity-model .volumes div { overflow-wrap:anywhere; }
 .life-variant button, #capacity-model button { margin:4px 6px 4px 0; }
 .life-variant input { width:7rem; }
 #train-labels:not([hidden]) { display:flex; align-items:center; gap:8px; }
@@ -341,6 +348,11 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 }
 .rational-story-task .practice-layout, .rational-story-task .practice-picker > :not(#practice-type) { display:none; }
 .practice.answer-only { max-width: 40rem; }
+.answer-only .lesson-guide details, .answer-only .lesson-guide button { display:none; }
+.lesson-guide select { max-width:100%; }
+.lesson-prompt, .lesson-guide { min-width:0; }
+#vertex-practice-key, #practice-key { white-space:pre-line; }
+#rational-life .lesson-guide { flex:1 0 100%; }
 .answer-only #share-root-set, .answer-only #open-worksheet { display: none; }
 .answer-only .practice-layout { grid-template-columns: minmax(0, 1fr); }
 .practice-prompt { margin: 0 0 12px; }
@@ -418,7 +430,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #graph-figure { margin:12px 0 0; }
 .application-card { background:var(--hint-surface); border-color:var(--hint-border); }
 .example-picker { display:flex; flex-wrap:wrap; gap:8px 16px; margin:12px 0; }
-.example-picker label { display:grid; gap:4px; max-width:100%; }
+.example-picker label { display:grid; gap:4px; min-width:0; max-width:100%; grid-template-columns:minmax(0,1fr); }
+#cube-card .example-choice { min-width:0; width:100%; }
+#vessel-comparison select { max-width:100%; min-height:44px; font:inherit; }
+#capacity-choice-formula { align-self:center; font-weight:700; }
 
 .story-choices { flex-basis:100%; min-width:0; margin:0; padding:0; border:0; }
 .story-choices legend { padding:0; font-weight:650; }
@@ -789,6 +804,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 </header>
 <form id="task-entry" class="formula-entry" novalidate>
   <label for="student-task">Ieraksti savu uzdevumu</label>
+  <details class="lesson-guide"><summary>Ko nozīmē formulā izmantotie apzīmējumi?</summary>
+  <p>Vienādojumā x ir nezināmais. Raksti kreiso un labo pusi ar vienu = zīmi. Izmanto x, x² vai x^2 un skaitļus. Vienādojumam atver iekavas un koeficientu raksti tieši pie x.</p>
+  <p>Funkcijai y ir rezultāts pie izvēlētā x. Raksti y = un izteiksmi vai tikai izteiksmi. Ar daļu 2/x modelē apgrieztu sakarību, kur x ≠ 0.</p>
+  </details>
   <p class="hint" id="task-example">Piemērs: x² = 2x + 3</p>
   <div class="formula-entry-row"><input id="student-task" type="text" autocomplete="off" spellcheck="false" aria-describedby="task-example task-error">
     <button class="coefficient-reset" type="submit">Rādīt risinājumu</button></div>
@@ -816,7 +835,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <button class="coefficient-reset" type="submit">Pārbaudīt saknes</button>
       <p id="equation-feedback" role="status"></p>
     </form>
-    <details class="worked-steps" id="equation-solution">
+    <details class="worked-steps" data-solution id="equation-solution">
       <summary>Parādīt atbildi un aprēķina soļus</summary>
       <ol id="equation-steps"></ol>
     </details>
@@ -848,6 +867,11 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 </section>
 <form id="formula-entry" class="formula-entry">
   <label for="student-formula">Sava formula</label>
+  <details class="lesson-guide"><summary>Ko nozīmē formulā izmantotie apzīmējumi?</summary>
+    <p>x ir izvēlētā vērtība uz horizontālās ass. y ir rezultāts uz vertikālās ass. Pakāpi raksti ar ^ vai augšrakstu. Koeficientu liec pirms x, piemēram, 3x².</p>
+    <p>Taisnei y = kx + b skaitlis k rāda y izmaiņu, kad x pieaug par 1, bet b ir augstums pie x = 0. Hiperbolai y = k/x reizinājums xy ir nemainīgs un x ≠ 0.</p>
+    <p>Parabolai y = ax² + bx + c koeficients a nosaka zaru virzienu un platumu. Kopā ar b tas nosaka asi x = −b/(2a), ja a ≠ 0. Mainot tikai c, visi augstumi mainās vienādi. Saglabā līkni un salīdzini abus grafikus.</p>
+  </details>
   <p class="hint" id="formula-example">Piemēri: x^3+2x+1, 2x²−3x+1, 2/x un 2/x² + 2x + 1. Pakāpi raksti ar ^, piemēram, x^4. Kvadrātam der arī x2.</p>
   <div class="formula-entry-row">
     <input id="student-formula" type="text" maxlength="512" autocomplete="off" spellcheck="false" aria-describedby="formula-example formula-feedback">
@@ -875,6 +899,11 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <span class="det-sr-only" id="det-spoken-fraction"></span>
     <span id="det-simplified"></span>
   </p>
+  <details><summary>Ko nozīmē formulā izmantotie apzīmējumi?</summary>
+    <p>x ir arguments, y ir vērtība. Slīdnis maina skaitītāja pieskaitāmo b. Saucējs x + 1 izslēdz x = −1.</p>
+    <p>Atdali 2(x + 1) no skaitītāja. Iegūst 2x + b = 2(x + 1) + (b − 2).</p>
+    <p>Dalot ar x + 1, iegūst y = 2 + (b − 2)/(x + 1). Atlikuma zīme maina zaru novietojumu. Ja b = 2, vērtība ir 2 visiem atļautajiem x. Pie −1 sākotnējā saucējā joprojām būtu nulle.</p>
+  </details>
   <p id="det-calculation"></p>
   <label class="det-control" for="det-slider"><span>b = <span id="det-b">1</span></span>
     <input id="det-slider" type="range" min="1" max="3" step="0.1" value="1" aria-controls="det-graph det-reading">
@@ -1065,7 +1094,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <summary>Kur to izmanto dzīvē?</summary>
   <div class="example-picker">
     <label>Piemēra izvēle <select class="example-source"><option value="own">Piemērs manai formulai</option><option value="library">Gatavie piemēri</option></select></label>
-    <label class="example-library" hidden>Gatavais piemērs <select class="example-choice"><option value="box">Kubveida kaste · y = x³</option><option value="vessels">Četri trauki · y = x³ + 2x + 1</option></select></label>
+    <label class="example-library" hidden>Gatavais piemērs <select class="example-choice"><option value="box">Kubveida kaste</option><option value="vessels">Četru trauku kopējā ietilpība</option></select></label>
+    <span id="capacity-choice-formula" hidden></span>
   </div>
   <p id="box-question">Tev ir divas kubveida kastes. Mazākā kaste iekšpusē ir 2 dm gara, 2 dm plata un 2 dm augsta. Lielākajai kastei katrs no šiem izmēriem ir 4 dm. Kā tev šķiet — vai lielākajā kastē ietilpst divreiz vairāk ūdens?</p>
   <p id="vessels-question" hidden>Tev jāpiepilda viena kubveida kaste, divi vienādi iegareni trauki un viena litra pudele. Kastes šķautne ir x dm. Katrs iegarenais trauks ir x dm garš, 1 dm plats un 1 dm augsts. Kā to kopējo ietilpību apraksta formula y = x³ + 2x + 1?</p>
@@ -1168,7 +1198,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
  <p id="intercept-y"></p>
 </div>
 <p id="vertex-legend" class="legend">◇ V — parabolas virsotne. Zilais P var atrasties tās pašā centrā.</p><p id="symmetry-legend" class="legend"></p>
-<section class="point-panel" aria-labelledby="point-title"><h3 id="point-title">Pārbaudi punktu</h3><div class="point-field"><label for="point-x">x vērtība</label><span class="point-x-wrap"><input id="point-x" type="number" step="any" value="0" aria-describedby="point-status point-legend"><span id="point-x-preview" hidden aria-hidden="true"></span></span><button id="point-animation" data-outside-label="Pārvietot P redzamajā līknē un sākt punkta P animāciju" type="button" aria-controls="graph point-x" aria-pressed="false" aria-describedby="animation-help animation-status"><span>Animēt punktu P</span></button><label for="point-animation-speed">P animācijas ātrums</label><select id="point-animation-speed" aria-describedby="animation-help"><option value="0.1">0,1×</option><option value="0.2">0,2×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><p id="animation-help" class="hint">Animācija sākas tikai pēc pogas nospiešanas. Ar ātrumu 1× P šķērso redzamo x intervālu 10 sekundēs un atgriežas; salīdzinājumā ar 1× ātrumu 0,1× kustas desmitreiz lēnāk, 0,2× — piecreiz lēnāk, 0,5× — uz pusi lēnāk, 2× — divreiz ātrāk. Ātruma izvēle nesāk kustību un nemaina koeficienta animācijas tempu; vari jebkurā brīdī pauzēt vai pats mainīt punktu.</p><p id="animation-status" class="hint" role="status"></p><p id="point-legend" class="legend">Punkts P — zilais punkts ar baltu apmali grafikā. Velc P pa līkni vai ievadi x vērtību.</p><div class="point-values" aria-live="polite" aria-atomic="true"><output id="point-y" for="point-x a b c precision"></output><output id="point-coordinates" for="point-x a b c precision"></output><p id="point-status"></p></div></section>
+<section class="point-panel" aria-labelledby="point-title"><h3 id="point-title">Pārbaudi punktu</h3><details><summary>Ko nozīmē formulā izmantotie apzīmējumi?</summary><p>P(x; y) ir punkts uz līknes. Ievadi x vai pārvieto slīdni. Aizstāj katru x formulā ar izvēlēto skaitli un aprēķini y. Piemēram, ja y = x² un x = −3, tad y = (−3) · (−3) = 9. Pārbaudi punktu (−3; 9) arī bez animācijas.</p></details><div class="point-field"><label for="point-x">x vērtība</label><span class="point-x-wrap"><input id="point-x" type="number" step="any" value="0" aria-describedby="point-status point-legend"><span id="point-x-preview" hidden aria-hidden="true"></span></span><button id="point-animation" data-outside-label="Pārvietot P redzamajā līknē un sākt punkta P animāciju" type="button" aria-controls="graph point-x" aria-pressed="false" aria-describedby="animation-help animation-status"><span>Animēt punktu P</span></button><label for="point-animation-speed">P animācijas ātrums</label><select id="point-animation-speed" aria-describedby="animation-help"><option value="0.1">0,1×</option><option value="0.2">0,2×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><p id="animation-help" class="hint">Animācija sākas tikai pēc pogas nospiešanas. Ar ātrumu 1× P šķērso redzamo x intervālu 10 sekundēs un atgriežas; salīdzinājumā ar 1× ātrumu 0,1× kustas desmitreiz lēnāk, 0,2× — piecreiz lēnāk, 0,5× — uz pusi lēnāk, 2× — divreiz ātrāk. Ātruma izvēle nesāk kustību un nemaina koeficienta animācijas tempu; vari jebkurā brīdī pauzēt vai pats mainīt punktu.</p><p id="animation-status" class="hint" role="status"></p><p id="point-legend" class="legend">Punkts P — zilais punkts ar baltu apmali grafikā. Velc P pa līkni vai ievadi x vērtību.</p><div class="point-values" aria-live="polite" aria-atomic="true"><output id="point-y" for="point-x a b c precision"></output><output id="point-coordinates" for="point-x a b c precision"></output><p id="point-status"></p></div></section>
 <div class="results" aria-live="polite" aria-atomic="true"><div class="result"><span class="caption">VIRSOTNE</span><div id="vertex" class="value"></div></div><div class="result"><span class="caption">SIMETRIJAS ASS</span><div id="symmetry-axis" class="value"></div></div><div class="result wide"><span class="caption">GLOBĀLAIS EKSTRĒMS · x ∈ ℝ</span><div id="global-extremum" class="value"></div></div><div class="result wide"><p id="extremum-note"></p></div></div>
 </div></section></div>
 <section class="lesson" data-parabola><h2>3. Saproti rezultātu</h2><p><strong>a ≠ 0:</strong> grafiks ir parabola. Ja a &gt; 0, tās zari vērsti uz augšu; ja a &lt; 0 — uz leju.</p><p><strong>Virsotnes formula:</strong> xᵥ = −b/(2a), yᵥ = axᵥ² + bxᵥ + c. Virsotni pieraksta V(xᵥ; yᵥ). Taisne x = xᵥ ir simetrijas ass: vienādos attālumos pa kreisi un pa labi funkcijas vērtības sakrīt.</p><p><strong>Visa reālā definīcijas kopa:</strong> ja a &gt; 0, yᵥ ir globālais minimums; ja a &lt; 0, yᵥ ir globālais maksimums. Tas attiecas uz visiem x ∈ ℝ, arī tad, ja virsotne atrodas ārpus grafika loga.</p><p><strong>D &gt; 0:</strong> divas reālas saknes. <strong>D = 0:</strong> viena atkārtota sakne. <strong>D &lt; 0:</strong> reālu sakņu nav.</p><p><strong>a = 0:</strong> tā nav kvadrātfunkcija, un tai nav parabolas virsotnes vai simetrijas ass. Ja b ≠ 0, lineārai funkcijai nav globāla minimuma vai maksimuma uz ℝ. Ja b = 0, konstanta funkcija sasniedz minimumu un maksimumu c pie katra reāla x. Pamēģini a = 0, b = 2, c = −4!</p>
@@ -1498,7 +1528,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
           <li>Otrais printeris stundā izdrukā ceturtdaļu pasūtījuma. Visam pasūtījumam tam vajag 4 stundas.</li>
         </ol>
       </details>
-      <details id="printer-worked">
+      <details data-solution id="printer-worked">
         <summary>Šī uzdevuma aprēķins</summary>
         <ol class="example-steps">
           <li><strong>Atrodi otrā printera daļu stundā.</strong>
@@ -1519,7 +1549,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         </ol>
       </details>
     </details>
-    <details id="printer-preview">
+    <details data-solution id="printer-preview">
       <summary>Aplūkot grafiku</summary>
       <p>Uz x ass nolasi, cik stundās pasūtījumu izdrukātu otrais printeris viens pats. Uz y ass nolasi, cik stundās to paveiktu abi kopā.</p>
       <details id="printer-graph-formula">
@@ -1550,7 +1580,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <details id="printer-discussion">
       <summary>Pārrunājiet klasē</summary>
       <p>Kāpēc abi printeri kopā darbu paveic ātrāk nekā katrs atsevišķi? Kas notiktu, ja abi būtu vienādi ātri?</p>
-      <details><summary>Pamatojums</summary>
+      <details data-solution><summary>Pamatojums</summary>
         <p>Katru stundu abi kopā izdrukā vairāk nekā katrs atsevišķi. Ja abi ir vienādi ātri, katrs izdrukā pusi pasūtījuma un darba laiks samazinās uz pusi.</p>
         <p data-print="equal"></p>
       </details>
@@ -1616,9 +1646,9 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
           <li>Pārbaudi maksu. <span class="example-math">90 ÷ 15 + 2 = 8 €.</span></li>
         </ol>
       </details>
-      <details><summary>Šī uzdevuma aprēķins</summary><ol id="trip-worked-steps" class="example-steps"></ol></details>
+      <details data-solution><summary>Šī uzdevuma aprēķins</summary><ol id="trip-worked-steps" class="example-steps"></ol></details>
     </details>
-    <details id="trip-preview">
+    <details data-solution id="trip-preview">
       <summary>Aplūkot grafiku</summary>
       <p>Katrs punkts rāda, cik maksā viens skolēns, ja grupā ir x skolēni. Skolēnu skaits ir vesels skaitlis, tāpēc punktus nesavienojam.</p>
       <figure>
@@ -1641,7 +1671,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <details id="trip-discussion">
       <summary>Pārrunājiet klasē</summary>
       <p>Ja 5 skolēnu vietā brauc 10, vai arī kopējā maksa vienam skolēnam samazinās uz pusi?</p>
-      <details><summary>Pamatojums</summary>
+      <details data-solution><summary>Pamatojums</summary>
         <p>Uz pusi samazinās viena skolēna daļa par autobusu. Biļetes cena nemainās.</p>
         <p data-trip="five"></p><p data-trip="ten"></p>
       </details>
@@ -1664,7 +1694,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <summary>Špikeris · ko nozīmē «vismaz»?</summary>
       <p>Tagad meklē mazāko grupu, kurai pietiek ar norādīto naudu. Katrs drīkst maksāt arī mazāk. Atņem biļetes cenu no atļautās summas un aprēķini, cik skolēnu vajag, lai segtu visu autobusa nomu.</p>
       <p>Ja dalījums nav vesels skaitlis, noapaļo uz augšu. Ar vienu skolēnu mazāk naudas autobusam nepietiktu.</p>
-      <details><summary>Papilduzdevuma aprēķins</summary><ol id="trip-limit-steps" class="example-steps"></ol></details>
+      <details data-solution><summary>Papilduzdevuma aprēķins</summary><ol id="trip-limit-steps" class="example-steps"></ol></details>
       <details>
         <summary>Salīdzini divus budžetus</summary>
         <p>Ja autobuss maksā 120 €, biļete 4 € un katrs var maksāt līdz 11 €, salīdzini 17 un 18 skolēnu grupas. Pirmajā katram jāmaksā aptuveni 11,06 €, otrajā aptuveni 10,67 €. Tāpēc vajag vismaz 18 skolēnus.</p>
@@ -1744,7 +1774,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <details class="run-help">
       <summary>Kā aprēķināt?</summary>
       <p>Ja Matīss stundā noskrien 10 km, tad 10 kilometriem vajag 60 minūtes. Cik minūšu vajag vienam kilometram?</p>
-      <details><summary>Parādīt aprēķinu</summary><p>60 ÷ 10 = 6 min/km. Tagad grafikā pārbaudi, kāds ir temps pie 12 km/h.</p></details>
+      <details data-solution><summary>Parādīt aprēķinu</summary><p>60 ÷ 10 = 6 min/km. Tagad grafikā pārbaudi, kāds ir temps pie 12 km/h.</p></details>
     </details>
     <label>Temps pie 10 km/h (min/km) <input data-answer maxlength="32" placeholder="min:sek"></label>
     <button type="button" class="work-button" data-predict>Pārbaudīt paredzējumu grafikā</button>
@@ -1753,7 +1783,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <details class="run-help">
         <summary>Kā aprēķināt?</summary>
         <p>5:30 min/km nozīmē 5 minūtes un 30 sekundes uz kilometru. Vispirms izsaki sekundes kā minūtes daļu. Tad aprēķini, cik kilometru var veikt stundā.</p>
-        <details><summary>Parādīt aprēķinu</summary>
+        <details data-solution><summary>Parādīt aprēķinu</summary>
           <ol><li>30 ÷ 60 = 0,5 min.</li><li>5 + 0,5 = 5,5 min/km.</li><li>60 ÷ 5,5 ≈ 10,91 km/h.</li></ol>
         </details>
       </details>
@@ -1809,12 +1839,12 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
           <li>Līdz virsotnei ir 1,5 km jeb 1500 m. Vidējais slīpums ir 45 ÷ 1500 × 100 = 3 %.</li>
         </ol>
       </details>
-      <details id="hill-worked">
+      <details data-solution id="hill-worked">
         <summary>Šī uzdevuma aprēķins</summary>
         <ol class="example-steps"></ol>
       </details>
     </details>
-    <details id="hill-preview">
+    <details data-solution id="hill-preview">
       <summary>Aplūkot grafiku</summary>
       <div id="hill-route">
         <p id="hill-preview-tip">Pārvieto slīdni pa 100 m vai izvēlies vietu grafikā. Kurā kilometrā Matīss atrodas visaugstāk?</p>
@@ -1839,7 +1869,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <details id="hill-discussion">
       <summary>Pārrunājiet klasē</summary>
       <p>Kāpēc profilam h(x) = 300 + 60x − 10x² slīpuma aprēķinā neder dalītājs 2000 m?</p>
-      <details><summary>Pamatojums</summary>
+      <details data-solution><summary>Pamatojums</summary>
         <p>Virsotne ir pie 3 km jeb 3000 m. Tā ir 390 m augsta, finišs ir 380 m augstumā. Kāpums ir 90 m, kritums 10 m, bet finišs ir 80 m augstāk par startu. Vidējais slīpums augšup ir 90 ÷ 3000 × 100 = 3 %.</p>
       </details>
     </details>
@@ -1869,7 +1899,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <details class="run-help">
         <summary>Kā risināt?</summary>
         <p>Tieši laikā nozīmē, ka rezerve ir 0 min. Atrodi visas vietas, kur grafiks atrodas uz horizontālās ass. Pārbaudi arī startu un finišu.</p>
-        <details><summary>Parādi aprēķinu</summary>
+        <details data-solution><summary>Parādi aprēķinu</summary>
           <p>Ja x(x − 3)(x − 6)/8 = 0, tad skaitītājs ir 0. Vismaz viens reizinātājs ir 0: x = 0, x − 3 = 0 vai x − 6 = 0. Tātad Matīss ir tieši laikā pie 0, 3 un 6 km.</p>
         </details>
       </details>
@@ -1884,7 +1914,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <details class="run-help">
       <summary>Kā risināt?</summary>
       <p>Virs horizontālās ass rezerve ir pozitīva un Matīss ir priekšā plānam. Zem ass rezerve ir negatīva un viņš atpaliek.</p>
-      <details><summary>Parādi aprēķinu</summary>
+      <details data-solution><summary>Parādi aprēķinu</summary>
         <p>Intervālā 0 &lt; x &lt; 3 grafiks ir virs ass, bet intervālā 3 &lt; x &lt; 6 tas ir zem ass. Pie 0, 3 un 6 km rezerve ir 0 un Matīss ir tieši laikā, tāpēc galapunktus neiekļauj.</p>
       </details>
     </details>
@@ -1893,7 +1923,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <details class="run-help">
       <summary>Kā risināt?</summary>
       <p>Vispirms aprēķini plānoto laiku: 6 min/km × distance. Tad grafikā nolasi rezervi. Ja Matīss ir priekšā, viņš distanci veicis īsākā laikā; ja atpaliek — ilgākā.</p>
-      <details><summary>Parādi aprēķinu</summary>
+      <details data-solution><summary>Parādi aprēķinu</summary>
         <ul><li>2 km: plāns 6 × 2 = 12 min, R(2) = +1 min, faktiskais laiks 12 − 1 = 11 min.</li>
           <li>4 km: plāns 6 × 4 = 24 min, R(4) = −1 min, faktiskais laiks 24 − (−1) = 25 min.</li></ul>
       </details>
@@ -1910,17 +1940,20 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 <section id="run-climb" class="card application-card rational-practice" aria-labelledby="practice-title" hidden>
   <p><strong>Matīsa skrējiena laboratorija</strong></p>
   <p>Matīss vēlas noskriet 30 km tieši 3 stundās. Pirmos x kilometrus kāpumā viņš skrien ar tempu 8:00 min/km. Atlikušajā posmā viņš pietur kopā s minūtes.</p>
-  <figure><p class="formula">p(x) = (180 − 8x − s)/(30 − x), 0 ≤ x ≤ 10</p>
+  <p class="formula">p(x) = (180 − 8x − s)/(30 − x), 0 ≤ x ≤ 10</p>
+  <details data-solution id="climb-preview"><summary>Aplūkot grafiku un mainīt kāpuma garumu</summary>
+  <figure>
     <label>Kāpuma garums x (km) <input data-distance type="range" min="0" max="10" value="6" step="1"></label>
     <label>Pieturu ilgums s <select data-stop><option value="0">0 min</option><option value="12">12 min</option></select></label>
     <svg viewBox="0 0 350 280" role="img" aria-label="Atlikušā posma kustības temps atkarībā no kāpuma garuma"><g id="climb-grid"></g><g id="climb-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g></svg>
     <figcaption data-reading></figcaption>
   </figure>
+  </details>
   <form><p>Aprēķini abus variantus, ja kāpuma garums ir 6 km.</p>
     <details class="run-help">
       <summary>Kā risināt?</summary>
       <p>Vispirms atrodi, cik kilometru paliek pēc kāpuma. No kopējā laika atņem kāpumā pavadīto laiku. Ja paredzēta pietura, atņem arī tās laiku. Lai atrastu tempu, kustībai pieejamās minūtes dali ar atlikušajiem kilometriem.</p>
-      <details>
+      <details data-solution>
         <summary>Parādi aprēķinu</summary>
         <p>Ja kāpums ir 6 km, atliek 30 − 6 = 24 km. Kopējais laiks ir 3 × 60 = 180 min. Kāpumam vajag 6 × 8 = 48 min.</p>
         <p><strong>Bez pieturas.</strong> Kustībai paliek 180 − 48 = 132 min. Temps ir 132 ÷ 24 = 5,5 min/km. Pusminūte ir 30 sekundes, tātad temps ir 5:30 min/km.</p>
@@ -1967,7 +2000,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     </div>
     <details class="worked-steps"><summary>Kā aprēķināt?</summary>
       <p data-week-principle></p>
-      <details><summary>Parādīt aprēķinu</summary><p data-week-calculation></p></details>
+      <details data-solution><summary>Parādīt aprēķinu</summary><p data-week-calculation></p></details>
     </details>
     <button class="primary-action" type="submit">Pārbaudīt</button>
   </form>
@@ -2056,7 +2089,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <button type="submit" class="primary-action">Pārbaudīt virsotni</button>
         <p id="vertex-practice-feedback" role="status" aria-atomic="true"></p>
       </form>
-      <details id="vertex-practice-solution"><summary>Parādīt virsotnes koordinātas</summary>
+      <details data-solution id="vertex-practice-solution"><summary>Parādīt virsotnes koordinātas</summary>
         <p class="answer-key" id="vertex-practice-key"></p>
       </details>
     </details>
@@ -2121,7 +2154,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
           <li><strong>Piemēra atbilde.</strong> Vienīgā sakne ir −4. Izslēgtā x vērtība ir 5.</li>
         </ol>
       </details>
-      <details id="domain-rewrite"><summary>Tavs uzdevums · kopīgais saucējs</summary>
+      <details data-solution id="domain-rewrite"><summary>Tavs uzdevums · kopīgais saucējs</summary>
         <p>Arī šeit izmanto daļu, kuras vērtība ir 1. Saucējs jau ir dots tavā formulā.</p>
         <div id="domain-start"></div>
         <ol>
@@ -2134,7 +2167,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
           <li id="domain-factor-step"></li>
         </ol>
         <p>Abos piemēros sakni iegūst, ja skaitītājs ir nulle un saucējs nav nulle.</p>
-        <details id="domain-comparison"><summary>Salīdzini abu piemēru atbildes</summary>
+        <details data-solution id="domain-comparison"><summary>Salīdzini abu piemēru atbildes</summary>
           <table>
             <thead><tr><th scope="col">Ko meklē?</th><th scope="col">Tavs uzdevums</th><th scope="col">Cits piemērs</th></tr></thead>
             <tbody>
@@ -2158,7 +2191,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <p><strong>Ko pamanījām?</strong> Kvadrātā abi pretējie skaitļi dod 9, tāpēc abas atbildes ir 6. Kubā saucējs mainās no −27 uz 27, tāpēc arī atbilde maina zīmi — no −2 uz 2.</p>
     </details>
   </div>
-  <details id="practice-solution" class="worked-steps">
+  <details data-solution id="practice-solution" class="worked-steps">
     <summary>Parādīt pareizo atbildi</summary>
     <p id="practice-key" class="answer-key"></p>
     <h4>Diskriminants</h4><p id="practice-disc"></p>
@@ -2207,6 +2240,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <a data-next-rational="powers" hidden></a>
       <a data-next-rational="domain" hidden></a>
       <form id="quadrant-question" hidden>
+        <div class="lesson-prompt"><strong>Tavs uzdevums</strong>Izmanto atrastā k zīmi un izvēlies abus kvadrantus.</div>
         <label for="quadrant-pair">Kuros divos kvadrantos atrodas šīs hiperbolas zari?</label>
         <select id="quadrant-pair"><option value="">Izvēlies kvadrantu pāri</option><option>I un III</option><option>II un IV</option></select>
         <button class="primary-action" type="submit">Pārbaudīt kvadrantus</button>
@@ -2548,6 +2582,38 @@ function hyperbolaInput(numerator) {
  if (k === 0) throw new Error(zeroHyperbolaHint);
  return value.replace('.', ',');
 }
+// Check the supported notation without applying any coefficients or changing views.
+function previewNotation(field) {
+ const note = document.createElement('p');
+ note.id=field.id+'-notation';
+ field.setAttribute('aria-describedby',field.getAttribute('aria-describedby')+' '+note.id);
+ note.className='hint';
+ note.setAttribute('role','status');
+ field.closest('.formula-entry-row').after(note);
+ field.addEventListener('input',()=>{
+  const text = field.value.trim();
+  note.textContent='';
+  if (!text) return;
+  try {
+   if (field.value.length>512) throw new Error(taskLengthError);
+   if (isEquationInput(text)) readStudentEquation(text);
+   else {
+    const expression = text.replace(/^y\s*=\s*/i,'').replaceAll('−','-').replaceAll(',', '.');
+    if (!expression) throw new Error('Ievadi funkcijas formulu.');
+    const simple = /^([+-]?\s*(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*\/\s*x$/i.exec(expression);
+    if (simple) hyperbolaInput(simple[1]);
+    else {
+     const sum = readPowerSum(expression);
+     if (!sum.reciprocal && sum.coefficients.length===3) decimalAnalysis(sum.coefficients.map(n=>workedDecimal(n,false).replace('−','-')));
+    }
+   }
+   note.textContent='Pieraksts ir atbalstīts.';
+  } catch (problem) {note.textContent=problem.message;}
+ });
+ field.form.addEventListener('submit',()=>{note.textContent='';});
+}
+previewNotation(studentFormula);
+previewNotation(document.getElementById('student-task'));
 studentFormula.addEventListener('input', () => {
  pauseAnimations();
  clearFormulaFeedback();
@@ -3634,7 +3700,7 @@ const preparedStories = {
   steps:[
    'Sāc ar 12 Ω rezistoru. Pēc Oma likuma strāva ir I = U/R = 6/12 = 0,5 A. Jauda ir P = UI = 6 · 0,5 = 3 W. Punkts (12; 3) rāda, ka pie 12 Ω pretestības jauda ir 3 W.',
    'Ievieto I = U/R jaudas formulā. Iegūstam P = U · (U/R) = U²/R. Pie 6 V tas dod P = 6²/R = 36/R. Lai jauda būtu tieši 2 W: 2 = 36/R, tātad R = 36 ÷ 2 = 18 Ω.',
-   'Grafikā atrodi punktu (18; 2). Pa labi no tā līkne ir zem 2 W līmeņa, jo, palielinot pretestību, jauda samazinās. Ieskaitot arī pašu robežpunktu, jauda nepārsniedz 2 W visām pretestībām R ≥ 18 Ω. Tāpēc, ja rezistora nominālā jauda ir 2 W, pie 6 V tam vajag vismaz 18 Ω pretestību.'
+   'Grafikā atrodi punktu (18; 2). Pa labi no tā līkne ir zem 2 W līmeņa, jo, palielinot pretestību, jauda samazinās. Ieskaitot arī pašu robežpunktu, jauda nepārsniedz 2 W visām pretestībām R ≥ 18 Ω. Pie 24 Ω jauda ir 36 ÷ 24 = 1,5 W. Tāpēc, ja rezistora nominālā jauda ir 2 W, pie 6 V tam vajag vismaz 18 Ω pretestību.'
   ],
   view:{xMin:0,xMax:30,yMin:0,yMax:6,xStep:6,yStep:1,xLabel:'Pretestība (Ω)',yLabel:'Jauda (W)'},
   k:36, marks:[12,18], powerLimit:2
@@ -3667,6 +3733,9 @@ function trainExample() {
   const comparison = s/second;
   const xMax = Math.max(120,comparison+20);
   return {id:'train',title:s+' km brauciens',equation:'y = '+s+'/x, x > 0', k:s,marks:[comparison,v],expected:v,
+    target:'Atrodi ātrumu (km/h), ja ceļš ir '+s+' km un y = '+time+' h.',
+    comparisons:[{value:comparison,unit:'km/h',label:'t = '+exampleNumber(second)+' h'}],
+    symbols:['s = '+s+' km ir nemainīgs ceļš.','y = t ir dotais laiks stundās. Minūtes dala ar 60, jo stundā ir 60 minūtes.','x = v ir meklētais ātrums km/h. No s = v · t, abas puses dalot ar t > 0, iegūst v = s/t. Lielākam ātrumam vajag mazāk laika.'],
     question:'Vilcienam jānobrauc '+s+' km tieši '+duration+' laikā. Kāds vidējais ātrums vajadzīgs?',
     relation:'x ir vidējais ātrums v, y ir laiks t. Ceļš s = '+s+' km, t = s/v. Pie v = 0 laiks nav definēts.',
     rule:convert+' Atrodi laiku uz y ass, virzies līdz līknei, tad lejup uz x asi.',
@@ -3674,7 +3743,9 @@ function trainExample() {
     questionClass:'Paslēp parakstus. Kā nolasīsi abu punktu ātrumu un laiku?',
     reason:'Pie '+comparison+' km/h vajag '+exampleNumber(s/comparison)+' h. Pie '+v+' km/h vajag '+time+' h. Piemēram, 150 km divās stundās nozīmē 75 km/h.',
     steps:[convert+' Kopā '+duration+' = '+time+' h.',
-      'Nepieciešamais ātrums ir '+s+' ÷ '+time+' = '+v+' km/h. Pārbaude: '+v+' × '+time+' = '+s+' km.',
+      'No ceļa s = v · t atrodi ātrumu. Abas puses drīkst dalīt ar laiku, jo t > 0.',
+      'Nepieciešamais ātrums ir '+s+' ÷ '+time+' = '+v+' km/h.',
+      'Pārbaude. '+v+' × '+time+' = '+s+' km.',
       'No '+time+' h virzies līdz līknei, tad lejup līdz '+v+' km/h. Salīdzini ar punktu ('+comparison+'; '+exampleNumber(s/comparison)+').'],
     view:{xMin:0,xMax,yMin:0,yMax:4,xStep:20,yStep:0.5,xLabel:'Vidējais ātrums v (km/h)',yLabel:'Laiks t (h)'}};
 }
@@ -3686,9 +3757,33 @@ function capacityExample(id,row=lifeStream(id).current()) {
   const parts = x=>box ? [x**3] : [x**3,...Array(m).fill(x),c];
   const volume = x=>polynomialValue(coefficients,x);
   const title = box ? 'Kastes tilpums' : ['','','','Trīs','Četru','Piecu'][m+2]+' trauku kopējā ietilpība';
-  const steps = [a,b].map(x=>'Pie '+x+' dm: '+(box ? x+' × '+x+' × '+x : parts(x).join(' + '))+' = '+volume(x)+' L.');
-  if (inverse) steps.push('Tātad ∛'+volume(b)+' = '+b+' dm.');
-  return {id,title,formula,parts,volume,steps,marks:[a,b],expected:inverse?b:volume(b),unit:inverse?'dm':'L',
+  const unit = inverse?'dm':'L';
+  const target = inverse ? 'Atrodi šķautnes garumu (dm), ja y = '+volume(b)+' L.' :
+    (box?'':'Kubs, '+m+(m===1?' garenais trauks':' garenie trauki')+' un '+c+' L pudele. ')+
+    'Aprēķini '+(box?'kastes tilpumu':'kopējo ietilpību')+' litros pie x = '+b+' dm.';
+  const symbols = [
+    'x ir kuba šķautne decimetros'+(box ? '.' : ' un katra garenā trauka garums.'),
+    'y = V ir tilpums litros. Vienā kubikdecimetrā ir viens litrs. Kubam visi trīs izmēri ir x, tāpēc tā tilpums ir x³.'
+  ];
+  if (!box) symbols.push('m = '+m+' ir gareno trauku skaits. Katrs pievieno x litrus.',
+    'c = '+c+' L ir pudeles tilpums. Tas nemainās, mainot x.');
+  const steps = box ? [
+    'Katrā kārtā ir x · x kubiņu, bet kārtu ir x. Tātad V = x³ un 1 dm³ = 1 L.',
+    inverse ? 'Lai no tilpuma iegūtu pozitīvo šķautni, meklē skaitli, kura kubs ir '+volume(b)+'. ∛'+volume(b)+' = '+b+' dm.' :
+      'Ievieto doto šķautnes garumu x = '+b+' dm.',
+    b+' × '+b+' × '+b+' = '+volume(b)+' L. Tātad '+b+' dm šķautnei atbilst '+volume(b)+' L.'
+  ] : [
+    'Saskaiti visu trauku tilpumus. Kuba tilpums ir x³ dm³, un 1 dm³ = 1 L.',
+    'Garenajam traukam šķērsgriezuma laukumu reizina ar garumu. 1 dm² · x dm = x dm³ = x L.',
+    'Ir m = '+m+' šādi trauki. Pudele dod vēl c = '+c+' L. Tātad V = x³ + mx + c.',
+    'Kubs pie x = '+b+' dm dod '+b+'³ = '+b**3+' L.',
+    'Garenie trauki kopā dod '+m+' · '+b+' = '+m*b+' L.',
+    'Pieskaiti pudeli. '+b**3+' + '+m*b+' + '+c+' = '+volume(b)+' L.',
+    'Pārbaudi, saskaitot katru trauku atsevišķi. '+parts(b).join(' + ')+' = '+volume(b)+' L.'
+  ];
+  steps.push('Salīdzinājums pie x = '+a+' dm. Tilpums ir '+volume(a)+' L.');
+  const comparisons = [{unit,value:inverse?a:volume(a),label:inverse?'y = '+volume(a)+' L':'x = '+a+' dm'}];
+  return {id,title,formula,parts,volume,steps,marks:[a,b],expected:inverse?b:volume(b),unit,inverse,target,symbols,comparisons,
     question:box ? (inverse ? 'Vienas kastes šķautne ir '+a+' dm. Otras tilpums ir '+volume(b)+' L. Cik gara ir otras kastes šķautne?' :
       'Salīdzini kubus ar '+a+' un '+b+' dm šķautnēm. Pirms skaitļu atsegšanas prognozē lielākās kastes tilpumu.') :
       title+'. Kubam šķautne ir x dm. Gareno trauku skaits ir '+m+', katram garums x dm un šķērsgriezuma laukums 1 dm². Pudelē ir '+c+' L. Salīdzini x = '+a+' un '+b+' dm. Cik litru kopā iegūst pie '+b+' dm?',
@@ -3697,11 +3792,27 @@ function capacityExample(id,row=lifeStream(id).current()) {
     example:box ? 'Pie 8 dm vienā kārtā ir 64 kubiņi. Astoņās kārtās ir 512 kubiņi jeb 512 L.' :
       'Pie 5 dm ar vienu gareno trauku un 2 L pudeli iegūst 125 + 5 + 2 = 132 L.',
     questionClass:box ? 'Kāpēc trīskārša šķautne dod 27 reizes lielāku tilpumu?' :
-      'Pie x = 3 noņem vienu no diviem garenajiem traukiem. Tad atliec to atpakaļ un palielini pudeli līdz 2 L.',
+      'Kā mainīsies kopējais tilpums, ja pie x = 3 dm pievienosim vēl vienu gareno trauku? Kas notiks, palielinot pudeles tilpumu par 1 L?',
     reason:box ? 'Trīs izmēri katrs pieaug 3 reizes. 3 × 3 × 3 = 27. Pie 2, 3 un 4 dm tilpumi ir 8, 27 un 64 L.' :
       'Četri trauki: 27 + 3 + 3 + 1 = 34 L. Trīs trauki: x³ + x + 1 dod 31 L. Ar otro gareno trauku un 2 L pudeli x³ + 2x + 2 dod 35 L.'};
 }
 
+// Only compare quantities in the same unit, after testing the actual target.
+function checkPrediction(model, raw) {
+  if (!raw.trim()) return ['empty','Ieraksti atbildi.'];
+  let value;
+  try { value = parsePracticeNumber(raw); }
+  catch { return ['invalid','Ievadi skaitli ar komatu vai punktu.']; }
+  const matches = n => practiceNumberEquals(value,parseDecimal(String(n)));
+  if (matches(model.expected)) return ['correct',''];
+  const unit = model.unit || 'km/h';
+  const other = model.comparisons.filter(item=>item.unit===unit && matches(item.value));
+  if (other.length>1) return ['incorrect','Vairāki varianti dod šo rezultātu. Pārbaudi dotos lielumus.'];
+  if (!other.length) return ['incorrect',model.rule];
+  const [item] = other;
+  const task = model.id==='vessels' ? 'Te jāaprēķina ietilpība pie x = '+model.marks[1]+' dm.' : model.target;
+  return ['incorrect',exampleNumber(item.value)+' '+unit+' ir pareizi pie '+item.label+'. '+task+' Pamēģini vēlreiz!'];
+}
 function preparePrediction(card,model) {
   const host = card.querySelector('.life-variant');
   if (!host) return;
@@ -3711,25 +3822,38 @@ function preparePrediction(card,model) {
   if (host.dataset.model===key) return;
   host.dataset.model = key;
   const help = document.createElement('div'), label = document.createElement('label');
-  lessonHelp(help,model.rule,model.example,model.questionClass,model.reason,model.steps.join(' '));
+  lessonHelp(help,model.rule,model.example,model.questionClass,model.reason,model.steps,model.symbols);
   const field = document.createElement('input'), feedback = document.createElement('p');
   field.inputMode = 'decimal';
   field.maxLength = 128;
   field.autocomplete = 'off';
   feedback.setAttribute('role','status');
-  label.append('Mana prognoze ('+(model.unit || 'km/h')+') ',field);
+  label.append('Mana atbilde ('+(model.unit || 'km/h')+') ',field);
   const check = document.createElement('button'), next = document.createElement('button');
   check.type = next.type = 'button';
-  check.textContent = 'Pārbaudīt prognozi';
+  check.textContent = 'Pārbaudīt atbildi';
   next.textContent = 'Jauns uzdevums';
-  field.addEventListener('input',()=>{feedback.textContent='';});
+  field.addEventListener('input',()=>{renderAnswerFeedback(feedback,'idle');});
   field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check.click();}});
   check.addEventListener('click',()=>{
-    if (!field.value.trim()) return renderAnswerFeedback(feedback,'empty','Ieraksti prognozi.');
-    try {
-      const ok = practiceNumberEquals(parsePracticeNumber(field.value),parseDecimal(String(model.expected)));
-      renderAnswerFeedback(feedback,ok?'correct':'incorrect',ok?'':model.rule);
-    } catch { renderAnswerFeedback(feedback,'invalid','Ievadi skaitli ar komatu vai punktu.'); }
+    const [status,detail] = checkPrediction(model,field.value);
+    renderAnswerFeedback(feedback,status,detail);
+    if (status==='correct') reveal();
+  });
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Atsegt risinājumu grafikā';
+  host.dataset.revealed = 'false';
+  function reveal() {
+    host.dataset.revealed = 'true';
+    button.hidden = true;
+    if (!card.querySelector('figure').hidden) showExample(card,true);
+  }
+  button.addEventListener('click',()=>{
+    if (!confirmSolution()) return;
+    reveal();
+    if (card.querySelector('figure').hidden) showExample(card,true);
+    field.focus();
   });
   next.addEventListener('click',()=>{
     if (!card.querySelector('figure').hidden) showExample(card,false);
@@ -3737,7 +3861,7 @@ function preparePrediction(card,model) {
     refreshExampleQuestion(card);
     host.querySelector('input').focus();
   });
-  host.replaceChildren(help,label,check,next,feedback);
+  host.replaceChildren(help,lessonPrompt(model.target),label,check,next,feedback,button);
 }
 
 function selectedPreparedStory(card) {
@@ -3748,6 +3872,43 @@ function selectedCapacity() {
  if (!usingLibrary(capacityCard)) return matchingCapacityExample();
  return capacityExamples.find(example => example.id === capacityCard.querySelector('.example-choice').value);
 }
+function exampleGuide(card, prepared, library) {
+ const open = card.querySelector(':scope > button');
+ const old = card.querySelector(':scope > .lesson-guide');
+ old?.remove();
+ if (prepared?.id==='train') return;
+ const garden = card===gardenCard && !prepared && isGarden(library?standardGarden:plottedParabola);
+ const flow = card===bucketCard && !prepared && (library || plottedK.n>0n);
+ const symbols = prepared ? [prepared.relation,prepared.powerLimit ?
+   'Spriegums U ir dots voltos. Strāva I = U/R ir ampēros. Jauda P = UI ir vatos. Robeža ≤ ietver arī vienādību.' :
+   prepared.focusHeight ? 'F ir fokuss. f ir tā augstums metros virs virsotnes. Direktrise ir taisne tikpat tālu zem virsotnes.' :
+   'Sākuma ātrums ir 10 m/s. g ir brīvās krišanas paātrinājuma lielums. Augstākajā punktā ātrums ir nulle, bet atgriežoties augstums ir nulle.'] :
+   card===gardenCard ? garden ?
+    ['x ir platums metros. Puse no žoga garuma ir platuma un garuma summa. Atņem x, lai iegūtu garumu.','y ir laukums m². Reizini malas. Abām jābūt pozitīvām.'] :
+    ['x = t ir laiks sekundēs. y = s ir vieta metros. Brīvais loceklis rāda sākuma vietu, koeficients pie t ir sākuma ātrums un pie t² ir puse paātrinājuma.',
+     'Pie s = 0 ratiņi atrodas pie nulles atzīmes. Tie apstājas, kad ātrums ir nulle. Šie brīži var atšķirties.'] :
+   flow ? ['k ir tilpums litros. x = q ir plūsma litros minūtē. y = t ir laiks minūtēs.',
+     'No qt = k iegūst t = k/q. Plūsmai jābūt pozitīvai. Minūtes daļu reizini ar 60, lai iegūtu sekundes.'] :
+    ['x = t ir laiks sekundēs. k ir pārvietojums metros. Ja augšup ir pozitīvais virziens, nolaižoties k ir negatīvs.',
+     'y = v ir vertikālais ātrums m/s. Dali pārvietojumu ar pozitīvu laiku. Ātruma lielums ir |v|, zīme norāda virzienu.'];
+ const guide = guideBefore(open,'',symbols);
+ if (garden && library) {
+  const label = document.createElement('label'), choice = document.createElement('select');
+  label.textContent='Izvēlies dobes malas pirms aprēķina ';
+  for (let x=1;x<10;x++) choice.add(new Option(x+' m × '+(10-x)+' m',String(x)));
+  label.append(choice);
+  const area = document.createElement('output');
+  function showArea() {
+   const x = Number(choice.value);
+   area.textContent = x+' · '+(10-x)+' = '+x*(10-x)+' m². Žoga garums ir 2 · ('+x+' + '+(10-x)+') = 20 m.';
+  }
+  choice.addEventListener('change',showArea);
+  showArea();
+  const calculation = lessonSection('Pārbaudīt izvēlētās malas','Laukumu iegūst, reizinot platumu ar garumu. Pārbaudi arī žoga garumu.',true);
+  calculation.append(area);
+  guide.append(label,calculation);
+ }
+}
 function refreshExampleQuestion(card) {
  const library = usingLibrary(card);
  card.querySelector('.example-library').hidden = !library;
@@ -3757,9 +3918,12 @@ function refreshExampleQuestion(card) {
   document.getElementById('vessels-question').hidden = example?.id !== 'vessels';
   document.getElementById('unmatched-polynomial').hidden = !!example;
   const model = example && capacityExample(example.id);
+  const equation = document.getElementById('capacity-choice-formula');
+  equation.hidden = !library || !model;
   if (model) {
+   equation.textContent = 'y = '+model.formula+', x > 0';
    document.getElementById(model.id+'-question').textContent = model.question;
-   if (model.id==='vessels') card.querySelector('option[value=vessels]').textContent = model.title+' · y = '+model.formula;
+   if (model.id==='vessels') card.querySelector('option[value=vessels]').textContent = model.title;
   }
   preparePrediction(card,model);
   if (card.querySelector('figure').hidden) {
@@ -3767,6 +3931,7 @@ function refreshExampleQuestion(card) {
   }
  } else {
   const prepared = selectedPreparedStory(card);
+  exampleGuide(card,prepared,library);
   if (card === bucketCard) {
    preparePrediction(card,prepared?.id==='train'?prepared:null);
    document.getElementById('train-labels').hidden = prepared?.id!=='train';
@@ -3853,23 +4018,49 @@ function lessonStream(key, pool) {
   };
 }
 
-// A closed example and a separate classroom question never submit the form.
-function lessonHelp(host, rule, example, question, reason, solution) {
-  function disclosure(title, body) {
-    const details = document.createElement('details'), summary = document.createElement('summary');
-    summary.textContent = title;
-    const p = document.createElement('p');
-    p.textContent = body;
-    details.append(summary,p);
-    return details;
+// Explanations use text nodes and never submit or write to the notebook.
+function lessonSection(title, lines, reveal=false) {
+  const section = document.createElement('details'), summary = document.createElement('summary');
+  summary.textContent = title;
+  section.append(summary);
+  const rows = Array.isArray(lines) ? lines : [lines];
+  const body = document.createElement(rows.length>1 ? 'ol' : 'div');
+  for (const text of rows) {
+    const row = document.createElement(rows.length>1 ? 'li' : 'p');
+    row.textContent = text;
+    body.append(row);
   }
-  const help = disclosure('Špikeris',rule);
-  help.append(disclosure('Cits piemērs',example));
-  if (solution) help.append(disclosure('Šī uzdevuma aprēķins',solution));
-  const compare = disclosure('Pārrunājiet klasē',question);
-  compare.append(disclosure('Pamatojums',reason));
+  section.append(body);
+  if (reveal) section.dataset.solution = '';
+  return section;
+}
+function lessonSymbols(lines) {
+  return lessonSection('Ko nozīmē formulā izmantotie apzīmējumi?', lines);
+}
+function lessonPrompt(text) {
+  const box = document.createElement('div'), label = document.createElement('strong');
+  box.className = 'lesson-prompt';
+  label.textContent = 'Tavs uzdevums';
+  box.append(label,document.createTextNode(text));
+  return box;
+}
+// The browser restores focus when the student cancels.
+function confirmSolution() {
+  return window.confirm('Šajā skatā būs redzams risinājums. Vai vēlies to atvērt? Izvēlies «Atcelt», lai turpinātu patstāvīgi.');
+}
+function lessonHelp(host, rule, example, question, reason, solution, symbols) {
+  const help = lessonSection('Špikeris',rule);
+  if (symbols) help.append(lessonSymbols(symbols));
+  help.append(lessonSection('Cits piemērs',example));
+  if (solution) help.append(lessonSection('Šī uzdevuma aprēķins',solution,true));
+  const compare = lessonSection('Pārrunājiet klasē',question);
+  compare.append(lessonSection('Pamatojums',reason,true));
   host.replaceChildren(help,compare);
 }
+document.addEventListener('click',event=>{
+  const summary = event.target.closest('details[data-solution] > summary');
+  if (summary && !summary.parentElement.open && !confirmSolution()) event.preventDefault();
+},true);
 
 function inspectPoint(dot, label, action) {
   dot.setAttribute('role','button');
@@ -3883,6 +4074,21 @@ function inspectPoint(dot, label, action) {
       action();
     }
   });
+}
+
+// Put the question immediately above the fields, independently of open help.
+// Keep the original form and input nodes so their focus, values and events survive.
+function guideBefore(anchor, question, symbols, steps, example, hint) {
+  const panel = document.createElement('div');
+  panel.className = 'lesson-guide';
+  if (anchor.previousElementSibling?.classList.contains('lesson-guide')) anchor.previousElementSibling.remove();
+  if (hint) panel.append(lessonSection('Špikeris',hint));
+  if (symbols) panel.append(lessonSymbols(symbols));
+  if (example) panel.append(lessonSection('Cits piemērs',example));
+  if (steps) panel.append(lessonSection('Aprēķins pa soļiem',steps,true));
+  if (question) panel.append(lessonPrompt(question));
+  anchor.before(panel);
+  return panel;
 }
 
 function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, equalScale=false, separateUnits=false, unitGrid=false, right=326, bottom=224}) {
@@ -4114,7 +4320,7 @@ function drawBucketGraph(coefficient) {
   storySteps(steps, [
    'Platforma nolaižas par '+n(-k)+' m. Virzienu uz augšu apzīmējam ar plusu, tāpēc pārvietojums ir '+n(k)+' m.',
    'Vidējais ātrums ir pārvietojums, dalīts ar laiku: v = '+numerator+'/t.',
-   'Ja nolaišanās ilgst 2 sekundes, vidējais vertikālais ātrums ir '+n(k)+' ÷ 2 = '+n(value(2))+' m/s. Mīnusa zīme pasaka, ka platforma kustējās lejup.',
+   'Ja nolaišanās ilgst 2 sekundes, vidējais vertikālais ātrums ir '+n(k)+' ÷ 2 = '+n(value(2))+' m/s. Mīnusa zīme pasaka, ka platforma kustējās lejup. Ātruma lielums ir '+n(Math.abs(value(2)))+' m/s.',
    'Ja nolaišanās ilgst 4 sekundes, ātrums ir '+n(k)+' ÷ 4 = '+n(value(4))+' m/s. Divreiz ilgāka nolaišanās nozīmē divreiz mazāku ātrumu.',
    'Laiks ir pozitīvs, bet ātrums negatīvs, tāpēc izmantojam IV kvadranta zaru.'
   ]);
@@ -4425,7 +4631,8 @@ function drawPreparedStory(card, story) {
  const id = parabola ? 'garden' : 'bucket';
  const {view,marks} = story;
  storyHeading(id, story.title, story.equation, story.relation, false);
- storySteps(document.getElementById(id+'-steps'), story.steps);
+ const hideSpeed = story.id==='train' && card.querySelector('.life-variant').dataset.revealed!=='true';
+ storySteps(document.getElementById(id+'-steps'), hideSpeed ? [story.target,story.rule] : story.steps);
  const axes = drawExampleAxes(id, {...view,separateUnits:!view.equalScale});
  const points = document.getElementById(id+'-points');
  points.replaceChildren();
@@ -4465,6 +4672,11 @@ function drawPreparedStory(card, story) {
   } else if (!parabola) offset = {dx:8,dy:i%2===0?-40:-9};
   else if (x === view.xMin) offset = axes.plotX(x)>110 ? {dx:-8,dy:-10,anchor:'end'} : {dx:24,dy:-10};
   else if (x === view.xMax) offset = axes.plotX(x)<240 ? {dx:8,dy:-10} : {dx:-24,dy:-10,anchor:'end'};
+  if (hideSpeed && i===1) {
+   const label = 'y = '+exampleNumber(value(x))+' h';
+   drawExamplePoint(points,axes.plotX(x),axes.plotY(value(x)),label,offset);
+   return label;
+  }
   return storyPoint(id, axes, x, value(x), offset);
  });
  const title = story.title.endsWith('?') ? story.title : story.title+'.';
@@ -4474,7 +4686,8 @@ function drawPreparedStory(card, story) {
 function drawCapacityGraph(example,comparison='') {
  const model = comparison ? capacityExample(example.id,[2,3,...comparison.split(',').map(Number)]) : capacityExample(example.id);
  const controls = document.getElementById('vessel-comparison');
- controls.hidden = example.id!=='vessels';
+ const revealed = capacityCard.querySelector('.life-variant').dataset.revealed==='true';
+ controls.hidden = example.id!=='vessels' || !revealed;
  const choice = controls.querySelector('select');
  choice.value = comparison;
  choice.onchange = ()=>{
@@ -4485,7 +4698,9 @@ function drawCapacityGraph(example,comparison='') {
  };
  const {marks,volume,formula,title,steps,parts} = model;
  const isBox = example.id==='box';
- storySteps(document.getElementById('capacity-steps'),steps);
+ const task = capacityExample(example.id);
+ document.getElementById('cube-steps-title').textContent = revealed ? 'Aprēķins pa soļiem' : 'Grafika izpēte';
+ storySteps(document.getElementById('capacity-steps'),revealed ? steps : [task.target,'Salīdzinājums pie x = '+marks[0]+' dm. Punkta izvēle nemaina jautājumu.']);
  document.getElementById('capacity-connection').textContent = isBox ?
   'Katrā slānī ir x² kubiņi, pavisam x slāņi. 1 dm³ = 1 L.' :
   'Kubam pieskaiti katru gareno trauku (1 dm² × x dm) un pudeles nemainīgo tilpumu.';
@@ -4514,7 +4729,7 @@ function drawCapacityGraph(example,comparison='') {
   layers.replaceChildren();
   points.querySelectorAll('circle').forEach((dot,i)=>dot.setAttribute('r',marks[i]===x?7:4));
   for (const button of host.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.value===String(x)));
-  total.textContent = x+' dm · '+(isBox ? x*x+' kubiņi kārtā × '+x+' kārtas' : values.join(' + '))+' = '+volume(x)+' L';
+  total.textContent = !revealed ? (x===marks[1]?'Tavs uzdevums. '+task.target:'Salīdzinājums pie x = '+x+' dm.') : x+' dm · '+(isBox ? x*x+' kubiņi kārtā × '+x+' kārtas' : values.join(' + '))+' = '+volume(x)+' L';
   if (isBox) {
    layers.className = 'layer';
    layers.style.gridTemplateColumns = 'repeat('+x+',1fr)';
@@ -4525,26 +4740,34 @@ function drawCapacityGraph(example,comparison='') {
     const segment = document.createElement('div'), bar = document.createElement('i');
     bar.style.height = (120*v/volume(x))+'px';
     const name = i===0 ? 'Kubs x³' : i===values.length-1 ? 'Pudele' : i+'. garenais trauks x';
-    segment.append(bar,name+' · '+v+' L');
+    segment.append(bar,revealed ? name+' · '+v+' L' : name);
     layers.append(segment);
    });
   }
  }
  for (const x of marks) {
-  const y = volume(x), label = '('+x+'; '+y+')';
+  const y = volume(x), target = !comparison && x===marks[1];
+  const label = revealed ? '('+x+'; '+y+')' : model.inverse && target ? 'y = '+y+' L' : 'x = '+x+' dm';
+  const role = target ? 'Tavs uzdevums' : 'Salīdzinājums';
   drawExamplePoint(points,plotX(x),plotY(y),label,x===1 ?
    {dx:0,dy:-32,anchor:'middle'} : {dx:-8,dy:-12,anchor:'end'});
-  inspectPoint(points.lastElementChild.previousElementSibling,label,()=>select(x));
+  const dot = points.lastElementChild.previousElementSibling;
+  if (target) {
+   dot.setAttribute('stroke','var(--axis)');
+   dot.setAttribute('stroke-width','3');
+  }
+  inspectPoint(dot,role+' · '+label,()=>select(x));
   const button = document.createElement('button');
   button.type = 'button';
   button.value = x;
-  button.textContent = x+' dm';
+  button.textContent = role+' · '+(model.inverse && target && !revealed ? y+' L' : x+' dm');
+  if (target) button.dataset.target = '';
   button.addEventListener('click',()=>select(x));
   host.append(button);
  }
  host.append(total,layers);
- select(comparison?marks[1]:marks[0]);
- document.getElementById('cube-desc').textContent = steps.join(' ');
+ select(marks[1]);
+ document.getElementById('cube-desc').textContent = task.target+' Salīdzinājums pie x = '+marks[0]+' dm. '+(revealed ? steps.join(' ') : 'Izvēlies punktu, lai izpētītu modeli.');
 }
 
 // Both printers work for the same time, so their hourly rates add.
@@ -4612,9 +4835,15 @@ const rationalStory = document.getElementById('rational-story');
 const rationalPrediction = document.getElementById('rational-prediction');
 const rationalFigure = rationalLifeCard.querySelector('figure');
 
-function hideRationalResult() {
+function closeRationalFigure() {
  if (!rationalFigure.hidden) setExampleGraphView(null);
  rationalFigure.hidden = true;
+ const toggle = rationalLifeCard.querySelector('.lesson-guide button');
+ if (toggle) toggle.textContent='Aplūkot grafiku';
+}
+
+function hideRationalResult() {
+ closeRationalFigure();
  document.getElementById('rational-verdict').textContent = '';
 }
 
@@ -4623,6 +4852,28 @@ function askRationalQuestion() {
  const story = rationalStories[rationalStory.value];
  document.getElementById('rational-context').textContent = story.context;
  document.getElementById('rational-question').textContent = story.question;
+ const guide = guideBefore(rationalPrediction.closest('label'),{
+  trip:'Salīdzini cenu vienam skolēnam 10 un 20 cilvēku grupā. Izvēlies, vai tā saruks uz pusi.',
+  tiles:'Salīdzini 0,5 m un 1 m plāksnes. Izvēlies, cik reižu samazinās kopējais skaits.',
+  printers:'Ja atsevišķi vajag 6 h un 3 h, izvēlies abu printeru koplaiku stundās.'
+ }[rationalStory.value],{
+  trip:['x ir braucēju skaits, pozitīvs vesels skaitlis. Autobusa maksu dala ar x.','y ir viena skolēna cena eiro. Biļeti pieskaita katram atsevišķi.'],
+  tiles:['x ir malas garums metros. Attiecība 6/x dod veselu plākšņu skaitu vienā rindā.','y ir plākšņu kopskaits. Kvadrātā rindu ir tikpat, cik plākšņu katrā rindā.'],
+  printers:['x ir otrā printera laiks stundās. Katrs stundā izdrukā daļu no visa darba.','y ir koplaiks stundās. Darba daļas stundā saskaita, tad vienu darbu dala ar summu.']
+ }[rationalStory.value],story.steps.concat(story.reading));
+ const preview = document.createElement('button');
+ preview.className='work-button';
+ preview.type='button';
+ preview.textContent='Aplūkot grafiku';
+ preview.addEventListener('click',()=>{
+  if (!rationalFigure.hidden) {
+   closeRationalFigure();
+  } else if (confirmSolution()) {
+   displayRationalStory(story);
+
+  }
+ });
+ guide.prepend(preview);
  rationalPrediction.replaceChildren(new Option('Izvēlies atbildi', ''), ...story.choices.map(text => new Option(text, text)));
 }
 
@@ -4668,9 +4919,19 @@ rationalLifeCard.querySelector('form').addEventListener('submit', event => {
   document.getElementById('rational-verdict').textContent = retryHint;
   return;
  }
- const title = rationalStory.selectedOptions[0].textContent;
+
  document.getElementById('rational-verdict').textContent = rationalPrediction.value === story.answer
   ? 'Pareizi!' : 'Paredzējums nesakrīt ar aprēķinu.';
+ if (rationalPrediction.value !== story.answer && !confirmSolution()) {
+  document.getElementById('rational-verdict').textContent += rationalStory.value==='trip'
+    ? ' Vai arī biļetes cena mainās, ja brauc divreiz vairāk skolēnu?'
+    : ' Kas notiek ar rindu skaitu un plākšņu skaitu katrā rindā?';
+  return;
+ }
+ displayRationalStory(story);
+});
+function displayRationalStory(story) {
+ const title = rationalStory.selectedOptions[0].textContent;
  // Allow a line break between equal expressions, keeping each fraction together on phones.
  const equation = rationalFigure.querySelector('.graph-equation');
  equation.replaceChildren();
@@ -4690,15 +4951,16 @@ rationalLifeCard.querySelector('form').addEventListener('submit', event => {
  }));
  drawRationalStory(story);
  rationalFigure.hidden = false;
+ rationalLifeCard.querySelector('.lesson-guide button').textContent='Paslēpt grafiku';
  setExampleGraphView(title);
-});
+}
 rationalFigure.querySelector('button').addEventListener('click', () => {
- askRationalQuestion();
+ closeRationalFigure();
  rationalLifeCard.open = false;
  rationalLifeCard.querySelector('summary').focus();
  document.getElementById('graph-figure').scrollIntoView({block:'center'});
 });
-rationalLifeCard.addEventListener('toggle', () => { if (!rationalLifeCard.open) askRationalQuestion(); });
+rationalLifeCard.addEventListener('toggle', () => { if (!rationalLifeCard.open) closeRationalFigure(); });
 askRationalQuestion();
 
 const exampleCards = document.querySelectorAll('.application-card:has(.example-source)');
@@ -4725,7 +4987,8 @@ function showExample(card, show) {
  }
  setExampleGraphView(show ? card.querySelector('svg title').textContent : null);
  const button = card.querySelector('button');
- button.textContent = show ? 'Atgriezties pie savas formulas' : 'Parādīt piemēru grafikā';
+ const prediction = card.querySelector('.life-variant:not([hidden])');
+ button.textContent = show ? (prediction ? 'Paslēpt piemēra grafiku' : 'Atgriezties pie savas formulas') : 'Parādīt piemēru grafikā';
  button.setAttribute('aria-expanded', String(show));
 }
 function setExampleGraphView(title) {
@@ -4761,18 +5024,19 @@ for (const card of exampleCards) {
  for (const option of card.querySelectorAll('.example-choice')) option.addEventListener('change', askQuestion);
  card.querySelector('button').addEventListener('click', () => {
   if (!figure.hidden) {
+   if (card.querySelector('.life-variant:not([hidden])')) return showExample(card, false);
    source.value = 'own';
    askQuestion();
   } else if (card === capacityCard && !selectedCapacity()) {
    source.value = 'library';
    askQuestion();
    choice.focus();
-  } else showExample(card, true);
+  } else if (card===capacityCard || selectedPreparedStory(card)?.id==='train' || confirmSolution()) showExample(card, true);
  });
  card.addEventListener('toggle', () => { if (!card.open) askQuestion(); });
 }
 document.getElementById('explorer-view').addEventListener('input', event => {
- if (event.target.closest('.example-picker, .life-variant, #train-labels, #capacity-model, #vessel-comparison, #determinant-lesson')) return;
+ if (event.target.closest('.example-picker, .lesson-guide, .life-variant, #train-labels, #capacity-model, #vessel-comparison, #determinant-lesson')) return;
  if (ownMotionOpen() && (event.target === coefficientChoice || event.target === precision)) return;
  // Keep the student's open example in view while they compare coefficients.
  if (event.target.closest('.fields') && !gardenCard.querySelector('figure').hidden && !usingLibrary(gardenCard)) {
@@ -5766,7 +6030,7 @@ function crossingPointLabel({x, y}) {
  return '('+exampleNumber(x)+'; '+exampleNumber(y)+')';
 }
 
-function renderCrossing(checked = false) {
+function renderCrossing(checked = false, preview = false, keepFeedback = false) {
  const practice = crossingMode === 'practice';
  const b = practice ? practiceIntercept : Number(crossingSlider.value);
  const {d, points} = lineIntersections(b);
@@ -5776,16 +6040,33 @@ function renderCrossing(checked = false) {
  document.getElementById('intersection-b').value = String(b);
  document.getElementById('intersection-equations').textContent = equations;
  const result = document.getElementById('intersection-result');
- const reveal = !practice || checked;
+ const reveal = !practice || checked || preview;
+ const guide = guideBefore(crossingQuestion,practice ? equations+'. Izvēlies kopīgo punktu skaitu.' : '',
+   ['x un y ir kopīgā punkta koordinātas, b ir taisnes krustpunkta augstums uz y ass. Šeit b = '+b+'.',
+    'Saucējs x nevar būt nulle. Pielīdzini abas y izteiksmes. Diskriminants D nosaka vienādojuma reālo sakņu skaitu.'],
+   null,'Ja taisne ir y = −x + 2, tad x² − 2x + 4 = 0 un D = 4 − 16 < 0. Kopīgu punktu nav.');
+ if (practice && !checked) {
+  const view = document.createElement('button');
+  view.type='button';
+  view.className='work-button';
+  view.textContent=preview?'Paslēpt grafiku un aprēķinu':'Aplūkot grafiku un aprēķinu';
+  view.addEventListener('click',()=>{
+   if (!preview && !confirmSolution()) return;
+   renderCrossing(false,!preview,true);
+   crossingSteps.open=!preview;
+   crossingGuess.focus();
+  });
+  guide.prepend(view);
+ }
  document.getElementById('intersection-answer').hidden = !reveal;
- result.textContent = '';
+ if (!keepFeedback) renderAnswerFeedback(result,'idle');
  if (!reveal) return;
  const calculation = 'D = '+exampleNumber(d)+'. '+finding;
- if (practice) {
+ if (practice && !preview) {
   const correct = Number(crossingGuess.value) === points.length;
   renderAnswerFeedback(result, correct ? 'correct' : 'incorrect',
    (correct ? 'Pareizi! ' : 'Pārbaudi diskriminanta zīmi. ') + calculation);
- } else {
+ } else if (!preview) {
   result.classList.remove('answer-feedback');
   delete result.dataset.state;
   result.textContent = calculation;
@@ -5818,6 +6099,7 @@ function renderCrossing(checked = false) {
 function setCrossingMode(mode) {
  if (mode === crossingMode) return;
  crossingMode = mode;
+ crossingCard.querySelector('.lesson-guide')?.remove();
  const practice = mode !== 'explore';
  document.getElementById(practice ? 'intersection-practice-slot' : 'intersection-explore-slot').append(crossingCard);
  crossingCard.open = false;
@@ -5828,13 +6110,18 @@ function setCrossingMode(mode) {
  document.getElementById('intersection-answer').hidden = practice;
  document.getElementById('intersection-result').textContent = '';
 }
-crossingCard.addEventListener('toggle', () => { if (crossingCard.open) renderCrossing(); });
+crossingCard.addEventListener('toggle', () => { if (crossingCard.open && !crossingCard.querySelector('.lesson-guide')) renderCrossing(); });
 crossingSlider.addEventListener('input', event => { event.stopPropagation(); renderCrossing(); });
 crossingGuess.addEventListener('change', () => { crossingSteps.open=false; renderCrossing(); });
 crossingQuestion.addEventListener('submit', event => {
  event.preventDefault();
  if (!crossingGuess.value) {
   renderAnswerFeedback(document.getElementById('intersection-result'), 'empty', 'Izvēlies krustpunktu skaitu.');
+  return;
+ }
+ const expected = lineIntersections(practiceIntercept).points.length;
+ if (Number(crossingGuess.value)!==expected && !confirmSolution()) {
+  renderAnswerFeedback(document.getElementById('intersection-result'),'incorrect','Pārbaudi diskriminanta zīmi. Izvēlies vēlreiz vai atver aprēķinu.');
   return;
  }
  renderCrossing(true);
@@ -6274,6 +6561,32 @@ const polynomialExercise = (() => {
   return steps;
  }
  // Inspecting a point never changes the marked checkboxes or grade.
+ // Divide by x − r until the remainder is nonzero. The catalogue uses
+ // integer coefficients and lists both distinct roots of each behaviour task.
+ function behaviorSteps(task) {
+  const lines = document.createElement('ol');
+  const step = text=>{const li=document.createElement('li');li.textContent=text;lines.append(li);};
+  const n = exampleNumber, fmt = values=>polynomialText(values.map(t=>parseDecimal(String(t))));
+  let rest = task.coefficients, factors = rest[0]===-1?'−':'';
+  step('Lai sadalītu reizinātājos, pārbaudi katru sakni r. Ja f(r) = 0, dalot ar x − r, atlikums ir nulle.');
+  for (const {root,left,right,expected,step:gap} of behaviorAtRoots(task)) {
+   const factor = root===0 ? 'x' : '(x '+(root<0?'+ ':'− ')+Math.abs(root)+')';
+   let power=0;
+   while (rest.length>1 && polynomialValue(rest,root)===0) {
+    const quotient=[rest[0]];
+    for (const c of rest.slice(1,-1)) quotient.push(c+root*quotient.at(-1));
+    step('Pie x = '+n(root)+' iegūst 0. ('+fmt(rest)+') ÷ '+factor+' = '+fmt(quotient)+'. Reizinot atpakaļ, iegūst dalāmo.');
+    power++;
+    rest=quotient;
+   }
+   factors+=factor+(power===2?'²':'');
+   step('Pie x = '+n(root)+' reizinātājs atkārtojas '+power+(power===1?' reizi.':' reizes.')+' Tas ir saknes daudzkārtības skaitlis.');
+   step('Salīdzini abas puses. f('+n(root-gap)+') = '+n(left)+', f('+n(root+gap)+') = '+n(right)+'. '+
+    (expected==='cross'?'Zīme mainās, tāpēc grafiks šķērso asi.':'Zīme nemainās, tāpēc grafiks pieskaras asij.'));
+  }
+  step('Pārbaude. Atverot iekavas, iegūst to pašu polinomu. '+fmt(task.coefficients)+' = '+factors+'.');
+  return lines;
+ }
  function inspections(task,status) {
   const {coefficients,candidates,behavior} = task;
   const start = document.getElementById('poly-start'), example = document.getElementById('poly-other');
@@ -6286,7 +6599,7 @@ const polynomialExercise = (() => {
   start.textContent = behavior ? 'Pārbaudi zīmi tuvu saknei abās pusēs. Starp sakni un pārbaudes punktu nedrīkst būt cita sakne.' :
    'Pārbaudi katru doto skaitli r. Ja f(r) = 0, tas der.';
   example.querySelector('p').textContent = behavior ?
-   'Pie x = 5 funkcijai x² − 25 ir g(4,9) = −0,99 un g(5,1) = 1,01. Zīme mainās.' :
+    'Cita funkcija ir g(x) = x² − 25 = (x − 5)(x + 5). Pie saknes 5 iegūst g(4,9) = −0,99 un g(5,1) = 1,01. Zīme mainās.' :
    'Ja g(x) = x³ − 2x − 4, tad g(2) = 8 − 4 − 4 = 0. Tātad 2 ir sakne.';
   function discussion(title,text) {
    const d = document.createElement('details'), summary = document.createElement('summary');
@@ -6298,9 +6611,8 @@ const polynomialExercise = (() => {
     'Ja f(x) = −x³ + 4x un doti −2, −1, 1, 2, kura sakne sarakstā nav dota?',
     behavior ? 'Pie ±1 pirmais grafiks šķērso asi, otrais abās vietās pieskaras. Reizinot ar −1, abas zīmes apmainās, bet secinājums saglabājas.' :
     'Sarakstā der −2 un 2. Pie −1 iegūst −3. Trūkst 0, jo f(0) = 0. Vērtē tikai dotos kandidātus.');
-  discussion('Parādīt aprēķinu pa soļiem',behavior ? behaviorAtRoots(task).map(({root,left,right,step})=>
-    'Pie '+exampleNumber(root)+': f('+exampleNumber(root-step)+') = '+exampleNumber(left)+
-    ', f('+exampleNumber(root+step)+') = '+exampleNumber(right)+'.').join(' ') : rootSteps(task));
+  discussion('Parādīt aprēķinu pa soļiem',behavior ? behaviorSteps(task) : rootSteps(task));
+  classroom.lastElementChild.dataset.solution = '';
   if (!['correct','incorrect'].includes(status)) return;
   const reading = document.createElement('p');
   reading.setAttribute('aria-live','polite');
@@ -6346,7 +6658,7 @@ const polynomialExercise = (() => {
   }
   inspector.append(reading);
  }
- function render() {
+ function render(preview=false) {
   const {slot} = state;
   const current = task();
   const pair = current.lesson === 'root-multiplicity-v1';
@@ -6431,6 +6743,31 @@ const polynomialExercise = (() => {
   }
   renderAnswerFeedback(feedback, status, detail);
   inspections(current,status);
+  const prompt = constructing ? 'Izvēlies reizinātājus saknēm −2 un 1 un atrodi a, ja f(0) = −4.' :
+    pair ? 'Abiem polinomiem A un B nosaki sakņu daudzkārtību un to, kā grafiks pie katras saknes saskaras ar x asi.' :
+    current.behavior ? 'Funkcijai '+formula.textContent+' pie katras dotās saknes izvēlies, vai grafiks šķērso x asi vai pieskaras tai.' :
+    candidates ? 'Funkcijai '+formula.textContent+' atzīmē visas saknes tikai starp dotajiem skaitļiem.' :
+    'Aprēķini '+formula.textContent+', ja x = '+xText+'. Ievadi vienu skaitli.';
+  const symbols = ['x ir arguments. f(x) jeb y ir rezultāts, ko iegūst, ievietojot šo x katrā formulas x vietā.',
+    candidates || constructing || pair ? 'r ir sakne, ja f(r) = 0. Skaitlis virs reizinātāja (x − r) rāda, cik reižu tas atkārtojas. To sauc par saknes daudzkārtību.' :
+    'Kāpinātājs rāda, cik reižu skaitli izmanto kā reizinātāju.'];
+  if (!candidates && !constructing) symbols.push(
+    '(−2)² = (−2) · (−2) = 4. Divi negatīvi reizinātāji dod pozitīvu rezultātu.',
+    '(−2)³ = 4 · (−2) = −8. Trešais negatīvais reizinātājs maina zīmi.');
+  if (constructing) symbols.push('a ir kopīgais skaitliskais reizinātājs. Dotā punkta y vērtību dala ar pārējo reizinātāju reizinājumu, ja tas nav nulle.');
+  const calculation = constructing ? [
+    'Sakne −2 dod x + 2. Sakne 1 atkārtojas divreiz, tātad vajag (x − 1)².',
+    'Punktā (0; −4) ievieto x = 0 un y = −4. Iegūst −4 = a · 2 · (−1)².',
+    'Tā kā (−1)² = 1, dalām ar 2. Iegūst a = −2.',
+    'Pārbaude. '+polynomialConstruction.formula+' pie x = 0 dod −2 · 2 · 1 = −4.'] :
+    pair ? ['No katra reizinātāja atrodi x, kas to pārvērš par nulli. Pie x = −2 faktors x + 2 maina zīmi.',
+      'Pie 1 kvadrāts paliek pozitīvs abās pusēs, bet kubs maina zīmi, jo trešais reizinātājs ir ar citu zīmi.',
+      polynomialMultiplicity.solution()] : candidates ? null :
+    ['Negatīvu x liec iekavās, lai pakāpe attiektos uz visu skaitli.',...valueParts(coefficients,decimals,x,y),
+     'Pārbaudi punktu ('+xText+'; '+exampleNumber(y)+') grafikā.'];
+  const guide = guideBefore(document.getElementById('poly-value-form'),prompt,
+    mode==='practice'?symbols:null,mode==='practice'?calculation:null,
+    mode==='practice' && (!candidates || pair) ? 'Citai funkcijai g(x) = (x − 5)² ir g(4) = 1 un g(5) = 0. Sakne 5 ir divkārša.' : null);
   const nextSkill = polynomialSkills[polynomialSkills.findIndex(skill => skill.exercise === type.value) + 1];
   nextLink.hidden = mode !== 'practice' || status !== 'correct' || !nextSkill;
   if (!nextLink.hidden) {
@@ -6440,15 +6777,27 @@ const polynomialExercise = (() => {
   updateSetCounter(state.solved.length, state.set.length);
   worked.textContent = '';
   points.replaceChildren();
-  const showPair = pair && status === 'correct';
+  const showPair = pair && (status === 'correct' || preview);
   document.getElementById('poly-pair-key').hidden = !showPair;
   const secondCurve = document.getElementById('poly-curve-b');
   secondCurve.removeAttribute('d');
   const showGraph = current.lesson ? status === 'correct' : mode !== 'answer' && (!current.behavior || status === 'correct');
-  graph.style.display = showGraph ? '' : 'none';
+  if (mode==='practice' && !showGraph) {
+   const toggle = document.createElement('button');
+   toggle.type='button';
+   toggle.className='work-button';
+   toggle.textContent=preview?'Paslēpt grafiku':'Aplūkot grafiku';
+   toggle.addEventListener('click',()=>{
+    if (!preview && !confirmSolution()) return;
+    render(!preview);
+    document.querySelector('#poly-value-form').previousElementSibling.querySelector('button').focus();
+   });
+   guide.prepend(toggle);
+  }
+  graph.style.display = showGraph || preview ? '' : 'none';
   gridControls.hidden = !showGraph || type.value !== 'roots';
   updateRootGrid();
-  if (!showGraph) return;
+  if (!showGraph && !preview) return;
   const step = Math.max(2, Math.ceil((Math.abs(y) + 1) / 4));
   const reflected = current.behavior && coefficients[0] < 0;
   const bounds = constructing ? {yMin:-10,yMax:6,yStep:2} : {
@@ -6895,7 +7244,10 @@ vertexSolution.addEventListener('toggle', () => {
   if (!vertexSolution.open) { vertexKey.textContent = ''; return; }
   const coordinates = currentExercise.exactVertex?.map(exactRootText) ??
     decimalVertex(currentExercise).map(n => practiceDecimalCommas(String(n)).replace('-', '−'));
-  vertexKey.textContent = 'V('+coordinates.join('; ')+')';
+  const [a,b,c] = currentExercise.coefficients.map(workedOperand);
+  vertexKey.textContent = 'Simetrijas ass iet caur virsotni. Tā kā a ≠ 0, drīkst dalīt ar 2a.\n'+
+    'x = −b/(2a) = −'+b+'/(2 · '+a+') = '+coordinates[0]+'.\n'+
+    'Ievieto x sākotnējā formulā. y = '+a+' · ('+coordinates[0]+')² + '+b+' · ('+coordinates[0]+') + '+c+' = '+coordinates[1]+'.\nV('+coordinates.join('; ')+')';
 });
 
 const signIntervals = document.getElementById('sign-intervals');
@@ -6945,7 +7297,7 @@ function explainSymmetry(exercise) {
   practiceMarks.append(svgElement('text',{x:px+5,y:36,fill:'var(--text)','font-size':16},'x = '+exampleNumber(axis)));
   const interval = intervalLabels(exercise);
   const signs = symmetrySigns(exercise);
-  return 'Simetrijas ass: x = ('+exampleNumber(left)+' + '+ (right<0?'('+exampleNumber(right)+')':exampleNumber(right)) +') ÷ 2 = '+exampleNumber(axis)+'.\n'+
+  return 'Saknes ir vienādā attālumā no ass. To summu dala ar divi, lai atrastu viduspunktu.\nSimetrijas ass: x = ('+exampleNumber(left)+' + '+ (right<0?'('+exampleNumber(right)+')':exampleNumber(right)) +') ÷ 2 = '+exampleNumber(axis)+'.\n'+
     'f('+exampleNumber(axis)+') = '+exampleNumber(value)+', tāpēc starp saknēm grafiks atrodas '+(value<0?'zem':'virs')+' x ass.\n'+
     interval.map((bounds,i)=>bounds+': '+signs[i]).join(' · ')+'. Pie pašām saknēm f(x) = 0.';
 }
@@ -7010,7 +7362,7 @@ function displayWork(work) {
       'Ass ir pusceļā starp saknēm. Izvēlies pa vienam x katrā intervālā. Kāda ir zīme virs x ass un zem tās?',
       'Saknēm 4 un 7 ass ir x = (4 + 7) ÷ 2 = 5,5. Pie x = 5 reizinājums (5 − 4)(5 − 7) ir negatīvs.',
       'Salīdzini f un −f. Kāpēc ass un saknes nemainās?',
-      'Reizinot ar −1, nulle paliek nulle un viduspunkts nemainās. Visas pārējās vērtības maina zīmi. Piemēram, (x + 3)(x − 2) ass ir x = −0,5 un zīmes + − +, pretējai funkcijai − + −.');
+      'Reizinot ar −1, nulle paliek nulle un viduspunkts nemainās. Visas pārējās vērtības maina zīmi.');
     const [left,right] = [...currentExercise.roots].sort((a,b)=>a-b).map(exampleNumber);
     document.querySelector('.practice-prompt').textContent = 'Saknes ir '+left+' un '+right+'. Nosaki simetrijas asi un funkcijas zīmi katrā intervālā.';
     intervalLabels(currentExercise).forEach((bounds,i) => {
@@ -7053,6 +7405,7 @@ function displayWork(work) {
   }
   drawPracticeAxes();
   syncPracticeGrid();
+  practiceGuide(work);
   const scale = document.getElementById('practice-scale');
   document.getElementById('practice-curve').setAttribute('stroke', isPoint || domain || powers ? 'var(--hyperbola)' : 'var(--curve)');
   if (domain) {
@@ -7086,6 +7439,53 @@ function displayWork(work) {
   syncPracticeSolution();
 }
 
+function practiceGuide(work) {
+  const panel = document.getElementById('practice-form');
+  const put = (task, symbols)=>guideBefore(panel,task,practiceMode==='practice' ? symbols : null);
+  if (work.domain) {
+    const [,k,h=0] = work.domain;
+    put('Funkcijai y = '+domainExpression(k,h)+' norādi visas reālās saknes un atsevišķi izslēgto x. Saknes atdali ar semikolu.',
+      ['x ir arguments. Atrodi, kad saucējs '+domainTerms(k,h).expression+' ir nulle. Šo x nedrīkst izmantot pat pēc saīsināšanas.',
+       'y ir funkcijas vērtība. Saknē y = 0 un saucējs nav nulle. Daļas skaitītāja zīme nosaka, vai kvadrāts var kompensēt šo locekli.']);
+    return;
+  }
+  if (work.power) {
+    put('Pie x = −2 un x = 2 aizpildi tabulu funkcijām ar skaitītāju '+exampleNumber(work.power[0])+'. Salīdzini abas zīmes.',
+      ['x ir dotais arguments. Nulle saucējā nav atļauta. y ir dalījuma vērtība.',
+       'k = '+exampleNumber(work.power[0])+' ir kopīgais skaitītājs. Pāra pakāpe saglabā pozitīvu saucēju, nepāra pakāpe saglabā x zīmi.',
+       'Cits piemērs. Pie x = ±3 saucējs x² abos gadījumos ir 9, bet x³ ir −27 vai 27.']);
+    return;
+  }
+  if (work.point) {
+    put('Hiperbola y = k/x iet caur punktu '+pointText(work.point)+'. Aprēķini k kā skaitli.',
+      ['x ir punkta pirmā koordināta, y ir otrā. Nolasi tās attiecīgi uz horizontālās un vertikālās ass.',
+       'x ≠ 0, tāpēc y = k/x abas puses reizini ar x. Reizinājums k = xy ir nemainīgs abos zaros. Tā zīme nosaka kvadrantus.']);
+    return;
+  }
+  const eq = practiceDecimalCommas(polynomialText(currentExercise.coefficients));
+  const [a,b,c] = currentExercise.coefficients.map(workedOperand);
+  const symbols = ['Funkcijā y = ax² + bx + c arguments x dod vērtību y. Sakne ir x, pie kura y = 0.',
+    'No formulas nolasi koeficientus ar zīmēm. a = '+a+' nosaka zaru virzienu un platumu. b = '+b+' kopā ar a nosaka simetrijas asi. c = '+c+' ir vērtība pie x = 0.'];
+  if (work.symmetry) {
+    put('Funkcijai y = '+eq+' atrodi ass x koordinātu un izvēlies + vai − katrā dotajā intervālā.',
+      [...symbols,'Ass sadala parabolu divās spoguļattēla daļās. Viduspunkts starp saknēm ir uz ass. Virs x ass y ir pozitīvs, zem tās negatīvs.']);
+    return;
+  }
+  put('Atrisini '+eq+' = 0. Dažādas saknes atdali ar semikolu. Divkāršu sakni raksti vienreiz vai atzīmē, ka reālu sakņu nav.',
+    [...symbols,'Diskriminants D = b² − 4ac ir skaitlis zem kvadrātsaknes sakņu formulā. Ja D = 0, abas zīmes ± dod to pašu x. Ja D < 0, nav reālas kvadrātsaknes.']);
+  const square = workedDecimal(decimalMultiply(currentExercise.coefficients[1],currentExercise.coefficients[1]));
+  const count = currentExercise.sign<0?'nav reālu sakņu':currentExercise.sign===0?'ir viena divkārša sakne':'ir divas dažādas reālas saknes';
+  guideBefore(discriminantForm,'Aprēķini D vienādojumam '+eq+' = 0 un atzīmē dažādo reālo sakņu skaitu.',
+    [...symbols,'D ir diskriminants. Tā zīme parāda, cik reālu vērtību iegūst no ±√D.'],
+    ['Vispirms kāpini kvadrātā visu b kopā ar zīmi. '+b+'² = '+b+' · '+b+' = '+square+'.',
+     practiceDecimalCommas(discriminantSteps(currentExercise).split('\n')[1]),
+     'Pēc D zīmes secinām, ka '+count+'.'],
+    'Ja x² + 6x + 9 = 0, tad D = 6² − 4 · 1 · 9 = 0. Sakne −3 der, jo 9 − 18 + 9 = 0.');
+  guideBefore(vertexPracticeForm,'Atrodi parabolas y = '+eq+' virsotnes x un y koordinātu.',
+    [...symbols,'Virsotne V ir parabolas augstākais vai zemākais punkts. Tās x koordinātu iegūst no ass x = −b/(2a), bet y aprēķina, ievietojot šo x sākotnējā formulā.'],
+    null,'Ja y = (x − 5)² + 2, kvadrāts ir vismaz 0. Mazāko vērtību 2 iegūst pie x = 5.');
+}
+
 function syncPracticeSolution() {
   if (series.render) return;
   const key = document.getElementById('practice-key');
@@ -7106,7 +7506,9 @@ function syncPracticeSolution() {
     return;
   }
   if (currentExercise.point) {
-    key.textContent = 'k = x · y = ' + pointProduct(currentExercise.point);
+    const [x,y] = currentExercise.point.map(exampleNumber), product = pointK(currentExercise.point), k = exampleNumber(product);
+    key.textContent = 'Reizinām abas puses ar x, jo x ≠ 0.\nk = x · y = ('+x+') · ('+y+') = '+k+'.\nPārbaude. '+k+' ÷ ('+x+') = '+y+'.\nMainot abu koordinātu zīmes, reizinājums nemainās. Otrā zarā (−x) · (−y) = xy.\n'+
+      (product>0?'Abām koordinātām ir vienādas zīmes.':'Koordinātām ir pretējas zīmes.')+' Tāpēc der '+hyperbolaQuadrants(product)+' kvadrants.';
     return;
   }
   const exercise = currentExercise;
@@ -8194,7 +8596,12 @@ function newStoryControls(key,panel,anchor) {
   retry.className = 'work-button';
   retry.textContent = 'Mēģināt vēlreiz';
   retry.addEventListener('click',()=>{
-    startExercise(taskData(activeWork()));
+    // Editing an existing attempt must not consume a new variant or clear a field.
+    const work = activeWork();
+    if (work.status!=='idle') {
+      updateDraft({status:'idle'});
+      series.render(activeWork());
+    }
     series.input.focus();
   });
   panel.append(retry);
@@ -8222,6 +8629,27 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     help.hidden = practiceMode !== 'practice';
     if (displayed!==row) {
       describe(row,panel,help);
+      const [a,b,c] = row;
+      const task = key==='tile' ? 'Terase ir '+a+' × '+a+' m. Atrodi vienas no '+b*b+' plāksnēm malas garumu metros.' :
+        key==='printer' ? 'Pirmais strādā '+a+' h, abi kopā '+b+' h. Atrodi otrā printera laiku vienatnē (h).' :
+        'Autobuss maksā '+a+' €, biļete '+b+' €. Atrodi skolēnu skaitu, ja katrs maksā tieši '+c+' €.';
+      const symbols = key==='tile' ? ['n ir plākšņu skaits gar vienu malu. Kvadrātā ir n rindas pa n plāksnēm.',
+        'x ir plāksnes mala metros. Dalot terases malu ar n, iegūst x. Laukums x² ir kvadrātmetros.'] :
+        key==='printer' ? ['x ir meklētais otrā printera laiks stundās. 1/x ir tā darba daļa stundā.',
+        'y ir abu printeru koplaiks stundās. Darba daļas saskaita, tāpēc 1/y = 1/'+a+' + 1/x. Laiki ir pozitīvi.'] :
+        ['x ir skolēnu skaits. Tas ir pozitīvs vesels skaitlis. Jo vairāk braucēju, jo mazāka autobusa maksas daļa.',
+        'y ir cena eiro katram. Dalām '+a+' € ar x un katrai daļai pieskaitām nemainīgo biļetes cenu '+b+' €.'];
+      help.append(lessonSymbols(symbols));
+      guideBefore(input.form,task);
+      if (limit) {
+        const label = panel.querySelector('label[for="'+key+'-limit"]');
+        if (label) {
+          const note = lessonPrompt(label.textContent);
+          label.setAttribute('aria-label',label.textContent);
+          label.replaceChildren(...note.childNodes);
+          label.classList.add('lesson-prompt');
+        }
+      }
       displayed = row;
     }
     input.value = work.answer;
@@ -8229,6 +8657,14 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     const detail = result.status === 'incorrect' && practiceMode === 'answer' ? '' : result.hint;
     renderAnswerFeedback(part('feedback'),result.status,detail);
     part('result').hidden = result.status !== 'correct';
+    const preview = part('preview');
+    if (key==='tile') {
+      preview.hidden = !part('result').hidden;
+      if (preview.hidden || help.hidden) {
+        preview.open = false;
+        limit.form.before(panel.querySelector('figure'));
+      }
+    }
     part('steps').hidden = practiceMode !== 'practice';
     part('save').disabled = !['incorrect','correct'].includes(result.status);
     saveStatus.textContent = '';
@@ -8276,6 +8712,10 @@ function describePrinter(row,panel,help) {
   help.replaceChildren(document.getElementById('printer-guide').content.cloneNode(true));
   explainPrinterRates(row,help);
   setupPrinterPreview(row,help);
+  help.append(lessonSection('Papilduzdevums · vai kopā vajadzēs '+a+' h?',[
+    'Pirmais stundā izdrukā 1/'+a+' darba. Otrs printeris pievieno pozitīvu darba daļu.',
+    'Tādēļ kopā stundā paveic vairāk nekā 1/'+a+' darba. Pasūtījums būs gatavs ātrāk nekā '+a+' stundās.'
+  ],true));
   panel.querySelector('#printer-result .formula').textContent = 'y = '+a+'x/(x + '+a+'), x > 0';
   panel.querySelector('#printer-reading').textContent = 'Punkts ('+b+'; '+T+') rāda otrā printera laiku '+b+' h un koplaiku '+T+' h.';
   document.getElementById('printer-rates').replaceChildren(...[a,b].map((time,i)=>{
@@ -8364,7 +8804,10 @@ function setupPrinterPreview(row,help) {
     select((point.x-plotX(0))/(plotX(1)-plotX(0)));
   });
   slider.addEventListener('input',()=>select(slider.valueAsNumber));
-  reveal.addEventListener('click',()=>select(slider.valueAsNumber===answer?start:answer));
+  reveal.addEventListener('click',()=>{
+    if (slider.valueAsNumber===answer) select(start);
+    else if (confirmSolution()) select(answer);
+  });
   select(start);
 }
 function assessPrinterTime(answer,row=storyPools.printer[0]) {
@@ -8448,6 +8891,8 @@ function describeTrip(row,panel,help) {
     'Ja brauc '+(min-1)+', cena ir par lielu. '+tripCalculation(row,min-1)+'.',
     'Mazākais derīgais skolēnu skaits ir '+min+'. '+tripCalculation(row,min)+'.'
   ]);
+  help.append(lessonSection('Papilduzdevums · ne vairāk kā '+m+' € katram',
+    [...panel.querySelectorAll('#trip-limit-steps li')].map(li=>li.textContent),true));
   panel.querySelector('#trip-zoom').open = false;
 }
 function setupTripPreview(row,help) {
@@ -8504,7 +8949,10 @@ function setupTripPreview(row,help) {
     if (x>=Number(slider.min) && x<=Number(slider.max)) select(x);
   });
   slider.addEventListener('input',()=>select(slider.valueAsNumber));
-  reveal.addEventListener('click',()=>select(slider.valueAsNumber===answer?10:answer));
+  reveal.addEventListener('click',()=>{
+    if (slider.valueAsNumber===answer) select(10);
+    else if (confirmSolution()) select(answer);
+  });
   full.addEventListener('change',plot);
   plot();
 }
@@ -8564,13 +9012,33 @@ const tripSeries = bindRationalPractice({
 function describeTile([L,n,count],panel,help) {
   panel.querySelector('p').textContent = L+' m × '+L+' m terasi pilnībā noklāj ar '+n*n+' vienādām kvadrātveida plāksnēm. Tās liek taisnās rindās paralēli terases malām, bez griešanas. Šuvju platumu neņem vērā. Kāds ir vienas plāksnes malas garums metros?';
   panel.querySelector('label[for=tile-limit]').textContent = 'Vai šo terasi var noklāt ar tieši '+count+' vienādām kvadrātveida plāksnēm pilnās rindās bez griešanas un spraugām?';
-  const lines = ['Tā kā '+n+' × '+n+' = '+n*n+', gar malu ir '+n+' plāksnes.',
-    'Viena mala ir '+L+' ÷ '+n+' = '+exampleNumber(L/n)+' m.'];
+  const figure = panel.querySelector('figure'), result = panel.querySelector('#tile-result');
+  // Keep the same accessible plot and controls for exploration and checking.
+  result.querySelector('form').before(figure);
+  const lines = ['Rindas un kolonnas ir vienādas. Ja malā ir n plāksnes, visā kvadrātā ir n² = '+n*n+'.',
+    'Tā kā '+n+' × '+n+' = '+n*n+', gar malu ir '+n+' plāksnes.',
+    'Terases malu sadala vienādos posmos. Viena mala ir '+L+' ÷ '+n+' = '+exampleNumber(L/n)+' m.',
+    'Pārbaude. '+n+' · '+exampleNumber(L/n)+' m = '+L+' m abos virzienos.'];
   setSteps('tile',lines);
   lessonHelp(help,'Ja vienā rindā ir n plāksnes, cik ir rindu? Vispirms atrodi n, pēc tam izdali terases malu ar n.',
     'Uz 12 × 12 m terases ar 36 plāksnēm ir 6 rindas. Mala ir 12 ÷ 6 = 2 m.',
     'Vai uz 8 × 8 m terases der 63, 64 un 100 plāksnes?',
-    '63 nav vesela skaitļa kvadrāts. Pie 64 plāksnēm mala ir 8 ÷ 8 = 1 m, pie 100 tā ir 8 ÷ 10 = 0,8 m.',lines.join(' '));
+    '63 nav vesela skaitļa kvadrāts. Pie 64 plāksnēm mala ir 8 ÷ 8 = 1 m, pie 100 tā ir 8 ÷ 10 = 0,8 m.',lines);
+  const preview = lessonSection('Aplūkot grafiku','Katrs punkts rāda vienu pilnu rindu un kolonnu skaitu. Vari mainīt plāksnes rindā. Vērtētais skaits paliek '+n*n+'.',true);
+  preview.id='tile-preview';
+  preview.addEventListener('toggle',()=>{
+    if (!preview.isConnected) return;
+    if (preview.open && result.hidden) {
+      preview.append(figure);
+      drawTilePractice([L,n]);
+    } else result.querySelector('form').before(figure);
+  });
+  const r = Math.floor(Math.sqrt(count));
+  help.append(preview,lessonSection('Papilduzdevums · '+count+' plāksnes',[
+    'Bez griešanas vajag vienādu veselu rindu un kolonnu skaitu.',
+    r*r===count ? r+' × '+r+' = '+count+'. Tātad der '+r+' plāksnes rindā. Vienas plāksnes mala ir '+L+' ÷ '+r+' m.' :
+      r+'² = '+r*r+' un '+(r+1)+'² = '+(r+1)**2+'. Starp tiem nav cita vesela skaitļa kvadrāta. Tieši '+count+' plāksnes neder.'
+  ],true));
 }
 function assessTileSide(answer,[L,n]=storyPools.tile[0]) {
   if (!answer.trim()) return {status:'empty',hint:'Ievadi plāksnes malas garumu metros.'};
@@ -8707,6 +9175,8 @@ function submittedLaps(values,week=firstTrainingWeek) {
 
 function assessTrainingWeek(values,week=firstTrainingWeek) {
   if (!values.some(v=>v.trim())) return {status:'empty'};
+  const issue = runningInputIssue('week',values,[0,1]);
+  if (issue) return issue;
   const {sunday,goal} = week;
   const kmOK = runEquals(values[0],sunday.km), climbOK = runEquals(values[1],sunday.climb);
   if (!kmOK || !climbOK) {
@@ -8716,7 +9186,11 @@ function assessTrainingWeek(values,week=firstTrainingWeek) {
   }
   if (!values[2].trim() && !values[3].trim()) return {status:'empty',hint:'Pareizi aprēķināts atlikums! Svētdien vajag '+sunday.km+' km un '+sunday.climb+' m D+. Tagad izvēlies A un B apļu skaitu.'};
   const laps = submittedLaps(values,week);
-  if (!laps) return {status:'incorrect',hint:'Ievadi abu apļu skaitu veselos nenegatīvos skaitļos. Der arī 0 apļi.'};
+  if (!laps) {
+    // A readable fraction is a number, but cannot count complete laps.
+    return runningInputIssue('week',values,[2,3]) ??
+      {status:'incorrect',hint:'Ievadi abu apļu skaitu veselos nenegatīvos skaitļos. Der arī 0 apļi.'};
+  }
   const {km,climb} = laps;
   if (km===sunday.km && climb===sunday.climb) return {status:'correct'};
   const distance = km===sunday.km ? 'Distances mērķis sasniegts.' : 'Svētdien sanāk '+km+' km, bet vajag '+sunday.km+' km.';
@@ -8742,6 +9216,28 @@ function bindTrainingWeek() {
     renderedWeek = week;
     const {goal,sunday,lapKm,lapCount,climbA,climbB} = week;
     const base = lapCount*climbA, gain = climbB-climbA;
+    const guide = guideBefore(form,'Mērķis ir '+goal.km+' km un '+goal.climb+' m D+. Atrodi svētdienas km un D+, pēc tam veselu A un B apļu skaitu.',
+      ['D+ ir kāpuma metru summa. Saskaiti kilometru un metru kolonnas atsevišķi.',
+       'b apzīmē B apļu skaitu. Pārējie ir A apļi. y ir svētdienas kāpums metros. Mainot A pret B, attālums nemainās.'],
+      ['No mērķa atņem līdz sestdienai veikto. '+goal.km+' − '+week.saturday.km+' = '+sunday.km+' km.',
+       'Tāpat kāpumam. '+goal.climb+' − '+week.saturday.climb+' = '+sunday.climb+' m.',
+       'Vienāda garuma apļu skaits ir '+sunday.km+' ÷ '+lapKm+' = '+lapCount+'.',
+       'Visi A apļi dotu '+base+' m. Aizstājot vienu A ar B, iegūst vēl '+climbB+' − '+climbA+' = '+gain+' m.',
+       'Tāpēc B apļu skaits b = ('+sunday.climb+' − '+base+') ÷ '+gain+' = '+week.b+'.',
+       'A apļu skaits ir '+lapCount+' − '+week.b+' = '+week.a+'.',
+       'Pārbaude. '+week.a+' · '+climbA+' + '+week.b+' · '+climbB+' = '+sunday.climb+' m. Abi apļu veidi kopā dod '+sunday.km+' km.'],
+      'Ja A dod 20 m, B dod 50 m, katra maiņa dod vēl 30 m. Lai iegūtu vēl 60 m, vajag divas maiņas.');
+    const graphButton = document.createElement('button');
+    graphButton.type='button';
+    graphButton.className='work-button';
+    graphButton.textContent='Aplūkot nedēļas grafiku';
+    graphButton.addEventListener('click',()=>{
+      if (!confirmSolution()) return;
+      practicePlotVisible=true;
+      figure.hidden=false;
+      figure.scrollIntoView({block:'nearest'});
+    });
+    guide.prepend(graphButton);
     panel.querySelector('[data-week-goal]').textContent = goal.km+' km un '+goal.climb+' m D+';
     panel.querySelector('[data-laps]').textContent = 'A aplis ir '+lapKm+' km ar '+climbA+' m D+. B aplis arī ir '+lapKm+' km, bet ar '+climbB+' m D+. Cik pilnu katra veida apļu vajag svētdien?';
     panel.querySelector('[data-week-principle]').textContent = lapCount+' A apļi dod '+base+' m. Katru reizi, kad A aizstāj ar B, distance paliek tā pati. Par cik mainās kāpums?';
@@ -8868,6 +9364,16 @@ function runEquals(text,n) {
   try { return practiceNumberEquals(parsePracticeNumber(text),parseDecimal(String(n))); }
   catch { return false; }
 }
+function runningInputIssue(key,values,indices) {
+  for (const i of indices) {
+    const text=values[i].trim(), field='«'+runLessons[key].fields[i]+'»';
+    if (!text) return {status:'empty',hint:'Aizpildi lauku '+field+'.'};
+    const pace = (key==='climb' && (i===2 || i===4)) || (key==='pace' && i===0);
+    if (pace && /^\d+:[0-5]\d$/.test(text)) continue;
+    try { parsePracticeNumber(text); }
+    catch { return {status:'invalid',hint:'Laukā '+field+' ievadi skaitli'+(pace?' vai laiku min:sek.':'.')}; }
+  }
+}
 function assessRun(key,values,weekVariant,variant=storyPools.hill[0]) {
   if (key==='week') return assessTrainingWeek(values,trainingWeek(weekVariant));
   if (key==='reserve' || key==='climb') return assessRunningPlan(key,values);
@@ -8879,14 +9385,19 @@ function assessRun(key,values,weekVariant,variant=storyPools.hill[0]) {
     'Kādu minūtes daļu veido 30 sekundes?', 'Dali 60 ar tempu decimālminūtēs un noapaļo līdz simtdaļām.'][wrong];
   if (key==='pace' && runEquals(values[1],5.3)) hint = 'Kādu minūtes daļu veido 30 sekundes?';
   if (key==='pace' && runEquals(values[1],11)) hint = 'Šajā laukā ievadi viena kilometra laiku minūtēs. Ātrumu km/h ievadi nākamajā laukā.';
+  const issue=runningInputIssue(key,values,[wrong]);
+  if (issue) return issue;
   if (key==='hill') {
-    if (!values[wrong].trim()) return {status:'empty',hint:'Aizpildi lauku «'+runLessons.hill.fields[wrong]+'».'};
-    try { parsePracticeNumber(values[wrong]); }
-    catch { return {status:'invalid',hint:'Ievadi skaitli laukā «'+runLessons.hill.fields[wrong]+'».'}; }
     hint = ['Vispirms atrodi virsotnes x ar −b/(2a).','Ievieto virsotnes x profila formulā.',
       'Salīdzini starta un virsotnes augstumu grafikā. D+ skaita augšup veikto kāpumu.',
       'No virsotnes augstuma atņem finiša augstumu.','Atņem kritumu no kāpuma.',
       'Pārvērt attālumu līdz virsotnei metros un aprēķini 100 · D+ ÷ attālums.'][wrong];
+    // Compare metres only, after giving the target its normal exact check.
+    if (wrong>=1 && wrong<=4) {
+      const matches=[1,2,3,4].filter(i=>i!==wrong && runEquals(values[wrong],expected[i]));
+      if (matches.length===1) hint='Šis skaitlis der laukam «'+runLessons.hill.fields[matches[0]]+'». '+hint;
+      if (matches.length>1) hint='Vairāki lielumi sakrīt. Pārbaudi, kuru lielumu prasa. '+hint;
+    }
   }
   return {status:values.some(v=>v.trim())?'incorrect':'empty',hint};
 }
@@ -9065,12 +9576,13 @@ function setupHillPreview(help,row) {
   });
   distance.addEventListener('input',()=>draw());
   height.addEventListener('input',()=>draw(solution));
-  reveal.addEventListener('click',()=>draw(!solution));
+  reveal.addEventListener('click',()=>{ if (solution || confirmSolution()) draw(!solution); });
   compare.addEventListener('click',()=>setComparison(other.hidden));
   draw();
-  return ()=>{
+  return correct=>{
+    if (!correct && !preview.open) return;
     preview.open = true;
-    solution = true;
+    solution = correct || help.querySelector('#hill-worked').open;
     setComparison(false);
   };
 }
@@ -9081,7 +9593,25 @@ function bindRun(key) {
   const feedback=panel.querySelector('[data-feedback]'), save=panel.querySelector('[data-save]');
   const help = key==='hill' && newStoryControls(key,panel,panel.querySelector('form'));
   const drawGraph = key==='pace' && bindPaceGraph(panel,panel.querySelector('[type=range]'));
-  let displayed, showHillSolution;
+  let displayed, showHillSolution, previewPace=false;
+  if (key==='pace') {
+    const guide = guideBefore(panel.querySelector('form'),'Pie 10 km/h atrodi tempu min/km. Otrajā daļā pārvērt 5:30 min/km decimālminūtēs un atrodi ātrumu km/h.',
+      ['v ir ātrums km/h. p(v) ir minūtes vienam kilometram. Dalām 60 minūtes ar stundā veikto kilometru skaitu, tāpēc p(v) = 60/v un v > 0.',
+       'Pierakstā min:sek sekundes dala ar 60. Decimālkomats atdala minūtes daļu.'],
+      null,'Pie 15 km/h vienu kilometru noskrien 60 ÷ 15 = 4 minūtēs. Pārbaude dod 4 · 15 = 60 min.');
+    const preview = document.createElement('button');
+    preview.type='button';
+    preview.className='work-button';
+    preview.textContent='Aplūkot grafiku un otro jautājumu';
+    preview.addEventListener('click',()=>{
+      if (!previewPace && !confirmSolution()) return;
+      previewPace=!previewPace;
+      preview.textContent=previewPace?'Paslēpt grafiku un otro jautājumu':'Aplūkot grafiku un otro jautājumu';
+      render(activeWork());
+      fields[0].focus();
+    });
+    guide.prepend(preview);
+  }
   function render(work) {
     const values=runValues(key,work.answer);
     fields.forEach((f,i)=>{f.value=values[i];});
@@ -9091,10 +9621,11 @@ function bindRun(key) {
       (practiceMode==='practice' || result.status!=='incorrect' ? result.hint : '') : result.status==='incorrect'?result.hint:undefined);
     if (result.status==='correct' && key==='pace') feedback.append(' 5:30 min/km = 5,5 min/km. 60 ÷ 5,5 ≈ 10,91 km/h.');
     if (key==='pace') {
-      panel.querySelector('[data-inverse]').hidden=!work.predicted;
-      panel.querySelector('figure').hidden=!work.predicted;
+      panel.querySelector('.lesson-guide button').hidden=!!work.predicted;
+      panel.querySelector('[data-inverse]').hidden=!(work.predicted || previewPace);
+      panel.querySelector('figure').hidden=!(work.predicted || previewPace);
       fields[2].disabled=!runEquals(values[1],5.5);
-      if (work.predicted) drawGraph();
+      if (work.predicted || previewPace) drawGraph();
     }
     if (key==='hill') {
       const row = storyData(work);
@@ -9103,17 +9634,27 @@ function bindRun(key) {
         panel.querySelector('#hill-formula').textContent = storySummary(work);
         help.replaceChildren(panel.querySelector('#hill-guide').content.cloneNode(true));
         explainRunHill(help,row);
+        help.append(lessonSymbols(['x ir attālums kilometros no starta. h(x) ir augstums metros. Skaitlis 300 ir augstums startā.',
+          'D+ saskaita tikai augstuma pieaugumu. D− saskaita kritumu kā pozitīvu lielumu. Starpība ir D+ − D−.',
+          'Slīpums procentos ir kāpums dalīts ar horizontālo attālumu vienādās mērvienībās un reizināts ar 100.']));
+        guideBefore(panel.querySelector('form'),storySummary(work)+'. Posmā no 0 līdz 4 km atrodi virsotni (km, m), kāpumu, kritumu, augstuma starpību (m) un augšupceļa slīpumu (%).');
         showHillSolution = setupHillPreview(help,row);
         displayed = row;
       }
-      if (!help.hidden && ['correct','incorrect'].includes(result.status)) showHillSolution();
+      if (!help.hidden && ['correct','incorrect'].includes(result.status)) showHillSolution(result.status==='correct');
     }
     panel.querySelector('[data-finish]').hidden=result.status!=='correct';
     save.disabled=!['correct','incorrect'].includes(result.status);
     panel.querySelector('[data-saved]').textContent='';
   }
   function predict() {
-    if (!fields[0].value.trim()) {fields[0].focus();return;}
+    const issue=runningInputIssue('pace',[fields[0].value],[0]);
+    if (issue) {
+      renderAnswerFeedback(feedback,issue.status,issue.hint);
+      fields[0].focus();
+      return;
+    }
+    if (!previewPace && !activeWork().predicted && !confirmSolution()) return;
     updateDraft({predicted:true});
     render(activeWork());
     fields[1].focus();
@@ -9125,7 +9666,7 @@ function bindRun(key) {
   }));
   panel.querySelector('form').addEventListener('submit',event=>{
     event.preventDefault();
-    if (key==='pace' && !activeWork().predicted) {predict();return;}
+    if (key==='pace' && !activeWork().predicted && !previewPace) {predict();return;}
     updateDraft({status:assessRun(key,fields.map(f=>f.value),undefined,activeWork().variantV1).status});
     render(activeWork());
   });
@@ -9153,27 +9694,40 @@ const kp22Duration = Math.round(79.8 * 8 * 60);
 const kp22Arrival = 7 * 3600 + kp22Duration;
 function checkpointVerdict(answer) {
   if (!answer.trim()) return {status:'empty'};
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(answer.trim())) return {status:'invalid',hint:'Ievadi pulksteņa laiku formātā hh:mm:ss.'};
   if (answer.trim() === clockReading(kp22Arrival)) return {status:'correct'};
   return {status:'incorrect', hint:answer.trim() === clockReading(kp22Duration)
     ? 'Tu atradi skrējiena ilgumu. Pieskaiti starta laiku 07:00.'
     : 'Reizini 79,8 km ar 8 min/km un pieskaiti iegūto ilgumu starta laikam.'};
 }
 function assessRunningPlan(key, values) {
+  const issue=runningInputIssue(key,values,key==='reserve'?[3,4]:[0,1,2,3,4]);
+  if (issue) return issue;
+  if (key==='reserve' && values.slice(0,3).some(text=>!text)) return {status:'empty',hint:'Atzīmē kilometrus un izvēlies abus intervālus.'};
   let hint;
   if (key === 'reserve') {
     const [roots, ahead, behind, two, four] = values;
     if (roots !== '0, 3, 6') hint = 'Meklē visus punktus, kuros laika rezerve ir nulle.';
     else if (ahead !== '0 < x < 3' || behind !== '3 < x < 6') hint = 'Kur līkne ir virs nulles un kur zem tās?';
-    else if (!runEquals(two, 6 * 2 - timeReserve(2))) hint = 'Pie 2 km no plānotā laika atņem pozitīvo rezervi.';
-    else if (!runEquals(four, 6 * 4 - timeReserve(4))) hint = 'Matīss šeit atpaliek par minūti. Vai viņš ir skrējis ilgāk vai īsāku laiku par plānotajām 24 minūtēm?';
+    else if (!runEquals(two, 6 * 2 - timeReserve(2))) hint = (runEquals(two, 6 * 4 - timeReserve(4))?'Tas ir laiks pie 4 km. ':'')+
+      'Pie 2 km no plānotā laika atņem pozitīvo rezervi.';
+    else if (!runEquals(four, 6 * 4 - timeReserve(4))) hint = (runEquals(four, 6 * 2 - timeReserve(2))?'Tas ir laiks pie 2 km. ':'')+
+      'Matīss šeit atpaliek par minūti. Vai viņš ir skrējis ilgāk vai īsāku laiku par plānotajām 24 minūtēm?';
   } else {
     const [distance, minutes, pace, stopMinutes, stopPace] = values;
     const free = remainingRun(6, 0), stopped = remainingRun(6, 12);
+    const samePace = (raw,n)=>raw.trim()===paceReading(n) || runEquals(raw,n);
     if (!runEquals(distance, free.distance)) hint = 'No 30 km atņem kāpumā veiktos 6 km.';
-    else if (!runEquals(minutes, free.minutes)) hint = 'No 180 minūtēm atņem kāpumā pavadīto laiku.';
-    else if (pace.trim() !== paceReading(free.pace) && !runEquals(pace, free.pace)) hint = 'Atlikušo kustības laiku izdali ar atlikušo distanci. Pusminūte ir 30 sekundes.';
-    else if (!runEquals(stopMinutes, stopped.minutes) || (stopPace.trim() !== paceReading(stopped.pace) && !runEquals(stopPace, stopped.pace))) {
-      hint = 'No '+free.minutes+' minūtēm pietura aizņem 12 minūtes. Cik laika paliek kustībai atlikušajos '+free.distance+' km?';
+    else if (!runEquals(minutes, free.minutes)) hint = runEquals(minutes, stopped.minutes)
+      ? 'Tas ir kustības laiks ar 12 min pieturu. Šajā laukā pieturas nav.'
+      : 'No 180 minūtēm atņem kāpumā pavadīto laiku.';
+    else if (!samePace(pace,free.pace)) hint = samePace(pace,stopped.pace)
+      ? 'Tas ir temps ar pieturu. Izmanto visas kustībai pieejamās minūtes bez pieturas.'
+      : 'Atlikušo kustības laiku izdali ar atlikušo distanci. Pusminūte ir 30 sekundes.';
+    else if (!runEquals(stopMinutes, stopped.minutes) || !samePace(stopPace,stopped.pace)) {
+      const other = !runEquals(stopMinutes, stopped.minutes) ? runEquals(stopMinutes, free.minutes) : samePace(stopPace, free.pace);
+      hint = (other?'Tas ir rezultāts bez pieturas. ':'')+
+        'No '+free.minutes+' minūtēm pietura aizņem 12 minūtes. Cik laika paliek kustībai atlikušajos '+free.distance+' km?';
     }
   }
   if (!hint) return {status:'correct'};
@@ -9210,6 +9764,23 @@ function bindRunningPlan(key) {
   const timeFields = form.querySelectorAll('[data-km]');
   const boxes = [...form.querySelectorAll('[type=checkbox]')], clock = panel.querySelector('[data-clock]');
   const save = panel.querySelector('[data-save]'), feedback = panel.querySelector('[data-feedback]');
+  if (key==='reserve') {
+    guideBefore(form,'Atzīmē visus kilometrus, kuros Matīss ir tieši laikā, izvēlies abus intervālus un aprēķini faktiskos laikus pie 2 un 4 km minūtēs.',
+      ['x ir veiktā distance km. Plānotais laiks ir 6x minūtes.',
+       'R ir plānotais laiks mīnus faktiskais laiks. Pozitīva rezerve nozīmē, ka Matīss ir priekšā. Ja R < 0, viņš kavē.'],
+      null,'Ja plāns ir 30 min un rezerve −2 min, tad pagājušas 30 − (−2) = 32 min.');
+  } else {
+    guideBefore(form,'Vērtētais kāpums ir 6 km. No 30 km un 180 min atrodi atlikušo distanci, kustības laiku un tempu (min:sek uz km) bez pieturas un ar 12 min pieturu.',
+      ['x ir kāpuma garums km. Grafika slīdnis maina tikai izpēti. Augšup vajag 8x minūtes.',
+       'y ir atlikušā posma temps. No 180 minūtēm atņem kāpumu un pieturu, tad dala ar atlikušajiem 30 − x kilometriem. Attālumam un laikam jābūt pozitīviem.'],
+      null,'Ja 10 km paliek 65 minūtes, tad 65 ÷ 10 = 6,5 min/km. Pusminūte ir 30 sekundes, tātad temps ir 6:30.');
+    guideBefore(clock.closest('label'),'KP22. Starts 07:00, distance 79,8 km un temps 8:00 min/km. Ieraksti ierašanās pulksteņa laiku formātā hh:mm:ss.',
+      ['Ilgums ir distance kilometros reizināta ar tempu min/km. Pulksteņa laiku iegūst, ilgumam pieskaitot starta laiku.'],
+      ['Ceļā paiet 79,8 · 8 = 638,4 min.',
+       '600 min ir 10 h. Atlikušās 38,4 min ir 38 min un 0,4 · 60 = 24 s.',
+       'Pie starta laika pieskaiti ilgumu. 07:00:00 + 10:38:24 = 17:38:24.',
+       'Atņemot 07:00:00, iegūst sākotnējo ilgumu. Ierašanās ir pēc slēgšanas 16:30.']);
+  }
   function answers() {
     const values = fields.map(field=>field.value);
     if (boxes.length) values.unshift(boxes.filter(box=>box.checked).map(box=>box.value).join(', '));
@@ -9238,7 +9809,7 @@ function bindRunningPlan(key) {
       : 'Atliek 30 − 6 = 24 km. Kāpumam vajag 6 × 8 = 48 min. Bez pieturas: 180 − 48 = 132 min un 132 ÷ 24 = 5:30 min/km. Ar pieturu: 132 − 12 = 120 min un 120 ÷ 24 = 5:00 min/km.';
     if (clock) {
       clock.value = values.at(-1);
-      panel.querySelector('[data-checkpoint]').hidden = !correct;
+      panel.querySelector('[data-checkpoint]').hidden = false;
       const verdict = work.checkpointChecked ? checkpointVerdict(clock.value) : {status:'idle'};
       const message = panel.querySelector('[data-clock-feedback]');
       renderAnswerFeedback(message,verdict.status,verdict.hint);
@@ -9249,7 +9820,7 @@ function bindRunningPlan(key) {
     drawRunningPlan(key,panel);
   }
   form.addEventListener('input',()=>{
-    updateDraft({answer:JSON.stringify(answers()),status:'idle',checkpointChecked:false});
+    updateDraft({answer:JSON.stringify(answers()),status:'idle'});
     render(activeWork());
   });
   form.addEventListener('submit',event=>{
@@ -9370,7 +9941,8 @@ const openShiftLesson = (() => {
     if (!checked) verdict.textContent = '';
     else if (complete) renderAnswerFeedback(verdict, 'correct');
     else if (answers.some(answer => !Number.isFinite(answer.value))) {
-      renderAnswerFeedback(verdict, 'invalid', 'Ievadi skaitlisku atbildi atzīmētajā laukā.');
+      const empty = fields.some(field=>!field.value.trim());
+      renderAnswerFeedback(verdict, empty?'empty':'invalid', empty?'Aizpildi abas taisņu vērtības.':'Ievadi skaitlisku atbildi atzīmētajā laukā.');
     } else renderAnswerFeedback(verdict, 'incorrect');
   }
 
@@ -9390,6 +9962,11 @@ const openShiftLesson = (() => {
       return item;
     }));
     solution.open = false;
+    solution.dataset.solution = '';
+    guideBefore(document.getElementById('shift-form'),example.formula+'. Norādi vertikālās taisnes x un horizontālās taisnes y vērtību.',
+      ['Asimptota ir taisne, kurai līkne neierobežoti tuvojas. Formulā y = 2/(x − h) + k skaitlis h nobīda grafiku horizontāli, k vertikāli.',
+       'Saucējs nedrīkst būt nulle. Lieliem |x| daļa tuvojas nullei, tāpēc horizontālo taisni nosaka pieskaitāmais.'],
+      null,'Ja y = 2/(x − 5) + 4, tad x = 5 padara saucēju par nulli un y tuvojas 4, kad |x| aug.');
     for (const field of fields) field.value = '';
     checked = false;
     update();
@@ -9496,6 +10073,12 @@ const openSketchLesson = (() => {
     form.reset();
     clearFeedback();
     correctSketch = Math.random() < 0.5 ? 'A' : 'B';
+    guideBefore(form,'Funkcijai y = 2/x izvēlies skici un pamatojumu. Pēc tam izlabo otru skici.',
+      ['x ir ievietojamā vērtība. y ir dalījums. Pozitīvais skaitītājs 2 nozīmē, ka x un y zīmes sakrīt.'],
+      ['Pie x = 1 iegūst 2, bet pie x = −1 iegūst −2. Zari atrodas pretējos kvadrantos.',
+       'Pie x = 0 nevar dalīt. Tāpēc pareiza ir skice '+correctSketch+', kurā zari nav savienoti pāri y asij.',
+       'Otrā skicē noņem savienojumu. Abos zaros pārbaudi, ka xy = 2.'],
+      'Funkcijai y = −3/x divi pretēju zīmju skaitļi dod reizinājumu −3. Arī tur x ≠ 0.');
     for (const input of form.querySelectorAll('input[name="sketch"]')) {
       const svg = input.closest('label').querySelector('svg');
       if (input.value !== correctSketch) {
@@ -9538,12 +10121,40 @@ const openFormulaGuess = (() => {
     points.replaceChildren();
     compare.replaceChildren();
     const extra = h && Math.abs(c)<=4 ? [0,c] : [h+(h>0?-1:1),k+a];
+    const [u,v] = extra, n = exampleNumber, diff = u-h, square = diff*diff;
+    const sign = x=>x<0 ? ' − '+n(-x) : x>0 ? ' + '+n(x) : '';
+    const term = h ? '(x'+sign(-h)+')²' : 'x²';
+    const vertex = (a===1?'':a===-1?'−':n(a))+term+sign(k);
+    const expanded = polynomialText(coefficients.map(t=>parseDecimal(String(t))));
+    const point = (x,y)=>'('+n(x)+'; '+n(y)+')';
+    const vertexPoint = point(h,k), other = point(u,v);
+    dialog.querySelector('svg').setAttribute('aria-label','Parabolas virsotne '+vertexPoint+', otrs punkts '+other);
+    const task = lessonPrompt('Virsotne ir '+vertexPoint+', otrs punkts ir '+other+'. Uzraksti y kā izteiksmi ar x virsotnes formā vai atverot iekavas.');
+    input.form.querySelector('.lesson-prompt')?.remove();
+    input.form.prepend(task);
+    const steps = [
+      'Virsotne ir '+vertexPoint+', tātad h = '+n(h)+' un k = '+n(k)+'. Pie x = h kvadrāts ir nulle, tāpēc y = k.',
+      'Ievieto virsotni formulā y = a(x − h)² + k. Iegūst y = a'+term+sign(k)+'.',
+      'Punktā '+other+' zinām x un y. Tā kā '+n(u)+' ≠ '+n(h)+', vēlāk nedalīsim ar nulli.',
+      n(v)+' = a('+n(u)+sign(-h)+')²'+sign(k)+'. Aizstāj x un y ar otra punkta koordinātām.',
+      n(v)+' = '+(square===1?'':square)+'a'+sign(k)+'. Kvadrāts ir ('+n(diff)+') · ('+n(diff)+') = '+square+'.',
+      n(v-k)+' = '+(square===1?'':square)+'a. Abām pusēm '+(k<0?'pieskaiti ':'atņem ')+n(Math.abs(k))+'.',
+      'a = '+n(v-k)+' ÷ '+square+' = '+n(a)+'. Abas puses dali ar '+square+'. Zari vērsti '+(a>0?'uz augšu.':'uz leju.'),
+      'y = '+vertex+'. '+(Math.abs(a)===1?'Reizinātāju 1 var nerakstīt.':'Ievieto atrasto koeficientu a.'),
+      h ? 'y = '+(a===1?'':n(a)+' · ')+'(x²'+sign(-2*h)+'x + '+h*h+')'+sign(k)+'. Reizini (x'+sign(-h)+')(x'+sign(-h)+') un saskaiti abus locekļus ar x.' :
+        'Tā kā h = 0, jau iegūts x² loceklis bez lineārā locekļa.',
+      'y = '+expanded+'. Apvieno līdzīgos locekļus. Pārbaudi abus punktus. f('+n(u)+') = '+n(a)+' · '+square+sign(k)+' = '+n(v)+' un f('+n(h)+') = '+n(k)+'.'
+    ];
+    // h = 3 is outside both pools, so the example can never be equivalent.
     lessonHelp(dialog.querySelector('#guess-help'),
-      'Nolasi virsotni (h; k) un zaru virzienu. Uzraksti a(x−h)²+k. Ievieto otru punktu, lai atrastu a.',
-      'Ja virsotne ir (3; 0) un dots (4; 2), tad 2 = a(4 − 3)² un a = 2.',
-      'Vai (x − 2)² − 1 un x² − 4x + 3 dod vienu līkni? Ko maina +4 beigās?',
-      'Atverot iekavas, iegūst x² − 4x + 4 − 1. Bez −1 pie x = 2 sanāk 0, nevis −1.',
-      'h = '+exampleNumber(h)+', k = '+exampleNumber(k)+'. Ievieto otru punktu. a = ('+exampleNumber(extra[1])+' − ('+exampleNumber(k)+')) ÷ ('+extra[0]+' − ('+h+'))² = '+exampleNumber(a)+'. Tātad y = '+polynomialText(coefficients.map(n=>parseDecimal(String(n))))+'.');
+      'Nolasi virsotni (h; k). Izmanto y = a(x − h)² + k. Ievieto otru punktu, lai atrastu a.',
+      'Ja virsotne ir (3; 0) un dots (4; 2), tad 2 = a(4 − 3)² un a = 2. Pārbaude dod 2 · 1² = 2.',
+      'Kā pārbaudīt, vai divi pieraksti apraksta vienu parabolu? Ko maina pieskaitīts skaitlis?',
+      'Atver iekavas. Salīdzini koeficientus pie katras vienādās pakāpes un brīvos locekļus. Pieskaitot skaitli, visa līkne pārvietojas vertikāli.',
+      steps, ['x un y ir izvēlētā punkta horizontālā un vertikālā koordināta.',
+        'h ir virsotnes pirmā koordināta uz x ass. Tā nosaka simetrijas asi x = h.',
+        'k ir virsotnes otrā koordināta. Nolasi augstumu uz y ass, saglabājot zīmi.',
+        'a nosaka zaru virzienu un platumu. To aprēķina no otra punkta, dalot y − k ar (x − h)², ja x ≠ h.']);
     for (const [x,y] of [[h,k],extra]) {
       const left = x===Math.min(h,extra[0]);
       drawExamplePoint(points, axes.plotX(x), axes.plotY(y),
@@ -9551,12 +10162,13 @@ const openFormulaGuess = (() => {
         {dx:left?-8:8,anchor:left?'end':'start',dy:y>=3?20:-10});
     }
     input.value = '';
-    result.textContent = '';
+    renderAnswerFeedback(result,'idle');
     misses = 0;
   }
   dialog.querySelector('#guess-form').addEventListener('submit', event => {
     event.preventDefault();
     compare.replaceChildren();
+    if (!input.value.trim()) return renderAnswerFeedback(result,'empty','Ievadi parabolas formulu.');
     let sum;
     try {
       const expression = input.value.trim().replace(/^y\s*=\s*/i,'').replaceAll('−','-').replaceAll(',','.');
@@ -9646,6 +10258,13 @@ const openBasketLesson = (() => {
     pField.replaceChildren(...[middle-1,middle,middle+1].map(n=>new Option(String(n),String(n))));
     pField.value = String(middle+1);
     qField.value = '7';
+    guideBefore(pField.form,'No (0; 2) trāpi grozā ('+basketX+'; 2). Izvēlies virsotnes p un q zīmējuma vienībās.',
+      ['x ir horizontālais attālums, y ir augstums. Virsotne (p; q) nosaka simetrijas asi x = p un metiena augstāko punktu.',
+       'No sākuma augstuma 2 formulā y = a(x − p)² + q iegūst 2 = ap² + q. Tāpēc a = (2 − q)/p², ja p ≠ 0.'],
+      ['Abi gali ir vienā augstumā, tāpēc ass ir vidū. p = '+basketX+' ÷ 2 = '+middle+'.',
+       'Gan pie x = 0, gan pie x = '+basketX+' kvadrāts (x − p)² ir '+middle*middle+'.',
+       'Tāpēc abos galos y = (2 − q) + q = 2. Der visi piedāvātie q virs 2. Mainās loka augstums, bet abi galapunkti paliek vietā.'],
+      'Ja grozs atrodas 14 vienības tālu, tad p = 7. Abi gali ir tieši 7 vienības no ass.','Kur ir viduspunkts starp startu un grozu?');
     dialog.querySelector('#basket-target').textContent = 'Met no (0; 2). Grozs ir punktā (' + basketX + '; 2).';
     drawCourt();
   }
@@ -10147,6 +10766,10 @@ function showStudentEquation(model) {
   document.getElementById('equation-original').textContent = 'Tava ievade: '+model.original;
   document.getElementById('equation-understood').textContent = understood;
   document.getElementById('equation-reduced').textContent = '→ '+practiceDecimalCommas(polynomialText(model.analysis.coefficients))+' = 0';
+  guideBefore(document.getElementById('equation-answer-form'),'Atrisini '+understood+'. Izvēlies atbildes veidu. Ja ir divas saknes, atdali tās ar semikolu.',
+    ['x ir nezināmais. Atņem labās puses izteiksmi abām pusēm, lai meklētu nulles starpības grafikā.',
+     'Formā ax² + bx + c = 0 burti a, b un c ir koeficienti pie x², pie x un brīvais loceklis. Ja a = 0, paliek lineārs vai konstants vienādojums.',
+     'Ja a ≠ 0, diskriminants D = b² − 4ac nosaka reālo sakņu skaitu. Pārbaudei katru x ievieto abās sākotnējā vienādojuma pusēs.']);
   equationAnswer.value = '';
   answerKind.value = 'roots';
   equationAnswer.disabled = false;

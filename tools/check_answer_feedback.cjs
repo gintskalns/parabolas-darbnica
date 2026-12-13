@@ -87,7 +87,7 @@ for (const width of [375,1200]) for (const colorScheme of ['light','dark']) {
       await click('#show-practice');
     }
     await checkBothModes(page.locator('#practice-answer'),'1; 4','1; 2');
-    await click('#discriminant-practice summary');
+    await click('#discriminant-practice > summary');
     await fill('#student-discriminant','5'); await click('input[name=rootCount][value="2"]');
     await check('#discriminant-form button','#discriminant-feedback','incorrect');
     await fill('#student-discriminant','1');

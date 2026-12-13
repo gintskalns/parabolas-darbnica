@@ -29,12 +29,40 @@ const openFormulaGuess = (() => {
     points.replaceChildren();
     compare.replaceChildren();
     const extra = h && Math.abs(c)<=4 ? [0,c] : [h+(h>0?-1:1),k+a];
+    const [u,v] = extra, n = exampleNumber, diff = u-h, square = diff*diff;
+    const sign = x=>x<0 ? ' − '+n(-x) : x>0 ? ' + '+n(x) : '';
+    const term = h ? '(x'+sign(-h)+')²' : 'x²';
+    const vertex = (a===1?'':a===-1?'−':n(a))+term+sign(k);
+    const expanded = polynomialText(coefficients.map(t=>parseDecimal(String(t))));
+    const point = (x,y)=>'('+n(x)+'; '+n(y)+')';
+    const vertexPoint = point(h,k), other = point(u,v);
+    dialog.querySelector('svg').setAttribute('aria-label','Parabolas virsotne '+vertexPoint+', otrs punkts '+other);
+    const task = lessonPrompt('Virsotne ir '+vertexPoint+', otrs punkts ir '+other+'. Uzraksti y kā izteiksmi ar x virsotnes formā vai atverot iekavas.');
+    input.form.querySelector('.lesson-prompt')?.remove();
+    input.form.prepend(task);
+    const steps = [
+      'Virsotne ir '+vertexPoint+', tātad h = '+n(h)+' un k = '+n(k)+'. Pie x = h kvadrāts ir nulle, tāpēc y = k.',
+      'Ievieto virsotni formulā y = a(x − h)² + k. Iegūst y = a'+term+sign(k)+'.',
+      'Punktā '+other+' zinām x un y. Tā kā '+n(u)+' ≠ '+n(h)+', vēlāk nedalīsim ar nulli.',
+      n(v)+' = a('+n(u)+sign(-h)+')²'+sign(k)+'. Aizstāj x un y ar otra punkta koordinātām.',
+      n(v)+' = '+(square===1?'':square)+'a'+sign(k)+'. Kvadrāts ir ('+n(diff)+') · ('+n(diff)+') = '+square+'.',
+      n(v-k)+' = '+(square===1?'':square)+'a. Abām pusēm '+(k<0?'pieskaiti ':'atņem ')+n(Math.abs(k))+'.',
+      'a = '+n(v-k)+' ÷ '+square+' = '+n(a)+'. Abas puses dali ar '+square+'. Zari vērsti '+(a>0?'uz augšu.':'uz leju.'),
+      'y = '+vertex+'. '+(Math.abs(a)===1?'Reizinātāju 1 var nerakstīt.':'Ievieto atrasto koeficientu a.'),
+      h ? 'y = '+(a===1?'':n(a)+' · ')+'(x²'+sign(-2*h)+'x + '+h*h+')'+sign(k)+'. Reizini (x'+sign(-h)+')(x'+sign(-h)+') un saskaiti abus locekļus ar x.' :
+        'Tā kā h = 0, jau iegūts x² loceklis bez lineārā locekļa.',
+      'y = '+expanded+'. Apvieno līdzīgos locekļus. Pārbaudi abus punktus. f('+n(u)+') = '+n(a)+' · '+square+sign(k)+' = '+n(v)+' un f('+n(h)+') = '+n(k)+'.'
+    ];
+    // h = 3 is outside both pools, so the example can never be equivalent.
     lessonHelp(dialog.querySelector('#guess-help'),
-      'Nolasi virsotni (h; k) un zaru virzienu. Uzraksti a(x−h)²+k. Ievieto otru punktu, lai atrastu a.',
-      'Ja virsotne ir (3; 0) un dots (4; 2), tad 2 = a(4 − 3)² un a = 2.',
-      'Vai (x − 2)² − 1 un x² − 4x + 3 dod vienu līkni? Ko maina +4 beigās?',
-      'Atverot iekavas, iegūst x² − 4x + 4 − 1. Bez −1 pie x = 2 sanāk 0, nevis −1.',
-      'h = '+exampleNumber(h)+', k = '+exampleNumber(k)+'. Ievieto otru punktu. a = ('+exampleNumber(extra[1])+' − ('+exampleNumber(k)+')) ÷ ('+extra[0]+' − ('+h+'))² = '+exampleNumber(a)+'. Tātad y = '+polynomialText(coefficients.map(n=>parseDecimal(String(n))))+'.');
+      'Nolasi virsotni (h; k). Izmanto y = a(x − h)² + k. Ievieto otru punktu, lai atrastu a.',
+      'Ja virsotne ir (3; 0) un dots (4; 2), tad 2 = a(4 − 3)² un a = 2. Pārbaude dod 2 · 1² = 2.',
+      'Kā pārbaudīt, vai divi pieraksti apraksta vienu parabolu? Ko maina pieskaitīts skaitlis?',
+      'Atver iekavas. Salīdzini koeficientus pie katras vienādās pakāpes un brīvos locekļus. Pieskaitot skaitli, visa līkne pārvietojas vertikāli.',
+      steps, ['x un y ir izvēlētā punkta horizontālā un vertikālā koordināta.',
+        'h ir virsotnes pirmā koordināta uz x ass. Tā nosaka simetrijas asi x = h.',
+        'k ir virsotnes otrā koordināta. Nolasi augstumu uz y ass, saglabājot zīmi.',
+        'a nosaka zaru virzienu un platumu. To aprēķina no otra punkta, dalot y − k ar (x − h)², ja x ≠ h.']);
     for (const [x,y] of [[h,k],extra]) {
       const left = x===Math.min(h,extra[0]);
       drawExamplePoint(points, axes.plotX(x), axes.plotY(y),
@@ -42,12 +70,13 @@ const openFormulaGuess = (() => {
         {dx:left?-8:8,anchor:left?'end':'start',dy:y>=3?20:-10});
     }
     input.value = '';
-    result.textContent = '';
+    renderAnswerFeedback(result,'idle');
     misses = 0;
   }
   dialog.querySelector('#guess-form').addEventListener('submit', event => {
     event.preventDefault();
     compare.replaceChildren();
+    if (!input.value.trim()) return renderAnswerFeedback(result,'empty','Ievadi parabolas formulu.');
     let sum;
     try {
       const expression = input.value.trim().replace(/^y\s*=\s*/i,'').replaceAll('−','-').replaceAll(',','.');
@@ -137,6 +166,13 @@ const openBasketLesson = (() => {
     pField.replaceChildren(...[middle-1,middle,middle+1].map(n=>new Option(String(n),String(n))));
     pField.value = String(middle+1);
     qField.value = '7';
+    guideBefore(pField.form,'No (0; 2) trāpi grozā ('+basketX+'; 2). Izvēlies virsotnes p un q zīmējuma vienībās.',
+      ['x ir horizontālais attālums, y ir augstums. Virsotne (p; q) nosaka simetrijas asi x = p un metiena augstāko punktu.',
+       'No sākuma augstuma 2 formulā y = a(x − p)² + q iegūst 2 = ap² + q. Tāpēc a = (2 − q)/p², ja p ≠ 0.'],
+      ['Abi gali ir vienā augstumā, tāpēc ass ir vidū. p = '+basketX+' ÷ 2 = '+middle+'.',
+       'Gan pie x = 0, gan pie x = '+basketX+' kvadrāts (x − p)² ir '+middle*middle+'.',
+       'Tāpēc abos galos y = (2 − q) + q = 2. Der visi piedāvātie q virs 2. Mainās loka augstums, bet abi galapunkti paliek vietā.'],
+      'Ja grozs atrodas 14 vienības tālu, tad p = 7. Abi gali ir tieši 7 vienības no ass.','Kur ir viduspunkts starp startu un grozu?');
     dialog.querySelector('#basket-target').textContent = 'Met no (0; 2). Grozs ir punktā (' + basketX + '; 2).';
     drawCourt();
   }

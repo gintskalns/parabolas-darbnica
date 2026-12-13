@@ -156,3 +156,35 @@ for (const key of ['trip','tile','printer','hill','train','box','vessels']) test
     }
   }
 });
+
+test('The target wins ties. Only one same-unit comparison can be named',()=>{
+  const base = context.capacityExample('vessels',[2,4,2,1]);
+  const check = (v,others=base.comparisons)=>context.checkPrediction({...base,comparisons:others},v);
+  assert.equal(check(' ')[0],'empty');
+  assert.equal(check('2x')[0],'invalid');
+  assert.match(check('13,0')[1],/13 L ir pareizi pie x = 2 dm.*4 dm/);
+  assert.equal(check('13.0000000000000001')[1],base.rule);
+  const also = {value:13,unit:'L',label:'x = 5 dm'};
+  assert.match(check('13',[...base.comparisons,also])[1],/Vairāki varianti/);
+  assert.equal(check('13',[{...also,unit:'dm'}])[1],base.rule);
+  assert.equal(check('73',[{...also,value:73}])[0],'correct');
+});
+
+test('All vessel and cube prompts, feedback and worked values use the same physical data',()=>{
+  const titles = {1:'Trīs',2:'Četru',3:'Piecu'};
+  for (const id of ['vessels','box']) for (const row of run('lifePools.'+id)) {
+    const [x,t,m,c]=row, model=context.capacityExample(id,row);
+    const inverse=id==='box' && m===1;
+    const litres=n=>n*n*n+(id==='box'?0:m*n+c);
+    const wanted=inverse?t:litres(t);
+    assert.ok(model.target.includes(inverse?litres(t)+' L':t+' dm'));
+    assert.equal(model.unit,inverse?'dm':'L');
+    assert.equal(context.checkPrediction(model,String(wanted))[0],'correct');
+    assert.match(context.checkPrediction(model,String(inverse?x:litres(x)))[1],/ir pareizi pie/);
+    assert.ok(model.steps.some(step=>step.includes('= '+litres(t)+' L')));
+    if (id==='vessels') {
+      assert.ok(model.title.startsWith(titles[m]));
+      assert.ok(model.steps.some(step=>step.includes(t*t*t+' + '+m*t+' + '+c+' = '+litres(t))));
+    }
+  }
+});

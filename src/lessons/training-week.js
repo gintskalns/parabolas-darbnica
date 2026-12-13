@@ -75,6 +75,8 @@ function submittedLaps(values,week=firstTrainingWeek) {
 
 function assessTrainingWeek(values,week=firstTrainingWeek) {
   if (!values.some(v=>v.trim())) return {status:'empty'};
+  const issue = runningInputIssue('week',values,[0,1]);
+  if (issue) return issue;
   const {sunday,goal} = week;
   const kmOK = runEquals(values[0],sunday.km), climbOK = runEquals(values[1],sunday.climb);
   if (!kmOK || !climbOK) {
@@ -84,7 +86,11 @@ function assessTrainingWeek(values,week=firstTrainingWeek) {
   }
   if (!values[2].trim() && !values[3].trim()) return {status:'empty',hint:'Pareizi aprēķināts atlikums! Svētdien vajag '+sunday.km+' km un '+sunday.climb+' m D+. Tagad izvēlies A un B apļu skaitu.'};
   const laps = submittedLaps(values,week);
-  if (!laps) return {status:'incorrect',hint:'Ievadi abu apļu skaitu veselos nenegatīvos skaitļos. Der arī 0 apļi.'};
+  if (!laps) {
+    // A readable fraction is a number, but cannot count complete laps.
+    return runningInputIssue('week',values,[2,3]) ??
+      {status:'incorrect',hint:'Ievadi abu apļu skaitu veselos nenegatīvos skaitļos. Der arī 0 apļi.'};
+  }
   const {km,climb} = laps;
   if (km===sunday.km && climb===sunday.climb) return {status:'correct'};
   const distance = km===sunday.km ? 'Distances mērķis sasniegts.' : 'Svētdien sanāk '+km+' km, bet vajag '+sunday.km+' km.';
@@ -110,6 +116,28 @@ function bindTrainingWeek() {
     renderedWeek = week;
     const {goal,sunday,lapKm,lapCount,climbA,climbB} = week;
     const base = lapCount*climbA, gain = climbB-climbA;
+    const guide = guideBefore(form,'Mērķis ir '+goal.km+' km un '+goal.climb+' m D+. Atrodi svētdienas km un D+, pēc tam veselu A un B apļu skaitu.',
+      ['D+ ir kāpuma metru summa. Saskaiti kilometru un metru kolonnas atsevišķi.',
+       'b apzīmē B apļu skaitu. Pārējie ir A apļi. y ir svētdienas kāpums metros. Mainot A pret B, attālums nemainās.'],
+      ['No mērķa atņem līdz sestdienai veikto. '+goal.km+' − '+week.saturday.km+' = '+sunday.km+' km.',
+       'Tāpat kāpumam. '+goal.climb+' − '+week.saturday.climb+' = '+sunday.climb+' m.',
+       'Vienāda garuma apļu skaits ir '+sunday.km+' ÷ '+lapKm+' = '+lapCount+'.',
+       'Visi A apļi dotu '+base+' m. Aizstājot vienu A ar B, iegūst vēl '+climbB+' − '+climbA+' = '+gain+' m.',
+       'Tāpēc B apļu skaits b = ('+sunday.climb+' − '+base+') ÷ '+gain+' = '+week.b+'.',
+       'A apļu skaits ir '+lapCount+' − '+week.b+' = '+week.a+'.',
+       'Pārbaude. '+week.a+' · '+climbA+' + '+week.b+' · '+climbB+' = '+sunday.climb+' m. Abi apļu veidi kopā dod '+sunday.km+' km.'],
+      'Ja A dod 20 m, B dod 50 m, katra maiņa dod vēl 30 m. Lai iegūtu vēl 60 m, vajag divas maiņas.');
+    const graphButton = document.createElement('button');
+    graphButton.type='button';
+    graphButton.className='work-button';
+    graphButton.textContent='Aplūkot nedēļas grafiku';
+    graphButton.addEventListener('click',()=>{
+      if (!confirmSolution()) return;
+      practicePlotVisible=true;
+      figure.hidden=false;
+      figure.scrollIntoView({block:'nearest'});
+    });
+    guide.prepend(graphButton);
     panel.querySelector('[data-week-goal]').textContent = goal.km+' km un '+goal.climb+' m D+';
     panel.querySelector('[data-laps]').textContent = 'A aplis ir '+lapKm+' km ar '+climbA+' m D+. B aplis arī ir '+lapKm+' km, bet ar '+climbB+' m D+. Cik pilnu katra veida apļu vajag svētdien?';
     panel.querySelector('[data-week-principle]').textContent = lapCount+' A apļi dod '+base+' m. Katru reizi, kad A aizstāj ar B, distance paliek tā pati. Par cik mainās kāpums?';

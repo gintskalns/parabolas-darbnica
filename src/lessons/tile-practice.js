@@ -1,13 +1,33 @@
 function describeTile([L,n,count],panel,help) {
   panel.querySelector('p').textContent = L+' m × '+L+' m terasi pilnībā noklāj ar '+n*n+' vienādām kvadrātveida plāksnēm. Tās liek taisnās rindās paralēli terases malām, bez griešanas. Šuvju platumu neņem vērā. Kāds ir vienas plāksnes malas garums metros?';
   panel.querySelector('label[for=tile-limit]').textContent = 'Vai šo terasi var noklāt ar tieši '+count+' vienādām kvadrātveida plāksnēm pilnās rindās bez griešanas un spraugām?';
-  const lines = ['Tā kā '+n+' × '+n+' = '+n*n+', gar malu ir '+n+' plāksnes.',
-    'Viena mala ir '+L+' ÷ '+n+' = '+exampleNumber(L/n)+' m.'];
+  const figure = panel.querySelector('figure'), result = panel.querySelector('#tile-result');
+  // Keep the same accessible plot and controls for exploration and checking.
+  result.querySelector('form').before(figure);
+  const lines = ['Rindas un kolonnas ir vienādas. Ja malā ir n plāksnes, visā kvadrātā ir n² = '+n*n+'.',
+    'Tā kā '+n+' × '+n+' = '+n*n+', gar malu ir '+n+' plāksnes.',
+    'Terases malu sadala vienādos posmos. Viena mala ir '+L+' ÷ '+n+' = '+exampleNumber(L/n)+' m.',
+    'Pārbaude. '+n+' · '+exampleNumber(L/n)+' m = '+L+' m abos virzienos.'];
   setSteps('tile',lines);
   lessonHelp(help,'Ja vienā rindā ir n plāksnes, cik ir rindu? Vispirms atrodi n, pēc tam izdali terases malu ar n.',
     'Uz 12 × 12 m terases ar 36 plāksnēm ir 6 rindas. Mala ir 12 ÷ 6 = 2 m.',
     'Vai uz 8 × 8 m terases der 63, 64 un 100 plāksnes?',
-    '63 nav vesela skaitļa kvadrāts. Pie 64 plāksnēm mala ir 8 ÷ 8 = 1 m, pie 100 tā ir 8 ÷ 10 = 0,8 m.',lines.join(' '));
+    '63 nav vesela skaitļa kvadrāts. Pie 64 plāksnēm mala ir 8 ÷ 8 = 1 m, pie 100 tā ir 8 ÷ 10 = 0,8 m.',lines);
+  const preview = lessonSection('Aplūkot grafiku','Katrs punkts rāda vienu pilnu rindu un kolonnu skaitu. Vari mainīt plāksnes rindā. Vērtētais skaits paliek '+n*n+'.',true);
+  preview.id='tile-preview';
+  preview.addEventListener('toggle',()=>{
+    if (!preview.isConnected) return;
+    if (preview.open && result.hidden) {
+      preview.append(figure);
+      drawTilePractice([L,n]);
+    } else result.querySelector('form').before(figure);
+  });
+  const r = Math.floor(Math.sqrt(count));
+  help.append(preview,lessonSection('Papilduzdevums · '+count+' plāksnes',[
+    'Bez griešanas vajag vienādu veselu rindu un kolonnu skaitu.',
+    r*r===count ? r+' × '+r+' = '+count+'. Tātad der '+r+' plāksnes rindā. Vienas plāksnes mala ir '+L+' ÷ '+r+' m.' :
+      r+'² = '+r*r+' un '+(r+1)+'² = '+(r+1)**2+'. Starp tiem nav cita vesela skaitļa kvadrāta. Tieši '+count+' plāksnes neder.'
+  ],true));
 }
 function assessTileSide(answer,[L,n]=storyPools.tile[0]) {
   if (!answer.trim()) return {status:'empty',hint:'Ievadi plāksnes malas garumu metros.'};

@@ -65,6 +65,10 @@ function showStudentEquation(model) {
   document.getElementById('equation-original').textContent = 'Tava ievade: '+model.original;
   document.getElementById('equation-understood').textContent = understood;
   document.getElementById('equation-reduced').textContent = '→ '+practiceDecimalCommas(polynomialText(model.analysis.coefficients))+' = 0';
+  guideBefore(document.getElementById('equation-answer-form'),'Atrisini '+understood+'. Izvēlies atbildes veidu. Ja ir divas saknes, atdali tās ar semikolu.',
+    ['x ir nezināmais. Atņem labās puses izteiksmi abām pusēm, lai meklētu nulles starpības grafikā.',
+     'Formā ax² + bx + c = 0 burti a, b un c ir koeficienti pie x², pie x un brīvais loceklis. Ja a = 0, paliek lineārs vai konstants vienādojums.',
+     'Ja a ≠ 0, diskriminants D = b² − 4ac nosaka reālo sakņu skaitu. Pārbaudei katru x ievieto abās sākotnējā vienādojuma pusēs.']);
   equationAnswer.value = '';
   answerKind.value = 'roots';
   equationAnswer.disabled = false;

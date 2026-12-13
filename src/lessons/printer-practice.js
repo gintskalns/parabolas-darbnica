@@ -10,6 +10,10 @@ function describePrinter(row,panel,help) {
   help.replaceChildren(document.getElementById('printer-guide').content.cloneNode(true));
   explainPrinterRates(row,help);
   setupPrinterPreview(row,help);
+  help.append(lessonSection('Papilduzdevums · vai kopā vajadzēs '+a+' h?',[
+    'Pirmais stundā izdrukā 1/'+a+' darba. Otrs printeris pievieno pozitīvu darba daļu.',
+    'Tādēļ kopā stundā paveic vairāk nekā 1/'+a+' darba. Pasūtījums būs gatavs ātrāk nekā '+a+' stundās.'
+  ],true));
   panel.querySelector('#printer-result .formula').textContent = 'y = '+a+'x/(x + '+a+'), x > 0';
   panel.querySelector('#printer-reading').textContent = 'Punkts ('+b+'; '+T+') rāda otrā printera laiku '+b+' h un koplaiku '+T+' h.';
   document.getElementById('printer-rates').replaceChildren(...[a,b].map((time,i)=>{
@@ -98,7 +102,10 @@ function setupPrinterPreview(row,help) {
     select((point.x-plotX(0))/(plotX(1)-plotX(0)));
   });
   slider.addEventListener('input',()=>select(slider.valueAsNumber));
-  reveal.addEventListener('click',()=>select(slider.valueAsNumber===answer?start:answer));
+  reveal.addEventListener('click',()=>{
+    if (slider.valueAsNumber===answer) select(start);
+    else if (confirmSolution()) select(answer);
+  });
   select(start);
 }
 function assessPrinterTime(answer,row=storyPools.printer[0]) {

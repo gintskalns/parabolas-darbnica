@@ -38,23 +38,49 @@ function lessonStream(key, pool) {
   };
 }
 
-// A closed example and a separate classroom question never submit the form.
-function lessonHelp(host, rule, example, question, reason, solution) {
-  function disclosure(title, body) {
-    const details = document.createElement('details'), summary = document.createElement('summary');
-    summary.textContent = title;
-    const p = document.createElement('p');
-    p.textContent = body;
-    details.append(summary,p);
-    return details;
+// Explanations use text nodes and never submit or write to the notebook.
+function lessonSection(title, lines, reveal=false) {
+  const section = document.createElement('details'), summary = document.createElement('summary');
+  summary.textContent = title;
+  section.append(summary);
+  const rows = Array.isArray(lines) ? lines : [lines];
+  const body = document.createElement(rows.length>1 ? 'ol' : 'div');
+  for (const text of rows) {
+    const row = document.createElement(rows.length>1 ? 'li' : 'p');
+    row.textContent = text;
+    body.append(row);
   }
-  const help = disclosure('Špikeris',rule);
-  help.append(disclosure('Cits piemērs',example));
-  if (solution) help.append(disclosure('Šī uzdevuma aprēķins',solution));
-  const compare = disclosure('Pārrunājiet klasē',question);
-  compare.append(disclosure('Pamatojums',reason));
+  section.append(body);
+  if (reveal) section.dataset.solution = '';
+  return section;
+}
+function lessonSymbols(lines) {
+  return lessonSection('Ko nozīmē formulā izmantotie apzīmējumi?', lines);
+}
+function lessonPrompt(text) {
+  const box = document.createElement('div'), label = document.createElement('strong');
+  box.className = 'lesson-prompt';
+  label.textContent = 'Tavs uzdevums';
+  box.append(label,document.createTextNode(text));
+  return box;
+}
+// The browser restores focus when the student cancels.
+function confirmSolution() {
+  return window.confirm('Šajā skatā būs redzams risinājums. Vai vēlies to atvērt? Izvēlies «Atcelt», lai turpinātu patstāvīgi.');
+}
+function lessonHelp(host, rule, example, question, reason, solution, symbols) {
+  const help = lessonSection('Špikeris',rule);
+  if (symbols) help.append(lessonSymbols(symbols));
+  help.append(lessonSection('Cits piemērs',example));
+  if (solution) help.append(lessonSection('Šī uzdevuma aprēķins',solution,true));
+  const compare = lessonSection('Pārrunājiet klasē',question);
+  compare.append(lessonSection('Pamatojums',reason,true));
   host.replaceChildren(help,compare);
 }
+document.addEventListener('click',event=>{
+  const summary = event.target.closest('details[data-solution] > summary');
+  if (summary && !summary.parentElement.open && !confirmSolution()) event.preventDefault();
+},true);
 
 function inspectPoint(dot, label, action) {
   dot.setAttribute('role','button');
@@ -68,4 +94,19 @@ function inspectPoint(dot, label, action) {
       action();
     }
   });
+}
+
+// Put the question immediately above the fields, independently of open help.
+// Keep the original form and input nodes so their focus, values and events survive.
+function guideBefore(anchor, question, symbols, steps, example, hint) {
+  const panel = document.createElement('div');
+  panel.className = 'lesson-guide';
+  if (anchor.previousElementSibling?.classList.contains('lesson-guide')) anchor.previousElementSibling.remove();
+  if (hint) panel.append(lessonSection('Špikeris',hint));
+  if (symbols) panel.append(lessonSymbols(symbols));
+  if (example) panel.append(lessonSection('Cits piemērs',example));
+  if (steps) panel.append(lessonSection('Aprēķins pa soļiem',steps,true));
+  if (question) panel.append(lessonPrompt(question));
+  anchor.before(panel);
+  return panel;
 }

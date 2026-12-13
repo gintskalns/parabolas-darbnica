@@ -24,6 +24,9 @@ function trainExample() {
   const comparison = s/second;
   const xMax = Math.max(120,comparison+20);
   return {id:'train',title:s+' km brauciens',equation:'y = '+s+'/x, x > 0', k:s,marks:[comparison,v],expected:v,
+    target:'Atrodi ātrumu (km/h), ja ceļš ir '+s+' km un y = '+time+' h.',
+    comparisons:[{value:comparison,unit:'km/h',label:'t = '+exampleNumber(second)+' h'}],
+    symbols:['s = '+s+' km ir nemainīgs ceļš.','y = t ir dotais laiks stundās. Minūtes dala ar 60, jo stundā ir 60 minūtes.','x = v ir meklētais ātrums km/h. No s = v · t, abas puses dalot ar t > 0, iegūst v = s/t. Lielākam ātrumam vajag mazāk laika.'],
     question:'Vilcienam jānobrauc '+s+' km tieši '+duration+' laikā. Kāds vidējais ātrums vajadzīgs?',
     relation:'x ir vidējais ātrums v, y ir laiks t. Ceļš s = '+s+' km, t = s/v. Pie v = 0 laiks nav definēts.',
     rule:convert+' Atrodi laiku uz y ass, virzies līdz līknei, tad lejup uz x asi.',
@@ -31,7 +34,9 @@ function trainExample() {
     questionClass:'Paslēp parakstus. Kā nolasīsi abu punktu ātrumu un laiku?',
     reason:'Pie '+comparison+' km/h vajag '+exampleNumber(s/comparison)+' h. Pie '+v+' km/h vajag '+time+' h. Piemēram, 150 km divās stundās nozīmē 75 km/h.',
     steps:[convert+' Kopā '+duration+' = '+time+' h.',
-      'Nepieciešamais ātrums ir '+s+' ÷ '+time+' = '+v+' km/h. Pārbaude: '+v+' × '+time+' = '+s+' km.',
+      'No ceļa s = v · t atrodi ātrumu. Abas puses drīkst dalīt ar laiku, jo t > 0.',
+      'Nepieciešamais ātrums ir '+s+' ÷ '+time+' = '+v+' km/h.',
+      'Pārbaude. '+v+' × '+time+' = '+s+' km.',
       'No '+time+' h virzies līdz līknei, tad lejup līdz '+v+' km/h. Salīdzini ar punktu ('+comparison+'; '+exampleNumber(s/comparison)+').'],
     view:{xMin:0,xMax,yMin:0,yMax:4,xStep:20,yStep:0.5,xLabel:'Vidējais ātrums v (km/h)',yLabel:'Laiks t (h)'}};
 }
@@ -43,9 +48,33 @@ function capacityExample(id,row=lifeStream(id).current()) {
   const parts = x=>box ? [x**3] : [x**3,...Array(m).fill(x),c];
   const volume = x=>polynomialValue(coefficients,x);
   const title = box ? 'Kastes tilpums' : ['','','','Trīs','Četru','Piecu'][m+2]+' trauku kopējā ietilpība';
-  const steps = [a,b].map(x=>'Pie '+x+' dm: '+(box ? x+' × '+x+' × '+x : parts(x).join(' + '))+' = '+volume(x)+' L.');
-  if (inverse) steps.push('Tātad ∛'+volume(b)+' = '+b+' dm.');
-  return {id,title,formula,parts,volume,steps,marks:[a,b],expected:inverse?b:volume(b),unit:inverse?'dm':'L',
+  const unit = inverse?'dm':'L';
+  const target = inverse ? 'Atrodi šķautnes garumu (dm), ja y = '+volume(b)+' L.' :
+    (box?'':'Kubs, '+m+(m===1?' garenais trauks':' garenie trauki')+' un '+c+' L pudele. ')+
+    'Aprēķini '+(box?'kastes tilpumu':'kopējo ietilpību')+' litros pie x = '+b+' dm.';
+  const symbols = [
+    'x ir kuba šķautne decimetros'+(box ? '.' : ' un katra garenā trauka garums.'),
+    'y = V ir tilpums litros. Vienā kubikdecimetrā ir viens litrs. Kubam visi trīs izmēri ir x, tāpēc tā tilpums ir x³.'
+  ];
+  if (!box) symbols.push('m = '+m+' ir gareno trauku skaits. Katrs pievieno x litrus.',
+    'c = '+c+' L ir pudeles tilpums. Tas nemainās, mainot x.');
+  const steps = box ? [
+    'Katrā kārtā ir x · x kubiņu, bet kārtu ir x. Tātad V = x³ un 1 dm³ = 1 L.',
+    inverse ? 'Lai no tilpuma iegūtu pozitīvo šķautni, meklē skaitli, kura kubs ir '+volume(b)+'. ∛'+volume(b)+' = '+b+' dm.' :
+      'Ievieto doto šķautnes garumu x = '+b+' dm.',
+    b+' × '+b+' × '+b+' = '+volume(b)+' L. Tātad '+b+' dm šķautnei atbilst '+volume(b)+' L.'
+  ] : [
+    'Saskaiti visu trauku tilpumus. Kuba tilpums ir x³ dm³, un 1 dm³ = 1 L.',
+    'Garenajam traukam šķērsgriezuma laukumu reizina ar garumu. 1 dm² · x dm = x dm³ = x L.',
+    'Ir m = '+m+' šādi trauki. Pudele dod vēl c = '+c+' L. Tātad V = x³ + mx + c.',
+    'Kubs pie x = '+b+' dm dod '+b+'³ = '+b**3+' L.',
+    'Garenie trauki kopā dod '+m+' · '+b+' = '+m*b+' L.',
+    'Pieskaiti pudeli. '+b**3+' + '+m*b+' + '+c+' = '+volume(b)+' L.',
+    'Pārbaudi, saskaitot katru trauku atsevišķi. '+parts(b).join(' + ')+' = '+volume(b)+' L.'
+  ];
+  steps.push('Salīdzinājums pie x = '+a+' dm. Tilpums ir '+volume(a)+' L.');
+  const comparisons = [{unit,value:inverse?a:volume(a),label:inverse?'y = '+volume(a)+' L':'x = '+a+' dm'}];
+  return {id,title,formula,parts,volume,steps,marks:[a,b],expected:inverse?b:volume(b),unit,inverse,target,symbols,comparisons,
     question:box ? (inverse ? 'Vienas kastes šķautne ir '+a+' dm. Otras tilpums ir '+volume(b)+' L. Cik gara ir otras kastes šķautne?' :
       'Salīdzini kubus ar '+a+' un '+b+' dm šķautnēm. Pirms skaitļu atsegšanas prognozē lielākās kastes tilpumu.') :
       title+'. Kubam šķautne ir x dm. Gareno trauku skaits ir '+m+', katram garums x dm un šķērsgriezuma laukums 1 dm². Pudelē ir '+c+' L. Salīdzini x = '+a+' un '+b+' dm. Cik litru kopā iegūst pie '+b+' dm?',
@@ -54,11 +83,27 @@ function capacityExample(id,row=lifeStream(id).current()) {
     example:box ? 'Pie 8 dm vienā kārtā ir 64 kubiņi. Astoņās kārtās ir 512 kubiņi jeb 512 L.' :
       'Pie 5 dm ar vienu gareno trauku un 2 L pudeli iegūst 125 + 5 + 2 = 132 L.',
     questionClass:box ? 'Kāpēc trīskārša šķautne dod 27 reizes lielāku tilpumu?' :
-      'Pie x = 3 noņem vienu no diviem garenajiem traukiem. Tad atliec to atpakaļ un palielini pudeli līdz 2 L.',
+      'Kā mainīsies kopējais tilpums, ja pie x = 3 dm pievienosim vēl vienu gareno trauku? Kas notiks, palielinot pudeles tilpumu par 1 L?',
     reason:box ? 'Trīs izmēri katrs pieaug 3 reizes. 3 × 3 × 3 = 27. Pie 2, 3 un 4 dm tilpumi ir 8, 27 un 64 L.' :
       'Četri trauki: 27 + 3 + 3 + 1 = 34 L. Trīs trauki: x³ + x + 1 dod 31 L. Ar otro gareno trauku un 2 L pudeli x³ + 2x + 2 dod 35 L.'};
 }
 
+// Only compare quantities in the same unit, after testing the actual target.
+function checkPrediction(model, raw) {
+  if (!raw.trim()) return ['empty','Ieraksti atbildi.'];
+  let value;
+  try { value = parsePracticeNumber(raw); }
+  catch { return ['invalid','Ievadi skaitli ar komatu vai punktu.']; }
+  const matches = n => practiceNumberEquals(value,parseDecimal(String(n)));
+  if (matches(model.expected)) return ['correct',''];
+  const unit = model.unit || 'km/h';
+  const other = model.comparisons.filter(item=>item.unit===unit && matches(item.value));
+  if (other.length>1) return ['incorrect','Vairāki varianti dod šo rezultātu. Pārbaudi dotos lielumus.'];
+  if (!other.length) return ['incorrect',model.rule];
+  const [item] = other;
+  const task = model.id==='vessels' ? 'Te jāaprēķina ietilpība pie x = '+model.marks[1]+' dm.' : model.target;
+  return ['incorrect',exampleNumber(item.value)+' '+unit+' ir pareizi pie '+item.label+'. '+task+' Pamēģini vēlreiz!'];
+}
 function preparePrediction(card,model) {
   const host = card.querySelector('.life-variant');
   if (!host) return;
@@ -68,25 +113,38 @@ function preparePrediction(card,model) {
   if (host.dataset.model===key) return;
   host.dataset.model = key;
   const help = document.createElement('div'), label = document.createElement('label');
-  lessonHelp(help,model.rule,model.example,model.questionClass,model.reason,model.steps.join(' '));
+  lessonHelp(help,model.rule,model.example,model.questionClass,model.reason,model.steps,model.symbols);
   const field = document.createElement('input'), feedback = document.createElement('p');
   field.inputMode = 'decimal';
   field.maxLength = 128;
   field.autocomplete = 'off';
   feedback.setAttribute('role','status');
-  label.append('Mana prognoze ('+(model.unit || 'km/h')+') ',field);
+  label.append('Mana atbilde ('+(model.unit || 'km/h')+') ',field);
   const check = document.createElement('button'), next = document.createElement('button');
   check.type = next.type = 'button';
-  check.textContent = 'Pārbaudīt prognozi';
+  check.textContent = 'Pārbaudīt atbildi';
   next.textContent = 'Jauns uzdevums';
-  field.addEventListener('input',()=>{feedback.textContent='';});
+  field.addEventListener('input',()=>{renderAnswerFeedback(feedback,'idle');});
   field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check.click();}});
   check.addEventListener('click',()=>{
-    if (!field.value.trim()) return renderAnswerFeedback(feedback,'empty','Ieraksti prognozi.');
-    try {
-      const ok = practiceNumberEquals(parsePracticeNumber(field.value),parseDecimal(String(model.expected)));
-      renderAnswerFeedback(feedback,ok?'correct':'incorrect',ok?'':model.rule);
-    } catch { renderAnswerFeedback(feedback,'invalid','Ievadi skaitli ar komatu vai punktu.'); }
+    const [status,detail] = checkPrediction(model,field.value);
+    renderAnswerFeedback(feedback,status,detail);
+    if (status==='correct') reveal();
+  });
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Atsegt risinājumu grafikā';
+  host.dataset.revealed = 'false';
+  function reveal() {
+    host.dataset.revealed = 'true';
+    button.hidden = true;
+    if (!card.querySelector('figure').hidden) showExample(card,true);
+  }
+  button.addEventListener('click',()=>{
+    if (!confirmSolution()) return;
+    reveal();
+    if (card.querySelector('figure').hidden) showExample(card,true);
+    field.focus();
   });
   next.addEventListener('click',()=>{
     if (!card.querySelector('figure').hidden) showExample(card,false);
@@ -94,5 +152,5 @@ function preparePrediction(card,model) {
     refreshExampleQuestion(card);
     host.querySelector('input').focus();
   });
-  host.replaceChildren(help,label,check,next,feedback);
+  host.replaceChildren(help,lessonPrompt(model.target),label,check,next,feedback,button);
 }

@@ -15,7 +15,7 @@
       <button class="coefficient-reset" type="submit">Pārbaudīt saknes</button>
       <p id="equation-feedback" role="status"></p>
     </form>
-    <details class="worked-steps" id="equation-solution">
+    <details class="worked-steps" data-solution id="equation-solution">
       <summary>Parādīt atbildi un aprēķina soļus</summary>
       <ol id="equation-steps"></ol>
     </details>

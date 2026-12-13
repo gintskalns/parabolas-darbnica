@@ -90,7 +90,8 @@ const openShiftLesson = (() => {
     if (!checked) verdict.textContent = '';
     else if (complete) renderAnswerFeedback(verdict, 'correct');
     else if (answers.some(answer => !Number.isFinite(answer.value))) {
-      renderAnswerFeedback(verdict, 'invalid', 'Ievadi skaitlisku atbildi atzīmētajā laukā.');
+      const empty = fields.some(field=>!field.value.trim());
+      renderAnswerFeedback(verdict, empty?'empty':'invalid', empty?'Aizpildi abas taisņu vērtības.':'Ievadi skaitlisku atbildi atzīmētajā laukā.');
     } else renderAnswerFeedback(verdict, 'incorrect');
   }
 
@@ -110,6 +111,11 @@ const openShiftLesson = (() => {
       return item;
     }));
     solution.open = false;
+    solution.dataset.solution = '';
+    guideBefore(document.getElementById('shift-form'),example.formula+'. Norādi vertikālās taisnes x un horizontālās taisnes y vērtību.',
+      ['Asimptota ir taisne, kurai līkne neierobežoti tuvojas. Formulā y = 2/(x − h) + k skaitlis h nobīda grafiku horizontāli, k vertikāli.',
+       'Saucējs nedrīkst būt nulle. Lieliem |x| daļa tuvojas nullei, tāpēc horizontālo taisni nosaka pieskaitāmais.'],
+      null,'Ja y = 2/(x − 5) + 4, tad x = 5 padara saucēju par nulli un y tuvojas 4, kad |x| aug.');
     for (const field of fields) field.value = '';
     checked = false;
     update();

@@ -23,7 +23,7 @@
           <li>Otrais printeris stundā izdrukā ceturtdaļu pasūtījuma. Visam pasūtījumam tam vajag 4 stundas.</li>
         </ol>
       </details>
-      <details id="printer-worked">
+      <details data-solution id="printer-worked">
         <summary>Šī uzdevuma aprēķins</summary>
         <ol class="example-steps">
           <li><strong>Atrodi otrā printera daļu stundā.</strong>
@@ -44,7 +44,7 @@
         </ol>
       </details>
     </details>
-    <details id="printer-preview">
+    <details data-solution id="printer-preview">
       <summary>Aplūkot grafiku</summary>
       <p>Uz x ass nolasi, cik stundās pasūtījumu izdrukātu otrais printeris viens pats. Uz y ass nolasi, cik stundās to paveiktu abi kopā.</p>
       <details id="printer-graph-formula">
@@ -75,7 +75,7 @@
     <details id="printer-discussion">
       <summary>Pārrunājiet klasē</summary>
       <p>Kāpēc abi printeri kopā darbu paveic ātrāk nekā katrs atsevišķi? Kas notiktu, ja abi būtu vienādi ātri?</p>
-      <details><summary>Pamatojums</summary>
+      <details data-solution><summary>Pamatojums</summary>
         <p>Katru stundu abi kopā izdrukā vairāk nekā katrs atsevišķi. Ja abi ir vienādi ātri, katrs izdrukā pusi pasūtījuma un darba laiks samazinās uz pusi.</p>
         <p data-print="equal"></p>
       </details>

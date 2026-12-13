@@ -123,6 +123,7 @@ for (const width of [375,1200]) test('Graph units and animation preference at '+
     }
     const card=page.locator('#'+id+'-card');
     await card.locator('summary').first().click();
+    if (id!=='cube') page.once('dialog',d=>d.accept());
     await card.getByRole('button',{name:'Parādīt piemēru grafikā'}).click();
     await measure(page,'#'+id+'-axes');
   }

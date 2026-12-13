@@ -274,6 +274,32 @@ const polynomialExercise = (() => {
   return steps;
  }
  // Inspecting a point never changes the marked checkboxes or grade.
+ // Divide by x − r until the remainder is nonzero. The catalogue uses
+ // integer coefficients and lists both distinct roots of each behaviour task.
+ function behaviorSteps(task) {
+  const lines = document.createElement('ol');
+  const step = text=>{const li=document.createElement('li');li.textContent=text;lines.append(li);};
+  const n = exampleNumber, fmt = values=>polynomialText(values.map(t=>parseDecimal(String(t))));
+  let rest = task.coefficients, factors = rest[0]===-1?'−':'';
+  step('Lai sadalītu reizinātājos, pārbaudi katru sakni r. Ja f(r) = 0, dalot ar x − r, atlikums ir nulle.');
+  for (const {root,left,right,expected,step:gap} of behaviorAtRoots(task)) {
+   const factor = root===0 ? 'x' : '(x '+(root<0?'+ ':'− ')+Math.abs(root)+')';
+   let power=0;
+   while (rest.length>1 && polynomialValue(rest,root)===0) {
+    const quotient=[rest[0]];
+    for (const c of rest.slice(1,-1)) quotient.push(c+root*quotient.at(-1));
+    step('Pie x = '+n(root)+' iegūst 0. ('+fmt(rest)+') ÷ '+factor+' = '+fmt(quotient)+'. Reizinot atpakaļ, iegūst dalāmo.');
+    power++;
+    rest=quotient;
+   }
+   factors+=factor+(power===2?'²':'');
+   step('Pie x = '+n(root)+' reizinātājs atkārtojas '+power+(power===1?' reizi.':' reizes.')+' Tas ir saknes daudzkārtības skaitlis.');
+   step('Salīdzini abas puses. f('+n(root-gap)+') = '+n(left)+', f('+n(root+gap)+') = '+n(right)+'. '+
+    (expected==='cross'?'Zīme mainās, tāpēc grafiks šķērso asi.':'Zīme nemainās, tāpēc grafiks pieskaras asij.'));
+  }
+  step('Pārbaude. Atverot iekavas, iegūst to pašu polinomu. '+fmt(task.coefficients)+' = '+factors+'.');
+  return lines;
+ }
  function inspections(task,status) {
   const {coefficients,candidates,behavior} = task;
   const start = document.getElementById('poly-start'), example = document.getElementById('poly-other');
@@ -286,7 +312,7 @@ const polynomialExercise = (() => {
   start.textContent = behavior ? 'Pārbaudi zīmi tuvu saknei abās pusēs. Starp sakni un pārbaudes punktu nedrīkst būt cita sakne.' :
    'Pārbaudi katru doto skaitli r. Ja f(r) = 0, tas der.';
   example.querySelector('p').textContent = behavior ?
-   'Pie x = 5 funkcijai x² − 25 ir g(4,9) = −0,99 un g(5,1) = 1,01. Zīme mainās.' :
+    'Cita funkcija ir g(x) = x² − 25 = (x − 5)(x + 5). Pie saknes 5 iegūst g(4,9) = −0,99 un g(5,1) = 1,01. Zīme mainās.' :
    'Ja g(x) = x³ − 2x − 4, tad g(2) = 8 − 4 − 4 = 0. Tātad 2 ir sakne.';
   function discussion(title,text) {
    const d = document.createElement('details'), summary = document.createElement('summary');
@@ -298,9 +324,8 @@ const polynomialExercise = (() => {
     'Ja f(x) = −x³ + 4x un doti −2, −1, 1, 2, kura sakne sarakstā nav dota?',
     behavior ? 'Pie ±1 pirmais grafiks šķērso asi, otrais abās vietās pieskaras. Reizinot ar −1, abas zīmes apmainās, bet secinājums saglabājas.' :
     'Sarakstā der −2 un 2. Pie −1 iegūst −3. Trūkst 0, jo f(0) = 0. Vērtē tikai dotos kandidātus.');
-  discussion('Parādīt aprēķinu pa soļiem',behavior ? behaviorAtRoots(task).map(({root,left,right,step})=>
-    'Pie '+exampleNumber(root)+': f('+exampleNumber(root-step)+') = '+exampleNumber(left)+
-    ', f('+exampleNumber(root+step)+') = '+exampleNumber(right)+'.').join(' ') : rootSteps(task));
+  discussion('Parādīt aprēķinu pa soļiem',behavior ? behaviorSteps(task) : rootSteps(task));
+  classroom.lastElementChild.dataset.solution = '';
   if (!['correct','incorrect'].includes(status)) return;
   const reading = document.createElement('p');
   reading.setAttribute('aria-live','polite');
@@ -346,7 +371,7 @@ const polynomialExercise = (() => {
   }
   inspector.append(reading);
  }
- function render() {
+ function render(preview=false) {
   const {slot} = state;
   const current = task();
   const pair = current.lesson === 'root-multiplicity-v1';
@@ -431,6 +456,31 @@ const polynomialExercise = (() => {
   }
   renderAnswerFeedback(feedback, status, detail);
   inspections(current,status);
+  const prompt = constructing ? 'Izvēlies reizinātājus saknēm −2 un 1 un atrodi a, ja f(0) = −4.' :
+    pair ? 'Abiem polinomiem A un B nosaki sakņu daudzkārtību un to, kā grafiks pie katras saknes saskaras ar x asi.' :
+    current.behavior ? 'Funkcijai '+formula.textContent+' pie katras dotās saknes izvēlies, vai grafiks šķērso x asi vai pieskaras tai.' :
+    candidates ? 'Funkcijai '+formula.textContent+' atzīmē visas saknes tikai starp dotajiem skaitļiem.' :
+    'Aprēķini '+formula.textContent+', ja x = '+xText+'. Ievadi vienu skaitli.';
+  const symbols = ['x ir arguments. f(x) jeb y ir rezultāts, ko iegūst, ievietojot šo x katrā formulas x vietā.',
+    candidates || constructing || pair ? 'r ir sakne, ja f(r) = 0. Skaitlis virs reizinātāja (x − r) rāda, cik reižu tas atkārtojas. To sauc par saknes daudzkārtību.' :
+    'Kāpinātājs rāda, cik reižu skaitli izmanto kā reizinātāju.'];
+  if (!candidates && !constructing) symbols.push(
+    '(−2)² = (−2) · (−2) = 4. Divi negatīvi reizinātāji dod pozitīvu rezultātu.',
+    '(−2)³ = 4 · (−2) = −8. Trešais negatīvais reizinātājs maina zīmi.');
+  if (constructing) symbols.push('a ir kopīgais skaitliskais reizinātājs. Dotā punkta y vērtību dala ar pārējo reizinātāju reizinājumu, ja tas nav nulle.');
+  const calculation = constructing ? [
+    'Sakne −2 dod x + 2. Sakne 1 atkārtojas divreiz, tātad vajag (x − 1)².',
+    'Punktā (0; −4) ievieto x = 0 un y = −4. Iegūst −4 = a · 2 · (−1)².',
+    'Tā kā (−1)² = 1, dalām ar 2. Iegūst a = −2.',
+    'Pārbaude. '+polynomialConstruction.formula+' pie x = 0 dod −2 · 2 · 1 = −4.'] :
+    pair ? ['No katra reizinātāja atrodi x, kas to pārvērš par nulli. Pie x = −2 faktors x + 2 maina zīmi.',
+      'Pie 1 kvadrāts paliek pozitīvs abās pusēs, bet kubs maina zīmi, jo trešais reizinātājs ir ar citu zīmi.',
+      polynomialMultiplicity.solution()] : candidates ? null :
+    ['Negatīvu x liec iekavās, lai pakāpe attiektos uz visu skaitli.',...valueParts(coefficients,decimals,x,y),
+     'Pārbaudi punktu ('+xText+'; '+exampleNumber(y)+') grafikā.'];
+  const guide = guideBefore(document.getElementById('poly-value-form'),prompt,
+    mode==='practice'?symbols:null,mode==='practice'?calculation:null,
+    mode==='practice' && (!candidates || pair) ? 'Citai funkcijai g(x) = (x − 5)² ir g(4) = 1 un g(5) = 0. Sakne 5 ir divkārša.' : null);
   const nextSkill = polynomialSkills[polynomialSkills.findIndex(skill => skill.exercise === type.value) + 1];
   nextLink.hidden = mode !== 'practice' || status !== 'correct' || !nextSkill;
   if (!nextLink.hidden) {
@@ -440,15 +490,27 @@ const polynomialExercise = (() => {
   updateSetCounter(state.solved.length, state.set.length);
   worked.textContent = '';
   points.replaceChildren();
-  const showPair = pair && status === 'correct';
+  const showPair = pair && (status === 'correct' || preview);
   document.getElementById('poly-pair-key').hidden = !showPair;
   const secondCurve = document.getElementById('poly-curve-b');
   secondCurve.removeAttribute('d');
   const showGraph = current.lesson ? status === 'correct' : mode !== 'answer' && (!current.behavior || status === 'correct');
-  graph.style.display = showGraph ? '' : 'none';
+  if (mode==='practice' && !showGraph) {
+   const toggle = document.createElement('button');
+   toggle.type='button';
+   toggle.className='work-button';
+   toggle.textContent=preview?'Paslēpt grafiku':'Aplūkot grafiku';
+   toggle.addEventListener('click',()=>{
+    if (!preview && !confirmSolution()) return;
+    render(!preview);
+    document.querySelector('#poly-value-form').previousElementSibling.querySelector('button').focus();
+   });
+   guide.prepend(toggle);
+  }
+  graph.style.display = showGraph || preview ? '' : 'none';
   gridControls.hidden = !showGraph || type.value !== 'roots';
   updateRootGrid();
-  if (!showGraph) return;
+  if (!showGraph && !preview) return;
   const step = Math.max(2, Math.ceil((Math.abs(y) + 1) / 4));
   const reflected = current.behavior && coefficients[0] < 0;
   const bounds = constructing ? {yMin:-10,yMax:6,yStep:2} : {

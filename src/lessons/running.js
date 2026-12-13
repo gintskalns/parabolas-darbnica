@@ -31,6 +31,16 @@ function runEquals(text,n) {
   try { return practiceNumberEquals(parsePracticeNumber(text),parseDecimal(String(n))); }
   catch { return false; }
 }
+function runningInputIssue(key,values,indices) {
+  for (const i of indices) {
+    const text=values[i].trim(), field='«'+runLessons[key].fields[i]+'»';
+    if (!text) return {status:'empty',hint:'Aizpildi lauku '+field+'.'};
+    const pace = (key==='climb' && (i===2 || i===4)) || (key==='pace' && i===0);
+    if (pace && /^\d+:[0-5]\d$/.test(text)) continue;
+    try { parsePracticeNumber(text); }
+    catch { return {status:'invalid',hint:'Laukā '+field+' ievadi skaitli'+(pace?' vai laiku min:sek.':'.')}; }
+  }
+}
 function assessRun(key,values,weekVariant,variant=storyPools.hill[0]) {
   if (key==='week') return assessTrainingWeek(values,trainingWeek(weekVariant));
   if (key==='reserve' || key==='climb') return assessRunningPlan(key,values);
@@ -42,14 +52,19 @@ function assessRun(key,values,weekVariant,variant=storyPools.hill[0]) {
     'Kādu minūtes daļu veido 30 sekundes?', 'Dali 60 ar tempu decimālminūtēs un noapaļo līdz simtdaļām.'][wrong];
   if (key==='pace' && runEquals(values[1],5.3)) hint = 'Kādu minūtes daļu veido 30 sekundes?';
   if (key==='pace' && runEquals(values[1],11)) hint = 'Šajā laukā ievadi viena kilometra laiku minūtēs. Ātrumu km/h ievadi nākamajā laukā.';
+  const issue=runningInputIssue(key,values,[wrong]);
+  if (issue) return issue;
   if (key==='hill') {
-    if (!values[wrong].trim()) return {status:'empty',hint:'Aizpildi lauku «'+runLessons.hill.fields[wrong]+'».'};
-    try { parsePracticeNumber(values[wrong]); }
-    catch { return {status:'invalid',hint:'Ievadi skaitli laukā «'+runLessons.hill.fields[wrong]+'».'}; }
     hint = ['Vispirms atrodi virsotnes x ar −b/(2a).','Ievieto virsotnes x profila formulā.',
       'Salīdzini starta un virsotnes augstumu grafikā. D+ skaita augšup veikto kāpumu.',
       'No virsotnes augstuma atņem finiša augstumu.','Atņem kritumu no kāpuma.',
       'Pārvērt attālumu līdz virsotnei metros un aprēķini 100 · D+ ÷ attālums.'][wrong];
+    // Compare metres only, after giving the target its normal exact check.
+    if (wrong>=1 && wrong<=4) {
+      const matches=[1,2,3,4].filter(i=>i!==wrong && runEquals(values[wrong],expected[i]));
+      if (matches.length===1) hint='Šis skaitlis der laukam «'+runLessons.hill.fields[matches[0]]+'». '+hint;
+      if (matches.length>1) hint='Vairāki lielumi sakrīt. Pārbaudi, kuru lielumu prasa. '+hint;
+    }
   }
   return {status:values.some(v=>v.trim())?'incorrect':'empty',hint};
 }
@@ -228,12 +243,13 @@ function setupHillPreview(help,row) {
   });
   distance.addEventListener('input',()=>draw());
   height.addEventListener('input',()=>draw(solution));
-  reveal.addEventListener('click',()=>draw(!solution));
+  reveal.addEventListener('click',()=>{ if (solution || confirmSolution()) draw(!solution); });
   compare.addEventListener('click',()=>setComparison(other.hidden));
   draw();
-  return ()=>{
+  return correct=>{
+    if (!correct && !preview.open) return;
     preview.open = true;
-    solution = true;
+    solution = correct || help.querySelector('#hill-worked').open;
     setComparison(false);
   };
 }
@@ -244,7 +260,25 @@ function bindRun(key) {
   const feedback=panel.querySelector('[data-feedback]'), save=panel.querySelector('[data-save]');
   const help = key==='hill' && newStoryControls(key,panel,panel.querySelector('form'));
   const drawGraph = key==='pace' && bindPaceGraph(panel,panel.querySelector('[type=range]'));
-  let displayed, showHillSolution;
+  let displayed, showHillSolution, previewPace=false;
+  if (key==='pace') {
+    const guide = guideBefore(panel.querySelector('form'),'Pie 10 km/h atrodi tempu min/km. Otrajā daļā pārvērt 5:30 min/km decimālminūtēs un atrodi ātrumu km/h.',
+      ['v ir ātrums km/h. p(v) ir minūtes vienam kilometram. Dalām 60 minūtes ar stundā veikto kilometru skaitu, tāpēc p(v) = 60/v un v > 0.',
+       'Pierakstā min:sek sekundes dala ar 60. Decimālkomats atdala minūtes daļu.'],
+      null,'Pie 15 km/h vienu kilometru noskrien 60 ÷ 15 = 4 minūtēs. Pārbaude dod 4 · 15 = 60 min.');
+    const preview = document.createElement('button');
+    preview.type='button';
+    preview.className='work-button';
+    preview.textContent='Aplūkot grafiku un otro jautājumu';
+    preview.addEventListener('click',()=>{
+      if (!previewPace && !confirmSolution()) return;
+      previewPace=!previewPace;
+      preview.textContent=previewPace?'Paslēpt grafiku un otro jautājumu':'Aplūkot grafiku un otro jautājumu';
+      render(activeWork());
+      fields[0].focus();
+    });
+    guide.prepend(preview);
+  }
   function render(work) {
     const values=runValues(key,work.answer);
     fields.forEach((f,i)=>{f.value=values[i];});
@@ -254,10 +288,11 @@ function bindRun(key) {
       (practiceMode==='practice' || result.status!=='incorrect' ? result.hint : '') : result.status==='incorrect'?result.hint:undefined);
     if (result.status==='correct' && key==='pace') feedback.append(' 5:30 min/km = 5,5 min/km. 60 ÷ 5,5 ≈ 10,91 km/h.');
     if (key==='pace') {
-      panel.querySelector('[data-inverse]').hidden=!work.predicted;
-      panel.querySelector('figure').hidden=!work.predicted;
+      panel.querySelector('.lesson-guide button').hidden=!!work.predicted;
+      panel.querySelector('[data-inverse]').hidden=!(work.predicted || previewPace);
+      panel.querySelector('figure').hidden=!(work.predicted || previewPace);
       fields[2].disabled=!runEquals(values[1],5.5);
-      if (work.predicted) drawGraph();
+      if (work.predicted || previewPace) drawGraph();
     }
     if (key==='hill') {
       const row = storyData(work);
@@ -266,17 +301,27 @@ function bindRun(key) {
         panel.querySelector('#hill-formula').textContent = storySummary(work);
         help.replaceChildren(panel.querySelector('#hill-guide').content.cloneNode(true));
         explainRunHill(help,row);
+        help.append(lessonSymbols(['x ir attālums kilometros no starta. h(x) ir augstums metros. Skaitlis 300 ir augstums startā.',
+          'D+ saskaita tikai augstuma pieaugumu. D− saskaita kritumu kā pozitīvu lielumu. Starpība ir D+ − D−.',
+          'Slīpums procentos ir kāpums dalīts ar horizontālo attālumu vienādās mērvienībās un reizināts ar 100.']));
+        guideBefore(panel.querySelector('form'),storySummary(work)+'. Posmā no 0 līdz 4 km atrodi virsotni (km, m), kāpumu, kritumu, augstuma starpību (m) un augšupceļa slīpumu (%).');
         showHillSolution = setupHillPreview(help,row);
         displayed = row;
       }
-      if (!help.hidden && ['correct','incorrect'].includes(result.status)) showHillSolution();
+      if (!help.hidden && ['correct','incorrect'].includes(result.status)) showHillSolution(result.status==='correct');
     }
     panel.querySelector('[data-finish]').hidden=result.status!=='correct';
     save.disabled=!['correct','incorrect'].includes(result.status);
     panel.querySelector('[data-saved]').textContent='';
   }
   function predict() {
-    if (!fields[0].value.trim()) {fields[0].focus();return;}
+    const issue=runningInputIssue('pace',[fields[0].value],[0]);
+    if (issue) {
+      renderAnswerFeedback(feedback,issue.status,issue.hint);
+      fields[0].focus();
+      return;
+    }
+    if (!previewPace && !activeWork().predicted && !confirmSolution()) return;
     updateDraft({predicted:true});
     render(activeWork());
     fields[1].focus();
@@ -288,7 +333,7 @@ function bindRun(key) {
   }));
   panel.querySelector('form').addEventListener('submit',event=>{
     event.preventDefault();
-    if (key==='pace' && !activeWork().predicted) {predict();return;}
+    if (key==='pace' && !activeWork().predicted && !previewPace) {predict();return;}
     updateDraft({status:assessRun(key,fields.map(f=>f.value),undefined,activeWork().variantV1).status});
     render(activeWork());
   });
@@ -316,27 +361,40 @@ const kp22Duration = Math.round(79.8 * 8 * 60);
 const kp22Arrival = 7 * 3600 + kp22Duration;
 function checkpointVerdict(answer) {
   if (!answer.trim()) return {status:'empty'};
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(answer.trim())) return {status:'invalid',hint:'Ievadi pulksteņa laiku formātā hh:mm:ss.'};
   if (answer.trim() === clockReading(kp22Arrival)) return {status:'correct'};
   return {status:'incorrect', hint:answer.trim() === clockReading(kp22Duration)
     ? 'Tu atradi skrējiena ilgumu. Pieskaiti starta laiku 07:00.'
     : 'Reizini 79,8 km ar 8 min/km un pieskaiti iegūto ilgumu starta laikam.'};
 }
 function assessRunningPlan(key, values) {
+  const issue=runningInputIssue(key,values,key==='reserve'?[3,4]:[0,1,2,3,4]);
+  if (issue) return issue;
+  if (key==='reserve' && values.slice(0,3).some(text=>!text)) return {status:'empty',hint:'Atzīmē kilometrus un izvēlies abus intervālus.'};
   let hint;
   if (key === 'reserve') {
     const [roots, ahead, behind, two, four] = values;
     if (roots !== '0, 3, 6') hint = 'Meklē visus punktus, kuros laika rezerve ir nulle.';
     else if (ahead !== '0 < x < 3' || behind !== '3 < x < 6') hint = 'Kur līkne ir virs nulles un kur zem tās?';
-    else if (!runEquals(two, 6 * 2 - timeReserve(2))) hint = 'Pie 2 km no plānotā laika atņem pozitīvo rezervi.';
-    else if (!runEquals(four, 6 * 4 - timeReserve(4))) hint = 'Matīss šeit atpaliek par minūti. Vai viņš ir skrējis ilgāk vai īsāku laiku par plānotajām 24 minūtēm?';
+    else if (!runEquals(two, 6 * 2 - timeReserve(2))) hint = (runEquals(two, 6 * 4 - timeReserve(4))?'Tas ir laiks pie 4 km. ':'')+
+      'Pie 2 km no plānotā laika atņem pozitīvo rezervi.';
+    else if (!runEquals(four, 6 * 4 - timeReserve(4))) hint = (runEquals(four, 6 * 2 - timeReserve(2))?'Tas ir laiks pie 2 km. ':'')+
+      'Matīss šeit atpaliek par minūti. Vai viņš ir skrējis ilgāk vai īsāku laiku par plānotajām 24 minūtēm?';
   } else {
     const [distance, minutes, pace, stopMinutes, stopPace] = values;
     const free = remainingRun(6, 0), stopped = remainingRun(6, 12);
+    const samePace = (raw,n)=>raw.trim()===paceReading(n) || runEquals(raw,n);
     if (!runEquals(distance, free.distance)) hint = 'No 30 km atņem kāpumā veiktos 6 km.';
-    else if (!runEquals(minutes, free.minutes)) hint = 'No 180 minūtēm atņem kāpumā pavadīto laiku.';
-    else if (pace.trim() !== paceReading(free.pace) && !runEquals(pace, free.pace)) hint = 'Atlikušo kustības laiku izdali ar atlikušo distanci. Pusminūte ir 30 sekundes.';
-    else if (!runEquals(stopMinutes, stopped.minutes) || (stopPace.trim() !== paceReading(stopped.pace) && !runEquals(stopPace, stopped.pace))) {
-      hint = 'No '+free.minutes+' minūtēm pietura aizņem 12 minūtes. Cik laika paliek kustībai atlikušajos '+free.distance+' km?';
+    else if (!runEquals(minutes, free.minutes)) hint = runEquals(minutes, stopped.minutes)
+      ? 'Tas ir kustības laiks ar 12 min pieturu. Šajā laukā pieturas nav.'
+      : 'No 180 minūtēm atņem kāpumā pavadīto laiku.';
+    else if (!samePace(pace,free.pace)) hint = samePace(pace,stopped.pace)
+      ? 'Tas ir temps ar pieturu. Izmanto visas kustībai pieejamās minūtes bez pieturas.'
+      : 'Atlikušo kustības laiku izdali ar atlikušo distanci. Pusminūte ir 30 sekundes.';
+    else if (!runEquals(stopMinutes, stopped.minutes) || !samePace(stopPace,stopped.pace)) {
+      const other = !runEquals(stopMinutes, stopped.minutes) ? runEquals(stopMinutes, free.minutes) : samePace(stopPace, free.pace);
+      hint = (other?'Tas ir rezultāts bez pieturas. ':'')+
+        'No '+free.minutes+' minūtēm pietura aizņem 12 minūtes. Cik laika paliek kustībai atlikušajos '+free.distance+' km?';
     }
   }
   if (!hint) return {status:'correct'};
@@ -373,6 +431,23 @@ function bindRunningPlan(key) {
   const timeFields = form.querySelectorAll('[data-km]');
   const boxes = [...form.querySelectorAll('[type=checkbox]')], clock = panel.querySelector('[data-clock]');
   const save = panel.querySelector('[data-save]'), feedback = panel.querySelector('[data-feedback]');
+  if (key==='reserve') {
+    guideBefore(form,'Atzīmē visus kilometrus, kuros Matīss ir tieši laikā, izvēlies abus intervālus un aprēķini faktiskos laikus pie 2 un 4 km minūtēs.',
+      ['x ir veiktā distance km. Plānotais laiks ir 6x minūtes.',
+       'R ir plānotais laiks mīnus faktiskais laiks. Pozitīva rezerve nozīmē, ka Matīss ir priekšā. Ja R < 0, viņš kavē.'],
+      null,'Ja plāns ir 30 min un rezerve −2 min, tad pagājušas 30 − (−2) = 32 min.');
+  } else {
+    guideBefore(form,'Vērtētais kāpums ir 6 km. No 30 km un 180 min atrodi atlikušo distanci, kustības laiku un tempu (min:sek uz km) bez pieturas un ar 12 min pieturu.',
+      ['x ir kāpuma garums km. Grafika slīdnis maina tikai izpēti. Augšup vajag 8x minūtes.',
+       'y ir atlikušā posma temps. No 180 minūtēm atņem kāpumu un pieturu, tad dala ar atlikušajiem 30 − x kilometriem. Attālumam un laikam jābūt pozitīviem.'],
+      null,'Ja 10 km paliek 65 minūtes, tad 65 ÷ 10 = 6,5 min/km. Pusminūte ir 30 sekundes, tātad temps ir 6:30.');
+    guideBefore(clock.closest('label'),'KP22. Starts 07:00, distance 79,8 km un temps 8:00 min/km. Ieraksti ierašanās pulksteņa laiku formātā hh:mm:ss.',
+      ['Ilgums ir distance kilometros reizināta ar tempu min/km. Pulksteņa laiku iegūst, ilgumam pieskaitot starta laiku.'],
+      ['Ceļā paiet 79,8 · 8 = 638,4 min.',
+       '600 min ir 10 h. Atlikušās 38,4 min ir 38 min un 0,4 · 60 = 24 s.',
+       'Pie starta laika pieskaiti ilgumu. 07:00:00 + 10:38:24 = 17:38:24.',
+       'Atņemot 07:00:00, iegūst sākotnējo ilgumu. Ierašanās ir pēc slēgšanas 16:30.']);
+  }
   function answers() {
     const values = fields.map(field=>field.value);
     if (boxes.length) values.unshift(boxes.filter(box=>box.checked).map(box=>box.value).join(', '));
@@ -401,7 +476,7 @@ function bindRunningPlan(key) {
       : 'Atliek 30 − 6 = 24 km. Kāpumam vajag 6 × 8 = 48 min. Bez pieturas: 180 − 48 = 132 min un 132 ÷ 24 = 5:30 min/km. Ar pieturu: 132 − 12 = 120 min un 120 ÷ 24 = 5:00 min/km.';
     if (clock) {
       clock.value = values.at(-1);
-      panel.querySelector('[data-checkpoint]').hidden = !correct;
+      panel.querySelector('[data-checkpoint]').hidden = false;
       const verdict = work.checkpointChecked ? checkpointVerdict(clock.value) : {status:'idle'};
       const message = panel.querySelector('[data-clock-feedback]');
       renderAnswerFeedback(message,verdict.status,verdict.hint);
@@ -412,7 +487,7 @@ function bindRunningPlan(key) {
     drawRunningPlan(key,panel);
   }
   form.addEventListener('input',()=>{
-    updateDraft({answer:JSON.stringify(answers()),status:'idle',checkpointChecked:false});
+    updateDraft({answer:JSON.stringify(answers()),status:'idle'});
     render(activeWork());
   });
   form.addEventListener('submit',event=>{
