@@ -22,6 +22,12 @@
       </svg>
       <figcaption id="trip-reading">Punkts (20; 10) nozīmē: 20 skolēni, katram jāmaksā 10 €.</figcaption>
     </figure>
+    <details id="trip-zoom" data-guided>
+      <summary>Tuvplāns pie cenas robežas</summary>
+      <svg viewBox="0 0 350 280" role="img" aria-label="Divu blakus esošu grupu cenas">
+        <g id="fare-grid"></g><g id="fare-axes" fill="var(--axis-label)" font-size="15"></g><g id="fare-points"></g>
+      </svg>
+    </details>
     <form>
       <label for="trip-limit">Cik skolēniem jābrauc vismaz, lai katrs maksātu ne vairāk kā 11 €?</label>
       <input id="trip-limit" type="text" inputmode="numeric" maxlength="128" autocomplete="off">

@@ -55,7 +55,7 @@
   </form>
   <p role="status" data-feedback></p>
   <figure>
-    <p class="formula">h(x) = 300 + A·[1 − ((x−2)/2)²]</p>
+    <p class="formula">Atsevišķa izpēte ar slīdni · h(x) = 300 + A·[1 − ((x−2)/2)²]. Tā nemaina vērtēto profilu.</p>
     <label>Izpēte pēc pārbaudes · paugura augstums A (m) <input type="range" min="20" max="100" step="10" value="80"></label>
     <svg viewBox="0 0 350 280" role="img" aria-label="Paugura augstuma profils">
       <g id="hill-grid"></g><g id="hill-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g>

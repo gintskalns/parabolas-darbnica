@@ -23,6 +23,7 @@
         <g id="printer-marks" font-size="17"></g>
       </svg>
       <figcaption id="printer-reading">Punkts (12; 4) rāda, ka otrais printeris viens pats darbu paveic 12 stundās, bet abi kopā — 4 stundās.</figcaption>
+      <div id="printer-rates"></div>
     </figure>
     <form id="printer-limit-form">
       <label for="printer-limit">Pirmais printeris viens pats darbu pabeidz 6 stundās. Vai abi kopā varētu to pabeigt tieši 6 stundās, ja arī otrais visu laiku drukā ar pozitīvu ātrumu?</label>

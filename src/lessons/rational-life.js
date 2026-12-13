@@ -77,18 +77,18 @@ function askRationalQuestion() {
  rationalPrediction.replaceChildren(new Option('Izvēlies atbildi', ''), ...story.choices.map(text => new Option(text, text)));
 }
 
-function drawPrinterCurve(group, {plotX, plotY, xMax, yMax}) {
- // In u = x + 6 and v = y − 6 the curve is v = −36/u. Start just inside the open endpoint.
+function drawPrinterCurve(group, {plotX, plotY, xMax, yMax}, a=6) {
+ // Translate by a so the curve becomes v = −a²/u. The endpoint stays open.
  const firstX = 1 / (plotX(1) - plotX(0));
- const view = {xMin:6+firstX, xMax:6+xMax, yMin:-6, yMax:yMax-6};
- const d = hyperbolaBranch(-36, 1, view, u => plotX(u-6), v => plotY(v+6));
+ const view = {xMin:a+firstX, xMax:a+xMax, yMin:-a, yMax:yMax-a};
+ const d = hyperbolaBranch(-a*a, 1, view, u => plotX(u-a), v => plotY(v+a));
  group.append(svgElement('path', {d, fill:'none', stroke:'var(--accent)', 'stroke-width':2.5}),
   svgElement('circle', {class:'open-endpoint', cx:plotX(0), cy:plotY(0), r:4,
    fill:'var(--surface)', stroke:'var(--accent)', 'stroke-width':2}));
 }
 
 function drawRationalStory(story, graphId = 'rational-life') {
- const axes = drawExampleAxes(graphId, story.axes);
+ const axes = drawExampleAxes(graphId, {...story.axes,separateUnits:true});
  const {plotX, plotY} = axes;
  const group = document.getElementById(graphId+'-points');
  group.replaceChildren();

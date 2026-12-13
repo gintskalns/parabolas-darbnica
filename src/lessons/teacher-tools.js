@@ -71,10 +71,10 @@ function practiceWorksheet() {
   }
   if (series === domainSeries) {
     return {info:'Racionāla funkcija', title, instructions:'Pieraksti aprēķinu un aizpildi abas atbildes.',
-      fields:['Reālās saknes','Izslēgtā x vērtība'], rows:domainSeries.set.map(([,k]) => {
-        const roots = domainRoots(k);
+      fields:['Reālās saknes','Izslēgtā x vērtība'], rows:domainSeries.set.map(([,k,h=0]) => {
+        const roots = domainRoots(k,h);
         const answer = roots.length ? 'Reālās saknes: ' + roots.map(exampleNumber).join(' un ') + '.' : 'Nav reālu sakņu.';
-        return {prompt:'y = ' + domainExpression(k), answer:answer + ' Izslēgtā x vērtība: 0.'};
+        return {prompt:'y = ' + domainExpression(k,h), answer:answer + ' Izslēgtā x vērtība: '+exampleNumber(h)+'.'};
       })};
   }
   return rootsWorksheet();

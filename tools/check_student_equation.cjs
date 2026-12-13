@@ -716,9 +716,11 @@ async function displayedQuestion(page, family) {
   }
   if (family === 'Racionāla funkcija') {
     const prompt = await page.locator('#practice-function').innerText();
-    const [,sign,n] = /^y = x ([+−]) (\d+)\/x$/.exec(prompt);
-    const roots = sign === '−' ? 'Reālās saknes: −' + Math.sqrt(n) + ' un ' + Math.sqrt(n) + '.' : 'Nav reālu sakņu.';
-    return {prompt, answer:roots + ' Izslēgtā x vērtība: 0.'};
+    const [,shift,m,sign,n,denominator] = /^y = x(?: ([+−]) (\d+))? ([+−]) (\d+)\/(.+)$/.exec(prompt);
+    const h = shift ? (shift==='−'?1:-1)*Number(m) : 0;
+    assert.equal(denominator,shift ? '(x '+shift+' '+m+')' : 'x');
+    const roots = sign === '−' ? 'Reālās saknes: ' + worksheetNumber(h-Math.sqrt(n)) + ' un ' + worksheetNumber(h+Math.sqrt(n)) + '.' : 'Nav reālu sakņu.';
+    return {prompt, answer:roots + ' Izslēgtā x vērtība: '+worksheetNumber(h)+'.'};
   }
   const formula = await page.locator('#poly-practice-formula').innerText();
   const [,arg] = /f\(([^)]+)\)/.exec(await page.locator('label[for="poly-answer"]').innerText());

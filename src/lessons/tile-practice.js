@@ -1,39 +1,69 @@
-const tileCount = 144;
-const targetTileSide = tileSideForRow(Math.sqrt(tileCount));
-
-function assessTileSide(answer) {
-  if (!answer.trim()) return {status:'empty', hint:'Ievadi plāksnes malas garumu metros.'};
+function describeTile([L,n,count],panel,help) {
+  panel.querySelector('p').textContent = L+' m × '+L+' m terasi pilnībā noklāj ar '+n*n+' vienādām kvadrātveida plāksnēm. Tās liek taisnās rindās paralēli terases malām, bez griešanas. Šuvju platumu neņem vērā. Kāds ir vienas plāksnes malas garums metros?';
+  panel.querySelector('label[for=tile-limit]').textContent = 'Vai šo terasi var noklāt ar tieši '+count+' vienādām kvadrātveida plāksnēm pilnās rindās bez griešanas un spraugām?';
+  const lines = ['Tā kā '+n+' × '+n+' = '+n*n+', gar malu ir '+n+' plāksnes.',
+    'Viena mala ir '+L+' ÷ '+n+' = '+exampleNumber(L/n)+' m.'];
+  setSteps('tile',lines);
+  lessonHelp(help,'Ja vienā rindā ir n plāksnes, cik ir rindu? Vispirms atrodi n, pēc tam izdali terases malu ar n.',
+    'Uz 12 × 12 m terases ar 36 plāksnēm ir 6 rindas. Mala ir 12 ÷ 6 = 2 m.',
+    'Vai uz 8 × 8 m terases der 63, 64 un 100 plāksnes?',
+    '63 nav vesela skaitļa kvadrāts. Pie 64 plāksnēm mala ir 8 ÷ 8 = 1 m, pie 100 tā ir 8 ÷ 10 = 0,8 m.',lines.join(' '));
+}
+function assessTileSide(answer,[L,n]=storyPools.tile[0]) {
+  if (!answer.trim()) return {status:'empty',hint:'Ievadi plāksnes malas garumu metros.'};
   try {
     const side = parsePracticeNumber(answer);
-    if (practiceNumberEquals(side, parseDecimal(String(targetTileSide)))) return {status:'correct'};
-    if (practiceNumberEquals(side, parseDecimal(String(targetTileSide ** 2)))) {
-      return {status:'incorrect', hint:'36 m² ÷ 144 = 0,25 m². Tu atradi vienas plāksnes laukumu. Kāds malas garums kvadrātam dod šādu laukumu?'};
-    }
-    return {status:'incorrect', hint:'Malas garumam jābūt pozitīvam. Cik plākšņu ietilpst vienā rindā, ja rindu ir tikpat daudz kā plākšņu katrā rindā?'};
-  } catch {
-    return {status:'invalid', hint:'Ievadi malas garumu kā skaitli metros.'};
+    if (practiceNumberEquals(side,parseDecimal(String(L/n)))) return {status:'correct'};
+    const area = L*L/(n*n);
+    const hint = practiceNumberEquals(side,parseDecimal(String(area))) ?
+      L*L+' m² ÷ '+n*n+' = '+exampleNumber(area)+' m². Tu atradi vienas plāksnes laukumu. Kāds malas garums kvadrātam dod šādu laukumu?' :
+      'Cik plākšņu ietilpst vienā rindā, ja rindu ir tikpat daudz kā plākšņu katrā rindā?';
+    return {status:'incorrect',hint};
+  } catch { return {status:'invalid',hint:'Ievadi malas garumu kā skaitli metros.'}; }
+}
+function drawTilePractice([L,n]) {
+  const axes = {...rationalStories.tiles.axes,xMax:L/3,xStep:L%3===0?L/12:0.5,yLabel:'Plākšņu skaits (gab.)'};
+  const points = Array.from({length:10},(_,i)=>[L/(i+3),(i+3)**2]);
+  document.getElementById('tile-equation').textContent = 'y = ('+L+'/x)² = '+L*L+'/x²';
+  drawRationalStory({axes,points,marked:[L/n],labelPosition:n<6?{dx:-8,dy:-12,anchor:'end'}:{dx:8,dy:-10}},'tile');
+  const plan = document.getElementById('tile-plan'), rows = document.getElementById('tile-rows');
+  const dots = [...document.querySelectorAll('#tile-points circle')];
+  rows.replaceChildren(...points.map((_,i)=>new Option(String(i+3),String(i+3))));
+  function select(r) {
+    rows.value = String(r);
+    const side = Number.isInteger(L*1000/r) ? exampleNumber(L/r) : L+'/'+r;
+    document.getElementById('tile-reading').textContent = r+' × '+r+' rūtiņas. Plāksnes mala ir '+side+' m un visai terasei vajag '+r*r+' plāksnes.';
+    plan.setAttribute('aria-label',r+' × '+r+' plāksnes');
+    plan.style.gridTemplateColumns = 'repeat('+r+',1fr)';
+    plan.replaceChildren(...Array.from({length:r*r},()=>document.createElement('span')));
+    dots.forEach((dot,i)=>dot.setAttribute('r',i+3===r?6:3));
+    const label = document.querySelector('#tile-points text');
+    label.textContent = '('+side+'; '+r*r+')';
+    // At the right edge, lift the caption clear of the more densely spaced rows.
+    const cx = Number(dots[r-3].getAttribute('cx')), cy = Number(dots[r-3].getAttribute('cy'));
+    label.setAttribute('x',r===4?337:cx+(r===3?-8:12));
+    label.setAttribute('y',cy-(r===12?1:r<5?34:12));
+    label.setAttribute('text-anchor',r<5?'end':'start');
   }
+  dots.forEach((dot,i)=>inspectPoint(dot,(i+3)+' × '+(i+3),()=>select(i+3)));
+  rows.onchange = ()=>select(Number(rows.value));
+  select(n);
 }
-
-function drawTilePractice() {
-  const story = rationalStories.tiles;
-  document.getElementById('tile-equation').textContent = story.equation;
-  drawRationalStory({...story, axes:{...story.axes, yLabel:'Plākšņu skaits (gab.)'}, marked:[targetTileSide]}, 'tile');
+function tileLimitAnswer([,,count]) {
+  return Number.isInteger(Math.sqrt(count))?'yes':'no';
 }
-
-function showTileLimit(choice) {
+function showTileLimit(choice,checked,row) {
   const feedback = document.getElementById('tile-limit-feedback');
   if (!choice) { feedback.textContent = ''; return; }
-  const correct = choice === 'no';
-  renderAnswerFeedback(feedback, correct ? 'correct' : 'incorrect');
-  if (practiceMode === 'practice') {
-    feedback.append(' ', correct
-      ? 'Ja rindā ir n plāksnes, arī rindu ir n. Kopā vajag n × n plāksnes. Ar 8 rindām pa 8 sanāk 64, ar 9 rindām pa 9 — 81. Starp 8 un 9 nav cita vesela rindu skaita, tāpēc tieši 72 plāksnes šādi izvietot nevar.'
-      : 'Ja gar vienu terases malu ietilpst 8 plāksnes, cik ietilpst gar otru tikpat garo malu? Cik plākšņu sanāktu kopā? Pamēģini arī ar 9.');
-  }
+  const correct = choice === tileLimitAnswer(row);
+  renderAnswerFeedback(feedback,correct?'correct':'incorrect');
+  const [L,,count] = row, r = Math.floor(Math.sqrt(count));
+  if (practiceMode==='practice') feedback.append(' ',!correct ?
+    'Pamēģini rindā '+r+' plāksnes. Pamēģini arī ar '+(r+1)+'.' : r*r===count ?
+    r+' × '+r+' = '+count+'. Mala ir '+L+' ÷ '+r+' m.' :
+    'Starp '+r*r+' un '+(r+1)**2+' nav cita vesela skaitļa kvadrāta, tāpēc tieši '+count+' plāksnes šādi izvietot nevar.');
 }
-
 const tileSeries = bindRationalPractice({
   key:'tile', title:'Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?', inputId:'tile-side',
-  assess:assessTileSide, draw:drawTilePractice, showLimit:showTileLimit
+  describe:describeTile, assess:assessTileSide, draw:drawTilePractice, showLimit:showTileLimit
 });

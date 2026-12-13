@@ -134,7 +134,7 @@ const skillRoutes = [
   ['#prasme=rational.roots-and-domain','rational','domain','Atrodi saknes un izslēgto x vērtību'],
   ['#prasme=rational.trip','rational','trip','Cik skolēniem jābrauc ekskursijā?'],
   ['#prasme=rational.tile','rational','tile','Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?'],
-  ['#prasme=rational.printer','rational','printer','Cik ātram jābūt otrajam printerim?'],
+  ['#prasme=rational.printer','rational','printer','Cik stundās darbu paveiks otrais printeris?'],
   ['#prasme=hyperbola.sketch','hyperbola','point','Atrodi kļūdu grafikā'],
   ['#prasme=hyperbola.asymptotes','hyperbola','point','Pārbīdi hiperbolu'],
   ['#prasme=hyperbola.intersections','hyperbola','point','Hiperbolas un taisnes krustpunkti'],
@@ -322,7 +322,7 @@ for (const width of [375,1200]) test('Follow the five rational skills at '+width
     await el('#'+input).fill(answer);
     await el('#'+input).press('Enter');
     assert.ok(await action.isVisible());
-    assert.ok(await el('#'+type+'-result svg').isVisible());
+    assert.ok(await el('#'+type+'-result figure svg').isVisible());
     assert.ok(await el('#'+type+'-limit').isVisible());
     if (i<4) await follow(i);
   }

@@ -465,7 +465,7 @@ test('Polynomial root choices, tangent and notebook retry survive mode switches 
     await toggle(2);
     await check.press('Enter');
     assert.match(await progress.innerText(),/1 no 4/);
-    for (const [slot, indices] of [[1,[0,2,3]],[2,[0,2]],[3,[1]]]) {
+    for (const [slot, indices] of [[1,[0,3]],[2,[0,2]],[3,[1]]]) {
       await page.locator('#poly-choice').selectOption({index:slot});
       for (const i of indices) await toggle(i);
       await check.press('Enter');

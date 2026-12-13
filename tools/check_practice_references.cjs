@@ -25,7 +25,7 @@ for (const width of [375,1200]) test('Practice reference cards at '+width+' px',
     await page.waitForFunction(()=>!document.querySelector('#skill-picker').open);
   }
   async function checkReference(title, expectedSteps, inputs, feedback, card = el('[data-reference]:visible')) {
-    const summary = card.locator('summary');
+    const summary = card.locator(':scope > summary');
     assert.equal(await card.count(),1);
     assert.equal(await summary.innerText(),'Špikeris · '+title);
     const snapshot = async () => ({
@@ -36,6 +36,10 @@ for (const width of [375,1200]) test('Practice reference cards at '+width+' px',
     if (await card.evaluate(e=>e.open)) await summary.click();
     if (width===375) await summary.tap();
     else { await summary.focus(); await page.keyboard.press('Enter'); }
+    if (await card.getAttribute('data-reference')==='domain') {
+      const example = card.locator('details');
+      if (!await example.evaluate(e=>e.open)) await example.locator('summary').click();
+    }
     const steps = card.locator('ol').last().locator('li');
     assert.equal(await steps.count(),expectedSteps.length);
     for (const [i, expected] of expectedSteps.entries()) {

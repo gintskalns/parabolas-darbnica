@@ -35,7 +35,7 @@ for (const width of [375,1200]) {
     await page.getByRole('button',{name:mode,exact:true}).click();
     await page.locator('#practice-type').selectOption('trip');
     const size = page.locator('#trip-size'), main = page.locator('#trip-feedback');
-    const graph = page.locator('#trip-result svg'), limit = page.locator('#trip-limit');
+    const graph = page.locator('#trip-result figure svg'), limit = page.locator('#trip-limit');
     const bonus = page.locator('#trip-limit-feedback'), save = page.locator('#trip-save');
     await size.fill('12');
     await size.press('Enter');

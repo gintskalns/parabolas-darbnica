@@ -1,3 +1,5 @@
+// Run the applied graph and rotation checks in the existing Practice checks job.
+require('./check_lesson_variants.cjs');
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -11,6 +13,9 @@ url.searchParams.set('analytics','off');
 async function measure(page, selector) {
   const axes = page.locator(selector);
   await axes.waitFor({state:'visible'});
+  const titles = await axes.evaluate(group=>[...group.ownerSVGElement.querySelectorAll('text')]
+    .filter(t=>t.getBoundingClientRect().width>0).map(t=>t.textContent.split(' · ')[0]));
+  for (const axis of ['x','y']) assert.ok(titles.includes(axis),selector+' lacks '+axis);
   const lengths = await axes.evaluate(group => {
     const labels = [...group.querySelectorAll('text')];
     return ['x','y'].map(axis => {
@@ -25,7 +30,10 @@ async function measure(page, selector) {
       return Math.hypot(a.x-b.x,a.y-b.y)/Math.abs(value(first)-value(last));
     });
   });
-  assert.ok(lengths.every(v => Number.isFinite(v) && v>0) && Math.abs(lengths[0]-lengths[1])<=1,
+  // Only these applied models use distinct quantities on the two scales.
+  const independent = ['#garden-axes','#bucket-axes','#cube-axes','#rational-life-axes','#trip-axes','#printer-axes'].includes(selector)
+    && await axes.getAttribute('data-independent')==='true';
+  assert.ok(lengths.every(v => Number.isFinite(v) && v>0) && (independent || Math.abs(lengths[0]-lengths[1])<=1),
     selector+' units in CSS px: '+lengths);
   return lengths;
 }
@@ -158,6 +166,7 @@ for (const width of [375,1200]) test('Graph units and animation preference at '+
   for (const svg of await page.locator('#sketch-lesson svg').all()) {
     // The sketch spans −3…3 in each direction. Adjacent grid lines are one unit apart.
     assert.ok(await svg.isVisible());
+    for (const axis of ['x','y']) assert.ok(await svg.getByText(axis,{exact:true}).isVisible());
     const [x,y]=await svg.evaluate(el=>{
       const lines=[...el.querySelectorAll('g[opacity] line')];
       return [true,false].map(vertical=>{

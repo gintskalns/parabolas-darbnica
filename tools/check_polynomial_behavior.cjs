@@ -58,7 +58,7 @@ test('Predict how a cubic meets the axis and retain both checked attempts', asyn
     const touch = groups.nth(1).getByLabel('Pieskaras asij un paliek tajā pašā pusē');
     const curve = page.locator('#poly-curve');
     for (const [slot,sign] of [[0,1],[1,-1]]) {
-      await page.locator('#poly-choice').selectOption({index:slot});
+      if (slot) await page.locator('#poly-reflect').click();
       assert.equal(await page.locator('#poly-practice-formula').innerText(),
         sign > 0 ? 'f(x) = x³ − 3x + 2' : 'f(x) = −x³ + 3x − 2');
       assert.deepEqual(await groups.locator('legend').allTextContents(),['Pie saknes x = −2','Pie saknes x = 1']);
@@ -87,7 +87,7 @@ test('Predict how a cubic meets the axis and retain both checked attempts', asyn
       const [l,z,r,before,tangent,after] = await plottedHeights(curve,[-2.15,-2,-1.85,0.75,1,1.25]);
       assert.ok(l*sign < 0 && r*sign > 0 && Math.abs(z)<0.004);
       assert.ok(before*sign > 0.15 && after*sign > 0.15 && Math.abs(tangent)<0.002);
-      assert.match(await page.locator('#set-progress').innerText(),new RegExp((slot+1)+' no 4'));
+      assert.match(await page.locator('#set-progress').innerText(),/1 no 4/);
       if (slot === 0) await save.click();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }

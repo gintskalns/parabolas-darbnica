@@ -18,7 +18,40 @@ const polynomialExercise = (() => {
   [[1,1,0,0], [-1,0]], [[-1,-1,0,0], [-1,0]],
   [[1,-1,0,0], [0,1]], [[-1,1,0,0], [0,1]]
  ];
+ // Preserve all eight legacy offsets in each catalogue. New sets use exact data keys.
+ function expand(roots) {
+  return roots.reduce((p,r)=>[...p,0].map((v,i)=>v-r*(p[i-1] || 0)),[1]);
+ }
+ const triples = [[-2,-1,0],[-2,0,1],[-1,0,2],[0,1,2],[-2,-1,1],[-2,1,2],
+  [-2,-2,1],[-1,2,2],[-1,-1,0],[-1,0,0],[0,0,1],[0,1,1]];
+ for (const roots of triples) {
+  const candidates = [...new Set(roots)];
+  for (const x of [-2,-1,0,1,2]) if (candidates.length<4 && !candidates.includes(x)) candidates.push(x);
+  rootCatalogue.push([expand(roots),candidates.sort((a,b)=>a-b)]);
+ }
+ for (const [a,b] of [[-1,1],[-2,0],[0,2],[-2,2],[-1,0],[0,1]]) {
+  behaviorCatalogue.push([expand([a,b]),[a,b]],[expand([a,a,b,b]),[a,b]]);
+ }
  const catalogues = {value:catalogue, roots:rootCatalogue, behavior:behaviorCatalogue, multiplicity:[polynomialMultiplicity.task], construction:[polynomialConstruction.task]};
+ const pools = {roots:[0,5,2,3],behavior:[0,2,4,6]};
+ for (const ids of Object.values(pools)) ids.push(...triples.map((_,i)=>8+i));
+ const keyOf = (kind,id) => JSON.stringify(catalogues[kind][id]);
+ const idFor = (kind,key) => catalogues[kind].findIndex(row=>JSON.stringify(row)===key);
+ // A cycle contains exactly sixteen cases. At the boundary, both prior groups
+ // remain excluded. Every remaining case is eligible by the third draw.
+ function nextGroup(kind,state,random=Math.random) {
+  const pool = pools[kind];
+  const canonical = id => id<8 ? (kind==='behavior' ? id-id%2 : [0,5,2,3,0,5,6,3][id]) : id;
+  const recent = state.set.map(canonical);
+  const used = state.used || recent;
+  const cycle = used.length>=16 || new Set(used).size!==used.length || used.some(id=>!pool.includes(id)) ? [] : used;
+  const blocked = new Set([...cycle,...recent,...(state.previous||[])]);
+  const available = pool.filter(id=>!blocked.has(id));
+  const set = Array.from({length:4},()=>drawItem(available,random));
+  return {...fresh(set),previous:recent,used:[...cycle,...set]};
+ }
+ const reflect = document.getElementById('poly-reflect');
+ const inspector = document.getElementById('poly-inspect');
  const predictions = document.getElementById('poly-predictions');
  const predictionLabels = {cross:'Šķērso asi', touch:'Pieskaras asij un paliek tajā pašā pusē'};
  const type = document.getElementById('poly-type');
@@ -42,7 +75,7 @@ const polynomialExercise = (() => {
  let kind = 'value';
  let sets = initialSets();
  function initialSets() {
-  return {value:fresh([0,1,2,3]), roots:fresh([0,1,2,3]), behavior:fresh([0,1,2,3]), multiplicity:fresh([0]), construction:fresh([0])};
+  return {value:fresh([0,1,2,3]), roots:fresh(pools.roots.slice(0,4)), behavior:fresh(pools.behavior.slice(0,4)), multiplicity:fresh([0]), construction:fresh([0])};
  }
  let state = sets[kind];
 
@@ -52,10 +85,23 @@ const polynomialExercise = (() => {
  function save() {
   state.view = mode;
   state.explorer = explorerPolynomial.map(({n,e}) => n.toString() + 'e' + e);
-  try { localStorage.setItem(learningPrefix + 'polynomial', JSON.stringify({kind, sets})); }
+  const stored = {...sets};
+  for (const k of Object.keys(pools)) {
+   const group = stored[k] = {...sets[k],version:1};
+   for (const field of ['set','previous','used']) if (group[field]) group[field] = group[field].map(id=>keyOf(k,id));
+  }
+  try { localStorage.setItem(learningPrefix + 'polynomial', JSON.stringify({kind, sets:stored})); }
   catch { storageWarning.textContent = 'Neizdevās saglabāt polinoma vingrinājumus šajā pārlūkā.'; }
  }
- function restoreSet(s, catalogueSize) {
+ function restoreSet(s, catalogueSize, k) {
+   if (pools[k] && s?.version===1) {
+    for (const field of ['set','previous','used']) if (s[field]) {
+     if (!Array.isArray(s[field]) || s[field].length>16) return;
+     s[field] = s[field].map(key=>idFor(k,key));
+     if (s[field].includes(-1)) return;
+    }
+    if (s.previous && s.previous.length!==4 || s.used && (s.used.length%4 || !s.set.every(id=>s.used.includes(id)))) return;
+   } else if (pools[k] && s && (s.version!==undefined || s.set?.some(id=>id>=8))) return;
    const count = Math.min(4,catalogueSize);
    const slotOK = n => Number.isInteger(n) && n >= 0 && n < count;
    if (!Array.isArray(s?.set) || s.set.length !== count || new Set(s.set).size !== count ||
@@ -64,7 +110,7 @@ const polynomialExercise = (() => {
        !Array.isArray(s.checked) || s.checked.length !== count || !s.checked.every(c => typeof c === 'boolean') ||
        !Array.isArray(s.solved) || !s.solved.every(slotOK) || new Set(s.solved).size !== s.solved.length) return;
    // Sets written by PR #85 have neither notebook field.
-   return {set:s.set, slot:s.slot, answers:s.answers, checked:s.checked, solved:s.solved, view:s.view, explorer:s.explorer,
+   return {set:s.set, previous:s.previous, used:s.used, reflected:Array.isArray(s.reflected)?s.reflected.slice(0,4).map(v=>v===true):[], slot:s.slot, answers:s.answers, checked:s.checked, solved:s.solved, view:s.view, explorer:s.explorer,
     savedIds:Array.isArray(s.savedIds) ? s.savedIds.slice(0,4) : [],
     hadErrors:Array.isArray(s.hadErrors) ? s.hadErrors.slice(0,4) : []};
  }
@@ -75,7 +121,7 @@ const polynomialExercise = (() => {
    kind = Object.hasOwn(catalogues,s.kind) ? s.kind : 'value';
    // PR #90 stored the active set at the top level and the second one under "other".
    const saved = s.sets ?? {[kind]:s, [kind === 'roots' ? 'value' : 'roots']:s.other};
-   for (const key of Object.keys(sets)) sets[key] = restoreSet(saved[key],catalogues[key].length) || sets[key];
+   for (const key of Object.keys(sets)) sets[key] = restoreSet(saved[key],catalogues[key].length,key) || sets[key];
    state = sets[kind];
   } catch { /* The lesson also works when browser storage is unavailable. */ }
  }
@@ -100,7 +146,7 @@ const polynomialExercise = (() => {
   if (catalogues[kind].length === 1) return catalogues[kind][0];
   if (kind !== 'value') {
    const [coefficients, candidates] = catalogues[kind][state.set[state.slot]];
-   return kind === 'behavior' ? {coefficients, candidates, behavior:true} : {coefficients, candidates};
+   return kind === 'behavior' ? {coefficients:state.reflected?.[state.slot] ? coefficients.map(n=>-n) : coefficients, candidates, behavior:true} : {coefficients, candidates};
   }
   const [coefficients, x] = catalogue[state.set[state.slot]];
   return {coefficients, x};
@@ -192,6 +238,81 @@ const polynomialExercise = (() => {
    return {prompt:'f(x) = ' + polynomialText(decimals) + ', ja x = ' + exampleNumber(x), answer:valueSteps(coefficients, decimals, x, polynomialValue(coefficients,x))};
   });
  }
+ // Inspecting a point never changes the marked checkboxes or grade.
+ function inspections(task,status) {
+  const {coefficients,candidates,behavior} = task;
+  const start = document.getElementById('poly-start'), example = document.getElementById('poly-other');
+  const classroom = document.getElementById('poly-class');
+  classroom.replaceChildren();
+  inspector.replaceChildren();
+  reflect.hidden = !behavior || !!historyAttempt || mode !== 'practice';
+  start.hidden = example.hidden = !candidates;
+  if (!candidates || mode !== 'practice') return;
+  start.textContent = behavior ? 'Pārbaudi zīmi tuvu saknei abās pusēs. Starp sakni un pārbaudes punktu nedrīkst būt cita sakne.' :
+   'Pārbaudi katru doto skaitli r. Ja f(r) = 0, tas der.';
+  example.querySelector('p').textContent = behavior ?
+   'Pie x = 5 funkcijai x² − 25 ir g(4,9) = −0,99 un g(5,1) = 1,01. Zīme mainās.' :
+   'Ja g(x) = x³ − 2x − 4, tad g(2) = 8 − 4 − 4 = 0. Tātad 2 ir sakne.';
+  function discussion(title,text) {
+   const d = document.createElement('details'), summary = document.createElement('summary');
+   summary.textContent = title;
+   d.append(summary,text);
+   classroom.append(d);
+  }
+  discussion(behavior ? 'Vai −f maina šķērsošanu? Salīdzini x² − 1 un (x² − 1)².' :
+    'Ja f(x) = −x³ + 4x un doti −2, −1, 1, 2, kura sakne sarakstā nav dota?',
+    behavior ? 'Pie ±1 pirmais grafiks šķērso asi, otrais abās vietās pieskaras. Reizinot ar −1, abas zīmes apmainās, bet secinājums saglabājas.' :
+    'Sarakstā der −2 un 2. Pie −1 iegūst −3. Trūkst 0, jo f(0) = 0. Vērtē tikai dotos kandidātus.');
+  const decimals = coefficients.map(n=>parseDecimal(String(n)));
+  discussion('Parādīt aprēķinu pa soļiem',behavior ? behaviorAtRoots(task).map(({root,left,right,step})=>
+    'Pie '+exampleNumber(root)+': f('+exampleNumber(root-step)+') = '+exampleNumber(left)+
+    ', f('+exampleNumber(root+step)+') = '+exampleNumber(right)+'.').join(' ') :
+    candidates.map(x=>valueSteps(coefficients,decimals,x,polynomialValue(coefficients,x))).join(' '));
+  if (!['correct','incorrect'].includes(status)) return;
+  const reading = document.createElement('p');
+  reading.setAttribute('aria-live','polite');
+  const button = (label,action)=>{
+   const b = document.createElement('button');
+   b.type = 'button';
+   b.textContent = label;
+   b.addEventListener('click',action);
+   inspector.append(b);
+  };
+  if (behavior) {
+   const zoom = svgElement('svg',{viewBox:'0 0 350 280',role:'img','aria-label':'Tuvplāns ap sakni'});
+   for (const id of ['grid','axes','points']) zoom.append(svgElement('g',{id:'near-'+id,fill:'var(--axis-label)'}));
+   zoom.style.display = 'none';
+   inspector.append(zoom);
+   for (const {root,step} of behaviorAtRoots(task)) for (const d of [step/2,step/4]) {
+    const xs = [root-d,root+d], ys = xs.map(x=>polynomialValue(coefficients,x));
+    button(xs.map(exampleNumber).join(' un '),()=>{
+     zoom.style.display = '';
+     const limit = Math.max(...ys.map(Math.abs))*1.15;
+     const axes = drawExampleAxes('near',{xMin:root-d,xMax:root+d,yMin:-limit,yMax:limit,xStep:d,yStep:gridStep(limit/3),
+       separateUnits:true,xLabel:'arguments',yLabel:'f(x)'});
+     const group = zoom.querySelector('#near-points');
+     const line = svgElement('path',{fill:'none',stroke:'var(--curve)','stroke-width':2.5});
+     group.replaceChildren(line);
+     drawCurve(line,axes,coefficients);
+     for (const x of [...xs,root]) group.append(svgElement('circle',{cx:axes.plotX(x),cy:axes.plotY(polynomialValue(coefficients,x)),r:4,fill:'var(--axis)'}));
+     reading.textContent = xs.map((x,i)=>'f('+exampleNumber(x)+') = '+exampleNumber(ys[i])).join(', ')+
+      '. Zīmes: '+ys.map(y=>y<0?'−':'+').join(' un ')+'.';
+    });
+   }
+  } else {
+   for (const x of candidates) button('x = '+exampleNumber(x),()=>{
+    const y = polynomialValue(coefficients,x);
+    const label = '('+exampleNumber(x)+'; '+exampleNumber(y)+')';
+    reading.textContent = label;
+    const axes = drawExampleAxes('poly',{xMin:-3,xMax:3,yMin:Math.min(-2,y-1),yMax:Math.max(4,y+1),
+     xStep:1,yStep:1,xLabel:'arguments',yLabel:'funkcijas vērtība'});
+    drawCurve(document.getElementById('poly-curve'),axes,coefficients);
+    points.replaceChildren();
+    drawExamplePoint(points,axes.plotX(x),axes.plotY(y),label,{dx:x<0?8:-8,dy:y>0?20:-10,anchor:x<0?'start':'end'});
+   });
+  }
+  inspector.append(reading);
+ }
  function render() {
   const {slot} = state;
   const current = task();
@@ -276,6 +397,7 @@ const polynomialExercise = (() => {
    else detail = 'Ievieto ' + xText + ' katra x vietā formulā ' + polynomialText(decimals) + '. Vispirms aprēķini pakāpi.';
   }
   renderAnswerFeedback(feedback, status, detail);
+  inspections(current,status);
   const nextSkill = polynomialSkills[polynomialSkills.findIndex(skill => skill.exercise === type.value) + 1];
   nextLink.hidden = mode !== 'practice' || status !== 'correct' || !nextSkill;
   if (!nextLink.hidden) {
@@ -298,6 +420,7 @@ const polynomialExercise = (() => {
    yMin:candidates ? (reflected ? -4 : -2) : -4*step,
    yMax:candidates ? (reflected ? 2 : 4) : 4*step, yStep:candidates ? 1 : 2*step
   };
+  if (current.behavior && coefficients.length!==4) Object.assign(bounds,{yMin:-5,yMax:5});
   const axes = drawExampleAxes('poly', {...bounds,xMin:-3,xMax:3,xStep:1,xLabel:'arguments',yLabel:'funkcijas vērtība'});
   drawCurve(document.getElementById('poly-curve'),axes,coefficients);
   if (constructing) {
@@ -361,7 +484,7 @@ const polynomialExercise = (() => {
  }
  function generate() {
   const available = catalogues[kind].map((_,i) => i).filter(i => !state.set.includes(i));
-  state = sets[kind] = fresh(Array.from({length:4}, () => drawItem(available)));
+  state = sets[kind] = pools[kind] ? nextGroup(kind,state) : fresh(Array.from({length:4}, () => drawItem(available)));
   render();
   save();
  }
@@ -400,6 +523,15 @@ const polynomialExercise = (() => {
   render();
   if (!written) saveStatus.textContent = storageWarning.textContent;
   renderNotebook();
+ });
+ reflect.addEventListener('click',()=>{
+  state.reflected ??= [];
+  state.reflected[state.slot] = !state.reflected[state.slot];
+  state.checked[state.slot] = false;
+  state.answers[state.slot] = '';
+  state.savedIds[state.slot] = null;
+  render();
+  save();
  });
  selector.addEventListener('change', () => {
   state.slot = selector.selectedIndex;
@@ -447,6 +579,7 @@ const polynomialExercise = (() => {
   graph.style.display = 'none';
  });
  function edit(value) {
+  inspector.replaceChildren();
   if (historyAttempt) {
    historyAttempt.answer = value;
    historyAttempt.status = 'idle';
