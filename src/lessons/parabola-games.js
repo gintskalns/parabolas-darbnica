@@ -2,15 +2,24 @@ const openFormulaGuess = (() => {
   const dialog = document.getElementById('guess-lesson');
   const input = dialog.querySelector('#guess-formula');
   const result = dialog.querySelector('#guess-result');
-  // Each pair of roots and the vertex lie on the integer grid at this level.
-  const graphs = [[1,2,-1], [-1,1,4], [1,-1,-4], [-1,-2,1]];
-  let index = 0, misses = 0, coefficients;
+  const level = dialog.querySelector('#guess-level');
+  const compare = dialog.querySelector('#guess-compare');
+  const levels = [1,2].map(m => {
+    const pool = [[m,2,-1],[-m,1,4],[m,-1,-4],[-m,-2,1]];
+    for (const a of [m,-m]) for (const h of [-2,-1,0,1,2]) for (const k of [-2,1]) {
+      if (!pool.some(row=>sameEquation(row,[a,h,k]))) pool.push([a,h,k]);
+    }
+    return pool;
+  });
+  const stream = () => lessonStream('guess'+level.selectedIndex,levels[level.selectedIndex]);
+  let misses, coefficients, graph, axes;
 
-  function draw() {
-    const [a,h,k] = graphs[index];
+  function draw(row = stream().current()) {
+    graph = row;
+    const [a,h,k] = graph;
     coefficients = [a,-2*a*h,a*h*h+k];
     const c = coefficients[2];
-    const axes = drawExampleAxes('guess', {xMin:-5, xMax:5, yMin:-5, yMax:5,
+    axes = drawExampleAxes('guess', {xMin:-5, xMax:5, yMin:-5, yMax:5,
       xStep:1, yStep:1, xLabel:'arguments', yLabel:'vērtība'});
     const value = x => polynomialValue(coefficients,x);
     const startSlope = 2*a*axes.xMin + coefficients[1];
@@ -18,9 +27,19 @@ const openFormulaGuess = (() => {
       quadraticStoryPath(axes, axes.xMin, axes.xMax, value, startSlope));
     const points = dialog.querySelector('#guess-points');
     points.replaceChildren();
-    for (const [x,y] of [[h,k],[0,c]]) {
+    compare.replaceChildren();
+    const extra = h && Math.abs(c)<=4 ? [0,c] : [h+(h>0?-1:1),k+a];
+    lessonHelp(dialog.querySelector('#guess-help'),
+      'Nolasi virsotni (h; k) un zaru virzienu. Uzraksti a(x−h)²+k. Ievieto otru punktu, lai atrastu a.',
+      'Ja virsotne ir (3; 0) un dots (4; 2), tad 2 = a(4 − 3)² un a = 2.',
+      'Vai (x − 2)² − 1 un x² − 4x + 3 dod vienu līkni? Ko maina +4 beigās?',
+      'Atverot iekavas, iegūst x² − 4x + 4 − 1. Bez −1 pie x = 2 sanāk 0, nevis −1.',
+      'h = '+exampleNumber(h)+', k = '+exampleNumber(k)+'. Ievieto otru punktu. a = ('+exampleNumber(extra[1])+' − ('+exampleNumber(k)+')) ÷ ('+extra[0]+' − ('+h+'))² = '+exampleNumber(a)+'. Tātad y = '+polynomialText(coefficients.map(n=>parseDecimal(String(n))))+'.');
+    for (const [x,y] of [[h,k],extra]) {
+      const left = x===Math.min(h,extra[0]);
       drawExamplePoint(points, axes.plotX(x), axes.plotY(y),
-        '(' + exampleNumber(x) + '; ' + exampleNumber(y) + ')');
+        '(' + exampleNumber(x) + '; ' + exampleNumber(y) + ')',
+        {dx:left?-8:8,anchor:left?'end':'start',dy:y>=3?20:-10});
     }
     input.value = '';
     result.textContent = '';
@@ -28,10 +47,22 @@ const openFormulaGuess = (() => {
   }
   dialog.querySelector('#guess-form').addEventListener('submit', event => {
     event.preventDefault();
+    compare.replaceChildren();
     let sum;
     try {
       const expression = input.value.trim().replace(/^y\s*=\s*/i,'').replaceAll('−','-').replaceAll(',','.');
-      sum = readPowerSum(expression,2);
+      if (input.value.length>input.maxLength) throw new Error('Formula ir pārāk gara.');
+      // Vertex form is deliberately local to this game. Expand using exact decimals.
+      const vertex = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)?)\*?\(x([+-](?:\d+(?:\.\d+)?|\.\d+))?\)(?:²|\^2)([+-](?:\d+(?:\.\d+)?|\.\d+))?$/.exec(expression.replace(/\s+/g,''));
+      if (vertex && !/^[+-]?\*/.test(expression)) {
+        const a = parseDecimal(/^[+-]?$/.test(vertex[1]) ? vertex[1]+'1' : vertex[1]);
+        const offset = parseDecimal(vertex[2] || '0'), k = parseDecimal(vertex[3] || '0');
+        const product = decimalMultiply(a,offset);
+        sum = {coefficients:[a,decimalTimes(product,2n),decimalAdd(decimalMultiply(product,offset),k)]};
+      } else sum = readPowerSum(expression,2);
+      if (sum.reciprocal || sum.coefficients.length !== 3 || !sum.coefficients[0].n)
+        throw new Error('Ievadi kvadrātfunkciju ar x² vai (x−h)².');
+      if (sum.coefficients.some(n=>!Number.isFinite(decimalFinite(n)*1000))) throw new Error(DECIMAL_LIMIT);
     } catch (error) {
       renderAnswerFeedback(result, 'invalid', input.value.trim() ? error.message : 'Ievadi parabolas formulu.');
       return;
@@ -41,18 +72,29 @@ const openFormulaGuess = (() => {
       renderAnswerFeedback(result, 'correct');
       return;
     }
-    const [a,h,k] = graphs[index];
+    const [a,h,k] = graph;
+    const guessed = sum.coefficients.map(decimalFinite);
+    const value = x => polynomialValue(guessed,x);
+    // A nonzero quadratic difference cannot vanish at three distinct inputs.
+    const exact = x=>sum.coefficients.reduce((total,c)=>decimalAdd(decimalTimes(total,BigInt(x)),c));
+    const x = [h,h+1,h-1].find(x=>!decimalSame(exact(x),parseDecimal(String(polynomialValue(coefficients,x)))));
+    const target = polynomialValue(coefficients,x);
+    const d = quadraticStoryPath(axes,axes.xMin,axes.xMax,value,2*guessed[0]*axes.xMin+guessed[1]);
+    compare.append(svgElement('path',{d,fill:'none',stroke:'var(--axis)','stroke-width':2,'stroke-dasharray':'6 4'}),
+      svgElement('line',{x1:axes.plotX(x),x2:axes.plotX(x),y1:axes.plotY(target),y2:axes.plotY(value(x)),stroke:'var(--axis)','stroke-width':3}),
+      svgElement('rect',{x:axes.plotX(x)-4,y:axes.plotY(value(x))-4,width:8,height:8,fill:'var(--axis)'}));
     const hints = ['Apskati zaru virzienu. Zari vērsti ' + (a>0 ? 'uz augšu.' : 'uz leju.'),
       'Virsotne ir (' + exampleNumber(h) + '; ' + exampleNumber(k) + '). Kādai jābūt vērtībai pie šī x?',
       'Pārbaudi krustpunktu ar y asi. Pie x = 0 jāiegūst ' + exampleNumber(coefficients[2]) + '.'];
-    renderAnswerFeedback(result, 'incorrect', hints[Math.min(misses++,hints.length-1)]);
+    renderAnswerFeedback(result, 'incorrect', hints[Math.min(misses++,hints.length-1)]+
+      ' Pie x = '+exampleNumber(x)+' tava pārtrauktā līkne dod '+workedDecimal(exact(x)).replace('.',',')+', dotā — '+exampleNumber(target)+'.');
   });
   dialog.querySelector('#guess-next').addEventListener('click', () => {
-    index = (index+1) % graphs.length;
-    draw();
+    draw(stream().next());
     input.focus();
   });
-  return () => { index = 0; draw(); dialog.showModal(); };
+  level.addEventListener('change',()=>draw());
+  return () => { draw(); dialog.showModal(); };
 })();
 
 const openBasketLesson = (() => {

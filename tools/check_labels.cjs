@@ -71,7 +71,7 @@ async function openGraph(page, card, scenario) {
     assert.equal(await page.locator('#formula-feedback').innerText(), '');
   }
   const panel = page.locator('#' + card.graph + '-card');
-  await panel.locator('summary').click();
+  await panel.locator(':scope > summary').click();
   if (scenario.preset) {
     await panel.locator('.example-source').selectOption({ label: 'Gatavie piemēri' });
     const radio = panel.locator('input[value="' + scenario.preset + '"]');

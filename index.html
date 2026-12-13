@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-0lYGdMe5IDTgojDLEmUIL0HKfcn82ft5U4alxTuxvrM='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-11TakiQ8LvitNl9J/SjIuFKYNWHgb2bnbFn/+UrdwHs='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -230,6 +230,27 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 #power-table small { display:block; line-height:1.3; }
 #power-table input[aria-invalid="true"], .domain-task input[aria-invalid="true"] { border:2px solid var(--incorrect-border); }
 #power-graph-controls label { margin-bottom:8px; }
+.life-variant { margin:12px 0; }
+.life-variant button, #capacity-model button { margin:4px 6px 4px 0; }
+.life-variant input { width:7rem; }
+#train-labels:not([hidden]) { display:flex; align-items:center; gap:8px; }
+#train-labels input { width:auto; }
+.life-variant button, #capacity-model button, #poly-inspect button, #poly-reflect, #compare-sign {
+ min-height:44px; padding:6px 12px; border:1px solid var(--control-border); border-radius:var(--radius-control);
+ background:var(--surface-tinted); color:var(--accent-text); font:inherit; font-weight:650; cursor:pointer;
+}
+#capacity-model button[aria-pressed=true] { border:2px solid currentColor; text-decoration:underline; }
+#capacity-model .layer { width:120px; aspect-ratio:1; display:grid; gap:2px; }
+#capacity-model .layer span { background:var(--accent); border:1px solid var(--axis); }
+#capacity-model .volumes { display:flex; flex-direction:column-reverse; gap:3px; border-left:3px solid var(--axis); padding-left:6px; }
+#capacity-model .volumes div { min-height:24px; display:flex; gap:8px; align-items:center; }
+#capacity-model .volumes i { flex:0 0 22px; background:var(--accent); border:1px solid var(--axis); }
+#capacity-model .volumes div:nth-child(even) i { background:var(--point-blue); }
+#tile-plan { display:grid; width:min(155px,100%); aspect-ratio:1; margin:12px auto; gap:1px; border:1px solid var(--axis); background:var(--axis); }
+#tile-plan span { background:var(--surface); }
+svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
+#poly-inspect button, .rational-practice .work-button { margin:4px; }
+.rational-practice details, #poly-class details, #symmetry-help details, #guess-help details { margin:8px 0; }
 .sign-intervals { display:grid; gap:var(--space-2); margin:12px 0; padding:10px 12px; border:1px solid var(--control-border); border-radius:var(--radius-control); }
 .sign-intervals label { display:grid; grid-template-columns:1fr 6rem; align-items:center; gap:var(--space-2); }
 .sign-intervals select[aria-invalid="true"], .symmetry-task #practice-answer[aria-invalid="true"] { border:2px solid var(--incorrect-border); }
@@ -293,6 +314,31 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .rational-practice form label { display:block; margin-bottom:var(--space-2); }
 .rational-practice form label.run-km { display:inline-flex; align-items:center; gap:0.3em; padding:0.4em; }
 .rational-practice input[type=text] { width:8em; max-width:100%; }
+:is(#trip-help, #printer-help, #hill-help) { display:grid; gap:10px 16px; margin:12px 0; align-items:start; }
+:is(#trip-help, #printer-help, #hill-help) > details { margin:0; min-width:0; padding:0 14px; border:1px solid var(--hint-border); border-radius:var(--radius-control); background:var(--surface); }
+:is(#trip-help, #printer-help, #hill-help) > details[open] { padding-bottom:12px; }
+:is(#trip-help, #printer-help, #hill-help) summary, #trip-limit-help summary { padding:10px 0; font-weight:700; color:var(--accent-text); cursor:pointer; }
+:is(#trip-help, #printer-help, #hill-help) details details { border-top:1px solid var(--hint-border); margin:0; }
+:is(#trip-help, #printer-help, #hill-help) .example-steps > li + li { margin-top:9px; }
+:is(#trip-hint, #printer-hint) .formula { margin:10px 0; padding:8px; }
+#trip-hint .trip-equality { margin:12px 0; font-size:1.2rem; text-align:center; color:var(--accent-text); }
+:is(#printer-help, #hill-help) math { margin-block:8px; font-size:1.12rem; }
+#printer-equation math { font-size:1.3rem; }
+#printer-help [data-print$="Rate"], #printer-help [data-print$="Time"], #printer-count-label { white-space:nowrap; }
+#trip-worked-steps, #trip-steps, #trip-price, #printer-total, #hill-worked li, #hill-reading { white-space:pre-line; }
+:is(#trip-show-solution, #printer-show-solution, #hill-show-solution, #hill-compare) { display:block; margin:10px auto 0; }
+:is(#trip-selection, #printer-selection) circle { stroke:var(--surface); stroke-width:1.5; }
+.trip-line-key { display:inline-block; width:2em; border-top:2px dashed var(--hyperbola); vertical-align:middle; }
+:is(#trip-preview, #printer-preview) svg { cursor:crosshair; }
+#hill-route:not([hidden]) ~ figure svg { cursor:crosshair; }
+#hill-worked li::first-line { font-weight:700; }
+:is(#trip-preview-tip, #printer-preview-tip, #hill-preview-tip) { color:var(--muted); font-size:.92rem; }
+:is(#trip-count, #printer-count, #hill-count, #hill-height) { display:block; min-height:44px; margin:0; padding:0; accent-color:var(--accent); cursor:pointer; }
+#trip-price, #printer-total, #hill-reading { text-align:center; padding:10px; background:var(--surface-tinted); border-radius:var(--radius-control); font-weight:700; color:var(--accent-text); font-variant-numeric:tabular-nums; }
+@media (min-width:880px) {
+  :is(#trip-help, #printer-help, #hill-help) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  :is(#trip-discussion, #printer-discussion, #hill-discussion) { grid-column:1/-1; }
+}
 .rational-story-task .practice-layout, .rational-story-task .practice-picker > :not(#practice-type) { display:none; }
 .practice.answer-only { max-width: 40rem; }
 .answer-only #share-root-set, .answer-only #open-worksheet { display: none; }
@@ -316,6 +362,19 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .practice .worked-steps h4 { margin: 9px 0 0; font-size: .95rem; }
 .practice .worked-steps p { font-size: .92rem; }
 .practice .worked-steps p.answer-key { font-size: 1.08rem; font-weight: 750; color: var(--accent-text); }
+.practice.domain-task #practice-key { font-size:1rem; font-weight:400; color:var(--text); }
+.practice.domain-task #practice-key strong { display:block; margin-top:10px; color:var(--accent-text); }
+.practice.domain-task #practice-key > span { display:block; }
+.practice.domain-task #practice-key span span { display:inline-block; }
+.practice [data-reference="domain"] details { margin-top:10px; padding-top:10px; border-top:1px solid var(--hint-border); }
+.practice [data-reference="domain"] h4 { color:var(--accent-text); }
+.practice [data-reference="domain"] math { margin-block:8px; font-size:1.08rem; }
+#domain-comparison table { width:100%; margin-top:6px; border-collapse:collapse; font-size:.9rem; }
+#domain-comparison th, #domain-comparison td { padding:6px 4px; text-align:left; border-bottom:1px solid var(--hint-border); }
+.practice.domain-task #practice-grid-controls { display:flex; flex-wrap:wrap; gap:0 20px; }
+#domain-fine-option:has(:disabled) { color:var(--muted); cursor:default; }
+.domain-task #practice-grid:not(.show-fine) .plot-grid-minor { display:none; }
+.domain-task #practice-grid .plot-grid-minor { stroke-width:.55px; }
 .practice-root-line { display: flex; align-items: center; gap: .3em; margin-block: .65em; font-size: 1.1rem; }
 /* Paceļam saknes zīmi, bet pašu skaitli paturam uz skaitītāja teksta līnijas. */
 .practice-root-line msqrt { position: relative; top: -0.12em; }
@@ -558,6 +617,22 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #poly-predictions fieldset { margin-block:var(--space-2); min-width:0; }
 #poly-predictions label { display:flex; align-items:center; gap:.5rem; min-height:44px; }
 #poly-practice svg { width: 100%; height: auto; margin-inline: 0; }
+#poly-grid-controls { display:flex; flex-wrap:wrap; gap:0 20px; }
+#poly-grid-controls label:has(:disabled) { color:var(--muted); cursor:default; }
+#poly-grid:not(.show-fine) .plot-grid-minor { display:none; }
+#poly-grid .plot-grid-minor { stroke-width:.55px; }
+.poly-root-steps { width:100%; margin-top:10px; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.poly-root-steps th, .poly-root-steps td { padding:8px 6px; border-bottom:1px solid var(--border); text-align:left; }
+.poly-root-steps th { background:var(--surface-muted); }
+.poly-root-steps th:last-child { width:1%; }
+.poly-root-steps td span { display:inline-block; max-width:100%; }
+.poly-root-steps strong { display:inline-block; padding:2px 8px; border-radius:var(--radius-control); white-space:nowrap; font-size:.9em; }
+.poly-root-steps [data-root="true"] { color:var(--correct-text); background:var(--correct-bg); }
+.poly-root-steps [data-root="false"] { color:var(--incorrect-text); background:var(--incorrect-bg); }
+@media (max-width:440px) {
+  .poly-root-steps { font-size:.9rem; }
+  .poly-root-steps th, .poly-root-steps td { padding-inline:4px; }
+}
 #poly-feedback:empty { margin: 0; }
 #poly-worked:empty { display: none; }
 #equation-projector {
@@ -944,7 +1019,9 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   </div>
   <p>Tukšā 12 litru spainī ik minūti ietek 2 litri ūdens. Tas piepildās 6 minūtēs. Cik ilgā laikā spainis piepildīsies, ja ik minūti tajā ietecēs 4 litri? Kurš hiperbolas zars raksturo šo situāciju?</p>
   <button type="button" class="coefficient-reset" id="bucket-toggle" aria-expanded="false" aria-controls="bucket-example">Parādīt piemēru grafikā</button>
+  <div class="life-variant" hidden></div>
   <figure id="bucket-example" hidden>
+    <label id="train-labels" hidden><input type="checkbox" checked> Rādīt punktu parakstus</label>
     <h3 id="bucket-steps-title">Aprēķins pa soļiem</h3>
     <p id="bucket-relation"></p>
     <div id="bucket-legacy"><ol class="example-steps" aria-labelledby="bucket-steps-title">
@@ -994,56 +1071,35 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <p id="vessels-question" hidden>Tev jāpiepilda viena kubveida kaste, divi vienādi iegareni trauki un viena litra pudele. Kastes šķautne ir x dm. Katrs iegarenais trauks ir x dm garš, 1 dm plats un 1 dm augsts. Kā to kopējo ietilpību apraksta formula y = x³ + 2x + 1?</p>
   <p id="unmatched-polynomial" hidden>Šai funkcijai dzīves piemērs vēl nav sagatavots. Gatavie piemēri ir formulām y = x³ un y = x³ + 2x + 1.</p>
   <button type="button" class="coefficient-reset" aria-expanded="false" aria-controls="cube-example">Parādīt piemēru grafikā</button>
+  <div class="life-variant" hidden></div>
   <figure id="cube-example" hidden>
     <h3 id="cube-steps-title">Aprēķins pa soļiem</h3>
     <div class="cube-explanation">
-      <ol id="box-steps" class="example-steps" aria-labelledby="cube-steps-title">
-        <li><strong>Kā saskaitīt litrus?</strong>
-          <p>Iedomājies kubiņu, kas ir 1 dm garš, 1 dm plats un 1 dm augsts. Viens decimetrs ir 10 centimetri. Šāds kubiņš aizņem 1 dm³ vietas. Tieši tikpat vietas aizņem viens litrs ūdens. Tātad varam saskaitīt, cik šādu kubiņu ietilpst katrā kastē.</p>
-        </li>
-        <li><strong>Cik kubiņu ietilpst mazākajā kastē?</strong>
-          <p>Uz kastes dibena saliec divas rindas, katrā pa diviem kubiņiem. Vienā slānī ir <span class="example-math">2 · 2 = 4</span> kubiņi. Kaste ir 2 dm augsta, tāpēc virs pirmā slāņa uzliec vēl vienu tādu pašu slāni. Kopā sanāk <span class="example-math">4 + 4 = 8</span> kubiņi. Mazākajā kastē ietilpst 8 litri ūdens.</p>
-        </li>
-        <li><strong>Kas mainās lielākajā kastē?</strong>
-          <p>Tagad uz dibena ir četras rindas, katrā pa četriem kubiņiem. Vienā slānī ir <span class="example-math">4 · 4 = 16</span> kubiņi. Kaste ir 4 dm augsta, tāpēc tajā ietilpst četri šādi slāņi. Kopā ir <span class="example-math">16 · 4 = 64</span> kubiņi jeb 64 litri. Salīdzini abas kastes: <span class="example-math">64 ÷ 8 = 8</span>. Kāpēc astoņas reizes? Gan garums, gan platums, gan augstums ir dubultojies. Tāpēc tilpums pieaug <span class="example-math">2 · 2 · 2 = 8</span> reizes.</p>
-          <p>Tātad atbilde uz jautājumu ir nē: lielākajā kastē ietilpst nevis divreiz, bet astoņas reizes vairāk ūdens. Vispārīgi: ja kuba šķautni palielina k reizes, tilpums pieaug k³ reizes. Piemēram, trīs reizes garāka šķautne dod <span class="example-math">3³ = 27</span> reizes lielāku tilpumu.</p>
-        </li>
-        <li><strong>No kurienes rodas formula V = a³, un kā to lasīt grafikā?</strong>
-          <p>Ar a apzīmējam kastes iekšējās šķautnes garumu decimetros. Viena slāņa kubiņu skaitu ieguvām, reizinot garumu ar platumu. Lai iegūtu visas kastes tilpumu, reizinām arī ar augstumu. Kubam visi trīs izmēri ir vienādi, tāpēc <span class="example-math">V = a · a · a = a³</span>. Rezultāts ir kubikdecimetros, un <span class="example-math">1 dm³ = 1 L</span>.</p>
-          <p>Uz horizontālās ass atrodi 2 dm. Virzies augšup līdz līknei un tad pa kreisi līdz tilpuma asij. Tur nolasi 8 L. To nozīmē punkts <span class="example-math">(2; 8)</span>. Tāpat punkts <span class="example-math">(4; 64)</span> parāda, ka kastē ar 4 dm garu iekšējo šķautni ietilpst 64 L.</p>
-        </li>
-      </ol>
-      <ol id="vessels-steps" class="example-steps" aria-labelledby="cube-steps-title" hidden>
-        <li><strong>No kurienes rodas x³?</strong>
-          <p>Kubveida kastei garums, platums un augstums ir x decimetri. Tajā ietilpst <span class="example-math">x · x · x = x³</span> litri, jo <span class="example-math">1 dm³ = 1 L</span>.</p>
-        </li>
-        <li><strong>No kurienes rodas 2x?</strong>
-          <p>Katrs iegarenais trauks ir x dm garš, 1 dm plats un 1 dm augsts. Vienā ietilpst <span class="example-math">x · 1 · 1 = x</span> litri. Diviem tādiem traukiem kopā vajag 2x litrus.</p>
-        </li>
-        <li><strong>Ko nozīmē +1?</strong>
-          <p>Pudeles tilpums nav atkarīgs no x — tajā vienmēr ietilpst 1 L. Saskaitot visu četru trauku ietilpību, iegūstam <span class="example-math">V(x) = x³ + 2x + 1</span>.</p>
-        </li>
-        <li><strong>Ko rāda punkti grafikā?</strong>
-          <p>Ja x = 2, kastē ietilpst 8 L, abos iegarenajos traukos pa 2 L un pudelē 1 L. Kopā <span class="example-math">8 + 2 + 2 + 1 = 13 L</span>. Tas ir punkts <span class="example-math">(2; 13)</span>. Ja x = 4, kopā ir <span class="example-math">64 + 4 + 4 + 1 = 73 L</span>. Tas ir punkts <span class="example-math">(4; 73)</span>.</p>
-        </li>
-        <li><strong>Kā atrast x, ja zināma kopējā ietilpība?</strong>
-          <p>Kādam jābūt x, lai kopā ietilptu 13 L? To pieraksta kā vienādojumu <span class="example-math">x³ + 2x + 1 = 13</span>. No 4. soļa jau zinām, ka x = 2 der: <span class="example-math">2³ + 2 · 2 + 1 = 8 + 4 + 1 = 13</span>. Grafikā uz y ass atrodi 13, virzies pa labi līdz līknei un tad lejup līdz x asij — tur ir 2 dm. Citu atbilžu nav: jo lielāks x, jo lielāka ir gan kaste, gan abi iegarenie trauki, tāpēc kopējā ietilpība visu laiku aug.</p>
-        </li>
-      </ol>
+      <ol id="capacity-steps" class="example-steps" aria-labelledby="cube-steps-title"></ol>
       <div>
-        <p id="box-connection">Grafikā x ir kastes iekšējās šķautnes garums decimetros, y ir tilpums litros. Tāpēc V = a³ grafikā ir y = x³. Kastei ar šķautni 0 dm nav tilpuma, tāpēc x &gt; 0, un grafika sākumā ir tukšs aplītis.</p>
-        <p id="vessels-connection" hidden>Grafikā x ir garums decimetros, y ir kopējā ietilpība litros, tāpēc V(x) = x³ + 2x + 1 grafikā ir y = x³ + 2x + 1, kur x &gt; 0. Ja x būtu 0, paliktu tikai pudele ar 1 L — tāpēc līkne sākas pie (0; 1), bet pats punkts ir tukšs aplītis, jo x &gt; 0.</p>
+        <p id="capacity-connection"></p>
         <p id="capacity-formula" class="formula graph-equation"></p>
         <svg viewBox="0 0 350 316" role="img" aria-labelledby="cube-title cube-desc">
           <title id="cube-title">Kastes tilpums</title>
           <desc id="cube-desc">Kubveida kastes tilpums atkarībā no iekšējās šķautnes garuma. Pie 2 dm tilpums ir 8 L, pie 4 dm — 64 L.</desc>
           <g id="cube-grid"></g>
           <g id="cube-axes" fill="var(--axis-label)" font-size="16"></g>
-          <defs><clipPath id="capacity-plot"><rect x="38" y="32" width="288" height="228"></rect></clipPath></defs>
+          <defs><clipPath id="capacity-plot"><rect x="54" y="32" width="272" height="228"></rect></clipPath></defs>
           <path id="cube-curve" clip-path="url(#capacity-plot)" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
           <circle id="cube-origin" r="4" fill="var(--plot)" stroke="var(--accent)" stroke-width="2"></circle>
           <g id="cube-points" font-size="18"></g>
         </svg>
+        <div id="capacity-model" aria-live="polite"></div>
+        <div id="vessel-comparison" hidden>
+          <label>Salīdzini pie x = 3 dm
+            <select>
+              <option value="">Atpakaļ pie uzdevuma</option>
+              <option value="2,1">Divi garenie trauki, 1 L pudele</option>
+              <option value="1,1">Viens garenais trauks, 1 L pudele</option>
+              <option value="2,2">Divi garenie trauki, 2 L pudele</option>
+            </select>
+          </label>
+        </div>
       </div>
     </div>
   </figure>
@@ -1090,7 +1146,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <p id="rational-verdict" role="status"></p>
   <figure hidden>
     <p class="formula graph-equation"></p>
-    <svg viewBox="0 0 350 280" role="img" aria-labelledby="rational-life-title rational-life-desc">
+    <svg viewBox="0 -8 350 296" role="img" aria-labelledby="rational-life-title rational-life-desc">
       <title id="rational-life-title"></title>
       <desc id="rational-life-desc"></desc>
       <g id="rational-life-grid"></g>
@@ -1176,7 +1232,21 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <path id="poly-curve-b" clip-path="url(#poly-window)" fill="none" stroke="var(--hyperbola)" stroke-width="2.5" stroke-dasharray="6 3"></path>
         <g id="poly-points"></g>
       </svg>
+      <div id="poly-grid-controls" hidden>
+        <label class="fit-choice"><input id="poly-show-grid" type="checkbox" checked autocomplete="off" aria-controls="poly-grid"> Rādīt režģi</label>
+        <label class="fit-choice"><input id="poly-fine-grid" type="checkbox" autocomplete="off" aria-controls="poly-grid"> Rādīt smalko režģi</label>
+      </div>
       <p id="poly-worked"></p>
+      <div id="poly-inspect"></div>
+      <button type="button" id="poly-reflect" hidden>Salīdzināt ar −f</button>
+      <div id="poly-class"></div>
+      <template id="poly-root-steps">
+        <table class="poly-root-steps">
+          <thead><tr><th scope="col">Aprēķins</th><th scope="col">Secinājums</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p>Skaitlis ir polinoma sakne, ja funkcijas vērtība šajā punktā ir 0.</p>
+      </template>
     </div>
     <div class="card">
         <details class="worked-steps" data-reference="value" hidden>
@@ -1191,6 +1261,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         </details>
         <details class="worked-steps" data-reference="roots behavior multiplicity" hidden>
           <summary>Špikeris · reizinātāji, saknes un grafiks</summary>
+          <p id="poly-start"></p>
+          <details id="poly-other"><summary>Cits piemērs</summary><p></p></details>
           <p>Ja kāds reizinātājs ir nulle, viss reizinājums ir nulle. Saknes daudzkārtība parāda, cik reižu atkārtojas tai atbilstošais reizinātājs.</p>
           <p><strong>Piemērs.</strong> Izpēti g(x) = (x − 4)²(x + 5).</p>
           <ol>
@@ -1262,7 +1334,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <option value="hill">Parabola · Kur palika kāpuma metri?</option>
         <option value="tile">Racionāla funkcija · Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?</option>
         <option value="trip">Racionāla funkcija · Cik skolēniem jābrauc ekskursijā?</option>
-        <option value="printer">Racionāla funkcija · Cik ātram jābūt otrajam printerim?</option>
+        <option value="printer">Racionāla funkcija · Cik stundās darbu paveiks otrais printeris?</option>
         <option value="powers">Racionāla funkcija · Salīdzini pakāpes saucējā</option>
       </select>
       <div class="practice-select">
@@ -1362,11 +1434,13 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 </dialog>
 <dialog id="guess-lesson" class="parabola-game" aria-labelledby="guess-title">
   <h2 id="guess-title">Uzmini formulu pēc grafika</h2>
-  <p>1. pakāpe. Nosaki parabolas formulu, ja a = 1 vai a = −1.</p>
-  <svg class="game-graph" viewBox="0 0 350 280" role="img" aria-label="Parabola ar atzīmētu virsotni un krustpunktu ar y asi">
+  <label>Līmenis <select id="guess-level"><option>1. līmenis · a = ±1</option><option>2. līmenis · a = ±2</option></select></label>
+  <div id="guess-help"></div>
+  <svg class="game-graph" viewBox="0 0 350 280" role="img" aria-label="Parabola ar atzīmētu virsotni un vēl vienu punktu">
     <defs><clipPath id="guess-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
     <g id="guess-grid"></g><g id="guess-axes" fill="var(--axis-label)"></g>
     <path id="guess-curve" clip-path="url(#guess-window)" fill="none" stroke="var(--curve)" stroke-width="3"></path>
+    <g id="guess-compare" clip-path="url(#guess-window)"></g>
     <g id="guess-points"></g>
   </svg>
   <form id="guess-form" novalidate>
@@ -1402,6 +1476,86 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 <section class="card application-card rational-practice" id="printer-practice" aria-labelledby="practice-title" hidden>
   <p>Pirmais printeris viens pats pasūtījumu izdrukā 6 stundās. Abi printeri kopā to pabeidz tieši 4 stundās. Cik stundās otrais printeris viens pats izdrukātu visu pasūtījumu?</p>
   <p class="hint">Abi drukā vienmērīgi, un darbu var sadalīt.</p>
+  <template id="printer-guide">
+    <details id="printer-hint">
+      <summary>Špikeris</summary>
+      <p><strong>Kā rodas vienādojums?</strong> Visu pasūtījumu apzīmējam ar 1. Ja darbu sadala vienādās daļās pa stundām, var salīdzināt, cik katrs paveic vienā stundā.</p>
+      <ol class="example-steps">
+        <li><strong>Pirmais printeris.</strong> Viss darbs aizņem <span data-print="firstTime"></span>. Vienā stundā tas izdrukā <span data-print="firstRate"></span> no pasūtījuma.</li>
+        <li><strong>Otrais printeris.</strong> Ar x apzīmējam stundu skaitu, kas tam vajadzīgs vienam pašam. Stundā tas izdrukā 1/x no pasūtījuma.</li>
+        <li><strong>Abi kopā.</strong> Pasūtījums ir gatavs pēc <span data-print="bothTime"></span>. Tātad abi vienā stundā izdrukā <span data-print="bothRate"></span> no visa darba. Tā kā printeri strādā vienlaikus, abu paveiktās daļas saskaita.</li>
+      </ol>
+      <div id="printer-equation" class="formula"></div>
+      <p>Lai atrastu otrā printera daļu, no abu kopā paveiktās daļas atņem pirmā printera daļu.</p>
+      <details>
+        <summary>Cits piemērs</summary>
+        <p>Citā drukātavā pirmais printeris viens pats darbu paveic 12 stundās, bet abi kopā to paveic 3 stundās.</p>
+        <ol class="example-steps">
+          <li>Stundā abi izdrukā 1/3 pasūtījuma, pirmais izdrukā 1/12.</li>
+          <li>Viena trešdaļa ir četras divpadsmitdaļas. Atņem pirmā printera daļu.
+            <div id="printer-example-rate"></div>
+          </li>
+          <li>Otrais printeris stundā izdrukā ceturtdaļu pasūtījuma. Visam pasūtījumam tam vajag 4 stundas.</li>
+        </ol>
+      </details>
+      <details id="printer-worked">
+        <summary>Šī uzdevuma aprēķins</summary>
+        <ol class="example-steps">
+          <li><strong>Atrodi otrā printera daļu stundā.</strong>
+            <div id="printer-difference"></div>
+          </li>
+          <li><strong>Izveido kopīgu saucēju.</strong> <span data-print="common"></span> Reizini katras daļas skaitītāju un saucēju ar vienu un to pašu skaitli.
+            <div id="printer-conversion"></div>
+          </li>
+          <li><strong>Atņem skaitītājus.</strong> Saucēju atstāj nemainīgu.
+            <div id="printer-rate"></div>
+          </li>
+          <li><strong>Aprēķini laiku.</strong> Visu darbu dali ar daļu, ko otrais printeris paveic stundā.
+            <div id="printer-duration"></div>
+          </li>
+          <li><strong>Pārbaudi.</strong> <span data-print="check"></span>
+            <div id="printer-check-rate"></div>
+          </li>
+        </ol>
+      </details>
+    </details>
+    <details id="printer-preview">
+      <summary>Aplūkot grafiku</summary>
+      <p>Uz x ass nolasi, cik stundās pasūtījumu izdrukātu otrais printeris viens pats. Uz y ass nolasi, cik stundās to paveiktu abi kopā.</p>
+      <details id="printer-graph-formula">
+        <summary>Kā iegūst grafika formulu?</summary>
+        <p>Ja abu kopīgais darba laiks ir y stundas, tad stundā abi paveic 1/y darba. Saskaiti abu printeru stundā paveiktās daļas.</p>
+        <div id="printer-graph-rates"></div>
+        <p>Pirmajai daļai skaitītāju un saucēju reizini ar x, otrajai ar <span data-print="first"></span>. Tad saskaiti skaitītājus.</p>
+        <div id="printer-graph-sum"></div>
+        <p>Lai no vienā stundā paveiktās daļas iegūtu stundu skaitu, apgriez daļas abās vienādības pusēs. Laiks ir pozitīvs, tāpēc x &gt; 0 un y &gt; 0.</p>
+        <div id="printer-graph-time"></div>
+      </details>
+      <figure>
+        <figcaption><span class="trip-line-key" aria-hidden="true"></span> Pārtrauktā līnija rāda doto abu printeru kopīgo laiku <strong data-print="bothTime"></strong>.</figcaption>
+        <svg viewBox="0 0 350 280" role="img" aria-labelledby="printer-preview-title" aria-describedby="printer-preview-tip printer-total">
+          <title id="printer-preview-title">Abu printeru darba laiks atkarībā no otrā printera darba laika</title>
+          <g id="printer-preview-grid"></g>
+          <g id="printer-preview-axes" fill="var(--axis-label)" font-size="16"></g>
+          <g id="printer-preview-curve"></g>
+          <g id="printer-selection" font-size="16"></g>
+        </svg>
+      </figure>
+      <p id="printer-preview-tip">Izvēlies punktu grafikā vai pārvieto slīdni pa pusstundai. Kur līkne šķērso pārtraukto līniju?</p>
+      <label for="printer-count">Otrais printeris viens pats <strong id="printer-count-label"></strong></label>
+      <input id="printer-count" type="range" min="0.5" step="0.5" autocomplete="off" aria-describedby="printer-total">
+      <div id="printer-total" aria-live="polite" aria-atomic="true"></div>
+      <button type="button" class="work-button" id="printer-show-solution">Parādīt risinājumu grafikā</button>
+    </details>
+    <details id="printer-discussion">
+      <summary>Pārrunājiet klasē</summary>
+      <p>Kāpēc abi printeri kopā darbu paveic ātrāk nekā katrs atsevišķi? Kas notiktu, ja abi būtu vienādi ātri?</p>
+      <details><summary>Pamatojums</summary>
+        <p>Katru stundu abi kopā izdrukā vairāk nekā katrs atsevišķi. Ja abi ir vienādi ātri, katrs izdrukā pusi pasūtījuma un darba laiks samazinās uz pusi.</p>
+        <p data-print="equal"></p>
+      </details>
+    </details>
+  </template>
   <form id="printer-time-form">
     <label for="printer-hours">Otrā printera laiks vienatnē (h)</label>
     <input id="printer-hours" type="text" inputmode="decimal" maxlength="128" autocomplete="off">
@@ -1424,6 +1578,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <g id="printer-marks" font-size="17"></g>
       </svg>
       <figcaption id="printer-reading">Punkts (12; 4) rāda, ka otrais printeris viens pats darbu paveic 12 stundās, bet abi kopā — 4 stundās.</figcaption>
+      <div id="printer-rates"></div>
     </figure>
     <form id="printer-limit-form">
       <label for="printer-limit">Pirmais printeris viens pats darbu pabeidz 6 stundās. Vai abi kopā varētu to pabeigt tieši 6 stundās, ja arī otrais visu laiku drukā ar pozitīvu ātrumu?</label>
@@ -1439,8 +1594,61 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 </section>
 <section class="card application-card rational-practice" id="trip-practice" aria-labelledby="practice-title" hidden>
   <p>Autobusa noma visai grupai maksā 120 €. Šo summu skolēni sadala vienādi, un katrs vēl maksā 4 € par muzeja biļeti. Cik skolēniem jābrauc, lai katrs kopā maksātu tieši 10 €?</p>
+  <template id="trip-guide">
+    <details id="trip-hint">
+      <summary>Špikeris</summary>
+      <p><strong>Kā rodas formula?</strong> Ar x apzīmējam skolēnu skaitu, ar y — viena skolēna kopējo maksu eiro.</p>
+      <ol class="example-steps">
+        <li><strong>Sadali autobusa nomu.</strong> Visa grupa kopā maksā <span data-trip="bus"></span> €. Ja brauc x skolēni, katra daļa ir <span class="example-math" data-trip="share"></span> €. Jo vairāk braucēju, jo mazāka šī daļa.</li>
+        <li><strong>Pieskaiti biļeti.</strong> Katram vajag savu biļeti par <span data-trip="ticket"></span> €. Šī maksa paliek tā pati neatkarīgi no grupas lieluma.</li>
+        <li><strong>Saskaiti abas izmaksas.</strong> Maksa vienam skolēnam ir viņa daļa par autobusu un viņa biļetes cena.
+          <div class="formula"><math displaystyle="true"><mi>y</mi><mo>=</mo><mfrac><mn data-trip="bus"></mn><mi>x</mi></mfrac><mo>+</mo><mn data-trip="ticket"></mn></math></div>
+        </li>
+      </ol>
+      <p><strong>Ko nozīmē «tieši <span data-trip="cost"></span> €»?</strong> Aizstāj y ar <span data-trip="cost"></span>. Vispirms atņem biļetes cenu, lai uzzinātu, cik katrs maksā par autobusu.</p>
+      <div class="trip-equality"><math displaystyle="true"><mfrac><mn data-trip="bus"></mn><mi>x</mi></mfrac><mo>+</mo><mn data-trip="ticket"></mn><mo>=</mo><mn data-trip="cost"></mn></math></div>
+      <details>
+        <summary>Cits piemērs</summary>
+        <p>Citā ekskursijā autobuss maksā 90 €, biļete 2 €, un katram jāmaksā tieši 8 €.</p>
+        <ol class="example-steps">
+          <li>Autobusam no katra paliek <span class="example-math">8 − 2 = 6 €.</span></li>
+          <li>Grupas lielumu iegūst, kopējo nomu dalot ar viena skolēna daļu. <span class="example-math">90 ÷ 6 = 15</span> skolēni.</li>
+          <li>Pārbaudi maksu. <span class="example-math">90 ÷ 15 + 2 = 8 €.</span></li>
+        </ol>
+      </details>
+      <details><summary>Šī uzdevuma aprēķins</summary><ol id="trip-worked-steps" class="example-steps"></ol></details>
+    </details>
+    <details id="trip-preview">
+      <summary>Aplūkot grafiku</summary>
+      <p>Katrs punkts rāda, cik maksā viens skolēns, ja grupā ir x skolēni. Skolēnu skaits ir vesels skaitlis, tāpēc punktus nesavienojam.</p>
+      <figure>
+        <figcaption><span class="trip-line-key" aria-hidden="true"></span> Pārtrauktā līnija rāda prasīto cenu <strong data-trip="target"></strong>.</figcaption>
+        <svg viewBox="0 0 350 280" role="img" aria-labelledby="trip-preview-title" aria-describedby="trip-preview-tip trip-price">
+          <title id="trip-preview-title">Maksa vienam skolēnam atkarībā no skolēnu skaita</title>
+          <g id="trip-preview-grid"></g>
+          <g id="trip-preview-axes" fill="var(--axis-label)" font-size="16"></g>
+          <g id="trip-preview-points"></g>
+          <g id="trip-selection" font-size="16"></g>
+        </svg>
+      </figure>
+      <label class="fit-choice"><input type="checkbox" id="trip-full" autocomplete="off"> Rādīt arī grupas ar 1–9 skolēniem</label>
+      <p id="trip-preview-tip">Izvēlies punktu vai pārvieto slīdni. Kurš punkts atrodas uz pārtrauktās līnijas?</p>
+      <label for="trip-count">Skolēnu skaits <strong id="trip-count-label"></strong></label>
+      <input id="trip-count" type="range" min="10" max="30" step="1" value="10" autocomplete="off" aria-describedby="trip-price">
+      <div id="trip-price" aria-live="polite" aria-atomic="true"></div>
+      <button type="button" class="work-button" id="trip-show-solution">Parādīt risinājumu grafikā</button>
+    </details>
+    <details id="trip-discussion">
+      <summary>Pārrunājiet klasē</summary>
+      <p>Ja 5 skolēnu vietā brauc 10, vai arī kopējā maksa vienam skolēnam samazinās uz pusi?</p>
+      <details><summary>Pamatojums</summary>
+        <p>Uz pusi samazinās viena skolēna daļa par autobusu. Biļetes cena nemainās.</p>
+        <p data-trip="five"></p><p data-trip="ten"></p>
+      </details>
+    </details>
+  </template>
   <form>
-    <label for="trip-size">Skolēnu skaits</label>
+    <label for="trip-size">Tava atbilde · skolēnu skaits</label>
     <input id="trip-size" type="text" inputmode="numeric" maxlength="128" autocomplete="off">
     <button type="submit" class="primary-action">Pārbaudīt</button>
   </form>
@@ -1451,6 +1659,18 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       <li>No katra skolēna maksājuma autobusam paliek 10 − 4 = 6 €.</li>
       <li>Lai samaksātu par autobusu, jābrauc 120 ÷ 6 = 20 skolēniem.</li>
     </ol>
+    <h3 id="trip-bonus-title"></h3>
+    <details id="trip-limit-help" data-guided>
+      <summary>Špikeris · ko nozīmē «vismaz»?</summary>
+      <p>Tagad meklē mazāko grupu, kurai pietiek ar norādīto naudu. Katrs drīkst maksāt arī mazāk. Atņem biļetes cenu no atļautās summas un aprēķini, cik skolēnu vajag, lai segtu visu autobusa nomu.</p>
+      <p>Ja dalījums nav vesels skaitlis, noapaļo uz augšu. Ar vienu skolēnu mazāk naudas autobusam nepietiktu.</p>
+      <details><summary>Papilduzdevuma aprēķins</summary><ol id="trip-limit-steps" class="example-steps"></ol></details>
+      <details>
+        <summary>Salīdzini divus budžetus</summary>
+        <p>Ja autobuss maksā 120 €, biļete 4 € un katrs var maksāt līdz 11 €, salīdzini 17 un 18 skolēnu grupas. Pirmajā katram jāmaksā aptuveni 11,06 €, otrajā aptuveni 10,67 €. Tāpēc vajag vismaz 18 skolēnus.</p>
+        <p>Ja autobuss maksā 150 €, biļete 3 € un katrs var maksāt līdz 10 €, autobusam paliek 7 € no katra. Ar 21 skolēnu nepietiek, jo 21 × 7 = 147 €. Ar 22 pietiek, jo 22 × 7 = 154 €.</p>
+      </details>
+    </details>
     <figure>
       <p class="formula" id="trip-equation"></p>
       <svg viewBox="0 0 350 280" role="img" aria-labelledby="trip-graph-title trip-reading">
@@ -1461,6 +1681,12 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
       </svg>
       <figcaption id="trip-reading">Punkts (20; 10) nozīmē: 20 skolēni, katram jāmaksā 10 €.</figcaption>
     </figure>
+    <details id="trip-zoom" data-guided>
+      <summary>Tuvplāns pie cenas robežas</summary>
+      <svg viewBox="0 0 350 280" role="img" aria-label="Divu blakus esošu grupu cenas">
+        <g id="fare-grid"></g><g id="fare-axes" fill="var(--axis-label)" font-size="15"></g><g id="fare-points"></g>
+      </svg>
+    </details>
     <form>
       <label for="trip-limit">Cik skolēniem jābrauc vismaz, lai katrs maksātu ne vairāk kā 11 €?</label>
       <input id="trip-limit" type="text" inputmode="numeric" maxlength="128" autocomplete="off">
@@ -1494,6 +1720,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <g id="tile-points" font-size="17"></g>
       </svg>
       <figcaption id="tile-reading">Punkts (0,5; 144) nozīmē, ka plāksnes mala ir 0,5 m un visai terasei vajag 144 plāksnes. Katrs punkts rāda malas garumu, ar kuru rindā ietilpst vesels plākšņu skaits.</figcaption>
+      <div id="tile-plan" role="img"></div>
+      <label>Plāksnes vienā rindā <select id="tile-rows"></select></label>
     </figure>
     <form>
       <label for="tile-limit">Tagad plākšņu izmēru drīksti izvēlēties no jauna. Vai 6 m × 6 m terasi var pilnībā noklāt ar tieši 72 vienādām kvadrātveida plāksnēm? Plāksnes liek taisnās rindās paralēli terases malām, bez griešanas un spraugām.</label>
@@ -1554,7 +1782,68 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 </section>
 <section class="card application-card rational-practice" id="run-hill" aria-labelledby="practice-title" hidden>
   <p><strong>Matīsa skrējiena laboratorija</strong></p>
-  <p>Paugura profils ir h(x) = 300 + 80x − 20x², kur 0 ≤ x ≤ 4. Nosaki virsotni, kāpumu, kritumu, finiša augstuma starpību pret startu un vidējo augšupceļa slīpumu.</p>
+  <p>Matīss skrien pāri pauguram. Viņa augstumu metros apraksta <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta kilometros (0 ≤ x ≤ 4). Nosaki virsotnes attālumu un augstumu, kāpumu, kritumu, finiša augstuma starpību pret startu un vidējo augšupceļa slīpumu.</p>
+  <template id="hill-guide">
+    <details id="hill-hint">
+      <summary>Špikeris</summary>
+      <p><strong>Kur palika kāpuma metri?</strong> Ja uzkāp kalnā un atgriezies sākuma augstumā, esi veicis kāpumu, kaut arī augstuma starpība ir nulle.</p>
+      <ol class="example-steps">
+        <li><strong>Atrodi virsotni.</strong> Salīdzini doto formulu ar h(x) = ax² + bx + c. Skaitlis pie x² ir <strong data-hill="a"></strong>, pie x ir <strong data-hill="b"></strong>, bet c = 300 ir starta augstums metros. Tā kā a ir negatīvs, parabolas zari vērsti lejup. Virsotne ir augstākais punkts. Tās attālumu no starta apzīmē ar xᵥ.
+          <div id="hill-vertex-rule"></div>
+        </li>
+        <li><strong>Nolasi trīs augstumus.</strong> Formulā x vietā ievieto 0 startā, virsotnes attālumu augstākajā punktā un 4 finišā.</li>
+        <li><strong>Aprēķini kāpumu D+.</strong> No virsotnes augstuma atņem starta augstumu.</li>
+        <li><strong>Aprēķini kritumu D−.</strong> No virsotnes augstuma atņem finiša augstumu. Kritumu pieraksti kā pozitīvu lielumu.</li>
+        <li><strong>Salīdzini finišu ar startu.</strong> No finiša augstuma atņem starta augstumu. To pašu iegūsi, no D+ atņemot D−.</li>
+        <li><strong>Aprēķini vidējo slīpumu.</strong> Izmanto tikai attālumu no starta līdz virsotnei. Reizini kilometrus ar 1000, lai abi lielumi būtu metros. Iegūto attiecību reizini ar 100, lai izteiktu to procentos.
+          <div id="hill-slope-rule"></div>
+        </li>
+      </ol>
+      <details>
+        <summary>Cits piemērs</summary>
+        <p>Citā maršrutā starts ir 200 m augstumā. Pēc 1,5 km sasniedz 245 m augstu virsotni un tad noskrien lejā līdz 215 m augstumam.</p>
+        <ol class="example-steps">
+          <li>Kāpums D+ = 245 − 200 = 45 m.</li>
+          <li>Kritums D− = 245 − 215 = 30 m.</li>
+          <li>Finišs ir 215 − 200 = 15 m augstāk par startu. Arī 45 − 30 = 15 m.</li>
+          <li>Līdz virsotnei ir 1,5 km jeb 1500 m. Vidējais slīpums ir 45 ÷ 1500 × 100 = 3 %.</li>
+        </ol>
+      </details>
+      <details id="hill-worked">
+        <summary>Šī uzdevuma aprēķins</summary>
+        <ol class="example-steps"></ol>
+      </details>
+    </details>
+    <details id="hill-preview">
+      <summary>Aplūkot grafiku</summary>
+      <div id="hill-route">
+        <p id="hill-preview-tip">Pārvieto slīdni pa 100 m vai izvēlies vietu grafikā. Kurā kilometrā Matīss atrodas visaugstāk?</p>
+        <label for="hill-count">Attālums no starta <strong id="hill-count-label"></strong></label>
+        <input id="hill-count" type="range" min="0" max="4" step="0.1" value="1" autocomplete="off" aria-describedby="hill-reading">
+      </div>
+      <div id="hill-other" hidden>
+        <p><strong>Cits paugurs.</strong> Virsotne vienmēr ir pie 2 km. Ar A apzīmējam kāpumu no starta līdz virsotnei. Atbildes ievadi par sākotnējo maršrutu.</p>
+        <p>h(x) = 300 + A · [1 − ((x − 2)/2)²]</p>
+        <label for="hill-height">Kāpums A <strong id="hill-height-label"></strong></label>
+        <input id="hill-height" type="range" min="20" max="100" step="10" value="80" autocomplete="off" aria-describedby="hill-reading">
+      </div>
+      <figure>
+        <svg viewBox="0 0 350 280" role="img" aria-label="Paugura augstuma profils" aria-describedby="hill-reading">
+          <g id="hill-grid"></g><g id="hill-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g>
+        </svg>
+        <figcaption id="hill-reading" aria-live="polite" aria-atomic="true"></figcaption>
+      </figure>
+      <button type="button" class="work-button" id="hill-show-solution">Parādīt risinājumu grafikā</button>
+      <button type="button" class="work-button" id="hill-compare">Izpētīt citu pauguru</button>
+    </details>
+    <details id="hill-discussion">
+      <summary>Pārrunājiet klasē</summary>
+      <p>Kāpēc profilam h(x) = 300 + 60x − 10x² slīpuma aprēķinā neder dalītājs 2000 m?</p>
+      <details><summary>Pamatojums</summary>
+        <p>Virsotne ir pie 3 km jeb 3000 m. Tā ir 390 m augsta, finišs ir 380 m augstumā. Kāpums ir 90 m, kritums 10 m, bet finišs ir 80 m augstāk par startu. Vidējais slīpums augšup ir 90 ÷ 3000 × 100 = 3 %.</p>
+      </details>
+    </details>
+  </template>
   <form>
     <label>Virsotnes attālums (km) <input data-answer inputmode="decimal" maxlength="32"></label>
     <label>Virsotnes augstums (m) <input data-answer inputmode="decimal" maxlength="32"></label>
@@ -1565,14 +1854,6 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     <button class="primary-action" type="submit">Pārbaudīt</button>
   </form>
   <p role="status" data-feedback></p>
-  <figure>
-    <p class="formula">h(x) = 300 + A·[1 − ((x−2)/2)²]</p>
-    <label>Izpēte pēc pārbaudes · paugura augstums A (m) <input type="range" min="20" max="100" step="10" value="80"></label>
-    <svg viewBox="0 0 350 280" role="img" aria-label="Paugura augstuma profils">
-      <g id="hill-grid"></g><g id="hill-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g>
-    </svg>
-    <figcaption data-reading></figcaption>
-  </figure>
   <p data-finish hidden>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p>
   <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
   <span role="status" data-saved></span>
@@ -1712,9 +1993,19 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   <div class="practice-layout">
   <div class="card practice-card" data-guided>
     <h3 id="practice-function"></h3>
+    <div id="symmetry-help"></div>
+    <button id="compare-sign" type="button" hidden>Salīdzināt ar −f</button>
     <div id="slant-controls" hidden>
+      <details><summary>Vai x = 0 vienmēr ir aizliegts?</summary>
+        Izpēti citu funkciju y = x − 1 − 4/(x − 1). Vai punkts (0; 3) ir uz tās grafika?
+        <details><summary>Pamatojums</summary>
+          <p>Pie x = 0 saucējs ir 0 − 1 = −1. Ar −1 drīkst dalīt, tāpēc y = −1 − 4/(−1) = 3. Punkts (0; 3) ir uz grafika.</p>
+          <p>Saucējs ir nulle pie x = 1. Šī vērtība ir izslēgta. Saknes ir −1 un 3.</p>
+          <p>Salīdzini ar y = x − 2 − 4/(x − 2). Te izslēgts ir 2, bet 0 un 4 ir saknes. Funkcijai y = x + 4/x izslēgts ir 0 un reālu sakņu nav.</p>
+        </details>
+      </details>
       <label class="fit-choice"><input type="checkbox" id="show-slant"> Rādīt slīpo asimptotu y = x</label>
-      <p class="hint" id="slant-note" hidden>Jo lielāks ir |x|, jo tuvāk nullei ir loceklis k/x. Tāpēc līkne tuvojas taisnei y = x.</p>
+      <p class="hint" id="slant-note" hidden></p>
     </div>
     <div id="power-graph-controls" hidden>
       <label>Formula grafikā <select id="power-graph-choice"><option value="2"></option><option value="3"></option></select></label>
@@ -1729,13 +2020,16 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         <path id="slant-line" visibility="hidden" clip-path="url(#practice-clip)" fill="none" stroke="var(--axis)" stroke-width="2" stroke-dasharray="7 5"></path>
         <path id="practice-curve" clip-path="url(#practice-clip)" fill="none" stroke="var(--curve)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
         <g id="given-point"></g>
-        <g id="practice-marks" visibility="hidden"></g>
+        <g id="sign-strip"></g><g id="practice-marks" visibility="hidden"></g>
         <g id="student-points"></g>
       </svg>
       <figcaption id="practice-scale">Viena mazā rūtiņa ir 0,2 vienības uz abām asīm. Sakni nolasi uz x ass tur, kur parabola to šķērso vai tai pieskaras.</figcaption>
     </figure>
     <div id="student-comparison" class="student-comparison" hidden></div>
-    <label class="fit-choice"><input id="practice-show-grid" type="checkbox" checked autocomplete="off" aria-controls="practice-grid"> Rādīt režģi</label>
+    <div id="practice-grid-controls">
+      <label class="fit-choice"><input id="practice-show-grid" type="checkbox" checked autocomplete="off" aria-controls="practice-grid"> Rādīt režģi</label>
+      <label class="fit-choice" id="domain-fine-option" hidden><input id="domain-fine-grid" type="checkbox" autocomplete="off" aria-controls="practice-grid"> Rādīt smalko režģi</label>
+    </div>
     <details class="worked-steps" id="discriminant-practice">
       <summary>Diskriminants un sakņu skaits</summary>
       <p>D = b² − 4ac</p>
@@ -1801,16 +2095,55 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
     </details>
     <details class="worked-steps" data-reference="domain" hidden>
       <summary>Špikeris · saknes un izslēgtās x vērtības</summary>
-      <p>Sakne ir x vērtība, pie kuras y = 0. Lai daļas vērtība būtu nulle, tās skaitītājam jābūt nullei un saucējam jāatšķiras no nulles.</p>
-      <p><strong>Piemērs.</strong> Atrodi saknes funkcijai
-        <math><mi>y</mi><mo>=</mo><mfrac><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mn>5</mn><mo>)</mo><mo>(</mo><mi>x</mi><mo>+</mo><mn>4</mn><mo>)</mo></mrow><mrow><mi>x</mi><mo>−</mo><mn>5</mn></mrow></mfrac></math>.</p>
-      <ol>
-        <li><strong>Pārbaudi saucēju.</strong> Atrisini x − 5 = 0. Iegūsti x = 5. Dalīt ar nulli nevar, tāpēc 5 ir izslēgtā vērtība.</li>
-        <li><strong>Pārbaudi skaitītāju.</strong> Reizinājums (x − 5)(x + 4) ir nulle, ja vismaz viens reizinātājs ir nulle. No x − 5 = 0 iegūsti x = 5. No x + 4 = 0 iegūsti x = −4.</li>
-        <li><strong>Salīdzini abas vērtības.</strong> Pie x = 5 iznāktu 0/0. Pie x = −4 skaitītājā ir (−9) · 0 = 0, bet saucējā ir −9. Tātad y = 0 / (−9) = 0.</li>
-        <li><strong>Atbilde.</strong> Vienīgā sakne ir −4. Vērtību 5 raksti laukā «Izslēgtā x vērtība».</li>
-      </ol>
-      <p>Ja tavā uzdevumā blakus daļai ir atsevišķs x, arī to vari uzrakstīt kā daļu. Pie x ≠ 0 ir spēkā x = x²/x. Kad saucēji ir vienādi, skaitītājus var saskaitīt vai atņemt.</p>
+      <p><strong>Kuru x vērtību nedrīkst izmantot?</strong> Aiz dalīšanas zīmes «/» ir saucējs. Šajā formulā tas ir <strong id="domain-denominator"></strong>. Nosaki, pie kura x saucējs ir 0. Ar nulli dalīt nedrīkst, tāpēc šo x vērtību izslēdz.</p>
+      <p><strong>Kā atrast saknes?</strong> Sakne ir x vērtība, pie kuras y = 0. Pielīdzini visu izteiksmi nullei. Reizini katru locekli abās vienādojuma pusēs ar saucēju. Daļas vietā paliks tās skaitītājs. Atrisini vienādojumu un pārbaudi katru atrasto x sākotnējā formulā.</p>
+      <details id="domain-example"><summary>Cits piemērs</summary>
+        <h4>Kā rodas šī formula?</h4>
+        <p>Šim piemēram izvēlamies citu funkciju <strong class="example-math">y = x + 4</strong>. Izveidosim daļu, kas dod tās pašas vērtības, bet pie <span class="example-math">x = 5</span> nav definēta.</p>
+        <ol>
+          <li><strong>Izvēlies saucēju.</strong> Pie <span class="example-math">x = 5</span> izteiksme <span class="example-math">x − 5</span> ir nulle. Tāpēc saucējā rakstām <span class="example-math">x − 5</span>.</li>
+          <li><strong>Izveido daļu, kas vienāda ar 1.</strong> Ja <span class="example-math">x ≠ 5</span>, izteiksmi <span class="example-math">x − 5</span> drīkst dalīt ar sevi.
+            <math display="block"><mfrac><mrow><mi>x</mi><mo>−</mo><mn>5</mn></mrow><mrow><mi>x</mi><mo>−</mo><mn>5</mn></mrow></mfrac><mo>=</mo><mn>1</mn></math>
+          </li>
+          <li><strong>Reizini ar šo daļu.</strong> Reizinot ar 1, izteiksmes vērtība nemainās.
+            <math display="block"><mi>y</mi><mo>=</mo><mrow><mo>(</mo><mi>x</mi><mo>+</mo><mn>4</mn><mo>)</mo></mrow><mo>·</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mn>5</mn></mrow><mrow><mi>x</mi><mo>−</mo><mn>5</mn></mrow></mfrac></math>
+          </li>
+          <li><strong>Uzraksti vienu daļu.</strong> Reizini skaitītāju ar <span class="example-math">x + 4</span>. Reizinātājus drīkst mainīt vietām.
+            <math display="block"><mi>y</mi><mo>=</mo><mfrac><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mn>5</mn><mo>)</mo><mo>(</mo><mi>x</mi><mo>+</mo><mn>4</mn><mo>)</mo></mrow><mrow><mi>x</mi><mo>−</mo><mn>5</mn></mrow></mfrac></math>
+          </li>
+        </ol>
+        <p><strong>Kāpēc joprojām x ≠ 5?</strong> Sākotnējā formulā <span class="example-math">5 + 4 = 9</span>. Jaunajā daļā pie <span class="example-math">x = 5</span> iznāk 0/0. Pat ja saīsini daļu ar <span class="example-math">x − 5</span>, ierobežojums paliek spēkā.</p>
+        <h4>Kā atrast šīs funkcijas saknes?</h4>
+        <ol>
+          <li><strong>Pārbaudi saucēju.</strong> Atrisini x − 5 = 0. Iegūsti x = 5. Dalīt ar nulli nevar, tāpēc 5 ir izslēgtā vērtība.</li>
+          <li><strong>Pārbaudi skaitītāju.</strong> Reizinājums (x − 5)(x + 4) ir nulle, ja vismaz viens reizinātājs ir nulle. No x − 5 = 0 iegūsti x = 5. No x + 4 = 0 iegūsti x = −4.</li>
+          <li><strong>Salīdzini abas vērtības.</strong> Pie x = 5 iznāktu 0/0. Pie x = −4 skaitītājā ir (−9) · 0 = 0, bet saucējā ir −9. Tātad y = 0 / (−9) = 0.</li>
+          <li><strong>Piemēra atbilde.</strong> Vienīgā sakne ir −4. Izslēgtā x vērtība ir 5.</li>
+        </ol>
+      </details>
+      <details id="domain-rewrite"><summary>Tavs uzdevums · kopīgais saucējs</summary>
+        <p>Arī šeit izmanto daļu, kuras vērtība ir 1. Saucējs jau ir dots tavā formulā.</p>
+        <div id="domain-start"></div>
+        <ol>
+          <li><strong>Izveido kopīgu saucēju.</strong> <span id="domain-unit-note"></span>
+            <div id="domain-unit"></div>
+          </li>
+          <li><strong>Apvieno daļas.</strong> <span id="domain-join-note"></span> Saucēju atstāj nemainīgu.
+            <div id="domain-joined"></div>
+          </li>
+          <li id="domain-factor-step"></li>
+        </ol>
+        <p>Abos piemēros sakni iegūst, ja skaitītājs ir nulle un saucējs nav nulle.</p>
+        <details id="domain-comparison"><summary>Salīdzini abu piemēru atbildes</summary>
+          <table>
+            <thead><tr><th scope="col">Ko meklē?</th><th scope="col">Tavs uzdevums</th><th scope="col">Cits piemērs</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Saknes</th><td id="domain-root-values"></td><td>−4</td></tr>
+              <tr><th scope="row">Izslēgtā x vērtība</th><td id="domain-excluded-value"></td><td>5</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </details>
     </details>
     <details class="worked-steps" data-reference="powers" hidden>
       <summary>Špikeris · pāra un nepāra pakāpe saucējā</summary>
@@ -3293,18 +3626,7 @@ const preparedStories = {
   view:{xMin:-1.5,xMax:1.5,yMin:-1.5,yMax:1.5,xStep:0.5,yStep:0.5,xLabel:'Novirze no centra (m)',yLabel:'Augstums (m)',equalScale:true},
   value:x=>0.25*x*x, startSlope:-0.5, marks:[-1,0,1], focusHeight:1
  },
- train: {
-  title:'120 km brauciens', equation:'y = 120/x, x > 0',
-  question:'Vilcienam jānobrauc 120 km tieši 1 h 30 min laikā. Kāds vidējais ātrums vajadzīgs?',
-  relation:'x ir vidējais ātrums kilometros stundā, y ir brauciena laiks stundās. Ceļš ir vidējais ātrums reiz laiks, un tas ir nemainīgs, tāpēc x · y = 120 un y = 120/x.',
-  steps:[
-   'Braucot ar vidējo ātrumu 60 km/h, vajag 120 ÷ 60 = 2 h. To parāda punkts (60; 2).',
-   '30 min ir 30 ÷ 60 = 0,5 h. Tātad 1 h 30 min = 1,5 h. Lai šajā laikā veiktu 120 km, vidējam ātrumam jābūt 120 ÷ 1,5 = 80 km/h. Pārbaude: 80 km/h · 1,5 h = 120 km.',
-   'Lasi grafiku pretējā virzienā. Uz y ass atrodi 1,5 h un virzies pa labi līdz līknei. No punkta (80; 1,5) virzies lejup līdz x asij — tur nolasi 80 km/h.'
-  ],
-  view:{xMin:0,xMax:120,yMin:0,yMax:4,xStep:20,yStep:0.5,xLabel:'Vidējais ātrums (km/h)',yLabel:'Laiks (h)'},
-  k:120, marks:[60,80]
- },
+ get train() { return trainExample(); },
  resistor: {
   title:'Rezistora jauda pie 6 V', equation:'y = 36/x, x > 0',
   question:'Spriegums uz rezistora ir nemainīgs — 6 V. Pie kādas pretestības jauda ir tieši 2 W? Kādām pretestībām tā nepārsniedz 2 W?',
@@ -3318,6 +3640,105 @@ const preparedStories = {
   k:36, marks:[12,18], powerLimit:2
  }
 };
+
+// The prepared model and the student's explorer coefficients are independent.
+const lifePools = {
+  // distance in km, time in hours
+  train:[[120,1.5],[150,2],[90,1.5],[105,1.5],[135,1.5],[100,1.25],[140,1.75],[160,2],
+    [180,2],[210,3],[240,3],[225,2.5],[200,2.5],[175,2.5],[180,2.25],[220,2.75]],
+  // two integer side lengths and an inverse-question flag
+  box:[[2,4,0],[1,3,0],[3,7,0],[1,2,0],[1,4,0],[3,4,0],[2,5,0],[1,5,0],
+    [3,5,0],[4,5,0],[1,6,0],[2,6,0],[3,6,0],[4,6,1],[2,3,1],[4,7,1],[5,7,1],[5,6,1]],
+  // two lengths, number of long vessels, bottle volume
+  vessels:[[2,4,2,1],[1,3,2,1],[2,3,2,1],[1,4,2,1],[3,4,2,1],[1,2,2,1],
+    [2,3,1,1],[2,3,2,2],[1,3,3,1],[1,4,1,2],[2,4,3,2],[3,4,1,1],
+    [1,2,3,2],[2,4,1,3],[1,3,2,3],[3,4,3,3]]
+};
+const lifeStream = key=>lessonStream(key,lifePools[key]);
+function trainExample() {
+  const [s,t] = lifeStream('train').current();
+  const v = s/t, minutes = (t%1)*60, time = exampleNumber(t);
+  const duration = Math.floor(t)+' h'+(minutes?' '+minutes+' min':'');
+  const convert = minutes ? minutes+' min = '+minutes+'/60 h = '+exampleNumber(minutes/60)+' h.' :
+    t*60+' min = '+t*60+'/60 h = '+t+' h.';
+  const other = t+0.5;
+  // Choose an exact, readable comparison time for both points.
+  const second = [other,t+1,2,2.5,1.5,1,4,1.25,1.75,2.25,2.75,3.5].find(h=>h!==t && Number.isInteger(s/h) && s/h<=120);
+  const comparison = s/second;
+  const xMax = Math.max(120,comparison+20);
+  return {id:'train',title:s+' km brauciens',equation:'y = '+s+'/x, x > 0', k:s,marks:[comparison,v],expected:v,
+    question:'Vilcienam jānobrauc '+s+' km tieši '+duration+' laikā. Kāds vidējais ātrums vajadzīgs?',
+    relation:'x ir vidējais ātrums v, y ir laiks t. Ceļš s = '+s+' km, t = s/v. Pie v = 0 laiks nav definēts.',
+    rule:convert+' Atrodi laiku uz y ass, virzies līdz līknei, tad lejup uz x asi.',
+    example:'Ja 84 km veic 1 h 12 min, tad t = 1 + 12/60 = 1,2 h un v = 84 ÷ 1,2 = 70 km/h.',
+    questionClass:'Paslēp parakstus. Kā nolasīsi abu punktu ātrumu un laiku?',
+    reason:'Pie '+comparison+' km/h vajag '+exampleNumber(s/comparison)+' h. Pie '+v+' km/h vajag '+time+' h. Piemēram, 150 km divās stundās nozīmē 75 km/h.',
+    steps:[convert+' Kopā '+duration+' = '+time+' h.',
+      'Nepieciešamais ātrums ir '+s+' ÷ '+time+' = '+v+' km/h. Pārbaude: '+v+' × '+time+' = '+s+' km.',
+      'No '+time+' h virzies līdz līknei, tad lejup līdz '+v+' km/h. Salīdzini ar punktu ('+comparison+'; '+exampleNumber(s/comparison)+').'],
+    view:{xMin:0,xMax,yMin:0,yMax:4,xStep:20,yStep:0.5,xLabel:'Vidējais ātrums v (km/h)',yLabel:'Laiks t (h)'}};
+}
+function capacityExample(id,row=lifeStream(id).current()) {
+  const box = id==='box', [a,b,m,c] = row;
+  const inverse = box && !!m;
+  const coefficients = box ? [1,0,0,0] : [1,0,m,c];
+  const formula = polynomialText(coefficients.map(n=>parseDecimal(String(n))));
+  const parts = x=>box ? [x**3] : [x**3,...Array(m).fill(x),c];
+  const volume = x=>polynomialValue(coefficients,x);
+  const title = box ? 'Kastes tilpums' : ['','','','Trīs','Četru','Piecu'][m+2]+' trauku kopējā ietilpība';
+  const steps = [a,b].map(x=>'Pie '+x+' dm: '+(box ? x+' × '+x+' × '+x : parts(x).join(' + '))+' = '+volume(x)+' L.');
+  if (inverse) steps.push('Tātad ∛'+volume(b)+' = '+b+' dm.');
+  return {id,title,formula,parts,volume,steps,marks:[a,b],expected:inverse?b:volume(b),unit:inverse?'dm':'L',
+    question:box ? (inverse ? 'Vienas kastes šķautne ir '+a+' dm. Otras tilpums ir '+volume(b)+' L. Cik gara ir otras kastes šķautne?' :
+      'Salīdzini kubus ar '+a+' un '+b+' dm šķautnēm. Pirms skaitļu atsegšanas prognozē lielākās kastes tilpumu.') :
+      title+'. Kubam šķautne ir x dm. Gareno trauku skaits ir '+m+', katram garums x dm un šķērsgriezuma laukums 1 dm². Pudelē ir '+c+' L. Salīdzini x = '+a+' un '+b+' dm. Cik litru kopā iegūst pie '+b+' dm?',
+    rule:box ? 'Viena kārta ir x reiz x kubiņu. Cik tādu kārtu vajag? Atceries, ka 1 dm³ = 1 L.' :
+      'Uzraksti kuba, katra garenā trauka un pudeles tilpumu. Kurš nemainās, mainot x?',
+    example:box ? 'Pie 8 dm vienā kārtā ir 64 kubiņi. Astoņās kārtās ir 512 kubiņi jeb 512 L.' :
+      'Pie 5 dm ar vienu gareno trauku un 2 L pudeli iegūst 125 + 5 + 2 = 132 L.',
+    questionClass:box ? 'Kāpēc trīskārša šķautne dod 27 reizes lielāku tilpumu?' :
+      'Pie x = 3 noņem vienu no diviem garenajiem traukiem. Tad atliec to atpakaļ un palielini pudeli līdz 2 L.',
+    reason:box ? 'Trīs izmēri katrs pieaug 3 reizes. 3 × 3 × 3 = 27. Pie 2, 3 un 4 dm tilpumi ir 8, 27 un 64 L.' :
+      'Četri trauki: 27 + 3 + 3 + 1 = 34 L. Trīs trauki: x³ + x + 1 dod 31 L. Ar otro gareno trauku un 2 L pudeli x³ + 2x + 2 dod 35 L.'};
+}
+
+function preparePrediction(card,model) {
+  const host = card.querySelector('.life-variant');
+  if (!host) return;
+  host.hidden = !model;
+  if (!model) { host.replaceChildren(); host.dataset.model = ''; return; }
+  const key = model.id+'-'+model.question;
+  if (host.dataset.model===key) return;
+  host.dataset.model = key;
+  const help = document.createElement('div'), label = document.createElement('label');
+  lessonHelp(help,model.rule,model.example,model.questionClass,model.reason,model.steps.join(' '));
+  const field = document.createElement('input'), feedback = document.createElement('p');
+  field.inputMode = 'decimal';
+  field.maxLength = 128;
+  field.autocomplete = 'off';
+  feedback.setAttribute('role','status');
+  label.append('Mana prognoze ('+(model.unit || 'km/h')+') ',field);
+  const check = document.createElement('button'), next = document.createElement('button');
+  check.type = next.type = 'button';
+  check.textContent = 'Pārbaudīt prognozi';
+  next.textContent = 'Jauns uzdevums';
+  field.addEventListener('input',()=>{feedback.textContent='';});
+  field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check.click();}});
+  check.addEventListener('click',()=>{
+    if (!field.value.trim()) return renderAnswerFeedback(feedback,'empty','Ieraksti prognozi.');
+    try {
+      const ok = practiceNumberEquals(parsePracticeNumber(field.value),parseDecimal(String(model.expected)));
+      renderAnswerFeedback(feedback,ok?'correct':'incorrect',ok?'':model.rule);
+    } catch { renderAnswerFeedback(feedback,'invalid','Ievadi skaitli ar komatu vai punktu.'); }
+  });
+  next.addEventListener('click',()=>{
+    if (!card.querySelector('figure').hidden) showExample(card,false);
+    lifeStream(model.id).next();
+    refreshExampleQuestion(card);
+    host.querySelector('input').focus();
+  });
+  host.replaceChildren(help,label,check,next,feedback);
+}
 
 function selectedPreparedStory(card) {
  return usingLibrary(card) && preparedStories[card.querySelector('.example-choice:checked')?.value];
@@ -3335,11 +3756,23 @@ function refreshExampleQuestion(card) {
   document.getElementById('box-question').hidden = example?.id !== 'box';
   document.getElementById('vessels-question').hidden = example?.id !== 'vessels';
   document.getElementById('unmatched-polynomial').hidden = !!example;
+  const model = example && capacityExample(example.id);
+  if (model) {
+   document.getElementById(model.id+'-question').textContent = model.question;
+   if (model.id==='vessels') card.querySelector('option[value=vessels]').textContent = model.title+' · y = '+model.formula;
+  }
+  preparePrediction(card,model);
   if (card.querySelector('figure').hidden) {
    card.querySelector('button').textContent = example ? 'Parādīt piemēru grafikā' : 'Apskatīt gatavos piemērus';
   }
  } else {
   const prepared = selectedPreparedStory(card);
+  if (card === bucketCard) {
+   preparePrediction(card,prepared?.id==='train'?prepared:null);
+   document.getElementById('train-labels').hidden = prepared?.id!=='train';
+   const train = trainExample();
+   card.querySelector('[value=train] + span').textContent = 'Vidējs · '+train.title+' · y = '+train.k+'/x';
+  }
   card.querySelector(':scope > p').textContent = prepared ? prepared.question : card === gardenCard
    ? parabolaQuestion(library ? standardGarden : plottedParabola)
    : hyperbolaQuestion(library ? standardBucket : plottedK);
@@ -3380,8 +3813,80 @@ function hyperbolaBranch(k, xSign, view, plotX = U, plotY = V, anchor = 1) {
 }
 
 // Each example has its own axes. Zoom and grid settings belong to the student's graph.
-function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, equalScale=false, separateUnits=false, right=326, bottom=224}) {
- const left = id === 'cube' ? 38 : 54, top = 32;
+// Store mathematical data, never a position in a shuffled catalogue.
+// All streams are local and are cleared together with the notebook.
+const lessonStreams = new Map();
+function lessonStream(key, pool) {
+  const name = learningPrefix+'variants.v1.'+key;
+  const byId = new Map(pool.map(row => [JSON.stringify(row), row]));
+  let state = lessonStreams.get(name);
+  try {
+    const saved = parseStored(localStorage.getItem(name), 16384);
+    if (!state?.memoryOnly && saved && ['recent','used'].every(k => Array.isArray(saved[k]) &&
+        saved[k].length <= pool.length && new Set(saved[k]).size === saved[k].length &&
+        saved[k].every(id => byId.has(id))) && saved.recent.length && saved.recent.length <= 10 &&
+        saved.used.at(-1) === saved.recent.at(-1)) state = saved;
+  } catch { /* Continue with the in-memory cycle. */ }
+  const first = byId.keys().next().value;
+  state ??= {recent:[first],used:[first]};
+  lessonStreams.set(name,state);
+  return {
+    current:() => byId.get(state.recent.at(-1)),
+    next(random = Math.random) {
+      if (state.used.length === pool.length) state.used = [];
+      const available = [...byId.keys()].filter(id => !state.used.includes(id) && !state.recent.includes(id));
+      // Alternate square and non-square follow-ups, with eight of each per cycle.
+      const options = key === 'tile' ? available.filter(id =>
+        Number.isInteger(Math.sqrt(byId.get(id)[2])) === (state.used.length%2 === 1)) : available;
+      const id = (key.startsWith('guess') || key==='vessels' || key==='train' || key==='box') && state.used.length === 1 && state.recent.length === 1
+        ? options[0] : drawItem(options,random);
+      state.used.push(id);
+      state.recent = [...state.recent.slice(-9),id];
+      try { localStorage.setItem(name,JSON.stringify(state)); }
+      catch {
+        // A failed write must not let an older saved cycle replace the current one.
+        state.memoryOnly = true;
+        storageWarning.textContent = 'Turpini šajā lapā. Pēc pārlādes variants var mainīties.';
+      }
+      return byId.get(id);
+    }
+  };
+}
+
+// A closed example and a separate classroom question never submit the form.
+function lessonHelp(host, rule, example, question, reason, solution) {
+  function disclosure(title, body) {
+    const details = document.createElement('details'), summary = document.createElement('summary');
+    summary.textContent = title;
+    const p = document.createElement('p');
+    p.textContent = body;
+    details.append(summary,p);
+    return details;
+  }
+  const help = disclosure('Špikeris',rule);
+  help.append(disclosure('Cits piemērs',example));
+  if (solution) help.append(disclosure('Šī uzdevuma aprēķins',solution));
+  const compare = disclosure('Pārrunājiet klasē',question);
+  compare.append(disclosure('Pamatojums',reason));
+  host.replaceChildren(help,compare);
+}
+
+function inspectPoint(dot, label, action) {
+  dot.setAttribute('role','button');
+  dot.setAttribute('tabindex','0');
+  dot.setAttribute('aria-label',label);
+  dot.style.cursor = 'pointer';
+  dot.addEventListener('click',action);
+  dot.addEventListener('keydown',event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      action();
+    }
+  });
+}
+
+function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, equalScale=false, separateUnits=false, unitGrid=false, right=326, bottom=224}) {
+ const left = 54, top = 32;
  // A physical cross-section needs the same distance per metre on both axes.
  if (equalScale) bottom = top + (right-left)*(yMax-yMin)/(xMax-xMin);
  if (!separateUnits) ({xMin,xMax,yMin,yMax} = equalBounds(xMin,xMax,yMin,yMax,(right-left)/(bottom-top)));
@@ -3390,19 +3895,26 @@ function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, 
  const gridGroup = document.getElementById(id+'-grid');
  gridGroup.replaceChildren();
  const axes = document.getElementById(id+'-axes');
- const xTitleY = bottom + (equalScale ? 64 : 46);
+ // Leave room between the open endpoint, zero tick and caption.
+ const spaced = ['cube','printer','printer-preview','rational-life'].includes(id);
+ const xTitleY = bottom + (equalScale ? 64 : spaced ? 50 : 46);
  if (id === 'garden') axes.ownerSVGElement.setAttribute('viewBox','0 0 350 '+(xTitleY+10));
  axes.replaceChildren();
- axes.append(svgElement('path', {d:'M'+plotX(0)+' '+top+' V'+bottom+' M'+left+' '+plotY(Math.max(0,yMin))+' H'+right, fill:'none', stroke:'var(--axis)', 'stroke-width':2}));
- const scale = (right-left)/(xMax-xMin);
+ axes.dataset.independent = String(separateUnits);
+ axes.append(svgElement('path', {d:'M'+plotX(Math.max(xMin,Math.min(xMax,0)))+' '+top+' V'+bottom+' M'+left+' '+plotY(Math.max(0,yMin))+' H'+right, fill:'none', stroke:'var(--axis)', 'stroke-width':2}));
  for (const axis of ['x','y']) {
   const horizontal = axis==='x';
-  const step = Math.max(horizontal?xStep:yStep, gridStep((horizontal?38:22)/scale));
-  eachTick(horizontal?xMin:yMin,horizontal?xMax:yMax,step, value => {
-   const pos = horizontal ? {x:plotX(value),y:bottom+(equalScale?32:20),'text-anchor':'middle'} :
-    {x:left-6,y:plotY(value)+5,'text-anchor':'end'};
+  const scale = horizontal ? (right-left)/(xMax-xMin) : (bottom-top)/(yMax-yMin);
+  // In the roots exercise draw every unit, even if a wider view needs fewer labels.
+  const labelWidth = unitGrid ? 28 : 38;
+  const step = Math.max(horizontal?xStep:yStep, gridStep((horizontal?labelWidth:22)/scale));
+  eachTick(horizontal?xMin:yMin,horizontal?xMax:yMax,unitGrid ? 0.5 : step, (value,index) => {
+   const pos = horizontal ? {x:plotX(value),y:bottom+(equalScale?32:spaced?26:20),'text-anchor':xMin>0 && value===xMin?'start':'middle'} :
+    {x:left-(spaced?12:6),y:plotY(value)+5,'text-anchor':'end'};
    const line = horizontal ? {x1:pos.x,x2:pos.x,y1:top,y2:bottom} : {x1:left,x2:right,y1:plotY(value),y2:plotY(value)};
-   gridGroup.append(svgElement('line',{...line,class:'plot-grid-major'}));
+   const minor = unitGrid && index%2!==0;
+   gridGroup.append(svgElement('line',{...line,class:minor?'plot-grid-minor':'plot-grid-major'}));
+   if (unitGrid && value%step!==0) return;
    axes.append(svgElement('text',{...pos,'data-axis':axis,'data-value':value},exampleNumber(value)));
   });
  }
@@ -3621,7 +4133,7 @@ function drawBucketGraph(coefficient) {
  }
  const extent = Math.abs(k);
  const view = {xMin:0, xMax:6, yMin:filling?0:-extent, yMax:filling?extent:0};
- const axes = drawExampleAxes('bucket', {...view, xStep:1, yStep:extent/4,
+ const axes = drawExampleAxes('bucket', {...view, separateUnits:true, xStep:1, yStep:extent/4,
   xLabel:filling?'Plūsma (L/min)':'Laiks (s)', yLabel:filling?'Laiks (min)':'Ātrums (m/s)'});
  document.getElementById('bucket-curve').setAttribute('d', hyperbolaBranch(k, 1, view, axes.plotX, axes.plotY));
  document.getElementById('bucket-points').replaceChildren();
@@ -3842,7 +4354,7 @@ function drawGardenGraph(analysis) {
  const step = (span/order > 5 ? 2 : span/order > 2 ? 1 : 0.5)*order;
  const yMin = garden ? 0 : Math.floor(min/step)*step - (min===0?0:step);
  const yMax = (Math.floor(max/step)+1)*step;
- const axes = drawExampleAxes('garden', {xMax,yMin,yMax,xStep:xMax/(garden?5:3),yStep:step,
+ const axes = drawExampleAxes('garden', {separateUnits:true,xMax,yMin,yMax,xStep:xMax/(garden?5:3),yStep:step,
   xLabel:garden?'Platums (m)':'Laiks (s)', yLabel:garden?'Laukums (m²)':'Vieta (m)'});
  const {plotX,plotY} = axes;
  const start = [plotX(0),plotY(c)], end = [plotX(xMax),plotY(position(xMax))];
@@ -3914,7 +4426,7 @@ function drawPreparedStory(card, story) {
  const {view,marks} = story;
  storyHeading(id, story.title, story.equation, story.relation, false);
  storySteps(document.getElementById(id+'-steps'), story.steps);
- const axes = drawExampleAxes(id, view);
+ const axes = drawExampleAxes(id, {...view,separateUnits:!view.equalScale});
  const points = document.getElementById(id+'-points');
  points.replaceChildren();
  const value = parabola ? story.value : x => story.k/x;
@@ -3936,9 +4448,21 @@ function drawPreparedStory(card, story) {
   }));
   points.append(svgElement('text',{x:left+6,y:y-9,class:'example-point-label'},story.powerLimit+' W'));
  }
+ if (story.id==='train') {
+  const x = axes.plotX(marks[1]), y = axes.plotY(story.k/marks[1]);
+  points.append(svgElement('path',{d:'M'+axes.plotX(0)+' '+y+' H'+x+' V'+axes.plotY(0),
+    fill:'none',stroke:'var(--axis)','stroke-width':2,'stroke-dasharray':'5 4'}));
+  const toggle = document.querySelector('#train-labels input');
+  toggle.checked = true;
+  toggle.onchange = ()=>points.querySelectorAll('text').forEach(t=>t.style.display=toggle.checked?'':'none');
+ }
  const labels = story.focusHeight ? drawAntennaDistances(story,axes,points) : marks.map((x,i) => {
   let offset = {dx:0,dy:-10,anchor:'middle'};
-  if (!parabola) offset = {dx:8,dy:i%2===0?-40:-9};
+  if (story.id==='train') {
+   const lowerSpeed = x===Math.min(...marks);
+   offset = lowerSpeed ? {dx:-8,dy:24,anchor:'end'} : {dx:8,dy:-12};
+   if (!lowerSpeed && axes.plotX(x)>240) offset = {dx:0,dy:-46,anchor:'middle'};
+  } else if (!parabola) offset = {dx:8,dy:i%2===0?-40:-9};
   else if (x === view.xMin) offset = axes.plotX(x)>110 ? {dx:-8,dy:-10,anchor:'end'} : {dx:24,dy:-10};
   else if (x === view.xMax) offset = axes.plotX(x)<240 ? {dx:8,dy:-10} : {dx:-24,dy:-10,anchor:'end'};
   return storyPoint(id, axes, x, value(x), offset);
@@ -3947,36 +4471,80 @@ function drawPreparedStory(card, story) {
  document.getElementById(id+'-desc').textContent = title+' Punkti '+labels.join(', ')+'.';
 }
 
-function drawCapacityGraph(example) {
- const isBox = example.id === 'box';
- document.getElementById('box-steps').hidden = !isBox;
- document.getElementById('box-connection').hidden = !isBox;
- document.getElementById('vessels-steps').hidden = isBox;
- document.getElementById('vessels-connection').hidden = isBox;
- document.getElementById('cube-title').textContent = example.title;
- document.getElementById('capacity-formula').textContent = 'y = ' + polynomialText(example.coefficients) + ', x > 0';
- const coefficients = example.coefficients.map(decimalNumber);
- const volume = x => polynomialValue(coefficients, x);
- const {plotX, plotY} = drawExampleAxes('cube', {xMax:5, yMax:90, xStep:1, yStep:10, bottom:260,
-  xLabel:isBox ? 'Iekšējās šķautnes garums (dm)' : 'Garums (dm)', yLabel:'Ietilpība (L)'});
-
- // Include both marked lengths among the samples; the open endpoint excludes x = 0.
+function drawCapacityGraph(example,comparison='') {
+ const model = comparison ? capacityExample(example.id,[2,3,...comparison.split(',').map(Number)]) : capacityExample(example.id);
+ const controls = document.getElementById('vessel-comparison');
+ controls.hidden = example.id!=='vessels';
+ const choice = controls.querySelector('select');
+ choice.value = comparison;
+ choice.onchange = ()=>{
+  drawCapacityGraph(example,choice.value);
+  document.getElementById('graph-title').textContent = document.getElementById('cube-title').textContent;
+  const banner = document.getElementById('fallback-formula');
+  if (!banner.hidden) banner.textContent = 'Piemēra formula · '+document.getElementById('capacity-formula').textContent;
+ };
+ const {marks,volume,formula,title,steps,parts} = model;
+ const isBox = example.id==='box';
+ storySteps(document.getElementById('capacity-steps'),steps);
+ document.getElementById('capacity-connection').textContent = isBox ?
+  'Katrā slānī ir x² kubiņi, pavisam x slāņi. 1 dm³ = 1 L.' :
+  'Kubam pieskaiti katru gareno trauku (1 dm² × x dm) un pudeles nemainīgo tilpumu.';
+ document.getElementById('cube-title').textContent = title;
+ document.getElementById('capacity-formula').textContent = (comparison?title+' · ':'')+'y = '+formula+', x > 0';
+ const xMax = marks[1]+0.5;
+ const yMax = Math.max(12,Math.ceil(volume(marks[1])*1.2/10)*10);
+ const {plotX,plotY} = drawExampleAxes('cube',{xMax,yMax:marks[1]===4?90:yMax,xStep:1,
+  yStep:marks[1]===4?10:gridStep(yMax/8),bottom:260,separateUnits:true,
+  xLabel:isBox?'Iekšējās šķautnes garums (dm)':'Garums (dm)',yLabel:'Ietilpība (L)'});
  const path = [];
- for (let i = 0; i <= 250; i++) {
-  const x = i / 50;
-  path.push((i === 0 ? 'M' : 'L') + plotX(x) + ' ' + plotY(volume(x)));
+ for (let i=1;i<=xMax*100;i++) {
+  const x = i/100;
+  path.push((i===1?'M':'L')+plotX(x)+' '+plotY(volume(x)));
  }
- document.getElementById('cube-curve').setAttribute('d', path.join(' '));
+ document.getElementById('cube-curve').setAttribute('d',path.join(' '));
  const origin = document.getElementById('cube-origin');
- origin.setAttribute('cx', plotX(0));
- origin.setAttribute('cy', plotY(volume(0)));
- const points = document.getElementById('cube-points');
+ origin.setAttribute('cx',plotX(0));
+ origin.setAttribute('cy',plotY(volume(0)));
+ const points = document.getElementById('cube-points'), host = document.getElementById('capacity-model');
  points.replaceChildren();
- for (const x of [2, 4]) {
-  const y = volume(x);
-  drawExamplePoint(points, plotX(x), plotY(y), '('+x+'; '+y+')', {dx:-8, dy:-8, anchor:'end'});
+ const layers = document.createElement('div'), total = document.createElement('p');
+ host.replaceChildren();
+ function select(x) {
+  const values = parts(x);
+  layers.replaceChildren();
+  points.querySelectorAll('circle').forEach((dot,i)=>dot.setAttribute('r',marks[i]===x?7:4));
+  for (const button of host.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.value===String(x)));
+  total.textContent = x+' dm · '+(isBox ? x*x+' kubiņi kārtā × '+x+' kārtas' : values.join(' + '))+' = '+volume(x)+' L';
+  if (isBox) {
+   layers.className = 'layer';
+   layers.style.gridTemplateColumns = 'repeat('+x+',1fr)';
+   for (let i=0;i<x*x;i++) layers.append(document.createElement('span'));
+  } else {
+   layers.className = 'volumes';
+   values.forEach((v,i)=>{
+    const segment = document.createElement('div'), bar = document.createElement('i');
+    bar.style.height = (120*v/volume(x))+'px';
+    const name = i===0 ? 'Kubs x³' : i===values.length-1 ? 'Pudele' : i+'. garenais trauks x';
+    segment.append(bar,name+' · '+v+' L');
+    layers.append(segment);
+   });
+  }
  }
- document.getElementById('cube-desc').textContent = 'Pie 2 dm ietilpība ir ' + volume(2) + ' L, pie 4 dm — ' + volume(4) + ' L.';
+ for (const x of marks) {
+  const y = volume(x), label = '('+x+'; '+y+')';
+  drawExamplePoint(points,plotX(x),plotY(y),label,x===1 ?
+   {dx:0,dy:-32,anchor:'middle'} : {dx:-8,dy:-12,anchor:'end'});
+  inspectPoint(points.lastElementChild.previousElementSibling,label,()=>select(x));
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.value = x;
+  button.textContent = x+' dm';
+  button.addEventListener('click',()=>select(x));
+  host.append(button);
+ }
+ host.append(total,layers);
+ select(comparison?marks[1]:marks[0]);
+ document.getElementById('cube-desc').textContent = steps.join(' ');
 }
 
 // Both printers work for the same time, so their hourly rates add.
@@ -4058,18 +4626,18 @@ function askRationalQuestion() {
  rationalPrediction.replaceChildren(new Option('Izvēlies atbildi', ''), ...story.choices.map(text => new Option(text, text)));
 }
 
-function drawPrinterCurve(group, {plotX, plotY, xMax, yMax}) {
- // In u = x + 6 and v = y − 6 the curve is v = −36/u. Start just inside the open endpoint.
+function drawPrinterCurve(group, {plotX, plotY, xMax, yMax}, a=6) {
+ // Translate by a so the curve becomes v = −a²/u. The endpoint stays open.
  const firstX = 1 / (plotX(1) - plotX(0));
- const view = {xMin:6+firstX, xMax:6+xMax, yMin:-6, yMax:yMax-6};
- const d = hyperbolaBranch(-36, 1, view, u => plotX(u-6), v => plotY(v+6));
+ const view = {xMin:a+firstX, xMax:a+xMax, yMin:-a, yMax:yMax-a};
+ const d = hyperbolaBranch(-a*a, 1, view, u => plotX(u-a), v => plotY(v+a));
  group.append(svgElement('path', {d, fill:'none', stroke:'var(--accent)', 'stroke-width':2.5}),
   svgElement('circle', {class:'open-endpoint', cx:plotX(0), cy:plotY(0), r:4,
    fill:'var(--surface)', stroke:'var(--accent)', 'stroke-width':2}));
 }
 
 function drawRationalStory(story, graphId = 'rational-life') {
- const axes = drawExampleAxes(graphId, story.axes);
+ const axes = drawExampleAxes(graphId, {...story.axes,separateUnits:true});
  const {plotX, plotY} = axes;
  const group = document.getElementById(graphId+'-points');
  group.replaceChildren();
@@ -4077,7 +4645,11 @@ function drawRationalStory(story, graphId = 'rational-life') {
  for (const [x,y] of story.points) {
   if (story.marked.includes(x)) {
    const label = '('+exampleNumber(x)+'; '+exampleNumber(y)+')';
-   const position = story.labelPosition ?? (story === rationalStories.trip && x === 10 ? {dx:-8, dy:-10, anchor:'end'} : {dx:8, dy:-10});
+   // Centre the excursion captions over their points. Right of (20; 10)
+   // there is too little space for wider system fonts on Linux.
+   const position = story.labelPosition ?? (story === rationalStories.trip
+    ? {dx:0, dy:x===10?-22:-15, anchor:'middle'}
+    : {dx:12, dy:x===0.5?-2:-12});
    drawExamplePoint(group, plotX(x), plotY(y), label, position);
   } else {
    group.append(svgElement('circle', {cx:plotX(x), cy:plotY(y), r:3, fill:'var(--accent)'}));
@@ -4142,7 +4714,8 @@ function showExample(card, show) {
   else drawBucketGraph(library ? standardBucket : plottedK);
  }
  const banner = document.getElementById('fallback-formula');
- banner.hidden = !(show && library);
+ const differentModel = card===capacityCard && selectedCapacity()?.id==='vessels' && capacityExample('vessels').formula!==polynomialText(explorerPolynomial);
+ banner.hidden = !(show && (library || differentModel));
  document.getElementById('formula-entry').hidden = !banner.hidden;
  if (!banner.hidden) banner.textContent = 'Piemēra formula · '+card.querySelector('.graph-equation').textContent;
  if (card === gardenCard) {
@@ -4199,7 +4772,7 @@ for (const card of exampleCards) {
  card.addEventListener('toggle', () => { if (!card.open) askQuestion(); });
 }
 document.getElementById('explorer-view').addEventListener('input', event => {
- if (event.target.closest('.example-picker, #determinant-lesson')) return;
+ if (event.target.closest('.example-picker, .life-variant, #train-labels, #capacity-model, #vessel-comparison, #determinant-lesson')) return;
  if (ownMotionOpen() && (event.target === coefficientChoice || event.target === precision)) return;
  // Keep the student's open example in view while they compare coefficients.
  if (event.target.closest('.fields') && !gardenCard.querySelector('figure').hidden && !usingLibrary(gardenCard)) {
@@ -4647,30 +5220,111 @@ const rootsSeries = {set:firstIntegerSet, level:1, seed:0, solved:new Set()};
 const pointSeries = {set:initialPoints, solved:new Set()};
 const domainTitle = 'Atrodi saknes un izslēgto x vērtību';
 const domainTask = k => ['domain', k];
-const initialDomain = [-4,4,-1,-9].map(domainTask);
+const initialDomain = [-4,4,-1,1].map(domainTask);
 const domainSeries = {set:initialDomain, solved:new Set()};
 const excludedField = document.getElementById('excluded-answer');
 const asymptoteSwitch = document.getElementById('show-slant');
-const domainCoefficients = [-9,-4,-1,1,2,3,4];
+const domainPool = [-1,-4,-9,-16,-25,-36,-49,-64,1,2,3,4,5,6,7,8]
+  .flatMap(k => [domainTask(k),['domain',k,1],['domain',k,2],['domain',k,-1]]);
 function validDomain(task) {
- return Array.isArray(task) && task.length===2 && task[0]==='domain' && domainCoefficients.includes(task[1]);
+ return Array.isArray(task) && domainPool.some(item=>sameEquation(item,task));
 }
-function newDomainSet() {
- // Keep the required +4 example; vary the other positive coefficient on every new set.
- const negatives = [-1,-4,-9];
- const positives = [1,2,3].filter(k=>!domainSeries.set.some(task=>task[1]===k));
- const next = [drawItem(negatives),drawItem(negatives),drawItem(positives),4];
- return Array.from({length:4},()=>domainTask(drawItem(next)));
+function newDomainSet(random = Math.random) {
+ // Vary k as well as the shift. Do not select the same k twice in one set.
+ const recent = [...domainSeries.set,...(domainSeries.previous || [])];
+ const choices = [...new Set(domainPool.map(([,k])=>k))].filter(k=>!recent.some(row=>row[1]===k));
+ const signs = [-1,-1,1,1];
+ domainSeries.previous = domainSeries.set;
+ const ks = Array.from({length:4},()=>{
+   const sign = drawItem(signs,random);
+   const k = drawItem(choices.filter(n=>Math.sign(n)===sign),random);
+   choices.splice(choices.indexOf(k),1);
+   return k;
+ });
+ return ks.map((k,i)=>drawItem(domainPool.filter(row=>row[1]===k && (i<2 ? row.length===2 : row.length===3)),random));
 }
-function domainExpression(k) {
- return 'x '+(k<0?'−':'+')+' '+Math.abs(k)+'/x';
+function shiftedX(h) {
+ return !h ? 'x' : 'x '+(h>0?'−':'+')+' '+Math.abs(h);
 }
-function domainRoots(k) { return k<0 ? [-Math.sqrt(-k),Math.sqrt(-k)] : []; }
+function domainTerms(k,h) {
+ const expression = shiftedX(h);
+ const factor = h ? '('+expression+')' : expression;
+ const sign = k<0 ? ' − ' : ' + ';
+ const fraction = Math.abs(k)+'/'+factor;
+ return {expression,factor,sign,fraction};
+}
+function domainExpression(k,h=0) {
+ const {expression,sign,fraction} = domainTerms(k,h);
+ return expression+sign+fraction;
+}
+function domainRoots(k,h=0) { return k<0 ? [h-Math.sqrt(-k),h+Math.sqrt(-k)] : []; }
+// A pair of strings represents a stacked fraction. Keep each equality on its own line.
+function domainFormula(...parts) {
+ const math = name=>document.createElementNS('http://www.w3.org/1998/Math/MathML',name);
+ function token(text) {
+  const element = math(['=','·','+','−'].includes(text) ? 'mo' : 'mtext');
+  element.textContent = text;
+  return element;
+ }
+ const line = math('math');
+ line.setAttribute('display','block');
+ for (const part of parts) {
+  if (Array.isArray(part)) {
+   const fraction = math('mfrac');
+   fraction.append(token(part[0]),token(part[1]));
+   line.append(fraction);
+  } else line.append(token(part));
+ }
+ return line;
+}
+function showDomainReference(k,h) {
+ const {expression,factor,sign} = domainTerms(k,h);
+ const operator = sign.trim(), numerator = String(Math.abs(k));
+ const square = factor+'²', excluded = exampleNumber(h);
+ const roots = domainRoots(k,h);
+ const field = name=>document.getElementById('domain-'+name);
+ field('denominator').textContent = expression;
+ field('start').replaceChildren(domainFormula('y','=',expression,operator,[numerator,expression]));
+ field('unit-note').textContent = 'Ja x ≠ '+excluded+', daļa '+factor+'/'+factor+' ir 1. Reizini ar to pirmo locekli '+factor+'.';
+ field('unit').replaceChildren(domainFormula(factor,'·',[expression,expression],'=',[square,expression]));
+ field('join-note').textContent = k<0 ? 'No pirmā skaitītāja atņem otro.' : 'Saskaiti abus skaitītājus.';
+ field('joined').replaceChildren(
+  domainFormula('y','=',[square,expression],operator,[numerator,expression]),
+  domainFormula('y','=',[square+sign+numerator,expression]));
+ const step = field('factor-step');
+ const heading = document.createElement('strong');
+ step.replaceChildren(heading);
+ // Only a difference of squares factors into two real linear factors here.
+ if (k<0) {
+  const b = Math.sqrt(-k);
+  heading.textContent = 'Sadali skaitītāju reizinātājos.';
+  const identity = document.createElement('span');
+  identity.className = 'example-math';
+  identity.textContent = numerator+' = '+b+'²';
+  step.append(' Tā kā ',identity,', izmanto kvadrātu starpības formulu.',
+   domainFormula('a² − b²','=','(a − b)(a + b)'),
+   'Šeit a = '+expression+' un b = '+b+'.',
+   domainFormula('y','=',[square+' − '+b+'²',expression]),
+   domainFormula('y','=',['('+expression+' − '+b+')('+expression+' + '+b+')',expression]));
+  if (h) {
+   const factors = roots.slice().reverse().map(root=>root ? '('+shiftedX(root)+')' : 'x');
+   step.append('Vienkāršo izteiksmes iekavās.',domainFormula('y','=',[factors.join(''),expression]));
+  }
+ } else {
+  heading.textContent = 'Pārbaudi skaitītāja zīmi.';
+  step.append(' Kvadrāts '+square+' ir nulle vai pozitīvs skaitlis. Pieskaitot '+numerator+
+   ', iegūst vismaz '+numerator+'. Tāpēc skaitītājs nevar būt nulle.');
+ }
+ field('root-values').textContent = roots.length ? roots.map(exampleNumber).join(' un ') : 'Nav reālu sakņu';
+ field('excluded-value').textContent = excluded;
+ // Let the learner choose when to see the answers for each new exercise.
+ field('comparison').open = false;
+}
 function assessDomain(work) {
  const none = work.noRoots || work.answer.trim().toLocaleLowerCase('lv')==='nav reālu sakņu';
- const rootVerdict = assessAnswer(domainRoots(work.domain[1]),work.answer,none);
+ const rootVerdict = assessAnswer(domainRoots(...work.domain.slice(1)),work.answer,none);
  const rootStatus = rootVerdict.status;
- const excluded = checkedNumber(work.excluded,parseDecimal('0'));
+ const excluded = checkedNumber(work.excluded,parseDecimal(String(work.domain[2] ?? 0)));
  const excludedOK = excluded === true;
  const hasError = excluded === false || rootStatus === 'incorrect';
  const rootsOK = rootStatus==='correct';
@@ -4680,7 +5334,7 @@ function assessDomain(work) {
  const status = rootsOK && excludedOK ? 'correct' :
   rootStatus==='empty' || !work.excluded.trim() ? 'empty' : 'incorrect';
  const hint = rootsOK ? 'Saknes ir pareizas. Pārbaudi izslēgto x vērtību.' :
-  excludedOK ? 'Izslēgtā x vērtība ir pareiza. Pārbaudi saknes.' : 'Pārbaudi saknes un izslēgto x vērtību.';
+  excludedOK ? 'Izslēgtā x vērtība ir pareiza. Pārbaudi saknes.' : 'Vispirms pārbaudi, pie kura x saucējs ir nulle.';
  return {status, rootsOK, excludedOK, hasError, hint:status==='correct' ? undefined : hint};
 }
 function syncDomainFeedback(work, scroll=false) {
@@ -4694,30 +5348,84 @@ function toggleSlant() {
  document.getElementById('slant-line').setAttribute('visibility',show?'visible':'hidden');
  document.getElementById('slant-note').hidden = !show;
 }
-function drawDomainGraph(k) {
- const path = [];
- // Start a separate SVG path on each side of the zero denominator.
- for (const sign of [-1,1]) for (let i=1;i<=200;i++) {
-  const x = sign*i*practiceXUnit/50;
-  path.push((i===1?'M':'L')+practiceX(x)+' '+practiceY(x+k/x));
+function drawDomainGraph(k,h=0) {
+ const path = [], edge = 4*practiceXUnit;
+ for (const sign of [-1,1]) for (let i=1;i<=320;i++) {
+  const u = (sign*edge-h)*i/320;
+  path.push((i===1?'M':'L')+practiceX(h+u)+' '+practiceY(u+k/u));
  }
  document.getElementById('practice-curve').setAttribute('d',path.join(' '));
- document.getElementById('slant-line').setAttribute('d','M'+practiceX(-4*practiceXUnit)+' '+practiceY(-4*practiceXUnit)+' L'+practiceX(4*practiceXUnit)+' '+practiceY(4*practiceXUnit));
+ document.getElementById('slant-line').setAttribute('d','M'+practiceX(-edge)+' '+practiceY(-edge-h)+' L'+practiceX(edge)+' '+practiceY(edge-h));
+ const {expression,fraction} = domainTerms(k,h);
+ asymptoteSwitch.parentElement.lastChild.textContent = ' Rādīt slīpo asimptotu y = '+expression;
+ document.getElementById('slant-note').textContent = 'Jo tālāk x ir no '+exampleNumber(h)+', jo tuvāk nullei ir daļas '+fraction+' vērtība. Grafiks tuvojas taisnei y = '+expression+'.';
+ const marks = document.getElementById('given-point');
+ marks.append(svgElement('line',{x1:practiceX(h),x2:practiceX(h),y1:18,y2:practiceY(-edge),
+   stroke:'var(--hyperbola)','stroke-width':3,'stroke-dasharray':'7 5'}));
+ for (const x of domainRoots(k,h)) marks.append(svgElement('circle',{cx:practiceX(x),cy:practiceY(0),r:6,fill:'var(--hyperbola)'}));
 }
-function domainSteps(k) {
- const term = k<0?' − '+Math.abs(k):' + '+k;
- const lines = ['Ar nulli dalīt nevar, tāpēc x ≠ 0.',
-  'Saknēs y = 0, tātad '+domainExpression(k)+' = 0. Reizinot abas puses ar x, iegūst x²'+term+' = 0.'];
- const roots = domainRoots(k);
- if (roots.length) {
-  lines.push('Tātad x = '+roots.map(exampleNumber).join(' vai ')+'.');
-  for (const x of roots) {
-   const value = exampleNumber(x), divisor = x<0?'('+value+')':value;
-   lines.push('f('+value+') = '+value+term+'/'+divisor+' = '+value+(k/x<0?' − ':' + ')+exampleNumber(Math.abs(k/x))+' = 0.');
-   drawExamplePoint(practiceMarks,practiceX(x),practiceY(0),'('+value+'; 0)',{dx:0,dy:-10,anchor:'middle'});
+function domainSteps(k,h=0) {
+ const {expression,factor,sign,fraction} = domainTerms(k,h);
+ const numerator = Math.abs(k), excluded = exampleNumber(h);
+ const steps = document.createDocumentFragment();
+ function step(title,...lines) {
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  steps.append(heading);
+  for (const line of lines) {
+   const row = document.createElement('span');
+   // Keep each fraction together when a long equation wraps on a phone.
+   if (Array.isArray(line)) {
+    for (const part of line) {
+     const group = document.createElement('span');
+     group.textContent = part;
+     if (row.hasChildNodes()) row.append(' ');
+     row.append(group);
+    }
+   } else row.textContent = line;
+   steps.append(row);
   }
- } else lines.push('Iegūstam x² = '+exampleNumber(-k)+'. Reāla skaitļa kvadrāts nevar būt negatīvs, tāpēc reālu sakņu nav.');
- return lines.join('\n');
+ }
+ step('1. Pārbaudi saucēju.',
+  h ? expression+' = 0, ja x = '+excluded+'.' : 'Daļas '+fraction+' saucējs ir x.',
+  'Ar nulli dalīt nedrīkst, tāpēc x ≠ '+excluded+'.');
+ step('2. Atrodi, kad y = 0.',domainExpression(k,h)+' = 0');
+ // The excluded value was removed above, so dividing the factor by itself gives 1.
+ step('3. Reizini abas puses ar '+factor+'.',
+  [factor+' · '+factor,sign.trim()+' '+factor+' · ('+fraction+')','= 0 · '+factor],
+  factor+' · '+factor+' = '+factor+'²',
+  'Ja skaitlis nav nulle, dalot to ar sevi, iegūst 1.',
+  [factor+' · ('+fraction+')','= '+numerator+' · ('+factor+'/'+factor+')','= '+numerator+' · 1 = '+numerator],
+  '0 · '+factor+' = 0');
+ const roots = domainRoots(k,h);
+ const equations = [factor+'²'+sign+numerator+' = 0',factor+'² = '+exampleNumber(-k)];
+ if (roots.length) {
+  const distance = Math.sqrt(-k);
+  equations.push(expression+' = −'+distance+' vai '+expression+' = '+distance);
+  if (h) {
+   equations.push('x = '+excluded+' − '+distance+' = '+exampleNumber(roots[0]),
+    'x = '+excluded+' + '+distance+' = '+exampleNumber(roots[1]));
+  }
+  step('4. Atrisini vienādojumu.',...equations);
+  const checks = [];
+  for (const x of roots) {
+   const value = exampleNumber(x), difference = exampleNumber(x-h);
+   const divisor = x<h ? '('+difference+')' : difference;
+   const substituted = expression.replace('x',value);
+   const check = [];
+   if (h) check.push('y = '+substituted+' − '+numerator+'/('+substituted+')');
+   check.push((h ? '= ' : 'y = ')+difference+' − '+numerator+'/'+divisor);
+   check.push('= '+difference+(x<h?' + ':' − ')+distance+' = 0');
+   checks.push('Pie x = '+value+' iegūst',check);
+   practiceMarks.append(svgElement('text',{x:practiceX(x)-6,y:practiceY(0)-15,'text-anchor':'end',fill:'var(--text)',
+    'paint-order':'stroke',stroke:'var(--plot)','stroke-width':4},value));
+  }
+  step('5. Pārbaudi sākotnējā formulā.',...checks);
+ } else {
+  step('4. Vai vienādojumam ir reālas saknes?',...equations,
+   'Reāla skaitļa kvadrāts nevar būt negatīvs, tāpēc reālu sakņu nav.');
+ }
+ return steps;
 }
 
 const initialPowers = [[8],[-4],[12],[-8]];
@@ -4830,11 +5538,10 @@ function powerSteps(k) {
 let series = rootsSeries;
 const practiceType = document.getElementById('practice-type');
 function taskData(work) {
+ if (storyKey(work)) return [storyKey(work),...storyData(work)];
  if (work.running === 'week') return ['week',trainingWeek(work.weekVariant).id];
  if (work.running) return [work.running];
- if (work.tile) return ['tile'];
- if (work.trip) return ['trip'];
- if (work.printer) return ['printer'];
+
  if (work.polynomial) {
    if (work.polynomial.lesson) return ['polynomial', work.polynomial.lesson];
    const {coefficients, candidates, x} = work.polynomial;
@@ -4947,21 +5654,31 @@ const integerEquationKeys = new Set(simplerPools[1].map(item => equationKey(item
 // Reuse the integer-root exercises. Keep both outer intervals visible on the graph.
 const symmetryPool = simplerPools[1].filter(({rootCase,equation:[a,b,c]}) =>
   rootCase === -1 && [4,-4].every(x => a*x*x+b*x+c !== 0)).map(({equation}) => ['symmetry', ...equation]);
-const initialSymmetry = [[1,-3,2],[-1,3,-2],[1,0,-1],[-1,0,1]].map(c => ['symmetry', ...c]);
+// The opposite curve is available separately. Each slot has a different root pair.
+const initialSymmetry = [[1,-3,2],[-1,0,1],[1,1,-6],[-1,-3,-2]].map(c => ['symmetry', ...c]);
+// Wider roots for the classroom comparison, in addition to the original pool.
+symmetryPool.push(['symmetry',1,1,-6],['symmetry',-1,-1,6]);
 const symmetrySeries = {set:initialSymmetry, solved:new Set()};
 function validSymmetry(data) {
-  return Array.isArray(data) && data.length === 4 && symmetryPool.some(item => sameEquation(item,data));
+  return Array.isArray(data) && data.length === 4 && data[0]==='symmetry' && data.slice(1).every(Number.isInteger) && symmetryPool.some(item => sameEquation(item,data) || item.slice(1).every((n,i)=>n===-data[i+1]));
 }
-function newSymmetrySet() {
-  const available = symmetryPool.filter(task => !symmetrySeries.set.some(old => sameEquation(old,task)));
+// Keep the last two sets out of the draw, even across a reload.
+function balancedSet(target, pool, random = Math.random) {
+  // Treat opposite curves as one comparison, even though their signs differ.
+  const key = row=>row.slice(1).map(n=>n*Math.sign(row[1])).join(',');
+  const recent = [...target.set,...(target.previous || [])].map(key);
+  const available = pool.filter(task => !recent.includes(key(task)));
   const signs = [-1,-1,1,1];
+  target.previous = target.set;
   return Array.from({length:4}, () => {
-    const opening = drawItem(signs);
-    const candidates = available.filter(task => Math.sign(task[1]) === opening);
-    const chosen = drawItem(candidates);
-    available.splice(available.indexOf(chosen),1);
+    const sign = drawItem(signs,random);
+    const chosen = drawItem(available.filter(task => Math.sign(task[1]) === sign),random);
+    for (let i=available.length-1;i>=0;i--) if (key(available[i])===key(chosen)) available.splice(i,1);
     return chosen;
   });
+}
+function newSymmetrySet(random) {
+  return balancedSet(symmetrySeries,symmetryPool,random);
 }
 function fitsLevel(equation, level) {
   if (level === 3 || firstIntegerSet.some(c => sameEquation(c, equation))) return true;
@@ -5017,6 +5734,8 @@ function newExerciseSet() {
   } else {
     series.set = series === symmetrySeries ? newSymmetrySet() : series === domainSeries ? newDomainSet() : series === powerSeries ? newPowers() : newPoints();
   }
+  // A repeated equation in a later group starts with an empty draft.
+  if (series === symmetrySeries || series === domainSeries) series.batchId = makeId();
   series.solved.clear();
   startExercise(series.set[0]);
 }
@@ -5299,7 +6018,40 @@ const polynomialExercise = (() => {
   [[1,1,0,0], [-1,0]], [[-1,-1,0,0], [-1,0]],
   [[1,-1,0,0], [0,1]], [[-1,1,0,0], [0,1]]
  ];
+ // Preserve all eight legacy offsets in each catalogue. New sets use exact data keys.
+ function expand(roots) {
+  return roots.reduce((p,r)=>[...p,0].map((v,i)=>v-r*(p[i-1] || 0)),[1]);
+ }
+ const triples = [[-2,-1,0],[-2,0,1],[-1,0,2],[0,1,2],[-2,-1,1],[-2,1,2],
+  [-2,-2,1],[-1,2,2],[-1,-1,0],[-1,0,0],[0,0,1],[0,1,1]];
+ for (const roots of triples) {
+  const candidates = [...new Set(roots)];
+  for (const x of [-2,-1,0,1,2]) if (candidates.length<4 && !candidates.includes(x)) candidates.push(x);
+  rootCatalogue.push([expand(roots),candidates.sort((a,b)=>a-b)]);
+ }
+ for (const [a,b] of [[-1,1],[-2,0],[0,2],[-2,2],[-1,0],[0,1]]) {
+  behaviorCatalogue.push([expand([a,b]),[a,b]],[expand([a,a,b,b]),[a,b]]);
+ }
  const catalogues = {value:catalogue, roots:rootCatalogue, behavior:behaviorCatalogue, multiplicity:[polynomialMultiplicity.task], construction:[polynomialConstruction.task]};
+ const pools = {roots:[0,5,2,3],behavior:[0,2,4,6]};
+ for (const ids of Object.values(pools)) ids.push(...triples.map((_,i)=>8+i));
+ const keyOf = (kind,id) => JSON.stringify(catalogues[kind][id]);
+ const idFor = (kind,key) => catalogues[kind].findIndex(row=>JSON.stringify(row)===key);
+ // A cycle contains exactly sixteen cases. At the boundary, both prior groups
+ // remain excluded. Every remaining case is eligible by the third draw.
+ function nextGroup(kind,state,random=Math.random) {
+  const pool = pools[kind];
+  const canonical = id => id<8 ? (kind==='behavior' ? id-id%2 : [0,5,2,3,0,5,6,3][id]) : id;
+  const recent = state.set.map(canonical);
+  const used = state.used || recent;
+  const cycle = used.length>=16 || new Set(used).size!==used.length || used.some(id=>!pool.includes(id)) ? [] : used;
+  const blocked = new Set([...cycle,...recent,...(state.previous||[])]);
+  const available = pool.filter(id=>!blocked.has(id));
+  const set = Array.from({length:4},()=>drawItem(available,random));
+  return {...fresh(set),previous:recent,used:[...cycle,...set]};
+ }
+ const reflect = document.getElementById('poly-reflect');
+ const inspector = document.getElementById('poly-inspect');
  const predictions = document.getElementById('poly-predictions');
  const predictionLabels = {cross:'Šķērso asi', touch:'Pieskaras asij un paliek tajā pašā pusē'};
  const type = document.getElementById('poly-type');
@@ -5319,11 +6071,23 @@ const polynomialExercise = (() => {
  const worked = document.getElementById('poly-worked');
  const points = document.getElementById('poly-points');
  const graph = panel.querySelector('svg');
+ const gridControls = document.getElementById('poly-grid-controls');
+ const showGrid = document.getElementById('poly-show-grid');
+ const fineGrid = document.getElementById('poly-fine-grid');
+ const gridLines = document.getElementById('poly-grid');
+ // Only change line visibility. Keep the selected point, answers and open steps intact.
+ function updateRootGrid() {
+  const visible = gridControls.hidden || showGrid.checked;
+  gridLines.setAttribute('visibility',visible ? 'visible' : 'hidden');
+  fineGrid.disabled = !visible;
+  gridLines.classList.toggle('show-fine',fineGrid.checked);
+ }
+ gridControls.addEventListener('change',updateRootGrid);
  let mode = null;
  let kind = 'value';
  let sets = initialSets();
  function initialSets() {
-  return {value:fresh([0,1,2,3]), roots:fresh([0,1,2,3]), behavior:fresh([0,1,2,3]), multiplicity:fresh([0]), construction:fresh([0])};
+  return {value:fresh([0,1,2,3]), roots:fresh(pools.roots.slice(0,4)), behavior:fresh(pools.behavior.slice(0,4)), multiplicity:fresh([0]), construction:fresh([0])};
  }
  let state = sets[kind];
 
@@ -5333,10 +6097,23 @@ const polynomialExercise = (() => {
  function save() {
   state.view = mode;
   state.explorer = explorerPolynomial.map(({n,e}) => n.toString() + 'e' + e);
-  try { localStorage.setItem(learningPrefix + 'polynomial', JSON.stringify({kind, sets})); }
+  const stored = {...sets};
+  for (const k of Object.keys(pools)) {
+   const group = stored[k] = {...sets[k],version:1};
+   for (const field of ['set','previous','used']) if (group[field]) group[field] = group[field].map(id=>keyOf(k,id));
+  }
+  try { localStorage.setItem(learningPrefix + 'polynomial', JSON.stringify({kind, sets:stored})); }
   catch { storageWarning.textContent = 'Neizdevās saglabāt polinoma vingrinājumus šajā pārlūkā.'; }
  }
- function restoreSet(s, catalogueSize) {
+ function restoreSet(s, catalogueSize, k) {
+   if (pools[k] && s?.version===1) {
+    for (const field of ['set','previous','used']) if (s[field]) {
+     if (!Array.isArray(s[field]) || s[field].length>16) return;
+     s[field] = s[field].map(key=>idFor(k,key));
+     if (s[field].includes(-1)) return;
+    }
+    if (s.previous && s.previous.length!==4 || s.used && (s.used.length%4 || !s.set.every(id=>s.used.includes(id)))) return;
+   } else if (pools[k] && s && (s.version!==undefined || s.set?.some(id=>id>=8))) return;
    const count = Math.min(4,catalogueSize);
    const slotOK = n => Number.isInteger(n) && n >= 0 && n < count;
    if (!Array.isArray(s?.set) || s.set.length !== count || new Set(s.set).size !== count ||
@@ -5345,7 +6122,7 @@ const polynomialExercise = (() => {
        !Array.isArray(s.checked) || s.checked.length !== count || !s.checked.every(c => typeof c === 'boolean') ||
        !Array.isArray(s.solved) || !s.solved.every(slotOK) || new Set(s.solved).size !== s.solved.length) return;
    // Sets written by PR #85 have neither notebook field.
-   return {set:s.set, slot:s.slot, answers:s.answers, checked:s.checked, solved:s.solved, view:s.view, explorer:s.explorer,
+   return {set:s.set, previous:s.previous, used:s.used, reflected:Array.isArray(s.reflected)?s.reflected.slice(0,4).map(v=>v===true):[], slot:s.slot, answers:s.answers, checked:s.checked, solved:s.solved, view:s.view, explorer:s.explorer,
     savedIds:Array.isArray(s.savedIds) ? s.savedIds.slice(0,4) : [],
     hadErrors:Array.isArray(s.hadErrors) ? s.hadErrors.slice(0,4) : []};
  }
@@ -5356,7 +6133,7 @@ const polynomialExercise = (() => {
    kind = Object.hasOwn(catalogues,s.kind) ? s.kind : 'value';
    // PR #90 stored the active set at the top level and the second one under "other".
    const saved = s.sets ?? {[kind]:s, [kind === 'roots' ? 'value' : 'roots']:s.other};
-   for (const key of Object.keys(sets)) sets[key] = restoreSet(saved[key],catalogues[key].length) || sets[key];
+   for (const key of Object.keys(sets)) sets[key] = restoreSet(saved[key],catalogues[key].length,key) || sets[key];
    state = sets[kind];
   } catch { /* The lesson also works when browser storage is unavailable. */ }
  }
@@ -5381,7 +6158,7 @@ const polynomialExercise = (() => {
   if (catalogues[kind].length === 1) return catalogues[kind][0];
   if (kind !== 'value') {
    const [coefficients, candidates] = catalogues[kind][state.set[state.slot]];
-   return kind === 'behavior' ? {coefficients, candidates, behavior:true} : {coefficients, candidates};
+   return kind === 'behavior' ? {coefficients:state.reflected?.[state.slot] ? coefficients.map(n=>-n) : coefficients, candidates, behavior:true} : {coefficients, candidates};
   }
   const [coefficients, x] = catalogue[state.set[state.slot]];
   return {coefficients, x};
@@ -5460,11 +6237,14 @@ const polynomialExercise = (() => {
   catch { return 'invalid'; }
  }
  function valueSteps(coefficients, decimals, x, y) {
+  return valueParts(coefficients,decimals,x,y).join(' ') + '.';
+ }
+ function valueParts(coefficients, decimals, x, y) {
   const xText = exampleNumber(x);
   const operand = x < 0 ? '(' + xText + ')' : xText;
   const terms = coefficients.flatMap((c,i) => c ? [c * x ** (coefficients.length - 1 - i)] : []);
   const sum = terms.map((v,i) => i === 0 ? exampleNumber(v) : (v < 0 ? ' − ' : ' + ') + exampleNumber(Math.abs(v))).join('');
-  return 'f(' + xText + ') = ' + polynomialText(decimals, false, operand) + ' = ' + sum + ' = ' + exampleNumber(y) + '.';
+  return ['f(' + xText + ') = ' + polynomialText(decimals, false, operand), '= ' + sum + ' = ' + exampleNumber(y)];
  }
  function worksheetRows() {
   return sets.value.set.map(id => {
@@ -5472,6 +6252,99 @@ const polynomialExercise = (() => {
    const decimals = coefficients.map(n => parseDecimal(String(n)));
    return {prompt:'f(x) = ' + polynomialText(decimals) + ', ja x = ' + exampleNumber(x), answer:valueSteps(coefficients, decimals, x, polynomialValue(coefficients,x))};
   });
+ }
+ function rootSteps({coefficients,candidates}) {
+  const steps = document.getElementById('poly-root-steps').content.cloneNode(true);
+  const body = steps.querySelector('tbody');
+  const decimals = coefficients.map(n=>parseDecimal(String(n)));
+  // Use the same candidate order and zero test as the answer checker.
+  for (const x of candidates) {
+   const y = polynomialValue(coefficients,x);
+   const row = body.insertRow();
+   // On a narrow screen, keep the evaluated sum and its result together.
+   const [substitution,result] = valueParts(coefficients,decimals,x,y);
+   const total = document.createElement('span');
+   total.textContent = result;
+   row.insertCell().append(substitution,' ',total);
+   const verdict = document.createElement('strong');
+   verdict.dataset.root = String(y===0);
+   verdict.textContent = y===0 ? 'Ir sakne' : 'Nav sakne';
+   row.insertCell().append(verdict);
+  }
+  return steps;
+ }
+ // Inspecting a point never changes the marked checkboxes or grade.
+ function inspections(task,status) {
+  const {coefficients,candidates,behavior} = task;
+  const start = document.getElementById('poly-start'), example = document.getElementById('poly-other');
+  const classroom = document.getElementById('poly-class');
+  classroom.replaceChildren();
+  inspector.replaceChildren();
+  reflect.hidden = !behavior || !!historyAttempt || mode !== 'practice';
+  start.hidden = example.hidden = !candidates;
+  if (!candidates || mode !== 'practice') return;
+  start.textContent = behavior ? 'Pārbaudi zīmi tuvu saknei abās pusēs. Starp sakni un pārbaudes punktu nedrīkst būt cita sakne.' :
+   'Pārbaudi katru doto skaitli r. Ja f(r) = 0, tas der.';
+  example.querySelector('p').textContent = behavior ?
+   'Pie x = 5 funkcijai x² − 25 ir g(4,9) = −0,99 un g(5,1) = 1,01. Zīme mainās.' :
+   'Ja g(x) = x³ − 2x − 4, tad g(2) = 8 − 4 − 4 = 0. Tātad 2 ir sakne.';
+  function discussion(title,text) {
+   const d = document.createElement('details'), summary = document.createElement('summary');
+   summary.textContent = title;
+   d.append(summary,text);
+   classroom.append(d);
+  }
+  discussion(behavior ? 'Vai −f maina šķērsošanu? Salīdzini x² − 1 un (x² − 1)².' :
+    'Ja f(x) = −x³ + 4x un doti −2, −1, 1, 2, kura sakne sarakstā nav dota?',
+    behavior ? 'Pie ±1 pirmais grafiks šķērso asi, otrais abās vietās pieskaras. Reizinot ar −1, abas zīmes apmainās, bet secinājums saglabājas.' :
+    'Sarakstā der −2 un 2. Pie −1 iegūst −3. Trūkst 0, jo f(0) = 0. Vērtē tikai dotos kandidātus.');
+  discussion('Parādīt aprēķinu pa soļiem',behavior ? behaviorAtRoots(task).map(({root,left,right,step})=>
+    'Pie '+exampleNumber(root)+': f('+exampleNumber(root-step)+') = '+exampleNumber(left)+
+    ', f('+exampleNumber(root+step)+') = '+exampleNumber(right)+'.').join(' ') : rootSteps(task));
+  if (!['correct','incorrect'].includes(status)) return;
+  const reading = document.createElement('p');
+  reading.setAttribute('aria-live','polite');
+  const button = (label,action)=>{
+   const b = document.createElement('button');
+   b.type = 'button';
+   b.textContent = label;
+   b.addEventListener('click',action);
+   inspector.append(b);
+  };
+  if (behavior) {
+   const zoom = svgElement('svg',{viewBox:'0 0 350 280',role:'img','aria-label':'Tuvplāns ap sakni'});
+   for (const id of ['grid','axes','points']) zoom.append(svgElement('g',{id:'near-'+id,fill:'var(--axis-label)'}));
+   zoom.style.display = 'none';
+   inspector.append(zoom);
+   for (const {root,step} of behaviorAtRoots(task)) for (const d of [step/2,step/4]) {
+    const xs = [root-d,root+d], ys = xs.map(x=>polynomialValue(coefficients,x));
+    button(xs.map(exampleNumber).join(' un '),()=>{
+     zoom.style.display = '';
+     const limit = Math.max(...ys.map(Math.abs))*1.15;
+     const axes = drawExampleAxes('near',{xMin:root-d,xMax:root+d,yMin:-limit,yMax:limit,xStep:d,yStep:gridStep(limit/3),
+       separateUnits:true,xLabel:'arguments',yLabel:'f(x)'});
+     const group = zoom.querySelector('#near-points');
+     const line = svgElement('path',{fill:'none',stroke:'var(--curve)','stroke-width':2.5});
+     group.replaceChildren(line);
+     drawCurve(line,axes,coefficients);
+     for (const x of [...xs,root]) group.append(svgElement('circle',{cx:axes.plotX(x),cy:axes.plotY(polynomialValue(coefficients,x)),r:4,fill:'var(--axis)'}));
+     reading.textContent = xs.map((x,i)=>'f('+exampleNumber(x)+') = '+exampleNumber(ys[i])).join(', ')+
+      '. Zīmes: '+ys.map(y=>y<0?'−':'+').join(' un ')+'.';
+    });
+   }
+  } else {
+   for (const x of candidates) button('x = '+exampleNumber(x),()=>{
+    const y = polynomialValue(coefficients,x);
+    const label = '('+exampleNumber(x)+'; '+exampleNumber(y)+')';
+    reading.textContent = label;
+    const axes = drawExampleAxes('poly',{xMin:-3,xMax:3,yMin:Math.min(-2,y-1),yMax:Math.max(4,y+1),
+     xStep:1,yStep:1,unitGrid:true,xLabel:'arguments',yLabel:'funkcijas vērtība'});
+    drawCurve(document.getElementById('poly-curve'),axes,coefficients);
+    points.replaceChildren();
+    drawExamplePoint(points,axes.plotX(x),axes.plotY(y),label,{dx:x<0?8:-8,dy:y>0?20:-10,anchor:x<0?'start':'end'});
+   });
+  }
+  inspector.append(reading);
  }
  function render() {
   const {slot} = state;
@@ -5557,6 +6430,7 @@ const polynomialExercise = (() => {
    else detail = 'Ievieto ' + xText + ' katra x vietā formulā ' + polynomialText(decimals) + '. Vispirms aprēķini pakāpi.';
   }
   renderAnswerFeedback(feedback, status, detail);
+  inspections(current,status);
   const nextSkill = polynomialSkills[polynomialSkills.findIndex(skill => skill.exercise === type.value) + 1];
   nextLink.hidden = mode !== 'practice' || status !== 'correct' || !nextSkill;
   if (!nextLink.hidden) {
@@ -5572,6 +6446,8 @@ const polynomialExercise = (() => {
   secondCurve.removeAttribute('d');
   const showGraph = current.lesson ? status === 'correct' : mode !== 'answer' && (!current.behavior || status === 'correct');
   graph.style.display = showGraph ? '' : 'none';
+  gridControls.hidden = !showGraph || type.value !== 'roots';
+  updateRootGrid();
   if (!showGraph) return;
   const step = Math.max(2, Math.ceil((Math.abs(y) + 1) / 4));
   const reflected = current.behavior && coefficients[0] < 0;
@@ -5579,7 +6455,8 @@ const polynomialExercise = (() => {
    yMin:candidates ? (reflected ? -4 : -2) : -4*step,
    yMax:candidates ? (reflected ? 2 : 4) : 4*step, yStep:candidates ? 1 : 2*step
   };
-  const axes = drawExampleAxes('poly', {...bounds,xMin:-3,xMax:3,xStep:1,xLabel:'arguments',yLabel:'funkcijas vērtība'});
+  if (current.behavior && coefficients.length!==4) Object.assign(bounds,{yMin:-5,yMax:5});
+  const axes = drawExampleAxes('poly', {...bounds,xMin:-3,xMax:3,xStep:1,unitGrid:type.value==='roots',xLabel:'arguments',yLabel:'funkcijas vērtība'});
   drawCurve(document.getElementById('poly-curve'),axes,coefficients);
   if (constructing) {
    polynomialConstruction.showSolution(points,axes,worked,mode === 'practice');
@@ -5642,7 +6519,7 @@ const polynomialExercise = (() => {
  }
  function generate() {
   const available = catalogues[kind].map((_,i) => i).filter(i => !state.set.includes(i));
-  state = sets[kind] = fresh(Array.from({length:4}, () => drawItem(available)));
+  state = sets[kind] = pools[kind] ? nextGroup(kind,state) : fresh(Array.from({length:4}, () => drawItem(available)));
   render();
   save();
  }
@@ -5681,6 +6558,15 @@ const polynomialExercise = (() => {
   render();
   if (!written) saveStatus.textContent = storageWarning.textContent;
   renderNotebook();
+ });
+ reflect.addEventListener('click',()=>{
+  state.reflected ??= [];
+  state.reflected[state.slot] = !state.reflected[state.slot];
+  state.checked[state.slot] = false;
+  state.answers[state.slot] = '';
+  state.savedIds[state.slot] = null;
+  render();
+  save();
  });
  selector.addEventListener('change', () => {
   state.slot = selector.selectedIndex;
@@ -5728,6 +6614,7 @@ const polynomialExercise = (() => {
   graph.style.display = 'none';
  });
  function edit(value) {
+  inspector.replaceChildren();
   if (historyAttempt) {
    historyAttempt.answer = value;
    historyAttempt.status = 'idle';
@@ -5827,13 +6714,18 @@ function drawPracticeAxes() {
  const axes = document.getElementById('practice-axes');
  axes.replaceChildren();
  const maxY = 4;
- const minY = series === rootsSeries || series === symmetrySeries ? -1 : -maxY;
+ const minY = series === rootsSeries ? -1 : -maxY;
  const bottom = practiceY(minY * practiceYUnit);
  const height = bottom - 18;
  const svg = document.getElementById('practice-graph');
- svg.setAttribute('viewBox', '0 -12 568 ' + (bottom + 42));
+ svg.setAttribute('viewBox', '0 -12 568 ' + (bottom + (series === symmetrySeries ? 94 : 42)));
  for (const rect of svg.querySelectorAll('rect')) rect.setAttribute('height', height);
- drawGrid(practiceGrid,44,18,496,height,8,maxY-minY,ticksPerUnit,series===domainSeries?1:ticksPerUnit);
+ if (series===domainSeries) {
+  // Axis labels can be several units apart. Keep the two grid steps at 1 and 0.5.
+  drawGrid(practiceGrid,44,18,496,height,8*practiceXUnit,(maxY-minY)*practiceYUnit,2,2);
+ } else {
+  drawGrid(practiceGrid,44,18,496,height,8,maxY-minY,ticksPerUnit,ticksPerUnit);
+ }
  function line(x1,y1,x2,y2) {
   axes.append(svgElement('line',{x1,y1,x2,y2,stroke:'var(--axis)','stroke-width':1.4}));
  }
@@ -5847,7 +6739,7 @@ function drawPracticeAxes() {
   line(practiceX(value),practiceY(0)-3,practiceX(value),practiceY(0)+3);
   label(practiceX(value),bottom+22,exampleNumber(value),'middle');
  }
- for (let y=minY; y<=maxY; y+=series===domainSeries?2:1) {
+ for (let y=minY; y<=maxY; y++) {
   const value = y * practiceYUnit;
   line(practiceX(0)-3,practiceY(value),practiceX(0)+3,practiceY(value));
   label(36,practiceY(value)+5,exampleNumber(value),'end');
@@ -5856,9 +6748,20 @@ function drawPracticeAxes() {
  label(practiceX(0)+12,5,'y','middle');
 }
 const practiceGridSwitch = document.getElementById('practice-show-grid');
-practiceGridSwitch.addEventListener('change',() => {
+const domainFineGrid = document.getElementById('domain-fine-grid');
+function syncPracticeGrid() {
  practiceGrid.setAttribute('visibility',practiceGridSwitch.checked?'visible':'hidden');
-});
+ domainFineGrid.disabled = !practiceGridSwitch.checked;
+ practiceGrid.classList.toggle('show-fine',series===domainSeries && domainFineGrid.checked);
+ if (series===domainSeries) {
+  const step = domainFineGrid.checked ? '0,5 vienības' : '1 vienība';
+  document.getElementById('practice-scale').textContent =
+   (practiceGridSwitch.checked ? 'Režģa solis uz abām asīm ir '+step+'. ' : '')+
+   'Nolasi krustpunktus ar x asi. Pārtraukums atdala abus zarus.';
+ }
+}
+practiceGridSwitch.addEventListener('change',syncPracticeGrid);
+domainFineGrid.addEventListener('change',syncPracticeGrid);
 function drawGivenPoint(point) {
  const [x,y] = point;
  const view = {xMin:-4,xMax:4,yMin:-4,yMax:4};
@@ -6009,11 +6912,29 @@ function intervalLabels(exercise) {
   const [left,right] = [...exercise.roots].sort((a,b)=>a-b).map(exampleNumber);
   return ['x < '+left, left+' < x < '+right, 'x > '+right];
 }
+function drawSignStrip(work, result) {
+  const strip = document.getElementById('sign-strip');
+  strip.replaceChildren();
+  const roots = [...currentExercise.roots].sort((a,b)=>a-b).map(practiceX);
+  const y = practiceY(-4*practiceYUnit)+54;
+  const ends = [44,...roots,540];
+  const checked = work.status !== 'idle';
+  const signs = practiceSolution.open ? symmetrySigns(currentExercise) : work.signs;
+  for (let i=0;i<3;i++) {
+    const wrong = checked && work.signs[i] && !result.signsOK[i];
+    strip.append(svgElement('line',{x1:ends[i]+7,x2:ends[i+1]-7,y1:y+11,y2:y+11,
+      stroke:wrong?'var(--incorrect-border)':'var(--axis)','stroke-width':wrong?5:1,'stroke-dasharray':wrong?'5 3':'none'}),
+      svgElement('text',{x:(ends[i]+ends[i+1])/2,y,'text-anchor':'middle',fill:'var(--text)','font-size':21},
+        (signs[i] || '?')+(wrong && !practiceSolution.open?' !':'')));
+  }
+  for (const x of roots) strip.append(svgElement('text',{x,y:y+11,'text-anchor':'middle',fill:'var(--text)','font-size':18},'0'));
+}
 function showSymmetryFeedback(work, scroll=false) {
   const result = assessSymmetry(currentExercise,work.answer,work.signs);
   const checked = work.status !== 'idle';
   practiceAnswer.setAttribute('aria-invalid',String(checked && !result.axisOK));
-  signFields.forEach((field,i) => field.setAttribute('aria-invalid',String(checked && !result.signsOK[i])));
+  signFields.forEach((field,i) => field.setAttribute('aria-invalid',String(!!(checked && work.signs[i] && !result.signsOK[i]))));
+  drawSignStrip(work,result);
   displayVerdict(work.status,scroll,checked ? result.hint : undefined);
 }
 function explainSymmetry(exercise) {
@@ -6052,6 +6973,9 @@ function displayWork(work) {
   }
   practiceView.classList.toggle('symmetry-task',symmetry);
   signIntervals.hidden = !symmetry;
+  document.getElementById('sign-strip').replaceChildren();
+  document.getElementById('symmetry-help').replaceChildren();
+  document.getElementById('compare-sign').hidden = !symmetry;
   practiceView.classList.toggle('own-practice', !!work.own);
   document.getElementById('return-to-set').hidden = !work.own;
   document.getElementById('difficulty-label').hidden = series !== rootsSeries;
@@ -6066,6 +6990,7 @@ function displayWork(work) {
   excludedField.value = work.excluded ?? '';
   practiceAnswer.removeAttribute('aria-invalid');
   document.getElementById('slant-controls').hidden = !domain;
+  document.getElementById('domain-fine-option').hidden = !domain;
   asymptoteSwitch.checked = false;
   toggleSlant();
   document.getElementById('power-graph-controls').hidden = !powers;
@@ -6081,6 +7006,11 @@ function displayWork(work) {
   noRealRoots.parentElement.hidden = symmetry || isPoint || powers;
   for (const element of practiceView.querySelectorAll('#discriminant-practice, #vertex-practice, #practice-hint, #practice-solution h4, #practice-disc, #practice-roots')) element.hidden = symmetry || isPoint || powers || domain;
   if (symmetry) {
+    lessonHelp(document.getElementById('symmetry-help'),
+      'Ass ir pusceļā starp saknēm. Izvēlies pa vienam x katrā intervālā. Kāda ir zīme virs x ass un zem tās?',
+      'Saknēm 4 un 7 ass ir x = (4 + 7) ÷ 2 = 5,5. Pie x = 5 reizinājums (5 − 4)(5 − 7) ir negatīvs.',
+      'Salīdzini f un −f. Kāpēc ass un saknes nemainās?',
+      'Reizinot ar −1, nulle paliek nulle un viduspunkts nemainās. Visas pārējās vērtības maina zīmi. Piemēram, (x + 3)(x − 2) ass ir x = −0,5 un zīmes + − +, pretējai funkcijai − + −.');
     const [left,right] = [...currentExercise.roots].sort((a,b)=>a-b).map(exampleNumber);
     document.querySelector('.practice-prompt').textContent = 'Saknes ir '+left+' un '+right+'. Nosaki simetrijas asi un funkcijas zīmi katrā intervālā.';
     intervalLabels(currentExercise).forEach((bounds,i) => {
@@ -6114,22 +7044,23 @@ function displayWork(work) {
   practiceSolution.open = false;
   displayWorkVerdict(work);
   workStatus.textContent = '';
-  practiceXUnit = practiceYUnit = domain ? 2 : 1;
+  practiceXUnit = practiceYUnit = domain ? Math.max(2,Math.ceil((Math.sqrt(Math.abs(work.domain[1]))+Math.abs(work.domain[2]||0))/3.5)) : 1;
   if (series===rootsSeries || series===symmetrySeries) {
     const [vx,vy] = decimalVertex(currentExercise);
     const reach = Math.max(Math.abs(vx),...currentExercise.roots.map(Math.abs));
     practiceXUnit = Math.max(1, Math.ceil(reach / 3.5));
-    practiceXUnit = practiceYUnit = Math.max(practiceXUnit, Math.ceil(vy >= 0 ? vy / 3.5 : -vy));
+    practiceXUnit = practiceYUnit = Math.max(practiceXUnit, Math.ceil(vy >= 0 || symmetry ? Math.abs(vy) / 3.5 : -vy));
   }
   drawPracticeAxes();
+  syncPracticeGrid();
   const scale = document.getElementById('practice-scale');
   document.getElementById('practice-curve').setAttribute('stroke', isPoint || domain || powers ? 'var(--hyperbola)' : 'var(--curve)');
   if (domain) {
-    const k = work.domain[1];
-    practiceFormula.textContent = answerEquation.textContent = document.getElementById('domain-equation').textContent = 'y = '+domainExpression(k);
-    scale.textContent = 'Nolasi krustpunktus ar x asi. Pārtraukums atdala abus zarus.';
+    const [,k,h=0] = work.domain;
+    practiceFormula.textContent = answerEquation.textContent = document.getElementById('domain-equation').textContent = 'y = '+domainExpression(k,h);
+    showDomainReference(k,h);
     document.getElementById('given-point').replaceChildren();
-    drawDomainGraph(k);
+    drawDomainGraph(k,h);
     syncPracticeSolution();
     return;
   }
@@ -6149,7 +7080,7 @@ function displayWork(work) {
   answerEquation.textContent = expression+' = 0';
   if (symmetry) {
     answerEquation.textContent = 'y = '+expression;
-    scale.textContent = 'Viena mazā rūtiņa ir 0,2 vienības uz abām asīm.';
+    scale.textContent = 'Viena mazā rūtiņa ir '+exampleNumber(practiceXUnit/5)+' vienības uz abām asīm. Joslā zem grafika atzīmētas saknes un tavas zīmes.';
   }
   drawPracticeCurve(currentExercise);
   syncPracticeSolution();
@@ -6163,11 +7094,12 @@ function syncPracticeSolution() {
     ? (open ? 'Paslēpt aprēķinu pa soļiem' : 'Parādīt aprēķinu pa soļiem') : open ? 'Paslēpt pareizo atbildi' : 'Parādīt pareizo atbildi';
   practiceMarks.replaceChildren();
   practiceMarks.setAttribute('visibility',open?'visible':'hidden');
+  if (series === symmetrySeries) drawSignStrip(activeWork(),assessSymmetry(currentExercise,activeWork().answer,activeWork().signs));
   if (!open) {
     key.textContent = practiceDisc.textContent = practiceRoots.textContent = '';
     return;
   }
-  if (currentExercise.domain) { key.textContent = domainSteps(currentExercise.domain[1]); return; }
+  if (currentExercise.domain) { key.replaceChildren(domainSteps(...currentExercise.domain.slice(1))); return; }
   if (series === symmetrySeries) { key.textContent = explainSymmetry(currentExercise); return; }
   if (currentExercise.power) {
     key.textContent = powerSteps(currentExercise.power[0]);
@@ -6212,7 +7144,7 @@ function assessSymmetry(exercise, answer, signs) {
   const hints = ['Pārbaudi zīmi pa kreisi no abām saknēm.', 'Pārbaudi, vai starp saknēm grafiks ir virs vai zem x ass.', 'Pārbaudi zīmi pa labi no abām saknēm.'];
   const wrongSign = signsOK.findIndex((ok,i) => signs[i] && !ok);
   const incorrect = (numeric && !axisOK) || wrongSign !== -1;
-  const status = incorrect ? 'incorrect' : !answer.trim() || signs.includes('') ? 'empty' : !numeric ? 'invalid' : 'correct';
+  const status = !answer.trim() ? 'empty' : !numeric ? 'invalid' : incorrect ? 'incorrect' : signs.includes('') ? 'empty' : 'correct';
   const axisHint = axisOK ? 'Simetrijas ass ir pareiza.' : !answer.trim() ? 'Ievadi simetrijas asi.' : !numeric ? 'Ievadi asi kā skaitli.' : 'Pārbaudi abu sakņu vidējo vērtību.';
   const signHint = wrongSign >= 0 ? hints[wrongSign] : signs.includes('') ? 'Izvēlies zīmi katrā intervālā.' : '';
   return {status,axisOK,signsOK,hint:status === 'correct' ? undefined : [axisHint,signHint].filter(Boolean).join(' ')};
@@ -6603,7 +7535,8 @@ function displayVerdict(status, scroll = false, hint) {
   for (const link of practiceView.querySelectorAll('#practice-form [data-next-rational]')) {
     link.hidden = status !== 'correct' || link.dataset.nextRational !== practiceType.value;
   }
-  const message = hint || feedbackMessages[status];
+  const brief = practiceMode === 'answer' && status === 'incorrect' && (series === symmetrySeries || series === domainSeries);
+  const message = brief ? feedbackMessages[status] : hint || feedbackMessages[status];
   renderAnswerFeedback(practiceFeedback, status, message);
   if (scroll) practiceFeedback.scrollIntoView?.({block:'nearest', inline:'nearest'});
   displaySubstitution(status, scroll);
@@ -6630,6 +7563,9 @@ function makeId() {
 }
 function blankWork(values) {
   const task = Object.hasOwn(runLessons,values[0]) ? {running:values[0], predicted:false} : ['tile','printer','trip'].includes(values[0]) ? {[values[0]]:true,limitAnswer:'', ...(values[0] === 'trip' ? {limitChecked:false} : {})} : values[0] === 'symmetry' ? {symmetry:values,signs:['','','']} : validDomain(values) ? {domain:values,excluded:''} : values.length === 1 ? {power:values,values:['','','','']} : values.length === 2 ? {point:values} : {coefficients:values};
+  const batchId = task.symmetry ? symmetrySeries.batchId : task.domain ? domainSeries.batchId : undefined;
+  if (batchId) task.batchId = batchId;
+  if (storyKey(task)) task.variantV1 = values.length>1 ? values.slice(1) : lessonStream(values[0],storyPools[values[0]]).current();
   if (task.running==='week') task.weekVariant = values[1] ?? trainingWeekSequence.recent.at(-1);
   return {kind:'draft', ...task, notes:'', answer:'', noRoots:false, status:'idle', ...emptyExtras, time:Date.now()};
 }
@@ -6652,8 +7588,9 @@ function hasCheckedError(work) {
 function currentAnswerHasError(work) {
   if (work.running === 'climb' && work.checkpointChecked && checkpointVerdict(runValues(work.running,work.answer).at(-1)).status === 'incorrect') return true;
   if (work.trip && work.kind === 'saved' && work.limitChecked &&
-      assessTripLimit(work.limitAnswer).status === 'incorrect') return true;
-  if ((work.printer || work.tile) && work.limitAnswer === 'yes') return true;
+      assessTripLimit(work.limitAnswer,work.variantV1).status === 'incorrect') return true;
+  if (work.printer && work.limitAnswer === 'yes') return true;
+  if (work.tile && work.limitAnswer && work.limitAnswer !== tileLimitAnswer(storyData(work))) return true;
   if (work.point && work.quadrantsChecked && work.quadrants && work.quadrants !== hyperbolaQuadrants(pointK(work.point))) return true;
   if (work.status !== 'idle') {
     if (work.domain) return assessDomain(work).hasError;
@@ -6701,6 +7638,7 @@ function readRecord(text) {
   const r = parseStored(text, 30000);
   if (!r || !['draft','saved'].includes(r.kind)) return null;
   let ownExercise;
+  if ('variantV1' in r && (!Array.isArray(r.variantV1) || !storyPools[storyKey(r)]?.some(row=>sameEquation(row,r.variantV1)))) return null;
   if ('running' in r) {
     if ('weekVariant' in r && (r.running !== 'week' || !validTrainingWeekId(r.weekVariant))) return null;
     if (typeof r.running !== 'string' || !Object.hasOwn(runLessons,r.running) || typeof r.predicted !== 'boolean' || r.noRoots ||
@@ -6723,7 +7661,7 @@ function readRecord(text) {
         ['own','symmetry','domain','point','power','coefficients','slot'].some(key => key in r)) return null;
     if ('lesson' in task) {
       if (!['root-multiplicity-v1','roots-and-point-v1'].includes(task.lesson) || Object.keys(task).length !== 1) return null;
-    } else if (!Array.isArray(task.coefficients) || task.coefficients.length !== 4 ||
+    } else if (!Array.isArray(task.coefficients) || !(task.behavior ? [3,4,5] : [4]).includes(task.coefficients.length) ||
         !task.coefficients.every(Number.isSafeInteger) ||
         ('behavior' in task && (task.behavior !== true || !Array.isArray(task.candidates))) ||
         ('candidates' in task ? !Array.isArray(task.candidates) || task.candidates.length !== (task.behavior ? 2 : 4) ||
@@ -6754,8 +7692,8 @@ function readRecord(text) {
   // Vecajā formātā vieta 4 apzīmēja atsevišķo ģenerēto piemēru. Paturam tā koeficientus.
   if ('slot' in r && (!c || c[0] !== 1 || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > legacyInitialSet.length ||
       (r.slot < legacyInitialSet.length && !sameEquation(legacyInitialSet[r.slot], c)))) return null;
-  if (!r.polynomial && r.status !== 'idle') {
-    const verdict = r.running ? assessRun(r.running,runValues(r.running,r.answer),r.weekVariant) : r.tile ? assessTileSide(r.answer) : r.trip ? assessTripSize(r.answer) : r.printer ? assessPrinterTime(r.answer) : r.symmetry ? assessSymmetry(exerciseForWork(r),r.answer,r.signs) : r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
+  if (!r.polynomial && r.status !== 'idle' && !(r.kind==='saved' && (r.tile || r.trip || r.printer || r.running==='hill'))) {
+    const verdict = r.running ? assessRun(r.running,runValues(r.running,r.answer),r.weekVariant,r.variantV1) : r.tile ? assessTileSide(r.answer,r.variantV1) : r.trip ? assessTripSize(r.answer,r.variantV1) : r.printer ? assessPrinterTime(r.answer,r.variantV1) : r.symmetry ? assessSymmetry(exerciseForWork(r),r.answer,r.signs) : r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
     r.status = verdict.status;
   }
   // Veciem mēģinājumiem papildlauku nav. Saglabātu tekstu neapgriežam un nepārveidojam par skaitli.
@@ -6772,7 +7710,7 @@ function readRecord(text) {
     extras.quadrants = ['I un III','II un IV'].includes(r.quadrants) ? r.quadrants : '';
     extras.quadrantsChecked = r.quadrantsChecked === true;
   }
-  return {kind:r.kind, ...(r.running ? {running:r.running,predicted:r.predicted,...(r.running==='week' ? {weekVariant:trainingWeek(r.weekVariant).id} : {}),...(r.running==='climb' ? {checkpointChecked:r.checkpointChecked===true} : {})} : r.tile ? {tile:true,limitAnswer:r.limitAnswer ?? ''} : r.trip ? {trip:true,limitAnswer:r.limitAnswer,limitChecked:r.limitChecked} : r.printer ? {printer:true, limitAnswer:r.limitAnswer} : r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
+  return {kind:r.kind, ...((r.symmetry || r.domain) && /^[0-9a-f]{32}$/.test(r.batchId) ? {batchId:r.batchId} : {}), ...(r.variantV1 ? {variantV1:r.variantV1} : {}), ...(r.running ? {running:r.running,predicted:r.predicted,...(r.running==='week' ? {weekVariant:trainingWeek(r.weekVariant).id} : {}),...(r.running==='climb' ? {checkpointChecked:r.checkpointChecked===true} : {})} : r.tile ? {tile:true,limitAnswer:r.limitAnswer ?? ''} : r.trip ? {trip:true,limitAnswer:r.limitAnswer,limitChecked:r.limitChecked} : r.printer ? {printer:true, limitAnswer:r.limitAnswer} : r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
 }
 // PRACTICE_RECORDS_END
 
@@ -6811,9 +7749,14 @@ function loadNotebook() {
     const symmetrySet = pointer?.symmetrySet;
     if (Array.isArray(symmetrySet) && symmetrySet.length === 4 && symmetrySet.every(validSymmetry) &&
         new Set(symmetrySet.map(equationKey)).size === 4 && symmetrySet.some(c=>c[1]>0) && symmetrySet.some(c=>c[1]<0)) symmetrySeries.set = symmetrySet;
+    for (const [target,previous,valid] of [[symmetrySeries,pointer?.previousSymmetry,validSymmetry],[domainSeries,pointer?.previousDomain,validDomain]]) {
+      const batchId = target === symmetrySeries ? pointer?.symmetryBatchId : pointer?.domainBatchId;
+      if (typeof batchId === 'string' && /^[0-9a-f]{32}$/.test(batchId)) target.batchId = batchId;
+      if (Array.isArray(previous) && previous.length===4 && previous.every(valid)) target.previous = previous;
+    }
     const domainSet = pointer?.domainSet;
     if (Array.isArray(domainSet) && domainSet.length===4 && domainSet.every(validDomain) &&
-        new Set(domainSet.map(equationKey)).size===4 && domainSet.some(([,k])=>k===4) &&
+        new Set(domainSet.map(equationKey)).size===4 && domainSet.some(([,k])=>k>0) &&
         domainSet.some(([,k])=>k<0)) domainSeries.set = domainSet;
     const set = pointer?.powerSet;
     if (Array.isArray(set) && set.length===4 && set.every(validPower) &&
@@ -6869,6 +7812,8 @@ function persistWork() {
       trainingWeek:trainingWeekSequence, lastWeek:activeWork().running==='week' ? activeId : runningSeries.week.lastId,
       level:rootsSeries.level, seed:rootsSeries.seed, set:rootsSeries.set, solved:[...rootsSeries.solved], pointSet:pointSeries.set, pointSolved:[...pointSeries.solved],
       powerSet:powerSeries.set, powerSolved:[...powerSeries.solved], lastPower:powerSeries.lastId,
+      previousSymmetry:symmetrySeries.previous, previousDomain:domainSeries.previous,
+      symmetryBatchId:symmetrySeries.batchId, domainBatchId:domainSeries.batchId,
       symmetrySet:symmetrySeries.set, symmetrySolved:[...symmetrySeries.solved], lastSymmetry:symmetrySeries.lastId,
       domainSet:domainSeries.set, domainSolved:[...domainSeries.solved], lastDomain:domainSeries.lastId}));
     renderSetProgress();
@@ -6924,9 +7869,9 @@ function startExercise(coefficients) {
   openWork(makeId(), blankWork(coefficients));
 }
 function selectPracticeExercise() {
-  const c = series===runningSeries.week ? ['week',trainingWeekSequence.recent.at(-1)] : series.set[practiceChoice.selectedIndex];
+  const c = Object.hasOwn(storyPools,series.key) ? [series.key,...lessonStream(series.key,storyPools[series.key]).current()] : series===runningSeries.week ? ['week',trainingWeekSequence.recent.at(-1)] : series.set[practiceChoice.selectedIndex];
   // Izvēlnē atgriežoties pie uzdevuma, turpinām jaunāko iesākto melnrakstu.
-  const draft = [...records].filter(([,r]) => r.kind === 'draft' && !r.own && sameEquation(taskData(r), c))
+  const draft = [...records].filter(([,r]) => r.kind === 'draft' && !r.own && r.batchId === series.batchId && sameEquation(taskData(r), c))
     .sort((a,b) => b[1].time - a[1].time)[0];
   if (draft) openWork(...draft);
   else startExercise(c);
@@ -6988,7 +7933,7 @@ function renderNotebook() {
   for (const [id,r] of items) {
     const card = document.createElement('article');
     const title = document.createElement('h3');
-    title.textContent = (r.running || r.tile || r.printer || r.trip) ? seriesOf(r).title : r.polynomial ? polynomialExercise.title(r.polynomial) : r.symmetry ? 'Simetrijas ass un zīmju intervāli · y = '+practiceDecimalCommas(polynomialText(exerciseForWork(r).coefficients)) : r.domain ? 'y = '+domainExpression(r.domain[1]) : r.power ? powerRows.map(e=>powerText(r.power[0],e)).join(' un ') : r.point ? 'y = k/x · punkts ' + pointText(r.point) : practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
+    title.textContent = (r.running || r.tile || r.printer || r.trip) ? seriesOf(r).title : r.polynomial ? polynomialExercise.title(r.polynomial) : r.symmetry ? 'Simetrijas ass un zīmju intervāli · y = '+practiceDecimalCommas(polynomialText(exerciseForWork(r).coefficients)) : r.domain ? 'y = '+domainExpression(...r.domain.slice(1)) : r.power ? powerRows.map(e=>powerText(r.power[0],e)).join(' un ') : r.point ? 'y = k/x · punkts ' + pointText(r.point) : practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
     if (r.own) title.textContent = 'Mana formula · ' + title.textContent;
     const meta = document.createElement('p');
     meta.className = 'hint';
@@ -7003,12 +7948,15 @@ function renderNotebook() {
     if (r.polynomial?.lesson === 'root-multiplicity-v1') answer.textContent = polynomialMultiplicity.describe(r.answer);
     if (r.polynomial?.lesson === polynomialConstruction.task.lesson) answer.textContent = polynomialConstruction.describe(r.answer);
     if (r.trip && r.limitAnswer) {
-      const grade = r.limitChecked ? statusLabels[assessTripLimit(r.limitAnswer).status] : statusLabels.idle;
+      const grade = r.limitChecked ? statusLabels[assessTripLimit(r.limitAnswer,r.variantV1).status] : statusLabels.idle;
       answer.textContent += ' · Mazākā grupa: ' + r.limitAnswer + ' · ' + grade;
     }
-    if ((r.printer || r.tile) && r.limitAnswer) answer.textContent +=
-      (r.tile ? ' · Tieši 72 plāksnes? ' : ' · Kopā tieši 6 h? ') +
-      (r.limitAnswer === 'no' ? 'Nē — pareizi.' : 'Jā — nepareizi.');
+    if (storyKey(r)) title.append(' · '+storySummary(r));
+    if ((r.printer || r.tile) && r.limitAnswer) {
+      const expected = r.tile ? tileLimitAnswer(storyData(r)) : 'no';
+      answer.textContent += (r.tile ? ' · Tieši '+storyData(r)[2]+' plāksnes? ' : ' · Kopā tieši '+storyData(r)[0]+' h? ') +
+        (r.limitAnswer==='no'?'Nē':'Jā')+' — '+(r.limitAnswer===expected?'pareizi.':'nepareizi.');
+    }
     if (r.running) answer.textContent = runValues(r.running,r.answer).map((v,i)=>runLessons[r.running].fields[i]+' — '+(v || '…')).join(' · ');
     if (r.running==='week') {
       const week = trainingWeek(r.weekVariant);
@@ -7092,6 +8040,7 @@ function renderNotebook() {
   }
 }
 function resetNotebook() {
+  lessonStreams.clear();
   const wasPolynomial = polynomialExercise.visible();
   polynomialExercise.reset();
   trainingWeekSequence = initialTrainingWeekSequence();
@@ -7103,6 +8052,8 @@ function resetNotebook() {
   domainSeries.lastId = undefined;
   domainSeries.set = initialDomain;
   symmetrySeries.lastId = undefined;
+  symmetrySeries.previous = domainSeries.previous = undefined;
+  symmetrySeries.batchId = domainSeries.batchId = undefined;
   symmetrySeries.set = initialSymmetry;
   symmetrySeries.solved.clear();
   domainSeries.solved.clear();
@@ -7193,17 +8144,88 @@ function switchPracticeSeries(family) {
     selectPracticeExercise();
   }
 }
+// Each tuple is also the immutable notebook payload. Missing data means the legacy starter.
+const storyPools = {
+  // [bus, ticket, exact price, cap]
+  trip:[[120,4,10,11],[150,3,9,10],...Array.from({length:16},(_,i)=>{
+    const n = 12+i, p = 2+i%4, share = 4+i%5;
+    return [n*share,p,p+share,p+share+1];
+  })],
+  // [terrace side, tiles per row, follow-up count]
+  tile:[[6,12,72],[8,8,100],[8,10,63],[4,8,36],[6,6,48],[9,12,64],[5,10,80],[10,8,81],
+    [3,6,44],[7,10,49],[8,4,50],[6,8,100],[9,6,60],[10,10,25],[4,5,24],[5,4,16]],
+  // [first printer, together]. Every second time is integral.
+  printer:[[6,4],[8,6],[4,2],[5,4],[6,3],[8,4],[9,6],[10,5],
+    [10,8],[12,4],[12,6],[12,8],[12,9],[15,10],[16,8],[18,12]],
+  // [peak distance, curvature] for h(x) = 300 + 2qc x − c x²
+  hill:[[2,20],[3,10],...Array.from({length:7},(_,i)=>[2,5+i*2]),
+    ...[4,5,6,7,8,9,11].map(c=>[3,c])]
+};
+function storyKey(work) {
+  return work.tile ? 'tile' : work.trip ? 'trip' : work.printer ? 'printer' : work.running==='hill' ? 'hill' : null;
+}
+function storyData(work) {
+  return work.variantV1 ?? storyPools[storyKey(work)][0];
+}
+function storySummary(work) {
+  const [a,b,c,m] = storyData(work);
+  if (work.tile) return a+' × '+a+' m, '+b*b+' plāksnes';
+  if (work.trip) return a+' € + '+b+' € katram, cena '+c+' €, robeža '+m+' €';
+  if (work.printer) return 'Pirmais '+a+' h, kopā '+b+' h';
+  return 'h(x) = 300 + '+2*a*b+'x − '+b+'x²';
+}
+function newStoryControls(key,panel,anchor) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'work-button';
+  button.id = key+'-new';
+  button.textContent = 'Jauns uzdevums';
+  button.addEventListener('click',()=>{
+    const row = lessonStream(key,storyPools[key]).next();
+    series.solved.clear();
+    startExercise([key,...row]);
+    series.input.focus();
+  });
+  const help = document.createElement('div');
+  help.id = key+'-help';
+  anchor.before(button,help);
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'work-button';
+  retry.textContent = 'Mēģināt vēlreiz';
+  retry.addEventListener('click',()=>{
+    startExercise(taskData(activeWork()));
+    series.input.focus();
+  });
+  panel.append(retry);
+  return help;
+}
+function setSteps(key,lines) {
+  document.getElementById(key+'-steps').replaceChildren(...lines.map(text=>{
+    const li = document.createElement('li');
+    li.textContent = text;
+    return li;
+  }));
+}
 // Story exercises use the same check, edit and notebook snapshot flow.
-function bindRationalPractice({key, title, inputId, assess, draw, showLimit}) {
+function bindRationalPractice({key, title, inputId, describe, assess, draw, showLimit}) {
   const part = name => document.getElementById(key+'-'+name);
   const panel = part('practice'), input = document.getElementById(inputId);
   const limit = part('limit'), numericLimit = limit instanceof HTMLInputElement;
   const saveStatus = part('save-status');
   const blankLimit = !limit ? {} : numericLimit ? {limitAnswer:'',limitChecked:false} : {limitAnswer:''};
 
+  const help = newStoryControls(key,panel,input.form);
+  let displayed;
   function render(work) {
+    const row = storyData(work);
+    help.hidden = practiceMode !== 'practice';
+    if (displayed!==row) {
+      describe(row,panel,help);
+      displayed = row;
+    }
     input.value = work.answer;
-    const result = work.status === 'idle' ? {status:'idle'} : assess(work.answer);
+    const result = work.status === 'idle' ? {status:'idle'} : assess(work.answer,row);
     const detail = result.status === 'incorrect' && practiceMode === 'answer' ? '' : result.hint;
     renderAnswerFeedback(part('feedback'),result.status,detail);
     part('result').hidden = result.status !== 'correct';
@@ -7212,9 +8234,9 @@ function bindRationalPractice({key, title, inputId, assess, draw, showLimit}) {
     saveStatus.textContent = '';
     if (limit) {
       limit.value = work.limitAnswer;
-      showLimit(work.limitAnswer,work.limitChecked);
+      showLimit(work.limitAnswer,work.limitChecked,row);
     }
-    if (result.status === 'correct') draw();
+    if (result.status === 'correct') draw(row);
   }
   input.addEventListener('input', () => {
     updateDraft({answer:input.value,status:'idle',...blankLimit});
@@ -7222,7 +8244,7 @@ function bindRationalPractice({key, title, inputId, assess, draw, showLimit}) {
   });
   input.form.addEventListener('submit', event => {
     event.preventDefault();
-    updateDraft({answer:input.value,status:assess(input.value).status});
+    updateDraft({answer:input.value,status:assess(input.value,storyData(activeWork())).status});
     render(activeWork());
     learningAnalytics?.action('check-answer');
   });
@@ -7234,7 +8256,7 @@ function bindRationalPractice({key, title, inputId, assess, draw, showLimit}) {
   limit?.form.addEventListener('submit', event => {
     event.preventDefault();
     updateDraft({limitAnswer:limit.value,...(numericLimit ? {limitChecked:true} : {})});
-    showLimit(limit.value,true);
+    showLimit(limit.value,true,storyData(activeWork()));
   });
   part('save').addEventListener('click', () => {
     saveAttempt();
@@ -7243,14 +8265,116 @@ function bindRationalPractice({key, title, inputId, assess, draw, showLimit}) {
   return {key,title,panel,input,render,set:[[key]],solved:new Set()};
 }
 // Invert the shared rate model: x = first × together / (first − together).
-const secondPrinterHours = 6 * 4 / (6 - 4);
-function assessPrinterTime(answer) {
+function printerTime([a,T]) { return a*T/(a-T); }
+function describePrinter(row,panel,help) {
+  const [a,T] = row, b = printerTime(row);
+  panel.querySelector('p').textContent = 'Pirmais printeris viens pats izdrukā pasūtījumu '+a+' stundās. Abi kopā to pabeidz '+T+' stundās. Cik stundās darbu paveiks otrais printeris viens pats?';
+  panel.querySelector('label[for=printer-limit]').textContent = 'Vai abi kopā varētu pabeigt darbu tieši '+a+' stundās, ja arī otrais drukā ar pozitīvu ātrumu?';
+  const lines = ['Stundā abi paveic 1/'+T+' darba, pirmais — 1/'+a+'.',
+    'Otrais paveic 1/'+T+' − 1/'+a+' = 1/'+b+' darba stundā. Tātad vajag '+b+' h.'];
+  setSteps('printer',lines);
+  help.replaceChildren(document.getElementById('printer-guide').content.cloneNode(true));
+  explainPrinterRates(row,help);
+  setupPrinterPreview(row,help);
+  panel.querySelector('#printer-result .formula').textContent = 'y = '+a+'x/(x + '+a+'), x > 0';
+  panel.querySelector('#printer-reading').textContent = 'Punkts ('+b+'; '+T+') rāda otrā printera laiku '+b+' h un koplaiku '+T+' h.';
+  document.getElementById('printer-rates').replaceChildren(...[a,b].map((time,i)=>{
+    const label = document.createElement('label'), bar = document.createElement('progress');
+    bar.max = 1/T;
+    bar.value = 1/time;
+    label.append((i?'Otrais':'Pirmais')+' · 1/'+time+' darba stundā ',bar);
+    return label;
+  }));
+}
+function explainPrinterRates([first,together],help) {
+  const second = printerTime([first,together]);
+  // All exercise times are whole hours. Start with the smallest shared denominator.
+  let common = first;
+  while (common%together) common += first;
+  const bothParts = common/together, firstParts = common/first;
+  const values = {
+    first, firstTime:first+' h', bothTime:together+' h', firstRate:'1/'+first, bothRate:'1/'+together,
+    common:'Mazākais pozitīvais veselais skaitlis, kas dalās gan ar '+together+', gan ar '+first+', ir '+common+'.',
+    check:'Ja otrais viens pats drukā '+second+' h, tad '+together+' stundās pirmais izdrukā '+together+'/'+first+
+      ' un otrais '+together+'/'+second+' no pasūtījuma. Kopā iegūst visu pasūtījumu.',
+    equal:'Ja katram atsevišķi vajag '+first+' h, tad kopā vajag '+exampleNumber(first/2)+' h.'
+  };
+  for (const field of help.querySelectorAll('[data-print]')) field.textContent = values[field.dataset.print];
+  // Use the same stacked fractions as the rational-function reference card.
+  const formula = (id,...parts)=>help.querySelector('#printer-'+id).append(domainFormula(...parts));
+  formula('equation',[1,first],'+',[1,'x'],'=',[1,together]);
+  formula('example-rate',[1,3],'−',[1,12],'=',[3,12],'=',[1,4]);
+  formula('difference',[1,'x'],'=',[1,together],'−',[1,first]);
+  for (const time of [together,first]) {
+    const multiplier = common/time;
+    if (multiplier>1) formula('conversion',[1,time],'=',['1 · '+multiplier,time+' · '+multiplier],'=',[multiplier,common]);
+  }
+  const difference = bothParts-firstParts;
+  formula('rate',[1,'x'],'=',[bothParts,common],'−',[firstParts,common],'=',[difference,common]);
+  if (difference>1) formula('rate',[difference,common],'=',[1,second]);
+  formula('duration','x','=','1','÷',[1,second],'=',second+' h');
+  formula('check-rate',[together,first],'+',[together,second],'=','1');
+  formula('graph-rates',[1,'y'],'=',[1,first],'+',[1,'x']);
+  const denominator = first+'x';
+  formula('graph-sum',['x',denominator],'+',[first,denominator],'=',['x + '+first,denominator]);
+  formula('graph-time','y','=',[denominator,'x + '+first]);
+}
+function setupPrinterPreview(row,help) {
+  const [first,together] = row, answer = printerTime(row);
+  const start = first===answer ? first/2 : first;
+  const svg = help.querySelector('#printer-preview svg');
+  const slider = help.querySelector('#printer-count'), marker = help.querySelector('#printer-selection');
+  const reveal = help.querySelector('#printer-show-solution');
+  const xStep = Math.ceil(Math.max(2*first,1.35*answer)/5);
+  const axes = drawExampleAxes('printer-preview',{...rationalStories.printers.axes,separateUnits:true,
+    xStep,xMax:xStep*5,yMax:first+1,yStep:Math.ceil(first/6)});
+  const {plotX,plotY,xMax} = axes;
+  slider.max = String(xMax);
+  drawPrinterCurve(help.querySelector('#printer-preview-curve'),axes,first);
+  help.querySelector('#printer-preview-grid').append(svgElement('line',{
+    x1:plotX(0),x2:plotX(xMax),y1:plotY(together),y2:plotY(together),
+    stroke:'var(--hyperbola)','stroke-width':2,'stroke-dasharray':'6 4'}));
+  function select(hours) {
+    slider.value = String(hours);
+    const x = slider.valueAsNumber, y = first*x/(first+x);
+    const px = plotX(x), py = plotY(y), solved = x===answer;
+    const rounded = Number(y.toFixed(2));
+    const xText = exampleNumber(x), yText = exampleNumber(rounded);
+    marker.replaceChildren(svgElement('line',{x1:px,x2:px,y1:py,y2:plotY(0),
+      stroke:'var(--point-blue)','stroke-width':1.5,'stroke-dasharray':'3 3'}));
+    // Keep the label on the clear side of the rising curve, inside the plot.
+    const left = px>=plotX(xMax/2), nearBottom = py>plotY(0)-30;
+    let labelY = left ? py-14 : Math.min(py+23,plotY(0)-7);
+    const targetY = plotY(together);
+    if (labelY>targetY-6 && labelY<targetY+19) labelY = left ? targetY-6 : targetY+19;
+    drawExamplePoint(marker,px,py,'('+xText+'; '+yText+')',
+      {dx:left?-9:nearBottom?26:9,dy:labelY-py,anchor:left?'end':'start'});
+    help.querySelector('#printer-count-label').textContent = xText+' h';
+    slider.setAttribute('aria-valuetext',xText+' h');
+    const sign = y===rounded ? ' = ' : ' ≈ ';
+    help.querySelector('#printer-total').textContent =
+      'Abi kopā · y'+sign+yText+' h\n'+first+' · '+xText+' ÷ ('+xText+' + '+first+')'+sign+yText+' h'+
+      (solved?'\nLai abi darbu paveiktu '+together+' stundās, otrajam vienam pašam vajag '+answer+' h.':'');
+    reveal.textContent = solved ? 'Atgriezties pie sākuma punkta' : 'Parādīt risinājumu grafikā';
+  }
+  // Taps and keyboard input share the same half-hour steps. Neither submits the form.
+  svg.addEventListener('click',event=>{
+    const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    if (point.x<plotX(0) || point.x>plotX(xMax) || point.y<plotY(axes.yMax) || point.y>plotY(0)) return;
+    select((point.x-plotX(0))/(plotX(1)-plotX(0)));
+  });
+  slider.addEventListener('input',()=>select(slider.valueAsNumber));
+  reveal.addEventListener('click',()=>select(slider.valueAsNumber===answer?start:answer));
+  select(start);
+}
+function assessPrinterTime(answer,row=storyPools.printer[0]) {
+  const [a,T] = row, secondPrinterHours = printerTime(row);
   if (!answer.trim()) return {status:'empty', hint:'Ievadi stundu skaitu.'};
   try {
     const hours = parsePracticeNumber(answer);
     if (practiceNumberEquals(hours, parseDecimal(String(secondPrinterHours)))) return {status:'correct'};
-    const hint = practiceNumberEquals(hours, parseDecimal('2'))
-      ? 'Ja otrais printeris viens pats pabeigtu darbu 2 stundās, vai ar pirmā printera palīdzību tam būtu vajadzīgas 4 stundas?'
+    const hint = practiceNumberEquals(hours, parseDecimal(String(a-T)))
+      ? 'Ja otrais printeris viens pats pabeigtu darbu '+(a-T)+' stundās, vai kopā vajadzētu '+T+' h? Atņem darba daļas stundā: 1/'+T+' − 1/'+a+'.'
       : 'Salīdzini, cik daudz darba vienā stundā paveic abi printeri un cik paveic pirmais viens pats.';
     return {status:'incorrect', hint};
   } catch {
@@ -7258,37 +8382,132 @@ function assessPrinterTime(answer) {
   }
 }
 
-function drawPrinterPractice() {
+function drawPrinterPractice(row) {
+  const [a,T] = row, x = printerTime(row), xMax = 2*x;
   const axes = drawExampleAxes('printer', {...rationalStories.printers.axes,
-    xMax:24, yMax:7, xStep:6, yStep:2});
+    separateUnits:true,xMax, yMax:a+2, xStep:Math.ceil(xMax/5), yStep:2});
   const group = document.getElementById('printer-marks');
   group.replaceChildren();
-  drawPrinterCurve(group, axes);
+  drawPrinterCurve(group, axes,a);
   const {plotX, plotY} = axes;
-  const limit = plotY(6);
-  group.append(svgElement('line', {x1:plotX(0), x2:plotX(24), y1:limit, y2:limit,
+  const limit = plotY(a);
+  group.append(svgElement('line', {x1:plotX(0), x2:plotX(xMax), y1:limit, y2:limit,
     stroke:'var(--axis)', 'stroke-width':2, 'stroke-dasharray':'6 4'}),
-    svgElement('text', {x:plotX(24)-4, y:limit-6, 'text-anchor':'end', fill:'var(--axis-label)'}, 'y = 6'));
-  const x = secondPrinterHours, y = jointPrintingTime(x);
+    svgElement('text', {x:plotX(xMax)-4, y:limit-6, 'text-anchor':'end', fill:'var(--axis-label)'}, 'y = '+a));
+  const y = T;
   drawExamplePoint(group, plotX(x), plotY(y), '('+exampleNumber(x)+'; '+exampleNumber(y)+')', {dx:-6,dy:-10,anchor:'end'});
 }
 
-function showPrinterLimit(choice) {
+function showPrinterLimit(choice,checked,[a]=storyPools.printer[0]) {
   const feedback = document.getElementById('printer-limit-feedback');
   if (!choice) { feedback.textContent = ''; return; }
   const status = choice === 'no' ? 'correct' : 'incorrect';
   renderAnswerFeedback(feedback, status);
   if (practiceMode === 'practice') feedback.append(' ', choice === 'no'
-    ? 'Jebkurš otrā printera paveiktais darbs saīsina kopējo laiku. Jo lēnāks ir otrais printeris, jo tuvāk kopējais laiks ir 6 stundām. Taisne y = 6 ir horizontāla asimptota.'
+    ? 'Jebkurš otrā printera paveiktais darbs saīsina kopējo laiku. Jo lēnāks ir otrais printeris, jo tuvāk kopējais laiks ir '+a+' stundām. Taisne y = '+a+' ir horizontāla asimptota.'
     : 'Padomā, vai pirmajam printerim vēl jāizdrukā viss pasūtījums, ja daļu drukā otrs.');
 }
 const printerSeries = bindRationalPractice({
-  key:'printer', title:'Cik ātram jābūt otrajam printerim?', inputId:'printer-hours',
-  assess:assessPrinterTime, draw:drawPrinterPractice, showLimit:showPrinterLimit
+  key:'printer', title:'Cik stundās darbu paveiks otrais printeris?', inputId:'printer-hours',
+  describe:describePrinter, assess:assessPrinterTime, draw:drawPrinterPractice, showLimit:showPrinterLimit
 });
-const tripExactGroup = tripBusCost / (10 - tripTicketPrice);
-// x(11 − 4) must cover the whole bus. Round the group size up, never the price.
-const tripMinimumGroup = Math.ceil(tripBusCost / (11 - tripTicketPrice));
+// Count people using integer costs. Only the displayed price is rounded.
+function tripGroups([bus,ticket,cost,cap]) {
+  return [bus/(cost-ticket),Math.ceil(bus/(cap-ticket))];
+}
+function tripCalculation([bus,ticket],count) {
+  const exact = (bus*100)%count === 0;
+  const price = (bus/count+ticket).toFixed(2).replace('.',',');
+  return bus+' ÷ '+count+' + '+ticket+(exact?' = ':' ≈ ')+price+' €';
+}
+function describeTrip(row,panel,help) {
+  const [bus,p,c,m] = row, [n,min] = tripGroups(row);
+  panel.querySelector('p').textContent = 'Autobusa noma visai grupai maksā '+bus+' €. Šo summu skolēni sadala vienādi, un katrs vēl maksā '+p+' € par muzeja biļeti. Cik skolēniem jābrauc, lai katrs kopā maksātu tieši '+c+' €?';
+  panel.querySelector('label[for=trip-limit]').textContent = 'Cik skolēniem jābrauc vismaz, lai katrs maksātu ne vairāk kā '+m+' €?';
+  const lines = ['Atņem biļetes cenu. Viena skolēna daļa par autobusu ir\n'+c+' − '+p+' = '+(c-p)+' €.',
+    'Sareizini viena skolēna daļu ar skolēnu skaitu. Kopā jāiegūst autobusa nomas maksa.\n'+(c-p)+' × x = '+bus,
+    'Abas vienādojuma puses dali ar '+(c-p)+'.\nx = '+bus+' ÷ '+(c-p)+' = '+n,
+    'Pārbaudi viena skolēna maksu.\n'+tripCalculation(row,n)+'.'];
+  setSteps('trip',lines);
+  // Keep the exploratory graph and its controls outside the graded answer form.
+  help.replaceChildren(document.getElementById('trip-guide').content.cloneNode(true));
+  const values = {bus,ticket:p,cost:c,share:bus+' ÷ x',
+    target:c+' €',five:'5 skolēni. '+tripCalculation(row,5),ten:'10 skolēni. '+tripCalculation(row,10)};
+  for (const field of help.querySelectorAll('[data-trip]')) field.textContent = values[field.dataset.trip];
+  setSteps('trip-worked',lines);
+  setupTripPreview(row,help);
+
+  // The maximum price belongs to the follow-up, not the exact-price question.
+  panel.querySelector('#trip-bonus-title').textContent = 'Papilduzdevums · ne vairāk kā '+m+' € katram';
+  for (const details of panel.querySelectorAll('#trip-limit-help, #trip-limit-help details')) details.open = false;
+  const division = bus+' ÷ '+(m-p);
+  setSteps('trip-limit',[
+    'Par autobusu katrs var maksāt ne vairāk kā '+m+' − '+p+' = '+(m-p)+' €.',
+    bus%(m-p)===0 ? division+' = '+min+'. Dalījums ir vesels skaitlis.' :
+      division+' ir starp '+(min-1)+' un '+min+'. Izvēlies lielāko no šiem diviem skaitļiem.',
+    'Ja brauc '+(min-1)+', cena ir par lielu. '+tripCalculation(row,min-1)+'.',
+    'Mazākais derīgais skolēnu skaits ir '+min+'. '+tripCalculation(row,min)+'.'
+  ]);
+  panel.querySelector('#trip-zoom').open = false;
+}
+function setupTripPreview(row,help) {
+  const [bus,ticket,target] = row;
+  const preview = help.querySelector('#trip-preview'), svg = preview.querySelector('svg');
+  const full = preview.querySelector('#trip-full'), slider = preview.querySelector('#trip-count');
+  const points = preview.querySelector('#trip-preview-points'), marker = preview.querySelector('#trip-selection');
+  const reveal = preview.querySelector('#trip-show-solution'), [answer] = tripGroups(row);
+  const price = x=>bus/x+ticket;
+  let axes;
+  function select(count) {
+    slider.value = String(count);
+    const x = slider.valueAsNumber;
+    const px = axes.plotX(x), py = axes.plotY(price(x));
+    const fare = price(x).toFixed(2).replace('.',',').replace(/,00$/,'');
+    marker.replaceChildren(svgElement('line',{x1:px,x2:px,y1:py,y2:axes.plotY(axes.yMin),
+      stroke:'var(--point-blue)','stroke-width':1.5,'stroke-dasharray':'3 3'}));
+    // Prices decrease to the right. Leave room above the highest point under the label.
+    const right = axes.plotX(axes.xMax), halfWidth = 52;
+    const beside = px+9+2*halfWidth<=right;
+    const labelX = beside ? px+9 : Math.min(px,right-halfWidth);
+    const step = axes.plotX(1)-axes.plotX(0);
+    const firstUnder = beside ? x : Math.floor((labelX-halfWidth-axes.plotX(0))/step);
+    const labelY = Math.max(49,Math.min(py-16,axes.plotY(price(firstUnder))-12));
+    drawExamplePoint(marker,px,py,'('+x+'; '+fare+')',
+      {dx:labelX-px,dy:labelY-py,anchor:beside?'start':'middle'});
+    preview.querySelector('#trip-count-label').textContent = String(x);
+    const solved = x===answer;
+    preview.querySelector('#trip-price').textContent = tripCalculation(row,x)+
+      (solved?'\nKatrs maksā tieši '+target+' €. Vajadzīgais skolēnu skaits ir '+x+'.':'');
+    reveal.textContent = solved ? 'Atgriezties pie sākuma punkta' : 'Parādīt risinājumu grafikā';
+  }
+  function plot() {
+    // The same window fits every task. Its bounds do not give away the solution.
+    const first = full.checked ? 1 : 10, last = Number(slider.max);
+    slider.min = String(first);
+    axes = drawExampleAxes('trip-preview',{...rationalStories.trip.axes,separateUnits:true,
+      xMin:first-1,xMax:last+1,xStep:5,yMin:full.checked?0:Math.floor(price(last))-1,
+      yMax:Math.ceil(price(first))+1,yStep:1});
+    const y = axes.plotY(target);
+    preview.querySelector('#trip-preview-grid').append(svgElement('line',{
+      x1:axes.plotX(axes.xMin),x2:axes.plotX(axes.xMax),y1:y,y2:y,
+      stroke:'var(--hyperbola)','stroke-width':2,'stroke-dasharray':'6 4'}));
+    points.replaceChildren();
+    for (let x=first;x<=last;x++) {
+      points.append(svgElement('circle',{cx:axes.plotX(x),cy:axes.plotY(price(x)),r:3.5,fill:'var(--accent)'}));
+    }
+    select(slider.valueAsNumber);
+  }
+  // A tap anywhere in a point's column selects the nearest whole group size.
+  svg.addEventListener('click',event=>{
+    const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const x = Math.round((point.x-axes.plotX(0))/(axes.plotX(1)-axes.plotX(0)));
+    if (x>=Number(slider.min) && x<=Number(slider.max)) select(x);
+  });
+  slider.addEventListener('input',()=>select(slider.valueAsNumber));
+  reveal.addEventListener('click',()=>select(slider.valueAsNumber===answer?10:answer));
+  full.addEventListener('change',plot);
+  plot();
+}
 function assessTripCount(answer, expected, hint) {
   if (!answer.trim()) return {status:'empty',hint:'Ievadi skolēnu skaitu.'};
   try {
@@ -7298,72 +8517,118 @@ function assessTripCount(answer, expected, hint) {
     return {status:'invalid',hint:'Ievadi skolēnu skaitu kā veselu skaitli.'};
   }
 }
-function assessTripSize(answer) {
-  return assessTripCount(answer,tripExactGroup,
-    'No katra skolēna 10 € vispirms samaksā par biļeti. Cik paliek autobusam?');
+function assessTripSize(answer,row=storyPools.trip[0]) {
+  return assessTripCount(answer,tripGroups(row)[0],
+    'No katra skolēna '+row[2]+' € vispirms samaksā par biļeti. Cik paliek autobusam?');
 }
-function assessTripLimit(answer) {
-  return assessTripCount(answer,tripMinimumGroup,'Pārbaudi, kura ir mazākā grupa, kam ar 11 € no katra pietiek gan biļetēm, gan autobusam.');
+function assessTripLimit(answer,row=storyPools.trip[0]) {
+  return assessTripCount(answer,tripGroups(row)[1],'Pārbaudi, kura ir mazākā grupa, kam ar '+row[3]+' € no katra pietiek gan biļetēm, gan autobusam.');
 }
-function drawTripPractice() {
-  const story = rationalStories.trip;
-  document.getElementById('trip-equation').textContent = story.equation;
-  drawRationalStory({...story,marked:[tripExactGroup]}, 'trip');
+function drawTripPractice(row) {
+  const [bus,p,c,m] = row, [n,min] = tripGroups(row);
+  const price = x=>bus/x+p;
+  const xMax = Math.max(24,n+4), yMax = Math.ceil((bus+p)/8)*8;
+  const points = Array.from({length:xMax},(_,i)=>[i+1,price(i+1)]);
+  const axes = {...rationalStories.trip.axes,xMax,yMax};
+  document.getElementById('trip-equation').textContent = 'y = '+bus+'/x + '+p;
+  const reading = document.getElementById('trip-reading');
+  reading.textContent = 'Punkts ('+n+'; '+c+') nozīmē: '+n+' skolēni, katram jāmaksā '+c+' €. Pārtrauktā līnija rāda '+m+' € robežu.';
+  drawRationalStory({axes,points,marked:[n],labelPosition:n<=16?{dx:8,dy:-13}:{dx:-8,dy:-13,anchor:'end'}},'trip');
+  document.querySelectorAll('#trip-points circle').forEach((dot,i)=>{
+    const label = (i+1)+' skolēni · '+price(i+1).toFixed(2).replace('.',',')+' € katram';
+    inspectPoint(dot,label,()=>{reading.textContent = label;});
+  });
+  const zoom = drawExampleAxes('fare',{...axes,xMin:min-2,xMax:min+1,xStep:1,yMin:m-1,yMax:m+1,yStep:0.5,separateUnits:true});
+  const group = document.getElementById('fare-points');
+  group.replaceChildren();
+  for (const x of [min-1,min]) drawExamplePoint(group,zoom.plotX(x),zoom.plotY(price(x)),
+    price(x).toFixed(2).replace('.',',')+' €',{dx:0,dy:x===min?24:-12,anchor:'middle'});
+  for (const [id,y] of [['trip',224-192*m/yMax],['fare',zoom.plotY(m)]]) {
+    document.getElementById(id+'-grid').append(svgElement('line',{x1:54,x2:326,y1:y,y2:y,stroke:'var(--axis)','stroke-width':2,'stroke-dasharray':'5 5'}));
+  }
 }
-function showTripLimit(answer, checked) {
+function showTripLimit(answer,checked,row) {
   const feedback = document.getElementById('trip-limit-feedback');
   if (!checked) { feedback.textContent = ''; return; }
-  const result = assessTripLimit(answer);
-  const detail = practiceMode === 'answer' && result.status === 'incorrect' ? '' : result.hint;
-  renderAnswerFeedback(feedback,result.status,detail);
+  const result = assessTripLimit(answer,row);
+  renderAnswerFeedback(feedback,result.status,practiceMode==='answer' && result.status==='incorrect'?'':result.hint);
   if (result.status !== 'correct' || practiceMode !== 'practice') return;
-  const price = n => tripPrice(n).toFixed(2).replace('.',',');
-  const min = tripMinimumGroup, prev = min-1;
-  feedback.append(' ',prev+' skolēniem cena ir '+tripBusCost+'/'+prev+' + 4 ≈ '+price(prev)+' €, bet '+
-    min+' skolēniem — '+tripBusCost+'/'+min+' + 4 ≈ '+price(min)+' €. Tāpēc '+prev+' vēl nepietiek, bet '+min+' jau pietiek.');
+  const [bus,p] = row, min = tripGroups(row)[1];
+  const price = n=>bus+'/'+n+' + '+p+' ≈ '+(bus/n+p).toFixed(2).replace('.',',')+' €';
+  feedback.append(' ',price(min-1)+' vēl neder, bet '+price(min)+' jau der.');
 }
 const tripSeries = bindRationalPractice({
   key:'trip', title:'Cik skolēniem jābrauc ekskursijā?', inputId:'trip-size',
-  assess:assessTripSize, draw:drawTripPractice, showLimit:showTripLimit
+  describe:describeTrip, assess:assessTripSize, draw:drawTripPractice, showLimit:showTripLimit
 });
-const tileCount = 144;
-const targetTileSide = tileSideForRow(Math.sqrt(tileCount));
-
-function assessTileSide(answer) {
-  if (!answer.trim()) return {status:'empty', hint:'Ievadi plāksnes malas garumu metros.'};
+function describeTile([L,n,count],panel,help) {
+  panel.querySelector('p').textContent = L+' m × '+L+' m terasi pilnībā noklāj ar '+n*n+' vienādām kvadrātveida plāksnēm. Tās liek taisnās rindās paralēli terases malām, bez griešanas. Šuvju platumu neņem vērā. Kāds ir vienas plāksnes malas garums metros?';
+  panel.querySelector('label[for=tile-limit]').textContent = 'Vai šo terasi var noklāt ar tieši '+count+' vienādām kvadrātveida plāksnēm pilnās rindās bez griešanas un spraugām?';
+  const lines = ['Tā kā '+n+' × '+n+' = '+n*n+', gar malu ir '+n+' plāksnes.',
+    'Viena mala ir '+L+' ÷ '+n+' = '+exampleNumber(L/n)+' m.'];
+  setSteps('tile',lines);
+  lessonHelp(help,'Ja vienā rindā ir n plāksnes, cik ir rindu? Vispirms atrodi n, pēc tam izdali terases malu ar n.',
+    'Uz 12 × 12 m terases ar 36 plāksnēm ir 6 rindas. Mala ir 12 ÷ 6 = 2 m.',
+    'Vai uz 8 × 8 m terases der 63, 64 un 100 plāksnes?',
+    '63 nav vesela skaitļa kvadrāts. Pie 64 plāksnēm mala ir 8 ÷ 8 = 1 m, pie 100 tā ir 8 ÷ 10 = 0,8 m.',lines.join(' '));
+}
+function assessTileSide(answer,[L,n]=storyPools.tile[0]) {
+  if (!answer.trim()) return {status:'empty',hint:'Ievadi plāksnes malas garumu metros.'};
   try {
     const side = parsePracticeNumber(answer);
-    if (practiceNumberEquals(side, parseDecimal(String(targetTileSide)))) return {status:'correct'};
-    if (practiceNumberEquals(side, parseDecimal(String(targetTileSide ** 2)))) {
-      return {status:'incorrect', hint:'36 m² ÷ 144 = 0,25 m². Tu atradi vienas plāksnes laukumu. Kāds malas garums kvadrātam dod šādu laukumu?'};
-    }
-    return {status:'incorrect', hint:'Malas garumam jābūt pozitīvam. Cik plākšņu ietilpst vienā rindā, ja rindu ir tikpat daudz kā plākšņu katrā rindā?'};
-  } catch {
-    return {status:'invalid', hint:'Ievadi malas garumu kā skaitli metros.'};
+    if (practiceNumberEquals(side,parseDecimal(String(L/n)))) return {status:'correct'};
+    const area = L*L/(n*n);
+    const hint = practiceNumberEquals(side,parseDecimal(String(area))) ?
+      L*L+' m² ÷ '+n*n+' = '+exampleNumber(area)+' m². Tu atradi vienas plāksnes laukumu. Kāds malas garums kvadrātam dod šādu laukumu?' :
+      'Cik plākšņu ietilpst vienā rindā, ja rindu ir tikpat daudz kā plākšņu katrā rindā?';
+    return {status:'incorrect',hint};
+  } catch { return {status:'invalid',hint:'Ievadi malas garumu kā skaitli metros.'}; }
+}
+function drawTilePractice([L,n]) {
+  const axes = {...rationalStories.tiles.axes,xMax:L/3,xStep:L%3===0?L/12:0.5,yLabel:'Plākšņu skaits (gab.)'};
+  const points = Array.from({length:10},(_,i)=>[L/(i+3),(i+3)**2]);
+  document.getElementById('tile-equation').textContent = 'y = ('+L+'/x)² = '+L*L+'/x²';
+  drawRationalStory({axes,points,marked:[L/n],labelPosition:n<6?{dx:-8,dy:-12,anchor:'end'}:{dx:8,dy:-10}},'tile');
+  const plan = document.getElementById('tile-plan'), rows = document.getElementById('tile-rows');
+  const dots = [...document.querySelectorAll('#tile-points circle')];
+  rows.replaceChildren(...points.map((_,i)=>new Option(String(i+3),String(i+3))));
+  function select(r) {
+    rows.value = String(r);
+    const side = Number.isInteger(L*1000/r) ? exampleNumber(L/r) : L+'/'+r;
+    document.getElementById('tile-reading').textContent = r+' × '+r+' rūtiņas. Plāksnes mala ir '+side+' m un visai terasei vajag '+r*r+' plāksnes.';
+    plan.setAttribute('aria-label',r+' × '+r+' plāksnes');
+    plan.style.gridTemplateColumns = 'repeat('+r+',1fr)';
+    plan.replaceChildren(...Array.from({length:r*r},()=>document.createElement('span')));
+    dots.forEach((dot,i)=>dot.setAttribute('r',i+3===r?6:3));
+    const label = document.querySelector('#tile-points text');
+    label.textContent = '('+side+'; '+r*r+')';
+    // At the right edge, lift the caption clear of the more densely spaced rows.
+    const cx = Number(dots[r-3].getAttribute('cx')), cy = Number(dots[r-3].getAttribute('cy'));
+    label.setAttribute('x',r===4?337:cx+(r===3?-8:12));
+    label.setAttribute('y',cy-(r===12?1:r<5?34:12));
+    label.setAttribute('text-anchor',r<5?'end':'start');
   }
+  dots.forEach((dot,i)=>inspectPoint(dot,(i+3)+' × '+(i+3),()=>select(i+3)));
+  rows.onchange = ()=>select(Number(rows.value));
+  select(n);
 }
-
-function drawTilePractice() {
-  const story = rationalStories.tiles;
-  document.getElementById('tile-equation').textContent = story.equation;
-  drawRationalStory({...story, axes:{...story.axes, yLabel:'Plākšņu skaits (gab.)'}, marked:[targetTileSide]}, 'tile');
+function tileLimitAnswer([,,count]) {
+  return Number.isInteger(Math.sqrt(count))?'yes':'no';
 }
-
-function showTileLimit(choice) {
+function showTileLimit(choice,checked,row) {
   const feedback = document.getElementById('tile-limit-feedback');
   if (!choice) { feedback.textContent = ''; return; }
-  const correct = choice === 'no';
-  renderAnswerFeedback(feedback, correct ? 'correct' : 'incorrect');
-  if (practiceMode === 'practice') {
-    feedback.append(' ', correct
-      ? 'Ja rindā ir n plāksnes, arī rindu ir n. Kopā vajag n × n plāksnes. Ar 8 rindām pa 8 sanāk 64, ar 9 rindām pa 9 — 81. Starp 8 un 9 nav cita vesela rindu skaita, tāpēc tieši 72 plāksnes šādi izvietot nevar.'
-      : 'Ja gar vienu terases malu ietilpst 8 plāksnes, cik ietilpst gar otru tikpat garo malu? Cik plākšņu sanāktu kopā? Pamēģini arī ar 9.');
-  }
+  const correct = choice === tileLimitAnswer(row);
+  renderAnswerFeedback(feedback,correct?'correct':'incorrect');
+  const [L,,count] = row, r = Math.floor(Math.sqrt(count));
+  if (practiceMode==='practice') feedback.append(' ',!correct ?
+    'Pamēģini rindā '+r+' plāksnes. Pamēģini arī ar '+(r+1)+'.' : r*r===count ?
+    r+' × '+r+' = '+count+'. Mala ir '+L+' ÷ '+r+' m.' :
+    'Starp '+r*r+' un '+(r+1)**2+' nav cita vesela skaitļa kvadrāta, tāpēc tieši '+count+' plāksnes šādi izvietot nevar.');
 }
-
 const tileSeries = bindRationalPractice({
   key:'tile', title:'Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?', inputId:'tile-side',
-  assess:assessTileSide, draw:drawTilePractice, showLimit:showTileLimit
+  describe:describeTile, assess:assessTileSide, draw:drawTilePractice, showLimit:showTileLimit
 });
 const trainingDayNames = ['Pirmdiena','Otrdiena','Trešdiena','Ceturtdiena','Piektdiena','Sestdiena'];
 // Keep the IDs and their numbers stable so saved attempts can be reopened.
@@ -7583,8 +8848,11 @@ const runLessons = {
     fields:['Virsotne (km)','Augstums (m)','D+ (m)','D− (m)','Finišs mīnus starts (m)','Slīpums (%)']}
 };
 const paceAt = speed => 60/speed;
-const hillAt = (x,A) => 300 + A*(1-((x-2)/2)**2);
-const uphillSlope = A => A/2000*100;
+// h(x) = 300 + 2qc x − c x². Distance q is in km, elevation in metres.
+function hillResults([q,c]) {
+  const up = c*q*q, down = c*(4-q)**2;
+  return [q,300+up,up,down,up-down,up/(10*q)];
+}
 
 function runValues(key,answer) {
   return answer ? JSON.parse(answer) : runLessons[key].fields.map(()=>'');
@@ -7600,12 +8868,10 @@ function runEquals(text,n) {
   try { return practiceNumberEquals(parsePracticeNumber(text),parseDecimal(String(n))); }
   catch { return false; }
 }
-function assessRun(key,values,weekVariant) {
+function assessRun(key,values,weekVariant,variant=storyPools.hill[0]) {
   if (key==='week') return assessTrainingWeek(values,trainingWeek(weekVariant));
   if (key==='reserve' || key==='climb') return assessRunningPlan(key,values);
-  const peak = hillAt(2,80), climb = peak-hillAt(0,80);
-  const expected = key==='pace' ? [paceAt(10),5.5,Number(paceAt(5.5).toFixed(2))] :
-    [2,peak,climb,climb,0,uphillSlope(climb)];
+  const expected = key==='pace' ? [paceAt(10),5.5,Number(paceAt(5.5).toFixed(2))] : hillResults(variant);
   const wrong = expected.findIndex((n,i)=>!(key==='pace' && i===0 && values[i].trim()==='6:00') && !runEquals(values[i],n));
   if (wrong<0) return {status:'correct'};
   let hint = 'Pārbaudi lauku «'+runLessons[key].fields[wrong]+'».';
@@ -7613,8 +8879,15 @@ function assessRun(key,values,weekVariant) {
     'Kādu minūtes daļu veido 30 sekundes?', 'Dali 60 ar tempu decimālminūtēs un noapaļo līdz simtdaļām.'][wrong];
   if (key==='pace' && runEquals(values[1],5.3)) hint = 'Kādu minūtes daļu veido 30 sekundes?';
   if (key==='pace' && runEquals(values[1],11)) hint = 'Šajā laukā ievadi viena kilometra laiku minūtēs. Ātrumu km/h ievadi nākamajā laukā.';
-  if (key==='hill' && runEquals(values[2],0) && runEquals(values[4],0))
-    hint = 'Salīdzini starta un virsotnes augstumu grafikā. D+ skaita augšup veikto kāpumu.';
+  if (key==='hill') {
+    if (!values[wrong].trim()) return {status:'empty',hint:'Aizpildi lauku «'+runLessons.hill.fields[wrong]+'».'};
+    try { parsePracticeNumber(values[wrong]); }
+    catch { return {status:'invalid',hint:'Ievadi skaitli laukā «'+runLessons.hill.fields[wrong]+'».'}; }
+    hint = ['Vispirms atrodi virsotnes x ar −b/(2a).','Ievieto virsotnes x profila formulā.',
+      'Salīdzini starta un virsotnes augstumu grafikā. D+ skaita augšup veikto kāpumu.',
+      'No virsotnes augstuma atņem finiša augstumu.','Atņem kritumu no kāpuma.',
+      'Pārvērt attālumu līdz virsotnei metros un aprēķini 100 · D+ ÷ attālums.'][wrong];
+  }
   return {status:values.some(v=>v.trim())?'incorrect':'empty',hint};
 }
 function bindPaceGraph(panel, slider) {
@@ -7674,47 +8947,170 @@ function bindPaceGraph(panel, slider) {
   new ResizeObserver(render).observe(svg);
   return render;
 }
-function drawRunHill(panel,value,checked) {
-  const {plotX,plotY} = drawExampleAxes('hill',{xMax:4,yMin:280,yMax:420,xStep:1,yStep:20,
+function explainRunHill(help,row) {
+  const [q,c] = row, b = 2*q*c;
+  const [,peak,up,down,net,slope] = hillResults(row);
+  const finish = 300+net;
+  // The stored curvature c is positive. In ax² + bx + c the coefficient of x² is −c.
+  help.querySelector('[data-hill="a"]').textContent = 'a = −'+c;
+  help.querySelector('[data-hill="b"]').textContent = 'b = '+b;
+  help.querySelector('#hill-vertex-rule').append(domainFormula('xᵥ','=', ['−b','2a']));
+  help.querySelector('#hill-slope-rule').append(domainFormula('Slīpums (%)','=', ['D+','attālums (m)'],'·','100'));
+  const height = x=>'h('+x+') = 300 + '+b+' · '+x+' − '+c+' · '+x+'²';
+  storySteps(help.querySelector('#hill-worked ol'),[
+    'Virsotnes attālums\nxᵥ = −'+b+' ÷ (2 · (−'+c+')) = −'+b+' ÷ (−'+2*c+') = '+q+' km.',
+    'Augstumi\nStarts. h(0) = 300 m.\nVirsotne. '+height(q)+' = '+peak+' m.\nFinišs. '+height(4)+' = '+finish+' m.',
+    'Kāpums\nD+ = '+peak+' − 300 = '+up+' m.',
+    'Kritums\nD− = '+peak+' − '+finish+' = '+down+' m.',
+    'Finišs mīnus starts\n'+finish+' − 300 = '+net+' m.\nPārbaude. '+up+' − '+down+' = '+net+' m.',
+    'Vidējais augšupceļa slīpums\n'+q+' km = '+q*1000+' m.\n'+up+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.'
+  ]);
+}
+
+function drawRunHill(panel,[q,c],distance,solution,comparing) {
+  const [,peak,up,down,net,slope] = hillResults([q,c]);
+  const finish = 300+net;
+  // Fit the task, but keep the comparison scale fixed as the height changes.
+  const yStep = up<=50 ? 10 : 20;
+  const scale = comparing ? {yMin:280,yMax:420,yStep:20} : {yMin:300-2*yStep,yMax:peak+1.5*yStep,yStep};
+  const axes = drawExampleAxes('hill',{...scale,xMax:4,xStep:1,
     xLabel:'Horizontālais attālums (km)',yLabel:'Augstums virs jūras līmeņa (m)',separateUnits:true});
+  const {plotX:X,plotY:Y} = axes;
   const group = panel.querySelector('[data-curve]');
-  // A quadratic Bézier draws the full hill exactly, including its two equal endpoints.
-  const path = 'M '+plotX(0)+' '+plotY(hillAt(0,value))+' Q '+plotX(2)+' '+plotY(300+2*value)+' '+plotX(4)+' '+plotY(hillAt(4,value));
+  const height = x=>300+c*x*(2*q-x);
+  const path = quadraticStoryPath(axes,0,4,height,2*q*c);
   group.replaceChildren(svgElement('path',{d:path,fill:'none',stroke:'var(--accent)','stroke-width':3}));
-  const reading = panel.querySelector('[data-reading]');
-  reading.textContent = 'A = '+value+' m.';
-  if (checked) {
-    drawExamplePoint(group,plotX(0),plotY(300),'Starts: 300 m',{dx:5,dy:18});
-    drawExamplePoint(group,plotX(2),plotY(hillAt(2,value)),hillAt(2,value)+' m');
-    reading.textContent += ' Starts un finišs ir 300 m augstumā. Virsotne ir pie 2 km, '+hillAt(2,value)+' m augstumā. Vidējais augšupceļa slīpums: '+value+' ÷ 2000 × 100 = '+exampleNumber(uphillSlope(value))+' %.';
+  const reading = panel.querySelector('#hill-reading');
+  const line = (x1,y1,x2,y2,dash='')=>group.append(svgElement('line',{x1,y1,x2,y2,
+    stroke:'var(--axis)','stroke-width':1.5,'stroke-dasharray':dash || 'none'}));
+  const label = (x,y,text,anchor='middle')=>group.append(svgElement('text',{x,y,'text-anchor':anchor,
+    fill:'var(--text)','font-size':14},text));
+  if (!solution && !comparing) {
+    const x = distance, y = height(x);
+    const xText = exampleNumber(x), yText = exampleNumber(y);
+    line(X(x),Y(y),X(x),Y(axes.yMin),'4 4');
+    line(X(0),Y(y),X(x),Y(y),'4 4');
+    // Keep the coordinates inside the chart and away from the rising branch.
+    const left = x>=2, nearPeak = Math.abs(q-x)<=0.5;
+    drawExamplePoint(group,X(x),Y(y),'('+xText+'; '+yText+')',
+      nearPeak ? {dx:0,dy:-12,anchor:'middle'} : {dx:left?-9:9,dy:left && x<=q?-12:22,anchor:left?'end':'start'});
+    reading.textContent = 'Pie '+xText+' km augstums ir '+yText+' m.\nh('+xText+') = 300 + '+2*q*c+' · '+xText+' − '+c+' · '+xText+'² = '+yText+' m.';
+    return axes;
   }
+  line(X(0),Y(300),X(q),Y(300),'5 4');
+  line(X(q),Y(300),X(q),Y(peak),'5 4');
+  line(X(0),Y(300),X(q),Y(peak),'2 4');
+  line(X(q),Y(peak),X(4),Y(peak),'5 4');
+  line(X(q),Y(finish),X(4),Y(finish),'5 4');
+  const arrow = (x,from,to)=>{
+    const tip = Math.sign(from-to)*5;
+    line(x,from,x,to);
+    line(x,to,x-4,to+tip);
+    line(x,to,x+4,to+tip);
+  };
+  arrow(X(q)-6,Y(300),Y(peak));
+  arrow(X(4)-6,Y(peak),Y(finish));
+  drawExamplePoint(group,X(0),Y(300),'Starts: 300 m',{dx:9,dy:21});
+  drawExamplePoint(group,X(q),Y(peak),peak+' m',{dx:0,dy:-10,anchor:'middle'});
+  if (q===3) {
+    drawExamplePoint(group,X(4),Y(finish),'Finišs',{dx:0,dy:22,anchor:'end'});
+    label(X(4),Y(finish)+45,finish+' m','end');
+  } else {
+    drawExamplePoint(group,X(4),Y(finish),'Finišs: '+finish+' m',{dx:-10,dy:21,anchor:'end'});
+  }
+  // In the smallest comparison profiles there is little space below the curve.
+  const shallow = Y(300)-Y(peak)<55;
+  label(X(q/2),Y(shallow?peak:300)-7,q*1000+' m');
+  label(X(q)+(shallow?6:-13),Y(peak-up/2)+(shallow?5:0),'D+',shallow?'start':'end');
+  label(X(4)-13,Y(peak)-7,'D−','end');
+  reading.textContent = (finish===300?'Starts un finišs ir 300 m augstumā.':'Starts ir 300 m, finišs ir '+finish+' m augstumā.')+
+    '\nVirsotne ir pie '+q+' km, '+peak+' m augstumā.\nD+ = '+up+' m, D− = '+down+' m.\nFinišs mīnus starts = '+net+' m.\nVidējais slīpums = '+up+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.';
+  return axes;
+}
+
+// Keep both sliders local to the preview. Neither changes the exercise or its answers.
+function setupHillPreview(help,row) {
+  const preview = help.querySelector('#hill-preview'), svg = preview.querySelector('svg');
+  const distance = help.querySelector('#hill-count'), height = help.querySelector('#hill-height');
+  const reveal = help.querySelector('#hill-show-solution'), compare = help.querySelector('#hill-compare');
+  const route = help.querySelector('#hill-route'), other = help.querySelector('#hill-other');
+  let axes, solution = false;
+  function draw(showSolution=false) {
+    solution = showSolution;
+    if (solution) distance.value = String(row[0]);
+    const km = exampleNumber(distance.valueAsNumber)+' km';
+    distance.setAttribute('aria-valuetext',km);
+    help.querySelector('#hill-count-label').textContent = km;
+    height.setAttribute('aria-valuetext',height.value+' m');
+    help.querySelector('#hill-height-label').textContent = height.value+' m';
+    reveal.textContent = solution ? 'Paslēpt risinājumu grafikā' : 'Parādīt risinājumu grafikā';
+    // The comparison has its own symmetric profile with a fixed summit at 2 km.
+    const profile = other.hidden ? row : [2,height.valueAsNumber/4];
+    axes = drawRunHill(preview,profile,distance.valueAsNumber,solution,!other.hidden);
+  }
+  function setComparison(enabled) {
+    other.hidden = !enabled;
+    route.hidden = reveal.hidden = enabled;
+    compare.textContent = enabled ? 'Atgriezties pie uzdevuma grafika' : 'Izpētīt citu pauguru';
+    svg.setAttribute('aria-label',enabled?'Cita paugura augstuma profils':'Uzdevuma paugura augstuma profils');
+    draw(solution);
+  }
+  svg.addEventListener('click',event=>{
+    if (!other.hidden) return;
+    const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const {plotX,plotY,yMin,yMax} = axes;
+    if (point.x<plotX(0) || point.x>plotX(4) || point.y<plotY(yMax) || point.y>plotY(yMin)) return;
+    distance.value = String((point.x-plotX(0))/(plotX(1)-plotX(0)));
+    draw();
+  });
+  distance.addEventListener('input',()=>draw());
+  height.addEventListener('input',()=>draw(solution));
+  reveal.addEventListener('click',()=>draw(!solution));
+  compare.addEventListener('click',()=>setComparison(other.hidden));
+  draw();
+  return ()=>{
+    preview.open = true;
+    solution = true;
+    setComparison(false);
+  };
 }
 
 function bindRun(key) {
   const lesson = runLessons[key], panel = document.getElementById('run-'+key);
-  const fields = [...panel.querySelectorAll('[data-answer]')], slider=panel.querySelector('[type=range]');
+  const fields = [...panel.querySelectorAll('[data-answer]')];
   const feedback=panel.querySelector('[data-feedback]'), save=panel.querySelector('[data-save]');
-  const drawGraph = key==='pace' ? bindPaceGraph(panel,slider) : () => drawRunHill(panel,slider.valueAsNumber,activeWork().status!=='idle');
+  const help = key==='hill' && newStoryControls(key,panel,panel.querySelector('form'));
+  const drawGraph = key==='pace' && bindPaceGraph(panel,panel.querySelector('[type=range]'));
+  let displayed, showHillSolution;
   function render(work) {
     const values=runValues(key,work.answer);
     fields.forEach((f,i)=>{f.value=values[i];});
     const checked=work.status!=='idle';
-    const result=checked ? assessRun(key,values) : {status:'idle'};
-    renderAnswerFeedback(feedback,result.status,result.status==='incorrect'?result.hint:undefined);
+    const result=checked ? assessRun(key,values,undefined,work.variantV1) : {status:'idle'};
+    renderAnswerFeedback(feedback,result.status,key==='hill' ?
+      (practiceMode==='practice' || result.status!=='incorrect' ? result.hint : '') : result.status==='incorrect'?result.hint:undefined);
     if (result.status==='correct' && key==='pace') feedback.append(' 5:30 min/km = 5,5 min/km. 60 ÷ 5,5 ≈ 10,91 km/h.');
     if (key==='pace') {
       panel.querySelector('[data-inverse]').hidden=!work.predicted;
       panel.querySelector('figure').hidden=!work.predicted;
       fields[2].disabled=!runEquals(values[1],5.5);
+      if (work.predicted) drawGraph();
     }
     if (key==='hill') {
-      slider.disabled=result.status!=='correct';
-      if (slider.disabled) slider.value='80';
+      const row = storyData(work);
+      help.hidden = practiceMode!=='practice';
+      if (displayed!==row) {
+        panel.querySelector('#hill-formula').textContent = storySummary(work);
+        help.replaceChildren(panel.querySelector('#hill-guide').content.cloneNode(true));
+        explainRunHill(help,row);
+        showHillSolution = setupHillPreview(help,row);
+        displayed = row;
+      }
+      if (!help.hidden && ['correct','incorrect'].includes(result.status)) showHillSolution();
     }
     panel.querySelector('[data-finish]').hidden=result.status!=='correct';
     save.disabled=!['correct','incorrect'].includes(result.status);
     panel.querySelector('[data-saved]').textContent='';
-    if (!panel.querySelector('figure').hidden) drawGraph();
   }
   function predict() {
     if (!fields[0].value.trim()) {fields[0].focus();return;}
@@ -7730,10 +9126,9 @@ function bindRun(key) {
   panel.querySelector('form').addEventListener('submit',event=>{
     event.preventDefault();
     if (key==='pace' && !activeWork().predicted) {predict();return;}
-    updateDraft({status:assessRun(key,fields.map(f=>f.value)).status});
+    updateDraft({status:assessRun(key,fields.map(f=>f.value),undefined,activeWork().variantV1).status});
     render(activeWork());
   });
-  if (key==='hill') slider.addEventListener('input',drawGraph);
   save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});
   return {...lesson,key,panel,input:fields[0],render,set:[[key]],solved:new Set()};
 }
@@ -8116,15 +9511,24 @@ const openFormulaGuess = (() => {
   const dialog = document.getElementById('guess-lesson');
   const input = dialog.querySelector('#guess-formula');
   const result = dialog.querySelector('#guess-result');
-  // Each pair of roots and the vertex lie on the integer grid at this level.
-  const graphs = [[1,2,-1], [-1,1,4], [1,-1,-4], [-1,-2,1]];
-  let index = 0, misses = 0, coefficients;
+  const level = dialog.querySelector('#guess-level');
+  const compare = dialog.querySelector('#guess-compare');
+  const levels = [1,2].map(m => {
+    const pool = [[m,2,-1],[-m,1,4],[m,-1,-4],[-m,-2,1]];
+    for (const a of [m,-m]) for (const h of [-2,-1,0,1,2]) for (const k of [-2,1]) {
+      if (!pool.some(row=>sameEquation(row,[a,h,k]))) pool.push([a,h,k]);
+    }
+    return pool;
+  });
+  const stream = () => lessonStream('guess'+level.selectedIndex,levels[level.selectedIndex]);
+  let misses, coefficients, graph, axes;
 
-  function draw() {
-    const [a,h,k] = graphs[index];
+  function draw(row = stream().current()) {
+    graph = row;
+    const [a,h,k] = graph;
     coefficients = [a,-2*a*h,a*h*h+k];
     const c = coefficients[2];
-    const axes = drawExampleAxes('guess', {xMin:-5, xMax:5, yMin:-5, yMax:5,
+    axes = drawExampleAxes('guess', {xMin:-5, xMax:5, yMin:-5, yMax:5,
       xStep:1, yStep:1, xLabel:'arguments', yLabel:'vērtība'});
     const value = x => polynomialValue(coefficients,x);
     const startSlope = 2*a*axes.xMin + coefficients[1];
@@ -8132,9 +9536,19 @@ const openFormulaGuess = (() => {
       quadraticStoryPath(axes, axes.xMin, axes.xMax, value, startSlope));
     const points = dialog.querySelector('#guess-points');
     points.replaceChildren();
-    for (const [x,y] of [[h,k],[0,c]]) {
+    compare.replaceChildren();
+    const extra = h && Math.abs(c)<=4 ? [0,c] : [h+(h>0?-1:1),k+a];
+    lessonHelp(dialog.querySelector('#guess-help'),
+      'Nolasi virsotni (h; k) un zaru virzienu. Uzraksti a(x−h)²+k. Ievieto otru punktu, lai atrastu a.',
+      'Ja virsotne ir (3; 0) un dots (4; 2), tad 2 = a(4 − 3)² un a = 2.',
+      'Vai (x − 2)² − 1 un x² − 4x + 3 dod vienu līkni? Ko maina +4 beigās?',
+      'Atverot iekavas, iegūst x² − 4x + 4 − 1. Bez −1 pie x = 2 sanāk 0, nevis −1.',
+      'h = '+exampleNumber(h)+', k = '+exampleNumber(k)+'. Ievieto otru punktu. a = ('+exampleNumber(extra[1])+' − ('+exampleNumber(k)+')) ÷ ('+extra[0]+' − ('+h+'))² = '+exampleNumber(a)+'. Tātad y = '+polynomialText(coefficients.map(n=>parseDecimal(String(n))))+'.');
+    for (const [x,y] of [[h,k],extra]) {
+      const left = x===Math.min(h,extra[0]);
       drawExamplePoint(points, axes.plotX(x), axes.plotY(y),
-        '(' + exampleNumber(x) + '; ' + exampleNumber(y) + ')');
+        '(' + exampleNumber(x) + '; ' + exampleNumber(y) + ')',
+        {dx:left?-8:8,anchor:left?'end':'start',dy:y>=3?20:-10});
     }
     input.value = '';
     result.textContent = '';
@@ -8142,10 +9556,22 @@ const openFormulaGuess = (() => {
   }
   dialog.querySelector('#guess-form').addEventListener('submit', event => {
     event.preventDefault();
+    compare.replaceChildren();
     let sum;
     try {
       const expression = input.value.trim().replace(/^y\s*=\s*/i,'').replaceAll('−','-').replaceAll(',','.');
-      sum = readPowerSum(expression,2);
+      if (input.value.length>input.maxLength) throw new Error('Formula ir pārāk gara.');
+      // Vertex form is deliberately local to this game. Expand using exact decimals.
+      const vertex = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)?)\*?\(x([+-](?:\d+(?:\.\d+)?|\.\d+))?\)(?:²|\^2)([+-](?:\d+(?:\.\d+)?|\.\d+))?$/.exec(expression.replace(/\s+/g,''));
+      if (vertex && !/^[+-]?\*/.test(expression)) {
+        const a = parseDecimal(/^[+-]?$/.test(vertex[1]) ? vertex[1]+'1' : vertex[1]);
+        const offset = parseDecimal(vertex[2] || '0'), k = parseDecimal(vertex[3] || '0');
+        const product = decimalMultiply(a,offset);
+        sum = {coefficients:[a,decimalTimes(product,2n),decimalAdd(decimalMultiply(product,offset),k)]};
+      } else sum = readPowerSum(expression,2);
+      if (sum.reciprocal || sum.coefficients.length !== 3 || !sum.coefficients[0].n)
+        throw new Error('Ievadi kvadrātfunkciju ar x² vai (x−h)².');
+      if (sum.coefficients.some(n=>!Number.isFinite(decimalFinite(n)*1000))) throw new Error(DECIMAL_LIMIT);
     } catch (error) {
       renderAnswerFeedback(result, 'invalid', input.value.trim() ? error.message : 'Ievadi parabolas formulu.');
       return;
@@ -8155,18 +9581,29 @@ const openFormulaGuess = (() => {
       renderAnswerFeedback(result, 'correct');
       return;
     }
-    const [a,h,k] = graphs[index];
+    const [a,h,k] = graph;
+    const guessed = sum.coefficients.map(decimalFinite);
+    const value = x => polynomialValue(guessed,x);
+    // A nonzero quadratic difference cannot vanish at three distinct inputs.
+    const exact = x=>sum.coefficients.reduce((total,c)=>decimalAdd(decimalTimes(total,BigInt(x)),c));
+    const x = [h,h+1,h-1].find(x=>!decimalSame(exact(x),parseDecimal(String(polynomialValue(coefficients,x)))));
+    const target = polynomialValue(coefficients,x);
+    const d = quadraticStoryPath(axes,axes.xMin,axes.xMax,value,2*guessed[0]*axes.xMin+guessed[1]);
+    compare.append(svgElement('path',{d,fill:'none',stroke:'var(--axis)','stroke-width':2,'stroke-dasharray':'6 4'}),
+      svgElement('line',{x1:axes.plotX(x),x2:axes.plotX(x),y1:axes.plotY(target),y2:axes.plotY(value(x)),stroke:'var(--axis)','stroke-width':3}),
+      svgElement('rect',{x:axes.plotX(x)-4,y:axes.plotY(value(x))-4,width:8,height:8,fill:'var(--axis)'}));
     const hints = ['Apskati zaru virzienu. Zari vērsti ' + (a>0 ? 'uz augšu.' : 'uz leju.'),
       'Virsotne ir (' + exampleNumber(h) + '; ' + exampleNumber(k) + '). Kādai jābūt vērtībai pie šī x?',
       'Pārbaudi krustpunktu ar y asi. Pie x = 0 jāiegūst ' + exampleNumber(coefficients[2]) + '.'];
-    renderAnswerFeedback(result, 'incorrect', hints[Math.min(misses++,hints.length-1)]);
+    renderAnswerFeedback(result, 'incorrect', hints[Math.min(misses++,hints.length-1)]+
+      ' Pie x = '+exampleNumber(x)+' tava pārtrauktā līkne dod '+workedDecimal(exact(x)).replace('.',',')+', dotā — '+exampleNumber(target)+'.');
   });
   dialog.querySelector('#guess-next').addEventListener('click', () => {
-    index = (index+1) % graphs.length;
-    draw();
+    draw(stream().next());
     input.focus();
   });
-  return () => { index = 0; draw(); dialog.showModal(); };
+  level.addEventListener('change',()=>draw());
+  return () => { draw(); dialog.showModal(); };
 })();
 
 const openBasketLesson = (() => {
@@ -8268,6 +9705,9 @@ practiceType.addEventListener('change', () => {
     const skill = rationalSkills.find(item => item.exercise === choice);
     if (skill && practiceSkills.some(item => item.href === location.hash)) {
       history.replaceState(history.state, '', skill.href);
+    } else if (choice === 'symmetry' && practiceSkills.some(item => item.href === location.hash)) {
+      // Symmetry has no skill fragment. Do not reopen a previous lesson after reload.
+      history.replaceState(history.state, '', location.href.split('#')[0]);
     }
   }
 });
@@ -8361,6 +9801,14 @@ checkButton.addEventListener('click', () => {
   if (status === 'correct' && practiceChoice.selectedIndex >= 0) series.solved.add(practiceChoice.selectedIndex);
   editWork(status, true, practiceMode === 'answer' && status === 'incorrect' ? partial : hint);
   learningAnalytics?.action('check-answer');
+});
+document.getElementById('compare-sign').addEventListener('click', () => {
+  const opposite = ['symmetry',...activeWork().symmetry.slice(1).map(n=>-n)];
+  const slot = symmetrySeries.set.findIndex(row=>sameEquation(row,opposite));
+  if (slot>=0) {
+    practiceChoice.selectedIndex = slot;
+    selectPracticeExercise();
+  } else startExercise(opposite);
 });
 for (const field of signFields) field.addEventListener('change', () => {
   updateDraft({signs:signFields.map(select=>select.value),status:'idle'});
@@ -8959,10 +10407,10 @@ function practiceWorksheet() {
   }
   if (series === domainSeries) {
     return {info:'Racionāla funkcija', title, instructions:'Pieraksti aprēķinu un aizpildi abas atbildes.',
-      fields:['Reālās saknes','Izslēgtā x vērtība'], rows:domainSeries.set.map(([,k]) => {
-        const roots = domainRoots(k);
+      fields:['Reālās saknes','Izslēgtā x vērtība'], rows:domainSeries.set.map(([,k,h=0]) => {
+        const roots = domainRoots(k,h);
         const answer = roots.length ? 'Reālās saknes: ' + roots.map(exampleNumber).join(' un ') + '.' : 'Nav reālu sakņu.';
-        return {prompt:'y = ' + domainExpression(k), answer:answer + ' Izslēgtā x vērtība: 0.'};
+        return {prompt:'y = ' + domainExpression(k,h), answer:answer + ' Izslēgtā x vērtība: '+exampleNumber(h)+'.'};
       })};
   }
   return rootsWorksheet();

@@ -43,7 +43,68 @@
 </section>
 <section class="card application-card rational-practice" id="run-hill" aria-labelledby="practice-title" hidden>
   <p><strong>Matīsa skrējiena laboratorija</strong></p>
-  <p>Paugura profils ir h(x) = 300 + 80x − 20x², kur 0 ≤ x ≤ 4. Nosaki virsotni, kāpumu, kritumu, finiša augstuma starpību pret startu un vidējo augšupceļa slīpumu.</p>
+  <p>Matīss skrien pāri pauguram. Viņa augstumu metros apraksta <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta kilometros (0 ≤ x ≤ 4). Nosaki virsotnes attālumu un augstumu, kāpumu, kritumu, finiša augstuma starpību pret startu un vidējo augšupceļa slīpumu.</p>
+  <template id="hill-guide">
+    <details id="hill-hint">
+      <summary>Špikeris</summary>
+      <p><strong>Kur palika kāpuma metri?</strong> Ja uzkāp kalnā un atgriezies sākuma augstumā, esi veicis kāpumu, kaut arī augstuma starpība ir nulle.</p>
+      <ol class="example-steps">
+        <li><strong>Atrodi virsotni.</strong> Salīdzini doto formulu ar h(x) = ax² + bx + c. Skaitlis pie x² ir <strong data-hill="a"></strong>, pie x ir <strong data-hill="b"></strong>, bet c = 300 ir starta augstums metros. Tā kā a ir negatīvs, parabolas zari vērsti lejup. Virsotne ir augstākais punkts. Tās attālumu no starta apzīmē ar xᵥ.
+          <div id="hill-vertex-rule"></div>
+        </li>
+        <li><strong>Nolasi trīs augstumus.</strong> Formulā x vietā ievieto 0 startā, virsotnes attālumu augstākajā punktā un 4 finišā.</li>
+        <li><strong>Aprēķini kāpumu D+.</strong> No virsotnes augstuma atņem starta augstumu.</li>
+        <li><strong>Aprēķini kritumu D−.</strong> No virsotnes augstuma atņem finiša augstumu. Kritumu pieraksti kā pozitīvu lielumu.</li>
+        <li><strong>Salīdzini finišu ar startu.</strong> No finiša augstuma atņem starta augstumu. To pašu iegūsi, no D+ atņemot D−.</li>
+        <li><strong>Aprēķini vidējo slīpumu.</strong> Izmanto tikai attālumu no starta līdz virsotnei. Reizini kilometrus ar 1000, lai abi lielumi būtu metros. Iegūto attiecību reizini ar 100, lai izteiktu to procentos.
+          <div id="hill-slope-rule"></div>
+        </li>
+      </ol>
+      <details>
+        <summary>Cits piemērs</summary>
+        <p>Citā maršrutā starts ir 200 m augstumā. Pēc 1,5 km sasniedz 245 m augstu virsotni un tad noskrien lejā līdz 215 m augstumam.</p>
+        <ol class="example-steps">
+          <li>Kāpums D+ = 245 − 200 = 45 m.</li>
+          <li>Kritums D− = 245 − 215 = 30 m.</li>
+          <li>Finišs ir 215 − 200 = 15 m augstāk par startu. Arī 45 − 30 = 15 m.</li>
+          <li>Līdz virsotnei ir 1,5 km jeb 1500 m. Vidējais slīpums ir 45 ÷ 1500 × 100 = 3 %.</li>
+        </ol>
+      </details>
+      <details id="hill-worked">
+        <summary>Šī uzdevuma aprēķins</summary>
+        <ol class="example-steps"></ol>
+      </details>
+    </details>
+    <details id="hill-preview">
+      <summary>Aplūkot grafiku</summary>
+      <div id="hill-route">
+        <p id="hill-preview-tip">Pārvieto slīdni pa 100 m vai izvēlies vietu grafikā. Kurā kilometrā Matīss atrodas visaugstāk?</p>
+        <label for="hill-count">Attālums no starta <strong id="hill-count-label"></strong></label>
+        <input id="hill-count" type="range" min="0" max="4" step="0.1" value="1" autocomplete="off" aria-describedby="hill-reading">
+      </div>
+      <div id="hill-other" hidden>
+        <p><strong>Cits paugurs.</strong> Virsotne vienmēr ir pie 2 km. Ar A apzīmējam kāpumu no starta līdz virsotnei. Atbildes ievadi par sākotnējo maršrutu.</p>
+        <p>h(x) = 300 + A · [1 − ((x − 2)/2)²]</p>
+        <label for="hill-height">Kāpums A <strong id="hill-height-label"></strong></label>
+        <input id="hill-height" type="range" min="20" max="100" step="10" value="80" autocomplete="off" aria-describedby="hill-reading">
+      </div>
+      <figure>
+        <svg viewBox="0 0 350 280" role="img" aria-label="Paugura augstuma profils" aria-describedby="hill-reading">
+          <g id="hill-grid"></g><g id="hill-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g>
+        </svg>
+        <figcaption id="hill-reading" aria-live="polite" aria-atomic="true"></figcaption>
+      </figure>
+      <button type="button" class="work-button" id="hill-show-solution">Parādīt risinājumu grafikā</button>
+      <button type="button" class="work-button" id="hill-compare">Izpētīt citu pauguru</button>
+    </details>
+    <details id="hill-discussion">
+      <summary>Pārrunājiet klasē</summary>
+      <p>Kāpēc profilam h(x) = 300 + 60x − 10x² slīpuma aprēķinā neder dalītājs 2000 m?</p>
+      <details><summary>Pamatojums</summary>
+        <p>Virsotne ir pie 3 km jeb 3000 m. Tā ir 390 m augsta, finišs ir 380 m augstumā. Kāpums ir 90 m, kritums 10 m, bet finišs ir 80 m augstāk par startu. Vidējais slīpums augšup ir 90 ÷ 3000 × 100 = 3 %.</p>
+      </details>
+    </details>
+  </template>
   <form>
     <label>Virsotnes attālums (km) <input data-answer inputmode="decimal" maxlength="32"></label>
     <label>Virsotnes augstums (m) <input data-answer inputmode="decimal" maxlength="32"></label>
@@ -54,14 +115,6 @@
     <button class="primary-action" type="submit">Pārbaudīt</button>
   </form>
   <p role="status" data-feedback></p>
-  <figure>
-    <p class="formula">h(x) = 300 + A·[1 − ((x−2)/2)²]</p>
-    <label>Izpēte pēc pārbaudes · paugura augstums A (m) <input type="range" min="20" max="100" step="10" value="80"></label>
-    <svg viewBox="0 0 350 280" role="img" aria-label="Paugura augstuma profils">
-      <g id="hill-grid"></g><g id="hill-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g>
-    </svg>
-    <figcaption data-reading></figcaption>
-  </figure>
   <p data-finish hidden>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p>
   <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
   <span role="status" data-saved></span>

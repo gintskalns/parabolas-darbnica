@@ -11,8 +11,11 @@ const runLessons = {
     fields:['Virsotne (km)','Augstums (m)','D+ (m)','D− (m)','Finišs mīnus starts (m)','Slīpums (%)']}
 };
 const paceAt = speed => 60/speed;
-const hillAt = (x,A) => 300 + A*(1-((x-2)/2)**2);
-const uphillSlope = A => A/2000*100;
+// h(x) = 300 + 2qc x − c x². Distance q is in km, elevation in metres.
+function hillResults([q,c]) {
+  const up = c*q*q, down = c*(4-q)**2;
+  return [q,300+up,up,down,up-down,up/(10*q)];
+}
 
 function runValues(key,answer) {
   return answer ? JSON.parse(answer) : runLessons[key].fields.map(()=>'');
@@ -28,12 +31,10 @@ function runEquals(text,n) {
   try { return practiceNumberEquals(parsePracticeNumber(text),parseDecimal(String(n))); }
   catch { return false; }
 }
-function assessRun(key,values,weekVariant) {
+function assessRun(key,values,weekVariant,variant=storyPools.hill[0]) {
   if (key==='week') return assessTrainingWeek(values,trainingWeek(weekVariant));
   if (key==='reserve' || key==='climb') return assessRunningPlan(key,values);
-  const peak = hillAt(2,80), climb = peak-hillAt(0,80);
-  const expected = key==='pace' ? [paceAt(10),5.5,Number(paceAt(5.5).toFixed(2))] :
-    [2,peak,climb,climb,0,uphillSlope(climb)];
+  const expected = key==='pace' ? [paceAt(10),5.5,Number(paceAt(5.5).toFixed(2))] : hillResults(variant);
   const wrong = expected.findIndex((n,i)=>!(key==='pace' && i===0 && values[i].trim()==='6:00') && !runEquals(values[i],n));
   if (wrong<0) return {status:'correct'};
   let hint = 'Pārbaudi lauku «'+runLessons[key].fields[wrong]+'».';
@@ -41,8 +42,15 @@ function assessRun(key,values,weekVariant) {
     'Kādu minūtes daļu veido 30 sekundes?', 'Dali 60 ar tempu decimālminūtēs un noapaļo līdz simtdaļām.'][wrong];
   if (key==='pace' && runEquals(values[1],5.3)) hint = 'Kādu minūtes daļu veido 30 sekundes?';
   if (key==='pace' && runEquals(values[1],11)) hint = 'Šajā laukā ievadi viena kilometra laiku minūtēs. Ātrumu km/h ievadi nākamajā laukā.';
-  if (key==='hill' && runEquals(values[2],0) && runEquals(values[4],0))
-    hint = 'Salīdzini starta un virsotnes augstumu grafikā. D+ skaita augšup veikto kāpumu.';
+  if (key==='hill') {
+    if (!values[wrong].trim()) return {status:'empty',hint:'Aizpildi lauku «'+runLessons.hill.fields[wrong]+'».'};
+    try { parsePracticeNumber(values[wrong]); }
+    catch { return {status:'invalid',hint:'Ievadi skaitli laukā «'+runLessons.hill.fields[wrong]+'».'}; }
+    hint = ['Vispirms atrodi virsotnes x ar −b/(2a).','Ievieto virsotnes x profila formulā.',
+      'Salīdzini starta un virsotnes augstumu grafikā. D+ skaita augšup veikto kāpumu.',
+      'No virsotnes augstuma atņem finiša augstumu.','Atņem kritumu no kāpuma.',
+      'Pārvērt attālumu līdz virsotnei metros un aprēķini 100 · D+ ÷ attālums.'][wrong];
+  }
   return {status:values.some(v=>v.trim())?'incorrect':'empty',hint};
 }
 function bindPaceGraph(panel, slider) {
@@ -102,47 +110,170 @@ function bindPaceGraph(panel, slider) {
   new ResizeObserver(render).observe(svg);
   return render;
 }
-function drawRunHill(panel,value,checked) {
-  const {plotX,plotY} = drawExampleAxes('hill',{xMax:4,yMin:280,yMax:420,xStep:1,yStep:20,
+function explainRunHill(help,row) {
+  const [q,c] = row, b = 2*q*c;
+  const [,peak,up,down,net,slope] = hillResults(row);
+  const finish = 300+net;
+  // The stored curvature c is positive. In ax² + bx + c the coefficient of x² is −c.
+  help.querySelector('[data-hill="a"]').textContent = 'a = −'+c;
+  help.querySelector('[data-hill="b"]').textContent = 'b = '+b;
+  help.querySelector('#hill-vertex-rule').append(domainFormula('xᵥ','=', ['−b','2a']));
+  help.querySelector('#hill-slope-rule').append(domainFormula('Slīpums (%)','=', ['D+','attālums (m)'],'·','100'));
+  const height = x=>'h('+x+') = 300 + '+b+' · '+x+' − '+c+' · '+x+'²';
+  storySteps(help.querySelector('#hill-worked ol'),[
+    'Virsotnes attālums\nxᵥ = −'+b+' ÷ (2 · (−'+c+')) = −'+b+' ÷ (−'+2*c+') = '+q+' km.',
+    'Augstumi\nStarts. h(0) = 300 m.\nVirsotne. '+height(q)+' = '+peak+' m.\nFinišs. '+height(4)+' = '+finish+' m.',
+    'Kāpums\nD+ = '+peak+' − 300 = '+up+' m.',
+    'Kritums\nD− = '+peak+' − '+finish+' = '+down+' m.',
+    'Finišs mīnus starts\n'+finish+' − 300 = '+net+' m.\nPārbaude. '+up+' − '+down+' = '+net+' m.',
+    'Vidējais augšupceļa slīpums\n'+q+' km = '+q*1000+' m.\n'+up+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.'
+  ]);
+}
+
+function drawRunHill(panel,[q,c],distance,solution,comparing) {
+  const [,peak,up,down,net,slope] = hillResults([q,c]);
+  const finish = 300+net;
+  // Fit the task, but keep the comparison scale fixed as the height changes.
+  const yStep = up<=50 ? 10 : 20;
+  const scale = comparing ? {yMin:280,yMax:420,yStep:20} : {yMin:300-2*yStep,yMax:peak+1.5*yStep,yStep};
+  const axes = drawExampleAxes('hill',{...scale,xMax:4,xStep:1,
     xLabel:'Horizontālais attālums (km)',yLabel:'Augstums virs jūras līmeņa (m)',separateUnits:true});
+  const {plotX:X,plotY:Y} = axes;
   const group = panel.querySelector('[data-curve]');
-  // A quadratic Bézier draws the full hill exactly, including its two equal endpoints.
-  const path = 'M '+plotX(0)+' '+plotY(hillAt(0,value))+' Q '+plotX(2)+' '+plotY(300+2*value)+' '+plotX(4)+' '+plotY(hillAt(4,value));
+  const height = x=>300+c*x*(2*q-x);
+  const path = quadraticStoryPath(axes,0,4,height,2*q*c);
   group.replaceChildren(svgElement('path',{d:path,fill:'none',stroke:'var(--accent)','stroke-width':3}));
-  const reading = panel.querySelector('[data-reading]');
-  reading.textContent = 'A = '+value+' m.';
-  if (checked) {
-    drawExamplePoint(group,plotX(0),plotY(300),'Starts: 300 m',{dx:5,dy:18});
-    drawExamplePoint(group,plotX(2),plotY(hillAt(2,value)),hillAt(2,value)+' m');
-    reading.textContent += ' Starts un finišs ir 300 m augstumā. Virsotne ir pie 2 km, '+hillAt(2,value)+' m augstumā. Vidējais augšupceļa slīpums: '+value+' ÷ 2000 × 100 = '+exampleNumber(uphillSlope(value))+' %.';
+  const reading = panel.querySelector('#hill-reading');
+  const line = (x1,y1,x2,y2,dash='')=>group.append(svgElement('line',{x1,y1,x2,y2,
+    stroke:'var(--axis)','stroke-width':1.5,'stroke-dasharray':dash || 'none'}));
+  const label = (x,y,text,anchor='middle')=>group.append(svgElement('text',{x,y,'text-anchor':anchor,
+    fill:'var(--text)','font-size':14},text));
+  if (!solution && !comparing) {
+    const x = distance, y = height(x);
+    const xText = exampleNumber(x), yText = exampleNumber(y);
+    line(X(x),Y(y),X(x),Y(axes.yMin),'4 4');
+    line(X(0),Y(y),X(x),Y(y),'4 4');
+    // Keep the coordinates inside the chart and away from the rising branch.
+    const left = x>=2, nearPeak = Math.abs(q-x)<=0.5;
+    drawExamplePoint(group,X(x),Y(y),'('+xText+'; '+yText+')',
+      nearPeak ? {dx:0,dy:-12,anchor:'middle'} : {dx:left?-9:9,dy:left && x<=q?-12:22,anchor:left?'end':'start'});
+    reading.textContent = 'Pie '+xText+' km augstums ir '+yText+' m.\nh('+xText+') = 300 + '+2*q*c+' · '+xText+' − '+c+' · '+xText+'² = '+yText+' m.';
+    return axes;
   }
+  line(X(0),Y(300),X(q),Y(300),'5 4');
+  line(X(q),Y(300),X(q),Y(peak),'5 4');
+  line(X(0),Y(300),X(q),Y(peak),'2 4');
+  line(X(q),Y(peak),X(4),Y(peak),'5 4');
+  line(X(q),Y(finish),X(4),Y(finish),'5 4');
+  const arrow = (x,from,to)=>{
+    const tip = Math.sign(from-to)*5;
+    line(x,from,x,to);
+    line(x,to,x-4,to+tip);
+    line(x,to,x+4,to+tip);
+  };
+  arrow(X(q)-6,Y(300),Y(peak));
+  arrow(X(4)-6,Y(peak),Y(finish));
+  drawExamplePoint(group,X(0),Y(300),'Starts: 300 m',{dx:9,dy:21});
+  drawExamplePoint(group,X(q),Y(peak),peak+' m',{dx:0,dy:-10,anchor:'middle'});
+  if (q===3) {
+    drawExamplePoint(group,X(4),Y(finish),'Finišs',{dx:0,dy:22,anchor:'end'});
+    label(X(4),Y(finish)+45,finish+' m','end');
+  } else {
+    drawExamplePoint(group,X(4),Y(finish),'Finišs: '+finish+' m',{dx:-10,dy:21,anchor:'end'});
+  }
+  // In the smallest comparison profiles there is little space below the curve.
+  const shallow = Y(300)-Y(peak)<55;
+  label(X(q/2),Y(shallow?peak:300)-7,q*1000+' m');
+  label(X(q)+(shallow?6:-13),Y(peak-up/2)+(shallow?5:0),'D+',shallow?'start':'end');
+  label(X(4)-13,Y(peak)-7,'D−','end');
+  reading.textContent = (finish===300?'Starts un finišs ir 300 m augstumā.':'Starts ir 300 m, finišs ir '+finish+' m augstumā.')+
+    '\nVirsotne ir pie '+q+' km, '+peak+' m augstumā.\nD+ = '+up+' m, D− = '+down+' m.\nFinišs mīnus starts = '+net+' m.\nVidējais slīpums = '+up+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.';
+  return axes;
+}
+
+// Keep both sliders local to the preview. Neither changes the exercise or its answers.
+function setupHillPreview(help,row) {
+  const preview = help.querySelector('#hill-preview'), svg = preview.querySelector('svg');
+  const distance = help.querySelector('#hill-count'), height = help.querySelector('#hill-height');
+  const reveal = help.querySelector('#hill-show-solution'), compare = help.querySelector('#hill-compare');
+  const route = help.querySelector('#hill-route'), other = help.querySelector('#hill-other');
+  let axes, solution = false;
+  function draw(showSolution=false) {
+    solution = showSolution;
+    if (solution) distance.value = String(row[0]);
+    const km = exampleNumber(distance.valueAsNumber)+' km';
+    distance.setAttribute('aria-valuetext',km);
+    help.querySelector('#hill-count-label').textContent = km;
+    height.setAttribute('aria-valuetext',height.value+' m');
+    help.querySelector('#hill-height-label').textContent = height.value+' m';
+    reveal.textContent = solution ? 'Paslēpt risinājumu grafikā' : 'Parādīt risinājumu grafikā';
+    // The comparison has its own symmetric profile with a fixed summit at 2 km.
+    const profile = other.hidden ? row : [2,height.valueAsNumber/4];
+    axes = drawRunHill(preview,profile,distance.valueAsNumber,solution,!other.hidden);
+  }
+  function setComparison(enabled) {
+    other.hidden = !enabled;
+    route.hidden = reveal.hidden = enabled;
+    compare.textContent = enabled ? 'Atgriezties pie uzdevuma grafika' : 'Izpētīt citu pauguru';
+    svg.setAttribute('aria-label',enabled?'Cita paugura augstuma profils':'Uzdevuma paugura augstuma profils');
+    draw(solution);
+  }
+  svg.addEventListener('click',event=>{
+    if (!other.hidden) return;
+    const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const {plotX,plotY,yMin,yMax} = axes;
+    if (point.x<plotX(0) || point.x>plotX(4) || point.y<plotY(yMax) || point.y>plotY(yMin)) return;
+    distance.value = String((point.x-plotX(0))/(plotX(1)-plotX(0)));
+    draw();
+  });
+  distance.addEventListener('input',()=>draw());
+  height.addEventListener('input',()=>draw(solution));
+  reveal.addEventListener('click',()=>draw(!solution));
+  compare.addEventListener('click',()=>setComparison(other.hidden));
+  draw();
+  return ()=>{
+    preview.open = true;
+    solution = true;
+    setComparison(false);
+  };
 }
 
 function bindRun(key) {
   const lesson = runLessons[key], panel = document.getElementById('run-'+key);
-  const fields = [...panel.querySelectorAll('[data-answer]')], slider=panel.querySelector('[type=range]');
+  const fields = [...panel.querySelectorAll('[data-answer]')];
   const feedback=panel.querySelector('[data-feedback]'), save=panel.querySelector('[data-save]');
-  const drawGraph = key==='pace' ? bindPaceGraph(panel,slider) : () => drawRunHill(panel,slider.valueAsNumber,activeWork().status!=='idle');
+  const help = key==='hill' && newStoryControls(key,panel,panel.querySelector('form'));
+  const drawGraph = key==='pace' && bindPaceGraph(panel,panel.querySelector('[type=range]'));
+  let displayed, showHillSolution;
   function render(work) {
     const values=runValues(key,work.answer);
     fields.forEach((f,i)=>{f.value=values[i];});
     const checked=work.status!=='idle';
-    const result=checked ? assessRun(key,values) : {status:'idle'};
-    renderAnswerFeedback(feedback,result.status,result.status==='incorrect'?result.hint:undefined);
+    const result=checked ? assessRun(key,values,undefined,work.variantV1) : {status:'idle'};
+    renderAnswerFeedback(feedback,result.status,key==='hill' ?
+      (practiceMode==='practice' || result.status!=='incorrect' ? result.hint : '') : result.status==='incorrect'?result.hint:undefined);
     if (result.status==='correct' && key==='pace') feedback.append(' 5:30 min/km = 5,5 min/km. 60 ÷ 5,5 ≈ 10,91 km/h.');
     if (key==='pace') {
       panel.querySelector('[data-inverse]').hidden=!work.predicted;
       panel.querySelector('figure').hidden=!work.predicted;
       fields[2].disabled=!runEquals(values[1],5.5);
+      if (work.predicted) drawGraph();
     }
     if (key==='hill') {
-      slider.disabled=result.status!=='correct';
-      if (slider.disabled) slider.value='80';
+      const row = storyData(work);
+      help.hidden = practiceMode!=='practice';
+      if (displayed!==row) {
+        panel.querySelector('#hill-formula').textContent = storySummary(work);
+        help.replaceChildren(panel.querySelector('#hill-guide').content.cloneNode(true));
+        explainRunHill(help,row);
+        showHillSolution = setupHillPreview(help,row);
+        displayed = row;
+      }
+      if (!help.hidden && ['correct','incorrect'].includes(result.status)) showHillSolution();
     }
     panel.querySelector('[data-finish]').hidden=result.status!=='correct';
     save.disabled=!['correct','incorrect'].includes(result.status);
     panel.querySelector('[data-saved]').textContent='';
-    if (!panel.querySelector('figure').hidden) drawGraph();
   }
   function predict() {
     if (!fields[0].value.trim()) {fields[0].focus();return;}
@@ -158,10 +289,9 @@ function bindRun(key) {
   panel.querySelector('form').addEventListener('submit',event=>{
     event.preventDefault();
     if (key==='pace' && !activeWork().predicted) {predict();return;}
-    updateDraft({status:assessRun(key,fields.map(f=>f.value)).status});
+    updateDraft({status:assessRun(key,fields.map(f=>f.value),undefined,activeWork().variantV1).status});
     render(activeWork());
   });
-  if (key==='hill') slider.addEventListener('input',drawGraph);
   save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});
   return {...lesson,key,panel,input:fields[0],render,set:[[key]],solved:new Set()};
 }

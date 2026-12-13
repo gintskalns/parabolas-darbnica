@@ -77,18 +77,18 @@ function askRationalQuestion() {
  rationalPrediction.replaceChildren(new Option('Izvēlies atbildi', ''), ...story.choices.map(text => new Option(text, text)));
 }
 
-function drawPrinterCurve(group, {plotX, plotY, xMax, yMax}) {
- // In u = x + 6 and v = y − 6 the curve is v = −36/u. Start just inside the open endpoint.
+function drawPrinterCurve(group, {plotX, plotY, xMax, yMax}, a=6) {
+ // Translate by a so the curve becomes v = −a²/u. The endpoint stays open.
  const firstX = 1 / (plotX(1) - plotX(0));
- const view = {xMin:6+firstX, xMax:6+xMax, yMin:-6, yMax:yMax-6};
- const d = hyperbolaBranch(-36, 1, view, u => plotX(u-6), v => plotY(v+6));
+ const view = {xMin:a+firstX, xMax:a+xMax, yMin:-a, yMax:yMax-a};
+ const d = hyperbolaBranch(-a*a, 1, view, u => plotX(u-a), v => plotY(v+a));
  group.append(svgElement('path', {d, fill:'none', stroke:'var(--accent)', 'stroke-width':2.5}),
   svgElement('circle', {class:'open-endpoint', cx:plotX(0), cy:plotY(0), r:4,
    fill:'var(--surface)', stroke:'var(--accent)', 'stroke-width':2}));
 }
 
 function drawRationalStory(story, graphId = 'rational-life') {
- const axes = drawExampleAxes(graphId, story.axes);
+ const axes = drawExampleAxes(graphId, {...story.axes,separateUnits:true});
  const {plotX, plotY} = axes;
  const group = document.getElementById(graphId+'-points');
  group.replaceChildren();
@@ -96,7 +96,11 @@ function drawRationalStory(story, graphId = 'rational-life') {
  for (const [x,y] of story.points) {
   if (story.marked.includes(x)) {
    const label = '('+exampleNumber(x)+'; '+exampleNumber(y)+')';
-   const position = story.labelPosition ?? (story === rationalStories.trip && x === 10 ? {dx:-8, dy:-10, anchor:'end'} : {dx:8, dy:-10});
+   // Centre the excursion captions over their points. Right of (20; 10)
+   // there is too little space for wider system fonts on Linux.
+   const position = story.labelPosition ?? (story === rationalStories.trip
+    ? {dx:0, dy:x===10?-22:-15, anchor:'middle'}
+    : {dx:12, dy:x===0.5?-2:-12});
    drawExamplePoint(group, plotX(x), plotY(y), label, position);
   } else {
    group.append(svgElement('circle', {cx:plotX(x), cy:plotY(y), r:3, fill:'var(--accent)'}));

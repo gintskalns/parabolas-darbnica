@@ -1,10 +1,12 @@
 <dialog id="guess-lesson" class="parabola-game" aria-labelledby="guess-title">
   <h2 id="guess-title">Uzmini formulu pēc grafika</h2>
-  <p>1. pakāpe. Nosaki parabolas formulu, ja a = 1 vai a = −1.</p>
-  <svg class="game-graph" viewBox="0 0 350 280" role="img" aria-label="Parabola ar atzīmētu virsotni un krustpunktu ar y asi">
+  <label>Līmenis <select id="guess-level"><option>1. līmenis · a = ±1</option><option>2. līmenis · a = ±2</option></select></label>
+  <div id="guess-help"></div>
+  <svg class="game-graph" viewBox="0 0 350 280" role="img" aria-label="Parabola ar atzīmētu virsotni un vēl vienu punktu">
     <defs><clipPath id="guess-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
     <g id="guess-grid"></g><g id="guess-axes" fill="var(--axis-label)"></g>
     <path id="guess-curve" clip-path="url(#guess-window)" fill="none" stroke="var(--curve)" stroke-width="3"></path>
+    <g id="guess-compare" clip-path="url(#guess-window)"></g>
     <g id="guess-points"></g>
   </svg>
   <form id="guess-form" novalidate>

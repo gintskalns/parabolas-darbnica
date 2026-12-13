@@ -18,6 +18,8 @@ if (quadratic.length !== 2) throw new Error('Expected one rational-roots section
 let assembled = template;
 for (const [file, marker, section] of [
   ['core/decimal.js', '// @include core/decimal.js'],
+  ['lessons/life-variants.js', '// @include lessons/life-variants.js'],
+  ['lessons/practice-variants.js', '// @include lessons/practice-variants.js'],
   ['core/quadratic.js', '// @include core/quadratic.js#decimal', quadratic[0]],
   ['core/quadratic.js', '// @include core/quadratic.js#rational-roots', quadratic[1]],
   ['core/polynomial-parser.js', '// @include core/polynomial-parser.js'],

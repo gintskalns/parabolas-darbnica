@@ -30,7 +30,21 @@
         <path id="poly-curve-b" clip-path="url(#poly-window)" fill="none" stroke="var(--hyperbola)" stroke-width="2.5" stroke-dasharray="6 3"></path>
         <g id="poly-points"></g>
       </svg>
+      <div id="poly-grid-controls" hidden>
+        <label class="fit-choice"><input id="poly-show-grid" type="checkbox" checked autocomplete="off" aria-controls="poly-grid"> Rādīt režģi</label>
+        <label class="fit-choice"><input id="poly-fine-grid" type="checkbox" autocomplete="off" aria-controls="poly-grid"> Rādīt smalko režģi</label>
+      </div>
       <p id="poly-worked"></p>
+      <div id="poly-inspect"></div>
+      <button type="button" id="poly-reflect" hidden>Salīdzināt ar −f</button>
+      <div id="poly-class"></div>
+      <template id="poly-root-steps">
+        <table class="poly-root-steps">
+          <thead><tr><th scope="col">Aprēķins</th><th scope="col">Secinājums</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p>Skaitlis ir polinoma sakne, ja funkcijas vērtība šajā punktā ir 0.</p>
+      </template>
     </div>
     <div class="card">
         <details class="worked-steps" data-reference="value" hidden>
@@ -45,6 +59,8 @@
         </details>
         <details class="worked-steps" data-reference="roots behavior multiplicity" hidden>
           <summary>Špikeris · reizinātāji, saknes un grafiks</summary>
+          <p id="poly-start"></p>
+          <details id="poly-other"><summary>Cits piemērs</summary><p></p></details>
           <p>Ja kāds reizinātājs ir nulle, viss reizinājums ir nulle. Saknes daudzkārtība parāda, cik reižu atkārtojas tai atbilstošais reizinātājs.</p>
           <p><strong>Piemērs.</strong> Izpēti g(x) = (x − 4)²(x + 5).</p>
           <ol>
