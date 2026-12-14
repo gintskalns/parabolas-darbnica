@@ -41,6 +41,10 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   const browser=await chromium.launch();
   t.after(()=>browser.close());
   const page=await browser.newPage({viewport:{width,height:812},hasTouch:true});
+  page.on('dialog',dialog=>{
+    if (dialog.type()==='confirm' && dialog.message().startsWith('Šajā skatā')) return dialog.accept();
+    return dialog.dismiss();
+  });
   page.setDefaultTimeout(4500);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -206,6 +210,10 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   const browser = await chromium.launch();
   t.after(()=>browser.close());
   const page = await browser.newPage({viewport:{width,height:812}});
+  page.on('dialog',dialog=>{
+    if (dialog.type()==='confirm' && dialog.message().startsWith('Šajā skatā')) return dialog.accept();
+    return dialog.dismiss();
+  });
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on('pageerror',error=>errors.push(error.message));
@@ -283,6 +291,7 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   await saved.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
   assert.equal(await times.nth(1).inputValue(),'23');
   const climb = await open('rational','climb');
+  await climb.locator('#climb-preview > summary').click();
   const graph = climb.locator('svg');
   const stop = climb.locator('[data-stop]'), slider = climb.locator('[data-distance]');
   await slider.fill('4');
@@ -325,6 +334,7 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   assert.ok(await climb.locator('[data-save]').isDisabled());
   await fields.last().press('Enter');
   assert.match(await climb.locator('[data-feedback]').innerText(),/132 minūtēm pietura aizņem 12/);
+  assert.match(await climb.locator('[data-feedback]').innerText(),/rezultāts bez pieturas/);
   await fields.last().fill('5:00');
   await fields.last().press('Enter');
   assert.equal(await climb.locator('[data-feedback]').innerText(),'Pareizi!');
@@ -341,6 +351,10 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   const browser = await chromium.launch();
   t.after(()=>browser.close());
   const page = await browser.newPage({viewport:{width,height:812},hasTouch:width===375});
+  page.on('dialog',dialog=>{
+    if (dialog.type()==='confirm' && dialog.message().startsWith('Šajā skatā')) return dialog.accept();
+    return dialog.dismiss();
+  });
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
@@ -368,6 +382,8 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   const totals = await page.evaluate(()=>Array.from({length:4},(_,b)=>lapTotals(3-b,b)));
   assert.deepEqual(totals,[180,270,360,450].map(climb=>({km:12,climb})));
   assert.equal(await page.evaluate(()=>assessTrainingWeek(['12','360','0,5','2']).status),'incorrect');
+  assert.equal(await page.evaluate(()=>assessTrainingWeek(['12','360','abc','2']).status),'invalid');
+  assert.equal(await page.evaluate(()=>assessTrainingWeek(['12','360','','2']).status),'empty');
   await fields.nth(0).fill('12'); await fields.nth(1).fill('360');
   await check.click();
   assert.match(await feedback.innerText(),/Pareizi aprēķināts atlikums/);

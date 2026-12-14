@@ -43,6 +43,7 @@ for (const width of [375,1200]) test('Predict and compare rational models at '+w
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage({viewport:{width,height:812}});
+  page.on('dialog',d=>d.message().startsWith('Šajā skatā')?d.accept():d.dismiss());
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(url.href);
@@ -63,7 +64,7 @@ for (const width of [375,1200]) test('Predict and compare rational models at '+w
   assert.ok(before[2]?.length > 0);
   const card = page.locator('#rational-life');
   const figure = card.locator('figure');
-  await card.locator('summary').click();
+  await card.locator(':scope > summary').click();
   const prediction = card.getByLabel('Mans paredzējums');
   for (const [story, answer, equation, axes, marked] of [
     ['Klases ekskursija','Jā','y = 120/x + 4',['Skolēnu skaits','Cena vienam skolēnam (€)'],['(10; 16)','(20; 10)']],

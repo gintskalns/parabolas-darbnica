@@ -21,6 +21,8 @@ test('Hyperbola and line: explore, predict, check and retry', async t => {
   t.after(() => browser.close());
   for (const width of [375, 1200]) {
     const page = await browser.newPage({viewport:{width,height:700},isMobile:width===375,hasTouch:width===375});
+    let accept = true;
+    page.on('dialog',d=>accept && d.message().startsWith('Šajā skatā')?d.accept():d.dismiss());
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(pathToFileURL(path.resolve(__dirname,'..','index.html')).href+'?analytics=off');
@@ -73,17 +75,30 @@ test('Hyperbola and line: explore, predict, check and retry', async t => {
     await submit.click();
     assert.equal(await answer.isVisible(),false);
     await guess.selectOption('0');
+    accept=false;
+    await submit.click();
+    assert.ok(await answer.isHidden());
+    const message = await result.innerText();
+    assert.match(message,/Pārbaudi diskriminanta zīmi/);
+    accept=true;
+    const preview=card.locator('.lesson-guide button');
+    await preview.click();
+    assert.ok(await answer.isVisible());
+    await preview.click();
+    assert.ok(await answer.isHidden());
+    assert.equal(await result.innerText(),message);
+    assert.equal(await guess.inputValue(),'0');
     await submit.click();
     assert.match(await result.innerText(),/Pārbaudi diskriminanta zīmi/);
     assert.ok(await answer.locator('svg').isVisible());
     assert.deepEqual(await answer.locator('#intersection-points text').allTextContents(), ['(1; 4)','(4; 1)']);
-    assert.ok(await card.locator('ol').isVisible());
+    assert.ok(await card.locator('#intersection-steps ol').isVisible());
     await checkTwoPointReading(card);
     await guess.selectOption('2');
     assert.equal(await answer.isVisible(),false);
     await submit.click();
     assert.match(await result.innerText(),/Pareizi!/);
-    assert.equal(await card.locator('ol').isVisible(),true);
+    assert.equal(await card.locator('#intersection-steps ol').isVisible(),true);
     for (const count of [0,1]) {
       await card.getByRole('button',{name:'Nākamais piemērs'}).click();
       assert.equal(await guess.inputValue(),'');

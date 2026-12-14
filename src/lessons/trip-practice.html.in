@@ -22,9 +22,9 @@
           <li>Pārbaudi maksu. <span class="example-math">90 ÷ 15 + 2 = 8 €.</span></li>
         </ol>
       </details>
-      <details><summary>Šī uzdevuma aprēķins</summary><ol id="trip-worked-steps" class="example-steps"></ol></details>
+      <details data-solution><summary>Šī uzdevuma aprēķins</summary><ol id="trip-worked-steps" class="example-steps"></ol></details>
     </details>
-    <details id="trip-preview">
+    <details data-solution id="trip-preview">
       <summary>Aplūkot grafiku</summary>
       <p>Katrs punkts rāda, cik maksā viens skolēns, ja grupā ir x skolēni. Skolēnu skaits ir vesels skaitlis, tāpēc punktus nesavienojam.</p>
       <figure>
@@ -47,7 +47,7 @@
     <details id="trip-discussion">
       <summary>Pārrunājiet klasē</summary>
       <p>Ja 5 skolēnu vietā brauc 10, vai arī kopējā maksa vienam skolēnam samazinās uz pusi?</p>
-      <details><summary>Pamatojums</summary>
+      <details data-solution><summary>Pamatojums</summary>
         <p>Uz pusi samazinās viena skolēna daļa par autobusu. Biļetes cena nemainās.</p>
         <p data-trip="five"></p><p data-trip="ten"></p>
       </details>
@@ -70,7 +70,7 @@
       <summary>Špikeris · ko nozīmē «vismaz»?</summary>
       <p>Tagad meklē mazāko grupu, kurai pietiek ar norādīto naudu. Katrs drīkst maksāt arī mazāk. Atņem biļetes cenu no atļautās summas un aprēķini, cik skolēnu vajag, lai segtu visu autobusa nomu.</p>
       <p>Ja dalījums nav vesels skaitlis, noapaļo uz augšu. Ar vienu skolēnu mazāk naudas autobusam nepietiktu.</p>
-      <details><summary>Papilduzdevuma aprēķins</summary><ol id="trip-limit-steps" class="example-steps"></ol></details>
+      <details data-solution><summary>Papilduzdevuma aprēķins</summary><ol id="trip-limit-steps" class="example-steps"></ol></details>
       <details>
         <summary>Salīdzini divus budžetus</summary>
         <p>Ja autobuss maksā 120 €, biļete 4 € un katrs var maksāt līdz 11 €, salīdzini 17 un 18 skolēnu grupas. Pirmajā katram jāmaksā aptuveni 11,06 €, otrajā aptuveni 10,67 €. Tāpēc vajag vismaz 18 skolēnus.</p>

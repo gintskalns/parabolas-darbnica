@@ -35,6 +35,8 @@ function describeTrip(row,panel,help) {
     'Ja brauc '+(min-1)+', cena ir par lielu. '+tripCalculation(row,min-1)+'.',
     'Mazākais derīgais skolēnu skaits ir '+min+'. '+tripCalculation(row,min)+'.'
   ]);
+  help.append(lessonSection('Papilduzdevums · ne vairāk kā '+m+' € katram',
+    [...panel.querySelectorAll('#trip-limit-steps li')].map(li=>li.textContent),true));
   panel.querySelector('#trip-zoom').open = false;
 }
 function setupTripPreview(row,help) {
@@ -91,7 +93,10 @@ function setupTripPreview(row,help) {
     if (x>=Number(slider.min) && x<=Number(slider.max)) select(x);
   });
   slider.addEventListener('input',()=>select(slider.valueAsNumber));
-  reveal.addEventListener('click',()=>select(slider.valueAsNumber===answer?10:answer));
+  reveal.addEventListener('click',()=>{
+    if (slider.valueAsNumber===answer) select(10);
+    else if (confirmSolution()) select(answer);
+  });
   full.addEventListener('change',plot);
   plot();
 }

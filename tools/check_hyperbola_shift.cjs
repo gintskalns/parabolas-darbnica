@@ -83,6 +83,7 @@ test('Place, check and correct the two asymptotes of a shifted hyperbola', async
     await checkGraph(dialog,1,3,1,3);
     const solution = dialog.locator('#shift-solution');
     assert.equal(await solution.locator('ol').isVisible(),false);
+    page.once('dialog',d=>d.accept());
     await solution.locator('summary').click();
     assert.match(await solution.innerText(),/Pie x = 1 saucējs x − 1 ir nulle/);
     assert.match(await solution.innerText(),/Pie x = 11 .* = 3,2\./);

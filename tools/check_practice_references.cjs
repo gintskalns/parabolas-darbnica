@@ -11,6 +11,10 @@ for (const width of [375,1200]) test('Practice reference cards at '+width+' px',
   const browser = await chromium.launch();
   t.after(()=>browser.close());
   const page = await browser.newPage({viewport:{width,height:812},hasTouch:width===375});
+  page.on('dialog',dialog=>{
+    if (dialog.type()==='confirm' && dialog.message().startsWith('Šajā skatā')) return dialog.accept();
+    return dialog.dismiss();
+  });
   page.setDefaultTimeout(5000);
   await page.goto(url.href);
   const el = selector => page.locator(selector);

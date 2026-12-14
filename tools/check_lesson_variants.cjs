@@ -33,6 +33,10 @@ test('Applied graphs, keyboard, touch and lesson controls',async t=>{
   t.after(()=>browser.close());
   for (const width of [375,1200,1280]) for (const colorScheme of ['light','dark']) await t.test(width+' '+colorScheme,async t=>{
     const page = await browser.newPage({viewport:{width,height:900},hasTouch:true,colorScheme,reducedMotion:'reduce'});
+    page.on('dialog',dialog=>{
+      if (dialog.type()==='confirm' && dialog.message().startsWith('Šajā skatā')) return dialog.accept();
+      return dialog.dismiss();
+    });
     t.after(()=>page.close());
     page.setDefaultTimeout(5000);
     const errors = [];
@@ -135,6 +139,10 @@ test('Exact formulas, a reflected pair, shifted roots and an asymmetric hill',as
   const browser = await chromium.launch();
   t.after(()=>browser.close());
   const page = await browser.newPage({viewport:{width:375,height:900},hasTouch:true,reducedMotion:'reduce'});
+  page.on('dialog',dialog=>{
+    if (dialog.type()==='confirm' && dialog.message().startsWith('Šajā skatā')) return dialog.accept();
+    return dialog.dismiss();
+  });
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
@@ -181,6 +189,18 @@ test('Exact formulas, a reflected pair, shifted roots and an asymmetric hill',as
         const [[h,k],[x,y]] = points;
         const a = (y-k)/(x-h)**2;
         const id = [a,h,k].join(',');
+        const help = document.getElementById('guess-help');
+        const solution = help.querySelector('[data-solution]').textContent;
+        const n = v => String(v).replace('-','−');
+        if (x===h || !solution.includes('h = '+n(h)+' un k = '+n(k)) ||
+            !solution.includes('÷ '+(x-h)**2+' = '+n(a)+'.') ||
+            !solution.includes('f('+n(x)+') = '+n(a))) throw Error('Wrong worked values for '+id);
+        const discussion = help.lastElementChild.textContent;
+        if (discussion.includes('x²') || discussion.includes('(x')) throw Error('Discussion discloses a formula');
+        // The separate example has vertex (3,0) and passes through (4,2).
+        const other = help.firstElementChild.querySelectorAll('details')[1].textContent;
+        if (!other.includes('(3; 0)') || !other.includes('(4; 2)') ||
+            [a,-2*a*h,a*h*h+k].join(',')==='2,-12,18') throw Error('Example collision '+id);
         if (history.slice(-10).includes(id) || Math.abs(a)!==level+1) throw Error(id);
         history.push(id);
         seen.add(id);
@@ -191,7 +211,7 @@ test('Exact formulas, a reflected pair, shifted roots and an asymmetric hill',as
       }
       return seen.size;
     },level);
-    assert.ok(result>=16);
+    assert.equal(result,23);
     t.diagnostic('Level '+(level+1)+' distinct graphs '+result);
   }
   await page.keyboard.press('Escape');
@@ -294,6 +314,10 @@ test('Inspect candidate points and compare the two simple and two double roots',
   const browser = await chromium.launch();
   t.after(()=>browser.close());
   const page = await browser.newPage({viewport:{width:375,height:900},hasTouch:true,reducedMotion:'reduce'});
+  page.on('dialog',dialog=>{
+    if (dialog.type()==='confirm' && dialog.message().startsWith('Šajā skatā')) return dialog.accept();
+    return dialog.dismiss();
+  });
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
@@ -394,6 +418,10 @@ test('Reload at cycle boundaries, recent groups and unavailable storage',async t
   const browser = await chromium.launch();
   t.after(()=>browser.close());
   const page = await browser.newPage({viewport:{width:375,height:900},reducedMotion:'reduce'});
+  page.on('dialog',dialog=>{
+    if (dialog.type()==='confirm' && dialog.message().startsWith('Šajā skatā')) return dialog.accept();
+    return dialog.dismiss();
+  });
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
@@ -444,4 +472,85 @@ test('Reload at cycle boundaries, recent groups and unavailable storage',async t
   }
   assert.equal(seen.size,11);
   assert.deepEqual(errors,[]);
+});
+
+test('43 and 05 keep exploration, solution access and grading separate',async t=>{
+  const browser = await chromium.launch();
+  t.after(()=>browser.close());
+  for (const width of [375,768,1200]) for (const colorScheme of ['light','dark']) {
+    const page = await browser.newPage({viewport:{width,height:900},hasTouch:true,colorScheme,reducedMotion:'reduce'});
+    page.setDefaultTimeout(5000);
+    const failures = [], messages=[];
+    page.on('request',req=>{if (!req.url().startsWith(url)) failures.push(req.url());});
+    page.on('pageerror',err=>failures.push(err.message));
+    let accept = false;
+    page.on('dialog',d=>{messages.push(d.message());return accept?d.accept():d.dismiss();});
+    const l = s=>page.locator(s);
+    async function checkReveal(host,field) {
+      await host.locator('summary').first().press('Enter');
+      const solution = host.locator('details[data-solution]').first();
+      const trigger = solution.locator('summary');
+      const initial=messages.length;
+      accept=false;
+      await trigger.press('Enter');
+      assert.equal(messages.length,initial+1);
+      assert.match(messages.at(-1),/Atcelt/);
+      assert.equal(await solution.getAttribute('open'),null);
+      assert.ok(await trigger.evaluate(n=>document.activeElement===n));
+      accept=true;
+      await trigger.tap();
+      assert.equal(await solution.getAttribute('open'),'');
+      assert.ok(await solution.locator('li').count()>=5);
+      await trigger.press('Space');
+      assert.equal(await field.inputValue(),'');
+    }
+    await page.goto(url);
+    await l('.family-picker [value=polynomial]').click();
+    await l('#show-explorer').click();
+    const card = l('#cube-card'), field=card.locator('.life-variant input');
+    await card.locator(':scope > summary').tap();
+    await card.locator('.example-source').selectOption('library');
+    await card.locator('.example-choice').selectOption('vessels');
+    await card.locator(':scope > button').click();
+    const target = l('#capacity-model [data-target]');
+    assert.equal(await target.getAttribute('aria-pressed'),'true');
+    assert.match(await target.innerText(),/4 dm/);
+    assert.doesNotMatch(await card.innerText(),/73 L|64 [ +]/);
+    assert.doesNotMatch(await l('#cube-desc').textContent(),/73/);
+    await checkReveal(card.locator('.life-variant'),field);
+    const feedback=card.locator('.life-variant [role=status]');
+    assert.equal(await feedback.innerText(),'');
+    for (const raw of ['','bad','13']) {
+      await field.fill(raw);
+      await field.press('Enter');
+      assert.equal(await feedback.getAttribute('data-state'),raw==='13'?'incorrect':'input');
+    }
+    assert.match(await feedback.innerText(),/13 L ir pareizi pie x = 2 dm.*x = 4 dm/);
+    await l('#cube-points circle').first().press('Enter');
+    assert.match(await l('#capacity-model').innerText(),/Salīdzinājums/);
+    assert.equal(await target.getAttribute('aria-pressed'),'false');
+    assert.equal(await field.inputValue(),'13');
+    assert.match(await card.locator('.lesson-prompt').innerText(),/x = 4 dm/);
+    await card.locator(':scope > button').click();
+    await card.locator(':scope > button').click();
+    assert.equal(await field.inputValue(),'13');
+    assert.equal(await feedback.getAttribute('data-state'),'incorrect');
+    await field.fill('73');
+    await field.press('Enter');
+    assert.equal(await feedback.innerText(),'Pareizi!');
+    assert.match(await l('#capacity-steps').innerText(),/4³ = 64.*2 · 4 = 8.*64 \+ 8 \+ 1 = 73/s);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await card.getByText('Jauns uzdevums',{exact:true}).click();
+    assert.equal(await field.inputValue(),'');
+    assert.equal(await feedback.innerText(),'');
+    assert.equal(await card.locator('.life-variant details[open]').count(),0);
+    await l('.family-picker [value=parabola]').click();
+    await l('#show-practice').click();
+    await l('#practice-type').selectOption('guess');
+    await checkReveal(l('#guess-help'),l('#guess-formula'));
+    assert.equal(await l('#guess-result').innerText(),'');
+    assert.ok(await l('#guess-lesson').evaluate(n=>n.scrollWidth<=n.clientWidth));
+    assert.deepEqual(failures,[]);
+    await page.close();
+  }
 });

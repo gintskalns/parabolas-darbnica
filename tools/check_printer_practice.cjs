@@ -8,6 +8,10 @@ for (const width of [375,1200]) test('Find the second printer time at '+width+' 
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage({viewport:{width,height:812},hasTouch:width===375});
+  page.on('dialog',dialog=>{
+    if (dialog.type()==='confirm' && dialog.message().startsWith('Šajā skatā')) return dialog.accept();
+    return dialog.dismiss();
+  });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('request',req=>{ if (/^https?:/.test(req.url())) errors.push(req.url()); });

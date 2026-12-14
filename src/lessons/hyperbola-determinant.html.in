@@ -6,6 +6,11 @@
     <span class="det-sr-only" id="det-spoken-fraction"></span>
     <span id="det-simplified"></span>
   </p>
+  <details><summary>Ko nozīmē formulā izmantotie apzīmējumi?</summary>
+    <p>x ir arguments, y ir vērtība. Slīdnis maina skaitītāja pieskaitāmo b. Saucējs x + 1 izslēdz x = −1.</p>
+    <p>Atdali 2(x + 1) no skaitītāja. Iegūst 2x + b = 2(x + 1) + (b − 2).</p>
+    <p>Dalot ar x + 1, iegūst y = 2 + (b − 2)/(x + 1). Atlikuma zīme maina zaru novietojumu. Ja b = 2, vērtība ir 2 visiem atļautajiem x. Pie −1 sākotnējā saucējā joprojām būtu nulle.</p>
+  </details>
   <p id="det-calculation"></p>
   <label class="det-control" for="det-slider"><span>b = <span id="det-b">1</span></span>
     <input id="det-slider" type="range" min="1" max="3" step="0.1" value="1" aria-controls="det-graph det-reading">
