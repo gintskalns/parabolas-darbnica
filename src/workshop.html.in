@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-ViCD774wM8E1P/WGQkuFvgy+Qx4L8WWHk85Ac/i0U30='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-PNIFD+OwvgJiTHXAhjkhzZaAXreNK1WB8EBYnu4mCCw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -520,6 +520,14 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 /* @include lessons/equation.css */
 #skill-picker { margin: 0 0 var(--space-3); }
 #skill-picker summary { padding-block: .5em; }
+.skill-range { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-block:8px; }
+.skill-range select { min-height:44px; padding:4px 8px; font:inherit; }
+#skill-count { margin:.4em 0; color:var(--muted); }
+.skill-difficulty { display:inline-block; font-size:1rem; font-weight:600; color:var(--accent-text); }
+summary .skill-difficulty { margin-inline-start:.6em; }
+#poly-practice-title-difficulty, dialog .skill-difficulty { display:block; margin-bottom:.65em; }
+#poly-practice-title { margin-bottom:.3em; }
+#skill-picker li a { vertical-align:top; }
 #skill-picker ul { margin: 0; padding-inline-start: 1.4em; }
 #skill-picker a, #poly-next-skill:not([hidden]), [data-next-hyperbola]:not([hidden]), [data-next-rational]:not([hidden]) { display: inline-block; padding-block: .5em; color: var(--accent-text); }
 #poly-practice { margin-block: var(--space-4); }
@@ -899,6 +907,12 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 </div>
 <details id="skill-picker" class="worked-steps" hidden>
   <summary>Ko vēlies trenēt?</summary>
+  <div class="skill-range">
+    <label>Grūtība no <select id="skill-from"></select></label>
+    <label>līdz <select id="skill-to" aria-label="Grūtība līdz"></select></label>
+    <button type="button" class="coefficient-reset" id="clear-skill-range">Notīrīt atlasi</button>
+  </div>
+  <p id="skill-count" role="status" aria-atomic="true"></p>
   <ul></ul>
 </details>
 <!-- @include lessons/polynomial-value.html.in -->
@@ -934,7 +948,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
         </select>
         <span id="history-choice" hidden>No vēstures</span>
       </div>
-      <label id="difficulty-label" for="practice-difficulty">Grūtība
+      <label id="difficulty-label" for="practice-difficulty">Skaitļu precizitāte
         <select id="practice-difficulty">
           <option value="1">1 · veseli skaitļi</option>
           <option value="2">2 · viena zīme aiz komata</option>
@@ -4591,6 +4605,7 @@ function displayWork(work) {
     practiceView.classList.remove('own-practice');
     currentExercise = {[series.key]:true};
     practiceType.value = series.key;
+    showExerciseDifficulty(practiceType);
     document.getElementById('practice-title').textContent = series.title;
     series.render(work);
     return;
@@ -4621,6 +4636,7 @@ function displayWork(work) {
   document.getElementById('power-table').hidden = !powers;
   for (const field of [practiceAnswer,practiceHelp,document.querySelector('label[for="practice-answer"]')]) field.hidden = powers;
   practiceType.value = symmetry ? 'symmetry' : domain ? 'domain' : powers ? 'powers' : isPoint ? 'point' : 'roots';
+  showExerciseDifficulty(practiceType, work.own);
   showPracticeReference(practiceView.querySelectorAll('[data-reference]'), practiceType.value);
   currentExercise = domain ? {domain:work.domain} : powers ? {power:work.power} : isPoint ? {point:work.point} : exerciseForWork(work);
   document.getElementById('practice-title').textContent = symmetry ? 'Simetrijas ass un zīmju intervāli' : domain ? domainTitle : powers ? powerTitle : isPoint ? 'Atrodi k pēc punkta' : work.own ? 'Mana formula' : 'Atrodi parabolas saknes';
@@ -5840,12 +5856,9 @@ practiceType.addEventListener('change', () => {
     else openBasketLesson();
   } else {
     switchPracticeSeries(choice);
-    const skill = rationalSkills.find(item => item.exercise === choice);
+    const skill = practiceSkills.find(item => item.id === practiceType.selectedOptions[0].dataset.skill);
     if (skill && practiceSkills.some(item => item.href === location.hash)) {
       history.replaceState(history.state, '', skill.href);
-    } else if (choice === 'symmetry' && practiceSkills.some(item => item.href === location.hash)) {
-      // Symmetry has no skill fragment. Do not reopen a previous lesson after reload.
-      history.replaceState(history.state, '', location.href.split('#')[0]);
     }
   }
 });

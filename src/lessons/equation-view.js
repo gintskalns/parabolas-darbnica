@@ -123,7 +123,7 @@ function submitStudentTask(text, field = taskInput, errorBox = taskError) {
 function restoreStudentTask() {
   const skill = practiceSkills.find(item => item.href === location.hash);
   // A hash change can leave a modal through its next link or the browser Back button.
-  for (const dialog of document.querySelectorAll('#sketch-lesson[open], #shift-lesson[open]')) {
+  for (const dialog of document.querySelectorAll('#sketch-lesson[open], #shift-lesson[open], .parabola-game[open]')) {
     if (skill?.target !== dialog.getAttribute('aria-labelledby')) dialog.close();
   }
   if (skill) {

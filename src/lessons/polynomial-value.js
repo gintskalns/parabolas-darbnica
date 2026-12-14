@@ -384,6 +384,7 @@ const polynomialExercise = (() => {
   showPracticeReference(panel.querySelectorAll('[data-reference]'), mode === 'practice' ? type.value : '');
   type.disabled = !!historyAttempt;
   document.getElementById('poly-practice-title').textContent = type.selectedOptions[0].textContent;
+  showExerciseDifficulty(type);
   selector.selectedIndex = slot;
   answer.value = candidates || constructing ? '' : response();
   const viewing = historyAttempt?.readOnly === true;
