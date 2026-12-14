@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
-const {chromium} = require('playwright');
+const {workshopBrowser} = require('./workshop_browser.cjs');
 const {seededIntegers} = require('./seeded-integers.cjs');
 const {readFileSync} = require('node:fs');
 const {createServer} = require('node:http');
@@ -17,8 +17,7 @@ const invalidInputs=[
 ];
 
 test('SP1.1 student flow and graph from the standalone workshop',async t=>{
-  const browser=await chromium.launch();
-  t.after(()=>browser.close());
+  const browser=await workshopBrowser();
   for(const width of [375,1200]) for(const theme of ['light','dark']) {
     await t.test(width+' px '+theme,async t=>{
       const page=await browser.newPage({viewport:{width,height:width===375?560:850},colorScheme:theme,hasTouch:width===375,offline:true});
@@ -66,9 +65,11 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
             axes:[...svg.querySelectorAll('#scales text')].map(el=>el.textContent).filter(v=>v==='x'||v==='y')};
         },{roots,vertex});
         assert.deepEqual(reading,{markers:true,vertex:true,onCurve:true,axes:['x','y']});
+        if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
         await solution.locator('summary').press('Enter');
         const steps=await page.locator('#equation-steps').innerText();
         for(const str of ['D = b² − 4ac',' = '+D,'x = (−b ± √D)',...checks])assert.ok(steps.includes(str),expr+' missing '+str+' in '+steps);
+        if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
         await solution.locator('summary').press('Enter');
         assert.equal(await solution.getAttribute('open'),null);
         if(expr==='x²=4'){
@@ -77,6 +78,7 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
         }
         if(expr==='x²=2x+3' && process.env.EQUATION_SCREENSHOTS && theme===(width===375?'dark':'light')){
           await grade('roots','−1; 3');
+          if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
           await solution.locator('summary').click();
           await panel.scrollIntoViewIfNeeded();
           await page.screenshot({fullPage:width===375,path:path.join(process.env.EQUATION_SCREENSHOTS,'sp1-equation-'+width+'.png')});
@@ -139,9 +141,9 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
 });
 
 test('The same fractional roots are graded and checked exactly in both lessons', async t => {
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
+  const browser = await workshopBrowser();
   const page = await browser.newPage({offline:true});
+  t.after(() => page.close());
   await page.goto(url.href);
   const entry = page.getByLabel('Ieraksti savu uzdevumu', {exact:true});
   await entry.fill('y = 3x² − x');
@@ -169,6 +171,7 @@ test('The same fractional roots are graded and checked exactly in both lessons',
   await equationAnswer.fill('0; 1/3');
   await equationAnswer.press('Enter');
   assert.equal(await page.locator('#equation-feedback').innerText(), 'Pareizi!');
+  if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
   await page.locator('#equation-solution summary').click();
   await page.locator('#equation-steps').getByText(
     'Pārbaude pie x = 1/3: kreisā puse 3·(1/3)² − (1/3) = 0, labā puse 0 = 0.', {exact:true}
@@ -176,9 +179,9 @@ test('The same fractional roots are graded and checked exactly in both lessons',
 });
 
 test('Student equation answers, worked text and visible graph agree', async t => {
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
+  const browser = await workshopBrowser();
   const page = await browser.newPage({offline:true});
+  t.after(() => page.close());
   await page.goto(url.href);
   const entry = page.getByLabel('Ieraksti savu uzdevumu', {exact:true});
   const answer = page.getByLabel('Manas saknes');
@@ -187,6 +190,7 @@ test('Student equation answers, worked text and visible graph agree', async t =>
   async function solve(equation) {
     await entry.fill(equation);
     await entry.press('Enter');
+    if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
     await page.locator('#equation-solution summary').click();
     assert.ok(await steps.isVisible(), equation);
   }
@@ -245,9 +249,9 @@ test('Student equation answers, worked text and visible graph agree', async t =>
 
 test('Generated Latvian equation explanations use decimal commas and valid signs', async t => {
   const seed = 20261208, integer = seededIntegers(seed);
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
+  const browser = await workshopBrowser();
   const page = await browser.newPage({offline:true});
+  t.after(() => page.close());
   await page.goto(url.href);
 
   for (let number=1; number<=1000; number++) {
@@ -321,8 +325,7 @@ async function localWorkshop(page,receive) {
 }
 
 test('A teacher shares the displayed root set without sharing work', async t => {
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
+  const browser = await workshopBrowser();
   const home = workshopAddress + '?analytics=off';
   const seeded = home + '#prakse=saknes&grutiba=1&seed=4821';
   const expected = ['2x² + 12x + 18', '−x² + 3x', '−x² − 4x − 3', 'x² + 2x + 2'].map(f => 'y = ' + f);
@@ -421,9 +424,9 @@ test('A teacher shares the displayed root set without sharing work', async t => 
 });
 
 test('Projector reveals the existing equation steps one at a time', async t => {
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
+  const browser = await workshopBrowser();
   const page = await browser.newPage({viewport:{width:1366,height:768}});
+  t.after(() => page.close());
   await localWorkshop(page, () => assert.fail('Unexpected analytics'));
   await page.goto(workshopAddress+'?analytics=off');
   const entry = page.locator('#student-task');
@@ -475,9 +478,9 @@ for (const width of [375,1200]) test('The A4 worksheet prints optional answers a
   const key = seed===4821
     ? ['x = −3 (dubultsakne)','x = 0 un x = 3','x = −3 un x = −1','Nav reālu sakņu.']
     : ['x = 1 un x = 2','x = −1 (dubultsakne)','Nav reālu sakņu.','x = −1 un x = 1'];
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
+  const browser = await workshopBrowser();
   const context = await browser.newContext({viewport:{width,height:812},permissions:['clipboard-read','clipboard-write']});
+  t.after(() => context.close());
   const page = await context.newPage();
   if (!process.env.WORKSHOP_URL) await localWorkshop(page, () => assert.fail('Unexpected analytics'));
   const url = new URL('?analytics=off#prakse=saknes&grutiba=1&seed='+seed,process.env.WORKSHOP_URL || workshopAddress).href;
@@ -561,6 +564,7 @@ for (const width of [375,1200]) test('The A4 worksheet prints optional answers a
   const copied = await page.evaluate(()=>navigator.clipboard.readText());
   assert.equal(copied,url);
   const pupil = await browser.newPage({viewport:{width:375,height:812}});
+  t.after(() => pupil.close());
   if (!process.env.WORKSHOP_URL) await localWorkshop(pupil, () => assert.fail('Unexpected analytics'));
   await pupil.goto(copied);
   assert.equal(await pupil.locator('#set-progress').innerText(),'Atrisināti 0 no 4');
@@ -572,8 +576,7 @@ for (const width of [375,1200]) test('The A4 worksheet prints optional answers a
 });
 
 test('Equation fragments and answers stay out of analytics payloads',async t=>{
-  const browser = await chromium.launch();
-  t.after(()=>browser.close());
+  const browser = await workshopBrowser();
   for (const search of ['?analytics=off','']) {
     const page = await browser.newPage();
     const events = [];
@@ -611,8 +614,7 @@ test('Equation fragments and answers stay out of analytics payloads',async t=>{
 });
 
 test('Public pages hide the opt-out control and respect the preference saved in settings',async t=>{
-  const browser = await chromium.launch();
-  t.after(()=>browser.close());
+  const browser = await workshopBrowser();
   const receipts = [];
   const server = createServer(async (req,res)=>{
     const chunks = [];
@@ -736,8 +738,7 @@ async function displayedQuestion(page, family) {
 
 for (const width of [375,1200]) for (const {skill,family,title,fields} of worksheetSkills) {
   test('Family worksheet '+skill+' at '+width+' px', async t => {
-    const browser = await chromium.launch();
-    t.after(() => browser.close());
+    const browser = await workshopBrowser();
     const page = await browser.newPage({viewport:{width,height:812}});
     page.setDefaultTimeout(5000);
     if (!process.env.WORKSHOP_URL) await localWorkshop(page,() => assert.fail('Unexpected analytics'));

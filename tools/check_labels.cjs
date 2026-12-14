@@ -88,7 +88,11 @@ async function openGraph(page, card, scenario) {
     assert.ok(await radio.isChecked(), 'Selecting the title should check its radio.');
     assert.ok((await panel.locator(':scope > p').innerText()).startsWith(scenario.question));
   }
-  await panel.getByRole('button', { name: 'Parādīt piemēru grafikā' }).click();
+  page.once('dialog',d=>d.accept());
+  if (scenario.preset==='train' || card.graph==='cube') {
+    // The full numeric labels now require an intentional reveal.
+    await panel.getByRole('button',{name:'Atsegt risinājumu grafikā'}).click();
+  } else await panel.getByRole('button', { name: 'Parādīt piemēru grafikā' }).click();
   const svg = panel.locator('figure svg');
   await svg.waitFor({ state: 'visible' });
   assert.equal(await svg.locator('title').textContent(), card.title);

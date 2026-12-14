@@ -48,7 +48,12 @@ function newStoryControls(key,panel,anchor) {
   retry.className = 'work-button';
   retry.textContent = 'Mēģināt vēlreiz';
   retry.addEventListener('click',()=>{
-    startExercise(taskData(activeWork()));
+    // Editing an existing attempt must not consume a new variant or clear a field.
+    const work = activeWork();
+    if (work.status!=='idle') {
+      updateDraft({status:'idle'});
+      series.render(activeWork());
+    }
     series.input.focus();
   });
   panel.append(retry);
@@ -76,6 +81,27 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     help.hidden = practiceMode !== 'practice';
     if (displayed!==row) {
       describe(row,panel,help);
+      const [a,b,c] = row;
+      const task = key==='tile' ? 'Terase ir '+a+' × '+a+' m. Atrodi vienas no '+b*b+' plāksnēm malas garumu metros.' :
+        key==='printer' ? 'Pirmais strādā '+a+' h, abi kopā '+b+' h. Atrodi otrā printera laiku vienatnē (h).' :
+        'Autobuss maksā '+a+' €, biļete '+b+' €. Atrodi skolēnu skaitu, ja katrs maksā tieši '+c+' €.';
+      const symbols = key==='tile' ? ['n ir plākšņu skaits gar vienu malu. Kvadrātā ir n rindas pa n plāksnēm.',
+        'x ir plāksnes mala metros. Dalot terases malu ar n, iegūst x. Laukums x² ir kvadrātmetros.'] :
+        key==='printer' ? ['x ir meklētais otrā printera laiks stundās. 1/x ir tā darba daļa stundā.',
+        'y ir abu printeru koplaiks stundās. Darba daļas saskaita, tāpēc 1/y = 1/'+a+' + 1/x. Laiki ir pozitīvi.'] :
+        ['x ir skolēnu skaits. Tas ir pozitīvs vesels skaitlis. Jo vairāk braucēju, jo mazāka autobusa maksas daļa.',
+        'y ir cena eiro katram. Dalām '+a+' € ar x un katrai daļai pieskaitām nemainīgo biļetes cenu '+b+' €.'];
+      help.append(lessonSymbols(symbols));
+      guideBefore(input.form,task);
+      if (limit) {
+        const label = panel.querySelector('label[for="'+key+'-limit"]');
+        if (label) {
+          const note = lessonPrompt(label.textContent);
+          label.setAttribute('aria-label',label.textContent);
+          label.replaceChildren(...note.childNodes);
+          label.classList.add('lesson-prompt');
+        }
+      }
       displayed = row;
     }
     input.value = work.answer;
@@ -83,6 +109,14 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     const detail = result.status === 'incorrect' && practiceMode === 'answer' ? '' : result.hint;
     renderAnswerFeedback(part('feedback'),result.status,detail);
     part('result').hidden = result.status !== 'correct';
+    const preview = part('preview');
+    if (key==='tile') {
+      preview.hidden = !part('result').hidden;
+      if (preview.hidden || help.hidden) {
+        preview.open = false;
+        limit.form.before(panel.querySelector('figure'));
+      }
+    }
     part('steps').hidden = practiceMode !== 'practice';
     part('save').disabled = !['incorrect','correct'].includes(result.status);
     saveStatus.textContent = '';

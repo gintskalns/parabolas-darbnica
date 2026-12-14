@@ -10,7 +10,7 @@ function crossingPointLabel({x, y}) {
  return '('+exampleNumber(x)+'; '+exampleNumber(y)+')';
 }
 
-function renderCrossing(checked = false) {
+function renderCrossing(checked = false, preview = false, keepFeedback = false) {
  const practice = crossingMode === 'practice';
  const b = practice ? practiceIntercept : Number(crossingSlider.value);
  const {d, points} = lineIntersections(b);
@@ -20,16 +20,33 @@ function renderCrossing(checked = false) {
  document.getElementById('intersection-b').value = String(b);
  document.getElementById('intersection-equations').textContent = equations;
  const result = document.getElementById('intersection-result');
- const reveal = !practice || checked;
+ const reveal = !practice || checked || preview;
+ const guide = guideBefore(crossingQuestion,practice ? equations+'. Izvēlies kopīgo punktu skaitu.' : '',
+   ['x un y ir kopīgā punkta koordinātas, b ir taisnes krustpunkta augstums uz y ass. Šeit b = '+b+'.',
+    'Saucējs x nevar būt nulle. Pielīdzini abas y izteiksmes. Diskriminants D nosaka vienādojuma reālo sakņu skaitu.'],
+   null,'Ja taisne ir y = −x + 2, tad x² − 2x + 4 = 0 un D = 4 − 16 < 0. Kopīgu punktu nav.');
+ if (practice && !checked) {
+  const view = document.createElement('button');
+  view.type='button';
+  view.className='work-button';
+  view.textContent=preview?'Paslēpt grafiku un aprēķinu':'Aplūkot grafiku un aprēķinu';
+  view.addEventListener('click',()=>{
+   if (!preview && !confirmSolution()) return;
+   renderCrossing(false,!preview,true);
+   crossingSteps.open=!preview;
+   crossingGuess.focus();
+  });
+  guide.prepend(view);
+ }
  document.getElementById('intersection-answer').hidden = !reveal;
- result.textContent = '';
+ if (!keepFeedback) renderAnswerFeedback(result,'idle');
  if (!reveal) return;
  const calculation = 'D = '+exampleNumber(d)+'. '+finding;
- if (practice) {
+ if (practice && !preview) {
   const correct = Number(crossingGuess.value) === points.length;
   renderAnswerFeedback(result, correct ? 'correct' : 'incorrect',
    (correct ? 'Pareizi! ' : 'Pārbaudi diskriminanta zīmi. ') + calculation);
- } else {
+ } else if (!preview) {
   result.classList.remove('answer-feedback');
   delete result.dataset.state;
   result.textContent = calculation;
@@ -62,6 +79,7 @@ function renderCrossing(checked = false) {
 function setCrossingMode(mode) {
  if (mode === crossingMode) return;
  crossingMode = mode;
+ crossingCard.querySelector('.lesson-guide')?.remove();
  const practice = mode !== 'explore';
  document.getElementById(practice ? 'intersection-practice-slot' : 'intersection-explore-slot').append(crossingCard);
  crossingCard.open = false;
@@ -72,13 +90,18 @@ function setCrossingMode(mode) {
  document.getElementById('intersection-answer').hidden = practice;
  document.getElementById('intersection-result').textContent = '';
 }
-crossingCard.addEventListener('toggle', () => { if (crossingCard.open) renderCrossing(); });
+crossingCard.addEventListener('toggle', () => { if (crossingCard.open && !crossingCard.querySelector('.lesson-guide')) renderCrossing(); });
 crossingSlider.addEventListener('input', event => { event.stopPropagation(); renderCrossing(); });
 crossingGuess.addEventListener('change', () => { crossingSteps.open=false; renderCrossing(); });
 crossingQuestion.addEventListener('submit', event => {
  event.preventDefault();
  if (!crossingGuess.value) {
   renderAnswerFeedback(document.getElementById('intersection-result'), 'empty', 'Izvēlies krustpunktu skaitu.');
+  return;
+ }
+ const expected = lineIntersections(practiceIntercept).points.length;
+ if (Number(crossingGuess.value)!==expected && !confirmSolution()) {
+  renderAnswerFeedback(document.getElementById('intersection-result'),'incorrect','Pārbaudi diskriminanta zīmi. Izvēlies vēlreiz vai atver aprēķinu.');
   return;
  }
  renderCrossing(true);

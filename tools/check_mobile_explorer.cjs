@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { test } = require('node:test');
-const { chromium } = require('playwright');
+const {workshopBrowser} = require('./workshop_browser.cjs');
 
 async function checkFit(page, selectors, context) {
   const { width, height } = page.viewportSize();
@@ -31,8 +31,7 @@ async function checkHyperbolaAtOne(page, k) {
 }
 
 test('Mobile coefficient controls stay on screen with the live curve', async t => {
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
+  const browser = await workshopBrowser();
   const url = pathToFileURL(path.resolve(__dirname, '..', 'index.html'));
   url.searchParams.set('analytics', 'off');
   await t.test('Drag k across zero by touch at 375×560', async t => {
@@ -102,8 +101,7 @@ test('Mobile coefficient controls stay on screen with the live curve', async t =
 });
 
 test('Rational workshop keeps its family when switching practice modes', async t => {
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
+  const browser = await workshopBrowser();
   for (const width of [375, 1200]) {
     const page = await browser.newPage({ viewport: { width, height: 800 } });
     const url = pathToFileURL(path.resolve(__dirname, '..', 'index.html'));
@@ -129,8 +127,7 @@ test('Rational workshop keeps its family when switching practice modes', async t
 });
 
 test('Polynomial exercise sets survive mode changes and reloads independently of other families', async t => {
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
+  const browser = await workshopBrowser();
   const url = pathToFileURL(path.resolve(__dirname, '..', 'index.html'));
   url.searchParams.set('analytics', 'off');
   for (const width of [375, 1200]) {
@@ -272,8 +269,7 @@ test('Polynomial exercise sets survive mode changes and reloads independently of
 });
 
 test('A successful polynomial retry keeps the original checked answer in the notebook', async t => {
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
+  const browser = await workshopBrowser();
   const url = pathToFileURL(path.resolve(__dirname, '..', 'index.html'));
   url.searchParams.set('analytics','off');
   for (const width of [375,1200]) {
@@ -351,8 +347,7 @@ test('A successful polynomial retry keeps the original checked answer in the not
 });
 
 test('PR #85 polynomial progress resumes in answer-only mode and preserves decimal spelling', async t => {
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
+  const browser = await workshopBrowser();
   const current = path.resolve(__dirname,'..','index.html');
   for (const width of [375,1200]) {
     const page = await browser.newPage({viewport:{width,height:812}});
@@ -398,8 +393,7 @@ test('PR #85 polynomial progress resumes in answer-only mode and preserves decim
 });
 
 test('Polynomial root choices, tangent and notebook retry survive mode switches and reload', async t => {
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
+  const browser = await workshopBrowser();
   for (const width of [375,1200]) {
     const page = await browser.newPage({viewport:{width,height:812}});
     const url = pathToFileURL(path.resolve(__dirname,'..','index.html'));
@@ -542,9 +536,9 @@ for (const width of [375,1200]) for (const largeText of [false,true]) for (const
   const state = open ? ' with steps open' : ' with steps closed';
   const animation = coefficient+' animation'+(fixedB===undefined?'':' at b='+fixedB);
   test('Parabola reading position at '+width+' px'+state+(largeText?' with larger text':'')+' / '+animation, async t => {
-    const browser = await chromium.launch({args:largeText ? ['--blink-settings=minimumFontSize=21'] : []});
-    t.after(() => browser.close());
+    const browser = await workshopBrowser(largeText);
     const page = await browser.newPage({viewport:{width,height:812}});
+    t.after(() => page.close());
     const url = new URL(process.env.WORKSHOP_URL || pathToFileURL(path.resolve(__dirname,'..','index.html')));
     url.searchParams.set('analytics','off');
     await page.goto(url.href);

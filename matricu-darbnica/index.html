@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tNwzgAVudsqqxfQG97RUDKZAMfarc2lWr5oe5p2T9fE='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s4Ms5KK8XWycVgjWs/JhEG5R1UoAHxPJhdel9jQOIig='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Matricu darbnīca · 2×2 reizināšana</title>
@@ -286,7 +286,13 @@
 
     <div class="workspace">
       <form class="panel exercise" id="exercise" aria-labelledby="exercise-heading" novalidate>
-        <h2 class="panel-title" id="exercise-heading">Aprēķini matricu C</h2>
+        <h2 class="panel-title" id="exercise-heading">Tavs uzdevums · Aprēķini matricu C</h2>
+      <details>
+        <summary>Ko nozīmē formulā izmantotie apzīmējumi?</summary>
+        <p>A un B ir dotās matricas. C = A × B ir to reizinājums. Ievadi katrā C šūnā vienu veselu skaitli.</p>
+        <p>Šūnai cᵢⱼ pirmais indekss i nosaka A rindu, otrais j nosaka B kolonnu. Lasi rindu no kreisās uz labo un kolonnu no augšas uz leju.</p>
+        <p>Savieno pirmos skaitļus un tad otros. Saskaiti abus reizinājumus. Piemēram, rindai (1; 3) un kolonnai (2; 4) summa ir 1 · 2 + 3 · 4 = 14.</p>
+      </details>
         <div class="equation">
           <div class="matrix">
             <span class="matrix-label row-label" id="label-a">A</span>
@@ -514,6 +520,7 @@
 
     showSum.addEventListener('click', () => {
       const reveal = sumStep.hidden;
+      if (reveal && !window.confirm('Būs redzama izvēlētās šūnas atbilde. Vai parādīt summu?')) return;
       sumStep.hidden = !reveal;
       showSum.setAttribute('aria-expanded', String(reveal));
       showSum.textContent = reveal ? 'Paslēpt summu' : 'Parādīt summu';

@@ -41,7 +41,8 @@ for (const example of examples) {
     await input.press('Enter');
     assert.equal(await page.locator('#formula-feedback').innerText(), '');
     const card = page.locator('#garden-card');
-    await card.locator('summary').click();
+    await card.locator(':scope > summary').click();
+  page.once('dialog',d=>d.accept());
     await card.getByRole('button', { name: 'Parādīt piemēru grafikā' }).click();
     assert.equal(await page.locator('#graph-title').innerText(), 'Ratiņu atrašanās vieta');
 

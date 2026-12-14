@@ -63,9 +63,15 @@ const rationalStory = document.getElementById('rational-story');
 const rationalPrediction = document.getElementById('rational-prediction');
 const rationalFigure = rationalLifeCard.querySelector('figure');
 
-function hideRationalResult() {
+function closeRationalFigure() {
  if (!rationalFigure.hidden) setExampleGraphView(null);
  rationalFigure.hidden = true;
+ const toggle = rationalLifeCard.querySelector('.lesson-guide button');
+ if (toggle) toggle.textContent='Aplūkot grafiku';
+}
+
+function hideRationalResult() {
+ closeRationalFigure();
  document.getElementById('rational-verdict').textContent = '';
 }
 
@@ -74,6 +80,28 @@ function askRationalQuestion() {
  const story = rationalStories[rationalStory.value];
  document.getElementById('rational-context').textContent = story.context;
  document.getElementById('rational-question').textContent = story.question;
+ const guide = guideBefore(rationalPrediction.closest('label'),{
+  trip:'Salīdzini cenu vienam skolēnam 10 un 20 cilvēku grupā. Izvēlies, vai tā saruks uz pusi.',
+  tiles:'Salīdzini 0,5 m un 1 m plāksnes. Izvēlies, cik reižu samazinās kopējais skaits.',
+  printers:'Ja atsevišķi vajag 6 h un 3 h, izvēlies abu printeru koplaiku stundās.'
+ }[rationalStory.value],{
+  trip:['x ir braucēju skaits, pozitīvs vesels skaitlis. Autobusa maksu dala ar x.','y ir viena skolēna cena eiro. Biļeti pieskaita katram atsevišķi.'],
+  tiles:['x ir malas garums metros. Attiecība 6/x dod veselu plākšņu skaitu vienā rindā.','y ir plākšņu kopskaits. Kvadrātā rindu ir tikpat, cik plākšņu katrā rindā.'],
+  printers:['x ir otrā printera laiks stundās. Katrs stundā izdrukā daļu no visa darba.','y ir koplaiks stundās. Darba daļas stundā saskaita, tad vienu darbu dala ar summu.']
+ }[rationalStory.value],story.steps.concat(story.reading));
+ const preview = document.createElement('button');
+ preview.className='work-button';
+ preview.type='button';
+ preview.textContent='Aplūkot grafiku';
+ preview.addEventListener('click',()=>{
+  if (!rationalFigure.hidden) {
+   closeRationalFigure();
+  } else if (confirmSolution()) {
+   displayRationalStory(story);
+
+  }
+ });
+ guide.prepend(preview);
  rationalPrediction.replaceChildren(new Option('Izvēlies atbildi', ''), ...story.choices.map(text => new Option(text, text)));
 }
 
@@ -119,9 +147,19 @@ rationalLifeCard.querySelector('form').addEventListener('submit', event => {
   document.getElementById('rational-verdict').textContent = retryHint;
   return;
  }
- const title = rationalStory.selectedOptions[0].textContent;
+
  document.getElementById('rational-verdict').textContent = rationalPrediction.value === story.answer
   ? 'Pareizi!' : 'Paredzējums nesakrīt ar aprēķinu.';
+ if (rationalPrediction.value !== story.answer && !confirmSolution()) {
+  document.getElementById('rational-verdict').textContent += rationalStory.value==='trip'
+    ? ' Vai arī biļetes cena mainās, ja brauc divreiz vairāk skolēnu?'
+    : ' Kas notiek ar rindu skaitu un plākšņu skaitu katrā rindā?';
+  return;
+ }
+ displayRationalStory(story);
+});
+function displayRationalStory(story) {
+ const title = rationalStory.selectedOptions[0].textContent;
  // Allow a line break between equal expressions, keeping each fraction together on phones.
  const equation = rationalFigure.querySelector('.graph-equation');
  equation.replaceChildren();
@@ -141,13 +179,14 @@ rationalLifeCard.querySelector('form').addEventListener('submit', event => {
  }));
  drawRationalStory(story);
  rationalFigure.hidden = false;
+ rationalLifeCard.querySelector('.lesson-guide button').textContent='Paslēpt grafiku';
  setExampleGraphView(title);
-});
+}
 rationalFigure.querySelector('button').addEventListener('click', () => {
- askRationalQuestion();
+ closeRationalFigure();
  rationalLifeCard.open = false;
  rationalLifeCard.querySelector('summary').focus();
  document.getElementById('graph-figure').scrollIntoView({block:'center'});
 });
-rationalLifeCard.addEventListener('toggle', () => { if (!rationalLifeCard.open) askRationalQuestion(); });
+rationalLifeCard.addEventListener('toggle', () => { if (!rationalLifeCard.open) closeRationalFigure(); });
 askRationalQuestion();

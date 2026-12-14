@@ -83,6 +83,12 @@ const openSketchLesson = (() => {
     form.reset();
     clearFeedback();
     correctSketch = Math.random() < 0.5 ? 'A' : 'B';
+    guideBefore(form,'Funkcijai y = 2/x izvēlies skici un pamatojumu. Pēc tam izlabo otru skici.',
+      ['x ir ievietojamā vērtība. y ir dalījums. Pozitīvais skaitītājs 2 nozīmē, ka x un y zīmes sakrīt.'],
+      ['Pie x = 1 iegūst 2, bet pie x = −1 iegūst −2. Zari atrodas pretējos kvadrantos.',
+       'Pie x = 0 nevar dalīt. Tāpēc pareiza ir skice '+correctSketch+', kurā zari nav savienoti pāri y asij.',
+       'Otrā skicē noņem savienojumu. Abos zaros pārbaudi, ka xy = 2.'],
+      'Funkcijai y = −3/x divi pretēju zīmju skaitļi dod reizinājumu −3. Arī tur x ≠ 0.');
     for (const input of form.querySelectorAll('input[name="sketch"]')) {
       const svg = input.closest('label').querySelector('svg');
       if (input.value !== correctSketch) {
