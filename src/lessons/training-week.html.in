@@ -36,7 +36,9 @@
     </figure>
   </div>
   <div data-effort hidden>
-    <p>Nedēļas rādītājs ir <strong data-effort-formula></strong>. Kāpēc uz dubļainas takas tas var palikt tāds pats, lai gan skriet ir grūtāk?</p>
+    <p>Matīss šonedēļ noskrēja <strong data-week-distance></strong>. Lai aprēķinātu slodzes kilometrus, par katriem 100 kāpuma metriem pieskaita 1 km.</p>
+    <p><strong data-effort-formula></strong></p>
+    <p>Kāpēc slodzes kilometru skaits uz dubļainas takas nemainās, lai gan skriet ir grūtāk?</p>
     <details><summary>Salīdzini savu skaidrojumu</summary><p>Distance un kāpums paliek tie paši. Rādītājs neņem vērā takas segumu, bet dubļos katrs solis var prasīt vairāk pūļu.</p></details>
   </div>
   <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
