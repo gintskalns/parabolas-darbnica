@@ -8,13 +8,25 @@ const runLessons = {
   pace:{family:'hyperbola', title:'Pulkstenis rāda ātrumu. Kāds ir temps?',
     fields:['Temps pie 10 km/h','Decimālminūtes','Ātrums (km/h)']},
   hill:{family:'parabola', title:'Kur palika kāpuma metri?',
-    fields:['Virsotne (km)','Augstums (m)','D+ (m)','D− (m)','Finišs mīnus starts (m)','Slīpums (%)']}
+    fields:['Virsotne (km)','Augstums (m)','D+ (m)','D− (m)','Augstuma izmaiņa no starta līdz finišam (m)','Slīpums (%)']}
 };
 const paceAt = speed => 60/speed;
 // h(x) = 300 + 2qc x − c x². Distance q is in km, elevation in metres.
 function hillResults([q,c]) {
   const up = c*q*q, down = c*(4-q)**2;
   return [q,300+up,up,down,up-down,up/(10*q)];
+}
+
+// Keep the six graded answers unchanged. The optional questions use the same
+// heights, with a different origin when the runner starts at the other end.
+function hillDirections(row) {
+  const [q,peak,up,down,net,slope] = hillResults(row);
+  const finish = 300+net, back = 4-q;
+  return {
+    forward:{start:300,finish,q,peak,up,down,net,slope},
+    reverse:{start:finish,finish:300,q:back,peak,up:down,down:up,net:300-finish,slope:100*down/(back*1000)},
+    raised:[400,peak+100,finish+100]
+  };
 }
 
 function runValues(key,answer) {
@@ -41,7 +53,7 @@ function runningInputIssue(key,values,indices) {
     catch { return {status:'invalid',hint:'Laukā '+field+' ievadi skaitli'+(pace?' vai laiku min:sek.':'.')}; }
   }
 }
-function assessRun(key,values,weekVariant,variant=storyPools.hill[0]) {
+function assessRun(key,values,weekVariant,variant=storyPools.hill[0],comparison) {
   if (key==='week') return assessTrainingWeek(values,trainingWeek(weekVariant));
   if (key==='reserve' || key==='climb') return assessRunningPlan(key,values);
   const expected = key==='pace' ? [paceAt(10),5.5,Number(paceAt(5.5).toFixed(2))] : hillResults(variant);
@@ -53,20 +65,36 @@ function assessRun(key,values,weekVariant,variant=storyPools.hill[0]) {
   if (key==='pace' && runEquals(values[1],5.3)) hint = 'Kādu minūtes daļu veido 30 sekundes?';
   if (key==='pace' && runEquals(values[1],11)) hint = 'Šajā laukā ievadi viena kilometra laiku minūtēs. Ātrumu km/h ievadi nākamajā laukā.';
   const issue=runningInputIssue(key,values,[wrong]);
-  if (issue) return issue;
   if (key==='hill') {
-    hint = ['Vispirms atrodi virsotnes x ar −b/(2a).','Ievieto virsotnes x profila formulā.',
-      'Salīdzini starta un virsotnes augstumu grafikā. D+ skaita augšup veikto kāpumu.',
-      'No virsotnes augstuma atņem finiša augstumu.','Atņem kritumu no kāpuma.',
-      'Pārvērt attālumu līdz virsotnei metros un aprēķini 100 · D+ ÷ attālums.'][wrong];
-    // Compare metres only, after giving the target its normal exact check.
-    if (wrong>=1 && wrong<=4) {
-      const matches=[1,2,3,4].filter(i=>i!==wrong && runEquals(values[wrong],expected[i]));
-      if (matches.length===1) hint='Šis skaitlis der laukam «'+runLessons.hill.fields[matches[0]]+'». '+hint;
-      if (matches.length>1) hint='Vairāki lielumi sakrīt. Pārbaudi, kuru lielumu prasa. '+hint;
-    }
+    if (issue) return {...issue,wrong};
+    return {status:'incorrect',wrong,hint:hillHint(wrong,values[wrong],expected,comparison)};
   }
+  if (issue) return issue;
   return {status:values.some(v=>v.trim())?'incorrect':'empty',hint};
+}
+
+// Called only after the assigned answer has failed. A change of comparison
+// can refresh the explanation without resubmitting or changing the verdict.
+function hillHint(wrong,value,expected,comparison) {
+  const [,,,down,net] = expected;
+  const indices = wrong>=1 && wrong<=4 ? [1,2,3,4] : [wrong];
+  const matches = data=>indices.filter(i=>runEquals(value,data[i]));
+  const own = matches(expected), other = comparison ? matches(hillResults(comparison)) : [];
+  if (own.length+other.length>1) return 'Vairāki lielumi sakrīt. Kuru lielumu prasa šajā laukā?';
+  if (wrong===3 && parsePracticeNumber(value).n<0n)
+    return 'Kritumu D− pieraksti kā pozitīvu lielumu. Par cik metriem augstums samazinājās?';
+  if (wrong===4 && runEquals(value,-net))
+    return 'Finišs ir '+(net<0?'zemāk':'augstāk')+' par startu. Kādai jābūt starpības zīmei?';
+  if (other.length) return wrong===0 ?
+    '2 km atbilst otra paugura virsotnei. Atrodi virsotni uz nepārtrauktās līknes.' :
+    'Šis skaitlis atbilst cita paugura lielumam «'+runLessons.hill.fields[other[0]]+'». Izmanto uzdevuma nepārtraukto līkni.';
+  if (wrong===2 && own[0]===3)
+    return 'Pārbaudi D+. '+String(down).replace('.',',')+' m atbilst kritumam D−. No virsotnes augstuma atņem starta augstumu.';
+  const prompt = ['Kāda ir virsotnes x koordināta pēc formulas −b/(2a)?','Kādu augstumu iegūsti, ievietojot virsotnes x formulā h(x)?',
+    'Salīdzini starta un virsotnes augstumu grafikā. Par cik metriem Matīss uzkāpa?',
+    'Par cik metriem finišs ir zemāk par virsotni?','Cik ir finiša augstums mīnus starta augstums?',
+    'Kāds ir attālums līdz virsotnei? Slīpumam izmanto šo attālumu metros.'][wrong];
+  return own.length ? 'Šis skaitlis der laukam «'+runLessons.hill.fields[own[0]]+'». '+prompt : prompt;
 }
 function bindPaceGraph(panel, slider) {
   const svg = panel.querySelector('svg');
@@ -140,82 +168,166 @@ function explainRunHill(help,row) {
     'Augstumi\nStarts. h(0) = 300 m.\nVirsotne. '+height(q)+' = '+peak+' m.\nFinišs. '+height(4)+' = '+finish+' m.',
     'Kāpums\nD+ = '+peak+' − 300 = '+up+' m.',
     'Kritums\nD− = '+peak+' − '+finish+' = '+down+' m.',
-    'Finišs mīnus starts\n'+finish+' − 300 = '+net+' m.\nPārbaude. '+up+' − '+down+' = '+net+' m.',
+    'Augstuma izmaiņa no starta līdz finišam\nΔh = '+finish+' − 300 = '+net+' m.\nPārbaude. '+up+' − '+down+' = '+net+' m.',
     'Vidējais augšupceļa slīpums\n'+q+' km = '+q*1000+' m.\n'+up+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.'
-  ]);
+  ].map(line=>practiceDecimalCommas(line).replace(/-(?=\d)/g,'−')));
 }
 
-function drawRunHill(panel,[q,c],distance,solution,comparing) {
+function hillSigned(value) {
+  return (value>0?'+':'')+exampleNumber(value);
+}
+
+function showHillChecks(panel,row) {
+  const {forward:f,reverse:r,raised} = hillDirections(row);
+  const number = exampleNumber;
+  const slope = d=>number(d.up)+' ÷ '+d.q*1000+' × 100 = '+number(d.slope)+' %';
+  const position = f.net===0 ? 'tikpat augstu kā starts' :
+    number(Math.abs(f.net))+' m '+(f.net<0?'zemāk':'augstāk')+' par startu';
+  panel.querySelector('#hill-why').textContent = 'Matīss uzkāpa '+number(f.up)+' m un pēc tam noskrēja '+number(f.down)+
+    ' m lejup. '+number(f.up)+' − '+number(f.down)+' = '+hillSigned(f.net)+' m. Tāpēc finišs ir '+position+'.';
+  panel.querySelector('#hill-ascent').textContent = 'Jā. D+ saskaita tikai augšup veiktos metrus. Ja D− ir lielāks par D+, finišs ir zemāk par startu. '+
+    'Šajā maršrutā D+ = '+number(f.up)+' m un D− = '+number(f.down)+' m, tāpēc finišs ir '+position+'.';
+  panel.querySelector('#hill-reverse').textContent = 'Starts un finišs mainās vietām, tāpat arī D+ un D−. Virsotnes augstums nemainās. '+
+    'Līdz tai ir 4 − '+number(f.q)+' = '+number(r.q)+' km. '+(f.net?'Augstuma izmaiņai mainās zīme.':'Abos virzienos augstuma izmaiņa ir 0 m.');
+  const table = panel.querySelector('#hill-directions tbody');
+  table.replaceChildren();
+  for (const [label,format] of [
+    ['Starts → finišs',d=>number(d.start)+' → '+number(d.finish)+' m'],
+    ['Virsotne',d=>number(d.q)+' km, '+number(d.peak)+' m'],
+    ['Kāpums D+',d=>number(d.up)+' m'],['Kritums D−',d=>number(d.down)+' m'],
+    ['Augstuma izmaiņa Δh',d=>hillSigned(d.net)+' m'],['Slīpums',slope]
+  ]) {
+    const tr = table.insertRow(), heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = label;
+    tr.append(heading);
+    for (const d of [f,r]) tr.insertCell().textContent = format(d);
+  }
+  panel.querySelector('#hill-raised').textContent = 'Nē. Starts, virsotne un finišs tagad ir '+raised.map(number).join(' m, ')+
+    ' m augstumā. Atņemot augstumus, papildu 100 m atceļas. Attālumi, D+, D−, Δh un augšupceļa slīpums nemainās.';
+  panel.querySelector('#hill-slope').textContent = 'Matīss skrien augšup tikai līdz virsotnei. Horizontālais attālums ir '+
+    number(f.q)+' km = '+number(f.q)+' × 1000 m = '+f.q*1000+' m. Vidējais slīpums ir '+slope(f)+'.';
+}
+
+function drawRunHill(panel,[q,c],distance,solution,comparison,showChange=false) {
   const [,peak,up,down,net,slope] = hillResults([q,c]);
   const finish = 300+net;
-  // Fit the task, but keep the comparison scale fixed as the height changes.
-  const yStep = up<=50 ? 10 : 20;
-  const scale = comparing ? {yMin:280,yMax:420,yStep:20} : {yMin:300-2*yStep,yMax:peak+1.5*yStep,yStep};
+  // Both curves share one scale. Reserve room for the entire comparison
+  // slider range so changing its value never moves the target on screen.
+  const [targetQ,targetC] = comparison || [q,c];
+  const [,targetPeak,,,targetNet] = hillResults([targetQ,targetC]);
+  const low = Math.min(300,300+targetNet);
+  const high = comparison ? Math.max(400,targetPeak) : peak;
+  const span = high-low, yStep = span<=25 ? 5 : span<=55 ? 10 : 20;
+  const scale = {yMin:low-span*0.26,yMax:high+span*0.23,yStep};
   const axes = drawExampleAxes('hill',{...scale,xMax:4,xStep:1,
     xLabel:'Horizontālais attālums (km)',yLabel:'Augstums virs jūras līmeņa (m)',separateUnits:true});
   const {plotX:X,plotY:Y} = axes;
+  const change = panel.querySelector('#hill-change');
+  change.replaceChildren();
+  // Draw behind the profiles, using their actual y coordinates. A level
+  // finish needs just one horizontal reference, not a directional arrow.
+  if (showChange) {
+    // On a high finish the tip would almost touch the summit. Put it
+    // halfway across the descent and leave both endpoint dots clear.
+    const x = X(targetNet>0 ? (4+targetQ)/2 : targetQ), start = Y(300), end = Y(300+targetNet);
+    const segment = (x1,y1,x2,y2,dash)=>change.append(svgElement('line',
+      {x1,y1,x2,y2,stroke:'var(--intercept)','stroke-width':2.5,'stroke-dasharray':dash}));
+    segment(X(0),start,x,start,'3 3');
+    segment(x,end,X(4),end,'3 3');
+    if (targetNet) {
+      segment(x,start,x,end,'none');
+      const tip = Math.sign(targetNet)*Math.min(5,Math.abs(start-end)/2);
+      for (const side of [-4,4]) segment(x,end,x+side,end+tip,'none');
+    }
+  }
   const group = panel.querySelector('[data-curve]');
   const height = x=>300+c*x*(2*q-x);
   const path = quadraticStoryPath(axes,0,4,height,2*q*c);
-  group.replaceChildren(svgElement('path',{d:path,fill:'none',stroke:'var(--accent)','stroke-width':3}));
+  const target = panel.querySelector('[data-target]');
+  target.replaceChildren();
+  panel.querySelector('.hill-key span').hidden = !comparison;
+  if (comparison) {
+    const profile = x=>300+targetC*x*(2*targetQ-x);
+    target.append(svgElement('path',{d:quadraticStoryPath(axes,0,4,profile,2*targetQ*targetC),
+      fill:'none',stroke:'var(--accent)','stroke-width':4}));
+  }
+  group.replaceChildren(svgElement('path',{d:path,fill:'none',stroke:comparison?'var(--hyperbola)':'var(--accent)',
+    'stroke-width':comparison?2.5:3,'stroke-dasharray':comparison?'7 5':'none'}));
   const reading = panel.querySelector('#hill-reading');
   const line = (x1,y1,x2,y2,dash='')=>group.append(svgElement('line',{x1,y1,x2,y2,
     stroke:'var(--axis)','stroke-width':1.5,'stroke-dasharray':dash || 'none'}));
   const label = (x,y,text,anchor='middle')=>group.append(svgElement('text',{x,y,'text-anchor':anchor,
     fill:'var(--text)','font-size':14},text));
-  if (!solution && !comparing) {
+  if (!solution && !comparison) {
     const x = distance, y = height(x);
     const xText = exampleNumber(x), yText = exampleNumber(y);
     line(X(x),Y(y),X(x),Y(axes.yMin),'4 4');
     line(X(0),Y(y),X(x),Y(y),'4 4');
     // Keep the coordinates inside the chart and away from the rising branch.
-    const left = x>=2, nearPeak = Math.abs(q-x)<=0.5;
+    const left = x>=2, nearPeak = Math.abs(q-x)<=0.5 && x<=3.25;
     drawExamplePoint(group,X(x),Y(y),'('+xText+'; '+yText+')',
       nearPeak ? {dx:0,dy:-12,anchor:'middle'} : {dx:left?-9:9,dy:left && x<=q?-12:22,anchor:left?'end':'start'});
     reading.textContent = 'Pie '+xText+' km augstums ir '+yText+' m.\nh('+xText+') = 300 + '+2*q*c+' · '+xText+' − '+c+' · '+xText+'² = '+yText+' m.';
     return axes;
   }
-  line(X(0),Y(300),X(q),Y(300),'5 4');
-  line(X(q),Y(300),X(q),Y(peak),'5 4');
-  line(X(0),Y(300),X(q),Y(peak),'2 4');
-  line(X(q),Y(peak),X(4),Y(peak),'5 4');
-  line(X(q),Y(finish),X(4),Y(finish),'5 4');
-  const arrow = (x,from,to)=>{
-    const tip = Math.sign(from-to)*5;
-    line(x,from,x,to);
-    line(x,to,x-4,to+tip);
-    line(x,to,x+4,to+tip);
-  };
-  arrow(X(q)-6,Y(300),Y(peak));
-  arrow(X(4)-6,Y(peak),Y(finish));
-  drawExamplePoint(group,X(0),Y(300),'Starts: 300 m',{dx:9,dy:21});
-  drawExamplePoint(group,X(q),Y(peak),peak+' m',{dx:0,dy:-10,anchor:'middle'});
-  if (q===3) {
-    drawExamplePoint(group,X(4),Y(finish),'Finišs',{dx:0,dy:22,anchor:'end'});
-    label(X(4),Y(finish)+45,finish+' m','end');
+  // In comparison mode reserve the plot for the two curves. Construction
+  // lines for the other hill could otherwise obscure the target profile.
+  if (comparison) {
+    for (const [x,y] of [[0,300],[q,peak],[4,finish]]) {
+      group.append(svgElement('circle',{cx:X(x),cy:Y(y),r:4,fill:'var(--hyperbola)'}));
+    }
   } else {
-    drawExamplePoint(group,X(4),Y(finish),'Finišs: '+finish+' m',{dx:-10,dy:21,anchor:'end'});
+    if (!showChange) line(X(0),Y(300),X(q),Y(300),'5 4');
+    if (!showChange) line(X(q),Y(300),X(q),Y(peak),'5 4');
+    line(X(0),Y(300),X(q),Y(peak),'2 4');
+    line(X(q),Y(peak),X(4),Y(peak),'5 4');
+    if (!showChange) line(X(q),Y(finish),X(4),Y(finish),'5 4');
+    const arrow = (x,from,to)=>{
+      const tip = Math.sign(from-to)*Math.min(5,Math.abs(from-to));
+      line(x,from,x,to);
+      line(x,to,x-4,to+tip);
+      line(x,to,x+4,to+tip);
+    };
+    arrow(X(q)-6,Y(300),Y(peak));
+    if (Y(finish)-Y(peak)>12) arrow(X(4)-6,Y(peak),Y(finish));
+    // Put endpoint labels on a common baseline, even when the peak is
+    // only half a kilometre from the finish. Keep the leaders on the plot.
+    const base = Y(axes.yMin);
+    line(X(4),Y(finish),X(4),base-27,'2 4');
+    drawExamplePoint(group,X(0),Y(300),'Starts: 300 m',{dx:8,dy:base-Y(300)-9});
+    drawExamplePoint(group,X(q),Y(peak),exampleNumber(peak)+' m',{dx:0,dy:-12,anchor:'middle'});
+    drawExamplePoint(group,X(4),Y(finish),'Finišs: '+finish+' m',{dx:0,dy:base-Y(finish)-9,anchor:'end'});
+    const shallow = Y(300)-Y(peak)<55;
+    label(X(q/2)-(q===1.5?14:0),Y(shallow?peak:300)-9,q*1000+' m');
+    label(X(q)+(shallow?6:-13),Y(peak-up/2)+(shallow?5:0),'D+',shallow?'start':'end');
+    if (Y(finish)-Y(peak)>30) label(X(4)-13,Y(peak)+19,'D−','end');
   }
-  // In the smallest comparison profiles there is little space below the curve.
-  const shallow = Y(300)-Y(peak)<55;
-  label(X(q/2),Y(shallow?peak:300)-7,q*1000+' m');
-  label(X(q)+(shallow?6:-13),Y(peak-up/2)+(shallow?5:0),'D+',shallow?'start':'end');
-  label(X(4)-13,Y(peak)-7,'D−','end');
-  reading.textContent = (finish===300?'Starts un finišs ir 300 m augstumā.':'Starts ir 300 m, finišs ir '+finish+' m augstumā.')+
-    '\nVirsotne ir pie '+q+' km, '+peak+' m augstumā.\nD+ = '+up+' m, D− = '+down+' m.\nFinišs mīnus starts = '+net+' m.\nVidējais slīpums = '+up+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.';
+  const same = comparison && q===targetQ && c===targetC;
+  // Compose once. Never put protected totals into the live region, even
+  // momentarily, when the comparison is the same as the assigned route.
+  const question = 'Abu pauguru profili sakrīt. Kā tu to vari matemātiski pierādīt?';
+  const title = comparison && !same ? 'Cits paugurs g(x)' : 'Tavs uzdevums h(x)';
+  const totals = same && !solution ? '' : title+'\nD+ = '+exampleNumber(up)+' m, D− = '+exampleNumber(down)+' m.\n'+
+    (finish===300?'Starts un finišs ir 300 m augstumā.':'Starts ir 300 m, finišs ir '+finish+' m augstumā.')+
+    '\nVirsotne ir pie '+exampleNumber(q)+' km, '+exampleNumber(peak)+' m augstumā.\nAugstuma izmaiņa no starta līdz finišam\n'+finish+' − 300 = '+hillSigned(net)+' m.\nVidējais slīpums = '+exampleNumber(up)+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.';
+  const delta = showChange ? 'Tavs uzdevums · Δh = h(4) − h(0) = '+hillSigned(targetNet)+' m.' : '';
+  reading.textContent = [same?question:'',totals,delta].filter(Boolean).join('\n');
   return axes;
 }
 
 // Keep both sliders local to the preview. Neither changes the exercise or its answers.
-function setupHillPreview(help,row) {
+function setupHillPreview(help,row,refreshHint) {
   const preview = help.querySelector('#hill-preview'), svg = preview.querySelector('svg');
   const distance = help.querySelector('#hill-count'), height = help.querySelector('#hill-height');
   const reveal = help.querySelector('#hill-show-solution'), compare = help.querySelector('#hill-compare');
   const route = help.querySelector('#hill-route'), other = help.querySelector('#hill-other');
-  let axes, solution = false;
-  function draw(showSolution=false) {
-    solution = showSolution;
-    if (solution) distance.value = String(row[0]);
+  const toggle = help.querySelector('#hill-toggle-change');
+  if (row[0]===2 && row[1]===20) height.value = '60';
+  let axes, solution = false, change = false, earned = false;
+  function draw() {
+    toggle.hidden = !solution;
+    toggle.textContent = change ? 'Paslēpt augstuma izmaiņu' : 'Rādīt augstuma izmaiņu';
     const km = exampleNumber(distance.valueAsNumber)+' km';
     distance.setAttribute('aria-valuetext',km);
     help.querySelector('#hill-count-label').textContent = km;
@@ -224,14 +336,20 @@ function setupHillPreview(help,row) {
     reveal.textContent = solution ? 'Paslēpt risinājumu grafikā' : 'Parādīt risinājumu grafikā';
     // The comparison has its own symmetric profile with a fixed summit at 2 km.
     const profile = other.hidden ? row : [2,height.valueAsNumber/4];
-    axes = drawRunHill(preview,profile,distance.valueAsNumber,solution,!other.hidden);
+    axes = drawRunHill(preview,profile,distance.valueAsNumber,solution,other.hidden ? null : row,change);
+  }
+  function showSolution(enabled) {
+    solution = enabled;
+    change = false;
+    if (enabled) distance.value = String(row[0]);
+    draw();
   }
   function setComparison(enabled) {
     other.hidden = !enabled;
     route.hidden = reveal.hidden = enabled;
     compare.textContent = enabled ? 'Atgriezties pie uzdevuma grafika' : 'Izpētīt citu pauguru';
-    svg.setAttribute('aria-label',enabled?'Cita paugura augstuma profils':'Uzdevuma paugura augstuma profils');
-    draw(solution);
+    svg.setAttribute('aria-label',enabled?'Uzdevuma paugurs ar nepārtrauktu līkni un cits paugurs ar pārtrauktu līkni':'Uzdevuma paugura augstuma profils');
+    draw();
   }
   svg.addEventListener('click',event=>{
     if (!other.hidden) return;
@@ -239,18 +357,25 @@ function setupHillPreview(help,row) {
     const {plotX,plotY,yMin,yMax} = axes;
     if (point.x<plotX(0) || point.x>plotX(4) || point.y<plotY(yMax) || point.y>plotY(yMin)) return;
     distance.value = String((point.x-plotX(0))/(plotX(1)-plotX(0)));
-    draw();
+    showSolution(false);
   });
-  distance.addEventListener('input',()=>draw());
-  height.addEventListener('input',()=>draw(solution));
-  reveal.addEventListener('click',()=>{ if (solution || confirmSolution(['hill',row,'graph'])) draw(!solution); });
-  compare.addEventListener('click',()=>setComparison(other.hidden));
+  distance.addEventListener('input',()=>showSolution(false));
+  height.addEventListener('input',()=>{ draw(); refreshHint(); });
+  reveal.addEventListener('click',()=>{
+    if (solution || confirmSolution(['hill',row,'graph'])) showSolution(!solution);
+    else reveal.focus({preventScroll:true});
+  });
+  toggle.addEventListener('click',()=>{ change=!change; draw(); });
+  compare.addEventListener('click',()=>{ setComparison(other.hidden); refreshHint(); });
+  preview.addEventListener('toggle',refreshHint);
   draw();
-  return correct=>{
-    if (!correct && !preview.open) return;
-    preview.open = true;
-    solution = correct || help.querySelector('#hill-worked').open;
-    setComparison(false);
+  return status=>{
+    if (status==='correct' && !earned) {
+      preview.open = true;
+      if (!other.hidden) setComparison(false);
+      showSolution(true);
+    } else if (status!=='correct' && (earned || help.hidden)) showSolution(false);
+    earned = status==='correct';
   };
 }
 
@@ -260,7 +385,16 @@ function bindRun(key) {
   const feedback=panel.querySelector('[data-feedback]'), save=panel.querySelector('[data-save]');
   const help = key==='hill' && newStoryControls(key,panel,panel.querySelector('form'));
   const drawGraph = key==='pace' && bindPaceGraph(panel,panel.querySelector('[type=range]'));
-  let displayed, showHillSolution, previewPace=false;
+  let displayed, showHillSolution, previewPace=false, hillError;
+  function visibleComparison() {
+    return practiceMode==='practice' && help.querySelector('#hill-preview')?.open && !help.querySelector('#hill-other').hidden
+      ? [2,help.querySelector('#hill-height').valueAsNumber/4] : null;
+  }
+  function refreshHillHint() {
+    if (hillError===undefined || feedback.dataset.state!=='incorrect' || practiceMode!=='practice') return;
+    const hint = hillHint(hillError,fields[hillError].value,hillResults(displayed),visibleComparison());
+    if (!feedback.textContent.endsWith(hint)) renderAnswerFeedback(feedback,'incorrect',hint);
+  }
   if (key==='pace') {
     const guide = guideBefore(panel.querySelector('form'),'Pie 10 km/h atrodi tempu min/km. Otrajā daļā pārvērt 5:30 min/km decimālminūtēs un atrodi ātrumu km/h.',
       ['v ir ātrums km/h. p(v) ir minūtes vienam kilometram. Dalām 60 minūtes ar stundā veikto kilometru skaitu, tāpēc p(v) = 60/v un v > 0.',
@@ -283,7 +417,8 @@ function bindRun(key) {
     const values=runValues(key,work.answer);
     fields.forEach((f,i)=>{f.value=values[i];});
     const checked=work.status!=='idle';
-    const result=checked ? assessRun(key,values,undefined,work.variantV1) : {status:'idle'};
+    const comparison = key==='hill' && displayed===storyData(work) ? visibleComparison() : null;
+    const result=checked ? assessRun(key,values,undefined,work.variantV1,comparison) : {status:'idle'};
     renderAnswerFeedback(feedback,result.status,key==='hill' ?
       (practiceMode==='practice' || result.status!=='incorrect' ? result.hint : '') : result.hint);
     if (result.status==='correct' && key==='pace') feedback.append(' 5:30 min/km = 5,5 min/km. 60 ÷ 5,5 ≈ 10,91 km/h.');
@@ -302,15 +437,35 @@ function bindRun(key) {
         help.replaceChildren(panel.querySelector('#hill-guide').content.cloneNode(true));
         explainRunHill(help,row);
         help.append(lessonSymbols(['x ir attālums kilometros no starta. h(x) ir augstums metros. Skaitlis 300 ir augstums startā.',
-          'D+ saskaita tikai augstuma pieaugumu. D− saskaita kritumu kā pozitīvu lielumu. Starpība ir D+ − D−.',
+          'D+ saskaita tikai augstuma pieaugumu. D− saskaita kritumu kā pozitīvu lielumu. Δh ir augstuma izmaiņa no starta līdz finišam. To aprēķina, no kāpuma D+ atņemot kritumu D−.',
           'Slīpums procentos ir kāpums dalīts ar horizontālo attālumu vienādās mērvienībās un reizināts ar 100.']));
-        guideBefore(panel.querySelector('form'),storySummary(work)+'. Posmā no 0 līdz 4 km atrodi virsotni (km, m), kāpumu, kritumu, augstuma starpību (m) un augšupceļa slīpumu (%).');
-        showHillSolution = setupHillPreview(help,row);
+        guideBefore(panel.querySelector('form'),storySummary(work)+'. Posmā no 0 līdz 4 km atrodi virsotni (km, m), kāpumu, kritumu, augstuma izmaiņu no starta līdz finišam (m) un augšupceļa slīpumu (%).');
+        showHillSolution = setupHillPreview(help,row,refreshHillHint);
         displayed = row;
       }
-      if (!help.hidden && ['correct','incorrect'].includes(result.status)) showHillSolution(result.status==='correct');
-    }
-    panel.querySelector('[data-finish]').hidden=result.status!=='correct';
+      const netHelp = panel.querySelector('#hill-net-help');
+      netHelp.hidden = help.hidden;
+      hillError = help.hidden ? undefined : result.wrong;
+      fields.forEach((field,i)=>{
+        if (hillError===i) {
+          field.setAttribute('aria-invalid','true');
+          field.setAttribute('aria-describedby',i===4 ? feedback.id+' '+netHelp.id : feedback.id);
+        } else {
+          field.removeAttribute('aria-invalid');
+          if (i===4 && !netHelp.hidden) field.setAttribute('aria-describedby',netHelp.id);
+          else field.removeAttribute('aria-describedby');
+        }
+      });
+      const success = !help.hidden && result.status==='correct';
+      const finish = panel.querySelector('[data-finish]');
+      if (!success && !finish.hidden) {
+        finish.querySelectorAll('details').forEach(section=>section.open=false);
+        finish.querySelectorAll('p[id],tbody').forEach(node=>node.replaceChildren());
+      }
+      if (success) showHillChecks(panel,row);
+      finish.hidden = !success;
+      showHillSolution(help.hidden ? 'idle' : result.status);
+    } else panel.querySelector('[data-finish]').hidden=result.status!=='correct';
     save.disabled=!['correct','incorrect'].includes(result.status);
     panel.querySelector('[data-saved]').textContent='';
   }

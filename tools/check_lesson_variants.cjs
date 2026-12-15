@@ -378,7 +378,9 @@ test('Exact formulas, a reflected pair, shifted roots and an asymmetric hill',as
   assert.match(await hill.locator('figcaption').innerText(),/340 m.*2 %/s);
   for (const [i,v] of [3,390,90,10,80,4.5].entries()) await hill.locator('[data-answer]').nth(i).fill(String(v));
   await hill.locator('[type=submit]').click();
-  assert.ok(await hill.locator('#hill-count').isVisible());
+  assert.ok(await hill.locator('#hill-height').isVisible());
+  assert.equal(await hill.locator('#hill-height').inputValue(),'40');
+  assert.equal(await hill.locator('[data-target] path, [data-curve] path').count(),2);
   assert.match(await hill.locator('[data-feedback]').innerText(),/Nepareizi/);
   await hill.locator('[data-answer]').last().fill('3');
   await hill.locator('[type=submit]').click();

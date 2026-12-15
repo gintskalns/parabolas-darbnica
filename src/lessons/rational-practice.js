@@ -13,7 +13,9 @@ const storyPools = {
     [10,8],[12,4],[12,6],[12,8],[12,9],[15,10],[16,8],[18,12]],
   // [peak distance, curvature] for h(x) = 300 + 2qc x − c x²
   hill:[[2,20],[3,10],...Array.from({length:7},(_,i)=>[2,5+i*2]),
-    ...[4,5,6,7,8,9,11].map(c=>[3,c])]
+    ...[4,5,6,7,8,9,11].map(c=>[3,c]),
+    // Keep all 16 notebook tuples and give each new summit eight profiles.
+    ...[1.5,2.5,3.5].flatMap(q=>Array.from({length:8},(_,i)=>[q,4+i]))]
 };
 function storyKey(work) {
   return work.tile ? 'tile' : work.trip ? 'trip' : work.printer ? 'printer' : work.running==='hill' ? 'hill' : null;

@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-F41uZGS+0I+SvMhERDR/2YAILgr6nsvqFHPJFpaNOs0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-FXqc0zBBSjg/3j1Ix+wib2LvfYd/3eYmRIg1/c6dGlg='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -338,6 +338,19 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 .trip-line-key { display:inline-block; width:2em; border-top:2px dashed var(--hyperbola); vertical-align:middle; }
 :is(#trip-preview, #printer-preview) svg { cursor:crosshair; }
 #hill-route:not([hidden]) ~ figure svg { cursor:crosshair; }
+#hill-net-help { display:block; margin:2px 0 6px; color:var(--muted); font-size:.92rem; }
+#hill-toggle-change { display:block; margin:10px auto 0; }
+#run-hill input[aria-invalid="true"] { border:2px solid var(--error-text); }
+#run-hill label:has(input[aria-invalid="true"])::after { content:"⚠ Pārbaudi šo lauku."; color:var(--error-text); font-weight:700; }
+#run-hill [data-finish] details { border-top:1px solid var(--hint-border); margin:0; padding-block:10px; }
+#run-hill [data-finish] summary { color:var(--accent-text); font-weight:700; cursor:pointer; }
+#hill-reading, #hill-directions :is(th,td) { text-wrap:balance; }
+#hill-directions { width:100%; max-width:44rem; table-layout:fixed; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+#hill-directions :is(th,td) { text-align:left; vertical-align:top; border-bottom:1px solid var(--hint-border); padding:6px 3px; overflow-wrap:anywhere; }
+#hill-directions thead { background:var(--surface-tinted); }
+.hill-key { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px; font-size:.9rem; }
+.hill-key > *::before { content:""; display:inline-block; width:1.6em; margin-right:.4em; vertical-align:middle; border-top:3px solid var(--accent); }
+.hill-key span::before { border-top:3px dashed var(--hyperbola); }
 #hill-worked li::first-line { font-weight:700; }
 :is(#trip-preview-tip, #printer-preview-tip, #hill-preview-tip) { color:var(--muted); font-size:.92rem; }
 :is(#trip-count, #printer-count, #hill-count, #hill-height) { display:block; min-height:44px; margin:0; padding:0; accent-color:var(--accent); cursor:pointer; }

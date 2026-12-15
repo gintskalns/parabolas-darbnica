@@ -43,11 +43,10 @@
 </section>
 <section class="card application-card rational-practice" id="run-hill" aria-labelledby="practice-title" hidden>
   <p><strong>Matīsa skrējiena laboratorija</strong></p>
-  <p>Matīss skrien pāri pauguram. Viņa augstumu metros apraksta <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta kilometros (0 ≤ x ≤ 4). Nosaki virsotnes attālumu un augstumu, kāpumu, kritumu, finiša augstuma starpību pret startu un vidējo augšupceļa slīpumu.</p>
+  <p>Matīss skrien pāri pauguram. Viņa augstumu metros apraksta <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta kilometros (0 ≤ x ≤ 4). Nosaki virsotnes attālumu un augstumu, kāpumu, kritumu, augstuma izmaiņu no starta līdz finišam un vidējo augšupceļa slīpumu.</p>
   <template id="hill-guide">
     <details id="hill-hint">
       <summary>Špikeris</summary>
-      <p><strong>Kur palika kāpuma metri?</strong> Ja uzkāp kalnā un atgriezies sākuma augstumā, esi veicis kāpumu, kaut arī augstuma starpība ir nulle.</p>
       <ol class="example-steps">
         <li><strong>Atrodi virsotni.</strong> Salīdzini doto formulu ar h(x) = ax² + bx + c. Skaitlis pie x² ir <strong data-hill="a"></strong>, pie x ir <strong data-hill="b"></strong>, bet c = 300 ir starta augstums metros. Tā kā a ir negatīvs, parabolas zari vērsti lejup. Virsotne ir augstākais punkts. Tās attālumu no starta apzīmē ar xᵥ.
           <div id="hill-vertex-rule"></div>
@@ -55,19 +54,20 @@
         <li><strong>Nolasi trīs augstumus.</strong> Formulā x vietā ievieto 0 startā, virsotnes attālumu augstākajā punktā un 4 finišā.</li>
         <li><strong>Aprēķini kāpumu D+.</strong> No virsotnes augstuma atņem starta augstumu.</li>
         <li><strong>Aprēķini kritumu D−.</strong> No virsotnes augstuma atņem finiša augstumu. Kritumu pieraksti kā pozitīvu lielumu.</li>
-        <li><strong>Salīdzini finišu ar startu.</strong> No finiša augstuma atņem starta augstumu. To pašu iegūsi, no D+ atņemot D−.</li>
+        <li><strong>Aprēķini augstuma izmaiņu no starta līdz finišam.</strong> No finiša augstuma atņem starta augstumu. Ja finišs ir augstāk par startu, rezultāts ir pozitīvs. Ja zemāk, tas ir negatīvs. Ja abi ir vienā augstumā, rezultāts ir 0.
+          <div>Δh = h(4) − h(0) = D+ − D−.</div></li>
         <li><strong>Aprēķini vidējo slīpumu.</strong> Izmanto tikai attālumu no starta līdz virsotnei. Reizini kilometrus ar 1000, lai abi lielumi būtu metros. Iegūto attiecību reizini ar 100, lai izteiktu to procentos.
           <div id="hill-slope-rule"></div>
         </li>
       </ol>
       <details>
         <summary>Cits piemērs</summary>
-        <p>Citā maršrutā starts ir 200 m augstumā. Pēc 1,5 km sasniedz 247 m augstu virsotni un tad noskrien lejā līdz 216 m augstumam.</p>
+        <p>Šeit virsotnes vieta jau ir zināma. Izmanto tos pašus augstumu atņemšanas soļus kā savā uzdevumā. Citā maršrutā starts ir 200 m augstumā. Pēc 1,6 km sasniedz 247 m augstu virsotni un tad noskrien lejā līdz 216 m augstumam.</p>
         <ol class="example-steps">
           <li>Kāpums D+ = 247 − 200 = 47 m.</li>
           <li>Kritums D− = 247 − 216 = 31 m.</li>
           <li>Finišs ir 216 − 200 = 16 m augstāk par startu. Arī 47 − 31 = 16 m.</li>
-          <li>Līdz virsotnei ir 1,5 km jeb 1500 m. Vidējais slīpums ir 47 ÷ 1500 × 100 ≈ 3,13 %.</li>
+          <li>Līdz virsotnei ir 1,6 km jeb 1600 m. Vidējais slīpums ir 47 ÷ 1600 × 100 ≈ 2,94 %.</li>
         </ol>
       </details>
       <details data-solution id="hill-worked">
@@ -84,24 +84,28 @@
       </div>
       <div id="hill-other" hidden>
         <p><strong>Cits paugurs.</strong> Virsotne vienmēr ir pie 2 km. Ar A apzīmējam kāpumu no starta līdz virsotnei. Atbildes ievadi par sākotnējo maršrutu.</p>
-        <p>h(x) = 300 + A · [1 − ((x − 2)/2)²]</p>
+        <p>g(x) = 300 + A · [1 − ((x − 2)/2)²]</p>
         <label for="hill-height">Kāpums A <strong id="hill-height-label"></strong></label>
         <input id="hill-height" type="range" min="20" max="100" step="10" value="80" autocomplete="off" aria-describedby="hill-reading">
       </div>
       <figure>
+        <div class="hill-key"><strong>Tavs uzdevums h(x)</strong><span hidden>Cits paugurs g(x)</span></div>
         <svg viewBox="0 0 350 280" role="img" aria-label="Paugura augstuma profils" aria-describedby="hill-reading">
-          <g id="hill-grid"></g><g id="hill-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g>
+          <g id="hill-grid"></g><g id="hill-axes" fill="var(--axis-label)" font-size="14"></g><g id="hill-change"></g><g data-target></g><g data-curve></g>
         </svg>
         <figcaption id="hill-reading" aria-live="polite" aria-atomic="true"></figcaption>
       </figure>
+      <button type="button" class="work-button" id="hill-toggle-change" hidden>Rādīt augstuma izmaiņu</button>
       <button type="button" class="work-button" id="hill-show-solution">Parādīt risinājumu grafikā</button>
       <button type="button" class="work-button" id="hill-compare">Izpētīt citu pauguru</button>
     </details>
     <details id="hill-discussion">
       <summary>Pārrunājiet klasē</summary>
-      <p>Kāpēc profilam h(x) = 300 + 60x − 10x² slīpuma aprēķinā neder dalītājs 2000 m?</p>
+      <p>Parādi sava uzdevuma līkni. Pamato, vai finišs ir zemāk, tikpat augstu vai augstāk par startu.</p>
+      <p>Kāpēc kopējais kāpums ir pozitīvs, lai gan finišs var būt zemāks par startu?</p>
       <details data-solution><summary>Pamatojums</summary>
-        <p>Virsotne ir pie 3 km jeb 3000 m. Tā ir 390 m augsta, finišs ir 380 m augstumā. Kāpums ir 90 m, kritums 10 m, bet finišs ir 80 m augstāk par startu. Vidējais slīpums augšup ir 90 ÷ 3000 × 100 = 3 %.</p>
+        <p>D+ saskaita visus kāpuma metrus ceļā līdz virsotnei. Lejupceļš tos neatceļ. Ja kritums D− ir lielāks par D+, tad augstuma izmaiņa D+ − D− ir negatīva.</p>
+        <p>Kāpēc vidējo augšupceļa slīpumu aprēķina ar attālumu līdz virsotnei, nevis visa maršruta garumu?</p>
       </details>
     </details>
   </template>
@@ -110,12 +114,37 @@
     <label>Virsotnes augstums (m) <input data-answer inputmode="decimal" maxlength="32"></label>
     <label>Kopējais kāpums D+ (m) <input data-answer inputmode="decimal" maxlength="32"></label>
     <label>Kopējais kritums D− (m) <input data-answer inputmode="decimal" maxlength="32"></label>
-    <label>Finišs mīnus starts (m) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <label>
+      <span id="hill-net-label">Augstuma izmaiņa no starta līdz finišam (m)</span>
+      <small id="hill-net-help">No finiša augstuma atņem starta augstumu. Ja finišs ir augstāk, ievadi pozitīvu skaitli, ja zemāk – negatīvu. Ja abi ir vienā augstumā, ievadi 0.</small>
+      <input data-answer inputmode="decimal" maxlength="32" aria-labelledby="hill-net-label">
+    </label>
     <label>Vidējais augšupceļa slīpums (%) <input data-answer inputmode="decimal" maxlength="32"></label>
     <button class="primary-action" type="submit">Pārbaudīt</button>
   </form>
-  <p role="status" data-feedback></p>
-  <p data-finish hidden>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p>
+  <p role="status" data-feedback id="hill-feedback"></p>
+  <div data-finish hidden>
+    <p id="hill-why"></p>
+    <h3>Pārbaudi, vai saprati!</h3>
+    <p>Vispirms izsaki minējumu, tad atver skaidrojumu. Šīs atbildes nevērtē.</p>
+    <details><summary>Vai kāpums D+ var būt pozitīvs, ja finišs ir zemāk par startu?</summary>
+      <p id="hill-ascent"></p>
+    </details>
+    <details><summary>Kas mainītos, ja Matīss skrietu pretējā virzienā?</summary>
+      <p id="hill-reverse"></p>
+      <table id="hill-directions">
+        <thead><tr><th scope="col">Lielums</th><th scope="col">Turp</th><th scope="col">Atpakaļ</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+    <details><summary>Vai kāpums mainīsies, ja visu pauguru pacels par 100 m?</summary>
+      <p id="hill-raised"></p>
+    </details>
+    <details><summary>Kāpēc slīpumam izmantojam attālumu līdz virsotnei, nevis visus 4 km?</summary>
+      <p id="hill-slope"></p>
+    </details>
+    <details><summary>Interesanti fakti</summary><p>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p></details>
+  </div>
   <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
   <span role="status" data-saved></span>
 </section>
