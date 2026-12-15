@@ -190,6 +190,8 @@ test('Actual disclosures, cancellation, examples and optional graph',async t=>{
   const p = await pageFor(t,tile);
   await p.click('#tile-help [data-evidence=sheet] > summary');
   await p.click('#tile-help [data-evidence=example] > summary');
+  assert.match(await p.innerText('#tile-help [data-evidence=example]'),/18 ÷ 6 = 3 m/);
+  assert.deepEqual((await historyOf(p)).events.map(e=>e.kind),['sheet','example']);
   await side(p,'0,5');
   assert.deepEqual((await historyOf(p)).rows[0].help,['sheet','example']);
   p.once('dialog',d=>d.accept());
@@ -432,7 +434,10 @@ test('Discriminant help is identified by the actual open section. Variants reset
   await one(p,'viewedOnly');
   await p.click('#practice-hint > summary');
   await p.selectOption('#practice-choice','1');
-  assert.equal(await p.isVisible('#practice-hint ol'),false);
+  assert.equal(await p.isVisible('#practice-hint ol'),true);
+  assert.equal(await p.isVisible('#discriminant-practice [data-evidence=reveal] ol'),false);
+  const key = await p.evaluate(()=>pilotIdentity(activeWork()).variant);
+  assert.deepEqual((await historyOf(p)).events.filter(e=>e.variant===key).map(e=>e.kind),['sheet','example']);
   assert.equal(await p.inputValue('#student-discriminant'),'');
   assert.equal(await p.innerText('#discriminant-feedback'),'');
   assert.equal((await historyOf(p)).rows.length,1);

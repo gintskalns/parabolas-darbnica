@@ -20,6 +20,7 @@ function describeTile([L,n,count],panel,help) {
     if (preview.open && result.hidden) {
       preview.append(figure);
       drawTilePractice([L,n]);
+      if (figure.getClientRects().length) evidence.help('reveal');
     } else result.querySelector('form').before(figure);
   });
   const r = Math.floor(Math.sqrt(count));

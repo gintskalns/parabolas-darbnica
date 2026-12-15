@@ -139,16 +139,26 @@ function bindEvidence() {
 }
 const evidence = bindEvidence();
 
-// Observe openings, not confirmation requests or rerenders. Native toggle also
-// covers keyboard activation. A hidden or cancelled section contributes nothing.
-document.addEventListener('toggle',event=>{
-  const section = event.target;
+function recordRootReference(work) {
+  if (!practiceHint.getClientRects().length) return;
+  evidence.help('sheet',work);
+  const worked = document.getElementById('root-worked-example');
+  if (worked.childElementCount && worked.getClientRects().length) evidence.help('example',work);
+}
+
+// A details toggle event can arrive after a fast submit. Observe the actual
+// change to open before the next user interaction, including keyboard actions.
+// Cancelled requests and hidden panels cannot contribute evidence.
+function recordDisclosure(section) {
   if (!section.open || !section.isConnected || !section.getClientRects().length) return;
   const work = activeWork();
   if (work.tile && !section.closest('#tile-practice')) return;
   if (work.running==='week' && !section.closest('#run-week')) return;
   if (work.coefficients && !section.closest('#discriminant-practice,#practice-hint,#practice-solution,#practice-view .lesson-guide')) return;
-  const kind = section===practiceSolution || section.id==='tile-preview' ? 'reveal'
-    : section===practiceHint ? 'sheet' : section.dataset.evidence;
+  if (section===practiceHint) return recordRootReference(work);
+  const kind = section===practiceSolution ? 'reveal' : section.dataset.evidence;
   if (kind) evidence.help(kind);
-},true);
+}
+new MutationObserver(changes=>{
+  for (const section of new Set(changes.map(change=>change.target))) recordDisclosure(section);
+}).observe(practiceView,{subtree:true,attributes:true,attributeFilter:['open']});
