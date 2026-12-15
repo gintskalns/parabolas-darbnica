@@ -62,7 +62,7 @@ const practiceSkills = [
   {id:'running.week', difficulty:5,
     subjects:['Matemātika'], contexts:['Sports'], types:['Plānošana', 'Aprēķins'],
     name:'Saliec Matīsa treniņu nedēļu', family:'linear', exercise:'week', href:'#prasme=running.week', target:'practice-title'},
-  {id:'running.pace', difficulty:3,
+  {id:'running.pace', difficulty:3, keywords:['ātrums','ātrumu','ātruma'],
     subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Aprēķins'],
     name:'Pulkstenis rāda ātrumu. Kāds ir temps?', family:'hyperbola', exercise:'pace', href:'#prasme=running.pace', target:'practice-title'},
   {id:'running.reserve', difficulty:5,
