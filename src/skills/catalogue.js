@@ -1,0 +1,182 @@
+// A null range follows the available levels as the other filters change.
+// Keep an explicit interval through an empty search and clip it to actual levels.
+function catalogueRange(skills, selection) {
+  const levels = [...new Set(skills.map(skill => skill.difficulty))].sort((a,b) => a-b);
+  const matches = selection && levels.filter(n => n >= selection[0] && n <= selection[1]);
+  const reset = !!(levels.length && matches && !matches.length);
+  const bounds = matches?.length ? matches : levels;
+  return {levels, from:bounds[0], to:bounds.at(-1), reset};
+}
+
+function setupSkillCatalogue() {
+  const byId = id => document.getElementById('skill-' + id);
+  const search = byId('search'), group = byId('group'), sort = byId('sort');
+  const from = byId('from'), to = byId('to'), results = byId('results');
+  const filters = {family:'Funkcijas veids', subjects:'Mācību joma', contexts:'Praktiskais lietojums', types:'Uzdevuma veids'};
+  const categories = Object.keys(filters);
+  const noContext = 'Bez praktiska konteksta';
+  const collator = new Intl.Collator('lv');
+  const selected = new Map();
+  let interval = null;
+
+  function tags(skill, key) {
+    if (key === 'family') return [familyNames.get(skill.family)];
+    if (key === 'difficulty') return [difficultyText(skill)];
+    if (key === 'contexts' && !skill.contexts.length) return [noContext];
+    return skill[key];
+  }
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  for (const key of categories) {
+    const panel = element('details'), summary = element('summary',filters[key]);
+    const choices = new Set(), caption = element('span');
+    selected.set(key,choices);
+    panel.dataset.filter = key;
+    summary.append(caption);
+    panel.append(summary);
+    const values = [...new Set(practiceSkills.flatMap(skill => tags(skill,key)))];
+    if (key !== 'family') values.sort(collator.compare);
+    for (const value of values) {
+      const label = element('label'), box = element('input');
+      box.type = 'checkbox';
+      box.value = value;
+      box.addEventListener('change', () => {
+        if (box.checked) choices.add(value);
+        else choices.delete(value);
+        caption.textContent = [...choices].join(', ');
+        render();
+      });
+      label.append(box,value);
+      panel.append(label);
+    }
+    byId('filters').append(panel);
+  }
+
+  function matches(skill, query) {
+    const words = [skill.name, difficultyText(skill)];
+    for (const key of categories) {
+      const choices = selected.get(key), values = tags(skill,key);
+      if (choices.size && !values.some(value => choices.has(value))) return false;
+      words.push(...values);
+    }
+    return words.join(' ').toLocaleLowerCase('lv').includes(query);
+  }
+
+  function setBounds({levels,from:low,to:high}) {
+    byId('range').hidden = levels.length < 2;
+    const single = byId('single');
+    single.hidden = levels.length !== 1;
+    single.textContent = single.hidden ? '' : difficultyText({difficulty:low});
+    for (const select of [from,to]) {
+      // Retain the focused control while adjusting the list of options.
+      const options = levels.length > 1 ? levels : [];
+      if (select.length !== options.length || options.some((n,i) => +select.options[i].value !== n))
+        select.replaceChildren(...options.map(n => new Option(n,n)));
+      if (options.length) select.value = select === from ? low : high;
+    }
+  }
+
+  function list(skills) {
+    const ul = element('ul');
+    for (const skill of skills) {
+      const item = element('li'), link = element('a');
+      link.href = skill.href;
+      const title = familyNames.get(skill.family) + ' · ' + skill.name;
+      link.append(element('span',skill.difficulty + '/10'),' ' + title);
+      link.setAttribute('aria-label',difficultyText(skill) + ' ' + title);
+      link.addEventListener('click',reopenCurrentSkill);
+      item.append(link);
+      ul.append(item);
+    }
+    return ul;
+  }
+
+  function render() {
+    const query = search.value.trim().toLocaleLowerCase('lv');
+    const eligible = practiceSkills.filter(skill => matches(skill,query));
+    const range = catalogueRange(eligible,interval);
+    if (range.reset) interval = null;
+    setBounds(range);
+    // Always sort a fresh array. The next-skill links use the original order.
+    const found = eligible.filter(s => s.difficulty >= range.from && s.difficulty <= range.to);
+    if (sort.value === 'name') found.sort((a,b) => collator.compare(a.name,b.name));
+    if (sort.value === 'asc') found.sort((a,b) => a.difficulty-b.difficulty);
+    if (sort.value === 'desc') found.sort((a,b) => b.difficulty-a.difficulty);
+    byId('count').textContent = 'Vingrinājumi ' + found.length + ' no ' + practiceSkills.length;
+    const message = byId('message');
+    message.textContent = !found.length ? 'Nav atrasts neviens vingrinājums. Maini atlasi vai notīri filtrus.' :
+      range.reset ? 'Izvēlētajā intervālā nav vingrinājumu. Rādām visas pieejamās grūtības pakāpes.' : '';
+    message.hidden = !message.textContent;
+    byId('actions').hidden = !found.length || group.value === 'all';
+    results.replaceChildren();
+    if (group.value === 'all') {
+      results.append(list(found));
+      return;
+    }
+
+    // Count before grouping. One exercise may belong to several subjects.
+    const groups = new Map();
+    for (const skill of found) {
+      for (const label of new Set(tags(skill,group.value))) {
+        if (!groups.has(label)) groups.set(label,[]);
+        groups.get(label).push(skill);
+      }
+    }
+    const names = [...groups.keys()];
+    if (group.value === 'difficulty') names.sort((a,b) => groups.get(a)[0].difficulty-groups.get(b)[0].difficulty);
+    else if (group.value === 'family') {
+      const order = [...familyNames.values()];
+      names.sort((a,b) => order.indexOf(a)-order.indexOf(b));
+    } else names.sort(collator.compare);
+    const filtered = found.length < practiceSkills.length;
+    for (const name of names) {
+      const members = groups.get(name);
+      const section = element('details'), summary = element('summary',name);
+      summary.append(' ',element('span',members.length));
+      section.append(summary,list(members));
+      section.open = filtered || group.value !== 'family' || members[0].family === workshop.dataset.family;
+      results.append(section);
+    }
+  }
+
+  for (const select of [from,to]) select.addEventListener('change', () => {
+    // When the bounds cross, move the other bound to the student's choice.
+    const low = +from.value, high = +to.value;
+    interval = low > high ? [+select.value,+select.value] : [low,high];
+    if (low === +from.options[0].value && high === +to.options[to.length-1].value) interval = null;
+    render();
+  });
+  search.addEventListener('input',render);
+  group.addEventListener('change',render);
+  sort.addEventListener('change',render);
+  document.getElementById('clear-skill-range').addEventListener('click', () => {
+    search.value = '';
+    interval = null;
+    for (const choices of selected.values()) choices.clear();
+    for (const panel of byId('filters').children) {
+      panel.open = false;
+      panel.querySelector('summary span').textContent = '';
+      for (const box of panel.querySelectorAll('input')) box.checked = false;
+    }
+    render();
+  });
+  for (const action of ['expand','collapse']) byId(action).addEventListener('click', () => {
+    for (const section of results.querySelectorAll('details')) section.open = action === 'expand';
+  });
+  // A native details toggle is queued after opening. Choose the active
+  // group synchronously for pointer, keyboard and return-button activation.
+  const summary = skillPicker.querySelector(':scope > summary');
+  summary.addEventListener('click', () => {
+    if (!skillPicker.open) render();
+  });
+  document.getElementById('return-to-skills').addEventListener('click', () => {
+    render();
+    skillPicker.open = true;
+    summary.focus();
+  });
+  render();
+}
+setupSkillCatalogue();

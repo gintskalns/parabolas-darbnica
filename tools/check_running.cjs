@@ -54,7 +54,8 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   async function open(family,key) {
     await page.locator('.family-picker button[value='+family+']').click();
     await page.locator('#show-practice').click();
-    await page.locator('#skill-picker summary').click();
+    await page.locator('#skill-picker > summary').click();
+    await page.locator('#skill-expand').click();
     await page.locator('#skill-picker a[href="#prasme=running.'+key+'"]').click();
     await page.locator('#run-'+key).waitFor();
     assert.equal(await page.locator('#practice-type').inputValue(),key);
@@ -223,7 +224,8 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
     await page.goto(url.href);
     await page.locator('.family-picker button[value='+family+']').click();
     await page.locator('#show-practice').click();
-    await page.locator('#skill-picker summary').click();
+    await page.locator('#skill-picker > summary').click();
+    await page.locator('#skill-expand').click();
     await page.locator('#skill-picker a[href="#prasme=running.'+key+'"]').click();
     const card = page.locator('#run-'+key);
     await card.waitFor();
@@ -363,7 +365,8 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   await page.goto(url.href);
   await page.getByRole('button',{name:'Lineārā funkcija',exact:true}).click();
   await page.locator('#show-practice').click();
-  await page.locator('#skill-picker summary').click();
+  await page.locator('#skill-picker > summary').click();
+  await page.locator('#skill-expand').click();
   await page.locator('#skill-picker a[href="#prasme=running.week"]').click();
   const panel = page.locator('#run-week'), fields = panel.locator('[data-answer]');
   const check = panel.getByRole('button',{name:'Pārbaudīt',exact:true});

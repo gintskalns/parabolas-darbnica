@@ -25,7 +25,16 @@ const expectedLevels = {
 test('Each exercise has a unique ID, link and approved difficulty', () => {
   assert.equal(new Set(skills.map(skill=>skill.href)).size,skills.length);
   assert.deepEqual(Array.from(skills,skill=>skill.id).sort(),Object.keys(expectedLevels).sort());
-  for (const skill of skills) assert.equal(skill.difficulty,expectedLevels[skill.id],skill.id);
+  for (const skill of skills) {
+    assert.equal(skill.difficulty,expectedLevels[skill.id],skill.id);
+    for (const tag of ['subjects','contexts','types']) {
+      assert.ok(Array.isArray(skill[tag]),skill.id);
+      if (tag!=='contexts') assert.ok(skill[tag].length,skill.id);
+      assert.equal(new Set(skill[tag]).size,skill[tag].length,skill.id);
+    }
+  }
+  const tile = skills.find(s=>s.id==='rational.tile');
+  assert.ok(tile.subjects.includes('Ģeometrija') && tile.contexts.includes('Būvniecība'));
 });
 
 for (const width of [375,1200]) for (const colorScheme of ['light','dark']) {
@@ -42,22 +51,85 @@ for (const width of [375,1200]) for (const colorScheme of ['light','dark']) {
     assert.equal(await el('label[for="poly-answer"]').innerText(),'Cik ir f(−2)?');
     await el('#poly-answer').fill('−6');
     await press('Enter');
+    const savedSet = () => page.evaluate(()=>JSON.parse(localStorage.getItem(learningPrefix+'polynomial')).sets.value);
+    const originalSet = await savedSet();
+    assert.equal(originalSet.set.length,4);
     const checkWork = async () => {
+      assert.deepEqual(await savedSet(),originalSet);
       assert.equal(await el('#poly-answer').inputValue(),'−6');
       assert.equal(await el('#poly-feedback').innerText(),'Pareizi!');
       assert.equal(await el('#set-progress').innerText(),'Atrisināti 1 no 4');
       assert.equal(await el('#poly-next-skill').getAttribute('href'),'#prasme=polynomial.roots');
     };
     await checkWork();
-    await el('#skill-picker summary').focus();
+    const menu = el('#skill-picker'), summary = el('#skill-picker > summary');
+    const links = el('#skill-results a:visible'), search = el('#skill-search');
+    const lower = el('#skill-from'), upper = el('#skill-to'), clear = el('#clear-skill-range');
+    const grouping = el('#skill-group'), sorting = el('#skill-sort');
+    const count = el('#skill-count'), message = el('#skill-message');
+    const originalURL = page.url();
+    const groups = () => el('#skill-results details').evaluateAll(nodes=>nodes.map(node=>[
+      node.firstChild.firstChild.textContent.trim(),Number(node.querySelector('summary span').textContent),node.open
+    ]));
+    const checkRange = async (levels, first=levels[0], last=levels.at(-1)) => {
+      for (const select of [lower,upper]) {
+        assert.deepEqual(await select.evaluate(s=>Array.from(s.options,o=>+o.value)),levels);
+      }
+      assert.equal(await lower.inputValue(),String(first));
+      assert.equal(await upper.inputValue(),String(last));
+    };
+    const toggle = async (key,value) => {
+      const panel = el('[data-filter="'+key+'"]');
+      await panel.locator('summary').click();
+      const box = panel.getByRole('checkbox',{name:value,exact:true});
+      await box.focus();
+      await press('Space');
+      assert.ok(await box.evaluate(e=>document.activeElement===e));
+      await panel.locator('summary').click();
+    };
+    const fits = async () => assert.deepEqual(await menu.evaluate(root=>{
+      const bad = [...root.querySelectorAll('a,summary,button,input,select')].filter(el=>{
+        const r = el.getBoundingClientRect();
+        return r.width && (r.left < -1 || r.right > innerWidth+1 || el.scrollWidth > el.clientWidth+1);
+      }).map(el=>el.id || el.textContent);
+      if (document.documentElement.scrollWidth>innerWidth) bad.push('page overflow');
+      return bad;
+    }),[]);
+    await summary.focus();
     await press('Enter');
-    const links = el('#skill-picker a:visible');
+    await press('Tab');
+    assert.equal(await el(':focus').getAttribute('id'),'skill-from');
+    const all = [1,2,3,4,5,6];
+    await checkRange(all);
+    assert.deepEqual(await groups(),[
+      ['Parabola',7,false],['Hiperbola',5,false],['Polinoms',6,true],
+      ['Racionāla funkcija',6,false],['Lineārā funkcija',1,false]
+    ]);
+    await press('6');
+    await checkRange(all,6,6);
+    assert.equal(await links.count(),1);
+    await search.fill('zzz999');
+    assert.equal(await links.count(),0);
+    assert.equal(await count.innerText(),'Vingrinājumi 0 no 25');
+    assert.equal(await message.innerText(),'Nav atrasts neviens vingrinājums. Maini atlasi vai notīri filtrus.');
+    assert.ok(await lower.isHidden() && await upper.isHidden() && await el('#skill-single').isHidden());
+    await checkWork();
+    await press('Tab');
+    assert.equal(await el(':focus').getAttribute('id'),'clear-skill-range');
+    await press('Enter');
+    assert.equal(await count.innerText(),'Vingrinājumi 25 no 25');
+    await checkRange(all);
+    await checkWork();
+    await el('#skill-expand').click();
     assert.equal(await links.count(),25);
+    await fits();
     for (const selector of ['#practice-type','#poly-type']) {
-      const options = await el(selector+' option').evaluateAll(items=>items.map(o=>[o.value,o.dataset.skill,o.label]));
-      for (const [value,id,label] of options) {
+      const options = await el(selector+' option').evaluateAll(items=>items.map(o=>[o.value,o.dataset.skill,o.label,o.getAttribute('aria-label')]));
+      for (const [value,id,label,accessible] of options) {
         const skill = skills.find(s=>s.id===id);
         assert.equal(skill.exercise,value);
+        assert.equal(accessible,'Grūtības pakāpe '+label);
+        if (selector==='#poly-type') assert.ok(label.includes('Polinoms · '));
         assert.ok(label.startsWith(expectedLevels[id]+'/10 '),label);
         assert.ok((await el('#skill-picker a[href="'+skill.href+'"]').innerText()).startsWith(expectedLevels[id]+'/10 '));
       }
@@ -65,34 +137,111 @@ for (const width of [375,1200]) for (const colorScheme of ['light','dark']) {
     assert.equal(await el('#practice-type option[value=roots]').getAttribute('data-skill'),'quadratic.read-roots');
     assert.equal(await el('#poly-type option[value=roots]').getAttribute('data-skill'),'polynomial.roots');
     assert.deepEqual(await el('option[value=reserve]').evaluateAll(items=>items.map(o=>o.dataset.skill)),['running.reserve','running.reserve']);
-    await press('Tab');
-    assert.equal(await el(':focus').getAttribute('id'),'skill-from');
-    await press('7');
+    await el('#skill-collapse').click();
     assert.equal(await links.count(),0);
-    assert.match(await el('#skill-count').innerText(),/0.*nav vingrinājumu/);
-    await checkWork();
-    await press('Tab');
-    await press('Tab');
-    assert.equal(await el(':focus').getAttribute('id'),'clear-skill-range');
-    await press('Enter');
-    assert.equal(await links.count(),25);
-    await checkWork();
-    await el('#skill-from').selectOption('3');
-    await el('#skill-to').selectOption('3');
+    await el('#skill-results summary').first().press('Enter');
     assert.equal(await links.count(),7);
-    assert.match(await el('#skill-count').innerText(),/7 no 25/);
+
+    // Every group contains distinct links. A multi-subject skill still counts once.
+    for (const key of ['family','difficulty','subjects','contexts','types','all']) {
+      await grouping.selectOption(key);
+      if (key !== 'all') await el('#skill-expand').click();
+      const lists = await el('#skill-results ul').evaluateAll(uls=>uls.map(ul=>Array.from(ul.querySelectorAll('a'),a=>a.hash)));
+      for (const list of lists) assert.equal(new Set(list).size,list.length);
+      assert.equal(new Set(lists.flat()).size,25);
+      assert.equal(await count.innerText(),'Vingrinājumi 25 no 25');
+      if (key==='difficulty') assert.deepEqual((await groups()).map(g=>g[0]),all.map(n=>'Grūtības pakāpe '+n+'/10'));
+      if (key==='contexts') assert.ok((await groups()).some(g=>g[0]==='Bez praktiska konteksta'));
+      if (key==='all') assert.ok(await el('#skill-actions').isHidden());
+      await fits();
+    }
+    for (const order of ['name','asc','desc','course']) {
+      const expected = Array.from(skills);
+      if (order==='name') expected.sort((a,b)=>a.name.localeCompare(b.name,'lv'));
+      if (order==='asc') expected.sort((a,b)=>a.difficulty-b.difficulty);
+      if (order==='desc') expected.sort((a,b)=>b.difficulty-a.difficulty);
+      await sorting.selectOption(order);
+      assert.deepEqual(await links.evaluateAll(items=>items.map(a=>a.hash)),expected.map(s=>s.href));
+      await checkWork();
+    }
+    await grouping.selectOption('difficulty');
+    await sorting.selectOption('desc');
+    await toggle('family','Parabola');
+    await checkRange([2,3,4,5]);
+    await toggle('family','Hiperbola');
+    assert.equal(await links.count(),12);
+    await toggle('family','Parabola');
+    await checkRange([1,2,3,4]);
+    await toggle('family','Hiperbola');
+    await checkRange(all);
+    await lower.selectOption('3');
+    await upper.selectOption('3');
+    assert.deepEqual(await groups(),[['Grūtības pakāpe 3/10',7,true]]);
+    await checkRange(all,3,3);
+    await upper.selectOption('6');
+    await checkRange(all,3,6);
+    await lower.selectOption('6');
+    await upper.selectOption('2');
+    await checkRange(all,2,2);
+    await lower.selectOption('4');
+    await checkRange(all,4,4);
+    await upper.selectOption('6');
+    await toggle('family','Parabola');
+    await checkRange([2,3,4,5],4,5);
+    await clear.click();
+    assert.equal(await grouping.inputValue(),'difficulty');
+    assert.equal(await sorting.inputValue(),'desc');
+    await lower.selectOption('6');
+    await toggle('family','Lineārā funkcija');
+    assert.equal(await el('#skill-single').innerText(),'Grūtības pakāpe 5/10');
+    assert.ok(await lower.isHidden() && await upper.isHidden());
+    assert.match(await message.innerText(),/Rādām visas pieejamās/);
+    await clear.click();
+    await checkRange(all);
+    assert.equal(await links.count(),25);
+
+    await search.fill('BŪVNIECĪBA');
+    assert.deepEqual(await links.evaluateAll(items=>items.map(a=>a.hash)),['#prasme=rational.tile']);
+    await search.fill('');
+    await checkRange(all);
+    await checkWork();
+
+    // Insert a test-only future level, leaving a gap after six.
+    await page.evaluate(()=>practiceSkills.push({...practiceSkills[0],id:'test.eight',difficulty:8,href:'#test-eight'}));
+    await clear.click();
+    await checkRange([...all,8]);
+    await page.evaluate(()=>{practiceSkills.pop();});
+    await clear.click();
+    await checkRange(all);
+    await lower.selectOption('3');
+    await upper.selectOption('3');
+    assert.equal(await count.innerText(),'Vingrinājumi 7 no 25');
     for (const text of await links.allInnerTexts()) assert.match(text,/^3\/10 /);
     assert.ok(await el('#skill-picker a[href="#prasme=hyperbola.coefficient"]').isHidden());
-    const pace = el('#skill-picker a[href="#prasme=running.pace"]');
-    assert.ok(await pace.isVisible());
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await pace.focus();
-    await press('Enter');
+    await grouping.selectOption('family');
+    for (const [key,value] of [['family','Hiperbola'],['subjects','Fizika'],['contexts','Sports'],['types','Aprēķins']])
+      await toggle(key,value);
+    await search.fill('TEMPS');
+    assert.equal(await links.count(),1);
+    assert.equal(await links.first().getAttribute('href'),'#prasme=running.pace');
+    assert.equal(await el('#skill-single').innerText(),'Grūtības pakāpe 3/10');
+    assert.equal(page.url(),originalURL);
+    await checkWork();
+    await fits();
+    await grouping.selectOption('subjects');
+    assert.deepEqual((await groups()).map(g=>g[0]),['Fizika','Matemātika']);
+    assert.equal(await count.innerText(),'Vingrinājumi 1 no 25');
+    assert.deepEqual(await links.evaluateAll(items=>items.map(a=>a.hash)),['#prasme=running.pace','#prasme=running.pace']);
+    await links.first().press('Enter');
     await page.waitForURL(new URL('#prasme=running.pace',url).href);
+    await page.waitForFunction(()=>document.activeElement.id==='practice-title');
+    await summary.click();
+    await links.last().click();
     for (const reload of [false,true]) {
       if (reload) await page.reload();
+      await page.waitForFunction(()=>document.activeElement.id==='practice-title');
       await el('#run-pace').waitFor();
-      assert.equal(await el('#practice-title-difficulty').innerText(),'Grūtība 3/10');
+      assert.equal(await el('#practice-title-difficulty').innerText(),'Grūtības pakāpe 3/10');
       assert.equal(await el('#practice-title').innerText(),'Pulkstenis rāda ātrumu. Kāds ir temps?');
     }
     // Copied from the pre-change page with the original second precision setting.
@@ -252,7 +401,7 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
   context.setDefaultTimeout(5000);
   const page = await context.newPage();
   await page.goto(url.href);
-  const menu = page.locator('#skill-picker'), summary = menu.locator('summary');
+  const menu = page.locator('#skill-picker'), summary = menu.locator(':scope > summary');
   const links = menu.getByRole('link');
   assert.equal(await summary.innerText(),'Ko vēlies trenēt?');
   assert.equal(await menu.evaluate(el=>el.open),false);
@@ -270,7 +419,7 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
     const skill = skills.find(item=>item.href===fragment);
     const level = view.locator('#'+skill.target+'-difficulty');
     assert.ok(await level.isVisible(),fragment);
-    assert.equal(await level.innerText(),'Grūtība '+expectedLevels[skill.id]+'/10');
+    assert.equal(await level.innerText(),'Grūtības pakāpe '+expectedLevels[skill.id]+'/10');
     const heading = view.locator(':focus');
     assert.ok(await heading.isVisible());
     assert.ok(await heading.evaluate(el=>{const box=el.getBoundingClientRect();return box.top>=-1 && box.bottom<=innerHeight+1;}));
@@ -285,12 +434,13 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
     await verifyRoute(page,skillRoutes[index]);
   }
   await expand();
+  await menu.locator('#skill-group').selectOption('all');
   assert.deepEqual((await links.evaluateAll(items=>items.map(a=>a.getAttribute('href')))).sort(),
     skillRoutes.map(([href])=>href).sort());
   const familyNames = {linear:'Lineārā funkcija',parabola:'Parabola', hyperbola:'Hiperbola', polynomial:'Polinoms', rational:'Racionāla funkcija'};
   for (const [index,skill] of skills.entries()) {
     const name = expectedLevels[skill.id] + '/10 ' + familyNames[skill.family] + ' · ' + skill.name;
-    const link = menu.getByRole('link',{name,exact:true});
+    const link = menu.getByRole('link',{name:'Grūtības pakāpe '+name,exact:true});
     assert.equal(await links.nth(index).innerText(),name);
     assert.equal(await link.getAttribute('href'),skill.href);
     assert.ok(await link.evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1));
@@ -379,10 +529,15 @@ for (const width of [375,1200]) test('Follow the five rational skills at '+width
   }
   await page.goto(new URL(routes[0][0],url).href);
   await arrived(0);
-  await menu.locator('summary').click();
-  const links = menu.getByRole('link',{name:/^\d+\/10 Racionāla funkcija · /});
+  // Inspect the same event turn, before a queued toggle could replace the wrong group.
+  const immediate = await menu.evaluate(picker => {
+    picker.querySelector(':scope > summary').click();
+    return [...picker.querySelectorAll('#skill-results details[open] a')].map(a=>a.hash);
+  });
+  assert.deepEqual(immediate,routes.map(([hash])=>hash));
+  const links = menu.getByRole('link',{name:/^Grūtības pakāpe \d+\/10 Racionāla funkcija · /});
   assert.deepEqual(await links.evaluateAll(items => items.map(a => a.hash)),routes.map(([hash]) => hash));
-  await menu.locator('summary').click();
+  await menu.locator(':scope > summary').click();
   assert.ok(await next('powers').isHidden());
   const cells = el('#power-table input');
   for (const [i,value] of ['2','2','−1','1'].entries()) await cells.nth(i).fill(value);
@@ -408,7 +563,7 @@ for (const width of [375,1200]) test('Follow the five rational skills at '+width
   }
   await verifySavedRoots();
   await follow(1);
-  await menu.locator('summary').click();
+  await menu.locator(':scope > summary').click();
   await menu.locator('a[href="'+routes[1][0]+'"]').click();
   await arrived(1);
   await verifySavedRoots();
@@ -433,7 +588,7 @@ for (const width of [375,1200]) test('Follow the five rational skills at '+width
   await el('#return-to-skills').click();
   assert.ok(await menu.evaluate(details => details.open));
   assert.equal(await el(':focus').innerText(),'Ko vēlies trenēt?');
-  await menu.locator('summary').click();
+  await menu.locator(':scope > summary').click();
   await el('#practice-type').selectOption('domain');
   assert.equal(new URL(page.url()).hash,routes[1][0]);
   await page.reload();
@@ -468,7 +623,7 @@ for (const width of [375,1200]) test('Follow the five polynomial skills at '+wid
     await arrived(kind);
   }
   async function choose(kind) {
-    await menu.locator('summary').click();
+    await menu.locator(':scope > summary').click();
     await menu.locator('a[href="'+href(kind)+'"]').click();
     await arrived(kind);
   }
@@ -535,7 +690,8 @@ for (const width of [375,1200]) test('Follow the four hyperbola skills at '+widt
     assert.equal(await el('#show-practice').getAttribute('aria-pressed'),'true');
   }
   async function choose(index) {
-    await menu.locator('summary').click();
+    await menu.locator(':scope > summary').click();
+    await menu.locator('#skill-expand').click();
     await menu.locator('a[href="'+href(keys[index])+'"]').click();
     await arrived(index);
   }

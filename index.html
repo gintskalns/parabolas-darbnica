@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-PNIFD+OwvgJiTHXAhjkhzZaAXreNK1WB8EBYnu4mCCw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-nq/+bpkDK7JFWSo1PxsLL+3rhBifbfSlCfMit+b5nRk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -619,18 +619,60 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #equation-controls #fit-points { display:none; }
 #equation-controls { margin:8px 0 12px; }
 @media (max-width:720px) { .equation-layout { grid-template-columns:minmax(0,1fr); } }
-#skill-picker { margin: 0 0 var(--space-3); }
-#skill-picker summary { padding-block: .5em; }
-.skill-range { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-block:8px; }
-.skill-range select { min-height:44px; padding:4px 8px; font:inherit; }
-#skill-count { margin:.4em 0; color:var(--muted); }
+#skill-picker { margin:0 0 var(--space-3); background:var(--surface); padding:clamp(12px,2vw,24px); }
+#skill-picker > summary { padding-block:.45em; font-size:1.12rem; }
+#skill-picker :is(input, select, button) { font:inherit; min-width:0; max-width:100%; min-height:44px; }
+#skill-picker :is(select, input[type=search]) {
+  padding:7px 10px; border-radius:var(--radius-control); border:1px solid var(--control-border);
+  background:var(--surface); color:var(--text); font-weight:400;
+}
+#skill-picker :is(a, button, select, input):focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.catalogue-controls, .catalogue-view, .catalogue-results, .skill-range, #skill-actions {
+  display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center;
+}
+.catalogue-controls { margin:12px 0; align-items:end; gap:12px 20px; }
+.catalogue-controls label, .catalogue-view label { font-weight:600; }
+.skill-range { gap:4px 10px; }
+.skill-range label { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+#skill-picker .skill-range select { width:auto; padding-inline:6px; }
+#skill-picker #skill-single { line-height:44px; margin:0; font-weight:650; }
+.skill-search { flex:1 1 11rem; min-width:0; }
+.skill-search input, .catalogue-view select { display:block; width:100%; margin-top:4px; }
+#skill-filters { flex-basis:100%; display:grid; gap:8px; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; }
+#skill-filters details { border:1px solid var(--border); border-radius:var(--radius-control); background:var(--surface-muted); }
+#skill-filters summary { padding:10px; min-height:44px; }
+#skill-filters summary span { display:block; color:var(--accent-text); font-size:.92em; }
+#skill-filters details:has(:checked) { border-color:var(--accent); background:var(--surface-tinted); }
+#skill-filters label { display:flex; align-items:center; min-height:44px; gap:8px; padding:4px 10px; font-weight:400; cursor:pointer; }
+#skill-filters input[type=checkbox] { margin:0; width:18px; height:18px; min-height:0; flex:none; accent-color:var(--accent); }
+.catalogue-view label { flex:1 1 13rem; min-width:0; }
+.catalogue-results { justify-content:space-between; margin-block:12px; }
+#skill-count { font-weight:700; color:var(--accent-text); }
+#skill-actions button { padding:0; background:none; border:none; color:var(--accent-text); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+#skill-results details { border-top:1px solid var(--border); }
+#skill-results summary { padding:12px 8px; }
+#skill-results details[open] summary { background:var(--surface-tinted); color:var(--accent-text); border-radius:var(--radius-control); }
+#skill-results summary span { float:right; min-width:2em; text-align:center; font-variant-numeric:tabular-nums; border-radius:1em; background:var(--surface-muted); color:var(--text); }
+#skill-results ul { list-style:none; margin:0; padding:0; }
+#skill-results li + li { border-top:1px solid var(--border); }
+#skill-results a { display:block; padding:12px 8px; min-height:44px; color:var(--accent-text); text-underline-offset:3px; }
+#skill-results a:hover { background:var(--surface-muted); }
+#skill-results a span { display:inline-block; padding:2px 7px; background:var(--surface-tinted); border-radius:6px; font-weight:700; font-size:.9em; }
+@media (max-width:800px) {
+  #skill-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #skill-filters summary, #skill-filters label { padding-inline:7px; font-size:.94rem; }
+  #skill-filters:not(:has(details[open])) { align-items:stretch; }
+  #skill-filters details:not([open]) summary { height:100%; }
+  .catalogue-controls { gap:10px; }
+  .catalogue-view { gap:6px; }
+  .catalogue-results { gap:0; }
+}
+@media (max-width:350px) { #skill-filters { grid-template-columns:1fr; } }
 .skill-difficulty { display:inline-block; font-size:1rem; font-weight:600; color:var(--accent-text); }
 summary .skill-difficulty { margin-inline-start:.6em; }
 #poly-practice-title-difficulty, dialog .skill-difficulty { display:block; margin-bottom:.65em; }
 #poly-practice-title { margin-bottom:.3em; }
-#skill-picker li a { vertical-align:top; }
-#skill-picker ul { margin: 0; padding-inline-start: 1.4em; }
-#skill-picker a, #poly-next-skill:not([hidden]), [data-next-hyperbola]:not([hidden]), [data-next-rational]:not([hidden]) { display: inline-block; padding-block: .5em; color: var(--accent-text); }
+#poly-next-skill:not([hidden]), [data-next-hyperbola]:not([hidden]), [data-next-rational]:not([hidden]) { display: inline-block; padding-block: .5em; color: var(--accent-text); }
 #poly-practice { margin-block: var(--space-4); }
 @media (max-width: 960px) { #poly-practice .practice-layout { grid-template-columns: minmax(0, 1fr); } }
 #poly-picker, #poly-root-choices { margin-block:var(--space-2); }
@@ -1236,13 +1278,49 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </div>
 <details id="skill-picker" class="worked-steps" hidden>
   <summary>Ko vēlies trenēt?</summary>
-  <div class="skill-range">
-    <label>Grūtība no <select id="skill-from"></select></label>
-    <label>līdz <select id="skill-to" aria-label="Grūtība līdz"></select></label>
+  <div class="catalogue-controls">
+    <div class="skill-range" id="skill-range">
+      <label>Grūtības pakāpe no <select id="skill-from"></select></label>
+      <label>līdz <select id="skill-to" aria-label="Grūtības pakāpe līdz"></select></label>
+    </div>
+    <p id="skill-single" hidden></p>
+    <label class="skill-search">Meklēt vingrinājumu
+      <input id="skill-search" type="search" placeholder="Piemēram, temps" autocomplete="off">
+    </label>
     <button type="button" class="coefficient-reset" id="clear-skill-range">Notīrīt atlasi</button>
+    <div id="skill-filters"></div>
   </div>
-  <p id="skill-count" role="status" aria-atomic="true"></p>
-  <ul></ul>
+  <div class="catalogue-view">
+    <label>Grupēt pēc
+      <select id="skill-group">
+        <option value="family">Funkcijas veida</option>
+        <option value="difficulty">Grūtības pakāpes</option>
+        <option value="subjects">Mācību jomas</option>
+        <option value="contexts">Praktiskā lietojuma</option>
+        <option value="types">Uzdevuma veida</option>
+        <option value="all">Vienots saraksts</option>
+      </select>
+    </label>
+    <label>Kārtot
+      <select id="skill-sort">
+        <option value="course">Mācību secībā</option>
+        <option value="name">Pēc nosaukuma (A–Ž)</option>
+        <option value="asc">No vieglākā</option>
+        <option value="desc">No grūtākā</option>
+      </select>
+    </label>
+  </div>
+  <div class="catalogue-results">
+    <div role="status" aria-atomic="true">
+      <p id="skill-count"></p>
+      <p id="skill-message" hidden></p>
+    </div>
+    <div id="skill-actions">
+      <button type="button" id="skill-expand">Izvērst visu</button>
+      <button type="button" id="skill-collapse">Sakļaut visu</button>
+    </div>
+  </div>
+  <div id="skill-results"></div>
 </details>
 <section id="poly-practice" hidden aria-labelledby="poly-practice-title">
   <h2 id="poly-practice-title" tabindex="-1">Aprēķini polinoma vērtību punktā</h2>
@@ -10584,57 +10662,79 @@ function studentEquationSteps(model) {
 // Skill IDs identify the maths skill independently of the current exercise set.
 // The menu and the optional next step follow this learning order.
 const hyperbolaSkills = [
-  [1, 'coefficient','point','Noteikt koeficientu k pēc dota grafika punkta','practice-title'],
-  [2, 'sketch','sketch','Atpazīt un izlabot kļūdu hiperbolas skicē','sketch-title'],
-  [3, 'asymptotes','shift','Noteikt pārbīdītas hiperbolas asimptotas','shift-title'],
-  [4, 'intersections','intersections','Paredzēt hiperbolas un taisnes krustpunktu skaitu','intersection-card'],
-].map(([difficulty, key, exercise, name, target]) => ({
-  difficulty, id:'hyperbola.' + key, name, exercise, family:'hyperbola', href:'#prasme=hyperbola.' + key, target
+  [1, 'coefficient','point','Noteikt koeficientu k pēc dota grafika punkta','practice-title', ['Matemātika'], [], ['Aprēķins']],
+  [2, 'sketch','sketch','Atpazīt un izlabot kļūdu hiperbolas skicē','sketch-title', ['Matemātika'], [], ['Kļūdas labošana', 'Grafika lasīšana']],
+  [3, 'asymptotes','shift','Noteikt pārbīdītas hiperbolas asimptotas','shift-title', ['Matemātika'], [], ['Grafika lasīšana', 'Aprēķins']],
+  [4, 'intersections','intersections','Paredzēt hiperbolas un taisnes krustpunktu skaitu','intersection-card', ['Matemātika'], [], ['Prognoze', 'Grafika lasīšana']],
+].map(([difficulty, key, exercise, name, target, subjects, contexts, types]) => ({
+  difficulty, subjects, contexts, types, id:'hyperbola.' + key, name, exercise, family:'hyperbola', href:'#prasme=hyperbola.' + key, target
 }));
 
 const polynomialSkills = [
-  [2, 'value', 'Aprēķināt funkcijas vērtību pie dota x'],
-  [3, 'roots', 'Atrast polinoma saknes'],
-  [4, 'multiplicity', 'Noteikt saknes daudzkārtību'],
-  [4, 'behavior', 'Paredzēt, vai grafiks šķērso x asi vai tai pieskaras'],
-  [6, 'construction', 'Izveidot polinomu pēc saknēm un punkta'],
-].map(([difficulty, exercise, name]) => ({
-  difficulty, id:'polynomial.' + exercise, name, exercise, family:'polynomial',
+  [2, 'value', 'Aprēķināt funkcijas vērtību pie dota x', ['Matemātika'], [], ['Aprēķins']],
+  [3, 'roots', 'Atrast polinoma saknes', ['Matemātika'], [], ['Aprēķins']],
+  [4, 'multiplicity', 'Noteikt saknes daudzkārtību', ['Matemātika'], [], ['Analīze']],
+  [4, 'behavior', 'Paredzēt, vai grafiks šķērso x asi vai tai pieskaras', ['Matemātika'], [], ['Prognoze', 'Grafika lasīšana']],
+  [6, 'construction', 'Izveidot polinomu pēc saknēm un punkta', ['Matemātika'], [], ['Formulas veidošana']],
+].map(([difficulty, exercise, name, subjects, contexts, types]) => ({
+  difficulty, subjects, contexts, types, id:'polynomial.' + exercise, name, exercise, family:'polynomial',
   href:'#prasme=polynomial.' + exercise, target:'poly-practice-title'
 }));
 
 const rationalSkills = [
-  [3, 'denominator-powers','powers','Salīdzināt funkciju vērtības, ja saucējā ir x² vai x³'],
-  [5, 'roots-and-domain','domain','Atrast saknes un izslēgto x vērtību'],
-  [3, 'trip','trip','Aprēķināt ekskursijas dalībnieku skaitu'],
-  [4, 'tile','tile','Noteikt bruģa plāksnes malas garumu'],
-  [5, 'printer','printer','Aprēķināt otrā printera darba laiku'],
-].map(([difficulty, key, exercise, name]) => ({
-  difficulty, id:'rational.' + key, name, exercise, family:'rational',
+  [3, 'denominator-powers','powers','Salīdzināt funkciju vērtības, ja saucējā ir x² vai x³', ['Matemātika'], [], ['Salīdzināšana', 'Aprēķins']],
+  [5, 'roots-and-domain','domain','Atrast saknes un izslēgto x vērtību', ['Matemātika'], [], ['Aprēķins', 'Analīze']],
+  [3, 'trip','trip','Aprēķināt ekskursijas dalībnieku skaitu', ['Matemātika'], ['Ceļošana'], ['Aprēķins']],
+  [4, 'tile','tile','Noteikt bruģa plāksnes malas garumu', ['Matemātika', 'Ģeometrija'], ['Būvniecība'], ['Aprēķins']],
+  [5, 'printer','printer','Aprēķināt otrā printera darba laiku', ['Matemātika'], ['Druka'], ['Aprēķins']],
+].map(([difficulty, key, exercise, name, subjects, contexts, types]) => ({
+  difficulty, subjects, contexts, types, id:'rational.' + key, name, exercise, family:'rational',
   href:'#prasme=rational.' + key, target:'practice-title'
 }));
 
 const practiceSkills = [
-  {id:'quadratic.discriminant', difficulty:2, name:'Aprēķināt diskriminantu',
+  {id:'quadratic.discriminant', difficulty:2,
+    subjects:['Matemātika'], contexts:[], types:['Aprēķins'],
+    name:'Aprēķināt diskriminantu',
     family:'parabola', exercise:'roots', href:'#discriminant-practice', target:'discriminant-practice'},
-  {id:'quadratic.vertex', difficulty:3, name:'Noteikt parabolas virsotnes koordinātas',
+  {id:'quadratic.vertex', difficulty:3,
+    subjects:['Matemātika'], contexts:[], types:['Aprēķins'],
+    name:'Noteikt parabolas virsotnes koordinātas',
     family:'parabola', exercise:'roots', href:'#vertex-practice', target:'vertex-practice'},
-  {id:'quadratic.read-roots', difficulty:2, name:'Nolasīt parabolas saknes no grafika',
+  {id:'quadratic.read-roots', difficulty:2,
+    subjects:['Matemātika'], contexts:[], types:['Grafika lasīšana'],
+    name:'Nolasīt parabolas saknes no grafika',
     family:'parabola', exercise:'roots', href:'#practice-title', target:'practice-title'},
-  {id:'quadratic.symmetry', difficulty:4, name:'Simetrijas ass un zīmju intervāli',
+  {id:'quadratic.symmetry', difficulty:4,
+    subjects:['Matemātika'], contexts:[], types:['Analīze', 'Grafika lasīšana'],
+    name:'Simetrijas ass un zīmju intervāli',
     family:'parabola', exercise:'symmetry', href:'#prasme=quadratic.symmetry', target:'practice-title'},
-  {id:'quadratic.guess', difficulty:5, name:'Uzmini formulu pēc grafika',
+  {id:'quadratic.guess', difficulty:5,
+    subjects:['Matemātika'], contexts:[], types:['Formulas veidošana', 'Grafika lasīšana'],
+    name:'Uzmini formulu pēc grafika',
     family:'parabola', exercise:'guess', href:'#prasme=quadratic.guess', target:'guess-title'},
-  {id:'quadratic.basket', difficulty:3, name:'Iemet bumbu grozā',
+  {id:'quadratic.basket', difficulty:3,
+    subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Spēle', 'Prognoze'],
+    name:'Iemet bumbu grozā',
     family:'parabola', exercise:'basket', href:'#prasme=quadratic.basket', target:'basket-title'},
   ...hyperbolaSkills,
   ...polynomialSkills,
   ...rationalSkills,
-  {id:'running.week', difficulty:5, name:'Saliec Matīsa treniņu nedēļu', family:'linear', exercise:'week', href:'#prasme=running.week', target:'practice-title'},
-  {id:'running.pace', difficulty:3, name:'Pulkstenis rāda ātrumu. Kāds ir temps?', family:'hyperbola', exercise:'pace', href:'#prasme=running.pace', target:'practice-title'},
-  {id:'running.reserve', difficulty:5, name:'Kurā kilometrā Matīss ir priekšā plānam?', family:'polynomial', exercise:'reserve', href:'#prasme=running.reserve', target:'practice-title'},
-  {id:'running.climb', difficulty:5, name:'Kāds temps vajadzīgs pēc kāpuma?', family:'rational', exercise:'climb', href:'#prasme=running.climb', target:'practice-title'},
-  {id:'running.hill', difficulty:5, name:'Kur palika kāpuma metri?', family:'parabola', exercise:'hill', href:'#prasme=running.hill', target:'practice-title'},
+  {id:'running.week', difficulty:5,
+    subjects:['Matemātika'], contexts:['Sports'], types:['Plānošana', 'Aprēķins'],
+    name:'Saliec Matīsa treniņu nedēļu', family:'linear', exercise:'week', href:'#prasme=running.week', target:'practice-title'},
+  {id:'running.pace', difficulty:3,
+    subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Aprēķins'],
+    name:'Pulkstenis rāda ātrumu. Kāds ir temps?', family:'hyperbola', exercise:'pace', href:'#prasme=running.pace', target:'practice-title'},
+  {id:'running.reserve', difficulty:5,
+    subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Grafika lasīšana', 'Salīdzināšana'],
+    name:'Kurā kilometrā Matīss ir priekšā plānam?', family:'polynomial', exercise:'reserve', href:'#prasme=running.reserve', target:'practice-title'},
+  {id:'running.climb', difficulty:5,
+    subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Aprēķins'],
+    name:'Kāds temps vajadzīgs pēc kāpuma?', family:'rational', exercise:'climb', href:'#prasme=running.climb', target:'practice-title'},
+  {id:'running.hill', difficulty:5,
+    subjects:['Matemātika'], contexts:['Sports'], types:['Analīze', 'Grafika lasīšana'],
+    name:'Kur palika kāpuma metri?', family:'parabola', exercise:'hill', href:'#prasme=running.hill', target:'practice-title'},
 ];
 const skillPicker = document.getElementById('skill-picker');
 
@@ -10694,11 +10794,6 @@ function bindNextSkills(skills, attribute) {
 bindNextSkills(hyperbolaSkills, 'data-next-hyperbola');
 bindNextSkills(rationalSkills, 'data-next-rational');
 
-document.getElementById('return-to-skills').addEventListener('click', () => {
-  skillPicker.open = true;
-  skillPicker.querySelector('summary').focus();
-});
-
 for (const skill of practiceSkills) {
   const dialog = document.getElementById(skill.target).closest('dialog');
   if (!dialog) continue;
@@ -10710,6 +10805,7 @@ for (const skill of practiceSkills) {
   });
 }
 
+const familyNames = new Map(Array.from(familyButtons, button => [button.value, button.textContent.trim()]));
 // The same native option value can mean different skills in the two selectors.
 // Only the main roots exercise belongs to the selector. Its two subskills have their own summaries.
 function labelExercises(select, group) {
@@ -10717,7 +10813,10 @@ function labelExercises(select, group) {
     const skill = group.find(item => item.exercise === option.value);
     option.dataset.skill = skill.id;
     // Keep the original text for the lesson heading and the printed worksheet.
-    option.label = skill.difficulty + '/10 ' + option.textContent;
+    const prefix = select === practiceType ? '' : familyNames.get(skill.family) + ' · ';
+    const title = prefix + option.textContent;
+    option.label = skill.difficulty + '/10 ' + title;
+    option.setAttribute('aria-label', difficultyText(skill) + ' ' + title);
   }
 }
 labelExercises(practiceType, practiceSkills.filter(skill =>
@@ -10725,7 +10824,7 @@ labelExercises(practiceType, practiceSkills.filter(skill =>
 labelExercises(document.getElementById('poly-type'), practiceSkills.filter(skill => skill.family === 'polynomial'));
 
 function difficultyText(skill) {
-  return 'Grūtība ' + skill.difficulty + '/10';
+  return 'Grūtības pakāpe ' + skill.difficulty + '/10';
 }
 function addDifficulty(heading, skill) {
   const label = document.createElement('span');
@@ -10749,50 +10848,193 @@ function showExerciseDifficulty(select, own = false) {
   label.textContent = difficultyText(skill);
 }
 
-const skillList = skillPicker.querySelector('ul');
-const familyNames = new Map(Array.from(familyButtons, button => [button.value, button.textContent.trim()]));
 for (const skill of practiceSkills) {
   if (skill.target !== 'practice-title' && skill.target !== 'poly-practice-title') {
     addDifficulty(document.getElementById(skill.target), skill);
   }
-  const item = document.createElement('li');
-  const link = document.createElement('a');
-  link.href = skill.href;
-  link.textContent = skill.difficulty + '/10 ' + familyNames.get(skill.family) + ' · ' + skill.name;
-  link.addEventListener('click', reopenCurrentSkill);
-  item.append(link);
-  skillList.append(item);
+}
+// A null range follows the available levels as the other filters change.
+// Keep an explicit interval through an empty search and clip it to actual levels.
+function catalogueRange(skills, selection) {
+  const levels = [...new Set(skills.map(skill => skill.difficulty))].sort((a,b) => a-b);
+  const matches = selection && levels.filter(n => n >= selection[0] && n <= selection[1]);
+  const reset = !!(levels.length && matches && !matches.length);
+  const bounds = matches?.length ? matches : levels;
+  return {levels, from:bounds[0], to:bounds.at(-1), reset};
 }
 
-const skillFrom = document.getElementById('skill-from');
-const skillTo = document.getElementById('skill-to');
-for (let level = 1; level <= 10; level++) {
-  skillFrom.add(new Option(level,level));
-  skillTo.add(new Option(level,level));
-}
-function filterSkills() {
-  const from = Number(skillFrom.value), to = Number(skillTo.value);
-  let count = 0;
-  // Hide only the menu entries. The original course order and current attempt stay intact.
-  practiceSkills.forEach(({difficulty}, index) => {
-    const visible = difficulty >= from && difficulty <= to;
-    skillList.children[index].hidden = !visible;
-    if (visible) count++;
+function setupSkillCatalogue() {
+  const byId = id => document.getElementById('skill-' + id);
+  const search = byId('search'), group = byId('group'), sort = byId('sort');
+  const from = byId('from'), to = byId('to'), results = byId('results');
+  const filters = {family:'Funkcijas veids', subjects:'Mācību joma', contexts:'Praktiskais lietojums', types:'Uzdevuma veids'};
+  const categories = Object.keys(filters);
+  const noContext = 'Bez praktiska konteksta';
+  const collator = new Intl.Collator('lv');
+  const selected = new Map();
+  let interval = null;
+
+  function tags(skill, key) {
+    if (key === 'family') return [familyNames.get(skill.family)];
+    if (key === 'difficulty') return [difficultyText(skill)];
+    if (key === 'contexts' && !skill.contexts.length) return [noContext];
+    return skill[key];
+  }
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  for (const key of categories) {
+    const panel = element('details'), summary = element('summary',filters[key]);
+    const choices = new Set(), caption = element('span');
+    selected.set(key,choices);
+    panel.dataset.filter = key;
+    summary.append(caption);
+    panel.append(summary);
+    const values = [...new Set(practiceSkills.flatMap(skill => tags(skill,key)))];
+    if (key !== 'family') values.sort(collator.compare);
+    for (const value of values) {
+      const label = element('label'), box = element('input');
+      box.type = 'checkbox';
+      box.value = value;
+      box.addEventListener('change', () => {
+        if (box.checked) choices.add(value);
+        else choices.delete(value);
+        caption.textContent = [...choices].join(', ');
+        render();
+      });
+      label.append(box,value);
+      panel.append(label);
+    }
+    byId('filters').append(panel);
+  }
+
+  function matches(skill, query) {
+    const words = [skill.name, difficultyText(skill)];
+    for (const key of categories) {
+      const choices = selected.get(key), values = tags(skill,key);
+      if (choices.size && !values.some(value => choices.has(value))) return false;
+      words.push(...values);
+    }
+    return words.join(' ').toLocaleLowerCase('lv').includes(query);
+  }
+
+  function setBounds({levels,from:low,to:high}) {
+    byId('range').hidden = levels.length < 2;
+    const single = byId('single');
+    single.hidden = levels.length !== 1;
+    single.textContent = single.hidden ? '' : difficultyText({difficulty:low});
+    for (const select of [from,to]) {
+      // Retain the focused control while adjusting the list of options.
+      const options = levels.length > 1 ? levels : [];
+      if (select.length !== options.length || options.some((n,i) => +select.options[i].value !== n))
+        select.replaceChildren(...options.map(n => new Option(n,n)));
+      if (options.length) select.value = select === from ? low : high;
+    }
+  }
+
+  function list(skills) {
+    const ul = element('ul');
+    for (const skill of skills) {
+      const item = element('li'), link = element('a');
+      link.href = skill.href;
+      const title = familyNames.get(skill.family) + ' · ' + skill.name;
+      link.append(element('span',skill.difficulty + '/10'),' ' + title);
+      link.setAttribute('aria-label',difficultyText(skill) + ' ' + title);
+      link.addEventListener('click',reopenCurrentSkill);
+      item.append(link);
+      ul.append(item);
+    }
+    return ul;
+  }
+
+  function render() {
+    const query = search.value.trim().toLocaleLowerCase('lv');
+    const eligible = practiceSkills.filter(skill => matches(skill,query));
+    const range = catalogueRange(eligible,interval);
+    if (range.reset) interval = null;
+    setBounds(range);
+    // Always sort a fresh array. The next-skill links use the original order.
+    const found = eligible.filter(s => s.difficulty >= range.from && s.difficulty <= range.to);
+    if (sort.value === 'name') found.sort((a,b) => collator.compare(a.name,b.name));
+    if (sort.value === 'asc') found.sort((a,b) => a.difficulty-b.difficulty);
+    if (sort.value === 'desc') found.sort((a,b) => b.difficulty-a.difficulty);
+    byId('count').textContent = 'Vingrinājumi ' + found.length + ' no ' + practiceSkills.length;
+    const message = byId('message');
+    message.textContent = !found.length ? 'Nav atrasts neviens vingrinājums. Maini atlasi vai notīri filtrus.' :
+      range.reset ? 'Izvēlētajā intervālā nav vingrinājumu. Rādām visas pieejamās grūtības pakāpes.' : '';
+    message.hidden = !message.textContent;
+    byId('actions').hidden = !found.length || group.value === 'all';
+    results.replaceChildren();
+    if (group.value === 'all') {
+      results.append(list(found));
+      return;
+    }
+
+    // Count before grouping. One exercise may belong to several subjects.
+    const groups = new Map();
+    for (const skill of found) {
+      for (const label of new Set(tags(skill,group.value))) {
+        if (!groups.has(label)) groups.set(label,[]);
+        groups.get(label).push(skill);
+      }
+    }
+    const names = [...groups.keys()];
+    if (group.value === 'difficulty') names.sort((a,b) => groups.get(a)[0].difficulty-groups.get(b)[0].difficulty);
+    else if (group.value === 'family') {
+      const order = [...familyNames.values()];
+      names.sort((a,b) => order.indexOf(a)-order.indexOf(b));
+    } else names.sort(collator.compare);
+    const filtered = found.length < practiceSkills.length;
+    for (const name of names) {
+      const members = groups.get(name);
+      const section = element('details'), summary = element('summary',name);
+      summary.append(' ',element('span',members.length));
+      section.append(summary,list(members));
+      section.open = filtered || group.value !== 'family' || members[0].family === workshop.dataset.family;
+      results.append(section);
+    }
+  }
+
+  for (const select of [from,to]) select.addEventListener('change', () => {
+    // When the bounds cross, move the other bound to the student's choice.
+    const low = +from.value, high = +to.value;
+    interval = low > high ? [+select.value,+select.value] : [low,high];
+    if (low === +from.options[0].value && high === +to.options[to.length-1].value) interval = null;
+    render();
   });
-  const result = document.getElementById('skill-count');
-  if (from > to) result.textContent = 'Atrasti 0. Sākuma līmenis pārsniedz beigu līmeni. Maini robežas.';
-  else if (!count) result.textContent = 'Atrasti 0. Šajā diapazonā vēl nav vingrinājumu. Izvēlies citu grūtību.';
-  else result.textContent = 'Vingrinājumi: ' + count + ' no ' + practiceSkills.length;
+  search.addEventListener('input',render);
+  group.addEventListener('change',render);
+  sort.addEventListener('change',render);
+  document.getElementById('clear-skill-range').addEventListener('click', () => {
+    search.value = '';
+    interval = null;
+    for (const choices of selected.values()) choices.clear();
+    for (const panel of byId('filters').children) {
+      panel.open = false;
+      panel.querySelector('summary span').textContent = '';
+      for (const box of panel.querySelectorAll('input')) box.checked = false;
+    }
+    render();
+  });
+  for (const action of ['expand','collapse']) byId(action).addEventListener('click', () => {
+    for (const section of results.querySelectorAll('details')) section.open = action === 'expand';
+  });
+  // A native details toggle is queued after opening. Choose the active
+  // group synchronously for pointer, keyboard and return-button activation.
+  const summary = skillPicker.querySelector(':scope > summary');
+  summary.addEventListener('click', () => {
+    if (!skillPicker.open) render();
+  });
+  document.getElementById('return-to-skills').addEventListener('click', () => {
+    render();
+    skillPicker.open = true;
+    summary.focus();
+  });
+  render();
 }
-function clearSkillRange() {
-  skillFrom.value = '1';
-  skillTo.value = '10';
-  filterSkills();
-}
-skillFrom.addEventListener('change',filterSkills);
-skillTo.addEventListener('change',filterSkills);
-document.getElementById('clear-skill-range').addEventListener('click',clearSkillRange);
-clearSkillRange();
+setupSkillCatalogue();
 const taskEntry = document.getElementById('task-entry');
 const taskInput = document.getElementById('student-task');
 const taskError = document.getElementById('task-error');

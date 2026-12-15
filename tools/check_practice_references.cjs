@@ -24,7 +24,8 @@ for (const width of [375,1200]) test('Practice reference cards at '+width+' px',
   const polyType = el('#poly-type'), polyAnswer = el('#poly-answer');
 
   async function skill(fragment) {
-    await el('#skill-picker summary').click();
+    await el('#skill-picker > summary').click();
+    await el('#skill-expand').click();
     await el('#skill-picker a[href="#prasme='+fragment+'"]').click();
     await page.waitForFunction(()=>!document.querySelector('#skill-picker').open);
   }
