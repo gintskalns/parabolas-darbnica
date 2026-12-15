@@ -410,6 +410,26 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   assert.equal(await page.evaluate(()=>assessTrainingWeek(['12','360','abc','2']).status),'invalid');
   assert.equal(await page.evaluate(()=>assessTrainingWeek(['12','360','','2']).status),'empty');
   await fields.nth(0).fill('12'); await fields.nth(1).fill('360');
+  if (width===375) {
+    const enlarged = await page.addStyleTag({content:'html { font-size:21px; }'});
+    for (const mobileWidth of [375,320]) {
+      await page.setViewportSize({width:mobileWidth,height:812});
+      const layout = await panel.evaluate(card=>{
+        const table = card.querySelector('table');
+        const box = table.getBoundingClientRect(), bounds = card.getBoundingClientRect();
+        return {
+          overflow:document.documentElement.scrollWidth-innerWidth,
+          insideCard:box.left>=bounds.left && box.right<=bounds.right,
+          readable:[...table.querySelectorAll('input')].filter(input=>
+            parseFloat(getComputedStyle(input).fontSize)>=21 && input.scrollWidth<=input.clientWidth+1
+          ).length
+        };
+      });
+      assert.deepEqual(layout,{overflow:0,insideCard:true,readable:2},'Training week at '+mobileWidth+' px with enlarged text');
+    }
+    await enlarged.evaluate(style=>style.remove());
+    await page.setViewportSize({width,height:812});
+  }
   await check.click();
   assert.match(await feedback.innerText(),/Pareizi aprēķināts atlikums/);
   assert.ok(await save.isDisabled());

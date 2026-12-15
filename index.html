@@ -464,6 +464,14 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #run-climb [data-clock] { margin-block-start:var(--space-3); }
 #run-week table input { width:5em; }
 #run-week th[scope="row"] { text-align:left; }
+@media (max-width:480px) {
+  #run-week :is(th,td) { padding-inline:2px; }
+  #run-week th[scope="col"] { overflow-wrap:anywhere; }
+  #run-week table input { width:clamp(44px,17vw,5em); min-width:calc(3ch + 12px); padding-inline:4px; margin-inline:auto; }
+}
+@media (max-width:360px) {
+  #run-week { margin-inline:-8px; padding-inline:8px; }
+}
 .week-laps { display:flex; flex-wrap:wrap; gap:var(--space-3); }
 .week-laps input { display:block; }
 #week-plot [role="button"] { cursor:pointer; }
