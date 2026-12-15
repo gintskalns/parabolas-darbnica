@@ -1,4 +1,101 @@
 const skillPicker = document.getElementById('skill-picker');
+// The guide follows the same selection as the difficulty label. Only the two
+// shared headings need a new guide when their exercise selector changes.
+const skillGuides = new Map();
+let reviewVisit = null;
+
+function skillGuide(skill) {
+  const box = document.createElement('div');
+  box.className = 'skill-support';
+  box.dataset.skill = skill.id;
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = 'Kas jāzina pirms šī uzdevuma?';
+  details.append(summary);
+  const content = document.createElement('div');
+  content.className = 'skill-path';
+  details.append(content);
+  box.append(details);
+
+  function section(title) {
+    const part = document.createElement('div');
+    if (title) {
+      const heading = document.createElement('strong');
+      heading.textContent = title;
+      part.append(heading);
+    }
+    content.append(part);
+    return part;
+  }
+  function explain(part, edge, linked = true) {
+    const target = skillsById.get(edge.id);
+    // Graded sequences keep their single actionable link beside the result.
+    const name = document.createElement(linked ? 'a' : 'span');
+    name.className = 'skill-name';
+    name.textContent = familyNames.get(target.family) + ' · ' + target.name;
+    const level = document.createElement('small');
+    level.textContent = target.difficulty + '/10';
+    level.setAttribute('aria-label', difficultyText(target));
+    name.append(' ', level);
+    if (linked) {
+      name.href = target.href;
+      name.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        // A selector or a dialog can be opened without changing the address.
+        // Record its route so native Back also works from an unfiltered start.
+        const sharedSet = skill.family === 'parabola' && skill.exercise === 'roots' && location.hash.startsWith('#prakse=');
+        if (location.hash !== skill.href && !sharedSet) {
+          history.replaceState(history.state, '', skill.href);
+        }
+        reviewVisit = {from:skill, to:target, hash:location.hash,
+          previous:reviewVisit?.to === skill ? reviewVisit : null};
+      });
+    }
+    const reason = document.createElement('p');
+    reason.textContent = edge.why;
+    part.append(name, reason);
+  }
+
+  const prep = section(skill.before.length ? '' : 'Vari sākt šeit');
+  const note = document.createElement('p');
+  note.textContent = skill.note;
+  prep.append(note);
+  for (const edge of skill.before) explain(prep, edge);
+  if (skill.next) explain(section('Ko mācīties tālāk?'), skill.next, !skill.afterSuccess);
+  if (skill.related) explain(section('Kur vēl tas noder?'), skill.related);
+  return box;
+}
+
+function showSkillGuide(heading, skill) {
+  const current = skillGuides.get(heading);
+  if (current?.dataset.skill === skill.id) return;
+  const box = skillGuide(skill);
+  if (current) current.replaceWith(box);
+  else if (heading instanceof HTMLDetailsElement) heading.querySelector('summary').after(box);
+  else if (heading.closest('.activity-bar')) heading.closest('.activity-bar').after(box);
+  else document.getElementById(heading.id + '-difficulty').after(box);
+  skillGuides.set(heading, box);
+}
+
+// Keep the return control outside the collapsed guide. It uses browser history,
+// not a catalogue search, so an active filter cannot hide the way back.
+function finishSkillVisit(skill, target) {
+  document.querySelector('.skill-resume')?.remove();
+  for (const box of skillGuides.values()) box.querySelector('details').open = false;
+  if (reviewVisit?.from === skill) reviewVisit = reviewVisit.previous;
+  if (reviewVisit?.to !== skill) {
+    reviewVisit = null;
+    return;
+  }
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'skill-resume';
+  back.textContent = '← Atgriezties pie iesāktā uzdevuma';
+  back.title = reviewVisit.from.name;
+  back.addEventListener('click', () => history.back());
+  skillGuides.get(target).prepend(back);
+}
+
 
 function openPracticeSkill(skill) {
   skillPicker.open = false;
@@ -17,15 +114,23 @@ function openPracticeSkill(skill) {
   }
 
   const target = document.getElementById(skill.target);
-  if (skill.exercise === 'guess') openFormulaGuess();
-  if (skill.exercise === 'basket') openBasketLesson();
-  if (skill.exercise === 'sketch') openSketchLesson();
-  if (skill.exercise === 'shift') openShiftLesson();
+  // Returning from a review should not redraw or randomize the unfinished dialog.
+  const dialog = target.closest('dialog');
+  if (dialog && reviewVisit?.from === skill) dialog.showModal();
+  else if (skill.exercise === 'guess') openFormulaGuess();
+  else if (skill.exercise === 'basket') openBasketLesson();
+  else if (skill.exercise === 'sketch') openSketchLesson();
+  else if (skill.exercise === 'shift') openShiftLesson();
+  finishSkillVisit(skill, target);
   if (skill.target !== 'intersection-card') crossingCard.open = false;
   if (target instanceof HTMLDetailsElement) target.open = true;
+  focusSkillHeading(target, skill.href);
+}
+
+function focusSkillHeading(target, hash) {
   const heading = target.querySelector('summary') ?? target;
   function focusHeading() {
-    if (location.hash !== skill.href) return;
+    if (location.hash !== hash) return;
     heading.focus({preventScroll:true});
     heading.scrollIntoView({block:'start'});
   }
@@ -43,11 +148,11 @@ function reopenCurrentSkill(event) {
 }
 document.getElementById('poly-next-skill').addEventListener('click', reopenCurrentSkill);
 
-// The link order comes from the same skill list as the picker.
+// Keep existing success conditions while sharing destinations with the guide.
 function bindNextSkills(skills, attribute) {
   for (const link of document.querySelectorAll('[' + attribute + ']')) {
-    const index = skills.findIndex(skill => skill.exercise === link.getAttribute(attribute));
-    const next = skills[index + 1];
+    const current = skills.find(skill => skill.exercise === link.getAttribute(attribute));
+    const next = nextPracticeSkill(current);
     link.href = next.href;
     link.textContent = 'Nākamā prasme — ' + next.name;
     link.addEventListener('click', reopenCurrentSkill);
@@ -60,8 +165,9 @@ for (const skill of practiceSkills) {
   const dialog = document.getElementById(skill.target).closest('dialog');
   if (!dialog) continue;
   dialog.addEventListener('close', () => {
-    // Following the next link or browser history has already selected another URL.
-    if (location.hash !== skill.href || dialog.open) return;
+    // A queued close can arrive after Back restores the URL but before
+    // hashchange reopens the original dialog. Keep that return route intact.
+    if (location.hash !== skill.href || dialog.open || reviewVisit?.from === skill) return;
     history.replaceState(history.state, '', skill.family === 'hyperbola' ? hyperbolaSkills[0].href : '#practice-title');
     document.getElementById('practice-title').focus();
   });
@@ -108,10 +214,13 @@ function showExerciseDifficulty(select, own = false) {
   if (own) return;
   const skill = practiceSkills.find(item => item.id === select.selectedOptions[0].dataset.skill);
   label.textContent = difficultyText(skill);
+  showSkillGuide(document.getElementById(skill.target), skill);
 }
 
 for (const skill of practiceSkills) {
   if (skill.target !== 'practice-title' && skill.target !== 'poly-practice-title') {
-    addDifficulty(document.getElementById(skill.target), skill);
+    const heading = document.getElementById(skill.target);
+    addDifficulty(heading, skill);
+    showSkillGuide(heading, skill);
   }
 }
