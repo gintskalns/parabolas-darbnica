@@ -78,7 +78,7 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
 
   const help = newStoryControls(key,panel,input.form);
   let displayed;
-  function render(work) {
+  function render(work,submitted) {
     const row = storyData(work);
     help.hidden = practiceMode !== 'practice';
     if (displayed!==row) {
@@ -107,7 +107,7 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
       displayed = row;
     }
     input.value = work.answer;
-    const result = work.status === 'idle' ? {status:'idle'} : assess(work.answer,row);
+    const result = work.status === 'idle' ? {status:'idle'} : submitted ?? assess(work.answer,row);
     const detail = result.status === 'incorrect' && practiceMode === 'answer' ? '' : result.hint;
     renderAnswerFeedback(part('feedback'),result.status,detail);
     part('result').hidden = result.status !== 'correct';
@@ -134,8 +134,14 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
   });
   input.form.addEventListener('submit', event => {
     event.preventDefault();
-    updateDraft({answer:input.value,status:assess(input.value,storyData(activeWork())).status});
-    render(activeWork());
+    const result = assess(input.value,storyData(activeWork()));
+    const changes = {answer:input.value,status:result.status};
+    if (key==='tile') {
+      const shown = practiceMode==='practice' && result.status==='incorrect' && result.hint;
+      changes.progressRef = evidence.check(result,shown ? ['side'] : []);
+    }
+    updateDraft(changes);
+    render(activeWork(),result);
     learningAnalytics?.action('check-answer');
   });
   limit?.addEventListener('invalid', event=>{

@@ -181,7 +181,7 @@ const openBasketLesson = (() => {
   function progress() {
     [...level.options].forEach((option,i) => {
       let solved = false;
-      try { solved = localStorage.getItem(learningPrefix+'basket.'+i) === '1'; } catch { /* Optional storage. */ }
+      try { solved = learningStore.getItem(learningPrefix+'basket.'+i) === '1'; } catch { /* Optional storage. */ }
       option.textContent = (i+1) + '. līmenis' + (solved ? ' · trāpīts' : '');
     });
   }
@@ -216,7 +216,7 @@ const openBasketLesson = (() => {
       position(basketX,height);
       if (Math.abs(difference) <= 0.3) {
         renderAnswerFeedback(result, 'correct', 'Trāpījums! Sākumpunkts un grozs ir vienādā attālumā no simetrijas ass x = ' + p + '.');
-        try { localStorage.setItem(learningPrefix+'basket.'+level.selectedIndex,'1'); } catch { /* Optional storage. */ }
+        try { learningStore.setItem(learningPrefix+'basket.'+level.selectedIndex,'1'); } catch { /* Optional storage. */ }
         progress();
       } else {
         const format = n => exampleNumber(Number(n.toFixed(2)));

@@ -17,9 +17,9 @@
       <label>A apļu skaits <input data-answer type="text" maxlength="32" inputmode="numeric"></label>
       <label>B apļu skaits <input data-answer type="text" maxlength="32" inputmode="numeric"></label>
     </div>
-    <details class="worked-steps"><summary>Kā aprēķināt?</summary>
+    <details class="worked-steps" data-evidence="hint"><summary>Kā aprēķināt?</summary>
       <p data-week-principle></p>
-      <details data-solution><summary>Parādīt aprēķinu</summary><p data-week-calculation></p></details>
+      <details data-solution data-evidence="hint"><summary>Parādīt aprēķinu</summary><p data-week-calculation></p></details>
     </details>
     <button class="primary-action" type="submit">Pārbaudīt</button>
   </form>

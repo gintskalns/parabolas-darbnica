@@ -6,7 +6,7 @@ function lessonStream(key, pool) {
   const byId = new Map(pool.map(row => [JSON.stringify(row), row]));
   let state = lessonStreams.get(name);
   try {
-    const saved = parseStored(localStorage.getItem(name), 16384);
+    const saved = parseStored(learningStore.getItem(name), 16384);
     if (!state?.memoryOnly && saved && ['recent','used'].every(k => Array.isArray(saved[k]) &&
         saved[k].length <= pool.length && new Set(saved[k]).size === saved[k].length &&
         saved[k].every(id => byId.has(id))) && saved.recent.length && saved.recent.length <= 10 &&
@@ -27,7 +27,7 @@ function lessonStream(key, pool) {
         ? options[0] : drawItem(options,random);
       state.used.push(id);
       state.recent = [...state.recent.slice(-9),id];
-      try { localStorage.setItem(name,JSON.stringify(state)); }
+      try { learningStore.setItem(name,JSON.stringify(state)); }
       catch {
         // A failed write must not let an older saved cycle replace the current one.
         state.memoryOnly = true;
@@ -39,7 +39,7 @@ function lessonStream(key, pool) {
 }
 
 // Explanations use text nodes and never submit or write to the notebook.
-function lessonSection(title, lines, reveal=false) {
+function lessonSection(title, lines, reveal=false, evidenceKind) {
   const section = document.createElement('details'), summary = document.createElement('summary');
   summary.textContent = title;
   section.append(summary);
@@ -52,10 +52,11 @@ function lessonSection(title, lines, reveal=false) {
   }
   section.append(body);
   if (reveal) section.dataset.solution = '';
+  if (evidenceKind) section.dataset.evidence = evidenceKind;
   return section;
 }
 function lessonSymbols(lines) {
-  return lessonSection('Ko nozīmē formulā izmantotie apzīmējumi?', lines);
+  return lessonSection('Ko nozīmē formulā izmantotie apzīmējumi?', lines, false, 'hint');
 }
 function lessonPrompt(text) {
   const box = document.createElement('div'), label = document.createElement('strong');
@@ -75,10 +76,10 @@ function confirmSolution(identity) {
   return true;
 }
 function lessonHelp(host, rule, example, question, reason, solution, symbols) {
-  const help = lessonSection('Špikeris',rule);
+  const help = lessonSection('Špikeris',rule,false,'sheet');
   if (symbols) help.append(lessonSymbols(symbols));
-  help.append(lessonSection('Cits piemērs',example));
-  if (solution) help.append(lessonSection('Šī uzdevuma aprēķins',solution,true));
+  help.append(lessonSection('Cits piemērs',example,false,'example'));
+  if (solution) help.append(lessonSection('Šī uzdevuma aprēķins',solution,true,'reveal'));
   const compare = lessonSection('Pārrunājiet klasē',question);
   compare.append(lessonSection('Pamatojums',reason,true));
   host.replaceChildren(help,compare);
@@ -128,10 +129,10 @@ function guideBefore(anchor, question, symbols, steps, example, hint) {
   const panel = document.createElement('div');
   panel.className = 'lesson-guide';
   if (anchor.previousElementSibling?.classList.contains('lesson-guide')) anchor.previousElementSibling.remove();
-  if (hint) panel.append(lessonSection('Špikeris',hint));
+  if (hint) panel.append(lessonSection('Špikeris',hint,false,'sheet'));
   if (symbols) panel.append(lessonSymbols(symbols));
-  if (example) panel.append(lessonSection('Cits piemērs',example));
-  if (steps) panel.append(lessonSection('Aprēķins pa soļiem',steps,true));
+  if (example) panel.append(lessonSection('Cits piemērs',example,false,'example'));
+  if (steps) panel.append(lessonSection('Aprēķins pa soļiem',steps,true,'reveal'));
   if (question) panel.append(lessonPrompt(question));
   anchor.before(panel);
   return panel;

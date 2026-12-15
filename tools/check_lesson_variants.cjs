@@ -459,7 +459,7 @@ test('Inspect candidate points and compare the two simple and two double roots',
   // The initial quartet consists of cubics. Find the controls in the other three.
   for (let group=1;group<4;group++) {
     await l('#new-exercise-set').click();
-    const ids = await page.evaluate(()=>JSON.parse(localStorage.getItem(learningPrefix+'polynomial')).sets.behavior.set);
+    const ids = await page.evaluate(()=>JSON.parse(sessionStorage.getItem(learningPrefix+'polynomial')).sets.behavior.set);
     for (const coeffs of [[1,0,-1],[1,0,-2,0,1]]) {
       const key = JSON.stringify([coeffs,[-1,1]]);
       if (!ids.includes(key)) continue;
@@ -511,7 +511,7 @@ test('Reload at cycle boundaries, recent groups and unavailable storage',async t
   const l = s=>page.locator(s);
   for (const kind of ['roots','behavior']) {
     await l('#poly-type').selectOption(kind);
-    const ids = ()=>page.evaluate(kind=>JSON.parse(localStorage.getItem(learningPrefix+'polynomial')).sets[kind].set,kind);
+    const ids = ()=>page.evaluate(kind=>JSON.parse(sessionStorage.getItem(learningPrefix+'polynomial')).sets[kind].set,kind);
     const cycle = [await ids()];
     for (let i=0;i<3;i++) {
       await l('#new-exercise-set').click();
@@ -526,7 +526,7 @@ test('Reload at cycle boundaries, recent groups and unavailable storage',async t
   await page.goto(url+'#prasme=rational.tile');
   const stream = await page.evaluate(()=>{
     for (let i=1;i<storyPools.tile.length;i++) document.getElementById('tile-new').click();
-    return JSON.parse(localStorage.getItem(learningPrefix+'variants.v1.tile'));
+    return JSON.parse(sessionStorage.getItem(learningPrefix+'variants.v1.tile'));
   });
   await page.reload();
   await l('#tile-new').click();
@@ -545,7 +545,7 @@ test('Reload at cycle boundaries, recent groups and unavailable storage',async t
   }
   const offline = await browser.newPage();
   offline.on('pageerror',e=>errors.push(e.message));
-  await offline.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('Storage unavailable');}}));
+  await offline.addInitScript(()=>Object.defineProperty(window,'sessionStorage',{get(){throw Error('Storage unavailable');}}));
   await offline.goto(url+'#prasme=rational.tile');
   const seen = new Set();
   for (let i=0;i<11;i++) {

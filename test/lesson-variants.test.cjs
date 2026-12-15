@@ -12,7 +12,7 @@ function section(from,to) {
 }
 const saved = new Map();
 const context = vm.createContext({
-  localStorage:{getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)},
+  learningStore:{getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)},
   learningPrefix:'test.',polynomialConstruction:{task:{lesson:'construction'}},polynomialMultiplicity:{task:{lesson:'multiplicity'}},
 });
 const run = code=>vm.runInContext(code,context);

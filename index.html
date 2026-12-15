@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-FXqc0zBBSjg/3j1Ix+wib2LvfYd/3eYmRIg1/c6dGlg='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-abTEwJnw5c+M27ZV7gkWZRYML9OANH+4pBqj+aLDsM4='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -646,6 +646,17 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #equation-controls #fit-points { display:none; }
 #equation-controls { margin:8px 0 12px; }
 @media (max-width:720px) { .equation-layout { grid-template-columns:minmax(0,1fr); } }
+#session-options { min-width:0; margin:0 0 16px; padding:8px 14px 12px; border:1px solid var(--border); border-radius:var(--radius-panel); background:var(--surface); }
+#session-options legend { font-weight:700; padding-inline:5px; }
+#session-options div { display:flex; flex-wrap:wrap; gap:4px 20px; align-items:center; }
+#session-options label { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; }
+#session-options input { width:1.15em; height:1.15em; accent-color:var(--accent); margin:0; }
+#session-options button { margin:0 0 0 auto; min-height:44px; }
+#session-options p { font-size:.875rem; margin:6px 0 0; color:var(--muted); }
+#session-options #session-warning { color:var(--error-text); }
+#session-warning:empty { display:none; }
+@media(max-width:600px) { #session-options button { margin-left:0; } }
+@media print { #session-options { display:none; } }
 #skill-picker {
   --catalogue-inset:clamp(12px,2vw,24px);
   --catalogue-bg:#def4ef;
@@ -1100,6 +1111,16 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <p>Funkcijai y ir rezultāts pie izvēlētā x. Raksti y = un izteiksmi vai tikai izteiksmi. Ar daļu 2/x modelē apgrieztu sakarību, kur x ≠ 0.</p>
   </details>
 </form>
+<fieldset id="session-options" aria-describedby="session-info">
+  <legend>Kur glabāt darbu?</legend>
+  <div>
+    <label><input id="session-tab" type="radio" name="learning-place" autocomplete="off" checked> Tikai šī nodarbība</label>
+    <label><input id="session-device" type="radio" name="learning-place" autocomplete="off"> Saglabāt šajā ierīcē</label>
+    <button id="session-end" class="work-button" type="button">Beigt nodarbību</button>
+  </div>
+  <p id="session-info">Atbildes, piezīmes, uzdevumi un progress paliek šajā cilnē līdz nodarbības beigām. Izvēloties ierīci, atvērsies pārlūkā saglabātais darbs. To varēs atvērt arī citi šīs ierīces lietotāji. Pagaidu darbu nepārnes.</p>
+  <p id="session-warning" role="alert"></p>
+</fieldset>
 <section class="card application-card" id="week-explorer" hidden>
   <h2>Saliec Matīsa treniņu nedēļu</h2>
   <p data-week-laps></p>
@@ -2386,9 +2407,9 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <label>A apļu skaits <input data-answer type="text" maxlength="32" inputmode="numeric"></label>
       <label>B apļu skaits <input data-answer type="text" maxlength="32" inputmode="numeric"></label>
     </div>
-    <details class="worked-steps"><summary>Kā aprēķināt?</summary>
+    <details class="worked-steps" data-evidence="hint"><summary>Kā aprēķināt?</summary>
       <p data-week-principle></p>
-      <details data-solution><summary>Parādīt aprēķinu</summary><p data-week-calculation></p></details>
+      <details data-solution data-evidence="hint"><summary>Parādīt aprēķinu</summary><p data-week-calculation></p></details>
     </details>
     <button class="primary-action" type="submit">Pārbaudīt</button>
   </form>
@@ -2662,7 +2683,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </section>
   <details id="notebook" class="card notebook">
     <summary>Mani risinājumi</summary>
-    <p class="hint">Melnraksti un saglabātie mēģinājumi glabājas šīs ierīces pārlūkā.</p>
+    <p class="hint">Melnraksti un mēģinājumi glabājas atbilstoši izvēlei «Kur glabāt darbu?».</p>
     <label for="work-filter">Rādīt</label>
     <select id="work-filter"><option value="all">Visi</option><option value="errors">Ar kļūdām</option></select>
     <div id="work-list"></div>
@@ -2675,7 +2696,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <h3>Izmēģini klasē</h3>
   <p>Laukā «Ieraksti savu uzdevumu» ievadi <strong>x²&nbsp;=&nbsp;4</strong> un nospied «Rādīt risinājumu». Mēģini atrast abas saknes, atdali tās ar semikolu un nospied «Pārbaudīt saknes». Tad atver risinājuma soļus un salīdzini tos ar savu aprēķinu.</p>
   <h3>Tavs darbs un uzdevuma saite</h3>
-  <p>Melnraksti, saglabātie mēģinājumi un pieraksti glabājas šīs ierīces pārlūkā. Ja pēc vienādojuma atvēršanas nosūtīsi tā saiti klasesbiedram, viņš varēs atvērt to pašu vienādojumu. Tavas atbildes un pieraksti saitē nav iekļauti.</p>
+  <p>Lapas augšā izvēlies, vai darbu glabāt tikai šajā nodarbībā vai arī šajā ierīcē. Ja pēc vienādojuma atvēršanas nosūtīsi tā saiti klasesbiedram, viņš varēs atvērt to pašu vienādojumu. Tavas atbildes un pieraksti saitē nav iekļauti.</p>
   <button id="clear-work" class="work-button" type="button">Dzēst mācību datus šajā ierīcē</button>
   <p class="hint" id="clear-work-status" role="status"></p>
   <h3>Lietošanas statistika</h3>
@@ -4393,7 +4414,7 @@ function lessonStream(key, pool) {
   const byId = new Map(pool.map(row => [JSON.stringify(row), row]));
   let state = lessonStreams.get(name);
   try {
-    const saved = parseStored(localStorage.getItem(name), 16384);
+    const saved = parseStored(learningStore.getItem(name), 16384);
     if (!state?.memoryOnly && saved && ['recent','used'].every(k => Array.isArray(saved[k]) &&
         saved[k].length <= pool.length && new Set(saved[k]).size === saved[k].length &&
         saved[k].every(id => byId.has(id))) && saved.recent.length && saved.recent.length <= 10 &&
@@ -4414,7 +4435,7 @@ function lessonStream(key, pool) {
         ? options[0] : drawItem(options,random);
       state.used.push(id);
       state.recent = [...state.recent.slice(-9),id];
-      try { localStorage.setItem(name,JSON.stringify(state)); }
+      try { learningStore.setItem(name,JSON.stringify(state)); }
       catch {
         // A failed write must not let an older saved cycle replace the current one.
         state.memoryOnly = true;
@@ -4426,7 +4447,7 @@ function lessonStream(key, pool) {
 }
 
 // Explanations use text nodes and never submit or write to the notebook.
-function lessonSection(title, lines, reveal=false) {
+function lessonSection(title, lines, reveal=false, evidenceKind) {
   const section = document.createElement('details'), summary = document.createElement('summary');
   summary.textContent = title;
   section.append(summary);
@@ -4439,10 +4460,11 @@ function lessonSection(title, lines, reveal=false) {
   }
   section.append(body);
   if (reveal) section.dataset.solution = '';
+  if (evidenceKind) section.dataset.evidence = evidenceKind;
   return section;
 }
 function lessonSymbols(lines) {
-  return lessonSection('Ko nozīmē formulā izmantotie apzīmējumi?', lines);
+  return lessonSection('Ko nozīmē formulā izmantotie apzīmējumi?', lines, false, 'hint');
 }
 function lessonPrompt(text) {
   const box = document.createElement('div'), label = document.createElement('strong');
@@ -4462,10 +4484,10 @@ function confirmSolution(identity) {
   return true;
 }
 function lessonHelp(host, rule, example, question, reason, solution, symbols) {
-  const help = lessonSection('Špikeris',rule);
+  const help = lessonSection('Špikeris',rule,false,'sheet');
   if (symbols) help.append(lessonSymbols(symbols));
-  help.append(lessonSection('Cits piemērs',example));
-  if (solution) help.append(lessonSection('Šī uzdevuma aprēķins',solution,true));
+  help.append(lessonSection('Cits piemērs',example,false,'example'));
+  if (solution) help.append(lessonSection('Šī uzdevuma aprēķins',solution,true,'reveal'));
   const compare = lessonSection('Pārrunājiet klasē',question);
   compare.append(lessonSection('Pamatojums',reason,true));
   host.replaceChildren(help,compare);
@@ -4515,10 +4537,10 @@ function guideBefore(anchor, question, symbols, steps, example, hint) {
   const panel = document.createElement('div');
   panel.className = 'lesson-guide';
   if (anchor.previousElementSibling?.classList.contains('lesson-guide')) anchor.previousElementSibling.remove();
-  if (hint) panel.append(lessonSection('Špikeris',hint));
+  if (hint) panel.append(lessonSection('Špikeris',hint,false,'sheet'));
   if (symbols) panel.append(lessonSymbols(symbols));
-  if (example) panel.append(lessonSection('Cits piemērs',example));
-  if (steps) panel.append(lessonSection('Aprēķins pa soļiem',steps,true));
+  if (example) panel.append(lessonSection('Cits piemērs',example,false,'example'));
+  if (steps) panel.append(lessonSection('Aprēķins pa soļiem',steps,true,'reveal'));
   if (question) panel.append(lessonPrompt(question));
   anchor.before(panel);
   return panel;
@@ -6831,7 +6853,7 @@ const polynomialExercise = (() => {
    const group = stored[k] = {...sets[k],version:1};
    for (const field of ['set','previous','used']) if (group[field]) group[field] = group[field].map(id=>keyOf(k,id));
   }
-  try { localStorage.setItem(learningPrefix + 'polynomial', JSON.stringify({kind, sets:stored})); }
+  try { learningStore.setItem(learningPrefix + 'polynomial', JSON.stringify({kind, sets:stored})); }
   catch { storageWarning.textContent = 'Neizdevās saglabāt polinoma vingrinājumus šajā pārlūkā.'; }
  }
  function restoreSet(s, catalogueSize, k) {
@@ -6857,7 +6879,7 @@ const polynomialExercise = (() => {
  }
  function load() {
   try {
-   const s = parseStored(localStorage.getItem(learningPrefix + 'polynomial'), 32768);
+   const s = parseStored(learningStore.getItem(learningPrefix + 'polynomial'), 32768);
    if (!s) return;
    kind = Object.hasOwn(catalogues,s.kind) ? s.kind : 'value';
    // PR #90 stored the active set at the top level and the second one under "other".
@@ -7638,11 +7660,11 @@ function clearDiscriminantFeedback() {
   renderAnswerFeedback(discriminantFeedback,'idle');
   studentDiscriminant.removeAttribute('aria-invalid');
 }
-function showDiscriminantResult(work, focusInvalid = false) {
+function showDiscriminantResult(work, focusInvalid = false, submitted) {
   clearDiscriminantFeedback();
   if (!work.discriminantChecked) return;
-  const {message, invalid} = assessDiscriminant(currentExercise, work.discriminant, work.rootCount);
-  renderAnswerFeedback(discriminantFeedback, invalid !== undefined ? 'invalid' : message === 'Pareizi!' ? 'correct' : 'incorrect', message);
+  const {message, invalid, hasError} = submitted ?? assessDiscriminant(currentExercise, work.discriminant, work.rootCount);
+  renderAnswerFeedback(discriminantFeedback, invalid !== undefined ? 'invalid' : hasError ? 'incorrect' : 'correct', message);
   if (invalid === 'D') studentDiscriminant.setAttribute('aria-invalid', 'true');
   if (invalid && focusInvalid) (invalid === 'D' ? studentDiscriminant : discriminantForm.elements.rootCount[0]).focus();
 }
@@ -7652,8 +7674,11 @@ discriminantForm.addEventListener('input', () => {
 });
 discriminantForm.addEventListener('submit', event => {
   event.preventDefault();
-  updateDraft({discriminant:studentDiscriminant.value, rootCount:discriminantForm.elements.rootCount.value, discriminantChecked:true});
-  showDiscriminantResult(activeWork(), true);
+  const discriminant = studentDiscriminant.value, rootCount = discriminantForm.elements.rootCount.value;
+  const result = assessDiscriminant(currentExercise,discriminant,rootCount);
+  const progressRef = evidence.check(result,result.hints);
+  updateDraft({discriminant,rootCount,discriminantChecked:true,discriminantError:!!result.hasError,progressRef});
+  showDiscriminantResult(activeWork(),true,result);
 });
 
 const vertexPracticeForm = document.getElementById('vertex-practice-form');
@@ -7859,6 +7884,9 @@ function displayWork(work) {
   drawPracticeAxes();
   syncPracticeGrid();
   practiceGuide(work);
+  // An open reference follows the new problem. Only the worked example
+  // changes. The learner's own answer and solution still start hidden.
+  if (work.coefficients && practiceHint.open) recordRootReference(work);
   const scale = document.getElementById('practice-scale');
   document.getElementById('practice-curve').setAttribute('stroke', isPoint || domain || powers ? 'var(--hyperbola)' : 'var(--curve)');
   if (domain) {
@@ -8043,17 +8071,24 @@ function assessDiscriminant(exercise, input, rootCount) {
   const correctD = checkedNumber(input,exercise.D);
   const correctCount = rootCount === '' ? null : Number(rootCount) === exercise.roots.length;
   const hasError = correctD === false || correctCount === false;
+  const steps = {
+    D:correctD === null ? (input.trim() ? 'invalid' : 'empty') : correctD ? 'correct' : 'incorrect',
+    count:correctCount === null ? 'empty' : correctCount ? 'correct' : 'incorrect'
+  };
+  const errors = {};
+  if (correctD===false) errors.D = 'discriminant';
+  if (correctCount===false) errors.count = 'root-count';
   if (correctD === null) {
     prompts.push(input.trim() ? 'Pārbaudi D vērtības pierakstu.' : 'Ievadi aprēķināto D vērtību.');
   }
   if (rootCount === '') prompts.push('Izvēlies dažādo reālo sakņu skaitu.');
-  if (prompts.length) return {message:prompts.join(' '), invalid:correctD === null ? 'D' : 'count', hasError};
+  if (prompts.length) return {steps,errors,message:prompts.join(' '), invalid:correctD === null ? 'D' : 'count', hasError};
 
   // Abus soļus salīdzinām ar pašreizējo vienādojumu neatkarīgi vienu no otra.
-  if (correctD && correctCount) return {message:'Pareizi!'};
-  if (correctD) return {hasError,message:'Diskriminants ir pareizs. Pārbaudi, ko tā zīme nozīmē sakņu skaitam.'};
-  if (correctCount) return {hasError,message:'Sakņu skaits ir pareizs. Pārbaudi b² un reizinājuma 4ac zīmi.'};
-  return {hasError,message:'Pārbaudi b² un reizinājuma 4ac zīmi. Pēc tam pēc diskriminanta zīmes nosaki sakņu skaitu.'};
+  if (correctD && correctCount) return {steps,errors,message:'Pareizi!'};
+  if (correctD) return {steps,errors,hints:Object.keys(errors),hasError,message:'Diskriminants ir pareizs. Pārbaudi, ko tā zīme nozīmē sakņu skaitam.'};
+  if (correctCount) return {steps,errors,hints:Object.keys(errors),hasError,message:'Sakņu skaits ir pareizs. Pārbaudi b² un reizinājuma 4ac zīmi.'};
+  return {steps,errors,hints:Object.keys(errors),hasError,message:'Pārbaudi b² un reizinājuma 4ac zīmi. Pēc tam pēc diskriminanta zīmes nosaki sakņu skaitu.'};
 }
 function assessVertex(exercise, x, y) {
   const coordinates = exercise.exactVertex ?? decimalVertex(exercise).map(n => parseDecimal(String(n)));
@@ -8180,7 +8215,145 @@ function assessAnswer(roots, answer, none, equals = practiceNumberEquals,
 // PRACTICE_ANSWERS_END
 
 // Katram mēģinājumam ir atsevišķs ieraksts. Aktīvā norāde glabā arī pēdējo mācību skatu.
+// All learning data goes through this boundary. Appearance and analytics preferences
+// deliberately use their own keys. A fresh navigation never opens device history.
 const learningPrefix = 'parabolas-darbnica.learning.v1.';
+const learningStore = (() => {
+  const renewal = learningPrefix+'resume-tab';
+  const generation = 'parabolas-darbnica.deletion-generation';
+  const warning = document.getElementById('session-warning');
+  const controls = document.getElementById('session-options');
+  const personal = document.getElementById('session-device');
+  const temporary = document.getElementById('session-tab');
+  const memory = new Map();
+  let tab, store, epoch, device = false, ended = false, failed = false;
+
+  function removeLearning(storage) {
+    for (let i=storage.length-1; i>=0; i--) {
+      const key = storage.key(i);
+      if (key?.startsWith(learningPrefix)) storage.removeItem(key);
+    }
+  }
+  function warn() {
+    failed = true;
+    warning.textContent = 'Neizdevās droši saglabāt darbu. Turpini šajā lapā. Pēc pārlādes izmaiņas var pazust.';
+  }
+  try {
+    tab = window.sessionStorage;
+    // A duplicated or restored tab can inherit sessionStorage. Only a reload
+    // handed off by this document may resume. Consume that handoff immediately.
+    const resume = performance.getEntriesByType('navigation')[0]?.type === 'reload'
+      && !document.wasDiscarded && tab.getItem(renewal);
+    tab.removeItem(renewal);
+    if (resume !== 'tab') removeLearning(tab);
+    device = resume === 'device';
+    store = device ? window.localStorage : tab;
+    if (device) epoch = store.getItem(generation);
+    const probe = learningPrefix+'probe';
+    store.setItem(probe,'1');
+    store.removeItem(probe);
+  } catch { warn(); }
+
+  function end(next) {
+    ended = true;
+    try {
+      if (tab) {
+        removeLearning(tab);
+        if (next === 'device') tab.setItem(renewal,'device');
+      }
+    } catch { warn(); }
+    // A fresh document discards all pending timers, charts, answers and private DOM.
+    document.querySelector('main').inert = true;
+    location.reload();
+  }
+  function current() {
+    if (ended) return false;
+    if (device && store && store.getItem(generation)!==epoch) {
+      end();
+      return false;
+    }
+    return true;
+  }
+  personal.checked = device;
+  temporary.checked = !device;
+  controls.addEventListener('change',()=>{
+    if (device === personal.checked) return;
+    if (!device && (!tab || failed)) {
+      temporary.checked = true;
+      warn();
+      return;
+    }
+    const hasTemporaryWork = [...records.values()].some(started) ||
+      [...memory.keys()].some(key=>key!==learningPrefix+'active' && !/[a-f0-9]{32}$/.test(key));
+    if (!device && hasTemporaryWork && !confirm('Atvērt ierīcē saglabāto darbu? Šīs nodarbības pagaidu darbs tiks dzēsts.')) {
+      temporary.checked = true;
+      return;
+    }
+    end(device ? 'tab' : 'device');
+  });
+  document.getElementById('session-end').addEventListener('click',()=>end());
+  if (device) {
+    document.getElementById('session-info').textContent =
+      'Atbildes, piezīmes, uzdevumi un progress glabājas šajā pārlūkā. Arī citi lietotāji varēs tos atvērt. Beidzot nodarbību, ierīcē saglabātais darbs paliks.';
+  }
+  const clear = document.getElementById('clear-work');
+  if (!device) clear.textContent = 'Dzēst šīs nodarbības mācību datus';
+  window.addEventListener('pagehide',event=>{
+    if (ended || !tab || event.persisted) return;
+    try {
+      if (current()) tab.setItem(renewal,device?'device':'tab');
+    } catch { warn(); }
+  });
+  window.addEventListener('pageshow',event=>{
+    if (event.persisted) end();
+  });
+  window.addEventListener('storage',event=>{
+    if (device && (event.key===generation || event.key===null)) end();
+  });
+
+  return {
+    device, warn,
+    get length() { return store?.length ?? 0; },
+    key(i) { return store?.key(i); },
+    getItem(key) {
+      try {
+        if (!current()) return null;
+        if (failed && memory.has(key)) return memory.get(key);
+        const value = store?.getItem(key) ?? null;
+        if (value !== null && !key.startsWith(learningPrefix+'basket.')) {
+          const data = JSON.parse(value);
+          if (!data || typeof data!=='object' || Array.isArray(data)) throw new Error('Unusable learning record');
+        }
+        return value;
+      } catch { warn(); return memory.get(key) ?? null; }
+    },
+    setItem(key,value) {
+      try {
+        if (!current()) return;
+        memory.set(key,value);
+        if (failed || !store) throw new Error('Memory only');
+        store.setItem(key,value);
+      } catch (error) { warn(); throw error; }
+    },
+    removeItem(key) {
+      if (!current()) return;
+      memory.delete(key);
+      if (!failed) store?.removeItem(key);
+    },
+    erase() {
+      if (!current() || !store) throw new Error('Storage unavailable');
+      memory.clear();
+      if (device) {
+        const token = makeId();
+        store.setItem(generation,token);
+        epoch = token;
+      }
+      removeLearning(store);
+      failed = false;
+      warning.textContent = '';
+    }
+  };
+})();
 const activeKey = learningPrefix + 'active';
 const recordLimit = 200;
 const records = new Map();
@@ -8474,6 +8647,7 @@ function blankWork(values) {
   if (batchId) task.batchId = batchId;
   if (storyKey(task)) task.variantV1 = values.length>1 ? values.slice(1) : lessonStream(values[0],storyPools[values[0]]).current();
   if (task.running==='week') task.weekVariant = values[1] ?? trainingWeekSequence.recent.at(-1);
+  if (task.coefficients) task.rootLevel = rootsSeries.level;
   return {kind:'draft', ...task, notes:'', answer:'', noRoots:false, status:'idle', ...emptyExtras, time:Date.now()};
 }
 function started(work) {
@@ -8507,7 +8681,7 @@ function currentAnswerHasError(work) {
   if (!work.vertexChecked && !work.discriminantChecked) return false;
   const exercise = exerciseForWork(work);
   return !!((work.vertexChecked && assessVertex(exercise,work.vertexX,work.vertexY).hasError) ||
-    (work.discriminantChecked && assessDiscriminant(exercise,work.discriminant,work.rootCount).hasError));
+    (work.discriminantChecked && (work.discriminantError ?? assessDiscriminant(exercise,work.discriminant,work.rootCount).hasError)));
 }
 function parseStored(text, limit) {
   if (typeof text !== 'string' || text.length > limit) return null;
@@ -8617,6 +8791,13 @@ function readRecord(text) {
     extras.quadrants = ['I un III','II un IV'].includes(r.quadrants) ? r.quadrants : '';
     extras.quadrantsChecked = r.quadrantsChecked === true;
   }
+  if (c && [1,2,3].includes(r.rootLevel)) extras.rootLevel = r.rootLevel;
+  if (typeof r.progressRef==='string' && /^(quadratic\.discriminant|running\.week|rational\.tile):[a-z1-3]+:1:[0-9e/+-]+$/.test(r.progressRef)) {
+    extras.progressRef = r.progressRef;
+  } else if (r.kind==='saved' && (r.tile || r.running==='week' || r.discriminantChecked)) {
+    // Older snapshots never establish whether assistance preceded an answer.
+    extras.progressRef = 'legacy';
+  }
   return {kind:r.kind, ...((r.symmetry || r.domain) && /^[0-9a-f]{32}$/.test(r.batchId) ? {batchId:r.batchId} : {}), ...(r.variantV1 ? {variantV1:r.variantV1} : {}), ...(r.running ? {running:r.running,predicted:r.predicted,...(r.running==='week' ? {weekVariant:trainingWeek(r.weekVariant).id} : {}),...(r.running==='climb' ? {checkpointChecked:r.checkpointChecked===true} : {})} : r.tile ? {tile:true,limitAnswer:r.limitAnswer ?? ''} : r.trip ? {trip:true,limitAnswer:r.limitAnswer,limitChecked:r.limitChecked} : r.printer ? {printer:true, limitAnswer:r.limitAnswer} : r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
 }
 // PRACTICE_RECORDS_END
@@ -8640,7 +8821,7 @@ function loadNotebook() {
   let pointer;
   let restoreRootAttempt = true;
   try {
-    pointer = parseStored(localStorage.getItem(activeKey), 2048);
+    pointer = parseStored(learningStore.getItem(activeKey), 2048);
     trainingWeekSequence = readTrainingWeekSequence(pointer?.trainingWeek);
     if (validSet(pointer?.set)) {
       // A set written before levels existed belongs to the original generator.
@@ -8670,15 +8851,15 @@ function loadNotebook() {
         new Set(set.map(equationKey)).size===4 && set.some(([k])=>k>0) && set.some(([k])=>k<0)) powerSeries.set = set;
     mergeSetProgress(pointer);
     if (typeof pointer?.id === 'string' && /^[0-9a-f]{32}$/.test(pointer.id)) {
-      const current = readRecord(localStorage.getItem(learningPrefix + pointer.id));
+      const current = readRecord(learningStore.getItem(learningPrefix + pointer.id));
       if (current) { records.set(pointer.id, current); storedIds.add(pointer.id); }
     }
-    for (let i = 0; i < localStorage.length && records.size < recordLimit; i++) {
-      const key = localStorage.key(i);
+    for (let i = 0; i < learningStore.length && records.size < recordLimit; i++) {
+      const key = learningStore.key(i);
       if (!key?.startsWith(learningPrefix)) continue;
       const id = key.slice(learningPrefix.length);
       if (storedIds.has(id) || !/^[0-9a-f]{32}$/.test(id)) continue;
-      const work = readRecord(localStorage.getItem(key));
+      const work = readRecord(learningStore.getItem(key));
       if (work) { records.set(id, work); storedIds.add(id); }
     }
   } catch {
@@ -8710,12 +8891,12 @@ function persistWork() {
       if (!storedIds.has(id) && storedIds.size - pendingRemovals.size >= recordLimit) {
         throw new RangeError('notebook full');
       }
-      localStorage.setItem(learningPrefix + id, JSON.stringify(records.get(id)));
+      learningStore.setItem(learningPrefix + id, JSON.stringify(records.get(id)));
       storedIds.add(id);
       pendingWrites.delete(id);
     }
-    mergeSetProgress(parseStored(localStorage.getItem(activeKey), 2048));
-    localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, lastRoots:rootsSeries.lastId, lastPrinter:printerSeries.lastId, lastTrip:tripSeries.lastId, lastTile:tileSeries.lastId, lastPoint:pointSeries.lastId,
+    mergeSetProgress(parseStored(learningStore.getItem(activeKey), 2048));
+    learningStore.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, lastRoots:rootsSeries.lastId, lastPrinter:printerSeries.lastId, lastTrip:tripSeries.lastId, lastTile:tileSeries.lastId, lastPoint:pointSeries.lastId,
       trainingWeek:trainingWeekSequence, lastWeek:activeWork().running==='week' ? activeId : runningSeries.week.lastId,
       level:rootsSeries.level, seed:rootsSeries.seed, set:rootsSeries.set, solved:[...rootsSeries.solved], pointSet:pointSeries.set, pointSolved:[...pointSeries.solved],
       powerSet:powerSeries.set, powerSolved:[...powerSeries.solved], lastPower:powerSeries.lastId,
@@ -8725,7 +8906,7 @@ function persistWork() {
       domainSet:domainSeries.set, domainSolved:[...domainSeries.solved], lastDomain:domainSeries.lastId}));
     renderSetProgress();
     for (const id of pendingRemovals) {
-      localStorage.removeItem(learningPrefix + id);
+      learningStore.removeItem(learningPrefix + id);
       storedIds.delete(id);
       pendingRemovals.delete(id);
     }
@@ -8751,7 +8932,12 @@ function switchPracticeMode(mode) {
   switchPracticeSeries(workshop.dataset.family);
   if (practiceMode !== mode) {
     practiceMode = mode;
-    displayWorkVerdict(activeWork());
+    const work = activeWork();
+    displayWorkVerdict(work);
+    // Switching out of answer-only can expose a previously withheld area hint.
+    if (mode==='practice' && work.tile && work.status==='incorrect' && work.progressRef && work.progressRef!=='legacy') {
+      evidence.help('hint',work,'side');
+    }
   }
   chooseView(mode);
   if (!storedIds.has(activeId)) pendingWrites.add(activeId);
@@ -8981,14 +9167,13 @@ function resetNotebook() {
   renderNotebook();
 }
 function clearLearningData() {
-  if (!window.confirm('Dzēst visus melnrakstus un saglabātos mēģinājumus šīs ierīces pārlūkā?')) return;
+  const scope = learningStore.device ? 'šīs ierīces pārlūkā' : 'šajā nodarbībā';
+  if (!window.confirm('Dzēst visus mācību datus, arī progresu un piezīmes, '+scope+'?')) return;
   resetNotebook();
+  confirmedSolutions.clear();
+  evidence.reset();
   try {
-    for (let i = localStorage.length - 1; i >= 0; i--) {
-      const key = localStorage.key(i);
-      if (key !== activeKey && key?.startsWith(learningPrefix)) localStorage.removeItem(key);
-    }
-    localStorage.removeItem(activeKey);
+    learningStore.erase();
     storageWarning.textContent = '';
     document.getElementById('clear-work-status').textContent = 'Mācību dati dzēsti.';
   } catch {
@@ -8999,6 +9184,7 @@ notebook.addEventListener('toggle', renderNotebook);
 workFilter.addEventListener('change', renderNotebook);
 // Citas cilnes mēģinājumi parādās sarakstā. Paralēli iesākts labojums paliek atsevišķs.
 window.addEventListener('storage', event => {
+  if (!learningStore.device || event.storageArea !== localStorage) return;
   if (event.key === null || (event.key === activeKey && event.newValue === null)) {
     resetNotebook();
     storageWarning.textContent = '';
@@ -9131,7 +9317,7 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
 
   const help = newStoryControls(key,panel,input.form);
   let displayed;
-  function render(work) {
+  function render(work,submitted) {
     const row = storyData(work);
     help.hidden = practiceMode !== 'practice';
     if (displayed!==row) {
@@ -9160,7 +9346,7 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
       displayed = row;
     }
     input.value = work.answer;
-    const result = work.status === 'idle' ? {status:'idle'} : assess(work.answer,row);
+    const result = work.status === 'idle' ? {status:'idle'} : submitted ?? assess(work.answer,row);
     const detail = result.status === 'incorrect' && practiceMode === 'answer' ? '' : result.hint;
     renderAnswerFeedback(part('feedback'),result.status,detail);
     part('result').hidden = result.status !== 'correct';
@@ -9187,8 +9373,14 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
   });
   input.form.addEventListener('submit', event => {
     event.preventDefault();
-    updateDraft({answer:input.value,status:assess(input.value,storyData(activeWork())).status});
-    render(activeWork());
+    const result = assess(input.value,storyData(activeWork()));
+    const changes = {answer:input.value,status:result.status};
+    if (key==='tile') {
+      const shown = practiceMode==='practice' && result.status==='incorrect' && result.hint;
+      changes.progressRef = evidence.check(result,shown ? ['side'] : []);
+    }
+    updateDraft(changes);
+    render(activeWork(),result);
     learningAnalytics?.action('check-answer');
   });
   limit?.addEventListener('invalid', event=>{
@@ -9543,6 +9735,7 @@ function describeTile([L,n,count],panel,help) {
     if (preview.open && result.hidden) {
       preview.append(figure);
       drawTilePractice([L,n]);
+      if (figure.getClientRects().length) evidence.help('reveal');
     } else result.querySelector('form').before(figure);
   });
   const r = Math.floor(Math.sqrt(count));
@@ -9553,16 +9746,18 @@ function describeTile([L,n,count],panel,help) {
   ],true));
 }
 function assessTileSide(answer,[L,n]=storyPools.tile[0]) {
-  if (!answer.trim()) return {status:'empty',hint:'Ievadi plāksnes malas garumu metros.'};
+  const grade = (status,hint,code)=>({status,hint,steps:{side:status},errors:code ? {side:code} : {}});
+  if (!answer.trim()) return grade('empty','Ievadi plāksnes malas garumu metros.');
   try {
     const side = parsePracticeNumber(answer);
-    if (practiceNumberEquals(side,parseDecimal(String(L/n)))) return {status:'correct'};
+    if (practiceNumberEquals(side,parseDecimal(String(L/n)))) return grade('correct');
     const area = L*L/(n*n);
-    const hint = practiceNumberEquals(side,parseDecimal(String(area))) ?
+    const isArea = practiceNumberEquals(side,parseDecimal(String(area)));
+    const hint = isArea ?
       L*L+' m² ÷ '+n*n+' = '+exampleNumber(area)+' m². Tu atradi vienas plāksnes laukumu. Kāds malas garums kvadrātam dod šādu laukumu?' :
       'Cik plākšņu ietilpst vienā rindā, ja rindu ir tikpat daudz kā plākšņu katrā rindā?';
-    return {status:'incorrect',hint};
-  } catch { return {status:'invalid',hint:'Ievadi malas garumu kā skaitli metros.'}; }
+    return grade('incorrect',hint,isArea ? 'area-for-side' : 'side');
+  } catch { return grade('invalid','Ievadi malas garumu kā skaitli metros.'); }
 }
 function drawTilePractice([L,n]) {
   const axes = {...rationalStories.tiles.axes,xMax:L/3,xStep:L%3===0?L/12:0.5,yLabel:'Plākšņu skaits (gab.)'};
@@ -9686,33 +9881,52 @@ function submittedLaps(values,week=firstTrainingWeek) {
 }
 
 function assessTrainingWeek(values,week=firstTrainingWeek) {
-  if (!values.some(v=>v.trim())) return {status:'empty'};
-  const issue = runningInputIssue('week',values,[0,1]);
-  if (issue) return issue;
   const {sunday,goal} = week;
-  const kmOK = runEquals(values[0],sunday.km), climbOK = runEquals(values[1],sunday.climb);
+  // Validate both Sunday quantities even if the first input is missing. Both
+  // lap totals depend on the pair, so an incomplete pair has no numeric verdict.
+  const issues = [0,1].map(i=>runningInputIssue('week',values,[i]));
+  const laps = submittedLaps(values,week);
+  const lapIssue = laps ? null : runningInputIssue('week',values,[2,3]);
+  const verdict = (issue,match)=>issue?.status ?? (match ? 'correct' : 'incorrect');
+  const steps = {
+    km:verdict(issues[0],!issues[0] && runEquals(values[0],sunday.km)),
+    climb:verdict(issues[1],!issues[1] && runEquals(values[1],sunday.climb)),
+    lapKm:verdict(lapIssue,laps?.km===sunday.km),
+    lapClimb:verdict(lapIssue,laps?.climb===sunday.climb)
+  };
+  function grade(result,targets=[]) {
+    const errors = {};
+    for (const [step,status] of Object.entries(steps)) {
+      if (status==='incorrect') errors[step] = step;
+    }
+    const hints = targets.filter(step=>steps[step]==='incorrect');
+    return {...result,steps,errors,hints,laps};
+  }
+  if (!values.some(v=>v.trim())) return grade({status:'empty'});
+  const issue = issues.find(Boolean);
+  if (issue) return grade(issue);
+  const kmOK = steps.km==='correct', climbOK = steps.climb==='correct';
   if (!kmOK || !climbOK) {
     const hint = [kmOK ? 'Trūkstošā distance ir pareiza.' : 'No '+goal.km+' km atņem pirmo sešu dienu distanci.',
       climbOK ? 'Trūkstošais kāpums ir pareizs.' : 'No '+goal.climb+' m atņem pirmo sešu dienu kāpumu.'].join(' ');
-    return {status:'incorrect',hint};
+    return grade({status:'incorrect',hint},['km','climb']);
   }
-  if (!values[2].trim() && !values[3].trim()) return {status:'empty',hint:'Pareizi aprēķināts atlikums! Svētdien vajag '+sunday.km+' km un '+sunday.climb+' m D+. Tagad izvēlies A un B apļu skaitu.'};
-  const laps = submittedLaps(values,week);
+  if (!values[2].trim() && !values[3].trim()) return grade({status:'empty',hint:'Pareizi aprēķināts atlikums! Svētdien vajag '+sunday.km+' km un '+sunday.climb+' m D+. Tagad izvēlies A un B apļu skaitu.'});
   if (!laps) {
     // A readable fraction is a number, but cannot count complete laps.
-    return runningInputIssue('week',values,[2,3]) ??
-      {status:'incorrect',hint:'Ievadi abu apļu skaitu veselos nenegatīvos skaitļos. Der arī 0 apļi.'};
+    return grade(lapIssue ??
+      {status:'incorrect',hint:'Ievadi abu apļu skaitu veselos nenegatīvos skaitļos. Der arī 0 apļi.'});
   }
   const {km,climb} = laps;
-  if (km===sunday.km && climb===sunday.climb) return {status:'correct'};
+  if (km===sunday.km && climb===sunday.climb) return grade({status:'correct'});
   const distance = km===sunday.km ? 'Distances mērķis sasniegts.' : 'Svētdien sanāk '+km+' km, bet vajag '+sunday.km+' km.';
   const difference = climb-sunday.climb;
   let height = difference===0 ? 'Kāpuma mērķis sasniegts.' :
-    'Kāpuma ir par '+Math.abs(difference)+' m '+(difference>0?'vairāk.':'mazāk.');
+    difference>0 ? 'Kāpuma ir par '+difference+' m vairāk.' : 'Pietrūkst '+(-difference)+' m.';
   if (km===sunday.km) height += difference>0
     ? ' Kā mainītos kāpums, ja vienu B apli aizstātu ar A apli?'
     : ' Kā mainītos kāpums, ja vienu A apli aizstātu ar B apli?';
-  return {status:'incorrect',hint:distance+' '+height};
+  return grade({status:'incorrect',hint:distance+' '+height},['lapKm','lapClimb']);
 }
 
 function bindTrainingWeek() {
@@ -9747,6 +9961,7 @@ function bindTrainingWeek() {
       if (!confirmSolution(['week',week.id,'graph'])) return;
       practicePlotVisible=true;
       figure.hidden=false;
+      evidence.help('reveal');
       figure.scrollIntoView({block:'nearest'});
     });
     guide.prepend(graphButton);
@@ -9789,9 +10004,13 @@ function bindTrainingWeek() {
       const group = svgElement('g',{role:'button',tabindex:0,'aria-label':'B apļi: '+b+', kāpums '+climb+' m',
         transform:'translate('+axes.plotX(b)+' '+axes.plotY(climb)+')'});
       group.append(svgElement('circle',{r:lapCount<=5?25:22,fill:'transparent'}),svgElement('circle',{r:6,class:'week-marker'}));
-      group.addEventListener('click',()=>highlightPoint(b));
+      function inspect() {
+        highlightPoint(b);
+        if (b===week.b) evidence.help('reveal',{running:'week',weekVariant:week.id});
+      }
+      group.addEventListener('click',inspect);
       group.addEventListener('keydown',event=>{
-        if (event.key==='Enter' || event.key===' ') {event.preventDefault();highlightPoint(b);}
+        if (event.key==='Enter' || event.key===' ') {event.preventDefault();inspect();}
       });
       markers.push(group);
       figure.querySelector('[data-points]').append(group);
@@ -9807,13 +10026,16 @@ function bindTrainingWeek() {
     if (open) showWeek(trainingWeek(activeWork()?.running==='week' ? activeWork().weekVariant : trainingWeekSequence.recent.at(-1)));
     figure.hidden = !open && !practicePlotVisible;
   }
-  function render(work) {
+  function render(work,submitted) {
     const week = trainingWeek(work.weekVariant);
+    if (week!==renderedWeek) {
+      for (const section of form.querySelectorAll('details')) section.open = false;
+    }
     showWeek(week);
     const values = runValues('week',work.answer), checked = work.status!=='idle';
     fields.forEach((f,i)=>{f.value=values[i];});
-    const result = checked ? assessTrainingWeek(values,week) : {status:'idle'};
-    const laps = submittedLaps(values,week);
+    const result = submitted ?? (checked ? assessTrainingWeek(values,week) : {status:'idle'});
+    const {laps} = result;
     renderAnswerFeedback(feedback,result.status,result.hint);
     if (checked && laps) {
       feedback.append(' Svētdien: '+laps.km+' km un '+laps.climb+' m D+.');
@@ -9832,8 +10054,11 @@ function bindTrainingWeek() {
   });
   form.addEventListener('submit',event=>{
     event.preventDefault();
-    updateDraft({status:assessTrainingWeek(fields.map(f=>f.value),trainingWeek(activeWork().weekVariant)).status});
-    render(activeWork());
+    const values = fields.map(f=>f.value);
+    const result = assessTrainingWeek(values,trainingWeek(activeWork().weekVariant));
+    const progressRef = evidence.check(result,result.hints);
+    updateDraft({status:result.status,answer:JSON.stringify(values),progressRef});
+    render(activeWork(),result);
   });
   panel.querySelector('[data-new-week]').addEventListener('click',()=>{
     trainingWeekSequence = nextTrainingWeek(trainingWeekSequence);
@@ -10953,7 +11178,7 @@ const openBasketLesson = (() => {
   function progress() {
     [...level.options].forEach((option,i) => {
       let solved = false;
-      try { solved = localStorage.getItem(learningPrefix+'basket.'+i) === '1'; } catch { /* Optional storage. */ }
+      try { solved = learningStore.getItem(learningPrefix+'basket.'+i) === '1'; } catch { /* Optional storage. */ }
       option.textContent = (i+1) + '. līmenis' + (solved ? ' · trāpīts' : '');
     });
   }
@@ -10988,7 +11213,7 @@ const openBasketLesson = (() => {
       position(basketX,height);
       if (Math.abs(difference) <= 0.3) {
         renderAnswerFeedback(result, 'correct', 'Trāpījums! Sākumpunkts un grozs ir vienādā attālumā no simetrijas ass x = ' + p + '.');
-        try { localStorage.setItem(learningPrefix+'basket.'+level.selectedIndex,'1'); } catch { /* Optional storage. */ }
+        try { learningStore.setItem(learningPrefix+'basket.'+level.selectedIndex,'1'); } catch { /* Optional storage. */ }
         progress();
       } else {
         const format = n => exampleNumber(Number(n.toFixed(2)));
@@ -11457,6 +11682,468 @@ const skillsById = connectSkills(practiceSkills, skillPaths);
 function nextPracticeSkill(skill) {
   return skill.next && skillsById.get(skill.next.id);
 }
+/**
+ * Calculate progress from synthetic or evaluator-supplied evidence. No persistence.
+ *
+ * Example: learningProgress([{id:'c1', skill:'rational.tile', level:4, mode:'practice',
+ *   version:1, variant:'6x6/144', day:'2026-12-13', order:1, kind:'check',
+ *   steps:{side:'correct'}}], {today:'2026-12-14'}).
+ *
+ * variant is a canonical key made from mathematical givens, independent of slot,
+ * formatting and save ID. version identifies compatible problems and grading rules.
+ * Each check ID identifies one submission. Supply ALL required steps as correct,
+ * incorrect, empty or invalid. Optional errors maps step names to known error codes.
+ * Other kinds: feedback (generic), hint, sheet, example, reveal, legacy.
+ * Only emit help actually shown. Optional step scopes a hint to one part.
+ * Use opaque IDs and codes, never answers, notes or personal data.
+ *
+ * Returns the last 30 distinct variants per skill/level/version, split by
+ * first-attempt mode. Null rate/trend/action means insufficient evidence.
+ * Supply history from the review anchor onward to preserve older deadlines.
+ * offers may supply {skill,level,version,mode,hasNew,higherLevel} per group.
+ * Days are local YYYY-MM-DD strings. order breaks ties within a day.
+ */
+function learningProgress(events, {
+  today, intervals = [1, 7, 30], repeatThreshold = 2, advanceThreshold = 4, offers = [], reviews = []
+} = {}) {
+  // Treat calendar dates as labels. Midnight UTC arithmetic avoids DST offsets.
+  const dayMs = 86400000;
+  function dayNumber(day) {
+    if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+    const time = Date.parse(day + 'T00:00:00Z');
+    return Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === day
+      ? time / dayMs : null;
+  }
+  const now = dayNumber(today);
+  const threshold = n => Number.isInteger(n) && n >= 1 && n <= 5;
+  if (now === null || !intervals.length || !intervals.every((n,i) =>
+    Number.isSafeInteger(n) && n > (intervals[i-1] ?? 0)) ||
+    !threshold(repeatThreshold) || !threshold(advanceThreshold)) {
+    throw new RangeError('Invalid progress date, review intervals or thresholds');
+  }
+
+  const key = (...parts) => JSON.stringify(parts);
+  const groupKey = e => key(e.skill,e.level,e.version,e.mode);
+  const compare = (a,b) => a < b ? -1 : a > b ? 1 : 0;
+  const byTime = (a,b) => compare(a.day ?? '',b.day ?? '') ||
+    (a.order ?? 0)-(b.order ?? 0) || compare(a.id,b.id);
+  const types = ['check','feedback','hint','sheet','example','reveal','legacy'];
+  const codes = ['correct','incorrect','empty','invalid'];
+  const seen = new Map(), problems = new Map();
+  // Group before sorting so missing order only affects the problem in question.
+  for (const e of events) {
+    if (!types.includes(e.kind)) continue; // e.g. print, navigation or save
+    if (![e.id,e.skill,e.mode,e.variant].every(x => typeof x === 'string' && x.length) ||
+        ![e.level,e.version].every(x => Number.isSafeInteger(x) || typeof x === 'string' && x.length)) {
+      throw new TypeError('Missing progress identity');
+    }
+    const fields = Object.keys(e.steps ?? {}).sort();
+    if (e.kind === 'check' && (!fields.length || fields.some(k => !codes.includes(e.steps[k])))) {
+      throw new TypeError('Invalid step verdict for ' + e.id);
+    }
+    const day = dayNumber(e.day);
+    if (day !== null && day > now) continue;
+    const problemKey = key(e.skill,e.level,e.version,e.variant);
+    if (!problems.has(problemKey)) problems.set(problemKey, {events:[], unknown:false});
+    const problem = problems.get(problemKey);
+    const signature = key(problemKey,e.mode,e.day,e.order,e.kind,e.step,
+      fields.map(k => [k,e.steps[k],e.errors?.[k]]));
+    const prior = seen.get(e.id);
+    if (prior?.signature === signature) continue;
+    if (prior) prior.problem.unknown = problem.unknown = true;
+    seen.set(e.id,{signature,problem});
+    if (e.kind === 'legacy' || day === null || !Number.isSafeInteger(e.order)) problem.unknown = true;
+    problem.events.push(e);
+  }
+
+  function observation(first) {
+    return {
+      variant:first.variant, firstDay:null, completedDay:null, revealedDay:null,
+      outcome:'pending', reason:null, steps:Object.create(null), help:[], errors:[],
+      eligible:false, independent:false
+    };
+  }
+  function assess(history, first, unknown) {
+    const row = observation(first);
+    if (unknown) {
+      row.outcome = 'unknown';
+      row.reason = 'unknown-order';
+      row.independent = null;
+      return {first,last:first,row};
+    }
+    // Only meaningful activity up to disclosure or success can change priority.
+    let last = first;
+    const help = [];
+    let wrong = false;
+    for (const e of history) {
+      if (e.kind === 'feedback') continue;
+      if (!row.revealedDay && (e.kind === 'reveal' || validCheck(e))) last = e;
+      if (e.kind !== 'check') {
+        if (e.kind === 'reveal') row.revealedDay ??= e.day;
+        help.push({kind:e.kind, step:e.step});
+        if (!row.help.includes(e.kind)) row.help.push(e.kind);
+        continue;
+      }
+      for (const [name,verdict] of Object.entries(e.steps)) {
+        if (verdict === 'empty' || verdict === 'invalid') continue;
+        row.firstDay ??= e.day;
+        const step = row.steps[name] ??= {first:verdict, firstDay:e.day, firstId:e.id,
+          final:verdict, corrected:false, outcome:'pending', error:null};
+        step.final = verdict;
+        if (verdict === 'incorrect') {
+          wrong = true;
+          const code = e.errors?.[name];
+          if (typeof code === 'string' && code && code !== 'unknown') {
+            step.error ??= code;
+            if (!row.errors.some(x => x.step === name && x.code === code)) row.errors.push({step:name,code});
+          }
+          continue;
+        }
+        // A later hint for another step cannot downgrade an already solved step.
+        if (step.outcome === 'pending') {
+          const aided = help.filter(h => !h.step || h.step === name);
+          step.corrected = step.first === 'incorrect';
+          step.outcome = aided.some(h => h.kind === 'reveal') ? 'revealed'
+            : aided.length ? 'supported' : step.corrected ? 'selfCorrected' : 'immediate';
+        }
+      }
+      if (Object.values(e.steps).every(v => v === 'correct')) {
+        row.completedDay = e.day;
+        break; // Lock the first success, including its help history.
+      }
+    }
+    if (!row.firstDay && !row.revealedDay) return null;
+    row.eligible = first.kind === 'check';
+    if (row.revealedDay) {
+      row.outcome = row.eligible ? 'revealed' : 'viewedOnly';
+      row.reason = 'solution-before-success';
+    } else if (!row.completedDay) {
+      row.reason = wrong ? 'unresolved-error' : 'unfinished-step';
+    } else if (row.help.length) {
+      row.outcome = 'supported';
+      row.reason = row.help[0];
+    } else {
+      row.independent = true;
+      row.outcome = wrong ? 'selfCorrected' : 'immediate';
+      row.reason = wrong ? 'unaided-correction' : 'first-valid';
+    }
+    return {first,last,row};
+  }
+
+  function validCheck(e) {
+    return e.kind === 'check' && Object.values(e.steps).some(v => v === 'correct' || v === 'incorrect');
+  }
+
+  // One mathematical variant cannot become fresh by switching mode. Attribute it
+  // to the first valid check (or earlier reveal), keeping all its prior help.
+  const windows = new Map(), groups = new Map();
+  for (const problem of problems.values()) {
+    const history = problem.events.sort(byTime);
+    const ambiguous = problem.unknown || history.some((e,i) => i &&
+      e.day === history[i-1].day && e.order === history[i-1].order);
+    const first = history.find(e => e.kind === 'reveal' || validCheck(e)) ?? history[0];
+    const item = assess(history,first,ambiguous);
+    if (!item) continue;
+    const {skill,level,version,mode} = first;
+    const windowKey = key(skill,level,version);
+    const id = groupKey(first);
+    if (!windows.has(windowKey)) windows.set(windowKey,[]);
+    if (!groups.has(id)) groups.set(id,{skill,level,version,mode,items:[]});
+    windows.get(windowKey).push(item);
+    groups.get(id).items.push(item);
+  }
+
+  // Retention uses the first attempt, never the last edit or a second save.
+  const retained = new Set();
+  for (const items of windows.values()) {
+    items.sort((a,b) => byTime(a.first,b.first));
+    for (const item of items.slice(-30)) retained.add(item);
+  }
+
+  function reviewSchedule(items, group) {
+    // A compact checkpoint covers decisions already processed, including those
+    // whose first attempt has since left the 30-variant window.
+    const saved = reviews.find(r=>groupKey(r)===groupKey(group));
+    let {anchor=null,lastReview=null,waiting=false,through=0} = saved ?? {};
+    const deadlines = () => intervals.map(n =>
+      new Date((dayNumber(anchor)+n)*dayMs).toISOString().slice(0,10));
+    let targets = anchor ? deadlines() : [];
+    const decisions = items.filter(({row,last}) => (row.completedDay || row.revealedDay) &&
+      (!saved || last.order>through))
+      .sort((a,b) => byTime(a.last,b.last));
+    for (const {last,row} of decisions) {
+      const day = last.day;
+      const due = targets.some(d => d <= day && (!lastReview || d > lastReview));
+      if (!anchor && row.independent) {
+        anchor = day;
+        waiting = false;
+        targets = deadlines();
+      } else if (due && row.independent) {
+        lastReview = day;
+      } else if (due) {
+        // A supported review needs a fresh independent success on another variant.
+        anchor = lastReview = null;
+        targets = [];
+        waiting = true;
+      }
+    }
+    const outstanding = targets.filter(d => !lastReview || d > lastReview);
+    const due = outstanding.filter(d => d <= today).at(-1) ?? null;
+    const status = waiting ? 'needsIndependent' : !anchor ? 'unverified' :
+      due ? 'due' : outstanding.length ? 'scheduled' : 'reviewed';
+    return {anchor,targets,lastReview,due,status,
+      next:outstanding.find(d => d > today) ?? null,
+      elapsedDays:anchor ? now-dayNumber(anchor) : null};
+  }
+
+  function recurringError(recent) {
+    const frequencies = new Map();
+    for (const row of recent) {
+      for (const error of row.errors) {
+        const id = key(error.step,error.code);
+        if (!frequencies.has(id)) frequencies.set(id,{...error,count:0});
+        const frequency = frequencies.get(id);
+        frequency.count++;
+        frequency.variant = row.variant; // Most recent matching example, in case the pool is exhausted.
+      }
+    }
+    return [...frequencies.values()].filter(e => e.count >= repeatThreshold)
+      .sort((a,b) => b.count-a.count)[0] ?? null;
+  }
+
+  const countImmediate = rows => rows.filter(r => r.outcome === 'immediate').length;
+  function compareFive(eligible) {
+    if (eligible.length < 10) return null;
+    const previous = countImmediate(eligible.slice(-10,-5));
+    const current = countImmediate(eligible.slice(-5));
+    return {previous,current,percentagePoints:20*(current-previous)};
+  }
+
+  const candidates = [];
+  function suggest(group, items, recent, review, error) {
+    const offer = offers.find(o => groupKey(o) === groupKey(group));
+    const active = items.filter(item => item.row.outcome !== 'unknown').sort((a,b) =>
+      byTime(a.last,b.last));
+    const last = active.at(-1)?.row;
+    const pending = active.filter(item => item.row.outcome === 'pending').at(-1);
+    const {skill,level,version,mode} = group;
+    const add = (rank,action,reason,detail = {}) => {
+      if (offer?.hasNew === false && ['practiceStep','tryNew','review'].includes(action)) {
+        action = 'repeatExample';
+        detail = {variant:last.variant,...detail};
+      }
+      const activity = rank === 1 ? pending.last : active.at(-1).last;
+      candidates.push({rank,activity,skill,level,version,mode,action,reason,...detail});
+    };
+    if (pending) {
+      const {steps,reason,variant} = pending.row;
+      const step = Object.keys(steps).find(k => steps[k].final === 'incorrect');
+      add(1,'resume',reason,{variant,step:step ?? null});
+    } else if (error) {
+      add(2,'practiceStep','repeated-error',error);
+    } else if (last && ['supported','revealed','viewedOnly'].includes(last.outcome)) {
+      add(3,'tryNew',last.outcome,{variant:last.variant});
+    } else if (last && review.due) {
+      add(4,'review','due',{elapsedDays:review.elapsedDays});
+    } else if (Number.isInteger(offer?.higherLevel) && offer.higherLevel > level && recent.length === 5 &&
+        countImmediate(recent) >= advanceThreshold && review.lastReview) {
+      add(5,'advance','confirmed-later',{higherLevel:offer.higherLevel});
+    }
+  }
+
+  const summaries = [];
+  for (const id of [...groups.keys()].sort()) {
+    const group = groups.get(id);
+    const items = group.items.sort((a,b) => byTime(a.first,b.first));
+    const visible = items.filter(item => retained.has(item));
+    const rows = visible.map(item => item.row);
+    if (!rows.length) continue;
+    const eligible = rows.filter(row => row.eligible);
+    const recent = eligible.slice(-5);
+    const error = recurringError(recent);
+    // Keep an earlier anchor even when its observation has left the display window.
+    const review = reviewSchedule(items,group);
+    const counts = {immediate:0,selfCorrected:0,supported:0,revealed:0,viewedOnly:0,
+      pending:0,unknown:0,completed:0,independent:0,eligible:eligible.length};
+    for (const row of rows) {
+      counts[row.outcome]++;
+      if (row.completedDay) counts.completed++;
+      if (row.independent) counts.independent++;
+    }
+    summaries.push({skill:group.skill,level:group.level,version:group.version,mode:group.mode,
+      rows,counts,immediateRate:eligible.length ? counts.immediate/eligible.length : null,
+      trend:compareFive(eligible),error,review});
+    suggest(group,visible,recent,review,error);
+  }
+  const best = candidates.sort((a,b) => a.rank-b.rank || byTime(b.activity,a.activity))[0];
+  if (!best) return {groups:summaries,recommendation:null};
+  const {rank,activity,...recommendation} = best;
+  return {groups:summaries,recommendation};
+}
+// Store only the mathematics, verdict codes and chronology needed for replay.
+// The notebook links to the problem, not the other way round.
+function pilotIdentity(work) {
+  let skill, variant;
+  if (work.tile) {
+    skill = 'rational.tile';
+    variant = storyData(work).slice(0,2).join('/');
+  } else if (work.running==='week') {
+    skill = 'running.week';
+    variant = String(trainingWeek(work.weekVariant).id);
+  } else if (work.coefficients) {
+    skill = 'quadratic.discriminant';
+    variant = work.coefficients.map(value=>{
+      const {n,e} = parseDecimal(String(value));
+      return n+'e'+e;
+    }).join('/');
+  } else return null;
+  const rating = skillsById.get(skill).difficulty;
+  const level = work.coefficients ? (work.own ? 'own' : work.rootLevel ?? rootsSeries.level) : 'fixed';
+  return {skill,variant,level,rating,version:1};
+}
+
+function progressDay(date=new Date()) {
+  return [date.getFullYear(),date.getMonth()+1,date.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+}
+
+function problemRef({skill,level,version,variant}) {
+  return [skill,level,version,variant].join(':');
+}
+
+function newEvidence() { return {order:0,events:[],reviews:[]}; }
+
+// Keep the first evidence for each step, the first success, distinct help,
+// and the latest pending check. Repeated clicks cannot grow a problem forever.
+function addEvidence(state, batch, today) {
+  for (const event of batch) state.events.push({...event,order:++state.order});
+  const result = learningProgress(state.events,{today,reviews:state.reviews});
+  const rows = new Map(), pending = new Map(), keep = new Set();
+  for (const group of result.groups) {
+    for (const row of group.rows) rows.set(problemRef({...group,variant:row.variant}),row);
+    const {skill,level,version,mode,review} = group;
+    const saved = {skill,level,version,mode,through:state.order,anchor:review.anchor,
+      lastReview:review.lastReview,waiting:review.status==='needsIndependent'};
+    const index = state.reviews.findIndex(r=>r.skill===skill && r.level===level &&
+      r.version===version && r.mode===mode);
+    if (index<0) state.reviews.push(saved);
+    else state.reviews[index] = saved;
+  }
+  const histories = new Map();
+  for (const event of state.events) {
+    const key = problemRef(event);
+    if (!histories.has(key)) histories.set(key,[]);
+    histories.get(key).push(event);
+  }
+  for (const [key,events] of histories) {
+    const row = rows.get(key);
+    if (!row) {
+      // A variant with a valid check or reveal outside the window has expired.
+      if (events.some(e=>e.kind==='reveal' || Object.values(e.steps??{}).some(v=>v==='correct'||v==='incorrect'))) continue;
+      const {skill,level,version} = events[0];
+      const bucket = [skill,level,version].join(':');
+      if (!pending.has(bucket)) pending.set(bucket,[]);
+      pending.get(bucket).push(key);
+    }
+    const seen = new Set();
+    let last;
+    for (const e of events) {
+      const once = code=>{
+        if (!seen.has(code)) keep.add(e);
+        seen.add(code);
+      };
+      if (e.kind==='check') {
+        last = e;
+        for (const [name,value] of Object.entries(e.steps)) {
+          if (value==='correct'||value==='incorrect') once([name,value,e.errors?.[name]].join(':'));
+        }
+        if (Object.values(e.steps).every(v=>v==='correct')) break;
+      } else once(e.kind+':'+e.step);
+    }
+    if (last) keep.add(last);
+  }
+  for (const keys of pending.values()) {
+    for (const key of keys.slice(0,-30)) for (const event of histories.get(key)) keep.delete(event);
+  }
+  state.events = state.events.filter(e=>keep.has(e));
+  return result.groups;
+}
+
+function bindEvidence() {
+  const key = learningPrefix+'progress.v1';
+  let state = newEvidence(), revision = 0;
+  function read() {
+    const raw = learningStore.getItem(key);
+    if (raw===null) return newEvidence();
+    const saved = JSON.parse(raw);
+    if (!Number.isSafeInteger(saved?.order) || saved.order<0 || !Array.isArray(saved.events) ||
+        !Array.isArray(saved.reviews)) throw new Error('Invalid learning history');
+    return saved;
+  }
+  function record(identity, entries) {
+    if (!identity || !entries.length) return;
+    const day = progressDay(), at = revision;
+    const batch = entries.map(entry=>({...identity,mode:practiceMode,day,id:makeId(),...entry}));
+    function commit() {
+      if (revision!==at) return;
+      try {
+        const saved = read();
+        if (saved.order>=state.order) state = saved;
+        // Inspecting a completed example cannot change even its stored clock.
+        if (entries.every(e=>e.kind!=='check') && state.events.some(e=>
+          e.kind==='check' && problemRef(e)===problemRef(identity) &&
+          Object.values(e.steps).every(v=>v==='correct'))) return;
+        addEvidence(state,batch,day);
+      } catch {
+        learningStore.warn();
+        state = newEvidence();
+        addEvidence(state,batch,day);
+      }
+      try { learningStore.setItem(key,JSON.stringify(state)); }
+      catch { /* The same evidence remains in memory. */ }
+    }
+    // Serialize the read/modify/write across personal tabs. A deletion cancels
+    // pending callbacks and the storage boundary checks the generation again.
+    if (learningStore.device && navigator.locks) navigator.locks.request(key,commit);
+    else commit();
+  }
+  function check(result, hints=[]) {
+    const identity = pilotIdentity(activeWork());
+    const entries = [{kind:'check',steps:result.steps,errors:result.errors}];
+    for (const step of hints) entries.push({kind:'hint',step});
+    record(identity,entries);
+    return problemRef(identity);
+  }
+  return {
+    check,
+    help(kind,work=activeWork(),step) { record(pilotIdentity(work),[{kind,step}]); },
+    reset() { revision++; state = newEvidence(); }
+  };
+}
+const evidence = bindEvidence();
+
+function recordRootReference(work) {
+  if (!practiceHint.getClientRects().length) return;
+  evidence.help('sheet',work);
+  const worked = document.getElementById('root-worked-example');
+  if (worked.childElementCount && worked.getClientRects().length) evidence.help('example',work);
+}
+
+// A details toggle event can arrive after a fast submit. Observe the actual
+// change to open before the next user interaction, including keyboard actions.
+// Cancelled requests and hidden panels cannot contribute evidence.
+function recordDisclosure(section) {
+  if (!section.open || !section.isConnected || !section.getClientRects().length) return;
+  const work = activeWork();
+  if (work.tile && !section.closest('#tile-practice')) return;
+  if (work.running==='week' && !section.closest('#run-week')) return;
+  if (work.coefficients && !section.closest('#discriminant-practice,#practice-hint,#practice-solution,#practice-view .lesson-guide')) return;
+  if (section===practiceHint) return recordRootReference(work);
+  const kind = section===practiceSolution ? 'reveal' : section.dataset.evidence;
+  if (kind) evidence.help(kind);
+}
+new MutationObserver(changes=>{
+  for (const section of new Set(changes.map(change=>change.target))) recordDisclosure(section);
+}).observe(practiceView,{subtree:true,attributes:true,attributeFilter:['open']});
 const skillPicker = document.getElementById('skill-picker');
 // The guide follows the same selection as the difficulty label. Only the two
 // shared headings need a new guide when their exercise selector changes.

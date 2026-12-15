@@ -20,6 +20,7 @@ function describeTile([L,n,count],panel,help) {
     if (preview.open && result.hidden) {
       preview.append(figure);
       drawTilePractice([L,n]);
+      if (figure.getClientRects().length) evidence.help('reveal');
     } else result.querySelector('form').before(figure);
   });
   const r = Math.floor(Math.sqrt(count));
@@ -30,16 +31,18 @@ function describeTile([L,n,count],panel,help) {
   ],true));
 }
 function assessTileSide(answer,[L,n]=storyPools.tile[0]) {
-  if (!answer.trim()) return {status:'empty',hint:'Ievadi plāksnes malas garumu metros.'};
+  const grade = (status,hint,code)=>({status,hint,steps:{side:status},errors:code ? {side:code} : {}});
+  if (!answer.trim()) return grade('empty','Ievadi plāksnes malas garumu metros.');
   try {
     const side = parsePracticeNumber(answer);
-    if (practiceNumberEquals(side,parseDecimal(String(L/n)))) return {status:'correct'};
+    if (practiceNumberEquals(side,parseDecimal(String(L/n)))) return grade('correct');
     const area = L*L/(n*n);
-    const hint = practiceNumberEquals(side,parseDecimal(String(area))) ?
+    const isArea = practiceNumberEquals(side,parseDecimal(String(area)));
+    const hint = isArea ?
       L*L+' m² ÷ '+n*n+' = '+exampleNumber(area)+' m². Tu atradi vienas plāksnes laukumu. Kāds malas garums kvadrātam dod šādu laukumu?' :
       'Cik plākšņu ietilpst vienā rindā, ja rindu ir tikpat daudz kā plākšņu katrā rindā?';
-    return {status:'incorrect',hint};
-  } catch { return {status:'invalid',hint:'Ievadi malas garumu kā skaitli metros.'}; }
+    return grade('incorrect',hint,isArea ? 'area-for-side' : 'side');
+  } catch { return grade('invalid','Ievadi malas garumu kā skaitli metros.'); }
 }
 function drawTilePractice([L,n]) {
   const axes = {...rationalStories.tiles.axes,xMax:L/3,xStep:L%3===0?L/12:0.5,yLabel:'Plākšņu skaits (gab.)'};

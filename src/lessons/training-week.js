@@ -74,33 +74,52 @@ function submittedLaps(values,week=firstTrainingWeek) {
 }
 
 function assessTrainingWeek(values,week=firstTrainingWeek) {
-  if (!values.some(v=>v.trim())) return {status:'empty'};
-  const issue = runningInputIssue('week',values,[0,1]);
-  if (issue) return issue;
   const {sunday,goal} = week;
-  const kmOK = runEquals(values[0],sunday.km), climbOK = runEquals(values[1],sunday.climb);
+  // Validate both Sunday quantities even if the first input is missing. Both
+  // lap totals depend on the pair, so an incomplete pair has no numeric verdict.
+  const issues = [0,1].map(i=>runningInputIssue('week',values,[i]));
+  const laps = submittedLaps(values,week);
+  const lapIssue = laps ? null : runningInputIssue('week',values,[2,3]);
+  const verdict = (issue,match)=>issue?.status ?? (match ? 'correct' : 'incorrect');
+  const steps = {
+    km:verdict(issues[0],!issues[0] && runEquals(values[0],sunday.km)),
+    climb:verdict(issues[1],!issues[1] && runEquals(values[1],sunday.climb)),
+    lapKm:verdict(lapIssue,laps?.km===sunday.km),
+    lapClimb:verdict(lapIssue,laps?.climb===sunday.climb)
+  };
+  function grade(result,targets=[]) {
+    const errors = {};
+    for (const [step,status] of Object.entries(steps)) {
+      if (status==='incorrect') errors[step] = step;
+    }
+    const hints = targets.filter(step=>steps[step]==='incorrect');
+    return {...result,steps,errors,hints,laps};
+  }
+  if (!values.some(v=>v.trim())) return grade({status:'empty'});
+  const issue = issues.find(Boolean);
+  if (issue) return grade(issue);
+  const kmOK = steps.km==='correct', climbOK = steps.climb==='correct';
   if (!kmOK || !climbOK) {
     const hint = [kmOK ? 'Trūkstošā distance ir pareiza.' : 'No '+goal.km+' km atņem pirmo sešu dienu distanci.',
       climbOK ? 'Trūkstošais kāpums ir pareizs.' : 'No '+goal.climb+' m atņem pirmo sešu dienu kāpumu.'].join(' ');
-    return {status:'incorrect',hint};
+    return grade({status:'incorrect',hint},['km','climb']);
   }
-  if (!values[2].trim() && !values[3].trim()) return {status:'empty',hint:'Pareizi aprēķināts atlikums! Svētdien vajag '+sunday.km+' km un '+sunday.climb+' m D+. Tagad izvēlies A un B apļu skaitu.'};
-  const laps = submittedLaps(values,week);
+  if (!values[2].trim() && !values[3].trim()) return grade({status:'empty',hint:'Pareizi aprēķināts atlikums! Svētdien vajag '+sunday.km+' km un '+sunday.climb+' m D+. Tagad izvēlies A un B apļu skaitu.'});
   if (!laps) {
     // A readable fraction is a number, but cannot count complete laps.
-    return runningInputIssue('week',values,[2,3]) ??
-      {status:'incorrect',hint:'Ievadi abu apļu skaitu veselos nenegatīvos skaitļos. Der arī 0 apļi.'};
+    return grade(lapIssue ??
+      {status:'incorrect',hint:'Ievadi abu apļu skaitu veselos nenegatīvos skaitļos. Der arī 0 apļi.'});
   }
   const {km,climb} = laps;
-  if (km===sunday.km && climb===sunday.climb) return {status:'correct'};
+  if (km===sunday.km && climb===sunday.climb) return grade({status:'correct'});
   const distance = km===sunday.km ? 'Distances mērķis sasniegts.' : 'Svētdien sanāk '+km+' km, bet vajag '+sunday.km+' km.';
   const difference = climb-sunday.climb;
   let height = difference===0 ? 'Kāpuma mērķis sasniegts.' :
-    'Kāpuma ir par '+Math.abs(difference)+' m '+(difference>0?'vairāk.':'mazāk.');
+    difference>0 ? 'Kāpuma ir par '+difference+' m vairāk.' : 'Pietrūkst '+(-difference)+' m.';
   if (km===sunday.km) height += difference>0
     ? ' Kā mainītos kāpums, ja vienu B apli aizstātu ar A apli?'
     : ' Kā mainītos kāpums, ja vienu A apli aizstātu ar B apli?';
-  return {status:'incorrect',hint:distance+' '+height};
+  return grade({status:'incorrect',hint:distance+' '+height},['lapKm','lapClimb']);
 }
 
 function bindTrainingWeek() {
@@ -135,6 +154,7 @@ function bindTrainingWeek() {
       if (!confirmSolution(['week',week.id,'graph'])) return;
       practicePlotVisible=true;
       figure.hidden=false;
+      evidence.help('reveal');
       figure.scrollIntoView({block:'nearest'});
     });
     guide.prepend(graphButton);
@@ -177,9 +197,13 @@ function bindTrainingWeek() {
       const group = svgElement('g',{role:'button',tabindex:0,'aria-label':'B apļi: '+b+', kāpums '+climb+' m',
         transform:'translate('+axes.plotX(b)+' '+axes.plotY(climb)+')'});
       group.append(svgElement('circle',{r:lapCount<=5?25:22,fill:'transparent'}),svgElement('circle',{r:6,class:'week-marker'}));
-      group.addEventListener('click',()=>highlightPoint(b));
+      function inspect() {
+        highlightPoint(b);
+        if (b===week.b) evidence.help('reveal',{running:'week',weekVariant:week.id});
+      }
+      group.addEventListener('click',inspect);
       group.addEventListener('keydown',event=>{
-        if (event.key==='Enter' || event.key===' ') {event.preventDefault();highlightPoint(b);}
+        if (event.key==='Enter' || event.key===' ') {event.preventDefault();inspect();}
       });
       markers.push(group);
       figure.querySelector('[data-points]').append(group);
@@ -195,13 +219,16 @@ function bindTrainingWeek() {
     if (open) showWeek(trainingWeek(activeWork()?.running==='week' ? activeWork().weekVariant : trainingWeekSequence.recent.at(-1)));
     figure.hidden = !open && !practicePlotVisible;
   }
-  function render(work) {
+  function render(work,submitted) {
     const week = trainingWeek(work.weekVariant);
+    if (week!==renderedWeek) {
+      for (const section of form.querySelectorAll('details')) section.open = false;
+    }
     showWeek(week);
     const values = runValues('week',work.answer), checked = work.status!=='idle';
     fields.forEach((f,i)=>{f.value=values[i];});
-    const result = checked ? assessTrainingWeek(values,week) : {status:'idle'};
-    const laps = submittedLaps(values,week);
+    const result = submitted ?? (checked ? assessTrainingWeek(values,week) : {status:'idle'});
+    const {laps} = result;
     renderAnswerFeedback(feedback,result.status,result.hint);
     if (checked && laps) {
       feedback.append(' Svētdien: '+laps.km+' km un '+laps.climb+' m D+.');
@@ -220,8 +247,11 @@ function bindTrainingWeek() {
   });
   form.addEventListener('submit',event=>{
     event.preventDefault();
-    updateDraft({status:assessTrainingWeek(fields.map(f=>f.value),trainingWeek(activeWork().weekVariant)).status});
-    render(activeWork());
+    const values = fields.map(f=>f.value);
+    const result = assessTrainingWeek(values,trainingWeek(activeWork().weekVariant));
+    const progressRef = evidence.check(result,result.hints);
+    updateDraft({status:result.status,answer:JSON.stringify(values),progressRef});
+    render(activeWork(),result);
   });
   panel.querySelector('[data-new-week]').addEventListener('click',()=>{
     trainingWeekSequence = nextTrainingWeek(trainingWeekSequence);
