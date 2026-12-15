@@ -149,7 +149,7 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme);
       const reading=l('#hill-reading'), height=l('#hill-height'), change=l('#hill-toggle-change');
       const values=()=>fields.evaluateAll(nodes=>nodes.map(el=>el.value));
-      const snapshot=()=>page.evaluate(()=>JSON.stringify([activeWork(),Object.entries(localStorage)]));
+      const snapshot=()=>page.evaluate(()=>JSON.stringify([activeWork(),Object.entries(sessionStorage)]));
       const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       const graph=l('#hill-show-solution'), compare=l('#hill-compare');
       assert.deepEqual(await page.evaluate(()=>storyData(activeWork())),[2,20]);

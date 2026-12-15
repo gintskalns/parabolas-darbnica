@@ -423,12 +423,15 @@ test('A teacher shares the displayed root set without sharing work', async t => 
     const old = await freshProfile(seeded);
     await old.evaluate(() => {
       const key = 'parabolas-darbnica.learning.v1.active';
-      const pointer = JSON.parse(localStorage.getItem(key));
+      const pointer = JSON.parse(sessionStorage.getItem(key));
       delete pointer.seed;
+      // Seed an existing device profile. A new navigation starts in temporary mode.
       localStorage.setItem(key,JSON.stringify(pointer));
     });
     await old.goto(home);
-    await old.reload();
+    old.once('dialog',dialog=>dialog.accept());
+    await Promise.all([old.waitForEvent('load'),old.locator('#session-device').check()]);
+    assert.ok(await old.locator('#session-device').isChecked());
     await verifyRecipient(await freshProfile(await copy(old)),'1',expected);
   });
 });
@@ -651,7 +654,7 @@ test('Public pages hide the opt-out control and respect the preference saved in 
     assert.equal(receipts.length,start+1,'One page view reaches the local receiver before opt-out');
     const about = page.getByRole('region',{name:'Par šo lapu'});
     const optOut = about.getByLabel('Neuzskaitīt šo pārlūku');
-    const remove = about.getByRole('button',{name:'Dzēst mācību datus šajā ierīcē'});
+    const remove = about.getByRole('button',{name:'Dzēst šīs nodarbības mācību datus'});
     assert.ok(await optOut.isHidden());
     assert.ok(await about.locator('#analytics-status').isHidden());
     await about.scrollIntoViewIfNeeded();

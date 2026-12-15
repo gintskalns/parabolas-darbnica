@@ -20,7 +20,7 @@
  * Days are local YYYY-MM-DD strings. order breaks ties within a day.
  */
 function learningProgress(events, {
-  today, intervals = [1, 7, 30], repeatThreshold = 2, advanceThreshold = 4, offers = []
+  today, intervals = [1, 7, 30], repeatThreshold = 2, advanceThreshold = 4, offers = [], reviews = []
 } = {}) {
   // Treat calendar dates as labels. Midnight UTC arithmetic avoids DST offsets.
   const dayMs = 86400000;
@@ -176,10 +176,16 @@ function learningProgress(events, {
     for (const item of items.slice(-30)) retained.add(item);
   }
 
-  function reviewSchedule(items) {
-    let anchor = null, lastReview = null, waiting = false;
-    let targets = [];
-    const decisions = items.filter(({row}) => row.completedDay || row.revealedDay)
+  function reviewSchedule(items, group) {
+    // A compact checkpoint covers decisions already processed, including those
+    // whose first attempt has since left the 30-variant window.
+    const saved = reviews.find(r=>groupKey(r)===groupKey(group));
+    let {anchor=null,lastReview=null,waiting=false,through=0} = saved ?? {};
+    const deadlines = () => intervals.map(n =>
+      new Date((dayNumber(anchor)+n)*dayMs).toISOString().slice(0,10));
+    let targets = anchor ? deadlines() : [];
+    const decisions = items.filter(({row,last}) => (row.completedDay || row.revealedDay) &&
+      (!saved || last.order>through))
       .sort((a,b) => byTime(a.last,b.last));
     for (const {last,row} of decisions) {
       const day = last.day;
@@ -187,8 +193,7 @@ function learningProgress(events, {
       if (!anchor && row.independent) {
         anchor = day;
         waiting = false;
-        targets = intervals.map(n =>
-          new Date((dayNumber(anchor)+n)*dayMs).toISOString().slice(0,10));
+        targets = deadlines();
       } else if (due && row.independent) {
         lastReview = day;
       } else if (due) {
@@ -273,7 +278,7 @@ function learningProgress(events, {
     const recent = eligible.slice(-5);
     const error = recurringError(recent);
     // Keep an earlier anchor even when its observation has left the display window.
-    const review = reviewSchedule(items);
+    const review = reviewSchedule(items,group);
     const counts = {immediate:0,selfCorrected:0,supported:0,revealed:0,viewedOnly:0,
       pending:0,unknown:0,completed:0,independent:0,eligible:eligible.length};
     for (const row of rows) {

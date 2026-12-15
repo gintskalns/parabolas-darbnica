@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync('index.html','utf8');
 const storage = new Map();
-const app = vm.createContext({learningPrefix:'trial.',localStorage:{
+const app = vm.createContext({learningPrefix:'trial.',learningStore:{
   getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)
 }});
 const run = code=>vm.runInContext(code,app);

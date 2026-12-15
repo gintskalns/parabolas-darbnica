@@ -366,7 +366,7 @@ test('PR #85 polynomial progress resumes in answer-only mode and preserves decim
       await answer.fill('13'); await answer.press('Enter');
     } else {
       // The exact set state stored by PR #85, before notebook fields existed.
-      await page.evaluate(() => localStorage.setItem('parabolas-darbnica.learning.v1.polynomial',JSON.stringify({
+      await page.evaluate(() => sessionStorage.setItem('parabolas-darbnica.learning.v1.polynomial',JSON.stringify({
         set:[0,1,2,3], slot:1, answers:['−6','13','',''], checked:[true,true,false,false],
         solved:[0,1], view:'answer', explorer:['1e0','0e0','2e0','1e0']
       })));

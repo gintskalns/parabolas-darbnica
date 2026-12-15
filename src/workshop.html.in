@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-FXqc0zBBSjg/3j1Ix+wib2LvfYd/3eYmRIg1/c6dGlg='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-fniBLRqWGrAiYHVo0Nw1ZgNjp7a81XGTvk0LXYdueHk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -545,6 +545,17 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 /* @include lessons/hyperbola-sketch.css */
 /* @include lessons/parabola-games.css */
 /* @include lessons/equation.css */
+#session-options { min-width:0; margin:0 0 16px; padding:8px 14px 12px; border:1px solid var(--border); border-radius:var(--radius-panel); background:var(--surface); }
+#session-options legend { font-weight:700; padding-inline:5px; }
+#session-options div { display:flex; flex-wrap:wrap; gap:4px 20px; align-items:center; }
+#session-options label { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; }
+#session-options input { width:1.15em; height:1.15em; accent-color:var(--accent); margin:0; }
+#session-options button { margin:0 0 0 auto; min-height:44px; }
+#session-options p { font-size:.875rem; margin:6px 0 0; color:var(--muted); }
+#session-options #session-warning { color:var(--error-text); }
+#session-warning:empty { display:none; }
+@media(max-width:600px) { #session-options button { margin-left:0; } }
+@media print { #session-options { display:none; } }
 /* @include skills/catalogue.css */
 .skill-difficulty { display:inline-block; font-size:1rem; font-weight:600; color:var(--accent-text); }
 summary .skill-difficulty { margin-inline-start:.6em; }
@@ -659,6 +670,16 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <p>Funkcijai y ir rezultāts pie izvēlētā x. Raksti y = un izteiksmi vai tikai izteiksmi. Ar daļu 2/x modelē apgrieztu sakarību, kur x ≠ 0.</p>
   </details>
 </form>
+<fieldset id="session-options" aria-describedby="session-info">
+  <legend>Kur glabāt darbu?</legend>
+  <div>
+    <label><input id="session-tab" type="radio" name="learning-place" autocomplete="off" checked> Tikai šī nodarbība</label>
+    <label><input id="session-device" type="radio" name="learning-place" autocomplete="off"> Saglabāt šajā ierīcē</label>
+    <button id="session-end" class="work-button" type="button">Beigt nodarbību</button>
+  </div>
+  <p id="session-info">Atbildes, piezīmes, uzdevumi un progress paliek šajā cilnē līdz nodarbības beigām. Izvēloties ierīci, atvērsies pārlūkā saglabātais darbs. To varēs atvērt arī citi šīs ierīces lietotāji. Pagaidu darbu nepārnes.</p>
+  <p id="session-warning" role="alert"></p>
+</fieldset>
 <section class="card application-card" id="week-explorer" hidden>
   <h2>Saliec Matīsa treniņu nedēļu</h2>
   <p data-week-laps></p>
@@ -1301,7 +1322,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </section>
   <details id="notebook" class="card notebook">
     <summary>Mani risinājumi</summary>
-    <p class="hint">Melnraksti un saglabātie mēģinājumi glabājas šīs ierīces pārlūkā.</p>
+    <p class="hint">Melnraksti un mēģinājumi glabājas atbilstoši izvēlei «Kur glabāt darbu?».</p>
     <label for="work-filter">Rādīt</label>
     <select id="work-filter"><option value="all">Visi</option><option value="errors">Ar kļūdām</option></select>
     <div id="work-list"></div>
@@ -1314,7 +1335,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <h3>Izmēģini klasē</h3>
   <p>Laukā «Ieraksti savu uzdevumu» ievadi <strong>x²&nbsp;=&nbsp;4</strong> un nospied «Rādīt risinājumu». Mēģini atrast abas saknes, atdali tās ar semikolu un nospied «Pārbaudīt saknes». Tad atver risinājuma soļus un salīdzini tos ar savu aprēķinu.</p>
   <h3>Tavs darbs un uzdevuma saite</h3>
-  <p>Melnraksti, saglabātie mēģinājumi un pieraksti glabājas šīs ierīces pārlūkā. Ja pēc vienādojuma atvēršanas nosūtīsi tā saiti klasesbiedram, viņš varēs atvērt to pašu vienādojumu. Tavas atbildes un pieraksti saitē nav iekļauti.</p>
+  <p>Lapas augšā izvēlies, vai darbu glabāt tikai šajā nodarbībā vai arī šajā ierīcē. Ja pēc vienādojuma atvēršanas nosūtīsi tā saiti klasesbiedram, viņš varēs atvērt to pašu vienādojumu. Tavas atbildes un pieraksti saitē nav iekļauti.</p>
   <button id="clear-work" class="work-button" type="button">Dzēst mācību datus šajā ierīcē</button>
   <p class="hint" id="clear-work-status" role="status"></p>
   <h3>Lietošanas statistika</h3>
@@ -4573,11 +4594,11 @@ function clearDiscriminantFeedback() {
   renderAnswerFeedback(discriminantFeedback,'idle');
   studentDiscriminant.removeAttribute('aria-invalid');
 }
-function showDiscriminantResult(work, focusInvalid = false) {
+function showDiscriminantResult(work, focusInvalid = false, submitted) {
   clearDiscriminantFeedback();
   if (!work.discriminantChecked) return;
-  const {message, invalid} = assessDiscriminant(currentExercise, work.discriminant, work.rootCount);
-  renderAnswerFeedback(discriminantFeedback, invalid !== undefined ? 'invalid' : message === 'Pareizi!' ? 'correct' : 'incorrect', message);
+  const {message, invalid, hasError} = submitted ?? assessDiscriminant(currentExercise, work.discriminant, work.rootCount);
+  renderAnswerFeedback(discriminantFeedback, invalid !== undefined ? 'invalid' : hasError ? 'incorrect' : 'correct', message);
   if (invalid === 'D') studentDiscriminant.setAttribute('aria-invalid', 'true');
   if (invalid && focusInvalid) (invalid === 'D' ? studentDiscriminant : discriminantForm.elements.rootCount[0]).focus();
 }
@@ -4587,8 +4608,11 @@ discriminantForm.addEventListener('input', () => {
 });
 discriminantForm.addEventListener('submit', event => {
   event.preventDefault();
-  updateDraft({discriminant:studentDiscriminant.value, rootCount:discriminantForm.elements.rootCount.value, discriminantChecked:true});
-  showDiscriminantResult(activeWork(), true);
+  const discriminant = studentDiscriminant.value, rootCount = discriminantForm.elements.rootCount.value;
+  const result = assessDiscriminant(currentExercise,discriminant,rootCount);
+  const progressRef = evidence.check(result,result.hints);
+  updateDraft({discriminant,rootCount,discriminantChecked:true,discriminantError:!!result.hasError,progressRef});
+  showDiscriminantResult(activeWork(),true,result);
 });
 
 const vertexPracticeForm = document.getElementById('vertex-practice-form');
@@ -4782,6 +4806,7 @@ function displayWork(work) {
   syncRootInput();
   notesBox.value = work.notes;
   practiceSolution.open = false;
+  practiceHint.open = false;
   displayWorkVerdict(work);
   workStatus.textContent = '';
   practiceXUnit = practiceYUnit = domain ? Math.max(2,Math.ceil((Math.sqrt(Math.abs(work.domain[1]))+Math.abs(work.domain[2]||0))/3.5)) : 1;
@@ -4978,17 +5003,24 @@ function assessDiscriminant(exercise, input, rootCount) {
   const correctD = checkedNumber(input,exercise.D);
   const correctCount = rootCount === '' ? null : Number(rootCount) === exercise.roots.length;
   const hasError = correctD === false || correctCount === false;
+  const steps = {
+    D:correctD === null ? (input.trim() ? 'invalid' : 'empty') : correctD ? 'correct' : 'incorrect',
+    count:correctCount === null ? 'empty' : correctCount ? 'correct' : 'incorrect'
+  };
+  const errors = {};
+  if (correctD===false) errors.D = 'discriminant';
+  if (correctCount===false) errors.count = 'root-count';
   if (correctD === null) {
     prompts.push(input.trim() ? 'Pārbaudi D vērtības pierakstu.' : 'Ievadi aprēķināto D vērtību.');
   }
   if (rootCount === '') prompts.push('Izvēlies dažādo reālo sakņu skaitu.');
-  if (prompts.length) return {message:prompts.join(' '), invalid:correctD === null ? 'D' : 'count', hasError};
+  if (prompts.length) return {steps,errors,message:prompts.join(' '), invalid:correctD === null ? 'D' : 'count', hasError};
 
   // Abus soļus salīdzinām ar pašreizējo vienādojumu neatkarīgi vienu no otra.
-  if (correctD && correctCount) return {message:'Pareizi!'};
-  if (correctD) return {hasError,message:'Diskriminants ir pareizs. Pārbaudi, ko tā zīme nozīmē sakņu skaitam.'};
-  if (correctCount) return {hasError,message:'Sakņu skaits ir pareizs. Pārbaudi b² un reizinājuma 4ac zīmi.'};
-  return {hasError,message:'Pārbaudi b² un reizinājuma 4ac zīmi. Pēc tam pēc diskriminanta zīmes nosaki sakņu skaitu.'};
+  if (correctD && correctCount) return {steps,errors,message:'Pareizi!'};
+  if (correctD) return {steps,errors,hints:Object.keys(errors),hasError,message:'Diskriminants ir pareizs. Pārbaudi, ko tā zīme nozīmē sakņu skaitam.'};
+  if (correctCount) return {steps,errors,hints:Object.keys(errors),hasError,message:'Sakņu skaits ir pareizs. Pārbaudi b² un reizinājuma 4ac zīmi.'};
+  return {steps,errors,hints:Object.keys(errors),hasError,message:'Pārbaudi b² un reizinājuma 4ac zīmi. Pēc tam pēc diskriminanta zīmes nosaki sakņu skaitu.'};
 }
 function assessVertex(exercise, x, y) {
   const coordinates = exercise.exactVertex ?? decimalVertex(exercise).map(n => parseDecimal(String(n)));
@@ -5115,7 +5147,7 @@ function assessAnswer(roots, answer, none, equals = practiceNumberEquals,
 // PRACTICE_ANSWERS_END
 
 // Katram mēģinājumam ir atsevišķs ieraksts. Aktīvā norāde glabā arī pēdējo mācību skatu.
-const learningPrefix = 'parabolas-darbnica.learning.v1.';
+// @include skills/learning-session.js
 const activeKey = learningPrefix + 'active';
 const recordLimit = 200;
 const records = new Map();
@@ -5409,6 +5441,7 @@ function blankWork(values) {
   if (batchId) task.batchId = batchId;
   if (storyKey(task)) task.variantV1 = values.length>1 ? values.slice(1) : lessonStream(values[0],storyPools[values[0]]).current();
   if (task.running==='week') task.weekVariant = values[1] ?? trainingWeekSequence.recent.at(-1);
+  if (task.coefficients) task.rootLevel = rootsSeries.level;
   return {kind:'draft', ...task, notes:'', answer:'', noRoots:false, status:'idle', ...emptyExtras, time:Date.now()};
 }
 function started(work) {
@@ -5442,7 +5475,7 @@ function currentAnswerHasError(work) {
   if (!work.vertexChecked && !work.discriminantChecked) return false;
   const exercise = exerciseForWork(work);
   return !!((work.vertexChecked && assessVertex(exercise,work.vertexX,work.vertexY).hasError) ||
-    (work.discriminantChecked && assessDiscriminant(exercise,work.discriminant,work.rootCount).hasError));
+    (work.discriminantChecked && (work.discriminantError ?? assessDiscriminant(exercise,work.discriminant,work.rootCount).hasError)));
 }
 function parseStored(text, limit) {
   if (typeof text !== 'string' || text.length > limit) return null;
@@ -5552,6 +5585,13 @@ function readRecord(text) {
     extras.quadrants = ['I un III','II un IV'].includes(r.quadrants) ? r.quadrants : '';
     extras.quadrantsChecked = r.quadrantsChecked === true;
   }
+  if (c && [1,2,3].includes(r.rootLevel)) extras.rootLevel = r.rootLevel;
+  if (typeof r.progressRef==='string' && /^(quadratic\.discriminant|running\.week|rational\.tile):[a-z1-3]+:1:[0-9e/+-]+$/.test(r.progressRef)) {
+    extras.progressRef = r.progressRef;
+  } else if (r.kind==='saved' && (r.tile || r.running==='week' || r.discriminantChecked)) {
+    // Older snapshots never establish whether assistance preceded an answer.
+    extras.progressRef = 'legacy';
+  }
   return {kind:r.kind, ...((r.symmetry || r.domain) && /^[0-9a-f]{32}$/.test(r.batchId) ? {batchId:r.batchId} : {}), ...(r.variantV1 ? {variantV1:r.variantV1} : {}), ...(r.running ? {running:r.running,predicted:r.predicted,...(r.running==='week' ? {weekVariant:trainingWeek(r.weekVariant).id} : {}),...(r.running==='climb' ? {checkpointChecked:r.checkpointChecked===true} : {})} : r.tile ? {tile:true,limitAnswer:r.limitAnswer ?? ''} : r.trip ? {trip:true,limitAnswer:r.limitAnswer,limitChecked:r.limitChecked} : r.printer ? {printer:true, limitAnswer:r.limitAnswer} : r.polynomial ? {polynomial:r.polynomial, mode:r.mode} : r.symmetry ? {symmetry:r.symmetry,signs:r.signs} : r.domain ? {domain:r.domain,excluded:r.excluded} : r.power ? {power:r.power,values:r.values} : r.point ? {point:r.point} : {coefficients:c}), ...(r.own ? {own:true} : {}), hadErrors:r.hadErrors === true, notes:r.notes, answer:r.answer, noRoots:r.noRoots, status:r.status, ...extras, time:r.time};
 }
 // PRACTICE_RECORDS_END
@@ -5575,7 +5615,7 @@ function loadNotebook() {
   let pointer;
   let restoreRootAttempt = true;
   try {
-    pointer = parseStored(localStorage.getItem(activeKey), 2048);
+    pointer = parseStored(learningStore.getItem(activeKey), 2048);
     trainingWeekSequence = readTrainingWeekSequence(pointer?.trainingWeek);
     if (validSet(pointer?.set)) {
       // A set written before levels existed belongs to the original generator.
@@ -5605,15 +5645,15 @@ function loadNotebook() {
         new Set(set.map(equationKey)).size===4 && set.some(([k])=>k>0) && set.some(([k])=>k<0)) powerSeries.set = set;
     mergeSetProgress(pointer);
     if (typeof pointer?.id === 'string' && /^[0-9a-f]{32}$/.test(pointer.id)) {
-      const current = readRecord(localStorage.getItem(learningPrefix + pointer.id));
+      const current = readRecord(learningStore.getItem(learningPrefix + pointer.id));
       if (current) { records.set(pointer.id, current); storedIds.add(pointer.id); }
     }
-    for (let i = 0; i < localStorage.length && records.size < recordLimit; i++) {
-      const key = localStorage.key(i);
+    for (let i = 0; i < learningStore.length && records.size < recordLimit; i++) {
+      const key = learningStore.key(i);
       if (!key?.startsWith(learningPrefix)) continue;
       const id = key.slice(learningPrefix.length);
       if (storedIds.has(id) || !/^[0-9a-f]{32}$/.test(id)) continue;
-      const work = readRecord(localStorage.getItem(key));
+      const work = readRecord(learningStore.getItem(key));
       if (work) { records.set(id, work); storedIds.add(id); }
     }
   } catch {
@@ -5645,12 +5685,12 @@ function persistWork() {
       if (!storedIds.has(id) && storedIds.size - pendingRemovals.size >= recordLimit) {
         throw new RangeError('notebook full');
       }
-      localStorage.setItem(learningPrefix + id, JSON.stringify(records.get(id)));
+      learningStore.setItem(learningPrefix + id, JSON.stringify(records.get(id)));
       storedIds.add(id);
       pendingWrites.delete(id);
     }
-    mergeSetProgress(parseStored(localStorage.getItem(activeKey), 2048));
-    localStorage.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, lastRoots:rootsSeries.lastId, lastPrinter:printerSeries.lastId, lastTrip:tripSeries.lastId, lastTile:tileSeries.lastId, lastPoint:pointSeries.lastId,
+    mergeSetProgress(parseStored(learningStore.getItem(activeKey), 2048));
+    learningStore.setItem(activeKey, JSON.stringify({id:activeId, mode:practiceMode, lastRoots:rootsSeries.lastId, lastPrinter:printerSeries.lastId, lastTrip:tripSeries.lastId, lastTile:tileSeries.lastId, lastPoint:pointSeries.lastId,
       trainingWeek:trainingWeekSequence, lastWeek:activeWork().running==='week' ? activeId : runningSeries.week.lastId,
       level:rootsSeries.level, seed:rootsSeries.seed, set:rootsSeries.set, solved:[...rootsSeries.solved], pointSet:pointSeries.set, pointSolved:[...pointSeries.solved],
       powerSet:powerSeries.set, powerSolved:[...powerSeries.solved], lastPower:powerSeries.lastId,
@@ -5660,7 +5700,7 @@ function persistWork() {
       domainSet:domainSeries.set, domainSolved:[...domainSeries.solved], lastDomain:domainSeries.lastId}));
     renderSetProgress();
     for (const id of pendingRemovals) {
-      localStorage.removeItem(learningPrefix + id);
+      learningStore.removeItem(learningPrefix + id);
       storedIds.delete(id);
       pendingRemovals.delete(id);
     }
@@ -5686,7 +5726,12 @@ function switchPracticeMode(mode) {
   switchPracticeSeries(workshop.dataset.family);
   if (practiceMode !== mode) {
     practiceMode = mode;
-    displayWorkVerdict(activeWork());
+    const work = activeWork();
+    displayWorkVerdict(work);
+    // Switching out of answer-only can expose a previously withheld area hint.
+    if (mode==='practice' && work.tile && work.status==='incorrect' && work.progressRef && work.progressRef!=='legacy') {
+      evidence.help('hint',work,'side');
+    }
   }
   chooseView(mode);
   if (!storedIds.has(activeId)) pendingWrites.add(activeId);
@@ -5916,14 +5961,13 @@ function resetNotebook() {
   renderNotebook();
 }
 function clearLearningData() {
-  if (!window.confirm('Dzēst visus melnrakstus un saglabātos mēģinājumus šīs ierīces pārlūkā?')) return;
+  const scope = learningStore.device ? 'šīs ierīces pārlūkā' : 'šajā nodarbībā';
+  if (!window.confirm('Dzēst visus mācību datus, arī progresu un piezīmes, '+scope+'?')) return;
   resetNotebook();
+  confirmedSolutions.clear();
+  evidence.reset();
   try {
-    for (let i = localStorage.length - 1; i >= 0; i--) {
-      const key = localStorage.key(i);
-      if (key !== activeKey && key?.startsWith(learningPrefix)) localStorage.removeItem(key);
-    }
-    localStorage.removeItem(activeKey);
+    learningStore.erase();
     storageWarning.textContent = '';
     document.getElementById('clear-work-status').textContent = 'Mācību dati dzēsti.';
   } catch {
@@ -5934,6 +5978,7 @@ notebook.addEventListener('toggle', renderNotebook);
 workFilter.addEventListener('change', renderNotebook);
 // Citas cilnes mēģinājumi parādās sarakstā. Paralēli iesākts labojums paliek atsevišķs.
 window.addEventListener('storage', event => {
+  if (!learningStore.device || event.storageArea !== localStorage) return;
   if (event.key === null || (event.key === activeKey && event.newValue === null)) {
     resetNotebook();
     storageWarning.textContent = '';
@@ -6142,6 +6187,8 @@ showPowerPoints.addEventListener('change',drawPowerExercise);
 practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include lessons/equation.js
 // @include skills/practice-skills.js
+// @include skills/learning-progress.js
+// @include skills/learning-evidence.js
 // @include skills/practice-navigation.js
 // @include skills/catalogue.js
 // @include lessons/equation-view.js

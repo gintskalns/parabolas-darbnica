@@ -109,7 +109,7 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
       await session.detach();
     }
   }
-  const stored=()=>page.evaluate(()=>JSON.stringify(localStorage));
+  const stored=()=>page.evaluate(()=>JSON.stringify(sessionStorage));
   const draftBeforeDrag=await stored();
   await checkSpeed(10,'6:00');
   await drag(12,'mouse'); await checkSpeed(12,'5:00');
@@ -247,7 +247,7 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   assert.equal(await hints.count(),2);
   assert.ok(await hints.first().isVisible() && await hints.last().isVisible());
 
-  const savedState = () => page.evaluate(()=>JSON.stringify(localStorage));
+  const savedState = () => page.evaluate(()=>JSON.stringify(sessionStorage));
   const beforeHelp = await savedState();
   const helps = reserve.locator('details.run-help');
   const workedExamples = [/x − 6 = 0.*0, 3 un 6 km/,/0 < x < 3.*3 < x < 6.*galapunktus neiekļauj/,/12 − 1 = 11 min.*24 − [(]−1[)] = 25 min/s];
@@ -474,7 +474,7 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   await save.click();
   await page.locator('#show-explorer').click();
   assert.ok(await page.locator('#week-explorer').isVisible());
-  const stored = ()=>page.evaluate(()=>JSON.stringify(localStorage));
+  const stored = ()=>page.evaluate(()=>JSON.stringify(sessionStorage));
   const before = await stored();
   if (width===375) await points.nth(0).tap(); else await points.nth(0).click();
   assert.match(await plot.locator('figcaption').innerText(),/A apļi: 3 · B apļi: 0/);
@@ -500,9 +500,9 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
 
   // The earlier app saved this exact record without a variant ID.
   await page.evaluate(()=>{
-    const key = learningPrefix+activeId, legacy = JSON.parse(localStorage.getItem(key));
+    const key = learningPrefix+activeId, legacy = JSON.parse(sessionStorage.getItem(key));
     delete legacy.weekVariant;
-    localStorage.setItem(key,JSON.stringify(legacy));
+    sessionStorage.setItem(key,JSON.stringify(legacy));
   });
   const catalog = await page.evaluate(()=>{
     const layouts = trainingWeeks.map(week=>JSON.stringify([week.days,week.goal,week.lapKm,week.climbA,week.climbB]));
@@ -541,7 +541,7 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
     if (i===1) t.diagnostic('Second issued week: '+JSON.stringify(week));
     if (i===catalog.count-1 || i===catalog.count) {
       await fields.first().fill(String(week.sunday.km));
-      const pointer = await page.evaluate(()=>JSON.parse(localStorage.getItem(activeKey)).trainingWeek);
+      const pointer = await page.evaluate(()=>JSON.parse(sessionStorage.getItem(activeKey)).trainingWeek);
       await page.reload();
       assert.equal((await activeWeek()).id,week.id);
       assert.equal(await fields.first().inputValue(),String(week.sunday.km));

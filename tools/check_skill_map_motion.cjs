@@ -61,7 +61,7 @@ for (const width of [375,1200]) for (const colorScheme of ['light','dark']) {
     assert.equal(await el('label[for="poly-answer"]').innerText(),'Cik ir f(−2)?');
     await el('#poly-answer').fill('−6');
     await press('Enter');
-    const savedSet = () => page.evaluate(()=>JSON.parse(localStorage.getItem(learningPrefix+'polynomial')).sets.value);
+    const savedSet = () => page.evaluate(()=>JSON.parse(sessionStorage.getItem(learningPrefix+'polynomial')).sets.value);
     const originalSet = await savedSet();
     assert.equal(originalSet.set.length,4);
     const checkWork = async () => {

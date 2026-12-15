@@ -102,7 +102,7 @@ const polynomialExercise = (() => {
    const group = stored[k] = {...sets[k],version:1};
    for (const field of ['set','previous','used']) if (group[field]) group[field] = group[field].map(id=>keyOf(k,id));
   }
-  try { localStorage.setItem(learningPrefix + 'polynomial', JSON.stringify({kind, sets:stored})); }
+  try { learningStore.setItem(learningPrefix + 'polynomial', JSON.stringify({kind, sets:stored})); }
   catch { storageWarning.textContent = 'Neizdevās saglabāt polinoma vingrinājumus šajā pārlūkā.'; }
  }
  function restoreSet(s, catalogueSize, k) {
@@ -128,7 +128,7 @@ const polynomialExercise = (() => {
  }
  function load() {
   try {
-   const s = parseStored(localStorage.getItem(learningPrefix + 'polynomial'), 32768);
+   const s = parseStored(learningStore.getItem(learningPrefix + 'polynomial'), 32768);
    if (!s) return;
    kind = Object.hasOwn(catalogues,s.kind) ? s.kind : 'value';
    // PR #90 stored the active set at the top level and the second one under "other".
