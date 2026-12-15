@@ -59,6 +59,25 @@ test('Only show a numeric example when both values differ from every root', () =
   for (const answer of ['1; 2','2; 1','1,0; 2,00']) assert.equal(check(answer).status,'correct');
 });
 
+test('Worked roots, discriminant and vertex differ across both pools and generated level 3 sets', () => {
+  const cases = vm.runInContext('[...simplerPools[1],...simplerPools[2]].map(item=>item.equation)',context);
+  for (let seed=0;seed<100;seed++) cases.push(...context.rootSetFromSeed(3,seed));
+  for (const coefficients of cases) {
+    const [a,b,c] = coefficients;
+    const ref = context.rootReferenceExample(exercise(coefficients));
+    const {left,right,x,y,d} = ref;
+    for (const root of [left,right]) {
+      assert.ok(Math.abs(a*root*root+b*root+c)>1e-8);
+      assert.equal(2*root*root-ref.b*root+ref.c,0);
+    }
+    assert.ok(Math.abs(b*b-4*a*c-d)>1e-8);
+    assert.ok(Math.abs(2*a*x+b)>1e-8 || Math.abs(a*x*x+b*x+c-y)>1e-8);
+    assert.equal(d,ref.b**2-8*ref.c);
+    assert.equal(x,ref.b/4);
+    assert.equal(y,2*x*x-ref.b*x+ref.c);
+  }
+});
+
 test('A comma between two answers suggests a safe semicolon list', () => {
   for (const task of [two, exercise([1, -4, 3])]) {
     for (const answer of ['1,2', '1, 2']) {

@@ -335,7 +335,19 @@ function practiceCases(edited) {
         grade(); expect(q('#practice-feedback').dataset.state==='correct','no roots');
       }
     }
+    const card=q('#practice-hint'), worked=q('#root-worked-example');
+    card.open=true;
+    for (const [level,seed] of [[1,8],[2,112]]) {
+      const row=rootSetFromSeed(level,seed)[2];
+      const [a,b,c]=row;
+      expect([2,4].every(x=>a*x*x+b*x+c===0),'collision fixture');
+      startExercise(row);
+      expect(card.open && worked.textContent.includes('V(7; −8)'),'unsafe worked roots');
+      expect(!worked.textContent.includes('V(3; −2)'),'stale reference');
+      cycle('#practice-answer',['2;4'],'5;9','#practice-feedback',grade);
+    }
     startExercise([1,-8,15]);
+    expect(card.open && worked.textContent.includes('V(3; −2)'),'refresh open reference');
     expect(!q('#practice-help').textContent.includes('3; 5'),'unsafe example');
     cycle('#practice-answer',['3; 5'],'1;2','#practice-feedback',grade);
   });

@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-pSa1ANrubPoSA4cYlsBH12aHTK00HVW2fG3DDae9AQs='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-V5RnFip8l+6/QB9hn4xZfZP2nN4Ee11MU55StHNlCjA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -2194,12 +2194,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
         <li>Pārbaudi katru atrasto x, ievietojot to sākotnējā vienādojumā. Jāiegūst 0.</li>
       </ol>
       <p>Virsotne V(xᵥ;&nbsp;yᵥ). Aprēķini <math displaystyle="true"><msub><mi>x</mi><mi>v</mi></msub><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>, tad ievieto šo x vērtību funkcijā, lai iegūtu yᵥ&nbsp;=&nbsp;f(xᵥ).</p>
-      <p><strong>Piemērs.</strong> Atrodi funkcijas f(x) = 2x² − 12x + 16 saknes un virsotni.</p>
-      <ol>
-        <li>Koeficienti ir a = 2, b = −12 un c = 16. Tātad D = (−12)² − 4 · 2 · 16 = 144 − 128 = 16.</li>
-        <li>Aprēķini √16 = 4. Ņemot mīnusa zīmi, iegūsti (12 − 4) / 4 = 2. Ņemot plusa zīmi, iegūsti (12 + 4) / 4 = 4. Tās ir abas saknes.</li>
-        <li>Virsotnes x koordināta ir −(−12) / (2 · 2) = 3. Ievietojot 3 formulā, iegūsti f(3) = 2 · 9 − 36 + 16 = −2. Virsotne ir V(3; −2).</li>
-      </ol>
+      <div id="root-worked-example"></div>
     </details>
   </div>
   <div class="card practice-card">
@@ -7585,6 +7580,28 @@ function displayWork(work) {
   syncPracticeSolution();
 }
 
+function refreshRootReference(exercise) {
+  const host = document.getElementById('root-worked-example');
+  const example = rootReferenceExample(exercise);
+  if (!example) { host.replaceChildren(); return; }
+  // b is the magnitude of the negative linear coefficient.
+  const {left,right,x,y,b,c,d} = example, r = Math.sqrt(d);
+  const title = document.createElement('p'), label = document.createElement('strong');
+  label.textContent = 'Piemērs.';
+  title.append(label, ` Atrodi funkcijas f(x) = 2x² − ${b}x + ${c} saknes un virsotni.`);
+  const steps = document.createElement('ol');
+  for (const line of [
+    `Koeficienti ir a = 2, b = −${b} un c = ${c}. Tātad D = (−${b})² − 4 · 2 · ${c} = ${b*b} − ${8*c} = ${d}.`,
+    `Aprēķini √${d} = ${r}. Ņemot mīnusa zīmi, iegūsti (${b} − ${r}) / 4 = ${left}. Ņemot plusa zīmi, iegūsti (${b} + ${r}) / 4 = ${right}. Tās ir abas saknes.`,
+    `Virsotnes x koordināta ir −(−${b}) / (2 · 2) = ${x}. Ievietojot ${x} formulā, iegūsti f(${x}) = 2 · ${x*x} − ${b*x} + ${c} = −${-y}. Virsotne ir V(${x}; −${-y}).`
+  ]) {
+    const item = document.createElement('li');
+    item.textContent = line;
+    steps.append(item);
+  }
+  host.replaceChildren(title,steps);
+}
+
 function practiceGuide(work) {
   const panel = document.getElementById('practice-form');
   const put = (task, symbols)=>guideBefore(panel,task,practiceMode==='practice' ? symbols : null);
@@ -7622,6 +7639,7 @@ function practiceGuide(work) {
   const square = workedDecimal(decimalMultiply(currentExercise.coefficients[1],currentExercise.coefficients[1]));
   const count = currentExercise.sign<0?'nav reālu sakņu':currentExercise.sign===0?'ir viena divkārša sakne':'ir divas dažādas reālas saknes';
   // Avoid reusing the active discriminant or a root in the worked example.
+  refreshRootReference(currentExercise);
   const exampleRoots = currentExercise.exactRoots ?? currentExercise.roots;
   const useNegativeExample = currentExercise.sign===0 || safeRootExample(exampleRoots,'−3; −3')==='x₁; x₂';
   guideBefore(discriminantForm,'Aprēķini D vienādojumam '+eq+' = 0 un atzīmē dažādo reālo sakņu skaitu.',
@@ -7783,6 +7801,21 @@ function safeRootExample(roots, candidate, equals = practiceNumberEquals) {
     if (values.length===2 && !roots.some(matches)) return candidate;
   } catch { /* Unknown notation is not a safe numeric example. */ }
   return symbols;
+}
+// Build 2(x − left)(x − right) from small integers. The five pairs are
+// disjoint and have distinct discriminants and vertices, so at most four
+// can conflict with two roots, one discriminant and one ordered vertex.
+function rootReferenceExample(exercise) {
+  const roots = exercise.exactRoots ?? exercise.roots;
+  const vertex = exercise.exactVertex ?? decimalVertex(exercise).map(n=>parseDecimal(String(n)));
+  for (const [left,right] of [[2,4],[5,9],[6,12],[7,15],[8,18]]) {
+    const x = (left+right)/2, y = 2*(x-left)*(x-right);
+    const b = 2*(left+right), c = 2*left*right, d = b*b-8*c;
+    if (checkedNumber(String(d),exercise.D)) continue;
+    if (checkedNumber(String(x),vertex[0]) && checkedNumber(String(y),vertex[1])) continue;
+    if (safeRootExample(roots,left+'; '+right)==='x₁; x₂') continue;
+    return {left,right,x,y,b,c,d};
+  }
 }
 function commaSeparatedPair(answer, parseRoot) {
   // A list separator can sit next to a decimal comma. Both sides must be valid numbers.

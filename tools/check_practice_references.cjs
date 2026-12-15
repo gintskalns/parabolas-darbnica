@@ -89,6 +89,9 @@ for (const width of [375,1200]) test('Practice reference cards at '+width+' px',
     await el('#poly-value-form button[type=submit]').click();
     assert.equal(await polyFeedback.innerText(),'Pareizi!');
   }
+  await checkReference('saknes un virsotne',[/784 − 720 = 64/,/\(28 − 8\) \/ 4 = 5.*\(28 \+ 8\) \/ 4 = 9/,/V\(7; −8\)/],answer,mainFeedback,el('#practice-hint'));
+  // Keep the original arithmetic on a target with neither root in common.
+  await page.evaluate(()=>startExercise([1,-8,15]));
   await checkReference('saknes un virsotne',[/144 − 128 = 16/,/\(12 − 4\) \/ 4 = 2.*\(12 \+ 4\) \/ 4 = 4/,/V\(3; −2\)/],answer,mainFeedback,el('#practice-hint'));
   await skill('hyperbola.coefficient');
   assert.match(await el('#practice-scale').innerText(),/\(2; −3\)/);
