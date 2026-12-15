@@ -295,10 +295,11 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       await submit();
       assert.equal(await status.innerText(),'Pareizi!');
       assert.equal(await l('#hill-why').innerText(),'Matīss uzkāpa 9 m un pēc tam noskrēja 25 m lejup. 9 − 25 = −16 m. Tāpēc finišs ir 16 m zemāk par startu.');
-      const questions=l('[data-finish] details');
+      const questions=l('[data-finish] > details');
       assert.equal(await questions.count(),5);
       assert.equal(await l('[data-finish] details[open]').count(),0);
-      assert.equal(await questions.last().locator('summary').innerText(),'Interesanti fakti');
+      const facts=l('#spartathlon-facts > summary');
+      assert.equal(await facts.innerText(),'Interesanti fakti');
       const state=await snapshot(), ticks=await l('#hill-axes').textContent();
       await change.press('Enter');
       assert.equal(await change.innerText(),'Paslēpt augstuma izmaiņu');
@@ -315,6 +316,20 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
         if (i===1) await capture('reverse','[data-finish]');
         await summary.press('Enter');
       }
+      await facts.press('Enter');
+      const topics=l('#spartathlon-facts details');
+      assert.equal(await topics.count(),5);
+      for (const topic of await topics.all()) {
+        await topic.locator('summary').press('Enter');
+        await fits();
+      }
+      const winners=topics.first().locator('time');
+      assert.deepEqual(await winners.allTextContents(),['22:29:29','26:53:40','21:57:36','25:24:25']);
+      const archive=topics.last();
+      assert.equal(await archive.locator('dt').count(),15);
+      assert.equal(await archive.locator('time').count(),36);
+      assert.equal(new Set(await archive.locator('dd span').allTextContents()).size,18);
+      await capture('spartathlon','#spartathlon-facts');
       assert.equal(await snapshot(),state);
       assert.deepEqual(await values(),['1,5','309','9','25','-16','0,6']);
       await l('#hill-compare').click();
@@ -325,11 +340,16 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       assert.equal(await status.innerText(),'Pareizi!');
       await fields.first().fill('1.5');
       assert.ok(await l('[data-finish]').isHidden());
+      assert.equal(await l('#spartathlon-facts details[open]').count(),0);
       assert.ok(await change.isHidden());
       assert.doesNotMatch(await reading.innerText(),/D\+ =/);
       assert.equal(await status.innerText(),'Atbilde mainīta. Pārbaudi vēlreiz.');
       await submit();
       assert.equal(await status.innerText(),'Pareizi!');
+      await facts.press('Enter');
+      await archive.locator('summary').tap();
+      assert.ok(await archive.getByText('34:02:19').isVisible());
+      assert.ok(await archive.getByText('29:39:57').isVisible());
       await page.locator('#show-answer-only').click();
       assert.ok(await l('#hill-help').isHidden());
       assert.ok(await l('#hill-net-help').isHidden());

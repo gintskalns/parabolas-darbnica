@@ -37,7 +37,6 @@
     <input id="pace-speed" type="range" min="6" max="18" step="0.1" value="10">
     <figcaption data-reading></figcaption>
   </figure>
-  <p data-finish hidden>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p>
   <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
   <span role="status" data-saved></span>
 </section>
@@ -143,7 +142,6 @@
     <details><summary>Kāpēc slīpumam izmantojam attālumu līdz virsotnei, nevis visus 4 km?</summary>
       <p id="hill-slope"></p>
     </details>
-    <details><summary>Interesanti fakti</summary><p>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p></details>
   </div>
   <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
   <span role="status" data-saved></span>
@@ -240,3 +238,150 @@
   </form>
   <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button><span data-saved role="status"></span>
 </section>
+<details id="spartathlon-facts" hidden>
+  <summary>Interesanti fakti</summary>
+  <div class="race-story">
+    <h4>Spartatlons no Atēnām līdz Spartai</h4>
+    <p>Matīss Vecvagaris 2021. gadā finišēja par <strong>10 h 14 min 13 s</strong> ātrāk nekā 2014. gadā.</p>
+    <dl class="race-pace">
+      <div><dt>2014. gads</dt><dd><strong>35:03:54</strong> 245,3 km<br>8:35 min/km</dd></div>
+      <div><dt>2021. gads</dt><dd><strong>24:49:41</strong> 246 km<br>6:03 min/km</dd></div>
+    </dl>
+    <p>Finiša laiku lasa stundās, minūtēs un sekundēs. Lai iegūtu vidējo tempu, visu laiku, ieskaitot pieturas, izdala ar kilometru skaitu. Piemēram, 8:35 min/km nozīmē vidēji 8 minūtes un 35 sekundes kilometrā.</p>
+    <p class="race-source"><a href="https://statistik.d-u-v.org/getresultperson.php?runner=240985" target="_blank" rel="noopener noreferrer">Matīsa laiki un distances DUV datubāzē</a></p>
+    <details>
+      <summary>Kas uzvarēja 2014. un 2021. gadā?</summary>
+      <dl class="race-results">
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2014/" target="_blank" rel="noopener noreferrer" aria-label="2014. gada Spartatlona rezultāti">2014</a></dt>
+          <dd><span><small>Vīrieši</small> Ivan Cudin (Itālija)</span> <time datetime="PT22H29M29S">22:29:29</time></dd>
+          <dd><span><small>Sievietes</small> Szilvia Lubics (Ungārija)</span> <time datetime="PT26H53M40S">26:53:40</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2021/" target="_blank" rel="noopener noreferrer" aria-label="2021. gada Spartatlona rezultāti">2021</a></dt>
+          <dd><span><small>Vīrieši</small> Fotis Zisimopoulos (Grieķija)</span> <time datetime="PT21H57M36S">21:57:36</time></dd>
+          <dd><span><small>Sievietes</small> Diāna Džaviza (Latvija)</span> <time datetime="PT25H24M25S">25:24:25</time></dd>
+        </div>
+      </dl>
+      <p>2021. gadā Diāna Džaviza bija pirmā starp sievietēm un septītā kopvērtējumā. Matīss Vecvagaris kopvērtējumā ieguva piekto vietu.</p>
+    </details>
+    <details>
+      <summary>Kā radās Spartatlons?</summary>
+      <p>Grieķu vēsturnieks Hērodots rakstīja, ka pirms Maratonas kaujas 490. gadā p. m. ē. atēnieši sūtīja ziņnesi Feidipīdu uz Spartu lūgt palīdzību. Pēc Hērodota stāstītā, viņš tur nokļuva jau nākamajā dienā.</p>
+      <p>Vai cilvēks tiešām var tik ātri veikt šo ceļu? 1982. gadā britu virsnieks Džons Fodens ar biedriem to izmēģināja pats. Viņš sasniedza Spartu 36 stundās.</p>
+      <p>Pirmais starptautiskais Spartatlons notika <strong>1983. gadā</strong>. Mūsdienās aptuveni 246 km garais ceļš līdz karaļa Leonīda statujai Spartā jāveic 36 stundās.</p>
+      <p class="race-source"><a href="https://www.spartathlon.gr/en/historical-info-eng/" target="_blank" rel="noopener noreferrer">Rīkotāju stāsts par skrējiena pirmsākumiem</a></p>
+    </details>
+    <details>
+      <summary>Kā skrējēji piesakās?</summary>
+      <p><strong>2026. gadā</strong> pieteikties varēja pieredzējuši skrējēji, kas vecāki par 18 gadiem. Katram gadam jāpārbauda attiecīgā skrējiena nolikums.</p>
+      <ol>
+        <li><strong>Kvalifikācija.</strong> Skrējējam bija jāizpilda vismaz viena prasība oficiālās sacensībās. Piemēram, 12 stundu skrējienā vīriešiem bija jāpieveic vismaz 120 km, sievietēm vismaz 110 km.</li>
+        <li><strong>Pieteikums.</strong> No 25. janvāra līdz 25. februārim skrējējs savā profilā aizpildīja pieteikumu un pievienoja dokumentu ar saiti uz publicēto rezultātu.</li>
+        <li><strong>Vietu sadale.</strong> Ja prasības izpildīja vairāk nekā 400 pretendentu, daļa vietu pienācās automātiski, piemēram, iepriekšējā gada uzvarētājiem. Pārējās vietas un secību gaidītāju sarakstā noteica izlozē.</li>
+        <li><strong>Dalības apstiprināšana.</strong> Pēc uzaicinājuma skrējējs iesniedza dalības anketu, fotogrāfiju un nepieciešamos dokumentus, kā arī samaksāja dalības maksu.</li>
+      </ol>
+      <p class="race-source"><a href="https://www.spartathlon.gr/en/terms-of-participation-2026/" target="_blank" rel="noopener noreferrer">2026. gada nolikums</a> un <a href="https://www.spartathlon.gr/en/home/" target="_blank" rel="noopener noreferrer">aktuālā informācija rīkotāju vietnē</a></p>
+    </details>
+    <details>
+      <summary>Cik ilgi Latvija piedalās Spartatlonā?</summary>
+      <p><strong>1995. gadā</strong> Aleksandrs Orlovs kļuva par pirmo Latvijas skrējēju, kurš startēja un finišēja Spartatlonā. 1996. un 1997. gadā finišu sasniedza Anatolijs Zibikovs.</p>
+      <p>Līdz 2026. gada skrējienam kopš pirmā starta bija pagājis <strong>31 gads</strong>. Latvijas skrējēji piedalījās <strong>15 sacensībās</strong>. Pēc pārtraukuma viņi atgriezās 2014. gadā un kopš tā laika startējuši katrā notikušajā Spartatlonā. 2020. gadā sacensības atcēla.</p>
+      <ul>
+        <li>2014. gadā Marta Zumberga bija pirmā Latvijas skrējēja, kura startēja Spartatlonā. Pirmā latviete, kura sasniedza finišu, bija Sigita Vāce (tagad Vāce-Vecvagare) 2019. gadā.</li>
+        <li>Diāna Džaviza uzvarēja sieviešu konkurencē 2021. un 2022. gadā. Otrajā reizē viņa finišēja par 20 min 44 s ātrāk.</li>
+        <li>2026. gadā pirmoreiz finišēja divas Latvijas skrējējas. Inga Kalēja ieguva 8. vietu sieviešu konkurencē, Sigita Vāce-Vecvagare ieguva 19. vietu. Laimonis Skadiņš finišēja jau astoto reizi.</li>
+      </ul>
+      <p class="race-source">LSM par <a href="https://www.lsm.lv/raksts/dzive--stils/tautas-sports/spartatlona-pec-17-gadiem-atgriezas-latvijas-ultramaratonisti.a98816/" target="_blank" rel="noopener noreferrer">pirmajiem Latvijas dalībniekiem</a>, <a href="https://www.lsm.lv/raksts/dzive-stils/tautas-sports/02.10.2025-skadins-no-babites-puses-septito-reizi-pieveic-246-kilometru-spartatlonu-griekija-tautas-sporta-apskats.a616655/" target="_blank" rel="noopener noreferrer">Latvijas dalību kopš 2014. gada</a> un <a href="https://www.lsm.lv/raksts/sports/tautas-sports/02.10.2026-reportaza-latviete-izcina-8-vietu-griekijas-vesturiskaja-spartatlona.a665572/" target="_blank" rel="noopener noreferrer">2026. gada finišiem</a>.</p>
+    </details>
+    <details>
+      <summary>Latvijas skrējēju finiša laiki pa gadiem</summary>
+      <p>No 1995. līdz 2026. gadam <strong>18 Latvijas skrējēji</strong> kopā finišēja <strong>36 reizes</strong>. Latvijas vīriešu vidū ātrākais bija Matīss Vecvagaris (24:49:41) 2021. gadā, bet sieviešu vidū – Diāna Džaviza (25:03:41) 2022. gadā.</p>
+      <p>Izvēlies gadu, lai atvērtu sacensību protokolu jaunā cilnē.</p>
+      <dl class="race-results">
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/1995/" target="_blank" rel="noopener noreferrer" aria-label="1995. gada Spartatlona rezultāti">1995</a></dt>
+          <dd><span>Aleksandrs Orlovs</span> <time datetime="PT34H2M19S">34:02:19</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/1996/" target="_blank" rel="noopener noreferrer" aria-label="1996. gada Spartatlona rezultāti">1996</a></dt>
+          <dd><span>Anatolijs Zibikovs</span> <time datetime="PT32H47M0S">32:47:00</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/1997/" target="_blank" rel="noopener noreferrer" aria-label="1997. gada Spartatlona rezultāti">1997</a></dt>
+          <dd><span>Anatolijs Zibikovs</span> <time datetime="PT33H50M0S">33:50:00</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2014/" target="_blank" rel="noopener noreferrer" aria-label="2014. gada Spartatlona rezultāti">2014</a></dt>
+          <dd><span>Valdis Ņilovs</span> <time datetime="PT26H57M32S">26:57:32</time></dd>
+          <dd><span>Jānis Actiņš</span> <time datetime="PT29H53M23S">29:53:23</time></dd>
+          <dd><span>Laimonis Skadiņš</span> <time datetime="PT31H36M17S">31:36:17</time></dd>
+          <dd><span>Matīss Vecvagaris</span> <time datetime="PT35H3M54S">35:03:54</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2015/" target="_blank" rel="noopener noreferrer" aria-label="2015. gada Spartatlona rezultāti">2015</a></dt>
+          <dd><span>Laimonis Skadiņš</span> <time datetime="PT32H7M5S">32:07:05</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2016/" target="_blank" rel="noopener noreferrer" aria-label="2016. gada Spartatlona rezultāti">2016</a></dt>
+          <dd><span>Edgars Simanovičs</span> <time datetime="PT28H59M8S">28:59:08</time></dd>
+          <dd><span>Vilnis Pleite</span> <time datetime="PT30H24M15S">30:24:15</time></dd>
+          <dd><span>Gunārs Ķeģis</span> <time datetime="PT30H39M57S">30:39:57</time></dd>
+          <dd><span>Pēteris Cābulis</span> <time datetime="PT35H1M36S">35:01:36</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2017/" target="_blank" rel="noopener noreferrer" aria-label="2017. gada Spartatlona rezultāti">2017</a></dt>
+          <dd><span>Laimonis Skadiņš</span> <time datetime="PT29H45M53S">29:45:53</time></dd>
+          <dd><span>Gunārs Ķeģis</span> <time datetime="PT31H23M49S">31:23:49</time></dd>
+          <dd><span>Pēteris Cābulis</span> <time datetime="PT35H17M9S">35:17:09</time></dd>
+          <dd><span>Nikolajs Lucāns</span> <time datetime="PT35H17M20S">35:17:20</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2018/" target="_blank" rel="noopener noreferrer" aria-label="2018. gada Spartatlona rezultāti">2018</a></dt>
+          <dd><span>Edgars Simanovičs</span> <time datetime="PT25H37M45S">25:37:45</time></dd>
+          <dd><span>Laimonis Skadiņš</span> <time datetime="PT35H36M51S">35:36:51</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2019/" target="_blank" rel="noopener noreferrer" aria-label="2019. gada Spartatlona rezultāti">2019</a></dt>
+          <dd><span>Sigita Vāce-Vecvagare</span> <time datetime="PT34H54M30S">34:54:30</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2021/" target="_blank" rel="noopener noreferrer" aria-label="2021. gada Spartatlona rezultāti">2021</a></dt>
+          <dd><span>Matīss Vecvagaris</span> <time datetime="PT24H49M41S">24:49:41</time></dd>
+          <dd><span>Diāna Džaviza</span> <time datetime="PT25H24M25S">25:24:25</time></dd>
+          <dd><span>Didzis Brauns</span> <time datetime="PT32H55M24S">32:55:24</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2022/" target="_blank" rel="noopener noreferrer" aria-label="2022. gada Spartatlona rezultāti">2022</a></dt>
+          <dd><span>Diāna Džaviza</span> <time datetime="PT25H3M41S">25:03:41</time></dd>
+          <dd><span>Uģis Dātavs</span> <time datetime="PT33H25M57S">33:25:57</time></dd>
+          <dd><span>Aivars Bondars</span> <time datetime="PT34H40M24S">34:40:24</time></dd>
+          <dd><span>Laimonis Skadiņš</span> <time datetime="PT35H39M6S">35:39:06</time></dd>
+          <dd><span>Pēteris Cābulis</span> <time datetime="PT35H39M6S">35:39:06</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2023/" target="_blank" rel="noopener noreferrer" aria-label="2023. gada Spartatlona rezultāti">2023</a></dt>
+          <dd><span>Ainārs Kumpiņš</span> <time datetime="PT31H37M50S">31:37:50</time></dd>
+          <dd><span>Laimonis Skadiņš</span> <time datetime="PT33H31M4S">33:31:04</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2024/" target="_blank" rel="noopener noreferrer" aria-label="2024. gada Spartatlona rezultāti">2024</a></dt>
+          <dd><span>Pēteris Cābulis</span> <time datetime="PT33H12M0S">33:12:00</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2025/" target="_blank" rel="noopener noreferrer" aria-label="2025. gada Spartatlona rezultāti">2025</a></dt>
+          <dd><span>Laimonis Skadiņš</span> <time datetime="PT33H34M37S">33:34:37</time></dd>
+          <dd><span>Ainārs Kumpiņš</span> <time datetime="PT35H10M45S">35:10:45</time></dd>
+        </div>
+        <div>
+          <dt><a href="https://www.spartathlon.gr/en/spartathlon/race/view/2026/" target="_blank" rel="noopener noreferrer" aria-label="2026. gada Spartatlona rezultāti">2026</a></dt>
+          <dd><span>Inga Kalēja</span> <time datetime="PT29H39M57S">29:39:57</time></dd>
+          <dd><span>Sigita Vāce-Vecvagare</span> <time datetime="PT32H30M17S">32:30:17</time></dd>
+          <dd><span>Laimonis Skadiņš</span> <time datetime="PT34H58M11S">34:58:11</time></dd>
+          <dd><span>Pēteris Cābulis</span> <time datetime="PT34H58M11S">34:58:11</time></dd>
+        </div>
+      </dl>
+      <p class="race-source"><a href="https://www.spartathlon.gr/en/spartathlon/race/list/" target="_blank" rel="noopener noreferrer">Visu gadu Spartatlona rezultātu arhīvs</a></p>
+    </details>
+  </div>
+</details>
