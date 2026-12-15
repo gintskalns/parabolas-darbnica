@@ -38,6 +38,28 @@ async function checkGraph(card, expected) {
   });
 }
 
+async function checkRaceFacts(page,card) {
+  const facts=card.locator('#spartathlon-facts');
+  assert.equal(await page.locator('#spartathlon-facts').count(),1);
+  assert.ok(await facts.isVisible());
+  assert.equal(await facts.locator('details[open]').count(),0);
+  const stored=()=>page.evaluate(()=>JSON.stringify([sessionStorage,localStorage]));
+  const before=await stored();
+  await facts.locator(':scope > summary').press('Enter');
+  assert.match(await facts.innerText(),/8:35 min\/km.*6:03 min\/km/s);
+  const topics=facts.locator('details');
+  assert.equal(await topics.count(),5);
+  const archive=topics.last().locator('summary');
+  if (page.viewportSize().width===375) await archive.tap(); else await archive.click();
+  assert.equal(await topics.last().locator('time:visible').count(),36);
+  await checkLayout(page,card);
+  if (process.env.HILL_CAPTURES) {
+    const name=await card.getAttribute('id');
+    await facts.screenshot({path:resolve(process.env.HILL_CAPTURES,name+'-facts-'+page.viewportSize().width+'.png')});
+  }
+  assert.equal(await stored(),before);
+}
+
 for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width+' px', async t=>{
   const browser=await chromium.launch();
   t.after(()=>browser.close());
@@ -56,7 +78,11 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
     await page.locator('.family-picker button[value='+family+']').click();
     await page.locator('#show-practice').click();
     await page.locator('#skill-picker > summary').click();
+    const search=page.locator('#skill-search');
+    await search.fill(key==='pace' ? 'Spartatlons' : 'Spartathlon');
     await page.locator('#skill-expand').click();
+    const matches=await page.locator('#skill-results a:visible').evaluateAll(links=>links.map(a=>a.hash).sort());
+    assert.deepEqual(matches,['climb','hill','pace','reserve','week'].map(id=>'#prasme=running.'+id));
     await page.locator('#skill-picker a[href="#prasme=running.'+key+'"]').click();
     await page.locator('#run-'+key).waitFor();
     assert.equal(await page.locator('#practice-type').inputValue(),key);
@@ -129,6 +155,7 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   }
   await predictions.nth(1).fill('5,30');
   await pace.locator('[type=submit]').click();
+  assert.ok(await page.locator('#spartathlon-facts').isHidden());
   assert.match(await pace.locator('[data-feedback]').innerText(),/Kādu minūtes daļu veido 30 sekundes/);
   await predictions.nth(1).fill('11');
   await pace.locator('[type=submit]').click();
@@ -144,7 +171,9 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   await pace.locator('[type=submit]').click();
   assert.match(await pace.locator('[data-feedback]').innerText(),/^Pareizi!/);
   assert.match(await pace.locator('svg').textContent(),/Temps \(min\/km\).*Ātrums \(km\/h\)/);
+  await checkRaceFacts(page,pace);
   const hill=await open('parabola','hill');
+  assert.ok(await page.locator('#spartathlon-facts').isHidden());
   const inputs=hill.locator('[data-answer]');
   const hillPart=id=>hill.locator('#hill-'+id);
   const route=hillPart('count'), comparison=hillPart('height');
@@ -184,6 +213,7 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   await inputs.nth(2).fill('80');
   await hill.locator('[type=submit]').click();
   assert.equal(await hill.locator('[data-feedback]').innerText(),'Pareizi!');
+  await checkRaceFacts(page,hill);
   assert.match(await hill.locator('figcaption').innerText(),/4 %/);
   const path=hill.locator('[data-curve] path');
   await hillPart('compare').click();
@@ -213,7 +243,7 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
 for (const width of [375,1200]) test('Matīss compares his plan and the required moving pace at '+width+' px', async t=>{
   const browser = await chromium.launch();
   t.after(()=>browser.close());
-  const page = await browser.newPage({viewport:{width,height:812}});
+  const page = await browser.newPage({viewport:{width,height:812},hasTouch:width===375});
   page.on('dialog',dialog=>{
     if (dialog.type()==='confirm' && dialog.message().startsWith('Šajā skatā')) return dialog.accept();
     return dialog.dismiss();
@@ -272,8 +302,10 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   await times.nth(1).press('Enter');
   assert.ok(await hints.last().isHidden());
   assert.equal(await reserve.locator('[data-feedback]').innerText(),'Pareizi!');
+  await checkRaceFacts(page,reserve);
 
   await times.nth(1).fill('23');
+  assert.ok(await page.locator('#spartathlon-facts').isHidden());
   await times.nth(1).press('Enter');
   assert.match(await reserve.locator('[data-feedback]').innerText(),/Matīss šeit atpaliek par minūti/);
   await reserve.locator('[data-save]').click();
@@ -343,6 +375,7 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   await fields.last().fill('5:00');
   await fields.last().press('Enter');
   assert.equal(await climb.locator('[data-feedback]').innerText(),'Pareizi!');
+  await checkRaceFacts(page,climb);
   const clock=climb.locator('[data-clock]');
   const message = climb.locator('[data-clock-feedback]');
   const edited = 'Atbilde mainīta. Pārbaudi vēlreiz.';
@@ -371,6 +404,15 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   await fields.last().fill('5:01');
   assert.equal(await climb.locator('[data-feedback]').innerText(),edited);
   assert.equal(await message.innerText(),'Pareizi!');
+  // The KP22 result alone also qualifies. Editing both removes the disclosure.
+  const facts=climb.locator('#spartathlon-facts');
+  assert.ok(await facts.isVisible());
+  await clock.fill('17:38:40');
+  assert.ok(await facts.isHidden());
+  await clock.fill('17:38:24');
+  await clock.press('Enter');
+  await checkRaceFacts(page,climb);
+  assert.equal(await climb.locator('[data-feedback]').innerText(),edited);
   assert.deepEqual(errors,[]);
 });
 
@@ -471,6 +513,7 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
     await page.screenshot({path:process.env.WEEK_SCREENSHOT});
   }
   assert.match(await panel.locator('[data-effort]').innerText(),/72 km-effort.*dubļainas/s);
+  await checkRaceFacts(page,panel);
   await save.click();
   await page.locator('#show-explorer').click();
   assert.ok(await page.locator('#week-explorer').isVisible());
@@ -497,6 +540,7 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   await saved.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
   assert.equal(await fields.nth(3).inputValue(),'3');
   assert.match(await feedback.innerText(),/90 m vairāk/);
+  assert.ok(await page.locator('#spartathlon-facts').isHidden());
 
   // The earlier app saved this exact record without a variant ID.
   await page.evaluate(()=>{
@@ -532,6 +576,7 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   const seen = [(await activeWeek()).id];
   for (let i=1;i<2*catalog.count;i++) {
     await newWeek.click();
+    if (i===1) assert.ok(await page.locator('#spartathlon-facts').isHidden());
     assert.deepEqual(await readFields(),['','','','']);
     assert.equal(await feedback.innerText(),'');
     const week = await activeWeek();
