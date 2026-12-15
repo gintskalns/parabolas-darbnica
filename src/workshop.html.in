@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-6aI1ED2RCxnohnxr4aL1/FCPf5P90yuO+PZEvCuBkns='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-PzkHxo+2d7qSG0bMgj4Xhvn8V/j5hGbym4Z6W0nqB8M='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -906,7 +906,13 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 <footer data-parabola>Aprēķini vienādojumam ax² + bx + c = 0. Pogas “Tuvināt” un “Tālināt” maina mērogu ap (0; 0), bet pēc punktu ietilpināšanas — ap virsotni (ja pieejama), citādi ap skata centru. Pēc skata pārvietošanas mērogs mainās ap pārvietotā skata centru; punktu ietilpināšana aizstāj šo pārvietojumu. Koeficientu atiestatīšana saglabā skatu. “Atjaunot skatu” atgriež sākuma diapazonu, saglabājot koeficientus, x vērtību un precizitāti.</footer>
 </div>
 <details id="skill-picker" class="worked-steps" hidden>
-  <summary>Ko vēlies trenēt?</summary>
+  <summary>
+    <svg class="catalogue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 5.5 4.7 7.2 8 3.8M3 12l1.7 1.7L8 10.3M3 18.5l1.7 1.7L8 16.8M12 5.5h9M12 12h9M12 18.5h9"/>
+    </svg>
+    <span><span class="catalogue-label">Uzdevumu katalogs</span>Ko vēlies trenēt?</span>
+  </summary>
   <div class="catalogue-controls">
     <div class="skill-range" id="skill-range">
       <label>Grūtības pakāpe no <select id="skill-from"></select></label>
@@ -957,7 +963,17 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 <!-- @include lessons/polynomial-value.html.in -->
 <section id="practice-view" class="practice" aria-labelledby="practice-title">
   <div class="practice-head">
-    <h2 id="practice-title" tabindex="-1">Atrodi parabolas saknes</h2>
+    <div class="activity-bar">
+      <div class="activity-name">
+        <h2 id="practice-title" tabindex="-1">Atrodi parabolas saknes</h2>
+      </div>
+      <button type="button" class="back-to-catalogue" aria-controls="skill-picker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 12H4m7-7-7 7 7 7"/>
+        </svg>
+        Atpakaļ uz uzdevumu sarakstu
+      </button>
+    </div>
     <div class="practice-picker">
       <select id="practice-type" data-guided aria-label="Vingrinājuma veids">
         <option value="roots">Parabola · atrodi saknes</option>

@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-6aI1ED2RCxnohnxr4aL1/FCPf5P90yuO+PZEvCuBkns='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-PzkHxo+2d7qSG0bMgj4Xhvn8V/j5hGbym4Z6W0nqB8M='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -625,8 +625,71 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #equation-controls #fit-points { display:none; }
 #equation-controls { margin:8px 0 12px; }
 @media (max-width:720px) { .equation-layout { grid-template-columns:minmax(0,1fr); } }
-#skill-picker { margin:0 0 var(--space-3); background:var(--surface); padding:clamp(12px,2vw,24px); }
-#skill-picker > summary { padding-block:.45em; font-size:1.12rem; }
+#skill-picker {
+  --catalogue-inset:clamp(12px,2vw,24px);
+  --catalogue-bg:#def4ef;
+  --catalogue-hover:#cceee6;
+  margin:0 0 var(--space-3);
+  padding:0 var(--catalogue-inset);
+  background:var(--surface);
+  border:2px solid var(--accent);
+  border-radius:var(--radius-panel);
+}
+:root[data-theme="dark"] #skill-picker {
+  --catalogue-bg:#173b37;
+  --catalogue-hover:#1b4943;
+}
+#skill-picker[open] { padding-bottom:var(--catalogue-inset); }
+#skill-picker > summary {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:64px;
+  margin-inline:calc(-1 * var(--catalogue-inset));
+  padding:12px clamp(12px,1.5vw,18px);
+  list-style:none;
+  border-radius:calc(var(--radius-panel) - 2px);
+  background:var(--catalogue-bg);
+  color:var(--text);
+  font-size:1.2rem;
+  line-height:1.25;
+}
+#skill-picker > summary::-webkit-details-marker { display:none; }
+#skill-picker > summary:hover { background:var(--catalogue-hover); }
+#skill-picker > summary:focus-visible { outline-offset:3px; }
+#skill-picker > summary .catalogue-icon {
+  margin:0;
+  flex:none;
+  width:42px;
+  height:42px;
+  padding:8px;
+  background:var(--action);
+  color:var(--on-action);
+  border-radius:var(--radius-control);
+}
+#skill-picker .catalogue-label {
+  display:block;
+  margin-bottom:2px;
+  color:var(--accent-text);
+  font-size:.75rem;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+}
+#skill-picker > summary::after {
+  content:"";
+  margin-inline:auto 6px;
+  width:10px;
+  height:10px;
+  flex:none;
+  border:solid var(--accent-text);
+  border-width:0 3px 3px 0;
+  transform:translateY(-2px) rotate(45deg);
+}
+#skill-picker[open] > summary { border-bottom-left-radius:0; border-bottom-right-radius:0; }
+#skill-picker[open] > summary::after { transform:translateY(3px) rotate(225deg); }
+@media (forced-colors:active) {
+  #skill-picker > summary::after { border-color:ButtonText; }
+}
 #skill-picker :is(input, select, button) { font:inherit; min-width:0; max-width:100%; min-height:44px; }
 #skill-picker :is(select, input[type=search]) {
   padding:7px 10px; border-radius:var(--radius-control); border:1px solid var(--control-border);
@@ -680,6 +743,92 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   .catalogue-results { gap:0; }
 }
 @media (max-width:350px) { #skill-filters { grid-template-columns:1fr; } }
+
+/* The activity heading remains the target of existing links and focus. */
+#skill-picker:not([hidden]) ~ :is(#practice-view, #poly-practice) .activity-bar {
+  --title-ink:#47379b;
+  --title-bg:#f0efff;
+  --title-stripe:#7160c7;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 20px;
+  width:100%;
+  min-width:0;
+  padding:12px 16px;
+  background:var(--title-bg);
+  border-inline-start:5px solid var(--title-stripe);
+  border-radius:var(--radius-control);
+}
+:root[data-theme="dark"] #skill-picker:not([hidden]) ~ :is(#practice-view, #poly-practice) .activity-bar {
+  --title-ink:#d3c7ff;
+  --title-bg:#2e2942;
+  --title-stripe:#b4a1ff;
+}
+.activity-name { flex:1 1 17rem; min-width:0; }
+.activity-bar h2 { overflow-wrap:anywhere; }
+.activity-bar .back-to-catalogue { display:none; }
+#skill-picker:not([hidden]) ~ section .activity-name h2 {
+  margin:0;
+  width:fit-content;
+  font-size:clamp(1.25rem,2.1vw,1.55rem);
+  line-height:1.24;
+  color:var(--title-ink);
+  scroll-margin-block-start:18px;
+}
+#skill-picker:not([hidden]) ~ section .activity-name h2:focus-visible {
+  outline:2px solid currentColor;
+  outline-offset:3px;
+  border-radius:3px;
+}
+#skill-picker:not([hidden]) ~ section .activity-name .skill-difficulty {
+  display:block;
+  margin:6px 0 0;
+  color:var(--muted);
+  font-size:.94rem;
+}
+#skill-picker:not([hidden]) ~ section .back-to-catalogue {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:9px;
+  min-height:44px;
+  max-width:100%;
+  padding:8px 14px;
+  font:inherit;
+  font-weight:650;
+  line-height:1.25;
+  border:1.5px solid var(--accent);
+  border-radius:var(--radius-control);
+  background:var(--surface);
+  color:var(--accent-text);
+  cursor:pointer;
+}
+#skill-picker:not([hidden]) ~ section .back-to-catalogue:hover { background:var(--surface-tinted); }
+#skill-picker:not([hidden]) ~ section .back-to-catalogue:focus-visible {
+  outline:3px solid var(--accent);
+  outline-offset:3px;
+}
+:is(#practice-view, #poly-practice) .back-to-catalogue svg {
+  background:transparent;
+  margin:0;
+  flex:none;
+  width:20px;
+  height:20px;
+}
+#skill-picker:not([hidden]) ~ #poly-practice .activity-bar { margin-bottom:12px; }
+@media (max-width:680px) {
+  #skill-picker:not([hidden]) ~ :is(#practice-view, #poly-practice) .activity-bar {
+    padding:12px;
+    gap:12px;
+  }
+  .activity-name { flex-basis:100%; }
+  .back-to-catalogue { width:100%; }
+}
+@media print {
+  .activity-bar .back-to-catalogue { display:none !important; }
+}
+#skill-picker > summary { scroll-margin-block-start:10px; }
 .skill-difficulty { display:inline-block; font-size:1rem; font-weight:600; color:var(--accent-text); }
 summary .skill-difficulty { margin-inline-start:.6em; }
 #poly-practice-title-difficulty, dialog .skill-difficulty { display:block; margin-bottom:.65em; }
@@ -1289,7 +1438,13 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 <footer data-parabola>Aprēķini vienādojumam ax² + bx + c = 0. Pogas “Tuvināt” un “Tālināt” maina mērogu ap (0; 0), bet pēc punktu ietilpināšanas — ap virsotni (ja pieejama), citādi ap skata centru. Pēc skata pārvietošanas mērogs mainās ap pārvietotā skata centru; punktu ietilpināšana aizstāj šo pārvietojumu. Koeficientu atiestatīšana saglabā skatu. “Atjaunot skatu” atgriež sākuma diapazonu, saglabājot koeficientus, x vērtību un precizitāti.</footer>
 </div>
 <details id="skill-picker" class="worked-steps" hidden>
-  <summary>Ko vēlies trenēt?</summary>
+  <summary>
+    <svg class="catalogue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 5.5 4.7 7.2 8 3.8M3 12l1.7 1.7L8 10.3M3 18.5l1.7 1.7L8 16.8M12 5.5h9M12 12h9M12 18.5h9"/>
+    </svg>
+    <span><span class="catalogue-label">Uzdevumu katalogs</span>Ko vēlies trenēt?</span>
+  </summary>
   <div class="catalogue-controls">
     <div class="skill-range" id="skill-range">
       <label>Grūtības pakāpe no <select id="skill-from"></select></label>
@@ -1338,7 +1493,17 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <div id="skill-results"></div>
 </details>
 <section id="poly-practice" hidden aria-labelledby="poly-practice-title">
-  <h2 id="poly-practice-title" tabindex="-1">Aprēķini polinoma vērtību punktā</h2>
+  <div class="activity-bar">
+    <div class="activity-name">
+      <h2 id="poly-practice-title" tabindex="-1">Aprēķini polinoma vērtību punktā</h2>
+    </div>
+    <button type="button" class="back-to-catalogue" aria-controls="skill-picker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 12H4m7-7-7 7 7 7"/>
+      </svg>
+      Atpakaļ uz uzdevumu sarakstu
+    </button>
+  </div>
   <label for="poly-type">Polinoma vingrinājums</label>
   <select id="poly-type">
     <option value="value">Aprēķini polinoma vērtību punktā</option>
@@ -1453,7 +1618,17 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </section>
 <section id="practice-view" class="practice" aria-labelledby="practice-title">
   <div class="practice-head">
-    <h2 id="practice-title" tabindex="-1">Atrodi parabolas saknes</h2>
+    <div class="activity-bar">
+      <div class="activity-name">
+        <h2 id="practice-title" tabindex="-1">Atrodi parabolas saknes</h2>
+      </div>
+      <button type="button" class="back-to-catalogue" aria-controls="skill-picker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 12H4m7-7-7 7 7 7"/>
+        </svg>
+        Atpakaļ uz uzdevumu sarakstu
+      </button>
+    </div>
     <div class="practice-picker">
       <select id="practice-type" data-guided aria-label="Vingrinājuma veids">
         <option value="roots">Parabola · atrodi saknes</option>
@@ -11234,11 +11409,15 @@ function setupSkillCatalogue() {
     // A repeat visit to the same family can reuse the existing list.
     if (!skillPicker.open && renderedFamily !== workshop.dataset.family) render();
   });
-  document.getElementById('return-to-skills').addEventListener('click', () => {
-    render();
+  function returnToCatalogue() {
+    if (renderedFamily !== workshop.dataset.family) render();
     skillPicker.open = true;
-    summary.focus();
-  });
+    summary.focus({preventScroll:true});
+    summary.scrollIntoView({block:'start'});
+  }
+  for (const button of document.querySelectorAll('#return-to-skills, .back-to-catalogue')) {
+    button.addEventListener('click', returnToCatalogue);
+  }
   render();
 }
 setupSkillCatalogue();

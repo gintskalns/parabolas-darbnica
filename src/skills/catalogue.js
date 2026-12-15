@@ -203,11 +203,15 @@ function setupSkillCatalogue() {
     // A repeat visit to the same family can reuse the existing list.
     if (!skillPicker.open && renderedFamily !== workshop.dataset.family) render();
   });
-  document.getElementById('return-to-skills').addEventListener('click', () => {
-    render();
+  function returnToCatalogue() {
+    if (renderedFamily !== workshop.dataset.family) render();
     skillPicker.open = true;
-    summary.focus();
-  });
+    summary.focus({preventScroll:true});
+    summary.scrollIntoView({block:'start'});
+  }
+  for (const button of document.querySelectorAll('#return-to-skills, .back-to-catalogue')) {
+    button.addEventListener('click', returnToCatalogue);
+  }
   render();
 }
 setupSkillCatalogue();
