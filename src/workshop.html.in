@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-CI+2ektYlAnp9QGqEQ/hev7tl8f/C/dSSvIOUSnTpFE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-BfS9myns36VcWnRem0ww2uabdUBSk780kca79jn62oA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -393,6 +393,10 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 .practice-root-line msqrt > mn { position: relative; top: 0.12em; padding-inline: 0.1em 0.06em; }
 .practice .worked-steps ol { margin: 10px 0 0; padding-left: 1.35rem; font-size: .93rem; }
 .practice .worked-steps li + li { margin-top: 5px; }
+#practice-hint math[display="block"] { margin-block:.75em; font-size:1.25rem; }
+#practice-hint mfrac > mrow:first-child { padding-bottom:.15em; }
+#practice-hint mfrac > mrow:last-child { padding-top:.12em; }
+#practice-hint msqrt > mi { padding:.14em .1em 0; }
 #practice-feedback { flex: 1 1 12rem; margin: 0; }
 .answer-feedback:not(:empty) { white-space: pre-line; overflow-wrap: anywhere; padding: 9px 12px; border-left: 3px solid var(--control-border); background: var(--surface-muted); color: var(--muted); border-radius: 4px; }
 .answer-feedback[data-state="correct"]:not(:empty) { color: var(--correct-text); background: var(--correct-bg); border-color: var(--correct-border); font-weight: 700; }
@@ -456,8 +460,18 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 .application-card th, .application-card td { padding:5px 4px; text-align:center; border-bottom:1px solid var(--hint-border); }
 .application-card th { background:var(--surface-tinted); }
 .application-card svg { max-width:32rem; margin:10px auto; }
+/* Leave room for the 3px focus outline and its 3px offset, even before focus. */
+#run-climb [data-clock] { margin-block-start:var(--space-3); }
 #run-week table input { width:5em; }
 #run-week th[scope="row"] { text-align:left; }
+@media (max-width:480px) {
+  #run-week :is(th,td) { padding-inline:2px; }
+  #run-week th[scope="col"] { overflow-wrap:anywhere; }
+  #run-week table input { width:clamp(44px,17vw,5em); min-width:calc(3ch + 12px); padding-inline:4px; margin-inline:auto; }
+}
+@media (max-width:360px) {
+  #run-week { margin-inline:-8px; padding-inline:8px; }
+}
 .week-laps { display:flex; flex-wrap:wrap; gap:var(--space-3); }
 .week-laps input { display:block; }
 #week-plot [role="button"] { cursor:pointer; }
@@ -900,7 +914,13 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 <footer data-parabola>Aprēķini vienādojumam ax² + bx + c = 0. Pogas “Tuvināt” un “Tālināt” maina mērogu ap (0; 0), bet pēc punktu ietilpināšanas — ap virsotni (ja pieejama), citādi ap skata centru. Pēc skata pārvietošanas mērogs mainās ap pārvietotā skata centru; punktu ietilpināšana aizstāj šo pārvietojumu. Koeficientu atiestatīšana saglabā skatu. “Atjaunot skatu” atgriež sākuma diapazonu, saglabājot koeficientus, x vērtību un precizitāti.</footer>
 </div>
 <details id="skill-picker" class="worked-steps" hidden>
-  <summary>Ko vēlies trenēt?</summary>
+  <summary>
+    <svg class="catalogue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 5.5 4.7 7.2 8 3.8M3 12l1.7 1.7L8 10.3M3 18.5l1.7 1.7L8 16.8M12 5.5h9M12 12h9M12 18.5h9"/>
+    </svg>
+    <span><span class="catalogue-label">Uzdevumu katalogs</span>Ko vēlies trenēt?</span>
+  </summary>
   <div class="catalogue-controls">
     <div class="skill-range" id="skill-range">
       <label>Grūtības pakāpe no <select id="skill-from"></select></label>
@@ -951,7 +971,17 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 <!-- @include lessons/polynomial-value.html.in -->
 <section id="practice-view" class="practice" aria-labelledby="practice-title">
   <div class="practice-head">
-    <h2 id="practice-title" tabindex="-1">Atrodi parabolas saknes</h2>
+    <div class="activity-bar">
+      <div class="activity-name">
+        <h2 id="practice-title" tabindex="-1">Atrodi parabolas saknes</h2>
+      </div>
+      <button type="button" class="back-to-catalogue" aria-controls="skill-picker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 12H4m7-7-7 7 7 7"/>
+        </svg>
+        Atpakaļ uz uzdevumu sarakstu
+      </button>
+    </div>
     <div class="practice-picker">
       <select id="practice-type" data-guided aria-label="Vingrinājuma veids">
         <option value="roots">Parabola · atrodi saknes</option>
@@ -1052,7 +1082,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <p>D = b² − 4ac</p>
       <form id="discriminant-form" autocomplete="off">
         <label for="student-discriminant">Aprēķinātā D vērtība</label>
-        <input id="student-discriminant" type="text" maxlength="128" spellcheck="false">
+        <input id="student-discriminant" aria-describedby="discriminant-feedback" type="text" maxlength="128" spellcheck="false">
         <fieldset class="root-count-options">
           <legend>Cik dažādu reālu sakņu ir vienādojumam?</legend>
           <label class="fit-choice"><input type="radio" name="rootCount" value="0">0</label>
@@ -1081,16 +1111,28 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <ol>
         <li>Liec <strong>y = 0</strong>. No vienādojuma ax² + bx + c = 0 nolasi a, b un c kopā ar to zīmēm.</li>
         <li>Aprēķini diskriminantu <strong>D = b² − 4ac</strong>.</li>
-        <li>Ja D &gt; 0, aprēķini abas saknes ar <math><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mi>D</mi></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>. Ja D = 0, ir viena divkārša sakne <strong>x = −b/(2a)</strong>. Ja D &lt; 0, reālu sakņu nav.</li>
+        <li>Ja D &gt; 0, aprēķini abas saknes.
+          <math display="block">
+            <msub><mi>x</mi><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo>=</mo>
+            <mfrac linethickness="0.1em">
+              <mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mi>D</mi></msqrt></mrow>
+              <mrow><mn>2</mn><mi>a</mi></mrow>
+            </mfrac>
+          </math>
+          Ja D = 0, ir viena divkārša sakne <strong>x = −b/(2a)</strong>. Ja D &lt; 0, reālu sakņu nav.
+        </li>
         <li>Pārbaudi katru atrasto x, ievietojot to sākotnējā vienādojumā. Jāiegūst 0.</li>
       </ol>
-      <p>Virsotne V(xᵥ;&nbsp;yᵥ). Aprēķini <math displaystyle="true"><msub><mi>x</mi><mi>v</mi></msub><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>, tad ievieto šo x vērtību funkcijā, lai iegūtu yᵥ&nbsp;=&nbsp;f(xᵥ).</p>
-      <p><strong>Piemērs.</strong> Atrodi funkcijas f(x) = 2x² − 12x + 16 saknes un virsotni.</p>
-      <ol>
-        <li>Koeficienti ir a = 2, b = −12 un c = 16. Tātad D = (−12)² − 4 · 2 · 16 = 144 − 128 = 16.</li>
-        <li>Aprēķini √16 = 4. Ņemot mīnusa zīmi, iegūsti (12 − 4) / 4 = 2. Ņemot plusa zīmi, iegūsti (12 + 4) / 4 = 4. Tās ir abas saknes.</li>
-        <li>Virsotnes x koordināta ir −(−12) / (2 · 2) = 3. Ievietojot 3 formulā, iegūsti f(3) = 2 · 9 − 36 + 16 = −2. Virsotne ir V(3; −2).</li>
-      </ol>
+      <p>Virsotne V(xᵥ;&nbsp;yᵥ). Vispirms aprēķini virsotnes x koordinātu.
+        <math display="block">
+          <msub><mi>x</mi><mi>v</mi></msub><mo>=</mo>
+          <mfrac linethickness="0.1em">
+            <mrow><mo>−</mo><mi>b</mi></mrow>
+            <mrow><mn>2</mn><mi>a</mi></mrow>
+          </mfrac>
+        </math>
+        Tad ievieto šo x vērtību funkcijā, lai iegūtu yᵥ&nbsp;=&nbsp;f(xᵥ).</p>
+      <div id="root-worked-example"></div>
     </details>
   </div>
   <div class="card practice-card">
@@ -1207,14 +1249,14 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       </tbody>
     </table>
     <label for="practice-answer">Vienādojuma saknes</label>
-    <input id="practice-answer" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" aria-describedby="practice-help">
-    <p class="hint" id="practice-help" aria-live="polite">Divas dažādas saknes atdali ar semikolu, piemēram: 1; 2. Var rakstīt arī x₁ = 1 vai daļu 6/5. Divkāršu sakni ievadi vienreiz.</p>
+    <input id="practice-answer" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" aria-describedby="practice-help practice-feedback">
+    <p class="hint" id="practice-help" aria-live="polite">Divas dažādas saknes atdali ar semikolu: x₁; x₂. Vari rakstīt arī daļu ar slīpsvītru. Divkāršu sakni ievadi vienreiz.</p>
     <fieldset id="sign-intervals" class="sign-intervals" hidden>
       <legend>Funkcijas zīme katrā intervālā</legend>
     </fieldset>
     <label class="fit-choice"><input id="practice-no-roots" type="checkbox"> Nav reālu sakņu</label>
     <label id="excluded-label" for="excluded-answer" hidden>Izslēgtā x vērtība</label>
-    <input id="excluded-answer" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" hidden>
+    <input id="excluded-answer" aria-describedby="practice-feedback" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" hidden>
     <div class="practice-actions">
       <button id="practice-check" class="primary-action" type="button" disabled>Pārbaudīt saknes</button>
       <p id="practice-feedback" role="status" aria-atomic="true">Ja pārbaude neaktivizējas, atver lejupielādēto HTML failu pārlūkā ar ieslēgtu JavaScript.</p>
@@ -1274,6 +1316,11 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 <script id="workshop-script">
 let activeEquation = null;
 'use strict';
+// Some lesson modules render their initial state during setup.
+const feedbackMessages = {
+  idle:'Atbilde vēl nav pārbaudīta.', correct:'Pareizi!', incorrect:'Nepareizi. Vari mēģināt vēlreiz.',
+  empty:'Ievadi atbildi.', invalid:'Pārbaudi atbildes pierakstu.'
+};
 // Ārpus publicētās darbnīcas statistikas modulis paliek neaktīvs.
 const learningAnalytics = (() => {
   const page = location.pathname.startsWith('/Matematikas-Laboratorija/') ? '/Matematikas-Laboratorija/' : '/parabolas-darbnica/';
@@ -3360,7 +3407,7 @@ for (const card of exampleCards) {
    source.value = 'library';
    askQuestion();
    choice.focus();
-  } else if (card===capacityCard || selectedPreparedStory(card)?.id==='train' || confirmSolution()) showExample(card, true);
+  } else if (card===capacityCard || selectedPreparedStory(card)?.id==='train' || confirmSolution(['explore',card.id,card.querySelector('.example-choice:checked,select.example-choice')?.value,card.querySelector(':scope > p')?.textContent])) showExample(card, true);
  });
  card.addEventListener('toggle', () => { if (!card.open) askQuestion(); });
 }
@@ -4453,11 +4500,18 @@ function drawPracticeCurve(exercise) {
   'M '+practiceX(start)+' '+practiceY(f(start))+' Q '+practiceX(middle)+' '+practiceY(controlY)+' '+practiceX(end)+' '+practiceY(f(end)));
 }
 // Put the verdict first so visual and screen-reader users receive it before the hint.
-function renderAnswerFeedback(element, status, detail = '') {
+// Edits are UI state only. Never persist an extra grade or mark untouched fields.
+function editFeedback(element, reset) {
+  const checked = element.dataset.state && element.dataset.state !== 'idle' && element.textContent;
+  if (reset) reset();
+  if (checked) renderAnswerFeedback(element,'edited','Atbilde mainīta. Pārbaudi vēlreiz.');
+  else if (!reset) renderAnswerFeedback(element,'idle');
+}
+function renderAnswerFeedback(element, status, detail = '', includeVerdict = true) {
   element.classList.add('answer-feedback');
   element.dataset.state = status === 'empty' || status === 'invalid' ? 'input' : status;
   const verdict = feedbackMessages[status] || '';
-  if (status === 'incorrect' && detail && detail !== verdict) {
+  if (includeVerdict && status === 'incorrect' && detail && detail !== verdict) {
     element.textContent = verdict + '\n' + detail;
   } else {
     element.textContent = detail || (status === 'idle' ? '' : verdict);
@@ -4503,7 +4557,7 @@ const discriminantForm = document.getElementById('discriminant-form');
 const studentDiscriminant = document.getElementById('student-discriminant');
 const discriminantFeedback = document.getElementById('discriminant-feedback');
 function clearDiscriminantFeedback() {
-  discriminantFeedback.textContent = '';
+  renderAnswerFeedback(discriminantFeedback,'idle');
   studentDiscriminant.removeAttribute('aria-invalid');
 }
 function showDiscriminantResult(work, focusInvalid = false) {
@@ -4515,7 +4569,7 @@ function showDiscriminantResult(work, focusInvalid = false) {
   if (invalid && focusInvalid) (invalid === 'D' ? studentDiscriminant : discriminantForm.elements.rootCount[0]).focus();
 }
 discriminantForm.addEventListener('input', () => {
-  clearDiscriminantFeedback();
+  editFeedback(discriminantFeedback,clearDiscriminantFeedback);
   updateDraft({discriminant:studentDiscriminant.value, rootCount:discriminantForm.elements.rootCount.value, discriminantChecked:false});
 });
 discriminantForm.addEventListener('submit', event => {
@@ -4531,7 +4585,7 @@ const vertexKey = document.getElementById('vertex-practice-key');
 const vertexFields = ['vertex-practice-x', 'vertex-practice-y'].map(id => document.getElementById(id));
 
 function clearVertexFeedback() {
-  vertexFeedback.textContent = '';
+  renderAnswerFeedback(vertexFeedback,'idle');
   for (const field of vertexFields) field.removeAttribute('aria-invalid');
 }
 function showVertexResult(work, focusInvalid = false) {
@@ -4551,7 +4605,7 @@ vertexPracticeForm.addEventListener('input', () => {
     vertexComparison = null;
     showStudentPoints();
   }
-  clearVertexFeedback();
+  editFeedback(vertexFeedback,clearVertexFeedback);
   updateDraft({vertexX:vertexFields[0].value, vertexY:vertexFields[1].value, vertexChecked:false});
 });
 vertexPracticeForm.addEventListener('submit', event => {
@@ -4760,6 +4814,28 @@ function displayWork(work) {
   syncPracticeSolution();
 }
 
+function refreshRootReference(exercise) {
+  const host = document.getElementById('root-worked-example');
+  const example = rootReferenceExample(exercise);
+  if (!example) { host.replaceChildren(); return; }
+  // b is the magnitude of the negative linear coefficient.
+  const {left,right,x,y,b,c,d} = example, r = Math.sqrt(d);
+  const title = document.createElement('p'), label = document.createElement('strong');
+  label.textContent = 'Piemērs.';
+  title.append(label, ` Atrodi funkcijas f(x) = 2x² − ${b}x + ${c} saknes un virsotni.`);
+  const steps = document.createElement('ol');
+  for (const line of [
+    `Koeficienti ir a = 2, b = −${b} un c = ${c}. Tātad D = (−${b})² − 4 · 2 · ${c} = ${b*b} − ${8*c} = ${d}.`,
+    `Aprēķini √${d} = ${r}. Ņemot mīnusa zīmi, iegūsti (${b} − ${r}) / 4 = ${left}. Ņemot plusa zīmi, iegūsti (${b} + ${r}) / 4 = ${right}. Tās ir abas saknes.`,
+    `Virsotnes x koordināta ir −(−${b}) / (2 · 2) = ${x}. Ievietojot ${x} formulā, iegūsti f(${x}) = 2 · ${x*x} − ${b*x} + ${c} = −${-y}. Virsotne ir V(${x}; −${-y}).`
+  ]) {
+    const item = document.createElement('li');
+    item.textContent = line;
+    steps.append(item);
+  }
+  host.replaceChildren(title,steps);
+}
+
 function practiceGuide(work) {
   const panel = document.getElementById('practice-form');
   const put = (task, symbols)=>guideBefore(panel,task,practiceMode==='practice' ? symbols : null);
@@ -4796,15 +4872,22 @@ function practiceGuide(work) {
     [...symbols,'Diskriminants D = b² − 4ac ir skaitlis zem kvadrātsaknes sakņu formulā. Ja D = 0, abas zīmes ± dod to pašu x. Ja D < 0, nav reālas kvadrātsaknes.']);
   const square = workedDecimal(decimalMultiply(currentExercise.coefficients[1],currentExercise.coefficients[1]));
   const count = currentExercise.sign<0?'nav reālu sakņu':currentExercise.sign===0?'ir viena divkārša sakne':'ir divas dažādas reālas saknes';
+  // Avoid reusing the active discriminant or a root in the worked example.
+  refreshRootReference(currentExercise);
+  const exampleRoots = currentExercise.exactRoots ?? currentExercise.roots;
+  const useNegativeExample = currentExercise.sign===0 || safeRootExample(exampleRoots,'−3; −3')==='x₁; x₂';
   guideBefore(discriminantForm,'Aprēķini D vienādojumam '+eq+' = 0 un atzīmē dažādo reālo sakņu skaitu.',
     [...symbols,'D ir diskriminants. Tā zīme parāda, cik reālu vērtību iegūst no ±√D.'],
     ['Vispirms kāpini kvadrātā visu b kopā ar zīmi. '+b+'² = '+b+' · '+b+' = '+square+'.',
      practiceDecimalCommas(discriminantSteps(currentExercise).split('\n')[1]),
      'Pēc D zīmes secinām, ka '+count+'.'],
+    useNegativeExample ? 'Ja x² + 7 = 0, tad D = 0² − 4 · 1 · 7 = −28. Reālu sakņu nav.' :
     'Ja x² + 6x + 9 = 0, tad D = 6² − 4 · 1 · 9 = 0. Sakne −3 der, jo 9 − 18 + 9 = 0.');
   guideBefore(vertexPracticeForm,'Atrodi parabolas y = '+eq+' virsotnes x un y koordinātu.',
     [...symbols,'Virsotne V ir parabolas augstākais vai zemākais punkts. Tās x koordinātu iegūst no ass x = −b/(2a), bet y aprēķina, ievietojot šo x sākotnējā formulā.'],
-    null,'Ja y = (x − 5)² + 2, kvadrāts ir vismaz 0. Mazāko vērtību 2 iegūst pie x = 5.');
+    null,assessVertex(currentExercise,'5','2').message==='Pareizi!' ?
+    'Ja y = (x + 4)² + 7, tad mazāko vērtību 7 iegūst pie x = −4.' :
+    'Ja y = (x − 5)² + 2, kvadrāts ir vismaz 0. Mazāko vērtību 2 iegūst pie x = 5.');
 }
 
 function syncPracticeSolution() {
@@ -4943,6 +5026,31 @@ function parseRootWithRadical(text) {
 function rootParser(roots) {
   return roots.some(root => root.radicand !== undefined) ? parseRootWithRadical : parsePracticeNumber;
 }
+// An example must not disclose even one root. Use the same exact parser as grading.
+function safeRootExample(roots, candidate, equals = practiceNumberEquals) {
+  const symbols = 'x₁; x₂';
+  try {
+    const values = rootTokens(candidate).map(rootParser(roots));
+    const matches = root => values.some(v=>equals(v,typeof root==='number' ? parseDecimal(String(root)) : root));
+    if (values.length===2 && !roots.some(matches)) return candidate;
+  } catch { /* Unknown notation is not a safe numeric example. */ }
+  return symbols;
+}
+// Build 2(x − left)(x − right) from small integers. The five pairs are
+// disjoint and have distinct discriminants and vertices, so at most four
+// can conflict with two roots, one discriminant and one ordered vertex.
+function rootReferenceExample(exercise) {
+  const roots = exercise.exactRoots ?? exercise.roots;
+  const vertex = exercise.exactVertex ?? decimalVertex(exercise).map(n=>parseDecimal(String(n)));
+  for (const [left,right] of [[2,4],[5,9],[6,12],[7,15],[8,18]]) {
+    const x = (left+right)/2, y = 2*(x-left)*(x-right);
+    const b = 2*(left+right), c = 2*left*right, d = b*b-8*c;
+    if (checkedNumber(String(d),exercise.D)) continue;
+    if (checkedNumber(String(x),vertex[0]) && checkedNumber(String(y),vertex[1])) continue;
+    if (safeRootExample(roots,left+'; '+right)==='x₁; x₂') continue;
+    return {left,right,x,y,b,c,d};
+  }
+}
 function commaSeparatedPair(answer, parseRoot) {
   // A list separator can sit next to a decimal comma. Both sides must be valid numbers.
   for (let i = answer.indexOf(','); i !== -1; i = answer.indexOf(',', i + 1)) {
@@ -4973,7 +5081,7 @@ function assessAnswer(roots, answer, none, equals = practiceNumberEquals,
   const parseRoot = rootParser(roots);
   if (roots.length === 2 && !answer.includes(';')) {
     const pair = commaSeparatedPair(answer, parseRoot);
-    if (pair) return {status:'invalid', hint:'Šķiet, ka ievadīji divas saknes. Atdali tās ar semikolu, piemēram: ' + pair.join('; ') + '.'};
+    if (pair) return {status:'invalid', hint:'Šķiet, ka ievadīji divas saknes. Atdali tās ar semikolu, piemēram: ' + safeRootExample(roots,pair.join('; '),equals) + '.'};
   }
   const tokens = rootTokens(answer);
   if (!tokens.length) return {status:'empty'};
@@ -5007,11 +5115,6 @@ const workFilter = document.getElementById('work-filter');
 const workStatus = document.getElementById('work-status');
 const storageWarning = document.getElementById('storage-warning');
 const dateFormat = new Intl.DateTimeFormat('lv-LV', {dateStyle:'medium', timeStyle:'short'});
-const feedbackMessages = {
-  idle:'Atbilde vēl nav pārbaudīta.', correct:'Pareizi!', incorrect:'Nepareizi. Vari mēģināt vēlreiz.',
-  empty:'Ievadi katru sakni kā skaitli vai atzīmē “Nav reālu sakņu”.',
-  invalid:'Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.'
-};
 let activeId;
 let practiceMode = 'practice';
 
@@ -5239,7 +5342,7 @@ function showQuadrantAnswer(work, status) {
   quadrantPair.value = work.quadrants || '';
   const correct = quadrantPair.value === hyperbolaQuadrants(pointK(work.point));
   quadrantForm.querySelector('a').hidden = !work.quadrantsChecked || !correct;
-  if (!work.quadrantsChecked) quadrantFeedback.textContent = '';
+  if (!work.quadrantsChecked) renderAnswerFeedback(quadrantFeedback,'idle');
   else if (!quadrantPair.value) renderAnswerFeedback(quadrantFeedback, 'empty', 'Izvēlies kvadrantu pāri.');
   else if (correct) renderAnswerFeedback(quadrantFeedback, 'correct');
   else renderAnswerFeedback(quadrantFeedback, 'incorrect', 'Apskati x un y zīmes. Kuros kvadrantos to reizinājumam ir tāda pati zīme kā k?');
@@ -5248,7 +5351,7 @@ function recordQuadrants(checked) {
   updateDraft({quadrants:quadrantPair.value, quadrantsChecked:checked});
   showQuadrantAnswer(activeWork(), activeWork().status);
 }
-quadrantPair.addEventListener('change', () => recordQuadrants(false));
+quadrantPair.addEventListener('input', () => editFeedback(quadrantFeedback,()=>recordQuadrants(false)));
 quadrantForm.addEventListener('submit', event => {
   event.preventDefault();
   recordQuadrants(true);
@@ -5259,7 +5362,10 @@ function displayVerdict(status, scroll = false, hint) {
     link.hidden = status !== 'correct' || link.dataset.nextRational !== practiceType.value;
   }
   const brief = practiceMode === 'answer' && status === 'incorrect' && (series === symmetrySeries || series === domainSeries);
-  const message = brief ? feedbackMessages[status] : hint || feedbackMessages[status];
+  const roots = !currentExercise.point && !currentExercise.power && !currentExercise.domain && series !== symmetrySeries;
+  const rootHint = roots && (status==='empty' ? 'Ievadi katru sakni kā skaitli vai atzīmē “Nav reālu sakņu”.' :
+    status==='invalid' ? 'Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.' : '');
+  const message = brief ? feedbackMessages[status] : hint || rootHint || feedbackMessages[status];
   renderAnswerFeedback(practiceFeedback, status, message);
   if (scroll) practiceFeedback.scrollIntoView?.({block:'nearest', inline:'nearest'});
   displaySubstitution(status, scroll);
@@ -5945,10 +6051,13 @@ practiceHint.addEventListener('toggle', () => {
   if (practiceHint.open) learningAnalytics?.action('open-hint');
 });
 notesBox.addEventListener('input', () => editWork(activeWork().status));
-practiceAnswer.addEventListener('input', () => editWork('idle'));
-noRealRoots.addEventListener('change', () => {
+function editPracticeAnswer() {
+  editFeedback(practiceFeedback,()=>editWork('idle'));
+}
+practiceAnswer.addEventListener('input', editPracticeAnswer);
+noRealRoots.addEventListener('input', () => {
   syncRootInput();
-  editWork('idle');
+  editPracticeAnswer();
 });
 const checkButton = document.getElementById('practice-check');
 checkButton.addEventListener('click', () => {
@@ -5994,12 +6103,12 @@ document.getElementById('compare-sign').addEventListener('click', () => {
     selectPracticeExercise();
   } else startExercise(opposite);
 });
-for (const field of signFields) field.addEventListener('change', () => {
+for (const field of signFields) field.addEventListener('input', () => {
   updateDraft({signs:signFields.map(select=>select.value),status:'idle'});
-  showSymmetryFeedback(activeWork());
+  editFeedback(practiceFeedback,()=>showSymmetryFeedback(activeWork()));
 });
 asymptoteSwitch.addEventListener('change',toggleSlant);
-excludedField.addEventListener('input',()=>editWork('idle'));
+excludedField.addEventListener('input',editPracticeAnswer);
 for (const field of [practiceAnswer,excludedField]) field.addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.isComposing && !event.repeat) {
     event.preventDefault();
@@ -6009,7 +6118,7 @@ for (const field of [practiceAnswer,excludedField]) field.addEventListener('keyd
 for (const field of powerFields) {
   field.addEventListener('input',()=>{
     updateDraft({values:powerFields.map(input=>input.value),status:'idle'});
-    showPowerVerdict(activeWork());
+    editFeedback(practiceFeedback,()=>showPowerVerdict(activeWork()));
   });
   field.addEventListener('keydown',event=>{
     if (event.key==='Enter' && !event.repeat && !event.isComposing) { event.preventDefault(); checkButton.click(); }

@@ -62,12 +62,12 @@
       </ol>
       <details>
         <summary>Cits piemērs</summary>
-        <p>Citā maršrutā starts ir 200 m augstumā. Pēc 1,5 km sasniedz 245 m augstu virsotni un tad noskrien lejā līdz 215 m augstumam.</p>
+        <p>Citā maršrutā starts ir 200 m augstumā. Pēc 1,5 km sasniedz 247 m augstu virsotni un tad noskrien lejā līdz 216 m augstumam.</p>
         <ol class="example-steps">
-          <li>Kāpums D+ = 245 − 200 = 45 m.</li>
-          <li>Kritums D− = 245 − 215 = 30 m.</li>
-          <li>Finišs ir 215 − 200 = 15 m augstāk par startu. Arī 45 − 30 = 15 m.</li>
-          <li>Līdz virsotnei ir 1,5 km jeb 1500 m. Vidējais slīpums ir 45 ÷ 1500 × 100 = 3 %.</li>
+          <li>Kāpums D+ = 247 − 200 = 47 m.</li>
+          <li>Kritums D− = 247 − 216 = 31 m.</li>
+          <li>Finišs ir 216 − 200 = 16 m augstāk par startu. Arī 47 − 31 = 16 m.</li>
+          <li>Līdz virsotnei ir 1,5 km jeb 1500 m. Vidējais slīpums ir 47 ÷ 1500 × 100 ≈ 3,13 %.</li>
         </ol>
       </details>
       <details data-solution id="hill-worked">
@@ -205,8 +205,9 @@
   <p data-feedback role="status"></p><p data-worked hidden></p>
   <form data-checkpoint hidden><h3>Spartatlona KP22</h3>
     <p>Starts ir 07:00. Kontrolpunkts atrodas pie 79,8 km un tiek slēgts 16:30. Cikos Matīss ierastos, ja visu šo distanci bez pieturām skrietu ar tempu 8:00 min/km?</p>
-    <label>Ierašanās laiks <input data-clock type="text" maxlength="32" placeholder="hh:mm:ss"></label>
-    <button class="work-button">Pārbaudīt ierašanās laiku</button><p data-clock-feedback role="status"></p>
+    <label>Ierašanās laiks <input data-clock aria-describedby="clock-feedback" type="text" maxlength="32" placeholder="hh:mm:ss"></label>
+    <button class="work-button">Pārbaudīt ierašanās laiku</button><p id="clock-feedback" data-clock-feedback role="status"></p>
+    <p data-clock-worked hidden></p>
   </form>
   <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button><span data-saved role="status"></span>
 </section>

@@ -203,7 +203,7 @@ test('Polynomial exercise sets survive mode changes and reloads independently of
     }
     await short.click();
     assert.equal(await short.getAttribute('aria-pressed'), 'true');
-    assert.ok(await lesson.locator('svg').isHidden());
+    assert.ok(await lesson.locator('#poly-practice-graph').isHidden());
     assert.equal(await answer.inputValue(), '−6');
     await check('-6');
     assert.equal(await progress.innerText(), 'Atrisināti 1 no 4');

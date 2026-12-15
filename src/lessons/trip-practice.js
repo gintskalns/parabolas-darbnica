@@ -95,7 +95,7 @@ function setupTripPreview(row,help) {
   slider.addEventListener('input',()=>select(slider.valueAsNumber));
   reveal.addEventListener('click',()=>{
     if (slider.valueAsNumber===answer) select(10);
-    else if (confirmSolution()) select(answer);
+    else if (confirmSolution(['trip',row,'graph'])) select(answer);
   });
   full.addEventListener('change',plot);
   plot();
@@ -141,7 +141,7 @@ function drawTripPractice(row) {
 }
 function showTripLimit(answer,checked,row) {
   const feedback = document.getElementById('trip-limit-feedback');
-  if (!checked) { feedback.textContent = ''; return; }
+  if (!checked) { renderAnswerFeedback(feedback,'idle'); return; }
   const result = assessTripLimit(answer,row);
   renderAnswerFeedback(feedback,result.status,practiceMode==='answer' && result.status==='incorrect'?'':result.hint);
   if (result.status !== 'correct' || practiceMode !== 'practice') return;

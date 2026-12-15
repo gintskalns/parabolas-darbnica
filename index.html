@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-CI+2ektYlAnp9QGqEQ/hev7tl8f/C/dSSvIOUSnTpFE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-BfS9myns36VcWnRem0ww2uabdUBSk780kca79jn62oA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -393,6 +393,10 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 .practice-root-line msqrt > mn { position: relative; top: 0.12em; padding-inline: 0.1em 0.06em; }
 .practice .worked-steps ol { margin: 10px 0 0; padding-left: 1.35rem; font-size: .93rem; }
 .practice .worked-steps li + li { margin-top: 5px; }
+#practice-hint math[display="block"] { margin-block:.75em; font-size:1.25rem; }
+#practice-hint mfrac > mrow:first-child { padding-bottom:.15em; }
+#practice-hint mfrac > mrow:last-child { padding-top:.12em; }
+#practice-hint msqrt > mi { padding:.14em .1em 0; }
 #practice-feedback { flex: 1 1 12rem; margin: 0; }
 .answer-feedback:not(:empty) { white-space: pre-line; overflow-wrap: anywhere; padding: 9px 12px; border-left: 3px solid var(--control-border); background: var(--surface-muted); color: var(--muted); border-radius: 4px; }
 .answer-feedback[data-state="correct"]:not(:empty) { color: var(--correct-text); background: var(--correct-bg); border-color: var(--correct-border); font-weight: 700; }
@@ -456,8 +460,18 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 .application-card th, .application-card td { padding:5px 4px; text-align:center; border-bottom:1px solid var(--hint-border); }
 .application-card th { background:var(--surface-tinted); }
 .application-card svg { max-width:32rem; margin:10px auto; }
+/* Leave room for the 3px focus outline and its 3px offset, even before focus. */
+#run-climb [data-clock] { margin-block-start:var(--space-3); }
 #run-week table input { width:5em; }
 #run-week th[scope="row"] { text-align:left; }
+@media (max-width:480px) {
+  #run-week :is(th,td) { padding-inline:2px; }
+  #run-week th[scope="col"] { overflow-wrap:anywhere; }
+  #run-week table input { width:clamp(44px,17vw,5em); min-width:calc(3ch + 12px); padding-inline:4px; margin-inline:auto; }
+}
+@media (max-width:360px) {
+  #run-week { margin-inline:-8px; padding-inline:8px; }
+}
 .week-laps { display:flex; flex-wrap:wrap; gap:var(--space-3); }
 .week-laps input { display:block; }
 #week-plot [role="button"] { cursor:pointer; }
@@ -619,8 +633,71 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #equation-controls #fit-points { display:none; }
 #equation-controls { margin:8px 0 12px; }
 @media (max-width:720px) { .equation-layout { grid-template-columns:minmax(0,1fr); } }
-#skill-picker { margin:0 0 var(--space-3); background:var(--surface); padding:clamp(12px,2vw,24px); }
-#skill-picker > summary { padding-block:.45em; font-size:1.12rem; }
+#skill-picker {
+  --catalogue-inset:clamp(12px,2vw,24px);
+  --catalogue-bg:#def4ef;
+  --catalogue-hover:#cceee6;
+  margin:0 0 var(--space-3);
+  padding:0 var(--catalogue-inset);
+  background:var(--surface);
+  border:2px solid var(--accent);
+  border-radius:var(--radius-panel);
+}
+:root[data-theme="dark"] #skill-picker {
+  --catalogue-bg:#173b37;
+  --catalogue-hover:#1b4943;
+}
+#skill-picker[open] { padding-bottom:var(--catalogue-inset); }
+#skill-picker > summary {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:64px;
+  margin-inline:calc(-1 * var(--catalogue-inset));
+  padding:12px clamp(12px,1.5vw,18px);
+  list-style:none;
+  border-radius:calc(var(--radius-panel) - 2px);
+  background:var(--catalogue-bg);
+  color:var(--text);
+  font-size:1.2rem;
+  line-height:1.25;
+}
+#skill-picker > summary::-webkit-details-marker { display:none; }
+#skill-picker > summary:hover { background:var(--catalogue-hover); }
+#skill-picker > summary:focus-visible { outline-offset:3px; }
+#skill-picker > summary .catalogue-icon {
+  margin:0;
+  flex:none;
+  width:42px;
+  height:42px;
+  padding:8px;
+  background:var(--action);
+  color:var(--on-action);
+  border-radius:var(--radius-control);
+}
+#skill-picker .catalogue-label {
+  display:block;
+  margin-bottom:2px;
+  color:var(--accent-text);
+  font-size:.75rem;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+}
+#skill-picker > summary::after {
+  content:"";
+  margin-inline:auto 6px;
+  width:10px;
+  height:10px;
+  flex:none;
+  border:solid var(--accent-text);
+  border-width:0 3px 3px 0;
+  transform:translateY(-2px) rotate(45deg);
+}
+#skill-picker[open] > summary { border-bottom-left-radius:0; border-bottom-right-radius:0; }
+#skill-picker[open] > summary::after { transform:translateY(3px) rotate(225deg); }
+@media (forced-colors:active) {
+  #skill-picker > summary::after { border-color:ButtonText; }
+}
 #skill-picker :is(input, select, button) { font:inherit; min-width:0; max-width:100%; min-height:44px; }
 #skill-picker :is(select, input[type=search]) {
   padding:7px 10px; border-radius:var(--radius-control); border:1px solid var(--control-border);
@@ -674,6 +751,92 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   .catalogue-results { gap:0; }
 }
 @media (max-width:350px) { #skill-filters { grid-template-columns:1fr; } }
+
+/* The activity heading remains the target of existing links and focus. */
+#skill-picker:not([hidden]) ~ :is(#practice-view, #poly-practice) .activity-bar {
+  --title-ink:#47379b;
+  --title-bg:#f0efff;
+  --title-stripe:#7160c7;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 20px;
+  width:100%;
+  min-width:0;
+  padding:12px 16px;
+  background:var(--title-bg);
+  border-inline-start:5px solid var(--title-stripe);
+  border-radius:var(--radius-control);
+}
+:root[data-theme="dark"] #skill-picker:not([hidden]) ~ :is(#practice-view, #poly-practice) .activity-bar {
+  --title-ink:#d3c7ff;
+  --title-bg:#2e2942;
+  --title-stripe:#b4a1ff;
+}
+.activity-name { flex:1 1 17rem; min-width:0; }
+.activity-bar h2 { overflow-wrap:anywhere; }
+.activity-bar .back-to-catalogue { display:none; }
+#skill-picker:not([hidden]) ~ section .activity-name h2 {
+  margin:0;
+  width:fit-content;
+  font-size:clamp(1.25rem,2.1vw,1.55rem);
+  line-height:1.24;
+  color:var(--title-ink);
+  scroll-margin-block-start:18px;
+}
+#skill-picker:not([hidden]) ~ section .activity-name h2:focus-visible {
+  outline:2px solid currentColor;
+  outline-offset:3px;
+  border-radius:3px;
+}
+#skill-picker:not([hidden]) ~ section .activity-name .skill-difficulty {
+  display:block;
+  margin:6px 0 0;
+  color:var(--muted);
+  font-size:.94rem;
+}
+#skill-picker:not([hidden]) ~ section .back-to-catalogue {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:9px;
+  min-height:44px;
+  max-width:100%;
+  padding:8px 14px;
+  font:inherit;
+  font-weight:650;
+  line-height:1.25;
+  border:1.5px solid var(--accent);
+  border-radius:var(--radius-control);
+  background:var(--surface);
+  color:var(--accent-text);
+  cursor:pointer;
+}
+#skill-picker:not([hidden]) ~ section .back-to-catalogue:hover { background:var(--surface-tinted); }
+#skill-picker:not([hidden]) ~ section .back-to-catalogue:focus-visible {
+  outline:3px solid var(--accent);
+  outline-offset:3px;
+}
+:is(#practice-view, #poly-practice) .back-to-catalogue svg {
+  background:transparent;
+  margin:0;
+  flex:none;
+  width:20px;
+  height:20px;
+}
+#skill-picker:not([hidden]) ~ #poly-practice .activity-bar { margin-bottom:12px; }
+@media (max-width:680px) {
+  #skill-picker:not([hidden]) ~ :is(#practice-view, #poly-practice) .activity-bar {
+    padding:12px;
+    gap:12px;
+  }
+  .activity-name { flex-basis:100%; }
+  .back-to-catalogue { width:100%; }
+}
+@media print {
+  .activity-bar .back-to-catalogue { display:none !important; }
+}
+#skill-picker > summary { scroll-margin-block-start:10px; }
 .skill-difficulty { display:inline-block; font-size:1rem; font-weight:600; color:var(--accent-text); }
 summary .skill-difficulty { margin-inline-start:.6em; }
 #poly-practice-title-difficulty, dialog .skill-difficulty { display:block; margin-bottom:.65em; }
@@ -1283,7 +1446,13 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 <footer data-parabola>Aprēķini vienādojumam ax² + bx + c = 0. Pogas “Tuvināt” un “Tālināt” maina mērogu ap (0; 0), bet pēc punktu ietilpināšanas — ap virsotni (ja pieejama), citādi ap skata centru. Pēc skata pārvietošanas mērogs mainās ap pārvietotā skata centru; punktu ietilpināšana aizstāj šo pārvietojumu. Koeficientu atiestatīšana saglabā skatu. “Atjaunot skatu” atgriež sākuma diapazonu, saglabājot koeficientus, x vērtību un precizitāti.</footer>
 </div>
 <details id="skill-picker" class="worked-steps" hidden>
-  <summary>Ko vēlies trenēt?</summary>
+  <summary>
+    <svg class="catalogue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 5.5 4.7 7.2 8 3.8M3 12l1.7 1.7L8 10.3M3 18.5l1.7 1.7L8 16.8M12 5.5h9M12 12h9M12 18.5h9"/>
+    </svg>
+    <span><span class="catalogue-label">Uzdevumu katalogs</span>Ko vēlies trenēt?</span>
+  </summary>
   <div class="catalogue-controls">
     <div class="skill-range" id="skill-range">
       <label>Grūtības pakāpe no <select id="skill-from"></select></label>
@@ -1332,7 +1501,17 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <div id="skill-results"></div>
 </details>
 <section id="poly-practice" hidden aria-labelledby="poly-practice-title">
-  <h2 id="poly-practice-title" tabindex="-1">Aprēķini polinoma vērtību punktā</h2>
+  <div class="activity-bar">
+    <div class="activity-name">
+      <h2 id="poly-practice-title" tabindex="-1">Aprēķini polinoma vērtību punktā</h2>
+    </div>
+    <button type="button" class="back-to-catalogue" aria-controls="skill-picker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 12H4m7-7-7 7 7 7"/>
+      </svg>
+      Atpakaļ uz uzdevumu sarakstu
+    </button>
+  </div>
   <label for="poly-type">Polinoma vingrinājums</label>
   <select id="poly-type">
     <option value="value">Aprēķini polinoma vērtību punktā</option>
@@ -1356,7 +1535,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     <div class="card">
       <p class="formula" id="poly-practice-formula"></p>
       <p id="poly-pair-key" hidden><span>A — nepārtraukta līkne</span><span>B — pārtraukta līkne</span></p>
-      <svg viewBox="0 0 350 280" role="img" aria-labelledby="poly-practice-formula" aria-describedby="poly-worked">
+      <svg id="poly-practice-graph" viewBox="0 0 350 280" role="img" aria-labelledby="poly-practice-formula" aria-describedby="poly-worked">
         <g id="poly-grid"></g><g id="poly-axes" fill="var(--axis-label)"></g>
         <defs><clipPath id="poly-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
         <path id="poly-curve" clip-path="url(#poly-window)" fill="none" stroke="var(--curve)" stroke-width="2.5"></path>
@@ -1447,7 +1626,17 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </section>
 <section id="practice-view" class="practice" aria-labelledby="practice-title">
   <div class="practice-head">
-    <h2 id="practice-title" tabindex="-1">Atrodi parabolas saknes</h2>
+    <div class="activity-bar">
+      <div class="activity-name">
+        <h2 id="practice-title" tabindex="-1">Atrodi parabolas saknes</h2>
+      </div>
+      <button type="button" class="back-to-catalogue" aria-controls="skill-picker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 12H4m7-7-7 7 7 7"/>
+        </svg>
+        Atpakaļ uz uzdevumu sarakstu
+      </button>
+    </div>
     <div class="practice-picker">
       <select id="practice-type" data-guided aria-label="Vingrinājuma veids">
         <option value="roots">Parabola · atrodi saknes</option>
@@ -1576,7 +1765,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   </svg>
   <form id="guess-form" novalidate>
     <label for="guess-formula">Tava formula</label>
-    <input id="guess-formula" maxlength="160" placeholder="y = …" autocomplete="off" required>
+    <input id="guess-formula" aria-describedby="guess-result" maxlength="160" placeholder="y = …" autocomplete="off" required>
     <button class="primary-action">Pārbaudīt</button>
     <button type="button" class="coefficient-reset" id="guess-next">Nākamais grafiks</button>
   </form>
@@ -1620,13 +1809,13 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <p>Lai atrastu otrā printera daļu, no abu kopā paveiktās daļas atņem pirmā printera daļu.</p>
       <details>
         <summary>Cits piemērs</summary>
-        <p>Citā drukātavā pirmais printeris viens pats darbu paveic 12 stundās, bet abi kopā to paveic 3 stundās.</p>
+        <p>Citā drukātavā pirmais printeris viens pats darbu paveic 14 stundās, bet abi kopā to paveic 7 stundās.</p>
         <ol class="example-steps">
-          <li>Stundā abi izdrukā 1/3 pasūtījuma, pirmais izdrukā 1/12.</li>
-          <li>Viena trešdaļa ir četras divpadsmitdaļas. Atņem pirmā printera daļu.
+          <li>Stundā abi izdrukā 1/7 pasūtījuma, pirmais izdrukā 1/14.</li>
+          <li>Viena septītdaļa ir divas četrpadsmitdaļas. Atņem pirmā printera daļu.
             <div id="printer-example-rate"></div>
           </li>
-          <li>Otrais printeris stundā izdrukā ceturtdaļu pasūtījuma. Visam pasūtījumam tam vajag 4 stundas.</li>
+          <li>Otrais printeris stundā izdrukā vienu četrpadsmitdaļu pasūtījuma. Visam pasūtījumam tam vajag 14 stundas.</li>
         </ol>
       </details>
       <details data-solution id="printer-worked">
@@ -1740,11 +1929,11 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <div class="trip-equality"><math displaystyle="true"><mfrac><mn data-trip="bus"></mn><mi>x</mi></mfrac><mo>+</mo><mn data-trip="ticket"></mn><mo>=</mo><mn data-trip="cost"></mn></math></div>
       <details>
         <summary>Cits piemērs</summary>
-        <p>Citā ekskursijā autobuss maksā 90 €, biļete 2 €, un katram jāmaksā tieši 8 €.</p>
+        <p>Citā ekskursijā autobuss maksā 198 €, biļete 2 €, un katram jāmaksā tieši 8 €.</p>
         <ol class="example-steps">
           <li>Autobusam no katra paliek <span class="example-math">8 − 2 = 6 €.</span></li>
-          <li>Grupas lielumu iegūst, kopējo nomu dalot ar viena skolēna daļu. <span class="example-math">90 ÷ 6 = 15</span> skolēni.</li>
-          <li>Pārbaudi maksu. <span class="example-math">90 ÷ 15 + 2 = 8 €.</span></li>
+          <li>Grupas lielumu iegūst, kopējo nomu dalot ar viena skolēna daļu. <span class="example-math">198 ÷ 6 = 33</span> skolēni.</li>
+          <li>Pārbaudi maksu. <span class="example-math">198 ÷ 33 + 2 = 8 €.</span></li>
         </ol>
       </details>
       <details data-solution><summary>Šī uzdevuma aprēķins</summary><ol id="trip-worked-steps" class="example-steps"></ol></details>
@@ -1932,12 +2121,12 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       </ol>
       <details>
         <summary>Cits piemērs</summary>
-        <p>Citā maršrutā starts ir 200 m augstumā. Pēc 1,5 km sasniedz 245 m augstu virsotni un tad noskrien lejā līdz 215 m augstumam.</p>
+        <p>Citā maršrutā starts ir 200 m augstumā. Pēc 1,5 km sasniedz 247 m augstu virsotni un tad noskrien lejā līdz 216 m augstumam.</p>
         <ol class="example-steps">
-          <li>Kāpums D+ = 245 − 200 = 45 m.</li>
-          <li>Kritums D− = 245 − 215 = 30 m.</li>
-          <li>Finišs ir 215 − 200 = 15 m augstāk par startu. Arī 45 − 30 = 15 m.</li>
-          <li>Līdz virsotnei ir 1,5 km jeb 1500 m. Vidējais slīpums ir 45 ÷ 1500 × 100 = 3 %.</li>
+          <li>Kāpums D+ = 247 − 200 = 47 m.</li>
+          <li>Kritums D− = 247 − 216 = 31 m.</li>
+          <li>Finišs ir 216 − 200 = 16 m augstāk par startu. Arī 47 − 31 = 16 m.</li>
+          <li>Līdz virsotnei ir 1,5 km jeb 1500 m. Vidējais slīpums ir 47 ÷ 1500 × 100 ≈ 3,13 %.</li>
         </ol>
       </details>
       <details data-solution id="hill-worked">
@@ -2075,8 +2264,9 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <p data-feedback role="status"></p><p data-worked hidden></p>
   <form data-checkpoint hidden><h3>Spartatlona KP22</h3>
     <p>Starts ir 07:00. Kontrolpunkts atrodas pie 79,8 km un tiek slēgts 16:30. Cikos Matīss ierastos, ja visu šo distanci bez pieturām skrietu ar tempu 8:00 min/km?</p>
-    <label>Ierašanās laiks <input data-clock type="text" maxlength="32" placeholder="hh:mm:ss"></label>
-    <button class="work-button">Pārbaudīt ierašanās laiku</button><p data-clock-feedback role="status"></p>
+    <label>Ierašanās laiks <input data-clock aria-describedby="clock-feedback" type="text" maxlength="32" placeholder="hh:mm:ss"></label>
+    <button class="work-button">Pārbaudīt ierašanās laiku</button><p id="clock-feedback" data-clock-feedback role="status"></p>
+    <p data-clock-worked hidden></p>
   </form>
   <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button><span data-saved role="status"></span>
 </section>
@@ -2169,7 +2359,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <p>D = b² − 4ac</p>
       <form id="discriminant-form" autocomplete="off">
         <label for="student-discriminant">Aprēķinātā D vērtība</label>
-        <input id="student-discriminant" type="text" maxlength="128" spellcheck="false">
+        <input id="student-discriminant" aria-describedby="discriminant-feedback" type="text" maxlength="128" spellcheck="false">
         <fieldset class="root-count-options">
           <legend>Cik dažādu reālu sakņu ir vienādojumam?</legend>
           <label class="fit-choice"><input type="radio" name="rootCount" value="0">0</label>
@@ -2198,16 +2388,28 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <ol>
         <li>Liec <strong>y = 0</strong>. No vienādojuma ax² + bx + c = 0 nolasi a, b un c kopā ar to zīmēm.</li>
         <li>Aprēķini diskriminantu <strong>D = b² − 4ac</strong>.</li>
-        <li>Ja D &gt; 0, aprēķini abas saknes ar <math><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mi>D</mi></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>. Ja D = 0, ir viena divkārša sakne <strong>x = −b/(2a)</strong>. Ja D &lt; 0, reālu sakņu nav.</li>
+        <li>Ja D &gt; 0, aprēķini abas saknes.
+          <math display="block">
+            <msub><mi>x</mi><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo>=</mo>
+            <mfrac linethickness="0.1em">
+              <mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mi>D</mi></msqrt></mrow>
+              <mrow><mn>2</mn><mi>a</mi></mrow>
+            </mfrac>
+          </math>
+          Ja D = 0, ir viena divkārša sakne <strong>x = −b/(2a)</strong>. Ja D &lt; 0, reālu sakņu nav.
+        </li>
         <li>Pārbaudi katru atrasto x, ievietojot to sākotnējā vienādojumā. Jāiegūst 0.</li>
       </ol>
-      <p>Virsotne V(xᵥ;&nbsp;yᵥ). Aprēķini <math displaystyle="true"><msub><mi>x</mi><mi>v</mi></msub><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>, tad ievieto šo x vērtību funkcijā, lai iegūtu yᵥ&nbsp;=&nbsp;f(xᵥ).</p>
-      <p><strong>Piemērs.</strong> Atrodi funkcijas f(x) = 2x² − 12x + 16 saknes un virsotni.</p>
-      <ol>
-        <li>Koeficienti ir a = 2, b = −12 un c = 16. Tātad D = (−12)² − 4 · 2 · 16 = 144 − 128 = 16.</li>
-        <li>Aprēķini √16 = 4. Ņemot mīnusa zīmi, iegūsti (12 − 4) / 4 = 2. Ņemot plusa zīmi, iegūsti (12 + 4) / 4 = 4. Tās ir abas saknes.</li>
-        <li>Virsotnes x koordināta ir −(−12) / (2 · 2) = 3. Ievietojot 3 formulā, iegūsti f(3) = 2 · 9 − 36 + 16 = −2. Virsotne ir V(3; −2).</li>
-      </ol>
+      <p>Virsotne V(xᵥ;&nbsp;yᵥ). Vispirms aprēķini virsotnes x koordinātu.
+        <math display="block">
+          <msub><mi>x</mi><mi>v</mi></msub><mo>=</mo>
+          <mfrac linethickness="0.1em">
+            <mrow><mo>−</mo><mi>b</mi></mrow>
+            <mrow><mn>2</mn><mi>a</mi></mrow>
+          </mfrac>
+        </math>
+        Tad ievieto šo x vērtību funkcijā, lai iegūtu yᵥ&nbsp;=&nbsp;f(xᵥ).</p>
+      <div id="root-worked-example"></div>
     </details>
   </div>
   <div class="card practice-card">
@@ -2324,14 +2526,14 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       </tbody>
     </table>
     <label for="practice-answer">Vienādojuma saknes</label>
-    <input id="practice-answer" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" aria-describedby="practice-help">
-    <p class="hint" id="practice-help" aria-live="polite">Divas dažādas saknes atdali ar semikolu, piemēram: 1; 2. Var rakstīt arī x₁ = 1 vai daļu 6/5. Divkāršu sakni ievadi vienreiz.</p>
+    <input id="practice-answer" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" aria-describedby="practice-help practice-feedback">
+    <p class="hint" id="practice-help" aria-live="polite">Divas dažādas saknes atdali ar semikolu: x₁; x₂. Vari rakstīt arī daļu ar slīpsvītru. Divkāršu sakni ievadi vienreiz.</p>
     <fieldset id="sign-intervals" class="sign-intervals" hidden>
       <legend>Funkcijas zīme katrā intervālā</legend>
     </fieldset>
     <label class="fit-choice"><input id="practice-no-roots" type="checkbox"> Nav reālu sakņu</label>
     <label id="excluded-label" for="excluded-answer" hidden>Izslēgtā x vērtība</label>
-    <input id="excluded-answer" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" hidden>
+    <input id="excluded-answer" aria-describedby="practice-feedback" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" hidden>
     <div class="practice-actions">
       <button id="practice-check" class="primary-action" type="button" disabled>Pārbaudīt saknes</button>
       <p id="practice-feedback" role="status" aria-atomic="true">Ja pārbaude neaktivizējas, atver lejupielādēto HTML failu pārlūkā ar ieslēgtu JavaScript.</p>
@@ -2414,6 +2616,11 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 <script id="workshop-script">
 let activeEquation = null;
 'use strict';
+// Some lesson modules render their initial state during setup.
+const feedbackMessages = {
+  idle:'Atbilde vēl nav pārbaudīta.', correct:'Pareizi!', incorrect:'Nepareizi. Vari mēģināt vēlreiz.',
+  empty:'Ievadi atbildi.', invalid:'Pārbaudi atbildes pierakstu.'
+};
 // Ārpus publicētās darbnīcas statistikas modulis paliek neaktīvs.
 const learningAnalytics = (() => {
   const page = location.pathname.startsWith('/Matematikas-Laboratorija/') ? '/Matematikas-Laboratorija/' : '/parabolas-darbnica/';
@@ -3840,9 +4047,9 @@ function trainExample() {
     question:'Vilcienam jānobrauc '+s+' km tieši '+duration+' laikā. Kāds vidējais ātrums vajadzīgs?',
     relation:'x ir vidējais ātrums v, y ir laiks t. Ceļš s = '+s+' km, t = s/v. Pie v = 0 laiks nav definēts.',
     rule:convert+' Atrodi laiku uz y ass, virzies līdz līknei, tad lejup uz x asi.',
-    example:'Ja 84 km veic 1 h 12 min, tad t = 1 + 12/60 = 1,2 h un v = 84 ÷ 1,2 = 70 km/h.',
+    example:'Ja 66 km veic 1 h 12 min, tad t = 1 + 12/60 = 1,2 h un v = 66 ÷ 1,2 = 55 km/h.',
     questionClass:'Paslēp parakstus. Kā nolasīsi abu punktu ātrumu un laiku?',
-    reason:'Pie '+comparison+' km/h vajag '+exampleNumber(s/comparison)+' h. Pie '+v+' km/h vajag '+time+' h. Piemēram, 150 km divās stundās nozīmē 75 km/h.',
+    reason:'Pie '+comparison+' km/h vajag '+exampleNumber(s/comparison)+' h. Pie '+v+' km/h vajag '+time+' h.',
     steps:[convert+' Kopā '+duration+' = '+time+' h.',
       'No ceļa s = v · t atrodi ātrumu. Abas puses drīkst dalīt ar laiku, jo t > 0.',
       'Nepieciešamais ātrums ir '+s+' ÷ '+time+' = '+v+' km/h.',
@@ -3894,8 +4101,8 @@ function capacityExample(id,row=lifeStream(id).current()) {
       'Pie 5 dm ar vienu gareno trauku un 2 L pudeli iegūst 125 + 5 + 2 = 132 L.',
     questionClass:box ? 'Kāpēc trīskārša šķautne dod 27 reizes lielāku tilpumu?' :
       'Kā mainīsies kopējais tilpums, ja pie x = 3 dm pievienosim vēl vienu gareno trauku? Kas notiks, palielinot pudeles tilpumu par 1 L?',
-    reason:box ? 'Trīs izmēri katrs pieaug 3 reizes. 3 × 3 × 3 = 27. Pie 2, 3 un 4 dm tilpumi ir 8, 27 un 64 L.' :
-      'Četri trauki: 27 + 3 + 3 + 1 = 34 L. Trīs trauki: x³ + x + 1 dod 31 L. Ar otro gareno trauku un 2 L pudeli x³ + 2x + 2 dod 35 L.'};
+    reason:box ? 'Trīs izmēri katrs pieaug 3 reizes. 3 × 3 × 3 = 27. Piemēram, pie 9 dm tilpums ir 729 L.' :
+      'Katrs papildu trauks ar šķērsgriezuma laukumu 1 dm² palielina ietilpību par x litriem. Pudele dod vēl vienu litru.'};
 }
 
 // Only compare quantities in the same unit, after testing the actual target.
@@ -3929,12 +4136,14 @@ function preparePrediction(card,model) {
   field.maxLength = 128;
   field.autocomplete = 'off';
   feedback.setAttribute('role','status');
+  feedback.id = model.id+'-prediction-feedback';
+  field.setAttribute('aria-describedby',feedback.id);
   label.append('Mana atbilde ('+(model.unit || 'km/h')+') ',field);
   const check = document.createElement('button'), next = document.createElement('button');
   check.type = next.type = 'button';
   check.textContent = 'Pārbaudīt atbildi';
   next.textContent = 'Jauns uzdevums';
-  field.addEventListener('input',()=>{renderAnswerFeedback(feedback,'idle');});
+  field.addEventListener('input',()=>editFeedback(feedback));
   field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check.click();}});
   check.addEventListener('click',()=>{
     const [status,detail] = checkPrediction(model,field.value);
@@ -3951,7 +4160,7 @@ function preparePrediction(card,model) {
     if (!card.querySelector('figure').hidden) showExample(card,true);
   }
   button.addEventListener('click',()=>{
-    if (!confirmSolution()) return;
+    if (!confirmSolution([model.id,model.question,'graph'])) return;
     reveal();
     if (card.querySelector('figure').hidden) showExample(card,true);
     field.focus();
@@ -4146,8 +4355,14 @@ function lessonPrompt(text) {
   return box;
 }
 // The browser restores focus when the student cancels.
-function confirmSolution() {
-  return window.confirm('Šajā skatā būs redzams risinājums. Vai vēlies to atvērt? Izvēlies «Atcelt», lai turpinātu patstāvīgi.');
+// Scope confirmations to this page session. Never store learner input or cancelled requests.
+const confirmedSolutions = new Set();
+function confirmSolution(identity) {
+  const key = JSON.stringify(identity);
+  if (confirmedSolutions.has(key)) return true;
+  if (!window.confirm('Šajā skatā būs redzams risinājums. Vai vēlies to atvērt? Izvēlies «Atcelt», lai turpinātu patstāvīgi.')) return false;
+  confirmedSolutions.add(key);
+  return true;
 }
 function lessonHelp(host, rule, example, question, reason, solution, symbols) {
   const help = lessonSection('Špikeris',rule);
@@ -4160,7 +4375,27 @@ function lessonHelp(host, rule, example, question, reason, solution, symbols) {
 }
 document.addEventListener('click',event=>{
   const summary = event.target.closest('details[data-solution] > summary');
-  if (summary && !summary.parentElement.open && !confirmSolution()) event.preventDefault();
+  if (!summary || summary.parentElement.open) return;
+  const section = summary.parentElement;
+  const owner = section.parentElement.closest('[id]');
+  // Identify the task by its givens, never by an edited answer, button label or graph position.
+  const lesson = section.closest('.lesson-guide,.life-variant,dialog,#poly-practice');
+  let variant = lesson?.querySelector('.lesson-prompt')?.textContent;
+  if (section.closest('#practice-view') && activeWork()) variant = taskData(activeWork());
+  if (section.closest('#poly-practice')) variant = [document.getElementById('poly-type').value,
+    document.querySelector('#poly-value-form').previousElementSibling.querySelector('.lesson-prompt')?.textContent];
+  if (section.closest('#intersection-card')) variant = document.getElementById('intersection-equations').textContent;
+  if (section.closest('#sketch-lesson')) variant = document.getElementById('sketch-desc-A').textContent;
+  if (section.closest('#basket-lesson')) variant = document.getElementById('basket-target').textContent;
+  if (section.closest('#guess-lesson')) variant = document.querySelector('#guess-lesson svg').getAttribute('aria-label');
+  if (section.closest('#equation-panel')) variant = activeEquation?.original;
+  if (section.closest('#shift-lesson')) variant = document.getElementById('shift-example').value;
+  if (section.closest('#rational-life')) variant = document.getElementById('rational-story').value;
+  const key = [owner?.id,section.id || summary.textContent,variant];
+  if (!confirmSolution(key)) {
+    event.preventDefault();
+    summary.focus({preventScroll:true});
+  }
 },true);
 
 function inspectPoint(dot, label, action) {
@@ -4945,7 +5180,7 @@ function closeRationalFigure() {
 
 function hideRationalResult() {
  closeRationalFigure();
- document.getElementById('rational-verdict').textContent = '';
+ renderAnswerFeedback(document.getElementById('rational-verdict'),'idle');
 }
 
 function askRationalQuestion() {
@@ -4969,7 +5204,7 @@ function askRationalQuestion() {
  preview.addEventListener('click',()=>{
   if (!rationalFigure.hidden) {
    closeRationalFigure();
-  } else if (confirmSolution()) {
+  } else if (confirmSolution(['rational',rationalStory.value,'graph'])) {
    displayRationalStory(story);
 
   }
@@ -5010,21 +5245,27 @@ function drawRationalStory(story, graphId = 'rational-life') {
 }
 
 rationalStory.addEventListener('change', askRationalQuestion);
-rationalPrediction.addEventListener('change', hideRationalResult);
+const rationalVerdict = document.getElementById('rational-verdict');
+rationalPrediction.addEventListener('invalid',event=>{
+ event.preventDefault();
+ renderAnswerFeedback(rationalVerdict,'empty','Izvēlies paredzējumu.');
+ rationalPrediction.focus();
+});
+rationalPrediction.addEventListener('input',()=>editFeedback(rationalVerdict,hideRationalResult));
 rationalLifeCard.querySelector('form').addEventListener('submit', event => {
  event.preventDefault();
  const story = rationalStories[rationalStory.value];
  const retryHint = story.retryHints?.[rationalPrediction.value];
  if (retryHint) {
   hideRationalResult();
-  document.getElementById('rational-verdict').textContent = retryHint;
+  renderAnswerFeedback(rationalVerdict,'incorrect',retryHint,false);
   return;
  }
 
- document.getElementById('rational-verdict').textContent = rationalPrediction.value === story.answer
-  ? 'Pareizi!' : 'Paredzējums nesakrīt ar aprēķinu.';
- if (rationalPrediction.value !== story.answer && !confirmSolution()) {
-  document.getElementById('rational-verdict').textContent += rationalStory.value==='trip'
+ const correct = rationalPrediction.value === story.answer;
+ renderAnswerFeedback(rationalVerdict,correct?'correct':'incorrect',correct?'Pareizi!':'Paredzējums nesakrīt ar aprēķinu.',false);
+ if (rationalPrediction.value !== story.answer && !confirmSolution(['rational',rationalStory.value,'graph'])) {
+  rationalVerdict.textContent += rationalStory.value==='trip'
     ? ' Vai arī biļetes cena mainās, ja brauc divreiz vairāk skolēnu?'
     : ' Kas notiek ar rindu skaitu un plākšņu skaitu katrā rindā?';
   return;
@@ -5132,7 +5373,7 @@ for (const card of exampleCards) {
    source.value = 'library';
    askQuestion();
    choice.focus();
-  } else if (card===capacityCard || selectedPreparedStory(card)?.id==='train' || confirmSolution()) showExample(card, true);
+  } else if (card===capacityCard || selectedPreparedStory(card)?.id==='train' || confirmSolution(['explore',card.id,card.querySelector('.example-choice:checked,select.example-choice')?.value,card.querySelector(':scope > p')?.textContent])) showExample(card, true);
  });
  card.addEventListener('toggle', () => { if (!card.open) askQuestion(); });
 }
@@ -6152,7 +6393,7 @@ function renderCrossing(checked = false, preview = false, keepFeedback = false) 
   view.className='work-button';
   view.textContent=preview?'Paslēpt grafiku un aprēķinu':'Aplūkot grafiku un aprēķinu';
   view.addEventListener('click',()=>{
-   if (!preview && !confirmSolution()) return;
+   if (!preview && !confirmSolution(['crossing',practiceIntercept])) return;
    renderCrossing(false,!preview,true);
    crossingSteps.open=!preview;
    crossingGuess.focus();
@@ -6209,11 +6450,14 @@ function setCrossingMode(mode) {
  document.getElementById('intersection-slider-row').hidden = practice;
  crossingGuess.value = '';
  document.getElementById('intersection-answer').hidden = practice;
- document.getElementById('intersection-result').textContent = '';
+ renderAnswerFeedback(document.getElementById('intersection-result'),'idle');
 }
 crossingCard.addEventListener('toggle', () => { if (crossingCard.open && !crossingCard.querySelector('.lesson-guide')) renderCrossing(); });
 crossingSlider.addEventListener('input', event => { event.stopPropagation(); renderCrossing(); });
-crossingGuess.addEventListener('change', () => { crossingSteps.open=false; renderCrossing(); });
+crossingGuess.addEventListener('input', () => {
+ crossingSteps.open=false;
+ editFeedback(document.getElementById('intersection-result'),()=>renderCrossing());
+});
 crossingQuestion.addEventListener('submit', event => {
  event.preventDefault();
  if (!crossingGuess.value) {
@@ -6221,7 +6465,7 @@ crossingQuestion.addEventListener('submit', event => {
   return;
  }
  const expected = lineIntersections(practiceIntercept).points.length;
- if (Number(crossingGuess.value)!==expected && !confirmSolution()) {
+ if (Number(crossingGuess.value)!==expected && !confirmSolution(['crossing',practiceIntercept])) {
   renderAnswerFeedback(document.getElementById('intersection-result'),'incorrect','Pārbaudi diskriminanta zīmi. Izvēlies vēlreiz vai atver aprēķinu.');
   return;
  }
@@ -6458,7 +6702,7 @@ const polynomialExercise = (() => {
  const nextLink = document.getElementById('poly-next-skill');
  const worked = document.getElementById('poly-worked');
  const points = document.getElementById('poly-points');
- const graph = panel.querySelector('svg');
+ const graph = document.getElementById('poly-practice-graph');
  const gridControls = document.getElementById('poly-grid-controls');
  const showGrid = document.getElementById('poly-show-grid');
  const fineGrid = document.getElementById('poly-fine-grid');
@@ -6701,17 +6945,17 @@ const polynomialExercise = (() => {
    'Pārbaudi katru doto skaitli r. Ja f(r) = 0, tas der.';
   example.querySelector('p').textContent = behavior ?
     'Cita funkcija ir g(x) = x² − 25 = (x − 5)(x + 5). Pie saknes 5 iegūst g(4,9) = −0,99 un g(5,1) = 1,01. Zīme mainās.' :
-   'Ja g(x) = x³ − 2x − 4, tad g(2) = 8 − 4 − 4 = 0. Tātad 2 ir sakne.';
+   'Ja g(x) = x³ − 2x − 21, tad g(3) = 27 − 6 − 21 = 0. Tātad 3 ir sakne.';
   function discussion(title,text) {
    const d = document.createElement('details'), summary = document.createElement('summary');
    summary.textContent = title;
    d.append(summary,text);
    classroom.append(d);
   }
-  discussion(behavior ? 'Vai −f maina šķērsošanu? Salīdzini x² − 1 un (x² − 1)².' :
-    'Ja f(x) = −x³ + 4x un doti −2, −1, 1, 2, kura sakne sarakstā nav dota?',
-    behavior ? 'Pie ±1 pirmais grafiks šķērso asi, otrais abās vietās pieskaras. Reizinot ar −1, abas zīmes apmainās, bet secinājums saglabājas.' :
-    'Sarakstā der −2 un 2. Pie −1 iegūst −3. Trūkst 0, jo f(0) = 0. Vērtē tikai dotos kandidātus.');
+  discussion(behavior ? 'Vai −f maina šķērsošanu? Salīdzini x² − 16 un (x² − 16)².' :
+    'Ja g(x) = (x − 3)(x − 4)(x − 5) un doti 3, 5, 6, kura sakne sarakstā nav dota?',
+    behavior ? 'Pie ±4 pirmais grafiks šķērso asi, otrais abās vietās pieskaras. Reizinot ar −1, abas zīmes apmainās, bet secinājums saglabājas.' :
+    'Sarakstā der 3 un 5. Pie 6 iegūst 6. Trūkst 4, jo g(4) = 0. Vērtē tikai dotos kandidātus.');
   discussion('Parādīt aprēķinu pa soļiem',behavior ? behaviorSteps(task) : rootSteps(task));
   classroom.lastElementChild.dataset.solution = '';
   if (!['correct','incorrect'].includes(status)) return;
@@ -6869,7 +7113,7 @@ const polynomialExercise = (() => {
      'Pārbaudi punktu ('+xText+'; '+exampleNumber(y)+') grafikā.'];
   const guide = guideBefore(document.getElementById('poly-value-form'),prompt,
     mode==='practice'?symbols:null,mode==='practice'?calculation:null,
-    mode==='practice' && (!candidates || pair) ? 'Citai funkcijai g(x) = (x − 5)² ir g(4) = 1 un g(5) = 0. Sakne 5 ir divkārša.' : null);
+    mode==='practice' && (!candidates || pair) ? 'Citai funkcijai g(x) = (x − 5)² ir g(−2) = 49. Sakne 5 ir divkārša.' : null);
   const nextSkill = polynomialSkills[polynomialSkills.findIndex(skill => skill.exercise === type.value) + 1];
   nextLink.hidden = mode !== 'practice' || status !== 'correct' || !nextSkill;
   if (!nextLink.hidden) {
@@ -6890,7 +7134,7 @@ const polynomialExercise = (() => {
    toggle.className='work-button';
    toggle.textContent=preview?'Paslēpt grafiku':'Aplūkot grafiku';
    toggle.addEventListener('click',()=>{
-    if (!preview && !confirmSolution()) return;
+    if (!preview && !confirmSolution(['polynomial',current,'graph'])) return;
     render(!preview);
     document.querySelector('#poly-value-form').previousElementSibling.querySelector('button').focus();
    });
@@ -7046,15 +7290,15 @@ const polynomialExercise = (() => {
   }
  });
  answer.addEventListener('input', () => edit(answer.value));
- choices.addEventListener('change', () => {
+ choices.addEventListener('input', () => {
   edit(Array.from(choices.querySelectorAll('input:checked'), box => box.value).join('; '));
  });
- predictions.addEventListener('change', () => {
+ predictions.addEventListener('input', () => {
   const groups = predictions.querySelectorAll('fieldset');
   edit(Array.from(groups,group => group.querySelector('input:checked')?.value || '').join(';'));
   graph.style.display = 'none';
  });
- polynomialMultiplicity.controls.addEventListener('change', () => {
+ polynomialMultiplicity.controls.addEventListener('input', () => {
   edit(polynomialMultiplicity.read());
   graph.style.display = 'none';
   document.getElementById('poly-pair-key').hidden = true;
@@ -7080,7 +7324,8 @@ const polynomialExercise = (() => {
   saveButton.disabled = true;
   saveStatus.textContent = '';
   nextLink.hidden = true;
-  feedback.textContent = worked.textContent = '';
+  editFeedback(feedback);
+  worked.textContent = '';
   points.replaceChildren();
   if (!historyAttempt) save();
  }
@@ -7236,11 +7481,18 @@ function drawPracticeCurve(exercise) {
   'M '+practiceX(start)+' '+practiceY(f(start))+' Q '+practiceX(middle)+' '+practiceY(controlY)+' '+practiceX(end)+' '+practiceY(f(end)));
 }
 // Put the verdict first so visual and screen-reader users receive it before the hint.
-function renderAnswerFeedback(element, status, detail = '') {
+// Edits are UI state only. Never persist an extra grade or mark untouched fields.
+function editFeedback(element, reset) {
+  const checked = element.dataset.state && element.dataset.state !== 'idle' && element.textContent;
+  if (reset) reset();
+  if (checked) renderAnswerFeedback(element,'edited','Atbilde mainīta. Pārbaudi vēlreiz.');
+  else if (!reset) renderAnswerFeedback(element,'idle');
+}
+function renderAnswerFeedback(element, status, detail = '', includeVerdict = true) {
   element.classList.add('answer-feedback');
   element.dataset.state = status === 'empty' || status === 'invalid' ? 'input' : status;
   const verdict = feedbackMessages[status] || '';
-  if (status === 'incorrect' && detail && detail !== verdict) {
+  if (includeVerdict && status === 'incorrect' && detail && detail !== verdict) {
     element.textContent = verdict + '\n' + detail;
   } else {
     element.textContent = detail || (status === 'idle' ? '' : verdict);
@@ -7286,7 +7538,7 @@ const discriminantForm = document.getElementById('discriminant-form');
 const studentDiscriminant = document.getElementById('student-discriminant');
 const discriminantFeedback = document.getElementById('discriminant-feedback');
 function clearDiscriminantFeedback() {
-  discriminantFeedback.textContent = '';
+  renderAnswerFeedback(discriminantFeedback,'idle');
   studentDiscriminant.removeAttribute('aria-invalid');
 }
 function showDiscriminantResult(work, focusInvalid = false) {
@@ -7298,7 +7550,7 @@ function showDiscriminantResult(work, focusInvalid = false) {
   if (invalid && focusInvalid) (invalid === 'D' ? studentDiscriminant : discriminantForm.elements.rootCount[0]).focus();
 }
 discriminantForm.addEventListener('input', () => {
-  clearDiscriminantFeedback();
+  editFeedback(discriminantFeedback,clearDiscriminantFeedback);
   updateDraft({discriminant:studentDiscriminant.value, rootCount:discriminantForm.elements.rootCount.value, discriminantChecked:false});
 });
 discriminantForm.addEventListener('submit', event => {
@@ -7314,7 +7566,7 @@ const vertexKey = document.getElementById('vertex-practice-key');
 const vertexFields = ['vertex-practice-x', 'vertex-practice-y'].map(id => document.getElementById(id));
 
 function clearVertexFeedback() {
-  vertexFeedback.textContent = '';
+  renderAnswerFeedback(vertexFeedback,'idle');
   for (const field of vertexFields) field.removeAttribute('aria-invalid');
 }
 function showVertexResult(work, focusInvalid = false) {
@@ -7334,7 +7586,7 @@ vertexPracticeForm.addEventListener('input', () => {
     vertexComparison = null;
     showStudentPoints();
   }
-  clearVertexFeedback();
+  editFeedback(vertexFeedback,clearVertexFeedback);
   updateDraft({vertexX:vertexFields[0].value, vertexY:vertexFields[1].value, vertexChecked:false});
 });
 vertexPracticeForm.addEventListener('submit', event => {
@@ -7543,6 +7795,28 @@ function displayWork(work) {
   syncPracticeSolution();
 }
 
+function refreshRootReference(exercise) {
+  const host = document.getElementById('root-worked-example');
+  const example = rootReferenceExample(exercise);
+  if (!example) { host.replaceChildren(); return; }
+  // b is the magnitude of the negative linear coefficient.
+  const {left,right,x,y,b,c,d} = example, r = Math.sqrt(d);
+  const title = document.createElement('p'), label = document.createElement('strong');
+  label.textContent = 'Piemērs.';
+  title.append(label, ` Atrodi funkcijas f(x) = 2x² − ${b}x + ${c} saknes un virsotni.`);
+  const steps = document.createElement('ol');
+  for (const line of [
+    `Koeficienti ir a = 2, b = −${b} un c = ${c}. Tātad D = (−${b})² − 4 · 2 · ${c} = ${b*b} − ${8*c} = ${d}.`,
+    `Aprēķini √${d} = ${r}. Ņemot mīnusa zīmi, iegūsti (${b} − ${r}) / 4 = ${left}. Ņemot plusa zīmi, iegūsti (${b} + ${r}) / 4 = ${right}. Tās ir abas saknes.`,
+    `Virsotnes x koordināta ir −(−${b}) / (2 · 2) = ${x}. Ievietojot ${x} formulā, iegūsti f(${x}) = 2 · ${x*x} − ${b*x} + ${c} = −${-y}. Virsotne ir V(${x}; −${-y}).`
+  ]) {
+    const item = document.createElement('li');
+    item.textContent = line;
+    steps.append(item);
+  }
+  host.replaceChildren(title,steps);
+}
+
 function practiceGuide(work) {
   const panel = document.getElementById('practice-form');
   const put = (task, symbols)=>guideBefore(panel,task,practiceMode==='practice' ? symbols : null);
@@ -7579,15 +7853,22 @@ function practiceGuide(work) {
     [...symbols,'Diskriminants D = b² − 4ac ir skaitlis zem kvadrātsaknes sakņu formulā. Ja D = 0, abas zīmes ± dod to pašu x. Ja D < 0, nav reālas kvadrātsaknes.']);
   const square = workedDecimal(decimalMultiply(currentExercise.coefficients[1],currentExercise.coefficients[1]));
   const count = currentExercise.sign<0?'nav reālu sakņu':currentExercise.sign===0?'ir viena divkārša sakne':'ir divas dažādas reālas saknes';
+  // Avoid reusing the active discriminant or a root in the worked example.
+  refreshRootReference(currentExercise);
+  const exampleRoots = currentExercise.exactRoots ?? currentExercise.roots;
+  const useNegativeExample = currentExercise.sign===0 || safeRootExample(exampleRoots,'−3; −3')==='x₁; x₂';
   guideBefore(discriminantForm,'Aprēķini D vienādojumam '+eq+' = 0 un atzīmē dažādo reālo sakņu skaitu.',
     [...symbols,'D ir diskriminants. Tā zīme parāda, cik reālu vērtību iegūst no ±√D.'],
     ['Vispirms kāpini kvadrātā visu b kopā ar zīmi. '+b+'² = '+b+' · '+b+' = '+square+'.',
      practiceDecimalCommas(discriminantSteps(currentExercise).split('\n')[1]),
      'Pēc D zīmes secinām, ka '+count+'.'],
+    useNegativeExample ? 'Ja x² + 7 = 0, tad D = 0² − 4 · 1 · 7 = −28. Reālu sakņu nav.' :
     'Ja x² + 6x + 9 = 0, tad D = 6² − 4 · 1 · 9 = 0. Sakne −3 der, jo 9 − 18 + 9 = 0.');
   guideBefore(vertexPracticeForm,'Atrodi parabolas y = '+eq+' virsotnes x un y koordinātu.',
     [...symbols,'Virsotne V ir parabolas augstākais vai zemākais punkts. Tās x koordinātu iegūst no ass x = −b/(2a), bet y aprēķina, ievietojot šo x sākotnējā formulā.'],
-    null,'Ja y = (x − 5)² + 2, kvadrāts ir vismaz 0. Mazāko vērtību 2 iegūst pie x = 5.');
+    null,assessVertex(currentExercise,'5','2').message==='Pareizi!' ?
+    'Ja y = (x + 4)² + 7, tad mazāko vērtību 7 iegūst pie x = −4.' :
+    'Ja y = (x − 5)² + 2, kvadrāts ir vismaz 0. Mazāko vērtību 2 iegūst pie x = 5.');
 }
 
 function syncPracticeSolution() {
@@ -7726,6 +8007,31 @@ function parseRootWithRadical(text) {
 function rootParser(roots) {
   return roots.some(root => root.radicand !== undefined) ? parseRootWithRadical : parsePracticeNumber;
 }
+// An example must not disclose even one root. Use the same exact parser as grading.
+function safeRootExample(roots, candidate, equals = practiceNumberEquals) {
+  const symbols = 'x₁; x₂';
+  try {
+    const values = rootTokens(candidate).map(rootParser(roots));
+    const matches = root => values.some(v=>equals(v,typeof root==='number' ? parseDecimal(String(root)) : root));
+    if (values.length===2 && !roots.some(matches)) return candidate;
+  } catch { /* Unknown notation is not a safe numeric example. */ }
+  return symbols;
+}
+// Build 2(x − left)(x − right) from small integers. The five pairs are
+// disjoint and have distinct discriminants and vertices, so at most four
+// can conflict with two roots, one discriminant and one ordered vertex.
+function rootReferenceExample(exercise) {
+  const roots = exercise.exactRoots ?? exercise.roots;
+  const vertex = exercise.exactVertex ?? decimalVertex(exercise).map(n=>parseDecimal(String(n)));
+  for (const [left,right] of [[2,4],[5,9],[6,12],[7,15],[8,18]]) {
+    const x = (left+right)/2, y = 2*(x-left)*(x-right);
+    const b = 2*(left+right), c = 2*left*right, d = b*b-8*c;
+    if (checkedNumber(String(d),exercise.D)) continue;
+    if (checkedNumber(String(x),vertex[0]) && checkedNumber(String(y),vertex[1])) continue;
+    if (safeRootExample(roots,left+'; '+right)==='x₁; x₂') continue;
+    return {left,right,x,y,b,c,d};
+  }
+}
 function commaSeparatedPair(answer, parseRoot) {
   // A list separator can sit next to a decimal comma. Both sides must be valid numbers.
   for (let i = answer.indexOf(','); i !== -1; i = answer.indexOf(',', i + 1)) {
@@ -7756,7 +8062,7 @@ function assessAnswer(roots, answer, none, equals = practiceNumberEquals,
   const parseRoot = rootParser(roots);
   if (roots.length === 2 && !answer.includes(';')) {
     const pair = commaSeparatedPair(answer, parseRoot);
-    if (pair) return {status:'invalid', hint:'Šķiet, ka ievadīji divas saknes. Atdali tās ar semikolu, piemēram: ' + pair.join('; ') + '.'};
+    if (pair) return {status:'invalid', hint:'Šķiet, ka ievadīji divas saknes. Atdali tās ar semikolu, piemēram: ' + safeRootExample(roots,pair.join('; '),equals) + '.'};
   }
   const tokens = rootTokens(answer);
   if (!tokens.length) return {status:'empty'};
@@ -7790,11 +8096,6 @@ const workFilter = document.getElementById('work-filter');
 const workStatus = document.getElementById('work-status');
 const storageWarning = document.getElementById('storage-warning');
 const dateFormat = new Intl.DateTimeFormat('lv-LV', {dateStyle:'medium', timeStyle:'short'});
-const feedbackMessages = {
-  idle:'Atbilde vēl nav pārbaudīta.', correct:'Pareizi!', incorrect:'Nepareizi. Vari mēģināt vēlreiz.',
-  empty:'Ievadi katru sakni kā skaitli vai atzīmē “Nav reālu sakņu”.',
-  invalid:'Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.'
-};
 let activeId;
 let practiceMode = 'practice';
 
@@ -8022,7 +8323,7 @@ function showQuadrantAnswer(work, status) {
   quadrantPair.value = work.quadrants || '';
   const correct = quadrantPair.value === hyperbolaQuadrants(pointK(work.point));
   quadrantForm.querySelector('a').hidden = !work.quadrantsChecked || !correct;
-  if (!work.quadrantsChecked) quadrantFeedback.textContent = '';
+  if (!work.quadrantsChecked) renderAnswerFeedback(quadrantFeedback,'idle');
   else if (!quadrantPair.value) renderAnswerFeedback(quadrantFeedback, 'empty', 'Izvēlies kvadrantu pāri.');
   else if (correct) renderAnswerFeedback(quadrantFeedback, 'correct');
   else renderAnswerFeedback(quadrantFeedback, 'incorrect', 'Apskati x un y zīmes. Kuros kvadrantos to reizinājumam ir tāda pati zīme kā k?');
@@ -8031,7 +8332,7 @@ function recordQuadrants(checked) {
   updateDraft({quadrants:quadrantPair.value, quadrantsChecked:checked});
   showQuadrantAnswer(activeWork(), activeWork().status);
 }
-quadrantPair.addEventListener('change', () => recordQuadrants(false));
+quadrantPair.addEventListener('input', () => editFeedback(quadrantFeedback,()=>recordQuadrants(false)));
 quadrantForm.addEventListener('submit', event => {
   event.preventDefault();
   recordQuadrants(true);
@@ -8042,7 +8343,10 @@ function displayVerdict(status, scroll = false, hint) {
     link.hidden = status !== 'correct' || link.dataset.nextRational !== practiceType.value;
   }
   const brief = practiceMode === 'answer' && status === 'incorrect' && (series === symmetrySeries || series === domainSeries);
-  const message = brief ? feedbackMessages[status] : hint || feedbackMessages[status];
+  const roots = !currentExercise.point && !currentExercise.power && !currentExercise.domain && series !== symmetrySeries;
+  const rootHint = roots && (status==='empty' ? 'Ievadi katru sakni kā skaitli vai atzīmē “Nav reālu sakņu”.' :
+    status==='invalid' ? 'Pārbaudi skaitļu pierakstu. Saknes atdali ar semikolu.' : '');
+  const message = brief ? feedbackMessages[status] : hint || rootHint || feedbackMessages[status];
   renderAnswerFeedback(practiceFeedback, status, message);
   if (scroll) practiceFeedback.scrollIntoView?.({block:'nearest', inline:'nearest'});
   displaySubstitution(status, scroll);
@@ -8780,7 +9084,7 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
   }
   input.addEventListener('input', () => {
     updateDraft({answer:input.value,status:'idle',...blankLimit});
-    render(activeWork());
+    editFeedback(part('feedback'),()=>render(activeWork()));
   });
   input.form.addEventListener('submit', event => {
     event.preventDefault();
@@ -8788,9 +9092,14 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     render(activeWork());
     learningAnalytics?.action('check-answer');
   });
-  limit?.addEventListener(numericLimit ? 'input' : 'change', () => {
+  limit?.addEventListener('invalid', event=>{
+    event.preventDefault();
+    renderAnswerFeedback(part('limit-feedback'),'empty','Izvēlies papildatbildi.');
+    limit.focus();
+  });
+  limit?.addEventListener('input', () => {
     updateDraft(numericLimit ? {limitAnswer:limit.value,limitChecked:false} : blankLimit);
-    showLimit('',false);
+    editFeedback(part('limit-feedback'),()=>showLimit('',false));
     saveStatus.textContent = '';
   });
   limit?.form.addEventListener('submit', event => {
@@ -8847,7 +9156,7 @@ function explainPrinterRates([first,together],help) {
   // Use the same stacked fractions as the rational-function reference card.
   const formula = (id,...parts)=>help.querySelector('#printer-'+id).append(domainFormula(...parts));
   formula('equation',[1,first],'+',[1,'x'],'=',[1,together]);
-  formula('example-rate',[1,3],'−',[1,12],'=',[3,12],'=',[1,4]);
+  formula('example-rate',[1,7],'−',[1,14],'=',[2,14],'−',[1,14],'=',[1,14]);
   formula('difference',[1,'x'],'=',[1,together],'−',[1,first]);
   for (const time of [together,first]) {
     const multiplier = common/time;
@@ -8910,7 +9219,7 @@ function setupPrinterPreview(row,help) {
   slider.addEventListener('input',()=>select(slider.valueAsNumber));
   reveal.addEventListener('click',()=>{
     if (slider.valueAsNumber===answer) select(start);
-    else if (confirmSolution()) select(answer);
+    else if (confirmSolution(['printer',row,'graph'])) select(answer);
   });
   select(start);
 }
@@ -8947,7 +9256,7 @@ function drawPrinterPractice(row) {
 
 function showPrinterLimit(choice,checked,[a]=storyPools.printer[0]) {
   const feedback = document.getElementById('printer-limit-feedback');
-  if (!choice) { feedback.textContent = ''; return; }
+  if (!choice) { renderAnswerFeedback(feedback,'idle'); return; }
   const status = choice === 'no' ? 'correct' : 'incorrect';
   renderAnswerFeedback(feedback, status);
   if (practiceMode === 'practice') feedback.append(' ', choice === 'no'
@@ -9055,7 +9364,7 @@ function setupTripPreview(row,help) {
   slider.addEventListener('input',()=>select(slider.valueAsNumber));
   reveal.addEventListener('click',()=>{
     if (slider.valueAsNumber===answer) select(10);
-    else if (confirmSolution()) select(answer);
+    else if (confirmSolution(['trip',row,'graph'])) select(answer);
   });
   full.addEventListener('change',plot);
   plot();
@@ -9101,7 +9410,7 @@ function drawTripPractice(row) {
 }
 function showTripLimit(answer,checked,row) {
   const feedback = document.getElementById('trip-limit-feedback');
-  if (!checked) { feedback.textContent = ''; return; }
+  if (!checked) { renderAnswerFeedback(feedback,'idle'); return; }
   const result = assessTripLimit(answer,row);
   renderAnswerFeedback(feedback,result.status,practiceMode==='answer' && result.status==='incorrect'?'':result.hint);
   if (result.status !== 'correct' || practiceMode !== 'practice') return;
@@ -9125,9 +9434,9 @@ function describeTile([L,n,count],panel,help) {
     'Pārbaude. '+n+' · '+exampleNumber(L/n)+' m = '+L+' m abos virzienos.'];
   setSteps('tile',lines);
   lessonHelp(help,'Ja vienā rindā ir n plāksnes, cik ir rindu? Vispirms atrodi n, pēc tam izdali terases malu ar n.',
-    'Uz 12 × 12 m terases ar 36 plāksnēm ir 6 rindas. Mala ir 12 ÷ 6 = 2 m.',
-    'Vai uz 8 × 8 m terases der 63, 64 un 100 plāksnes?',
-    '63 nav vesela skaitļa kvadrāts. Pie 64 plāksnēm mala ir 8 ÷ 8 = 1 m, pie 100 tā ir 8 ÷ 10 = 0,8 m.',lines);
+    'Uz 18 × 18 m terases ar 36 plāksnēm ir 6 rindas. Mala ir 18 ÷ 6 = 3 m.',
+    'Vai uz 15 × 15 m terases der 24, 25 un 100 plāksnes?',
+    '24 nav vesela skaitļa kvadrāts. Pie 25 plāksnēm mala ir 15 ÷ 5 = 3 m, pie 100 tā ir 15 ÷ 10 = 1,5 m.',lines);
   const preview = lessonSection('Aplūkot grafiku','Katrs punkts rāda vienu pilnu rindu un kolonnu skaitu. Vari mainīt plāksnes rindā. Vērtētais skaits paliek '+n*n+'.',true);
   preview.id='tile-preview';
   preview.addEventListener('toggle',()=>{
@@ -9189,7 +9498,7 @@ function tileLimitAnswer([,,count]) {
 }
 function showTileLimit(choice,checked,row) {
   const feedback = document.getElementById('tile-limit-feedback');
-  if (!choice) { feedback.textContent = ''; return; }
+  if (!choice) { renderAnswerFeedback(feedback,'idle'); return; }
   const correct = choice === tileLimitAnswer(row);
   renderAnswerFeedback(feedback,correct?'correct':'incorrect');
   const [L,,count] = row, r = Math.floor(Math.sqrt(count));
@@ -9336,7 +9645,7 @@ function bindTrainingWeek() {
     graphButton.className='work-button';
     graphButton.textContent='Aplūkot nedēļas grafiku';
     graphButton.addEventListener('click',()=>{
-      if (!confirmSolution()) return;
+      if (!confirmSolution(['week',week.id,'graph'])) return;
       practicePlotVisible=true;
       figure.hidden=false;
       figure.scrollIntoView({block:'nearest'});
@@ -9420,7 +9729,7 @@ function bindTrainingWeek() {
   }
   form.addEventListener('input',()=>{
     updateDraft({answer:JSON.stringify(fields.map(f=>f.value)),status:'idle'});
-    render(activeWork());
+    editFeedback(feedback,()=>render(activeWork()));
   });
   form.addEventListener('submit',event=>{
     event.preventDefault();
@@ -9680,7 +9989,7 @@ function setupHillPreview(help,row) {
   });
   distance.addEventListener('input',()=>draw());
   height.addEventListener('input',()=>draw(solution));
-  reveal.addEventListener('click',()=>{ if (solution || confirmSolution()) draw(!solution); });
+  reveal.addEventListener('click',()=>{ if (solution || confirmSolution(['hill',row,'graph'])) draw(!solution); });
   compare.addEventListener('click',()=>setComparison(other.hidden));
   draw();
   return correct=>{
@@ -9708,7 +10017,7 @@ function bindRun(key) {
     preview.className='work-button';
     preview.textContent='Aplūkot grafiku un otro jautājumu';
     preview.addEventListener('click',()=>{
-      if (!previewPace && !confirmSolution()) return;
+      if (!previewPace && !confirmSolution(['pace','graph'])) return;
       previewPace=!previewPace;
       preview.textContent=previewPace?'Paslēpt grafiku un otro jautājumu':'Aplūkot grafiku un otro jautājumu';
       render(activeWork());
@@ -9722,7 +10031,7 @@ function bindRun(key) {
     const checked=work.status!=='idle';
     const result=checked ? assessRun(key,values,undefined,work.variantV1) : {status:'idle'};
     renderAnswerFeedback(feedback,result.status,key==='hill' ?
-      (practiceMode==='practice' || result.status!=='incorrect' ? result.hint : '') : result.status==='incorrect'?result.hint:undefined);
+      (practiceMode==='practice' || result.status!=='incorrect' ? result.hint : '') : result.hint);
     if (result.status==='correct' && key==='pace') feedback.append(' 5:30 min/km = 5,5 min/km. 60 ÷ 5,5 ≈ 10,91 km/h.');
     if (key==='pace') {
       panel.querySelector('.lesson-guide button').hidden=!!work.predicted;
@@ -9758,7 +10067,7 @@ function bindRun(key) {
       fields[0].focus();
       return;
     }
-    if (!previewPace && !activeWork().predicted && !confirmSolution()) return;
+    if (!previewPace && !activeWork().predicted && !confirmSolution(['pace','graph'])) return;
     updateDraft({predicted:true});
     render(activeWork());
     fields[1].focus();
@@ -9766,7 +10075,7 @@ function bindRun(key) {
   panel.querySelector('[data-predict]')?.addEventListener('click',predict);
   fields.forEach(field=>field.addEventListener('input',()=>{
     updateDraft({answer:JSON.stringify(fields.map(f=>f.value)),status:'idle'});
-    render(activeWork());
+    editFeedback(feedback,()=>render(activeWork()));
   }));
   panel.querySelector('form').addEventListener('submit',event=>{
     event.preventDefault();
@@ -9797,12 +10106,13 @@ function clockReading(seconds) {
 const kp22Duration = Math.round(79.8 * 8 * 60);
 const kp22Arrival = 7 * 3600 + kp22Duration;
 function checkpointVerdict(answer) {
-  if (!answer.trim()) return {status:'empty'};
-  if (!/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(answer.trim())) return {status:'invalid',hint:'Ievadi pulksteņa laiku formātā hh:mm:ss.'};
-  if (answer.trim() === clockReading(kp22Arrival)) return {status:'correct'};
-  return {status:'incorrect', hint:answer.trim() === clockReading(kp22Duration)
-    ? 'Tu atradi skrējiena ilgumu. Pieskaiti starta laiku 07:00.'
-    : 'Reizini 79,8 km ar 8 min/km un pieskaiti iegūto ilgumu starta laikam.'};
+  const time = answer.trim();
+  if (!time) return {status:'empty',hint:'Ievadi ierašanās laiku.'};
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(time)) return {status:'invalid',hint:'Ievadi laiku formātā hh:mm:ss.'};
+  if (time === clockReading(kp22Arrival)) return {status:'correct'};
+  if (time === clockReading(kp22Duration)) return {status:'incorrect',hint:'Pārbaudi, vai skrējiena ilgumam pieskaitīji starta laiku.'};
+  if (time === '17:38:40') return {status:'incorrect',hint:'Atceries, ka minūtes decimāldaļa jāreizina ar 60.'};
+  return {status:'incorrect',hint:'Pārbaudi skrējiena ilgumu un ierašanās laiku.'};
 }
 function assessRunningPlan(key, values) {
   const issue=runningInputIssue(key,values,key==='reserve'?[3,4]:[0,1,2,3,4]);
@@ -9891,7 +10201,21 @@ function bindRunningPlan(key) {
     if (clock) values.push(clock.value);
     return values;
   }
-  function render(work) {
+  // The climb and KP22 share one saved record, but are checked independently.
+  const message = panel.querySelector('[data-clock-feedback]');
+  function renderClock(work) {
+    clock.value = runValues(key,work.answer).at(-1);
+    panel.querySelector('[data-checkpoint]').hidden = false;
+    const verdict = work.checkpointChecked ? checkpointVerdict(clock.value) : {status:'idle'};
+    const error = !['idle','correct'].includes(verdict.status);
+    if (error) clock.setAttribute('aria-invalid','true');
+    else clock.removeAttribute('aria-invalid');
+    renderAnswerFeedback(message,verdict.status,verdict.hint || feedbackMessages[verdict.status],false);
+    const explanation = panel.querySelector('[data-clock-worked]');
+    explanation.hidden = verdict.status !== 'correct';
+    explanation.textContent = explanation.hidden ? '' : '79,8 × 8 = 638,4 min = 10 h 38 min 24 s. Ierašanās '+clockReading(kp22Arrival)+'. Kavējums pret 16:30 ir '+clockReading(kp22Arrival-16.5*3600)+'.';
+  }
+  function render(work, includeClock = true) {
     const values = runValues(key,work.answer);
     if (boxes.length) {
       const selected = values[0].split(', ');
@@ -9911,21 +10235,14 @@ function bindRunningPlan(key) {
     worked.textContent = key==='reserve'
       ? 'Pie 2 km R = +1 min: 12 − 1 = 11 min. Pie 4 km R = −1 min: 24 − (−1) = 25 min.'
       : 'Atliek 30 − 6 = 24 km. Kāpumam vajag 6 × 8 = 48 min. Bez pieturas: 180 − 48 = 132 min un 132 ÷ 24 = 5:30 min/km. Ar pieturu: 132 − 12 = 120 min un 120 ÷ 24 = 5:00 min/km.';
-    if (clock) {
-      clock.value = values.at(-1);
-      panel.querySelector('[data-checkpoint]').hidden = false;
-      const verdict = work.checkpointChecked ? checkpointVerdict(clock.value) : {status:'idle'};
-      const message = panel.querySelector('[data-clock-feedback]');
-      renderAnswerFeedback(message,verdict.status,verdict.hint);
-      if (verdict.status === 'correct') message.append(' 79,8 × 8 = 638,4 min = 10 h 38 min 24 s. Ierašanās '+clockReading(kp22Arrival)+'. Kavējums pret 16:30 ir '+clockReading(kp22Arrival-16.5*3600)+'.');
-    }
+    if (clock && includeClock) renderClock(work);
     panel.querySelector('[data-saved]').textContent = '';
     save.disabled = !['incorrect','correct'].includes(result.status);
     drawRunningPlan(key,panel);
   }
   form.addEventListener('input',()=>{
     updateDraft({answer:JSON.stringify(answers()),status:'idle'});
-    render(activeWork());
+    editFeedback(feedback,()=>render(activeWork(),false));
   });
   form.addEventListener('submit',event=>{
     event.preventDefault();
@@ -9935,18 +10252,19 @@ function bindRunningPlan(key) {
       panel.querySelector('[data-stop]').value='12';
     }
     updateDraft({status:result.status});
-    render(activeWork());
+    render(activeWork(),false);
   });
   if (clock) {
     for (const control of panel.querySelectorAll('[data-stop],[data-distance]')) control.addEventListener('input',()=>drawRunningPlan(key,panel));
     clock.addEventListener('input',()=>{
       updateDraft({answer:JSON.stringify(answers()),checkpointChecked:false});
-      render(activeWork());
+      editFeedback(message,()=>renderClock(activeWork()));
+      panel.querySelector('[data-saved]').textContent = '';
     });
     clock.form.addEventListener('submit',event=>{
       event.preventDefault();
       updateDraft({checkpointChecked:true});
-      render(activeWork());
+      renderClock(activeWork());
     });
   }
   save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});
@@ -10042,7 +10360,7 @@ const openShiftLesson = (() => {
       dialog.querySelector('#'+field.id+'-note').textContent = note;
     });
     const verdict = dialog.querySelector('#shift-verdict');
-    if (!checked) verdict.textContent = '';
+    if (!checked) renderAnswerFeedback(verdict,'idle');
     else if (complete) renderAnswerFeedback(verdict, 'correct');
     else if (answers.some(answer => !Number.isFinite(answer.value))) {
       const empty = fields.some(field=>!field.value.trim());
@@ -10078,7 +10396,10 @@ const openShiftLesson = (() => {
 
   examplePicker.addEventListener('change', startExample);
   const form = dialog.querySelector('#shift-form');
-  form.addEventListener('input', update);
+  form.addEventListener('input', () => {
+    checked = false;
+    editFeedback(dialog.querySelector('#shift-verdict'),update);
+  });
   form.addEventListener('submit', event => {
     event.preventDefault();
     checked = true;
@@ -10105,7 +10426,7 @@ const openSketchLesson = (() => {
     repair.hidden = true;
     repair.querySelector('a').hidden = true;
     repair.reset();
-    repairResult.textContent = '';
+    renderAnswerFeedback(repairResult,'idle');
   }
   repair.addEventListener('submit', event => {
     event.preventDefault();
@@ -10149,10 +10470,11 @@ const openSketchLesson = (() => {
   }
 
   function clearFeedback() {
-    feedback.textContent = '';
+    renderAnswerFeedback(feedback,'idle');
     example.hidden = true;
   }
-  form.addEventListener('change', clearFeedback);
+  form.addEventListener('input',()=>editFeedback(feedback,clearFeedback));
+  repair.addEventListener('input',()=>editFeedback(repairResult));
   form.addEventListener('submit', event => {
     event.preventDefault();
     const sketch = form.elements.sketch.value;
@@ -10208,7 +10530,7 @@ const openFormulaGuess = (() => {
     return pool;
   });
   const stream = () => lessonStream('guess'+level.selectedIndex,levels[level.selectedIndex]);
-  let misses, coefficients, graph, axes;
+  let coefficients, graph, axes, lastGuess, misses;
 
   function draw(row = stream().current()) {
     graph = row;
@@ -10267,50 +10589,75 @@ const openFormulaGuess = (() => {
     }
     input.value = '';
     renderAnswerFeedback(result,'idle');
+    input.removeAttribute('aria-invalid');
+    lastGuess = '';
     misses = 0;
   }
+  function readGuess() {
+    let sum;
+    const expression = input.value.trim().replace(/^y\s*=\s*/i,'').replaceAll('−','-').replaceAll(',','.');
+    if (input.value.length>input.maxLength) throw new Error('Formula ir pārāk gara.');
+    // Vertex form is deliberately local to this game. Expand using exact decimals.
+    const vertex = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)?)\*?\(x([+-](?:\d+(?:\.\d+)?|\.\d+))?\)(?:²|\^2)([+-](?:\d+(?:\.\d+)?|\.\d+))?$/.exec(expression.replace(/\s+/g,''));
+    if (vertex && !/^[+-]?\*/.test(expression)) {
+      const a = parseDecimal(/^[+-]?$/.test(vertex[1]) ? vertex[1]+'1' : vertex[1]);
+      const offset = parseDecimal(vertex[2] || '0'), k = parseDecimal(vertex[3] || '0');
+      const product = decimalMultiply(a,offset);
+      sum = {coefficients:[a,decimalTimes(product,2n),decimalAdd(decimalMultiply(product,offset),k)]};
+    } else sum = readPowerSum(expression,2);
+    if (sum.reciprocal || sum.coefficients.length !== 3 || !sum.coefficients[0].n)
+      throw new Error('Ievadi kvadrātfunkciju ar x² vai (x−h)².');
+    if (sum.coefficients.some(n=>!Number.isFinite(decimalFinite(n)*1000))) throw new Error(DECIMAL_LIMIT);
+    return sum.coefficients;
+  }
+  function guessPath(numbers) {
+    return quadraticStoryPath(axes,axes.xMin,axes.xMax,x=>polynomialValue(numbers,x),2*numbers[0]*axes.xMin+numbers[1]);
+  }
+  // Draw only the current expression. Checking, hints and grades belong to submit.
+  input.addEventListener('input',()=>{
+    compare.replaceChildren();
+    input.removeAttribute('aria-invalid');
+    if (input.value!==lastGuess) misses = 0;
+    editFeedback(result);
+    if (!input.value.trim()) return;
+    let numbers;
+    try { numbers = readGuess().map(decimalFinite); }
+    catch { return; } // Incomplete expressions have no preview.
+    compare.append(svgElement('path',{d:guessPath(numbers),fill:'none',stroke:'var(--point-blue)','stroke-width':2}));
+  });
   dialog.querySelector('#guess-form').addEventListener('submit', event => {
     event.preventDefault();
     compare.replaceChildren();
-    if (!input.value.trim()) return renderAnswerFeedback(result,'empty','Ievadi parabolas formulu.');
-    let sum;
+    let terms;
     try {
-      const expression = input.value.trim().replace(/^y\s*=\s*/i,'').replaceAll('−','-').replaceAll(',','.');
-      if (input.value.length>input.maxLength) throw new Error('Formula ir pārāk gara.');
-      // Vertex form is deliberately local to this game. Expand using exact decimals.
-      const vertex = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)?)\*?\(x([+-](?:\d+(?:\.\d+)?|\.\d+))?\)(?:²|\^2)([+-](?:\d+(?:\.\d+)?|\.\d+))?$/.exec(expression.replace(/\s+/g,''));
-      if (vertex && !/^[+-]?\*/.test(expression)) {
-        const a = parseDecimal(/^[+-]?$/.test(vertex[1]) ? vertex[1]+'1' : vertex[1]);
-        const offset = parseDecimal(vertex[2] || '0'), k = parseDecimal(vertex[3] || '0');
-        const product = decimalMultiply(a,offset);
-        sum = {coefficients:[a,decimalTimes(product,2n),decimalAdd(decimalMultiply(product,offset),k)]};
-      } else sum = readPowerSum(expression,2);
-      if (sum.reciprocal || sum.coefficients.length !== 3 || !sum.coefficients[0].n)
-        throw new Error('Ievadi kvadrātfunkciju ar x² vai (x−h)².');
-      if (sum.coefficients.some(n=>!Number.isFinite(decimalFinite(n)*1000))) throw new Error(DECIMAL_LIMIT);
+      if (!input.value.trim()) throw new Error('Ievadi parabolas formulu.');
+      terms = readGuess();
     } catch (error) {
-      renderAnswerFeedback(result, 'invalid', input.value.trim() ? error.message : 'Ievadi parabolas formulu.');
+      input.setAttribute('aria-invalid','true');
+      renderAnswerFeedback(result, 'invalid', error.message);
       return;
     }
-    if (!sum.reciprocal && sum.coefficients.length === 3 &&
-        sum.coefficients.every((v,i) => decimalSame(v,parseDecimal(String(coefficients[i]))))) {
+    input.removeAttribute('aria-invalid');
+    if (terms.every((v,i) => decimalSame(v,parseDecimal(String(coefficients[i]))))) {
       renderAnswerFeedback(result, 'correct');
       return;
     }
     const [a,h,k] = graph;
-    const guessed = sum.coefficients.map(decimalFinite);
+    const guessed = terms.map(decimalFinite);
     const value = x => polynomialValue(guessed,x);
     // A nonzero quadratic difference cannot vanish at three distinct inputs.
-    const exact = x=>sum.coefficients.reduce((total,c)=>decimalAdd(decimalTimes(total,BigInt(x)),c));
+    const exact = x=>terms.reduce((total,c)=>decimalAdd(decimalTimes(total,BigInt(x)),c));
     const x = [h,h+1,h-1].find(x=>!decimalSame(exact(x),parseDecimal(String(polynomialValue(coefficients,x)))));
     const target = polynomialValue(coefficients,x);
-    const d = quadraticStoryPath(axes,axes.xMin,axes.xMax,value,2*guessed[0]*axes.xMin+guessed[1]);
+    const d = guessPath(guessed);
     compare.append(svgElement('path',{d,fill:'none',stroke:'var(--axis)','stroke-width':2,'stroke-dasharray':'6 4'}),
       svgElement('line',{x1:axes.plotX(x),x2:axes.plotX(x),y1:axes.plotY(target),y2:axes.plotY(value(x)),stroke:'var(--axis)','stroke-width':3}),
       svgElement('rect',{x:axes.plotX(x)-4,y:axes.plotY(value(x))-4,width:8,height:8,fill:'var(--axis)'}));
     const hints = ['Apskati zaru virzienu. Zari vērsti ' + (a>0 ? 'uz augšu.' : 'uz leju.'),
       'Virsotne ir (' + exampleNumber(h) + '; ' + exampleNumber(k) + '). Kādai jābūt vērtībai pie šī x?',
       'Pārbaudi krustpunktu ar y asi. Pie x = 0 jāiegūst ' + exampleNumber(coefficients[2]) + '.'];
+    // Repeated checks of one unchanged answer still advance the original hints.
+    lastGuess = input.value;
     renderAnswerFeedback(result, 'incorrect', hints[Math.min(misses++,hints.length-1)]+
       ' Pie x = '+exampleNumber(x)+' tava pārtrauktā līkne dod '+workedDecimal(exact(x)).replace('.',',')+', dotā — '+exampleNumber(target)+'.');
   });
@@ -10341,7 +10688,7 @@ const openBasketLesson = (() => {
       xStep:1, yStep:1, xLabel:'attālums', yLabel:'augstums'});
     points.replaceChildren();
     curve.removeAttribute('d');
-    result.textContent = '';
+    renderAnswerFeedback(result,'idle');
     const x = axes.plotX(basketX), y = axes.plotY(2);
     points.append(svgElement('circle', {cx:axes.plotX(0),cy:y,r:3,fill:'var(--axis)'}),
       svgElement('path', {d:'M'+(x-8)+' '+y+' h16 l-4 9 h-8 z',fill:'none',stroke:'var(--axis)','stroke-width':2}));
@@ -10408,7 +10755,7 @@ const openBasketLesson = (() => {
     frame = requestAnimationFrame(fly);
   });
   level.addEventListener('change',startLevel);
-  for (const field of [pField,qField]) field.addEventListener('change',()=>drawCourt());
+  for (const field of [pField,qField]) field.addEventListener('input',()=>editFeedback(result,()=>drawCourt()));
   dialog.addEventListener('close',()=>cancelAnimationFrame(frame));
   return () => { level.selectedIndex = 0; progress(); startLevel(); dialog.showModal(); };
 })();
@@ -10481,10 +10828,13 @@ practiceHint.addEventListener('toggle', () => {
   if (practiceHint.open) learningAnalytics?.action('open-hint');
 });
 notesBox.addEventListener('input', () => editWork(activeWork().status));
-practiceAnswer.addEventListener('input', () => editWork('idle'));
-noRealRoots.addEventListener('change', () => {
+function editPracticeAnswer() {
+  editFeedback(practiceFeedback,()=>editWork('idle'));
+}
+practiceAnswer.addEventListener('input', editPracticeAnswer);
+noRealRoots.addEventListener('input', () => {
   syncRootInput();
-  editWork('idle');
+  editPracticeAnswer();
 });
 const checkButton = document.getElementById('practice-check');
 checkButton.addEventListener('click', () => {
@@ -10530,12 +10880,12 @@ document.getElementById('compare-sign').addEventListener('click', () => {
     selectPracticeExercise();
   } else startExercise(opposite);
 });
-for (const field of signFields) field.addEventListener('change', () => {
+for (const field of signFields) field.addEventListener('input', () => {
   updateDraft({signs:signFields.map(select=>select.value),status:'idle'});
-  showSymmetryFeedback(activeWork());
+  editFeedback(practiceFeedback,()=>showSymmetryFeedback(activeWork()));
 });
 asymptoteSwitch.addEventListener('change',toggleSlant);
-excludedField.addEventListener('input',()=>editWork('idle'));
+excludedField.addEventListener('input',editPracticeAnswer);
 for (const field of [practiceAnswer,excludedField]) field.addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.isComposing && !event.repeat) {
     event.preventDefault();
@@ -10545,7 +10895,7 @@ for (const field of [practiceAnswer,excludedField]) field.addEventListener('keyd
 for (const field of powerFields) {
   field.addEventListener('input',()=>{
     updateDraft({values:powerFields.map(input=>input.value),status:'idle'});
-    showPowerVerdict(activeWork());
+    editFeedback(practiceFeedback,()=>showPowerVerdict(activeWork()));
   });
   field.addEventListener('keydown',event=>{
     if (event.key==='Enter' && !event.repeat && !event.isComposing) { event.preventDefault(); checkButton.click(); }
@@ -11067,11 +11417,15 @@ function setupSkillCatalogue() {
     // A repeat visit to the same family can reuse the existing list.
     if (!skillPicker.open && renderedFamily !== workshop.dataset.family) render();
   });
-  document.getElementById('return-to-skills').addEventListener('click', () => {
-    render();
+  function returnToCatalogue() {
+    if (renderedFamily !== workshop.dataset.family) render();
     skillPicker.open = true;
-    summary.focus();
-  });
+    summary.focus({preventScroll:true});
+    summary.scrollIntoView({block:'start'});
+  }
+  for (const button of document.querySelectorAll('#return-to-skills, .back-to-catalogue')) {
+    button.addEventListener('click', returnToCatalogue);
+  }
   render();
 }
 setupSkillCatalogue();
@@ -11115,7 +11469,7 @@ function closeStudentEquation() {
   equationSolution.open = false;
   equationAnswer.value = '';
   document.getElementById('equation-steps').replaceChildren();
-  equationFeedback.textContent = '';
+  renderAnswerFeedback(equationFeedback,'idle');
 }
 function drawStudentEquation(model) {
   const {analysis,nativeRoots,vertex} = model;
@@ -11149,7 +11503,7 @@ function showStudentEquation(model) {
   equationAnswer.value = '';
   answerKind.value = 'roots';
   equationAnswer.disabled = false;
-  equationFeedback.textContent = '';
+  renderAnswerFeedback(equationFeedback,'idle');
   document.getElementById('equation-answer-help').textContent = model.roots.some(r=>!r.exact)
     ? 'Divas saknes atdali ar semikolu. Tuvinātās saknes ievadi ar vismaz četrām zīmēm aiz komata.'
     : 'Divas saknes atdali ar semikolu. Var ievadīt arī daļu.';
@@ -11253,11 +11607,11 @@ document.getElementById('equation-answer-form').addEventListener('submit',event=
   const result = assessStudentEquation(activeEquation,answerKind.value,equationAnswer.value);
   renderAnswerFeedback(equationFeedback, result.status, result.status === 'empty' ? 'Ievadi saknes vai izvēlies citu atbildes veidu.' : result.hint);
 });
-answerKind.addEventListener('change',()=>{
+answerKind.addEventListener('input',()=>{
   equationAnswer.disabled = answerKind.value!=='roots';
-  equationFeedback.textContent = '';
+  editFeedback(equationFeedback);
 });
-equationAnswer.addEventListener('input',()=>{ equationFeedback.textContent = ''; });
+equationAnswer.addEventListener('input',()=>editFeedback(equationFeedback));
 window.addEventListener('hashchange',restoreStudentTask);
 explorerView.addEventListener('input',event=>{
   if (linkedStudentTask && !activeEquation && (event.target===studentFormula ||

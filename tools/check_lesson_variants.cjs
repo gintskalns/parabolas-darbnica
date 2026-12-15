@@ -227,6 +227,31 @@ test('Exact formulas, a reflected pair, shifted roots and an asymmetric hill',as
     await l('#guess-formula').press('Enter');
     return l('#guess-result').innerText();
   };
+  const guessField = l('#guess-formula'), compare = l('#guess-compare');
+  const edit = async formula=>{
+    await guessField.fill(formula);
+    assert.ok(await guessField.evaluate(el=>document.activeElement===el));
+    assert.equal(await l('#guess-result').innerText(),'Atbilde mainīta. Pārbaudi vēlreiz.');
+    assert.equal(await compare.locator('line,rect,[stroke-dasharray]').count(),0);
+  };
+  assert.equal(await submit('(x−2)²−1'),'Pareizi!');
+  await edit('x²');
+  assert.match(await submit('x²'),/Nepareizi/);
+  await edit('x²−4x+3');
+  assert.equal(await submit('x²−4x+3'),'Pareizi!');
+  const fresh = await submit('x²−2x−1'), drawing = await compare.innerHTML();
+  assert.match(await submit('2x²−2x−1'),/Nepareizi/);
+  await edit('x²−2x−1');
+  assert.equal(await compare.locator('path').count(),1);
+  assert.equal(await submit('x²−2x−1'),fresh);
+  assert.equal(await compare.innerHTML(),drawing);
+  await edit('(x−2');
+  assert.equal(await compare.locator('path').count(),0);
+  await l('#guess-level').selectOption({index:1});
+  assert.equal(await submit('2(x−2)²−1'),'Pareizi!');
+  await guessField.press('Backspace');
+  assert.equal(await l('#guess-result').innerText(),'Atbilde mainīta. Pārbaudi vēlreiz.');
+  await l('#guess-level').selectOption({index:0});
   assert.doesNotMatch(await submit('(x−2'),/Nepareizi|Pareizi!/);
   assert.match(await submit('x²−4x+4'),/uz augšu.*x = 2.*0.*−1/);
   assert.equal(await l('#guess-compare path[stroke-dasharray]').count(),1);
@@ -420,7 +445,10 @@ test('Inspect candidate points and compare the two simple and two double roots',
   await check.click();
   assert.equal(await l('#poly-feedback').innerText(),'Pareizi!');
   await l('#poly-class summary').first().press('Enter');
-  assert.match(await l('#poly-class').innerText(),/f\(0\) = 0/);
+  // The separate classroom example must not give away the active candidates.
+  const discussion = await l('#poly-class').innerText();
+  assert.match(discussion,/Sarakstā der 3 un 5.*Trūkst 4, jo g\(4\) = 0/);
+  assert.doesNotMatch(discussion,/Sarakstā der −2 un 2|f\(0\) = 0/);
   await l('#poly-type').selectOption('behavior');
   assert.ok(await l('#poly-grid-controls').isHidden());
   assert.equal(await steps.count(),0);
@@ -553,7 +581,15 @@ test('43 and 05 keep exploration, solution access and grading separate',async t=
       await trigger.tap();
       assert.equal(await solution.getAttribute('open'),'');
       assert.ok(await solution.locator('li').count()>=5);
+      // Explicitly check both transitions. A tap can leave focus on a different node.
+      await trigger.focus();
+      await trigger.press('Enter');
+      assert.equal(await solution.getAttribute('open'),null);
+      await trigger.press('Enter');
+      assert.equal(messages.length,initial+2);
+      assert.equal(await solution.getAttribute('open'),'');
       await trigger.press('Space');
+      assert.equal(await solution.getAttribute('open'),null);
       assert.equal(await field.inputValue(),'');
     }
     await page.goto(url);

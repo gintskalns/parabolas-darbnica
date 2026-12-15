@@ -87,7 +87,7 @@ const openShiftLesson = (() => {
       dialog.querySelector('#'+field.id+'-note').textContent = note;
     });
     const verdict = dialog.querySelector('#shift-verdict');
-    if (!checked) verdict.textContent = '';
+    if (!checked) renderAnswerFeedback(verdict,'idle');
     else if (complete) renderAnswerFeedback(verdict, 'correct');
     else if (answers.some(answer => !Number.isFinite(answer.value))) {
       const empty = fields.some(field=>!field.value.trim());
@@ -123,7 +123,10 @@ const openShiftLesson = (() => {
 
   examplePicker.addEventListener('change', startExample);
   const form = dialog.querySelector('#shift-form');
-  form.addEventListener('input', update);
+  form.addEventListener('input', () => {
+    checked = false;
+    editFeedback(dialog.querySelector('#shift-verdict'),update);
+  });
   form.addEventListener('submit', event => {
     event.preventDefault();
     checked = true;

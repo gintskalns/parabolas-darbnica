@@ -1,5 +1,15 @@
 <section id="poly-practice" hidden aria-labelledby="poly-practice-title">
-  <h2 id="poly-practice-title" tabindex="-1">Aprēķini polinoma vērtību punktā</h2>
+  <div class="activity-bar">
+    <div class="activity-name">
+      <h2 id="poly-practice-title" tabindex="-1">Aprēķini polinoma vērtību punktā</h2>
+    </div>
+    <button type="button" class="back-to-catalogue" aria-controls="skill-picker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 12H4m7-7-7 7 7 7"/>
+      </svg>
+      Atpakaļ uz uzdevumu sarakstu
+    </button>
+  </div>
   <label for="poly-type">Polinoma vingrinājums</label>
   <select id="poly-type">
     <option value="value">Aprēķini polinoma vērtību punktā</option>
@@ -23,7 +33,7 @@
     <div class="card">
       <p class="formula" id="poly-practice-formula"></p>
       <p id="poly-pair-key" hidden><span>A — nepārtraukta līkne</span><span>B — pārtraukta līkne</span></p>
-      <svg viewBox="0 0 350 280" role="img" aria-labelledby="poly-practice-formula" aria-describedby="poly-worked">
+      <svg id="poly-practice-graph" viewBox="0 0 350 280" role="img" aria-labelledby="poly-practice-formula" aria-describedby="poly-worked">
         <g id="poly-grid"></g><g id="poly-axes" fill="var(--axis-label)"></g>
         <defs><clipPath id="poly-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
         <path id="poly-curve" clip-path="url(#poly-window)" fill="none" stroke="var(--curve)" stroke-width="2.5"></path>

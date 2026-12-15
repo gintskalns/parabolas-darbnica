@@ -38,7 +38,7 @@ function closeStudentEquation() {
   equationSolution.open = false;
   equationAnswer.value = '';
   document.getElementById('equation-steps').replaceChildren();
-  equationFeedback.textContent = '';
+  renderAnswerFeedback(equationFeedback,'idle');
 }
 function drawStudentEquation(model) {
   const {analysis,nativeRoots,vertex} = model;
@@ -72,7 +72,7 @@ function showStudentEquation(model) {
   equationAnswer.value = '';
   answerKind.value = 'roots';
   equationAnswer.disabled = false;
-  equationFeedback.textContent = '';
+  renderAnswerFeedback(equationFeedback,'idle');
   document.getElementById('equation-answer-help').textContent = model.roots.some(r=>!r.exact)
     ? 'Divas saknes atdali ar semikolu. Tuvinātās saknes ievadi ar vismaz četrām zīmēm aiz komata.'
     : 'Divas saknes atdali ar semikolu. Var ievadīt arī daļu.';
@@ -176,11 +176,11 @@ document.getElementById('equation-answer-form').addEventListener('submit',event=
   const result = assessStudentEquation(activeEquation,answerKind.value,equationAnswer.value);
   renderAnswerFeedback(equationFeedback, result.status, result.status === 'empty' ? 'Ievadi saknes vai izvēlies citu atbildes veidu.' : result.hint);
 });
-answerKind.addEventListener('change',()=>{
+answerKind.addEventListener('input',()=>{
   equationAnswer.disabled = answerKind.value!=='roots';
-  equationFeedback.textContent = '';
+  editFeedback(equationFeedback);
 });
-equationAnswer.addEventListener('input',()=>{ equationFeedback.textContent = ''; });
+equationAnswer.addEventListener('input',()=>editFeedback(equationFeedback));
 window.addEventListener('hashchange',restoreStudentTask);
 explorerView.addEventListener('input',event=>{
   if (linkedStudentTask && !activeEquation && (event.target===studentFormula ||

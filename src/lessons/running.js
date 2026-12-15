@@ -243,7 +243,7 @@ function setupHillPreview(help,row) {
   });
   distance.addEventListener('input',()=>draw());
   height.addEventListener('input',()=>draw(solution));
-  reveal.addEventListener('click',()=>{ if (solution || confirmSolution()) draw(!solution); });
+  reveal.addEventListener('click',()=>{ if (solution || confirmSolution(['hill',row,'graph'])) draw(!solution); });
   compare.addEventListener('click',()=>setComparison(other.hidden));
   draw();
   return correct=>{
@@ -271,7 +271,7 @@ function bindRun(key) {
     preview.className='work-button';
     preview.textContent='Aplūkot grafiku un otro jautājumu';
     preview.addEventListener('click',()=>{
-      if (!previewPace && !confirmSolution()) return;
+      if (!previewPace && !confirmSolution(['pace','graph'])) return;
       previewPace=!previewPace;
       preview.textContent=previewPace?'Paslēpt grafiku un otro jautājumu':'Aplūkot grafiku un otro jautājumu';
       render(activeWork());
@@ -285,7 +285,7 @@ function bindRun(key) {
     const checked=work.status!=='idle';
     const result=checked ? assessRun(key,values,undefined,work.variantV1) : {status:'idle'};
     renderAnswerFeedback(feedback,result.status,key==='hill' ?
-      (practiceMode==='practice' || result.status!=='incorrect' ? result.hint : '') : result.status==='incorrect'?result.hint:undefined);
+      (practiceMode==='practice' || result.status!=='incorrect' ? result.hint : '') : result.hint);
     if (result.status==='correct' && key==='pace') feedback.append(' 5:30 min/km = 5,5 min/km. 60 ÷ 5,5 ≈ 10,91 km/h.');
     if (key==='pace') {
       panel.querySelector('.lesson-guide button').hidden=!!work.predicted;
@@ -321,7 +321,7 @@ function bindRun(key) {
       fields[0].focus();
       return;
     }
-    if (!previewPace && !activeWork().predicted && !confirmSolution()) return;
+    if (!previewPace && !activeWork().predicted && !confirmSolution(['pace','graph'])) return;
     updateDraft({predicted:true});
     render(activeWork());
     fields[1].focus();
@@ -329,7 +329,7 @@ function bindRun(key) {
   panel.querySelector('[data-predict]')?.addEventListener('click',predict);
   fields.forEach(field=>field.addEventListener('input',()=>{
     updateDraft({answer:JSON.stringify(fields.map(f=>f.value)),status:'idle'});
-    render(activeWork());
+    editFeedback(feedback,()=>render(activeWork()));
   }));
   panel.querySelector('form').addEventListener('submit',event=>{
     event.preventDefault();
@@ -360,12 +360,13 @@ function clockReading(seconds) {
 const kp22Duration = Math.round(79.8 * 8 * 60);
 const kp22Arrival = 7 * 3600 + kp22Duration;
 function checkpointVerdict(answer) {
-  if (!answer.trim()) return {status:'empty'};
-  if (!/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(answer.trim())) return {status:'invalid',hint:'Ievadi pulksteņa laiku formātā hh:mm:ss.'};
-  if (answer.trim() === clockReading(kp22Arrival)) return {status:'correct'};
-  return {status:'incorrect', hint:answer.trim() === clockReading(kp22Duration)
-    ? 'Tu atradi skrējiena ilgumu. Pieskaiti starta laiku 07:00.'
-    : 'Reizini 79,8 km ar 8 min/km un pieskaiti iegūto ilgumu starta laikam.'};
+  const time = answer.trim();
+  if (!time) return {status:'empty',hint:'Ievadi ierašanās laiku.'};
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(time)) return {status:'invalid',hint:'Ievadi laiku formātā hh:mm:ss.'};
+  if (time === clockReading(kp22Arrival)) return {status:'correct'};
+  if (time === clockReading(kp22Duration)) return {status:'incorrect',hint:'Pārbaudi, vai skrējiena ilgumam pieskaitīji starta laiku.'};
+  if (time === '17:38:40') return {status:'incorrect',hint:'Atceries, ka minūtes decimāldaļa jāreizina ar 60.'};
+  return {status:'incorrect',hint:'Pārbaudi skrējiena ilgumu un ierašanās laiku.'};
 }
 function assessRunningPlan(key, values) {
   const issue=runningInputIssue(key,values,key==='reserve'?[3,4]:[0,1,2,3,4]);
@@ -454,7 +455,21 @@ function bindRunningPlan(key) {
     if (clock) values.push(clock.value);
     return values;
   }
-  function render(work) {
+  // The climb and KP22 share one saved record, but are checked independently.
+  const message = panel.querySelector('[data-clock-feedback]');
+  function renderClock(work) {
+    clock.value = runValues(key,work.answer).at(-1);
+    panel.querySelector('[data-checkpoint]').hidden = false;
+    const verdict = work.checkpointChecked ? checkpointVerdict(clock.value) : {status:'idle'};
+    const error = !['idle','correct'].includes(verdict.status);
+    if (error) clock.setAttribute('aria-invalid','true');
+    else clock.removeAttribute('aria-invalid');
+    renderAnswerFeedback(message,verdict.status,verdict.hint || feedbackMessages[verdict.status],false);
+    const explanation = panel.querySelector('[data-clock-worked]');
+    explanation.hidden = verdict.status !== 'correct';
+    explanation.textContent = explanation.hidden ? '' : '79,8 × 8 = 638,4 min = 10 h 38 min 24 s. Ierašanās '+clockReading(kp22Arrival)+'. Kavējums pret 16:30 ir '+clockReading(kp22Arrival-16.5*3600)+'.';
+  }
+  function render(work, includeClock = true) {
     const values = runValues(key,work.answer);
     if (boxes.length) {
       const selected = values[0].split(', ');
@@ -474,21 +489,14 @@ function bindRunningPlan(key) {
     worked.textContent = key==='reserve'
       ? 'Pie 2 km R = +1 min: 12 − 1 = 11 min. Pie 4 km R = −1 min: 24 − (−1) = 25 min.'
       : 'Atliek 30 − 6 = 24 km. Kāpumam vajag 6 × 8 = 48 min. Bez pieturas: 180 − 48 = 132 min un 132 ÷ 24 = 5:30 min/km. Ar pieturu: 132 − 12 = 120 min un 120 ÷ 24 = 5:00 min/km.';
-    if (clock) {
-      clock.value = values.at(-1);
-      panel.querySelector('[data-checkpoint]').hidden = false;
-      const verdict = work.checkpointChecked ? checkpointVerdict(clock.value) : {status:'idle'};
-      const message = panel.querySelector('[data-clock-feedback]');
-      renderAnswerFeedback(message,verdict.status,verdict.hint);
-      if (verdict.status === 'correct') message.append(' 79,8 × 8 = 638,4 min = 10 h 38 min 24 s. Ierašanās '+clockReading(kp22Arrival)+'. Kavējums pret 16:30 ir '+clockReading(kp22Arrival-16.5*3600)+'.');
-    }
+    if (clock && includeClock) renderClock(work);
     panel.querySelector('[data-saved]').textContent = '';
     save.disabled = !['incorrect','correct'].includes(result.status);
     drawRunningPlan(key,panel);
   }
   form.addEventListener('input',()=>{
     updateDraft({answer:JSON.stringify(answers()),status:'idle'});
-    render(activeWork());
+    editFeedback(feedback,()=>render(activeWork(),false));
   });
   form.addEventListener('submit',event=>{
     event.preventDefault();
@@ -498,18 +506,19 @@ function bindRunningPlan(key) {
       panel.querySelector('[data-stop]').value='12';
     }
     updateDraft({status:result.status});
-    render(activeWork());
+    render(activeWork(),false);
   });
   if (clock) {
     for (const control of panel.querySelectorAll('[data-stop],[data-distance]')) control.addEventListener('input',()=>drawRunningPlan(key,panel));
     clock.addEventListener('input',()=>{
       updateDraft({answer:JSON.stringify(answers()),checkpointChecked:false});
-      render(activeWork());
+      editFeedback(message,()=>renderClock(activeWork()));
+      panel.querySelector('[data-saved]').textContent = '';
     });
     clock.form.addEventListener('submit',event=>{
       event.preventDefault();
       updateDraft({checkpointChecked:true});
-      render(activeWork());
+      renderClock(activeWork());
     });
   }
   save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});

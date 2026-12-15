@@ -10,9 +10,9 @@ function describeTile([L,n,count],panel,help) {
     'Pārbaude. '+n+' · '+exampleNumber(L/n)+' m = '+L+' m abos virzienos.'];
   setSteps('tile',lines);
   lessonHelp(help,'Ja vienā rindā ir n plāksnes, cik ir rindu? Vispirms atrodi n, pēc tam izdali terases malu ar n.',
-    'Uz 12 × 12 m terases ar 36 plāksnēm ir 6 rindas. Mala ir 12 ÷ 6 = 2 m.',
-    'Vai uz 8 × 8 m terases der 63, 64 un 100 plāksnes?',
-    '63 nav vesela skaitļa kvadrāts. Pie 64 plāksnēm mala ir 8 ÷ 8 = 1 m, pie 100 tā ir 8 ÷ 10 = 0,8 m.',lines);
+    'Uz 18 × 18 m terases ar 36 plāksnēm ir 6 rindas. Mala ir 18 ÷ 6 = 3 m.',
+    'Vai uz 15 × 15 m terases der 24, 25 un 100 plāksnes?',
+    '24 nav vesela skaitļa kvadrāts. Pie 25 plāksnēm mala ir 15 ÷ 5 = 3 m, pie 100 tā ir 15 ÷ 10 = 1,5 m.',lines);
   const preview = lessonSection('Aplūkot grafiku','Katrs punkts rāda vienu pilnu rindu un kolonnu skaitu. Vari mainīt plāksnes rindā. Vērtētais skaits paliek '+n*n+'.',true);
   preview.id='tile-preview';
   preview.addEventListener('toggle',()=>{
@@ -74,7 +74,7 @@ function tileLimitAnswer([,,count]) {
 }
 function showTileLimit(choice,checked,row) {
   const feedback = document.getElementById('tile-limit-feedback');
-  if (!choice) { feedback.textContent = ''; return; }
+  if (!choice) { renderAnswerFeedback(feedback,'idle'); return; }
   const correct = choice === tileLimitAnswer(row);
   renderAnswerFeedback(feedback,correct?'correct':'incorrect');
   const [L,,count] = row, r = Math.floor(Math.sqrt(count));

@@ -341,11 +341,33 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   await fields.last().press('Enter');
   assert.equal(await climb.locator('[data-feedback]').innerText(),'Pareizi!');
   const clock=climb.locator('[data-clock]');
-  await clock.fill('10:38:24');await clock.press('Enter');
-  assert.match(await climb.locator('[data-clock-feedback]').innerText(),/Pieskaiti starta laiku/);
-  await clock.fill('17:38:24');await clock.press('Enter');
-  assert.match(await climb.locator('[data-clock-feedback]').innerText(),/Pareizi!.*638,4 min.*17:38:24.*01:08:24/);
+  const message = climb.locator('[data-clock-feedback]');
+  const edited = 'Atbilde mainīta. Pārbaudi vēlreiz.';
+  assert.equal(await message.innerText(),'Atbilde vēl nav pārbaudīta.');
+  for (const [raw,expected] of [
+    ['','Ievadi ierašanās laiku.'],['   ','Ievadi ierašanās laiku.'],
+    ['17:61:00','Ievadi laiku formātā hh:mm:ss.'],
+    ['10:38:24','Pārbaudi, vai skrējiena ilgumam pieskaitīji starta laiku.'],
+    ['17:38:40','Atceries, ka minūtes decimāldaļa jāreizina ar 60.'],
+    ['17:38:24','Pareizi!']
+  ]) {
+    await clock.fill(raw);
+    if (raw) assert.equal(await message.innerText(),edited);
+    await clock.press('Enter');
+    assert.equal(await message.innerText(),expected);
+    assert.equal(await climb.locator('[data-feedback]').innerText(),'Pareizi!');
+  }
+  const calculationText = climb.locator('[data-clock-worked]');
+  assert.match(await calculationText.innerText(),/638,4 min.*17:38:24.*01:08:24/);
+  await clock.press('Backspace');
+  assert.equal(await message.innerText(),edited);
+  assert.ok(await calculationText.isHidden());
   assert.equal(await climb.locator('[data-feedback]').innerText(),'Pareizi!');
+  await clock.fill('17:38:24');
+  await clock.press('Enter');
+  await fields.last().fill('5:01');
+  assert.equal(await climb.locator('[data-feedback]').innerText(),edited);
+  assert.equal(await message.innerText(),'Pareizi!');
   assert.deepEqual(errors,[]);
 });
 
@@ -388,6 +410,26 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   assert.equal(await page.evaluate(()=>assessTrainingWeek(['12','360','abc','2']).status),'invalid');
   assert.equal(await page.evaluate(()=>assessTrainingWeek(['12','360','','2']).status),'empty');
   await fields.nth(0).fill('12'); await fields.nth(1).fill('360');
+  if (width===375) {
+    const enlarged = await page.addStyleTag({content:'html { font-size:21px; }'});
+    for (const mobileWidth of [375,320]) {
+      await page.setViewportSize({width:mobileWidth,height:812});
+      const layout = await panel.evaluate(card=>{
+        const table = card.querySelector('table');
+        const box = table.getBoundingClientRect(), bounds = card.getBoundingClientRect();
+        return {
+          overflow:document.documentElement.scrollWidth-innerWidth,
+          insideCard:box.left>=bounds.left && box.right<=bounds.right,
+          readable:[...table.querySelectorAll('input')].filter(input=>
+            parseFloat(getComputedStyle(input).fontSize)>=21 && input.scrollWidth<=input.clientWidth+1
+          ).length
+        };
+      });
+      assert.deepEqual(layout,{overflow:0,insideCard:true,readable:2},'Training week at '+mobileWidth+' px with enlarged text');
+    }
+    await enlarged.evaluate(style=>style.remove());
+    await page.setViewportSize({width,height:812});
+  }
   await check.click();
   assert.match(await feedback.innerText(),/Pareizi aprēķināts atlikums/);
   assert.ok(await save.isDisabled());

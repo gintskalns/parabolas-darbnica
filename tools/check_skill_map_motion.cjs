@@ -611,7 +611,8 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
   await page.goto(url.href);
   const menu = page.locator('#skill-picker'), summary = menu.locator(':scope > summary');
   const links = menu.getByRole('link');
-  assert.equal(await summary.innerText(),'Ko vēlies trenēt?');
+  assert.equal(await summary.locator('.catalogue-label').textContent(),'Uzdevumu katalogs');
+  assert.equal(await summary.evaluate(el=>el.querySelector('span').lastChild.textContent.trim()),'Ko vēlies trenēt?');
   assert.equal(await menu.evaluate(el=>el.open),false);
   async function expand() {
     if (width===375) await summary.tap();
@@ -672,6 +673,16 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
   await page.locator('#poly-answer').press('Enter');
   assert.equal(await page.locator('#poly-feedback').innerText(),'Pareizi!');
   assert.equal(await page.locator('#set-progress').innerText(),'Atrisināti 1 no 4');
+  const back = page.getByRole('button',{name:'Atpakaļ uz uzdevumu sarakstu',exact:true});
+  if (width === 375) await back.tap();
+  else await back.press('Enter');
+  assert.ok(await menu.evaluate(el=>el.open));
+  assert.ok(await summary.evaluate(el=>document.activeElement===el));
+  assert.equal(await menu.locator('#skill-group').inputValue(),'all');
+  assert.equal(await page.locator('#poly-answer').inputValue(),'−6');
+  assert.equal(await page.locator('#poly-feedback').innerText(),'Pareizi!');
+  assert.equal(await page.locator('#set-progress').innerText(),'Atrisināti 1 no 4');
+  await summary.click();
   await choose(3);
   await choose(4);
   assert.deepEqual(await polynomialSet(),original);
@@ -796,7 +807,7 @@ for (const width of [375,1200]) test('Follow the five rational skills at '+width
   }
   await el('#return-to-skills').click();
   assert.ok(await menu.evaluate(details => details.open));
-  assert.equal(await el(':focus').innerText(),'Ko vēlies trenēt?');
+  assert.ok(await menu.locator(':scope > summary').evaluate(el=>document.activeElement===el));
   await menu.locator(':scope > summary').click();
   await el('#practice-type').selectOption('domain');
   assert.equal(new URL(page.url()).hash,routes[1][0]);

@@ -11,7 +11,7 @@ const openSketchLesson = (() => {
     repair.hidden = true;
     repair.querySelector('a').hidden = true;
     repair.reset();
-    repairResult.textContent = '';
+    renderAnswerFeedback(repairResult,'idle');
   }
   repair.addEventListener('submit', event => {
     event.preventDefault();
@@ -55,10 +55,11 @@ const openSketchLesson = (() => {
   }
 
   function clearFeedback() {
-    feedback.textContent = '';
+    renderAnswerFeedback(feedback,'idle');
     example.hidden = true;
   }
-  form.addEventListener('change', clearFeedback);
+  form.addEventListener('input',()=>editFeedback(feedback,clearFeedback));
+  repair.addEventListener('input',()=>editFeedback(repairResult));
   form.addEventListener('submit', event => {
     event.preventDefault();
     const sketch = form.elements.sketch.value;

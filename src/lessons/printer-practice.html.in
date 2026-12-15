@@ -14,13 +14,13 @@
       <p>Lai atrastu otrā printera daļu, no abu kopā paveiktās daļas atņem pirmā printera daļu.</p>
       <details>
         <summary>Cits piemērs</summary>
-        <p>Citā drukātavā pirmais printeris viens pats darbu paveic 12 stundās, bet abi kopā to paveic 3 stundās.</p>
+        <p>Citā drukātavā pirmais printeris viens pats darbu paveic 14 stundās, bet abi kopā to paveic 7 stundās.</p>
         <ol class="example-steps">
-          <li>Stundā abi izdrukā 1/3 pasūtījuma, pirmais izdrukā 1/12.</li>
-          <li>Viena trešdaļa ir četras divpadsmitdaļas. Atņem pirmā printera daļu.
+          <li>Stundā abi izdrukā 1/7 pasūtījuma, pirmais izdrukā 1/14.</li>
+          <li>Viena septītdaļa ir divas četrpadsmitdaļas. Atņem pirmā printera daļu.
             <div id="printer-example-rate"></div>
           </li>
-          <li>Otrais printeris stundā izdrukā ceturtdaļu pasūtījuma. Visam pasūtījumam tam vajag 4 stundas.</li>
+          <li>Otrais printeris stundā izdrukā vienu četrpadsmitdaļu pasūtījuma. Visam pasūtījumam tam vajag 14 stundas.</li>
         </ol>
       </details>
       <details data-solution id="printer-worked">

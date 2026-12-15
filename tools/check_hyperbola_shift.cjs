@@ -79,6 +79,9 @@ test('Place, check and correct the two asymptotes of a shifted hyperbola', async
     assert.equal(await dialog.locator('#shift-y-note').innerText(),'Horizontālā taisne ir pareiza.');
     await x.fill('1');
     assert.equal(await y.inputValue(),'3');
+    assert.equal(await dialog.locator('#shift-verdict').innerText(),'Atbilde mainīta. Pārbaudi vēlreiz.');
+    assert.equal(await x.getAttribute('aria-invalid'),'false');
+    await x.press('Enter');
     assert.equal(await dialog.locator('#shift-verdict').innerText(),'Pareizi!');
     await checkGraph(dialog,1,3,1,3);
     const solution = dialog.locator('#shift-solution');

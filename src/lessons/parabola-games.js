@@ -12,7 +12,7 @@ const openFormulaGuess = (() => {
     return pool;
   });
   const stream = () => lessonStream('guess'+level.selectedIndex,levels[level.selectedIndex]);
-  let misses, coefficients, graph, axes;
+  let coefficients, graph, axes, lastGuess, misses;
 
   function draw(row = stream().current()) {
     graph = row;
@@ -71,50 +71,75 @@ const openFormulaGuess = (() => {
     }
     input.value = '';
     renderAnswerFeedback(result,'idle');
+    input.removeAttribute('aria-invalid');
+    lastGuess = '';
     misses = 0;
   }
+  function readGuess() {
+    let sum;
+    const expression = input.value.trim().replace(/^y\s*=\s*/i,'').replaceAll('−','-').replaceAll(',','.');
+    if (input.value.length>input.maxLength) throw new Error('Formula ir pārāk gara.');
+    // Vertex form is deliberately local to this game. Expand using exact decimals.
+    const vertex = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)?)\*?\(x([+-](?:\d+(?:\.\d+)?|\.\d+))?\)(?:²|\^2)([+-](?:\d+(?:\.\d+)?|\.\d+))?$/.exec(expression.replace(/\s+/g,''));
+    if (vertex && !/^[+-]?\*/.test(expression)) {
+      const a = parseDecimal(/^[+-]?$/.test(vertex[1]) ? vertex[1]+'1' : vertex[1]);
+      const offset = parseDecimal(vertex[2] || '0'), k = parseDecimal(vertex[3] || '0');
+      const product = decimalMultiply(a,offset);
+      sum = {coefficients:[a,decimalTimes(product,2n),decimalAdd(decimalMultiply(product,offset),k)]};
+    } else sum = readPowerSum(expression,2);
+    if (sum.reciprocal || sum.coefficients.length !== 3 || !sum.coefficients[0].n)
+      throw new Error('Ievadi kvadrātfunkciju ar x² vai (x−h)².');
+    if (sum.coefficients.some(n=>!Number.isFinite(decimalFinite(n)*1000))) throw new Error(DECIMAL_LIMIT);
+    return sum.coefficients;
+  }
+  function guessPath(numbers) {
+    return quadraticStoryPath(axes,axes.xMin,axes.xMax,x=>polynomialValue(numbers,x),2*numbers[0]*axes.xMin+numbers[1]);
+  }
+  // Draw only the current expression. Checking, hints and grades belong to submit.
+  input.addEventListener('input',()=>{
+    compare.replaceChildren();
+    input.removeAttribute('aria-invalid');
+    if (input.value!==lastGuess) misses = 0;
+    editFeedback(result);
+    if (!input.value.trim()) return;
+    let numbers;
+    try { numbers = readGuess().map(decimalFinite); }
+    catch { return; } // Incomplete expressions have no preview.
+    compare.append(svgElement('path',{d:guessPath(numbers),fill:'none',stroke:'var(--point-blue)','stroke-width':2}));
+  });
   dialog.querySelector('#guess-form').addEventListener('submit', event => {
     event.preventDefault();
     compare.replaceChildren();
-    if (!input.value.trim()) return renderAnswerFeedback(result,'empty','Ievadi parabolas formulu.');
-    let sum;
+    let terms;
     try {
-      const expression = input.value.trim().replace(/^y\s*=\s*/i,'').replaceAll('−','-').replaceAll(',','.');
-      if (input.value.length>input.maxLength) throw new Error('Formula ir pārāk gara.');
-      // Vertex form is deliberately local to this game. Expand using exact decimals.
-      const vertex = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)?)\*?\(x([+-](?:\d+(?:\.\d+)?|\.\d+))?\)(?:²|\^2)([+-](?:\d+(?:\.\d+)?|\.\d+))?$/.exec(expression.replace(/\s+/g,''));
-      if (vertex && !/^[+-]?\*/.test(expression)) {
-        const a = parseDecimal(/^[+-]?$/.test(vertex[1]) ? vertex[1]+'1' : vertex[1]);
-        const offset = parseDecimal(vertex[2] || '0'), k = parseDecimal(vertex[3] || '0');
-        const product = decimalMultiply(a,offset);
-        sum = {coefficients:[a,decimalTimes(product,2n),decimalAdd(decimalMultiply(product,offset),k)]};
-      } else sum = readPowerSum(expression,2);
-      if (sum.reciprocal || sum.coefficients.length !== 3 || !sum.coefficients[0].n)
-        throw new Error('Ievadi kvadrātfunkciju ar x² vai (x−h)².');
-      if (sum.coefficients.some(n=>!Number.isFinite(decimalFinite(n)*1000))) throw new Error(DECIMAL_LIMIT);
+      if (!input.value.trim()) throw new Error('Ievadi parabolas formulu.');
+      terms = readGuess();
     } catch (error) {
-      renderAnswerFeedback(result, 'invalid', input.value.trim() ? error.message : 'Ievadi parabolas formulu.');
+      input.setAttribute('aria-invalid','true');
+      renderAnswerFeedback(result, 'invalid', error.message);
       return;
     }
-    if (!sum.reciprocal && sum.coefficients.length === 3 &&
-        sum.coefficients.every((v,i) => decimalSame(v,parseDecimal(String(coefficients[i]))))) {
+    input.removeAttribute('aria-invalid');
+    if (terms.every((v,i) => decimalSame(v,parseDecimal(String(coefficients[i]))))) {
       renderAnswerFeedback(result, 'correct');
       return;
     }
     const [a,h,k] = graph;
-    const guessed = sum.coefficients.map(decimalFinite);
+    const guessed = terms.map(decimalFinite);
     const value = x => polynomialValue(guessed,x);
     // A nonzero quadratic difference cannot vanish at three distinct inputs.
-    const exact = x=>sum.coefficients.reduce((total,c)=>decimalAdd(decimalTimes(total,BigInt(x)),c));
+    const exact = x=>terms.reduce((total,c)=>decimalAdd(decimalTimes(total,BigInt(x)),c));
     const x = [h,h+1,h-1].find(x=>!decimalSame(exact(x),parseDecimal(String(polynomialValue(coefficients,x)))));
     const target = polynomialValue(coefficients,x);
-    const d = quadraticStoryPath(axes,axes.xMin,axes.xMax,value,2*guessed[0]*axes.xMin+guessed[1]);
+    const d = guessPath(guessed);
     compare.append(svgElement('path',{d,fill:'none',stroke:'var(--axis)','stroke-width':2,'stroke-dasharray':'6 4'}),
       svgElement('line',{x1:axes.plotX(x),x2:axes.plotX(x),y1:axes.plotY(target),y2:axes.plotY(value(x)),stroke:'var(--axis)','stroke-width':3}),
       svgElement('rect',{x:axes.plotX(x)-4,y:axes.plotY(value(x))-4,width:8,height:8,fill:'var(--axis)'}));
     const hints = ['Apskati zaru virzienu. Zari vērsti ' + (a>0 ? 'uz augšu.' : 'uz leju.'),
       'Virsotne ir (' + exampleNumber(h) + '; ' + exampleNumber(k) + '). Kādai jābūt vērtībai pie šī x?',
       'Pārbaudi krustpunktu ar y asi. Pie x = 0 jāiegūst ' + exampleNumber(coefficients[2]) + '.'];
+    // Repeated checks of one unchanged answer still advance the original hints.
+    lastGuess = input.value;
     renderAnswerFeedback(result, 'incorrect', hints[Math.min(misses++,hints.length-1)]+
       ' Pie x = '+exampleNumber(x)+' tava pārtrauktā līkne dod '+workedDecimal(exact(x)).replace('.',',')+', dotā — '+exampleNumber(target)+'.');
   });
@@ -145,7 +170,7 @@ const openBasketLesson = (() => {
       xStep:1, yStep:1, xLabel:'attālums', yLabel:'augstums'});
     points.replaceChildren();
     curve.removeAttribute('d');
-    result.textContent = '';
+    renderAnswerFeedback(result,'idle');
     const x = axes.plotX(basketX), y = axes.plotY(2);
     points.append(svgElement('circle', {cx:axes.plotX(0),cy:y,r:3,fill:'var(--axis)'}),
       svgElement('path', {d:'M'+(x-8)+' '+y+' h16 l-4 9 h-8 z',fill:'none',stroke:'var(--axis)','stroke-width':2}));
@@ -212,7 +237,7 @@ const openBasketLesson = (() => {
     frame = requestAnimationFrame(fly);
   });
   level.addEventListener('change',startLevel);
-  for (const field of [pField,qField]) field.addEventListener('change',()=>drawCourt());
+  for (const field of [pField,qField]) field.addEventListener('input',()=>editFeedback(result,()=>drawCourt()));
   dialog.addEventListener('close',()=>cancelAnimationFrame(frame));
   return () => { level.selectedIndex = 0; progress(); startLevel(); dialog.showModal(); };
 })();
