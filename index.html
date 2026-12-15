@@ -393,6 +393,10 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 .practice-root-line msqrt > mn { position: relative; top: 0.12em; padding-inline: 0.1em 0.06em; }
 .practice .worked-steps ol { margin: 10px 0 0; padding-left: 1.35rem; font-size: .93rem; }
 .practice .worked-steps li + li { margin-top: 5px; }
+#practice-hint math[display="block"] { margin-block:.75em; font-size:1.25rem; }
+#practice-hint mfrac > mrow:first-child { padding-bottom:.15em; }
+#practice-hint mfrac > mrow:last-child { padding-top:.12em; }
+#practice-hint msqrt > mi { padding:.14em .1em 0; }
 #practice-feedback { flex: 1 1 12rem; margin: 0; }
 .answer-feedback:not(:empty) { white-space: pre-line; overflow-wrap: anywhere; padding: 9px 12px; border-left: 3px solid var(--control-border); background: var(--surface-muted); color: var(--muted); border-radius: 4px; }
 .answer-feedback[data-state="correct"]:not(:empty) { color: var(--correct-text); background: var(--correct-bg); border-color: var(--correct-border); font-weight: 700; }
@@ -456,6 +460,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 .application-card th, .application-card td { padding:5px 4px; text-align:center; border-bottom:1px solid var(--hint-border); }
 .application-card th { background:var(--surface-tinted); }
 .application-card svg { max-width:32rem; margin:10px auto; }
+/* Leave room for the 3px focus outline and its 3px offset, even before focus. */
+#run-climb [data-clock] { margin-block-start:var(--space-3); }
 #run-week table input { width:5em; }
 #run-week th[scope="row"] { text-align:left; }
 .week-laps { display:flex; flex-wrap:wrap; gap:var(--space-3); }
@@ -2199,10 +2205,27 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <ol>
         <li>Liec <strong>y = 0</strong>. No vienādojuma ax² + bx + c = 0 nolasi a, b un c kopā ar to zīmēm.</li>
         <li>Aprēķini diskriminantu <strong>D = b² − 4ac</strong>.</li>
-        <li>Ja D &gt; 0, aprēķini abas saknes ar <math><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mi>D</mi></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>. Ja D = 0, ir viena divkārša sakne <strong>x = −b/(2a)</strong>. Ja D &lt; 0, reālu sakņu nav.</li>
+        <li>Ja D &gt; 0, aprēķini abas saknes.
+          <math display="block">
+            <msub><mi>x</mi><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo>=</mo>
+            <mfrac linethickness="0.1em">
+              <mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mi>D</mi></msqrt></mrow>
+              <mrow><mn>2</mn><mi>a</mi></mrow>
+            </mfrac>
+          </math>
+          Ja D = 0, ir viena divkārša sakne <strong>x = −b/(2a)</strong>. Ja D &lt; 0, reālu sakņu nav.
+        </li>
         <li>Pārbaudi katru atrasto x, ievietojot to sākotnējā vienādojumā. Jāiegūst 0.</li>
       </ol>
-      <p>Virsotne V(xᵥ;&nbsp;yᵥ). Aprēķini <math displaystyle="true"><msub><mi>x</mi><mi>v</mi></msub><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>, tad ievieto šo x vērtību funkcijā, lai iegūtu yᵥ&nbsp;=&nbsp;f(xᵥ).</p>
+      <p>Virsotne V(xᵥ;&nbsp;yᵥ). Vispirms aprēķini virsotnes x koordinātu.
+        <math display="block">
+          <msub><mi>x</mi><mi>v</mi></msub><mo>=</mo>
+          <mfrac linethickness="0.1em">
+            <mrow><mo>−</mo><mi>b</mi></mrow>
+            <mrow><mn>2</mn><mi>a</mi></mrow>
+          </mfrac>
+        </math>
+        Tad ievieto šo x vērtību funkcijā, lai iegūtu yᵥ&nbsp;=&nbsp;f(xᵥ).</p>
       <div id="root-worked-example"></div>
     </details>
   </div>
