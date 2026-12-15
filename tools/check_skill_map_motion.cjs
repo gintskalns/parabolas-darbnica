@@ -984,3 +984,186 @@ for (const width of [375,1200]) test('Follow the four hyperbola skills at '+widt
   assert.equal(await el('#quadrant-feedback').innerText(),'Pareizi!');
   assert.equal(await el('#set-progress').innerText(),'Atrisināti 1 no 4');
 });
+
+// Check the actual panels, including the three skills that share the roots view.
+test('Study guides, review links and return to unfinished work',async t=>{
+  const browser = await chromium.launch();
+  t.after(()=>browser.close());
+  for (const width of [375,1200,320]) for (const colorScheme of ['light','dark']) {
+    await t.test(width+' '+colorScheme,async t=>{
+      const page = await browser.newPage({viewport:{width,height:900},colorScheme,hasTouch:true,reducedMotion:'reduce'});
+      t.after(()=>page.close());
+      page.setDefaultTimeout(5000);
+      const errors = [];
+      page.on('pageerror',err=>errors.push(err.message));
+      const el = s=>page.locator(s);
+      const guide = id=>el('.skill-support[data-skill="'+id+'"]');
+      const find = id=>skills.find(s=>s.id===id);
+      async function activate(control) {
+        if (width<500) await control.tap();
+        else { await control.focus(); await page.keyboard.press('Enter'); }
+      }
+      async function arrived(id) {
+        const {target,href} = find(id);
+        await page.waitForFunction(([target,href])=>{
+          const node = document.getElementById(target);
+          return location.hash===href && document.activeElement===(node.querySelector('summary')||node);
+        },[target,href]);
+        assert.ok(await guide(id).isVisible(),id);
+      }
+      async function visit(id) {
+        await page.goto(new URL(find(id).href,url).href);
+        await arrived(id);
+      }
+      async function open(id) {
+        const box = guide(id), details = box.locator('details');
+        assert.equal(await details.evaluate(e=>e.open),false,id);
+        await activate(box.locator('summary'));
+        assert.ok(await details.evaluate(e=>e.open),id);
+        assert.ok(await box.getByText(find(id).note,{exact:true}).isVisible(),id);
+        return box;
+      }
+      async function follow(box,id) {
+        await activate(box.locator('a[href="'+find(id).href+'"]'));
+        await arrived(id);
+      }
+      await page.goto(url.href);
+      for (const skill of skills) {
+        await visit(skill.id);
+        const box = await open(skill.id);
+        const edges = [...skill.before,skill.next,skill.related].filter(Boolean);
+        assert.equal(await box.locator('.skill-name').count(),edges.length);
+        for (const edge of edges) {
+          const target = find(edge.id);
+          const title = await el('.family-picker button[value="'+target.family+'"]').innerText();
+          const item = box.locator('.skill-name').filter({hasText:target.name});
+          assert.equal(await item.innerText(),title+' · '+target.name+' '+target.difficulty+'/10');
+          assert.equal(await item.getAttribute('href'),skill.afterSuccess && skill.next===edge ? null : target.href);
+          assert.ok(await box.getByText(edge.why,{exact:true}).isVisible());
+        }
+        if (!skill.before.length) assert.ok(await box.getByText('Vari sākt šeit').isVisible());
+        if (width!==1200) {
+          const css = await page.addStyleTag({content:'html {font-size:21px!important}'});
+          assert.deepEqual(await box.evaluate(e=>{
+            const root = document.documentElement, container = e.closest('dialog') || root;
+            return [root.scrollWidth-innerWidth,container.scrollWidth-container.clientWidth,e.scrollWidth-e.clientWidth];
+          }),[0,0,0],skill.id);
+          await css.evaluate(e=>e.remove());
+        }
+        await activate(box.locator('summary'));
+        if (width===1200) assert.ok(await box.locator('summary').evaluate(s=>s===document.activeElement));
+      }
+      if (width===320) { assert.deepEqual(errors,[]); return; }
+
+      // Navigate outside the active search and filter without altering either.
+      await visit('polynomial.multiplicity');
+      const field = el('#poly-multiplicities select').first();
+      await field.selectOption({index:1});
+      const draft = await field.inputValue();
+      const picker = el('#skill-picker'), toggle = picker.locator(':scope > summary');
+      await activate(toggle);
+      await el('#skill-search').fill('daudzkārtību');
+      await el('#skill-more > summary').click();
+      await el('[data-filter=family] summary').click();
+      await el('[data-filter=family] input[value="Polinoms"]').check();
+      await el('#skill-sort').selectOption('name');
+      await el('#skill-group').selectOption('difficulty');
+      await el('#skill-collapse').click();
+      const filters = ()=>picker.evaluate(e=>Array.from(e.querySelectorAll('input,select,details'),
+        n=>[n.id,n.value,n.checked,n.open]));
+      const initial = await filters();
+      assert.equal(await picker.locator('a[href="#prasme=polynomial.roots"]').count(),0);
+      await activate(toggle);
+      await follow(await open('polynomial.multiplicity'),'polynomial.roots');
+      await activate(guide('polynomial.roots').locator('.skill-resume'));
+      await arrived('polynomial.multiplicity');
+      assert.equal(await field.inputValue(),draft);
+      assert.deepEqual(await filters(),initial);
+      await activate(toggle);
+      await el('#clear-skill-range').click();
+      await el('#skill-group').selectOption('all');
+      // Clicking an already active route must refocus the same heading.
+      await activate(picker.locator('a[href="#prasme=polynomial.multiplicity"]'));
+      await arrived('polynomial.multiplicity');
+      assert.equal(await field.inputValue(),draft);
+
+      await visit('polynomial.value');
+      const answer = el('#poly-answer'), feedback = el('#poly-feedback'), progress = el('#set-progress');
+      const formula = el('#poly-practice-formula');
+      assert.equal(await formula.innerText(),'f(x) = x³ − x');
+      for (const graded of [false,true]) {
+        await answer.fill(graded?'−6':'−');
+        if (graded) await answer.press('Enter');
+        const status = await feedback.innerText();
+        const slot = await el('#poly-choice').inputValue();
+        if (graded) {
+          assert.equal(status,'Pareizi!');
+          await activate(el('#poly-next-skill'));
+        } else {
+          assert.ok(await el('#poly-next-skill').isHidden());
+          assert.doesNotMatch(status,/Pareizi!|Nepareizi/);
+          await activate(toggle);
+          await activate(picker.locator('a[href="#prasme=polynomial.roots"]'));
+        }
+        await arrived('polynomial.roots');
+        await page.goBack();
+        await arrived('polynomial.value');
+        assert.equal(await el('#poly-choice').inputValue(),slot);
+        assert.equal(await formula.innerText(),'f(x) = x³ − x');
+        assert.equal(await answer.inputValue(),graded?'−6':'−');
+        assert.equal(await feedback.innerText(),status);
+        assert.equal(await progress.innerText(),'Atrisināti '+Number(graded)+' no 4');
+      }
+      await visit('polynomial.roots');
+      await follow(await open('polynomial.roots'),'rational.roots-and-domain');
+      assert.equal(await el('#domain-equation').innerText(),'y = x − 4/x');
+      await el('#practice-answer').fill('−2; 2');
+      await el('#excluded-answer').fill('2');
+      await activate(el('#practice-check'));
+      const grade = el('#practice-feedback');
+      await open('rational.roots-and-domain');
+      assert.ok(await grade.isVisible());
+      assert.match(await grade.innerText(),/Saknes ir pareizas. Pārbaudi izslēgto x vērtību/);
+      await el('#excluded-answer').fill('0');
+      await activate(el('#practice-check'));
+      assert.equal(await grade.innerText(),'Pareizi!');
+
+      await visit('quadratic.guess');
+      await el('#guess-formula').fill('x² + 3');
+      await follow(await open('quadratic.guess'),'quadratic.vertex');
+      // Reproduce a delayed close between the history update and hashchange.
+      await page.evaluate(()=>window.addEventListener('popstate',()=>{
+        document.getElementById('guess-lesson').dispatchEvent(new Event('close'));
+      },{once:true}));
+      await page.goBack();
+      await arrived('quadratic.guess');
+      assert.equal(await el('#guess-formula').inputValue(),'x² + 3');
+      await page.keyboard.press('Escape');
+      // A second review must not break the first return path.
+      await visit('hyperbola.asymptotes');
+      await follow(await open('hyperbola.asymptotes'),'hyperbola.sketch');
+      await follow(await open('hyperbola.sketch'),'hyperbola.coefficient');
+      for (const id of ['hyperbola.sketch','hyperbola.asymptotes']) {
+        await activate(el('.skill-resume:visible'));
+        await arrived(id);
+      }
+      await page.keyboard.press('Escape');
+      for (const [source,target] of [['running.pace','running.climb'],['running.week','running.reserve']]) {
+        await visit(source);
+        await follow(await open(source),target);
+        await page.goBack();
+        await arrived(source);
+      }
+      await page.goto(new URL('#prakse=saknes&grutiba=1&seed=0',url).href);
+      await el('#practice-notes').fill('D = 1');
+      await follow(await open('quadratic.read-roots'),'polynomial.roots');
+      await page.goBack();
+      await page.waitForFunction(()=>document.activeElement.id==='practice-title');
+      assert.equal(new URL(page.url()).hash,'#prakse=saknes&grutiba=1&seed=0');
+      assert.equal(await el('#practice-notes').inputValue(),'D = 1');
+      await el('#show-answer-only').click();
+      assert.equal(await el('.skill-support:visible').count(),0);
+      assert.deepEqual(errors,[]);
+    });
+  }
+});
