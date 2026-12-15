@@ -1,5 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
@@ -39,6 +41,30 @@ test('Applied graphs, keyboard, touch and lesson controls',async t=>{
     });
     t.after(()=>page.close());
     page.setDefaultTimeout(5000);
+    // Keep each viewport's actions separate, including when another test
+    // file imports this suite. Save a trace only for a failing case.
+    const tracing = page.context().tracing;
+    const steps = [];
+    await tracing.start();
+    try {
+      await checkGraphs(t,page,width,colorScheme,step=>steps.push(step));
+    } catch (error) {
+      const details = [t.name,...steps.map((s,i)=>(i+1)+'. '+s),error.stack || String(error)].join('\n');
+      console.error(details);
+      try {
+        const dir = fs.mkdtempSync(path.join(process.env.GRAPH_LOG_DIR || os.tmpdir(),'graphs-'+width+'-'+colorScheme+'-'));
+        console.error('Graph failure evidence:',dir);
+        fs.writeFileSync(path.join(dir,'failure.log'),details+'\n',{mode:0o600});
+        await tracing.stop({path:path.join(dir,'trace.zip')});
+      } catch (saveError) {
+        console.error('Could not save all graph diagnostics',saveError);
+      }
+      throw error;
+    }
+    await tracing.stop();
+  });
+
+  async function checkGraphs(t,page,width,colorScheme,step) {
     const errors = [];
     page.on('pageerror',err=>errors.push(err.message));
     page.on('request',req=>{if (/^https?:/.test(req.url())) errors.push(req.url());});
@@ -46,20 +72,28 @@ test('Applied graphs, keyboard, touch and lesson controls',async t=>{
     const capture = async (target,name)=>{
       if (process.env.LESSON_CAPTURES) await target.screenshot({path:path.join(process.env.LESSON_CAPTURES,name+'-'+width+'-'+colorScheme+'.png')});
     };
+    // Read the actual task data before interacting, so it survives a reload
+    // or a timeout. The starter has no variantV1 and uses the default row.
+    const tileVariant = async () => step('tile '+JSON.stringify(await page.evaluate(()=>storyData(activeWork()))));
+    step('Open #prasme=rational.tile');
     await page.goto(url+'#prasme=rational.tile');
+    await tileVariant();
     assert.equal(await l('html').getAttribute('data-motion'),'off');
     assert.equal(await l('html').getAttribute('data-theme'),colorScheme);
     const input = l('#tile-side');
+    step('Submit 0,25 and check the area hint');
     await input.fill('0,25');
     await input.press('Enter');
     assert.match(await l('#tile-feedback').innerText(),/laukumu/);
     const snapshot = ()=>page.evaluate(()=>[activeWork().answer,activeWork().status,setProgress.textContent,JSON.stringify(activeWork().variantV1)]);
     const before = await snapshot();
     const help = l('#tile-help summary').first();
+    step('Tap help and close with Enter');
     await help.tap();
     await help.press('Enter');
     assert.deepEqual(await snapshot(),before);
     await capture(l('#tile-practice'),'correction');
+    step('Submit 0.5 and measure the tile graph');
     await input.fill('0.5');
     await input.press('Enter');
     const tile = await measure(page,'tile',3,9,'x');
@@ -67,21 +101,29 @@ test('Applied graphs, keyboard, touch and lesson controls',async t=>{
     assert.ok(tile.gap>=30 && tile.titles.length===2 && !tile.overflow);
     assert.deepEqual(tile.collisions,[]);
     const solved = await snapshot();
+    step('Tap the 6 × 6 point');
     await l('#tile-points circle').nth(3).tap();
     assert.equal(await l('#tile-plan span').count(),36);
+    step('Select the 12 × 12 point with Enter');
     await l('#tile-points circle').nth(9).press('Enter');
     assert.equal(await l('#tile-plan span').count(),144);
     assert.deepEqual(await snapshot(),solved);
     await capture(l('#tile-result figure'),'tile');
+    step('Request another tile exercise');
     await l('#tile-new').click();
+    await tileVariant();
     assert.equal(await input.inputValue(),'');
     const row = await snapshot();
     assert.notEqual(row[3],solved[3]);
+    step('Reload the exercise');
     await page.reload();
+    await tileVariant();
     assert.deepEqual(await snapshot(),row);
+    step('Click Mēģināt vēlreiz');
     await l('#tile-practice').getByText('Mēģināt vēlreiz',{exact:true}).click();
     assert.deepEqual(await snapshot(),row);
 
+    step('Open the hyperbola train example');
     await l('.family-picker [value=hyperbola]').click();
     await l('#show-explorer').click();
     const card = l('#bucket-card');
@@ -89,6 +131,8 @@ test('Applied graphs, keyboard, touch and lesson controls',async t=>{
     await card.locator('.example-source').selectOption('library');
     await card.locator('[value=train]').check();
     const predict = async (card,value)=>{
+      // The model includes the exercise ID and the displayed question.
+      step('Predict '+value+' for '+await card.locator('.life-variant').getAttribute('data-model'));
       const field = card.locator('.life-variant input');
       await field.fill(value);
       await field.press('Enter');
@@ -96,6 +140,7 @@ test('Applied graphs, keyboard, touch and lesson controls',async t=>{
     };
     assert.match(await predict(card,'60'),/Nepareizi/);
     assert.equal(await predict(card,'80'),'Pareizi!');
+    step('Open and measure the train graph');
     await l('#bucket-toggle').click();
     const trip = await measure(page,'bucket',0,1,'y');
     t.diagnostic('Drive '+JSON.stringify(trip));
@@ -103,36 +148,43 @@ test('Applied graphs, keyboard, touch and lesson controls',async t=>{
     assert.deepEqual(trip.collisions,[]);
     assert.deepEqual(trip.ticks,[0,0.5,1,1.5,2,2.5,3,3.5,4]);
     await capture(card.locator('figure'),'drive');
+    step('Hide the train labels');
     await l('#train-labels input').uncheck();
     assert.equal(await l('#bucket-points text:visible').count(),0);
     assert.equal((await measure(page,'bucket',0,1,'y')).titles.length,2);
+    step('Request another train exercise');
     await card.getByText('Jauns uzdevums',{exact:true}).click();
     assert.equal(await predict(card,'75'),'Pareizi!');
     await l('#bucket-toggle').click();
     assert.equal(await l('#bucket-title').textContent(),'150 km brauciens');
 
+    step('Open the polynomial examples');
     await l('.family-picker [value=polynomial]').click();
     const cube = l('#cube-card');
     await cube.locator(':scope > summary').click();
     await cube.locator('.example-source').selectOption('library');
     for (const [id,y] of [['box','64'],['vessels','73']]) {
+      step('Select '+id);
       await cube.locator('.example-choice').selectOption(id);
       assert.match(await predict(cube,'0'),/Nepareizi/);
       assert.equal(await predict(cube,y),'Pareizi!');
+      step('Open the graph and select its last point with Enter');
       await cube.getByText('Parādīt piemēru grafikā',{exact:true}).click();
       await l('#cube-points circle').last().press('Enter');
       assert.ok((await l('#capacity-model').innerText()).includes(y+' L'));
       assert.equal(await l('#capacity-model .layer span').count(),id==='box'?16:0);
       assert.deepEqual((await measure(page,'cube',0,1,'x')).collisions,[]);
       if (id==='vessels') for (const [option,litres] of [['2,1',34],['1,1',31],['2,2',35]]) {
+        step('Compare vessels '+option);
         await l('#vessel-comparison select').selectOption(option);
         assert.ok((await l('#capacity-model').innerText()).includes('= '+litres+' L'));
       }
+      step('Request another '+id+' exercise');
       await cube.getByText('Jauns uzdevums',{exact:true}).click();
       assert.equal(await predict(cube,id==='box'?'27':'34'),'Pareizi!');
     }
     assert.deepEqual(errors,[]);
-  });
+  }
 });
 
 test('Exact formulas, a reflected pair, shifted roots and an asymmetric hill',async t=>{
