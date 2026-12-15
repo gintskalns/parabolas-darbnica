@@ -70,7 +70,7 @@ const polynomialExercise = (() => {
  const nextLink = document.getElementById('poly-next-skill');
  const worked = document.getElementById('poly-worked');
  const points = document.getElementById('poly-points');
- const graph = panel.querySelector('svg');
+ const graph = document.getElementById('poly-practice-graph');
  const gridControls = document.getElementById('poly-grid-controls');
  const showGrid = document.getElementById('poly-show-grid');
  const fineGrid = document.getElementById('poly-fine-grid');

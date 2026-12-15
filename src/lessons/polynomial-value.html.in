@@ -33,7 +33,7 @@
     <div class="card">
       <p class="formula" id="poly-practice-formula"></p>
       <p id="poly-pair-key" hidden><span>A — nepārtraukta līkne</span><span>B — pārtraukta līkne</span></p>
-      <svg viewBox="0 0 350 280" role="img" aria-labelledby="poly-practice-formula" aria-describedby="poly-worked">
+      <svg id="poly-practice-graph" viewBox="0 0 350 280" role="img" aria-labelledby="poly-practice-formula" aria-describedby="poly-worked">
         <g id="poly-grid"></g><g id="poly-axes" fill="var(--axis-label)"></g>
         <defs><clipPath id="poly-window"><rect x="54" y="32" width="272" height="192"/></clipPath></defs>
         <path id="poly-curve" clip-path="url(#poly-window)" fill="none" stroke="var(--curve)" stroke-width="2.5"></path>

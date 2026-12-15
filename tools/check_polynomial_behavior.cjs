@@ -64,6 +64,8 @@ test('Predict how a cubic meets the axis and retain both checked attempts', asyn
       assert.deepEqual(await groups.locator('legend').allTextContents(),['Pie saknes x = −2','Pie saknes x = 1']);
       assert.equal(await groups.locator('input:checked').count(),0);
       assert.ok(await curve.isHidden());
+      // Hiding the answer must leave the return arrow available.
+      assert.ok(await page.locator('#poly-practice .back-to-catalogue svg').isVisible());
       await first.press('Space');
       await check.press('Enter');
       assert.equal(await feedback.innerText(),'Izvēlies atbildi pie katras saknes.');
