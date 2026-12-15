@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-4O713C6jlyxrCLBOYrPR9Bj/5jRRxRpdDFw+a3psdvI='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-22mzqlxKm5tnstbhikstrFxPIowo7yxWD4RMSqf+z8E='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -379,7 +379,7 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
   :is(#trip-discussion, #printer-discussion, #hill-discussion) { grid-column:1/-1; }
 }
 .rational-story-task .practice-layout, .rational-story-task .practice-picker > :not(#practice-type) { display:none; }
-.practice.answer-only { max-width: 40rem; }
+.practice.answer-only :is(.practice-layout, .practice-picker) { max-width:40rem; }
 .answer-only .lesson-guide details, .answer-only .lesson-guide button { display:none; }
 .lesson-guide select { max-width:100%; }
 .lesson-prompt, .lesson-guide { min-width:0; }
@@ -565,26 +565,67 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 /* @include lessons/parabola-games.css */
 /* @include lessons/equation.css */
 #session-options {
-  --save-bg:#fff6e2; --save-ink:#804800;
-  min-width:0; margin-bottom:16px; border:1px solid var(--border); border-radius:var(--radius-card);
-  background:var(--surface); overflow-wrap:anywhere;
+  --save-bg:#f5f9f8; --save-ink:#235a54; --save-edge:#497c74; --save-border:#cddcd7;
+  display:flex; flex-wrap:wrap; align-items:center; gap:0 12px;
+  min-height:5.125rem; padding:8px 14px 8px 16px; margin-bottom:var(--space-3);
+  background:var(--save-bg); border:1px solid var(--save-border); border-left:4px solid var(--save-edge);
+  border-radius:var(--radius-panel); overflow-wrap:anywhere;
 }
-#session-options[data-state=saved] { --save-bg:#e2f5ee; --save-ink:#006356; }
-#session-options[data-state=error] { --save-bg:#fff0eb; --save-ink:#962d1b; }
-:root[data-theme=dark] #session-options { --save-bg:#40331e; --save-ink:#ffda8a; }
-:root[data-theme=dark] #session-options[data-state=saved] { --save-bg:#153934; --save-ink:#91f0db; }
-:root[data-theme=dark] #session-options[data-state=error] { --save-bg:#482522; --save-ink:#ffb4a4; }
-.save-strip { display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:start; gap:12px; padding:16px 20px; border-radius:var(--radius-card) var(--radius-card) 0 0; border-left:5px solid var(--save-ink); background:var(--save-bg); }
-#session-options svg { background:transparent; padding:0; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
-.save-strip > svg { margin-top:3px; color:var(--save-ink); }
-#save-title { display:block; font-size:1.12rem; line-height:1.4; color:var(--save-ink); }
-#session-info { font-size:.94rem; line-height:1.48; margin:4px 0 0; }
-#session-options button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; margin:0; font:inherit; font-weight:700; }
-#session-save, #save-continue { align-self:center; padding:10px 15px; color:var(--on-action); background:var(--action); border:1px solid transparent; border-radius:var(--radius-control); }
-#session-save:disabled { background:var(--surface); color:var(--muted); border-color:var(--control-border); cursor:default; }
-.session-links { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 12px; padding:5px 20px; border-top:1px solid var(--border); }
-.session-links button { background:none; border:0; color:var(--muted); padding:4px 0; }
-#session-options #session-list { color:var(--accent-text); text-decoration:underline; text-underline-offset:3px; }
+#session-options[data-state=saved] { --save-bg:#e9f7ef; --save-ink:#146242; --save-edge:#268358; --save-border:#b2d8c5; }
+#session-options[data-state=edited] { --save-bg:#fff8e9; --save-ink:#794808; --save-edge:#b67618; --save-border:#dccba8; }
+#session-options[data-state=error] { --save-bg:#fff2ef; --save-ink:#962d1b; --save-edge:#b33927; --save-border:#ebc0b9; }
+:root[data-theme=dark] #session-options { --save-bg:#242e2b; --save-ink:#b8e3d9; --save-edge:#6ea89e; --save-border:#435550; }
+:root[data-theme=dark] #session-options[data-state=saved] { --save-bg:#1a352d; --save-ink:#95f0c1; --save-edge:#60c094; --save-border:#395e52; }
+:root[data-theme=dark] #session-options[data-state=edited] { --save-bg:#3a3123; --save-ink:#ffda8a; --save-edge:#efbf65; --save-border:#69573c; }
+:root[data-theme=dark] #session-options[data-state=error] { --save-bg:#422421; --save-ink:#ffb4a4; --save-edge:#ee8b7b; --save-border:#764640; }
+#session-options[data-state=explore] { min-height:3.85rem; }
+#session-options svg {
+  background:transparent; padding:0; margin:0; width:1.15rem; height:1.15rem; flex:none;
+  fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+}
+.save-strip, .session-links { display:flex; align-items:center; min-width:0; }
+.save-strip { flex:1; gap:14px; }
+.save-description { flex:1; min-width:0; }
+#save-title { display:flex; gap:9px; align-items:center; font-size:1rem; line-height:1.35; color:var(--save-ink); }
+#session-info { font-size:.875rem; line-height:1.42; margin:2px 0 0 calc(1.15rem + 9px); white-space:pre-line; }
+#session-info:empty { display:none; }
+/* Both instructions use the same space, including when text wraps on a phone. */
+#session-info[data-measure] { display:grid; }
+#session-info[data-measure]::after { content:attr(data-measure); visibility:hidden; }
+#session-info[data-measure]::after, #session-info span { grid-area:1/1; }
+#session-options button {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px;
+  margin:0; font:inherit; font-size:.925rem; font-weight:650; line-height:1.32; white-space:normal;
+}
+#session-options button[hidden] { display:none; }
+#session-save, #save-continue { padding:8px 14px; color:var(--on-action); background:var(--action); border:1px solid transparent; border-radius:var(--radius-control); }
+#session-save { flex:none; }
+#session-save:disabled { background:var(--surface); color:var(--muted); border-color:var(--save-border); cursor:default; }
+.session-links { justify-content:space-between; gap:0 8px; flex-wrap:wrap; }
+#session-options .session-links button { color:var(--muted); background:none; border:0; padding:6px 9px; }
+#session-options #session-list { color:var(--accent-text); }
+#session-options .session-links button:hover { text-decoration:underline; text-underline-offset:3px; }
+#session-warning { flex-basis:100%; }
+@media (min-width:62rem) {
+  .session-links::after { content:''; order:1; height:1.25rem; border-left:1px solid var(--save-border); }
+  #session-end { order:2; }
+}
+@media (max-width:62rem) {
+  #session-options { display:block; padding:0 12px; }
+  .save-strip { padding:10px 0; }
+  .session-links { border-top:1px solid var(--save-border); gap:0 4px; }
+  #session-options .session-links button { padding-inline:1px; }
+}
+@media (max-width:42rem) {
+  .save-strip { flex-direction:column; align-items:stretch; gap:9px; padding:11px 0 8px; }
+  #session-info { margin:4px 0 0; }
+  #session-options .session-links button { font-size:.875rem; gap:5px; }
+  #session-options .session-links svg { width:1.05rem; height:1.05rem; }
+}
+@media (max-width:22rem) {
+  #session-options .session-links svg { display:none; }
+  #save-title { font-size:.9375rem; gap:6px; }
+}
 #session-warning, #notebook-warning { color:var(--error-text); margin:8px 16px; }
 #session-warning:empty, #notebook-warning:empty { display:none; }
 #session-options :focus-visible, #save-confirm button:focus-visible, .save-message:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
@@ -596,11 +637,6 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #save-confirm button { font:inherit; font-weight:700; padding:10px 12px; width:100%; min-height:44px; margin:5px 0; white-space:normal; }
 #save-discard { color:var(--error-text); }
 #work-list h3 { overflow-wrap:anywhere; }
-@media(max-width:720px) {
-  .save-strip { grid-template-columns:20px minmax(0,1fr); gap:10px; padding:12px; }
-  #session-save { grid-column:1/-1; width:100%; white-space:normal; }
-  .session-links { padding:3px 12px; }
-}
 @media print { #session-options,#save-confirm,.save-message { display:none !important; } }
 
 /* @include skills/catalogue.css */
@@ -719,9 +755,11 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </form>
 <section id="session-options" aria-label="Darba saglabāšana" data-state="temporary">
   <div class="save-strip">
-    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="save-icon" d="M12 7v5l3 2"/></svg>
     <div class="save-description">
-      <strong id="save-title" role="status" aria-atomic="true" tabindex="-1">Darbs tikai šajā cilnē</strong>
+      <strong id="save-title" role="status" aria-atomic="true" tabindex="-1">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path id="save-icon" d="M12 16v-4M12 8h.01"/></svg>
+        <span>Darbs glabājas tikai šajā cilnē</span>
+      </strong>
       <p id="session-info"></p>
     </div>
     <button id="session-save" type="button" class="primary-action" aria-describedby="session-info" disabled>
@@ -734,7 +772,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM4 18q0-2 2-2h14M9 8h7"/></svg>
       Mani risinājumi
     </button>
-    <button id="session-end" type="button">Beigt nodarbību</button>
+    <button id="session-end" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H4v18h5M9 12h12m-5-5 5 5-5 5"/></svg>Beigt nodarbību</button>
   </div>
   <p id="session-warning" role="alert"></p>
 </section>
@@ -745,6 +783,61 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <button type="button" class="work-button" id="save-cancel" autofocus>Atcelt</button>
   <button type="button" class="work-button" id="save-discard"></button>
 </dialog>
+<details id="skill-picker" class="worked-steps" data-mode="practice">
+  <summary>
+    <svg class="catalogue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 5.5 4.7 7.2 8 3.8M3 12l1.7 1.7L8 10.3M3 18.5l1.7 1.7L8 16.8M12 5.5h9M12 12h9M12 18.5h9"/>
+    </svg>
+    <span><span class="catalogue-label">Uzdevumu katalogs</span>Ko vēlies trenēt?</span>
+  </summary>
+  <div class="catalogue-controls">
+    <div class="skill-range" id="skill-range">
+      <label>Grūtības pakāpe no <select id="skill-from"></select></label>
+      <label>līdz <select id="skill-to" aria-label="Grūtības pakāpe līdz"></select></label>
+    </div>
+    <p id="skill-single" hidden></p>
+    <label class="skill-search">Meklēt vingrinājumu
+      <input id="skill-search" type="search" placeholder="Piemēram, temps" autocomplete="off">
+    </label>
+    <button type="button" class="coefficient-reset" id="clear-skill-range">Notīrīt atlasi</button>
+  </div>
+  <details id="skill-more">
+    <summary>Papildu filtri<span id="skill-active"></span></summary>
+    <div id="skill-filters"></div>
+    <div class="catalogue-view">
+      <label>Grupēt pēc
+        <select id="skill-group">
+          <option value="family">Funkcijas veida</option>
+          <option value="difficulty">Grūtības pakāpes</option>
+          <option value="subjects">Mācību jomas</option>
+          <option value="contexts">Praktiskā lietojuma</option>
+          <option value="types">Uzdevuma veida</option>
+          <option value="all">Vienots saraksts</option>
+        </select>
+      </label>
+      <label>Kārtot
+        <select id="skill-sort">
+          <option value="course">Mācību secībā</option>
+          <option value="name">Pēc nosaukuma (A–Ž)</option>
+          <option value="asc">No vieglākā</option>
+          <option value="desc">No grūtākā</option>
+        </select>
+      </label>
+    </div>
+  </details>
+  <div class="catalogue-results">
+    <div role="status" aria-atomic="true">
+      <p id="skill-count"></p>
+      <p id="skill-message" hidden></p>
+    </div>
+    <div id="skill-actions">
+      <button type="button" id="skill-expand">Izvērst visu</button>
+      <button type="button" id="skill-collapse">Sakļaut visu</button>
+    </div>
+  </div>
+  <div id="skill-results"></div>
+</details>
 <section class="card application-card" id="week-explorer" hidden>
   <h2>Saliec Matīsa treniņu nedēļu</h2>
   <p data-week-laps></p>
@@ -1012,61 +1105,6 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </section>
 <footer data-parabola>Aprēķini vienādojumam ax² + bx + c = 0. Pogas “Tuvināt” un “Tālināt” maina mērogu ap (0; 0), bet pēc punktu ietilpināšanas — ap virsotni (ja pieejama), citādi ap skata centru. Pēc skata pārvietošanas mērogs mainās ap pārvietotā skata centru; punktu ietilpināšana aizstāj šo pārvietojumu. Koeficientu atiestatīšana saglabā skatu. “Atjaunot skatu” atgriež sākuma diapazonu, saglabājot koeficientus, x vērtību un precizitāti.</footer>
 </div>
-<details id="skill-picker" class="worked-steps" hidden>
-  <summary>
-    <svg class="catalogue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M3 5.5 4.7 7.2 8 3.8M3 12l1.7 1.7L8 10.3M3 18.5l1.7 1.7L8 16.8M12 5.5h9M12 12h9M12 18.5h9"/>
-    </svg>
-    <span><span class="catalogue-label">Uzdevumu katalogs</span>Ko vēlies trenēt?</span>
-  </summary>
-  <div class="catalogue-controls">
-    <div class="skill-range" id="skill-range">
-      <label>Grūtības pakāpe no <select id="skill-from"></select></label>
-      <label>līdz <select id="skill-to" aria-label="Grūtības pakāpe līdz"></select></label>
-    </div>
-    <p id="skill-single" hidden></p>
-    <label class="skill-search">Meklēt vingrinājumu
-      <input id="skill-search" type="search" placeholder="Piemēram, temps" autocomplete="off">
-    </label>
-    <button type="button" class="coefficient-reset" id="clear-skill-range">Notīrīt atlasi</button>
-  </div>
-  <details id="skill-more">
-    <summary>Papildu filtri<span id="skill-active"></span></summary>
-    <div id="skill-filters"></div>
-    <div class="catalogue-view">
-      <label>Grupēt pēc
-        <select id="skill-group">
-          <option value="family">Funkcijas veida</option>
-          <option value="difficulty">Grūtības pakāpes</option>
-          <option value="subjects">Mācību jomas</option>
-          <option value="contexts">Praktiskā lietojuma</option>
-          <option value="types">Uzdevuma veida</option>
-          <option value="all">Vienots saraksts</option>
-        </select>
-      </label>
-      <label>Kārtot
-        <select id="skill-sort">
-          <option value="course">Mācību secībā</option>
-          <option value="name">Pēc nosaukuma (A–Ž)</option>
-          <option value="asc">No vieglākā</option>
-          <option value="desc">No grūtākā</option>
-        </select>
-      </label>
-    </div>
-  </details>
-  <div class="catalogue-results">
-    <div role="status" aria-atomic="true">
-      <p id="skill-count"></p>
-      <p id="skill-message" hidden></p>
-    </div>
-    <div id="skill-actions">
-      <button type="button" id="skill-expand">Izvērst visu</button>
-      <button type="button" id="skill-collapse">Sakļaut visu</button>
-    </div>
-  </div>
-  <div id="skill-results"></div>
-</details>
 <!-- @include lessons/polynomial-value.html.in -->
 <section id="practice-view" class="practice" aria-labelledby="practice-title">
   <div class="practice-head">
@@ -3614,7 +3652,7 @@ function positionExplorerGraph() {
 }
 mobileGraphLayout.addEventListener('change', positionExplorerGraph);
 function revealMobileGraph() {
- if (!mobileGraphLayout.matches || liveFigure.hidden) return;
+ if (!mobileGraphLayout.matches || liveFigure.hidden || skillPicker.open) return;
  // Scroll only the distance needed to bring the plot under the inputs into view.
  liveFigure.scrollIntoView({block:'nearest'});
 }
@@ -4488,8 +4526,7 @@ function chooseView(mode) {
  learningAnalytics?.setMode(mode);
  const exploring = mode === 'explore';
  const answerOnly = mode === 'answer';
- skillPicker.hidden = mode !== 'practice';
- if (skillPicker.hidden) skillPicker.open = false;
+ setCatalogueMode(mode);
  polynomialExercise.show(polynomialPractice ? mode : null);
  practiceView.hidden = exploring || polynomialPractice;
  notebook.hidden = exploring;
@@ -5495,7 +5532,11 @@ function displayWorkVerdict(work) {
     displayVerdict(work.status, false, work.status === 'idle' ? undefined : assessPoint(work.point, work.answer).hint);
     return;
   }
-  if (work.status === 'idle') { displayVerdict('idle'); return; }
+  // A correct saved answer already has its verdict and needs no new hint.
+  if (work.status === 'idle' || (work.kind === 'saved' && work.status === 'correct')) {
+    displayVerdict(work.status);
+    return;
+  }
   const result = assessAnswer(currentExercise.exactRoots ?? currentExercise.roots, work.answer, work.noRoots);
   const hint = practiceMode === 'answer' && work.status === 'incorrect' ? result.partial : result.hint;
   displayVerdict(work.status, false, hint);
@@ -5795,7 +5836,7 @@ function practiceFamily(taskSeries) {
   return taskSeries === pointSeries ? 'hyperbola' : 'parabola';
 }
 function switchPracticeMode(mode) {
-  if (workshop.dataset.family === 'polynomial') {
+  if (workshop.dataset.family === 'polynomial' && !polynomialRunOpen) {
     chooseView(mode);
     return;
   }

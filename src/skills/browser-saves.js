@@ -36,29 +36,49 @@ function refreshSave() {
   const saved = work?.kind==='saved' && work.savedMode && !learningStore.revoked;
   const edited = work?.savedTime;
   const failed = failedSave && failedSave.signature===JSON.stringify(work);
-  const state = learningStore.revoked || failed ? 'error' : saved ? 'saved' : 'temporary';
-  const warning = 'Nesaglabātais darbs pazudīs, kad beigsi nodarbību. Saglabātu darbu varēs atvērt arī citi šī pārlūka profila lietotāji.';
-  let title = 'Darbs tikai šajā cilnē', hint = warning, action = 'Saglabāt šajā pārlūkā';
+  const exploring = skillPicker.dataset.mode === 'explore';
+  const state = learningStore.revoked || failed ? 'error' : exploring ? 'explore' :
+    saved ? 'saved' : edited ? 'edited' : 'temporary';
+  const loss = 'Aizverot cilni, nesaglabātais darbs pazudīs.\n';
+  const privacy = 'Saglabāto darbu varēs atvērt arī citi šī pārlūka profila lietotāji.';
+  const first = 'Lai saglabātu darbu, vispirms ievadi atbildi vai piezīmi.';
+  let title = 'Darbs glabājas tikai šajā cilnē', hint = loss+(ready ? privacy : first);
+  let action = 'Saglabāt šajā pārlūkā';
+  let icon = 'M12 16v-4M12 8h.01';
   if (state==='error') {
+    icon = 'M12 7v6M12 17h.01';
     title = 'Neizdevās saglabāt';
     hint = learningStore.revoked ? 'Citā cilnē dati ir dzēsti. Sāc jaunu nodarbību.' :
       failedSave.reason+' Ievadītais paliek šajā cilnē.';
     action = 'Mēģināt vēlreiz';
+  } else if (exploring) {
+    title = 'Izvēlētais uzdevums atvērsies režīmā «Risini pats».';
+    hint = '';
   } else if (saved) {
+    icon = 'm7 12 3 3 7-7';
     title = 'Saglabāts šajā pārlūkā plkst. '+saveTime(work.time);
     hint = 'Darbs paliks sadaļā «Mani risinājumi» arī pēc nodarbības.';
   } else if (edited) {
+    icon = 'M12 6v6l4 2';
     title = 'Izmaiņas vēl nav saglabātas';
-    hint = 'Iepriekšējā versija saglabāta plkst. '+saveTime(edited)+'. '+warning;
+    hint = 'Iepriekšējā versija saglabāta plkst. '+saveTime(edited)+'. '+(ready ? privacy : first);
     action = 'Saglabāt izmaiņas';
   }
-  if (!ready && !saved) hint = (work ? 'Vispirms ievadi atbildi vai pierakstu. ' : 'Atver vingrinājumu un ievadi atbildi. ')+hint;
   savePanel.dataset.state = state;
-  document.getElementById('save-icon').setAttribute('d',state==='error'?'M12 7v6m0 3v.1':saved?'m8 12 3 3 5-6':'M12 7v5l3 2');
+  document.getElementById('save-icon').setAttribute('d',icon);
   // Do not repeatedly announce the same status on every keystroke.
   const text = (node,value)=>{ if (node.textContent!==value) node.textContent=value; };
-  text(saveTitle,title);
-  text(document.getElementById('session-info'),hint);
+  text(saveTitle.querySelector('span'),title);
+  const info = document.getElementById('session-info');
+  if (state==='temporary') {
+    // Reserve room for the other instruction without announcing hidden copy.
+    if (!info.firstElementChild) info.replaceChildren(document.createElement('span'));
+    info.dataset.measure = loss+(ready ? first : privacy);
+    text(info.firstElementChild,hint);
+  } else {
+    delete info.dataset.measure;
+    text(info,hint);
+  }
   for (const button of [sessionSave,...saveButtons]) {
     const top = button===sessionSave;
     if (!top && button.parentElement.closest('[hidden]')) continue;
@@ -72,7 +92,7 @@ function refreshSave() {
     }
     text(top ? button.querySelector('span') : button,action);
     button.disabled = saved || !ready || learningStore.revoked;
-    button.hidden = saved;
+    button.hidden = saved || (top && exploring);
     button.setAttribute('aria-busy',String(!!pendingSave));
   }
 }

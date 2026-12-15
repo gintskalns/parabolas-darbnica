@@ -127,7 +127,7 @@ function restoreStudentTask() {
     if (skill?.target !== dialog.getAttribute('aria-labelledby')) dialog.close();
   }
   if (skill) {
-    openPracticeSkill(skill);
+    openPracticeSkill(skill,history.state?.answerSkill === skill.id ? 'answer' : 'practice');
     return;
   }
   if (restoreSharedRootSet()) return;

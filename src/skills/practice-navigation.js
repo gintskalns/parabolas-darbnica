@@ -97,20 +97,27 @@ function finishSkillVisit(skill, target) {
 }
 
 
-function openPracticeSkill(skill) {
+// Only exercises using a standard answer panel have a short-answer view.
+// Guided steps, games and separate lesson cards need the full practice view.
+function supportsShortAnswer(skill) {
+  return skill.target === 'practice-title' || skill.target === 'poly-practice-title';
+}
+
+function openPracticeSkill(skill, requested = 'practice') {
+  const mode = requested === 'answer' && supportsShortAnswer(skill) ? 'answer' : 'practice';
   skillPicker.open = false;
   clearRootSetFragment();
   setWorkshopFamily(skill.family);
   polynomialRunOpen = skill.exercise === 'reserve';
   if (skill.family === 'polynomial' && skill.exercise !== 'reserve') {
     polynomialRunOpen = false;
-    switchPracticeMode('practice');
+    switchPracticeMode(mode);
     polynomialExercise.selectExercise(skill.exercise);
   } else {
     // The dialogs and the intersections card share the point exercise underneath.
     switchPracticeSeries(skill.family === 'hyperbola' && skill.exercise !== 'pace' ? 'point' : skill.exercise);
     if (activeWork().own) returnToPracticeSet();
-    switchPracticeMode('practice');
+    switchPracticeMode(mode);
   }
 
   const target = document.getElementById(skill.target);

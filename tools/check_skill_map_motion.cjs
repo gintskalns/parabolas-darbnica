@@ -618,11 +618,11 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
     if (width===375) await summary.tap();
     else { await summary.focus(); await page.keyboard.press('Enter'); }
   }
-  async function verifyRoute(view, [fragment,family,type,title]) {
+  async function verifyRoute(view, [fragment,family,type,title],mode="practice") {
     await view.waitForFunction(text=>document.activeElement?.firstChild.textContent.trim()===text,title);
     assert.equal(new URL(view.url()).hash,fragment);
     assert.equal(await view.locator('.family-picker button[value="'+family+'"]').getAttribute('aria-pressed'),'true');
-    assert.equal(await view.locator('#show-practice').getAttribute('aria-pressed'),'true');
+    assert.equal(await view.locator('#show-'+mode).getAttribute('aria-pressed'),'true',fragment);
     const selector = view.locator(family==='polynomial' && type!=='reserve'?'#poly-type':'#practice-type');
     assert.equal(await selector.inputValue(),type);
     const skill = skills.find(item=>item.href===fragment);
@@ -695,8 +695,7 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
   await choose(4);
   assert.equal(await page.locator('#set-progress').innerText(),'Atrisināti 1 no 4');
   for (const index of [0,9,1,3,2]) await choose(index);
-  await page.locator('#show-answer-only').click(); assert.ok(await menu.isHidden());
-  await page.locator('#show-explorer').click(); assert.ok(await menu.isHidden());
+
 
   for (const route of skillRoutes) {
     const direct = await context.newPage();
@@ -723,6 +722,80 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
   await page.goto(shared.href);
   await choice.waitFor({state:'visible'});
   assert.equal(await page.locator('#practice-function').innerText(),'y = x² + 2x + 2');
+
+  // The exceptions are independent of the application's panel-based routing.
+  const fullOnly = new Set(['#discriminant-practice','#vertex-practice','#prasme=quadratic.guess',
+    '#prasme=quadratic.basket','#prasme=hyperbola.sketch','#prasme=hyperbola.asymptotes',
+    '#prasme=hyperbola.intersections']);
+  for (const start of ['answer-only','explorer']) {
+    await t.test('All 25 catalogue destinations from '+start,async()=>{
+      await page.goto(url.href);
+      await page.click('#show-'+start);
+      await expand();
+      await menu.locator('#skill-more > summary').click();
+      await menu.locator('#skill-group').selectOption('all');
+      const short = start==='answer-only';
+      assert.equal(await menu.locator('.guided-badge:visible').count(),short ? 7 : 0);
+      assert.equal(await links.count(),25);
+      for (const route of skillRoutes) {
+        const [fragment] = route;
+        const guided = short && fullOnly.has(fragment);
+        const link = menu.locator('a[href="'+fragment+'"]');
+        assert.equal((await link.innerText()).includes('→ Risini pats'),guided,fragment);
+        assert.equal((await link.getAttribute('aria-label')).includes('«Risini pats»'),guided,fragment);
+        if (width===375) await link.tap();
+        else await link.press('Enter');
+        await verifyRoute(page,route,short && !guided ? 'answer-only' : 'practice');
+        if (short && !guided) {
+          assert.equal(await page.locator('.skill-support:visible, #practice-view [data-guided]:visible:not(#practice-type)').count(),0,fragment);
+        }
+        if (await page.locator('dialog[open]').count()) await page.keyboard.press('Escape');
+        await page.click('#show-'+start);
+        await expand();
+      }
+    });
+  }
+});
+
+test('Catalogue preserves an attempt, search and explorer settings',async t=>{
+  const browser = await chromium.launch();
+  t.after(()=>browser.close());
+  const page = await browser.newPage({viewport:{width:375,height:812},hasTouch:true});
+  page.setDefaultTimeout(5000);
+  await page.goto(new URL('#practice-title',url).href);
+  const el = selector=>page.locator(selector);
+  const summary = el('#skill-picker > summary');
+  await el('#practice-notes').fill('x₁ = 1');
+  await el('#practice-answer').fill('1; 2');
+  await el('#practice-check').tap();
+  const work = ()=>page.evaluate(()=>['practice-function','practice-answer','practice-notes','practice-feedback','practice-curve']
+    .map(id=>{const e=document.getElementById(id);return e.value ?? e.getAttribute('d') ?? e.innerText;}));
+  const before = await work();
+  assert.equal(before[3],'Pareizi!');
+  assert.ok(before[4]);
+  await summary.tap();
+  await el('#skill-search').fill('temps');
+  await el('#skill-results a[href="#prasme=running.pace"]').tap();
+  assert.equal(await el('#practice-type').inputValue(),'pace');
+  await el('#practice-view .back-to-catalogue').tap();
+  assert.ok(await summary.evaluate(node=>document.activeElement===node));
+  assert.equal(await el('#skill-search').inputValue(),'temps');
+  await el('#skill-search').fill('');
+  await el('#skill-expand').tap();
+  await el('#skill-results a[href="#practice-title"]').tap();
+  assert.deepEqual(await work(),before);
+  await el('#show-explorer').tap();
+  await el('#a').fill('2');
+  await el('#a').press('Tab');
+  const graph = ()=>el('#graph').evaluate(svg=>svg.innerHTML);
+  const original = await graph();
+  await summary.tap();
+  assert.equal(await el('#session-save').isVisible(),false);
+  assert.match(await el('#save-title').innerText(),/atvērsies režīmā «Risini pats»/);
+  assert.equal(await graph(),original);
+  await summary.tap();
+  assert.equal(await el('#a').inputValue(),'2');
+  assert.equal(await graph(),original);
 });
 
 for (const width of [375,1200]) test('Follow the five rational skills at '+width+' px', async t => {

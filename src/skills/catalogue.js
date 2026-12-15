@@ -8,6 +8,17 @@ function catalogueRange(skills, selection) {
   return {levels, from:bounds[0], to:bounds.at(-1), reset};
 }
 
+function labelGuidedLink(link) {
+  const note = skillPicker.dataset.mode === 'answer' ? '. Atvērsies režīmā «Risini pats».' : '';
+  link.setAttribute('aria-label',link.dataset.guidedLabel + note);
+}
+
+function setCatalogueMode(mode) {
+  if (skillPicker.dataset.mode === mode) return;
+  skillPicker.dataset.mode = mode;
+  for (const link of skillPicker.querySelectorAll('[data-guided-label]')) labelGuidedLink(link);
+}
+
 function setupSkillCatalogue() {
   const byId = id => document.getElementById('skill-' + id);
   const search = byId('search'), group = byId('group'), sort = byId('sort');
@@ -100,7 +111,23 @@ function setupSkillCatalogue() {
       const title = familyNames.get(skill.family) + ' · ' + skill.name;
       link.append(element('span',skill.difficulty + '/10'),' ' + title);
       link.setAttribute('aria-label',difficultyText(skill) + ' ' + title);
-      link.addEventListener('click',reopenCurrentSkill);
+      if (!supportsShortAnswer(skill)) {
+        const badge = element('small','→ Risini pats');
+        badge.className = 'guided-badge';
+        link.append(badge);
+        link.dataset.guidedLabel = link.getAttribute('aria-label');
+        labelGuidedLink(link);
+      }
+      link.addEventListener('click',event=>{
+        if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        const mode = skillPicker.dataset.mode;
+        // Keep shared links unchanged. Only this history entry remembers short mode.
+        const state = mode === 'answer' && supportsShortAnswer(skill) ? {answerSkill:skill.id} : null;
+        if (location.hash === skill.href) history.replaceState(state,'',skill.href);
+        else history.pushState(state,'',skill.href);
+        openPracticeSkill(skill,mode);
+      });
       item.append(link);
       ul.append(item);
     }

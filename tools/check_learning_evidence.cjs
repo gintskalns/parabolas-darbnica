@@ -222,10 +222,14 @@ test('Explicit browser saves, tab isolation, reload, cloned storage, end and del
   await p.context().addInitScript(prefix=>{
     const get = Storage.prototype.getItem;
     window.clonedProgress = !!sessionStorage.getItem(prefix+'progress.v1');
+    window.reloadMarker = 'unread';
     window.privateReads = [];
     Storage.prototype.getItem = function(key) {
       if (this===localStorage && key.startsWith(prefix)) privateReads.push(key);
-      return get.call(this,key);
+      const value = get.call(this,key);
+      // Observe the application's own read without adding a startup storage probe.
+      if (this===sessionStorage && key===prefix+'resume-tab') window.reloadMarker = value;
+      return value;
     };
   },prefix);
   await p.reload();
@@ -265,8 +269,19 @@ test('Explicit browser saves, tab isolation, reload, cloned storage, end and del
   await one(q,'immediate');
   await Promise.all([saveAndWait(p),saveAndWait(q)]);
   assert.equal(await p.evaluate(()=>learningStore.browserRecords().size),3);
+  const receipt = await q.evaluate(()=>JSON.parse(sessionStorage.getItem(learningPrefix+activeId))?.answer);
   await q.reload();
-  assert.equal(await q.inputValue('#tile-side'),'0.5');
+  const field = await q.inputValue('#tile-side');
+  if (field!=='0.5') {
+    const trace = await q.evaluate(()=>({
+      marker:window.reloadMarker, navigation:performance.getEntriesByType('navigation')[0]?.type,
+      discarded:document.wasDiscarded, active:activeWork().answer,
+      saved:[...learningStore.browserRecords().values()].map(row=>row.answer),
+      later:document.getElementById('tile-side').value
+    }));
+    t.diagnostic(JSON.stringify({receipt,field,...trace}));
+  }
+  assert.equal(field,'0.5');
   await q.evaluate(()=>{
     localStorage.setItem(learningPrefix+'reminders.v1','[]');
     localStorage.setItem(learningPrefix+'variants.v1.tile','{}');
@@ -567,10 +582,19 @@ test('A saved parabola never switches to the earlier rational exercise',async t=
   await reopened.click('#session-list');
   for (const [note,family,answer] of [['AGRĀKAIS_DARBS','rational','−2; 2'],['TESTA_PIEZIME','parabola','1; 2']]) {
     const row = reopened.locator('#work-list article').filter({hasText:note});
+    if (family==='parabola') await reopened.evaluate(()=>{
+      const grade = assessAnswer;
+      // Rendering the notebook can also inspect the older rational exercise.
+      window.checkedAnswers = [];
+      assessAnswer = (...args)=>{ window.checkedAnswers.push(args[1]); return grade(...args); };
+    });
     await row.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
     assert.deepEqual(await reopened.evaluate(()=>[workshop.dataset.family,notesBox.value,practiceAnswer.value,activeWork().status]),
       [family,note,answer,'correct']);
   }
+  const checked = await reopened.evaluate(()=>window.checkedAnswers);
+  t.diagnostic('Answers evaluated while opening the saved parabola: '+JSON.stringify(checked));
+  assert.ok(!checked.includes('1; 2'),'Opening the saved parabola must not reassess its roots: '+JSON.stringify(checked));
   await reopened.fill('#practice-notes','Izlabotā versija');
   assert.equal(await reopened.innerText('#save-title'),'Izmaiņas vēl nav saglabātas');
   await reopened.click('#session-end');
@@ -700,6 +724,17 @@ test('Single save action at phone and desktop widths with keyboard and touch',as
     if (width<600) await p.addStyleTag({content:'html {font-size:21px} #session-options * {font-size:max(1rem,21px)}'});
     assert.equal(await p.isDisabled('#session-save'),true);
     assert.equal(await p.getAttribute('#save-title','role'),'status');
+    const top = ()=>p.locator('#practice-title').evaluate(e=>e.getBoundingClientRect().top+scrollY);
+    const original = await top();
+    assert.match(await p.innerText('#session-info'),/vispirms ievadi atbildi vai piezīmi/);
+    await p.fill('#practice-answer','1');
+    assert.equal(await top(),original,'First character must not move the exercise');
+    assert.match(await p.innerText('#session-info'),/citi šī pārlūka profila lietotāji/);
+    assert.ok(await p.isEnabled('#session-save'));
+    if (width===1200) {
+      const strip = await p.locator('#session-options').boundingBox();
+      assert.ok(Math.abs(strip.height-82)<=1,JSON.stringify(strip));
+    }
     await solveAndNote(p,'1; 2','Rīga');
     await capture(p,'temporary-'+width+'-'+theme,'#session-options');
     const fits = ()=>p.evaluate(()=>[document.documentElement.scrollWidth<=innerWidth,
