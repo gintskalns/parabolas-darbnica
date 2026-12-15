@@ -1,16 +1,37 @@
 const assert = require('node:assert/strict');
 const {test,before,after} = require('node:test');
+const {once} = require('node:events');
+const {createServer} = require('node:http');
 const {chromium} = require('playwright');
 const {resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const fs = require('node:fs');
-const url = pathToFileURL(resolve(__dirname,'../index.html')).href+'?analytics=off';
+const workshop = resolve(__dirname,'../index.html');
 const tile = '#prasme=rational.tile', week = '#prasme=running.week';
 const prefix = 'parabolas-darbnica.learning.v1.';
 const output = process.env.LEARNING_CAPTURES;
-let browser;
-before(async()=>{ browser=await chromium.launch(); });
-after(async()=>{ await browser?.close(); });
+
+// Early sessionStorage reads on file: reloads can see an empty tab in Chromium.
+// Use one HTTP origin for all tabs, serving only the built workshop on loopback.
+const endpoint = '/index.html?analytics=off';
+const html = fs.readFileSync(workshop);
+const server = createServer((req,res)=>{
+  if (req.method!=='GET' || req.url!==endpoint) return res.writeHead(404).end();
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html);
+});
+let browser, url;
+before(async()=>{
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  url = 'http://127.0.0.1:'+server.address().port+endpoint;
+  browser = await chromium.launch();
+});
+after(async()=>{
+  try { await browser?.close(); }
+  finally {
+    if (server.listening) await new Promise(resolve=>server.close(resolve));
+  }
+});
 
 async function pageFor(t,hash='',width=1200,theme='light') {
   const context = await browser.newContext({viewport:{width,height:900},hasTouch:width<600});
@@ -815,4 +836,24 @@ test('A saved polynomial input can gain a grade without changing its original ve
   await cards.nth(1).waitFor();
   assert.match(await cards.last().innerText(),/Nav pārbaudīts/);
   assert.match(await cards.first().innerText(),/Pareizi!/);
+});
+
+// Exercise the standalone download without the early storage probe used for clones.
+test('file:// workshop grades offline without network requests or automatic saves',async t=>{
+  const p = await browser.newPage({offline:true});
+  t.after(()=>p.close());
+  p.setDefaultTimeout(6000);
+  const errors = [];
+  let networkRequests = 0;
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('request',req=>{ if (/^https?:/.test(req.url())) networkRequests++; });
+  await p.goto(pathToFileURL(workshop).href+'?analytics=off'+tile);
+  assert.equal(new URL(p.url()).protocol,'file:');
+  assert.equal(await p.inputValue('#tile-side'),'');
+  await side(p,'0,5');
+  assert.equal(await p.innerText('#tile-feedback'),'Pareizi!');
+  await one(p,'immediate');
+  assert.equal(await p.evaluate(()=>learningStore.browserRecords().size),0);
+  assert.equal(networkRequests,0);
+  assert.deepEqual(errors,[]);
 });
