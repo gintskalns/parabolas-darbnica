@@ -56,11 +56,6 @@ function bindNextSkills(skills, attribute) {
 bindNextSkills(hyperbolaSkills, 'data-next-hyperbola');
 bindNextSkills(rationalSkills, 'data-next-rational');
 
-document.getElementById('return-to-skills').addEventListener('click', () => {
-  skillPicker.open = true;
-  skillPicker.querySelector('summary').focus();
-});
-
 for (const skill of practiceSkills) {
   const dialog = document.getElementById(skill.target).closest('dialog');
   if (!dialog) continue;
@@ -72,6 +67,7 @@ for (const skill of practiceSkills) {
   });
 }
 
+const familyNames = new Map(Array.from(familyButtons, button => [button.value, button.textContent.trim()]));
 // The same native option value can mean different skills in the two selectors.
 // Only the main roots exercise belongs to the selector. Its two subskills have their own summaries.
 function labelExercises(select, group) {
@@ -79,7 +75,10 @@ function labelExercises(select, group) {
     const skill = group.find(item => item.exercise === option.value);
     option.dataset.skill = skill.id;
     // Keep the original text for the lesson heading and the printed worksheet.
-    option.label = skill.difficulty + '/10 ' + option.textContent;
+    const prefix = select === practiceType ? '' : familyNames.get(skill.family) + ' · ';
+    const title = prefix + option.textContent;
+    option.label = skill.difficulty + '/10 ' + title;
+    option.setAttribute('aria-label', difficultyText(skill) + ' ' + title);
   }
 }
 labelExercises(practiceType, practiceSkills.filter(skill =>
@@ -87,7 +86,7 @@ labelExercises(practiceType, practiceSkills.filter(skill =>
 labelExercises(document.getElementById('poly-type'), practiceSkills.filter(skill => skill.family === 'polynomial'));
 
 function difficultyText(skill) {
-  return 'Grūtība ' + skill.difficulty + '/10';
+  return 'Grūtības pakāpe ' + skill.difficulty + '/10';
 }
 function addDifficulty(heading, skill) {
   const label = document.createElement('span');
@@ -111,47 +110,8 @@ function showExerciseDifficulty(select, own = false) {
   label.textContent = difficultyText(skill);
 }
 
-const skillList = skillPicker.querySelector('ul');
-const familyNames = new Map(Array.from(familyButtons, button => [button.value, button.textContent.trim()]));
 for (const skill of practiceSkills) {
   if (skill.target !== 'practice-title' && skill.target !== 'poly-practice-title') {
     addDifficulty(document.getElementById(skill.target), skill);
   }
-  const item = document.createElement('li');
-  const link = document.createElement('a');
-  link.href = skill.href;
-  link.textContent = skill.difficulty + '/10 ' + familyNames.get(skill.family) + ' · ' + skill.name;
-  link.addEventListener('click', reopenCurrentSkill);
-  item.append(link);
-  skillList.append(item);
 }
-
-const skillFrom = document.getElementById('skill-from');
-const skillTo = document.getElementById('skill-to');
-for (let level = 1; level <= 10; level++) {
-  skillFrom.add(new Option(level,level));
-  skillTo.add(new Option(level,level));
-}
-function filterSkills() {
-  const from = Number(skillFrom.value), to = Number(skillTo.value);
-  let count = 0;
-  // Hide only the menu entries. The original course order and current attempt stay intact.
-  practiceSkills.forEach(({difficulty}, index) => {
-    const visible = difficulty >= from && difficulty <= to;
-    skillList.children[index].hidden = !visible;
-    if (visible) count++;
-  });
-  const result = document.getElementById('skill-count');
-  if (from > to) result.textContent = 'Atrasti 0. Sākuma līmenis pārsniedz beigu līmeni. Maini robežas.';
-  else if (!count) result.textContent = 'Atrasti 0. Šajā diapazonā vēl nav vingrinājumu. Izvēlies citu grūtību.';
-  else result.textContent = 'Vingrinājumi: ' + count + ' no ' + practiceSkills.length;
-}
-function clearSkillRange() {
-  skillFrom.value = '1';
-  skillTo.value = '10';
-  filterSkills();
-}
-skillFrom.addEventListener('change',filterSkills);
-skillTo.addEventListener('change',filterSkills);
-document.getElementById('clear-skill-range').addEventListener('click',clearSkillRange);
-clearSkillRange();

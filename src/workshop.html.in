@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-PNIFD+OwvgJiTHXAhjkhzZaAXreNK1WB8EBYnu4mCCw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-nq/+bpkDK7JFWSo1PxsLL+3rhBifbfSlCfMit+b5nRk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -518,18 +518,12 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 /* @include lessons/hyperbola-sketch.css */
 /* @include lessons/parabola-games.css */
 /* @include lessons/equation.css */
-#skill-picker { margin: 0 0 var(--space-3); }
-#skill-picker summary { padding-block: .5em; }
-.skill-range { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-block:8px; }
-.skill-range select { min-height:44px; padding:4px 8px; font:inherit; }
-#skill-count { margin:.4em 0; color:var(--muted); }
+/* @include skills/catalogue.css */
 .skill-difficulty { display:inline-block; font-size:1rem; font-weight:600; color:var(--accent-text); }
 summary .skill-difficulty { margin-inline-start:.6em; }
 #poly-practice-title-difficulty, dialog .skill-difficulty { display:block; margin-bottom:.65em; }
 #poly-practice-title { margin-bottom:.3em; }
-#skill-picker li a { vertical-align:top; }
-#skill-picker ul { margin: 0; padding-inline-start: 1.4em; }
-#skill-picker a, #poly-next-skill:not([hidden]), [data-next-hyperbola]:not([hidden]), [data-next-rational]:not([hidden]) { display: inline-block; padding-block: .5em; color: var(--accent-text); }
+#poly-next-skill:not([hidden]), [data-next-hyperbola]:not([hidden]), [data-next-rational]:not([hidden]) { display: inline-block; padding-block: .5em; color: var(--accent-text); }
 #poly-practice { margin-block: var(--space-4); }
 @media (max-width: 960px) { #poly-practice .practice-layout { grid-template-columns: minmax(0, 1fr); } }
 #poly-picker, #poly-root-choices { margin-block:var(--space-2); }
@@ -907,13 +901,49 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </div>
 <details id="skill-picker" class="worked-steps" hidden>
   <summary>Ko vēlies trenēt?</summary>
-  <div class="skill-range">
-    <label>Grūtība no <select id="skill-from"></select></label>
-    <label>līdz <select id="skill-to" aria-label="Grūtība līdz"></select></label>
+  <div class="catalogue-controls">
+    <div class="skill-range" id="skill-range">
+      <label>Grūtības pakāpe no <select id="skill-from"></select></label>
+      <label>līdz <select id="skill-to" aria-label="Grūtības pakāpe līdz"></select></label>
+    </div>
+    <p id="skill-single" hidden></p>
+    <label class="skill-search">Meklēt vingrinājumu
+      <input id="skill-search" type="search" placeholder="Piemēram, temps" autocomplete="off">
+    </label>
     <button type="button" class="coefficient-reset" id="clear-skill-range">Notīrīt atlasi</button>
+    <div id="skill-filters"></div>
   </div>
-  <p id="skill-count" role="status" aria-atomic="true"></p>
-  <ul></ul>
+  <div class="catalogue-view">
+    <label>Grupēt pēc
+      <select id="skill-group">
+        <option value="family">Funkcijas veida</option>
+        <option value="difficulty">Grūtības pakāpes</option>
+        <option value="subjects">Mācību jomas</option>
+        <option value="contexts">Praktiskā lietojuma</option>
+        <option value="types">Uzdevuma veida</option>
+        <option value="all">Vienots saraksts</option>
+      </select>
+    </label>
+    <label>Kārtot
+      <select id="skill-sort">
+        <option value="course">Mācību secībā</option>
+        <option value="name">Pēc nosaukuma (A–Ž)</option>
+        <option value="asc">No vieglākā</option>
+        <option value="desc">No grūtākā</option>
+      </select>
+    </label>
+  </div>
+  <div class="catalogue-results">
+    <div role="status" aria-atomic="true">
+      <p id="skill-count"></p>
+      <p id="skill-message" hidden></p>
+    </div>
+    <div id="skill-actions">
+      <button type="button" id="skill-expand">Izvērst visu</button>
+      <button type="button" id="skill-collapse">Sakļaut visu</button>
+    </div>
+  </div>
+  <div id="skill-results"></div>
 </details>
 <!-- @include lessons/polynomial-value.html.in -->
 <section id="practice-view" class="practice" aria-labelledby="practice-title">
@@ -5988,6 +6018,7 @@ practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include lessons/equation.js
 // @include skills/practice-skills.js
 // @include skills/practice-navigation.js
+// @include skills/catalogue.js
 // @include lessons/equation-view.js
 // @include lessons/share-root-set.js
 // @include lessons/teacher-tools.js
