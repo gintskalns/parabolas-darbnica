@@ -162,7 +162,8 @@ function bindTrainingWeek() {
     panel.querySelector('[data-laps]').textContent = 'A aplis ir '+lapKm+' km ar '+climbA+' m D+. B aplis arī ir '+lapKm+' km, bet ar '+climbB+' m D+. Cik pilnu katra veida apļu vajag svētdien?';
     panel.querySelector('[data-week-principle]').textContent = lapCount+' A apļi dod '+base+' m. Katru reizi, kad A aizstāj ar B, distance paliek tā pati. Par cik mainās kāpums?';
     panel.querySelector('[data-week-calculation]').textContent = climbB+' − '+climbA+' = '+gain+' m. Ja b ir B apļu skaits, A apļu skaits ir '+lapCount+' − b. Svētdienas kāpums ir y = '+climbA+'('+lapCount+' − b) + '+climbB+'b = '+base+' + '+gain+'b.';
-    panel.querySelector('[data-effort-formula]').textContent = goal.km+' + '+goal.climb+'/100 = '+exampleNumber(goal.km+goal.climb/100)+' km-effort';
+    panel.querySelector('[data-week-distance]').textContent = goal.km+' km';
+    panel.querySelector('[data-effort-formula]').textContent = goal.km+' + '+goal.climb+' ÷ 100 = '+exampleNumber(goal.km+goal.climb/100)+' km';
     figure.querySelector('[data-week-division]').textContent = sunday.km+' km ÷ '+lapKm+' km = '+lapCount+' apļi';
     explorer.querySelector('[data-week-laps]').textContent = 'Katrs aplis ir '+lapKm+' km. A aplī ir '+climbA+' m kāpuma, B aplī — '+climbB+' m. Izpēti, kā mainās svētdienas kāpums, ja maini '+lapCount+' apļu sadalījumu.';
     for (const details of panel.querySelectorAll('details')) details.open = false;

@@ -512,7 +512,9 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
     await plot.evaluate(el=>el.scrollIntoView({block:'center'}));
     await page.screenshot({path:process.env.WEEK_SCREENSHOT});
   }
-  assert.match(await panel.locator('[data-effort]').innerText(),/72 km-effort.*dubļainas/s);
+  const effort = panel.locator('[data-effort]');
+  assert.match(await effort.innerText(),/noskrēja 60 km.*slodzes kilometrus.*100 kāpuma metriem pieskaita 1 km.*dubļainas/s);
+  assert.equal(await effort.locator('[data-effort-formula]').innerText(),'60 + 1200 ÷ 100 = 72 km');
   await checkRaceFacts(page,panel);
   await save.click();
   await page.locator('#show-explorer').click();
@@ -604,9 +606,10 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
       assert.match(await feedback.innerText(),/Pareizi!.*54 km un 1000 m D\+/s);
       assert.equal(await plot.locator('[data-coordinate]').textContent(),'(2; 320)');
       await checkLayout(page,panel);
-      assert.match(await panel.locator('[data-effort]').innerText(),/64 km-effort/);
+      assert.equal(await effort.locator('[data-week-distance]').innerText(),'54 km');
+      assert.equal(await effort.locator('[data-effort-formula]').innerText(),'54 + 1000 ÷ 100 = 64 km');
       await save.click();
-      t.diagnostic('Verified 54 km example with five points, (2; 320), +60 m hint and 64 km-effort.');
+      t.diagnostic('Verified 54 km example with five points, (2; 320), +60 m hint and 64 km including the climb.');
     }
   }
   for (let offset=0;offset<seen.length;offset+=catalog.count) {

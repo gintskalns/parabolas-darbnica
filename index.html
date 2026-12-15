@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-6+/Kl9R7fUxR82XakCr2zh8iHG0pAQcsxNEJSopYnfg='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-+co81j3e1edqVcb5/+xe8CD8aLt71CFNO1nGq5YLta0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -2590,7 +2590,9 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     </figure>
   </div>
   <div data-effort hidden>
-    <p>Nedēļas rādītājs ir <strong data-effort-formula></strong>. Kāpēc uz dubļainas takas tas var palikt tāds pats, lai gan skriet ir grūtāk?</p>
+    <p>Matīss šonedēļ noskrēja <strong data-week-distance></strong>. Lai aprēķinātu slodzes kilometrus, par katriem 100 kāpuma metriem pieskaita 1 km.</p>
+    <p><strong data-effort-formula></strong></p>
+    <p>Kāpēc slodzes kilometru skaits uz dubļainas takas nemainās, lai gan skriet ir grūtāk?</p>
     <details><summary>Salīdzini savu skaidrojumu</summary><p>Distance un kāpums paliek tie paši. Rādītājs neņem vērā takas segumu, bet dubļos katrs solis var prasīt vairāk pūļu.</p></details>
   </div>
   <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
@@ -8393,10 +8395,11 @@ const learningStore = (() => {
   let tab, store, epoch, device = false, ended = false, failed = false;
 
   function removeLearning(storage) {
-    for (let i=storage.length-1; i>=0; i--) {
-      const key = storage.key(i);
-      if (key?.startsWith(learningPrefix)) storage.removeItem(key);
-    }
+    // Deleting an entry can reorder Storage.key(i). Collect the names before removing any.
+    const isLearningKey = key=>key.startsWith(learningPrefix);
+    const keys = Object.keys(storage).filter(isLearningKey);
+    for (const key of keys) storage.removeItem(key);
+    if (Object.keys(storage).some(isLearningKey)) throw new Error('Learning data remains in storage');
   }
   function warn() {
     failed = true;
@@ -10133,7 +10136,8 @@ function bindTrainingWeek() {
     panel.querySelector('[data-laps]').textContent = 'A aplis ir '+lapKm+' km ar '+climbA+' m D+. B aplis arī ir '+lapKm+' km, bet ar '+climbB+' m D+. Cik pilnu katra veida apļu vajag svētdien?';
     panel.querySelector('[data-week-principle]').textContent = lapCount+' A apļi dod '+base+' m. Katru reizi, kad A aizstāj ar B, distance paliek tā pati. Par cik mainās kāpums?';
     panel.querySelector('[data-week-calculation]').textContent = climbB+' − '+climbA+' = '+gain+' m. Ja b ir B apļu skaits, A apļu skaits ir '+lapCount+' − b. Svētdienas kāpums ir y = '+climbA+'('+lapCount+' − b) + '+climbB+'b = '+base+' + '+gain+'b.';
-    panel.querySelector('[data-effort-formula]').textContent = goal.km+' + '+goal.climb+'/100 = '+exampleNumber(goal.km+goal.climb/100)+' km-effort';
+    panel.querySelector('[data-week-distance]').textContent = goal.km+' km';
+    panel.querySelector('[data-effort-formula]').textContent = goal.km+' + '+goal.climb+' ÷ 100 = '+exampleNumber(goal.km+goal.climb/100)+' km';
     figure.querySelector('[data-week-division]').textContent = sunday.km+' km ÷ '+lapKm+' km = '+lapCount+' apļi';
     explorer.querySelector('[data-week-laps]').textContent = 'Katrs aplis ir '+lapKm+' km. A aplī ir '+climbA+' m kāpuma, B aplī — '+climbB+' m. Izpēti, kā mainās svētdienas kāpums, ja maini '+lapCount+' apļu sadalījumu.';
     for (const details of panel.querySelectorAll('details')) details.open = false;
