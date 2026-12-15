@@ -288,6 +288,54 @@ test('Device opt-in, tab isolation, reload, cloned storage, end and deletion',as
   assert.equal(await p.isChecked('#session-tab'),true);
 });
 
+for (const mode of ['tab','device']) test('Clear 20 saved answers and reload in '+mode+' mode',async t=>{
+  const p = await pageFor(t,tile);
+  if (mode==='device') await enterDevice(p);
+  for (let i=0;i<20;i++) {
+    if (i) await p.click('#tile-new');
+    await side(p,i===0?'0,5':'0,'+(101+i));
+    await p.click('#tile-save');
+  }
+  const snapshot = ()=>p.evaluate(({mode,prefix})=>{
+    const store = mode==='device' ? localStorage : sessionStorage;
+    const keys = Object.keys(store).filter(k=>k.startsWith(prefix));
+    const saved = keys.filter(k=>/^[a-f0-9]{32}$/.test(k.slice(prefix.length)) &&
+      JSON.parse(store.getItem(k)).kind==='saved');
+    return {keys,saved};
+  },{mode,prefix});
+  const before = await snapshot();
+  assert.equal(before.saved.length,20);
+  p.once('dialog',d=>d.accept());
+  await p.click('#clear-work');
+  assert.equal(await p.innerText('#clear-work-status'),'Mācību dati dzēsti.');
+  const cleared = await snapshot();
+  await p.reload();
+  const after = await snapshot();
+  assert.deepEqual(cleared.keys,[],'No learning keys may remain after deletion');
+  assert.equal(await p.isChecked('#session-'+mode),true);
+  // A new blank exercise may create fresh keys on reload, but no old answer may return.
+  assert.deepEqual(after.saved,[]);
+  assert.deepEqual(after.keys.filter(k=>before.saved.includes(k)),[]);
+  assert.equal(await p.inputValue('#tile-side'),'');
+  assert.equal((await historyOf(p)).rows.length,0);
+});
+
+test('Do not report success when the browser leaves a learning key behind',async t=>{
+  const p = await pageFor(t,tile);
+  await side(p,'0,5');
+  await p.evaluate(()=>{
+    const remove = Storage.prototype.removeItem;
+    Storage.prototype.removeItem = function(key) {
+      if (this===sessionStorage && key===activeKey) return;
+      remove.call(this,key);
+    };
+  });
+  p.once('dialog',d=>d.accept());
+  await p.click('#clear-work');
+  assert.ok(await p.evaluate(()=>sessionStorage.getItem(activeKey)!==null));
+  assert.match(await p.innerText('#clear-work-status'),/Neizdevās dzēst visus datus/);
+});
+
 test('Legacy tile snapshot, no inferred help, fresh grade, same mathematical key',async t=>{
   const p = await pageFor(t,tile);
   await p.evaluate(()=>{

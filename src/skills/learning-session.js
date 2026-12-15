@@ -12,10 +12,11 @@ const learningStore = (() => {
   let tab, store, epoch, device = false, ended = false, failed = false;
 
   function removeLearning(storage) {
-    for (let i=storage.length-1; i>=0; i--) {
-      const key = storage.key(i);
-      if (key?.startsWith(learningPrefix)) storage.removeItem(key);
-    }
+    // Deleting an entry can reorder Storage.key(i). Collect the names before removing any.
+    const isLearningKey = key=>key.startsWith(learningPrefix);
+    const keys = Object.keys(storage).filter(isLearningKey);
+    for (const key of keys) storage.removeItem(key);
+    if (Object.keys(storage).some(isLearningKey)) throw new Error('Learning data remains in storage');
   }
   function warn() {
     failed = true;
