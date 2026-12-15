@@ -106,6 +106,19 @@ for (const kind of ['symmetry','domain','roots','behavior']) test(kind+' | 1000 
   assert.ok(all.size >= (kind==='symmetry'?46:16));
 });
 
+test('Hill targets win before any comparison and ambiguous numbers stay neutral',()=>{
+  const answers=['1,5','309','9','25','-16','0.6'];
+  const check=(values,other)=>context.assessRun('hill',values,undefined,[1.5,4],other);
+  ok(check(answers,[2,20]));
+  assert.match(check(['2',...answers.slice(1)],[2,20]).hint,/cita paugura/);
+  const ascent=value=>answers.map((answer,i)=>i===2?value:answer);
+  assert.match(check(ascent('25'),[2,20]).hint,/D−/);
+  assert.doesNotMatch(check(ascent('80'),[2,20]).hint,/cita paugura/);
+  assert.doesNotMatch(check(['2',...answers.slice(1)]).hint,/cita paugura/);
+  // Only the other summit has height 380 m.
+  assert.match(check(answers.map((v,i)=>i===1?'380':v),[2,20]).hint,/cita paugura/);
+});
+
 for (const key of ['trip','tile','printer','hill','train','box','vessels']) test(key+' | 100 changes and storage restoration',()=>{
   const pool = run('({...storyPools,...lifePools}).'+key);
   const recent = [], used = new Set();
@@ -140,9 +153,10 @@ for (const key of ['trip','tile','printer','hill','train','box','vessels']) test
       ok(context.assessPrinterTime(String(x),row));
     }
     if (key==='hill') {
-      const heights = [0,1,2,3,4].map(x=>300+2*a*b*x-b*x*x);
-      const top = Math.max(...heights), km = heights.indexOf(top);
-      ok(context.assessRun('hill',[km,top,top-300,top-heights[4],heights[4]-300,(top-300)*100/(km*1000)].map(String),undefined,row));
+      // Sample half kilometres independently, including the three new summits.
+      const heights = Array.from({length:9},(_,i)=>300+a*b*i-b*i*i/4);
+      const top = Math.max(...heights), km = heights.indexOf(top)/2;
+      ok(context.assessRun('hill',[km,top,top-300,top-heights[8],heights[8]-300,(top-300)*100/(km*1000)].map(String),undefined,row));
     }
     if (key==='train') {
       const model = context.trainExample();

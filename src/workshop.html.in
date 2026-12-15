@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-BfS9myns36VcWnRem0ww2uabdUBSk780kca79jn62oA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-fvaQBLMXrASy+uGvM5Ba16NJ++LVjr/R10a2CJkTVYM='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -338,6 +338,9 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 .trip-line-key { display:inline-block; width:2em; border-top:2px dashed var(--hyperbola); vertical-align:middle; }
 :is(#trip-preview, #printer-preview) svg { cursor:crosshair; }
 #hill-route:not([hidden]) ~ figure svg { cursor:crosshair; }
+.hill-key { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px; font-size:.9rem; }
+.hill-key > *::before { content:""; display:inline-block; width:1.6em; margin-right:.4em; vertical-align:middle; border-top:3px solid var(--accent); }
+.hill-key span::before { border-top:3px dashed var(--hyperbola); }
 #hill-worked li::first-line { font-weight:700; }
 :is(#trip-preview-tip, #printer-preview-tip, #hill-preview-tip) { color:var(--muted); font-size:.92rem; }
 :is(#trip-count, #printer-count, #hill-count, #hill-height) { display:block; min-height:44px; margin:0; padding:0; accent-color:var(--accent); cursor:pointer; }

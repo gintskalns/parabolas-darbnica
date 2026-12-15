@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-BfS9myns36VcWnRem0ww2uabdUBSk780kca79jn62oA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-fvaQBLMXrASy+uGvM5Ba16NJ++LVjr/R10a2CJkTVYM='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -338,6 +338,9 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 .trip-line-key { display:inline-block; width:2em; border-top:2px dashed var(--hyperbola); vertical-align:middle; }
 :is(#trip-preview, #printer-preview) svg { cursor:crosshair; }
 #hill-route:not([hidden]) ~ figure svg { cursor:crosshair; }
+.hill-key { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px; font-size:.9rem; }
+.hill-key > *::before { content:""; display:inline-block; width:1.6em; margin-right:.4em; vertical-align:middle; border-top:3px solid var(--accent); }
+.hill-key span::before { border-top:3px dashed var(--hyperbola); }
 #hill-worked li::first-line { font-weight:700; }
 :is(#trip-preview-tip, #printer-preview-tip, #hill-preview-tip) { color:var(--muted); font-size:.92rem; }
 :is(#trip-count, #printer-count, #hill-count, #hill-height) { display:block; min-height:44px; margin:0; padding:0; accent-color:var(--accent); cursor:pointer; }
@@ -2106,7 +2109,6 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <template id="hill-guide">
     <details id="hill-hint">
       <summary>Špikeris</summary>
-      <p><strong>Kur palika kāpuma metri?</strong> Ja uzkāp kalnā un atgriezies sākuma augstumā, esi veicis kāpumu, kaut arī augstuma starpība ir nulle.</p>
       <ol class="example-steps">
         <li><strong>Atrodi virsotni.</strong> Salīdzini doto formulu ar h(x) = ax² + bx + c. Skaitlis pie x² ir <strong data-hill="a"></strong>, pie x ir <strong data-hill="b"></strong>, bet c = 300 ir starta augstums metros. Tā kā a ir negatīvs, parabolas zari vērsti lejup. Virsotne ir augstākais punkts. Tās attālumu no starta apzīmē ar xᵥ.
           <div id="hill-vertex-rule"></div>
@@ -2121,12 +2123,12 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       </ol>
       <details>
         <summary>Cits piemērs</summary>
-        <p>Citā maršrutā starts ir 200 m augstumā. Pēc 1,5 km sasniedz 247 m augstu virsotni un tad noskrien lejā līdz 216 m augstumam.</p>
+        <p>Šeit virsotnes vieta jau ir zināma. Izmanto tos pašus augstumu atņemšanas soļus kā savā uzdevumā. Citā maršrutā starts ir 200 m augstumā. Pēc 1,6 km sasniedz 247 m augstu virsotni un tad noskrien lejā līdz 216 m augstumam.</p>
         <ol class="example-steps">
           <li>Kāpums D+ = 247 − 200 = 47 m.</li>
           <li>Kritums D− = 247 − 216 = 31 m.</li>
           <li>Finišs ir 216 − 200 = 16 m augstāk par startu. Arī 47 − 31 = 16 m.</li>
-          <li>Līdz virsotnei ir 1,5 km jeb 1500 m. Vidējais slīpums ir 47 ÷ 1500 × 100 ≈ 3,13 %.</li>
+          <li>Līdz virsotnei ir 1,6 km jeb 1600 m. Vidējais slīpums ir 47 ÷ 1600 × 100 ≈ 2,94 %.</li>
         </ol>
       </details>
       <details data-solution id="hill-worked">
@@ -2148,8 +2150,9 @@ summary .skill-difficulty { margin-inline-start:.6em; }
         <input id="hill-height" type="range" min="20" max="100" step="10" value="80" autocomplete="off" aria-describedby="hill-reading">
       </div>
       <figure>
+        <div class="hill-key"><strong>Tavs uzdevums</strong><span hidden>Cits paugurs</span></div>
         <svg viewBox="0 0 350 280" role="img" aria-label="Paugura augstuma profils" aria-describedby="hill-reading">
-          <g id="hill-grid"></g><g id="hill-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g>
+          <g id="hill-grid"></g><g id="hill-axes" fill="var(--axis-label)" font-size="14"></g><g data-target></g><g data-curve></g>
         </svg>
         <figcaption id="hill-reading" aria-live="polite" aria-atomic="true"></figcaption>
       </figure>
@@ -2158,9 +2161,10 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     </details>
     <details id="hill-discussion">
       <summary>Pārrunājiet klasē</summary>
-      <p>Kāpēc profilam h(x) = 300 + 60x − 10x² slīpuma aprēķinā neder dalītājs 2000 m?</p>
+      <p>Kāpēc kopējais kāpums ir pozitīvs, lai gan finišs var būt zemāks par startu?</p>
       <details data-solution><summary>Pamatojums</summary>
-        <p>Virsotne ir pie 3 km jeb 3000 m. Tā ir 390 m augsta, finišs ir 380 m augstumā. Kāpums ir 90 m, kritums 10 m, bet finišs ir 80 m augstāk par startu. Vidējais slīpums augšup ir 90 ÷ 3000 × 100 = 3 %.</p>
+        <p>D+ saskaita visus kāpuma metrus ceļā līdz virsotnei. Lejupceļš tos neatceļ. Ja kritums D− ir lielāks par D+, tad augstuma izmaiņa D+ − D− ir negatīva.</p>
+        <p>Kāpēc vidējo augšupceļa slīpumu aprēķina ar attālumu līdz virsotnei, nevis visa maršruta garumu?</p>
       </details>
     </details>
   </template>
@@ -8969,7 +8973,9 @@ const storyPools = {
     [10,8],[12,4],[12,6],[12,8],[12,9],[15,10],[16,8],[18,12]],
   // [peak distance, curvature] for h(x) = 300 + 2qc x − c x²
   hill:[[2,20],[3,10],...Array.from({length:7},(_,i)=>[2,5+i*2]),
-    ...[4,5,6,7,8,9,11].map(c=>[3,c])]
+    ...[4,5,6,7,8,9,11].map(c=>[3,c]),
+    // Keep all 16 notebook tuples and give each new summit eight profiles.
+    ...[1.5,2.5,3.5].flatMap(q=>Array.from({length:8},(_,i)=>[q,4+i]))]
 };
 function storyKey(work) {
   return work.tile ? 'tile' : work.trip ? 'trip' : work.printer ? 'printer' : work.running==='hill' ? 'hill' : null;
@@ -9787,7 +9793,7 @@ function runningInputIssue(key,values,indices) {
     catch { return {status:'invalid',hint:'Laukā '+field+' ievadi skaitli'+(pace?' vai laiku min:sek.':'.')}; }
   }
 }
-function assessRun(key,values,weekVariant,variant=storyPools.hill[0]) {
+function assessRun(key,values,weekVariant,variant=storyPools.hill[0],comparison) {
   if (key==='week') return assessTrainingWeek(values,trainingWeek(weekVariant));
   if (key==='reserve' || key==='climb') return assessRunningPlan(key,values);
   const expected = key==='pace' ? [paceAt(10),5.5,Number(paceAt(5.5).toFixed(2))] : hillResults(variant);
@@ -9805,12 +9811,15 @@ function assessRun(key,values,weekVariant,variant=storyPools.hill[0]) {
       'Salīdzini starta un virsotnes augstumu grafikā. D+ skaita augšup veikto kāpumu.',
       'No virsotnes augstuma atņem finiša augstumu.','Atņem kritumu no kāpuma.',
       'Pārvērt attālumu līdz virsotnei metros un aprēķini 100 · D+ ÷ attālums.'][wrong];
-    // Compare metres only, after giving the target its normal exact check.
-    if (wrong>=1 && wrong<=4) {
-      const matches=[1,2,3,4].filter(i=>i!==wrong && runEquals(values[wrong],expected[i]));
-      if (matches.length===1) hint='Šis skaitlis der laukam «'+runLessons.hill.fields[matches[0]]+'». '+hint;
-      if (matches.length>1) hint='Vairāki lielumi sakrīt. Pārbaudi, kuru lielumu prasa. '+hint;
-    }
+    // The target wins. Only attribute an error to an unambiguous match
+    // among quantities with the same unit on the visible profiles.
+    const indices = wrong>=1 && wrong<=4 ? [1,2,3,4] : [wrong];
+    const matches = data=>indices.filter(i=>runEquals(values[wrong],data[i]));
+    const own = matches(expected), other = comparison ? matches(hillResults(comparison)) : [];
+    if (own.length+other.length===1) {
+      if (own.length) hint='Šis skaitlis der laukam «'+runLessons.hill.fields[own[0]]+'». '+hint;
+      else hint='Šis skaitlis atbilst cita paugura lielumam «'+runLessons.hill.fields[other[0]]+'». Izmanto uzdevuma nepārtraukto līkni. '+hint;
+    } else if (own.length+other.length>1) hint='Vairāki lielumi sakrīt. Pārbaudi, kuru lielumu prasa. '+hint;
   }
   return {status:values.some(v=>v.trim())?'incorrect':'empty',hint};
 }
@@ -9888,67 +9897,89 @@ function explainRunHill(help,row) {
     'Kritums\nD− = '+peak+' − '+finish+' = '+down+' m.',
     'Finišs mīnus starts\n'+finish+' − 300 = '+net+' m.\nPārbaude. '+up+' − '+down+' = '+net+' m.',
     'Vidējais augšupceļa slīpums\n'+q+' km = '+q*1000+' m.\n'+up+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.'
-  ]);
+  ].map(line=>practiceDecimalCommas(line).replace(/-(?=\d)/g,'−')));
 }
 
-function drawRunHill(panel,[q,c],distance,solution,comparing) {
+function drawRunHill(panel,[q,c],distance,solution,comparison) {
   const [,peak,up,down,net,slope] = hillResults([q,c]);
   const finish = 300+net;
-  // Fit the task, but keep the comparison scale fixed as the height changes.
-  const yStep = up<=50 ? 10 : 20;
-  const scale = comparing ? {yMin:280,yMax:420,yStep:20} : {yMin:300-2*yStep,yMax:peak+1.5*yStep,yStep};
+  // Both curves share one scale. Reserve room for the entire comparison
+  // slider range so changing its value never moves the target on screen.
+  const [targetQ,targetC] = comparison || [q,c];
+  const [,targetPeak,,,targetNet] = hillResults([targetQ,targetC]);
+  const low = Math.min(300,300+targetNet);
+  const high = comparison ? Math.max(400,targetPeak) : peak;
+  const span = high-low, yStep = span<=25 ? 5 : span<=55 ? 10 : 20;
+  const scale = {yMin:low-span*0.26,yMax:high+span*0.23,yStep};
   const axes = drawExampleAxes('hill',{...scale,xMax:4,xStep:1,
     xLabel:'Horizontālais attālums (km)',yLabel:'Augstums virs jūras līmeņa (m)',separateUnits:true});
   const {plotX:X,plotY:Y} = axes;
   const group = panel.querySelector('[data-curve]');
   const height = x=>300+c*x*(2*q-x);
   const path = quadraticStoryPath(axes,0,4,height,2*q*c);
-  group.replaceChildren(svgElement('path',{d:path,fill:'none',stroke:'var(--accent)','stroke-width':3}));
+  const target = panel.querySelector('[data-target]');
+  target.replaceChildren();
+  panel.querySelector('.hill-key span').hidden = !comparison;
+  if (comparison) {
+    const profile = x=>300+targetC*x*(2*targetQ-x);
+    target.append(svgElement('path',{d:quadraticStoryPath(axes,0,4,profile,2*targetQ*targetC),
+      fill:'none',stroke:'var(--accent)','stroke-width':4}));
+  }
+  group.replaceChildren(svgElement('path',{d:path,fill:'none',stroke:comparison?'var(--hyperbola)':'var(--accent)',
+    'stroke-width':comparison?2.5:3,'stroke-dasharray':comparison?'7 5':'none'}));
   const reading = panel.querySelector('#hill-reading');
   const line = (x1,y1,x2,y2,dash='')=>group.append(svgElement('line',{x1,y1,x2,y2,
     stroke:'var(--axis)','stroke-width':1.5,'stroke-dasharray':dash || 'none'}));
   const label = (x,y,text,anchor='middle')=>group.append(svgElement('text',{x,y,'text-anchor':anchor,
     fill:'var(--text)','font-size':14},text));
-  if (!solution && !comparing) {
+  if (!solution && !comparison) {
     const x = distance, y = height(x);
     const xText = exampleNumber(x), yText = exampleNumber(y);
     line(X(x),Y(y),X(x),Y(axes.yMin),'4 4');
     line(X(0),Y(y),X(x),Y(y),'4 4');
     // Keep the coordinates inside the chart and away from the rising branch.
-    const left = x>=2, nearPeak = Math.abs(q-x)<=0.5;
+    const left = x>=2, nearPeak = Math.abs(q-x)<=0.5 && x<=3.25;
     drawExamplePoint(group,X(x),Y(y),'('+xText+'; '+yText+')',
       nearPeak ? {dx:0,dy:-12,anchor:'middle'} : {dx:left?-9:9,dy:left && x<=q?-12:22,anchor:left?'end':'start'});
     reading.textContent = 'Pie '+xText+' km augstums ir '+yText+' m.\nh('+xText+') = 300 + '+2*q*c+' · '+xText+' − '+c+' · '+xText+'² = '+yText+' m.';
     return axes;
   }
-  line(X(0),Y(300),X(q),Y(300),'5 4');
-  line(X(q),Y(300),X(q),Y(peak),'5 4');
-  line(X(0),Y(300),X(q),Y(peak),'2 4');
-  line(X(q),Y(peak),X(4),Y(peak),'5 4');
-  line(X(q),Y(finish),X(4),Y(finish),'5 4');
-  const arrow = (x,from,to)=>{
-    const tip = Math.sign(from-to)*5;
-    line(x,from,x,to);
-    line(x,to,x-4,to+tip);
-    line(x,to,x+4,to+tip);
-  };
-  arrow(X(q)-6,Y(300),Y(peak));
-  arrow(X(4)-6,Y(peak),Y(finish));
-  drawExamplePoint(group,X(0),Y(300),'Starts: 300 m',{dx:9,dy:21});
-  drawExamplePoint(group,X(q),Y(peak),peak+' m',{dx:0,dy:-10,anchor:'middle'});
-  if (q===3) {
-    drawExamplePoint(group,X(4),Y(finish),'Finišs',{dx:0,dy:22,anchor:'end'});
-    label(X(4),Y(finish)+45,finish+' m','end');
+  // In comparison mode reserve the plot for the two curves. Construction
+  // lines for the other hill could otherwise obscure the target profile.
+  if (comparison) {
+    for (const [x,y] of [[0,300],[q,peak],[4,finish]]) {
+      group.append(svgElement('circle',{cx:X(x),cy:Y(y),r:4,fill:'var(--hyperbola)'}));
+    }
   } else {
-    drawExamplePoint(group,X(4),Y(finish),'Finišs: '+finish+' m',{dx:-10,dy:21,anchor:'end'});
+    line(X(0),Y(300),X(q),Y(300),'5 4');
+    line(X(q),Y(300),X(q),Y(peak),'5 4');
+    line(X(0),Y(300),X(q),Y(peak),'2 4');
+    line(X(q),Y(peak),X(4),Y(peak),'5 4');
+    line(X(q),Y(finish),X(4),Y(finish),'5 4');
+    const arrow = (x,from,to)=>{
+      const tip = Math.sign(from-to)*Math.min(5,Math.abs(from-to));
+      line(x,from,x,to);
+      line(x,to,x-4,to+tip);
+      line(x,to,x+4,to+tip);
+    };
+    arrow(X(q)-6,Y(300),Y(peak));
+    arrow(X(4)-6,Y(peak),Y(finish));
+    // Put endpoint labels on a common baseline, even when the peak is
+    // only half a kilometre from the finish. Keep the leaders on the plot.
+    const base = Y(axes.yMin);
+    line(X(4),Y(finish),X(4),base-27,'2 4');
+    drawExamplePoint(group,X(0),Y(300),'Starts: 300 m',{dx:8,dy:base-Y(300)-9});
+    drawExamplePoint(group,X(q),Y(peak),exampleNumber(peak)+' m',{dx:0,dy:-12,anchor:'middle'});
+    drawExamplePoint(group,X(4),Y(finish),'Finišs: '+finish+' m',{dx:0,dy:base-Y(finish)-9,anchor:'end'});
+    const shallow = Y(300)-Y(peak)<55;
+    label(X(q/2)-(q===1.5?14:0),Y(shallow?peak:300)-9,q*1000+' m');
+    label(X(q)+(shallow?6:-13),Y(peak-up/2)+(shallow?5:0),'D+',shallow?'start':'end');
+    label(X(4)-13,Y(peak)+19,'D−','end');
   }
-  // In the smallest comparison profiles there is little space below the curve.
-  const shallow = Y(300)-Y(peak)<55;
-  label(X(q/2),Y(shallow?peak:300)-7,q*1000+' m');
-  label(X(q)+(shallow?6:-13),Y(peak-up/2)+(shallow?5:0),'D+',shallow?'start':'end');
-  label(X(4)-13,Y(peak)-7,'D−','end');
-  reading.textContent = (finish===300?'Starts un finišs ir 300 m augstumā.':'Starts ir 300 m, finišs ir '+finish+' m augstumā.')+
-    '\nVirsotne ir pie '+q+' km, '+peak+' m augstumā.\nD+ = '+up+' m, D− = '+down+' m.\nFinišs mīnus starts = '+net+' m.\nVidējais slīpums = '+up+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.';
+  const same = comparison && q===targetQ && c===targetC;
+  reading.textContent = (same?'Abu pauguru profili sakrīt. ':comparison?'Cits paugurs. ':'')+
+    (finish===300?'Starts un finišs ir 300 m augstumā.':'Starts ir 300 m, finišs ir '+finish+' m augstumā.')+
+    '\nVirsotne ir pie '+exampleNumber(q)+' km, '+exampleNumber(peak)+' m augstumā.\nD+ = '+exampleNumber(up)+' m, D− = '+exampleNumber(down)+' m.\nFinišs mīnus starts = '+exampleNumber(net)+' m.\nVidējais slīpums = '+exampleNumber(up)+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.';
   return axes;
 }
 
@@ -9970,13 +10001,13 @@ function setupHillPreview(help,row) {
     reveal.textContent = solution ? 'Paslēpt risinājumu grafikā' : 'Parādīt risinājumu grafikā';
     // The comparison has its own symmetric profile with a fixed summit at 2 km.
     const profile = other.hidden ? row : [2,height.valueAsNumber/4];
-    axes = drawRunHill(preview,profile,distance.valueAsNumber,solution,!other.hidden);
+    axes = drawRunHill(preview,profile,distance.valueAsNumber,solution,other.hidden ? null : row);
   }
   function setComparison(enabled) {
     other.hidden = !enabled;
     route.hidden = reveal.hidden = enabled;
     compare.textContent = enabled ? 'Atgriezties pie uzdevuma grafika' : 'Izpētīt citu pauguru';
-    svg.setAttribute('aria-label',enabled?'Cita paugura augstuma profils':'Uzdevuma paugura augstuma profils');
+    svg.setAttribute('aria-label',enabled?'Uzdevuma paugurs ar nepārtrauktu līkni un cits paugurs ar pārtrauktu līkni':'Uzdevuma paugura augstuma profils');
     draw(solution);
   }
   svg.addEventListener('click',event=>{
@@ -10029,7 +10060,10 @@ function bindRun(key) {
     const values=runValues(key,work.answer);
     fields.forEach((f,i)=>{f.value=values[i];});
     const checked=work.status!=='idle';
-    const result=checked ? assessRun(key,values,undefined,work.variantV1) : {status:'idle'};
+    const comparing = key==='hill' && practiceMode==='practice' && displayed===work.variantV1 &&
+      help.querySelector('#hill-preview')?.open && !help.querySelector('#hill-other').hidden;
+    const comparison = comparing ? [2,help.querySelector('#hill-height').valueAsNumber/4] : null;
+    const result=checked ? assessRun(key,values,undefined,work.variantV1,comparison) : {status:'idle'};
     renderAnswerFeedback(feedback,result.status,key==='hill' ?
       (practiceMode==='practice' || result.status!=='incorrect' ? result.hint : '') : result.hint);
     if (result.status==='correct' && key==='pace') feedback.append(' 5:30 min/km = 5,5 min/km. 60 ÷ 5,5 ≈ 10,91 km/h.');

@@ -3,6 +3,7 @@ const {test} = require('node:test');
 const {resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
+require('./hill_cases.cjs');
 
 async function checkLayout(page,card) {
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
