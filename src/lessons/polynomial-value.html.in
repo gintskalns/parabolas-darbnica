@@ -117,7 +117,7 @@
       </form>
       <p id="poly-feedback" role="status"></p>
       <a id="poly-next-skill" hidden></a>
-      <button type="button" class="work-button" id="poly-save" disabled>Saglabāt mēģinājumu</button>
+      <button type="button" class="work-button" id="poly-save" disabled>Saglabāt šajā pārlūkā</button>
       <p class="hint" id="poly-save-status" role="status"></p>
     </div>
   </div>

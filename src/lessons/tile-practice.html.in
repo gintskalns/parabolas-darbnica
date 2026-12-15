@@ -35,6 +35,6 @@
       <p id="tile-limit-feedback" role="status"></p>
     </form>
   </div>
-  <button type="button" class="work-button" id="tile-save" disabled>Saglabāt mēģinājumu</button>
+  <button type="button" class="work-button" id="tile-save" disabled>Saglabāt šajā pārlūkā</button>
   <span id="tile-save-status" role="status"></span>
 </section>

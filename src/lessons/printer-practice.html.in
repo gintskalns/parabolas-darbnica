@@ -114,6 +114,6 @@
       <p id="printer-limit-feedback" role="status"></p>
     </form>
   </div>
-  <button type="button" class="work-button" id="printer-save" disabled>Saglabāt mēģinājumu</button>
+  <button type="button" class="work-button" id="printer-save" disabled>Saglabāt šajā pārlūkā</button>
   <span id="printer-save-status" role="status"></span>
 </section>

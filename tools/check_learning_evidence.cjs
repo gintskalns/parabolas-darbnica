@@ -46,12 +46,9 @@ async function side(p,text) {
   await p.fill('#tile-side',text);
   await p.press('#tile-side','Enter');
 }
-async function enterDevice(p) {
-  const accept = dialog=>dialog.accept();
-  p.on('dialog',accept);
-  await Promise.all([p.waitForEvent('load'),p.press('#session-device','Space')]);
-  p.off('dialog',accept);
-  assert.equal(await p.isChecked('#session-device'),true);
+async function saveAndWait(p,selector='#session-save') {
+  await p.click(selector);
+  await p.waitForSelector('#session-options[data-state=saved]');
 }
 
 for (const width of [375,1200]) for (const theme of ['light','dark']) {
@@ -86,7 +83,7 @@ for (const width of [375,1200]) for (const theme of ['light','dark']) {
     await p.click('#practice-solution > summary');
     await p.waitForFunction(()=>document.querySelector('#practice-key').textContent.includes('x = 2'));
     await one(p,'supported');
-    await p.click('#save-work');
+    await saveAndWait(p,'#save-work');
     const before = await historyOf(p);
     await p.reload();
     assert.equal((await historyOf(p)).order,before.order);
@@ -97,7 +94,7 @@ for (const width of [375,1200]) for (const theme of ['light','dark']) {
   for (const mode of ['practice','answer']) {
     test('B. Tile side, saved reference and retry '+mode+' '+view,async t=>{
       const p = await pageFor(t,tile,width,theme);
-      assert.equal(await p.isChecked('#session-tab'),true);
+      assert.equal(await p.getAttribute('#session-options','data-state'),'temporary');
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       if (mode==='answer') await p.click('#show-answer-only');
       if (mode==='practice') await capture(p,'session-'+view,'#session-options');
@@ -116,7 +113,7 @@ for (const width of [375,1200]) for (const theme of ['light','dark']) {
       assert.equal(steps.side.outcome,outcome);
       await p.selectOption('#tile-limit','no');
       await p.locator('#tile-result form button[type=submit]').click();
-      await p.click('#tile-save');
+      await saveAndWait(p,'#tile-save');
       const ref = await p.evaluate(()=>activeWork().progressRef);
       assert.equal(ref,'rational.tile:fixed:1:6/12');
       await p.reload();
@@ -215,7 +212,7 @@ test('Actual disclosures, cancellation, examples and optional graph',async t=>{
   await one(q,'viewedOnly');
 });
 
-test('Device opt-in, tab isolation, reload, cloned storage, end and deletion',async t=>{
+test('Explicit browser saves, tab isolation, reload, cloned storage, end and deletion',async t=>{
   const p = await pageFor(t,tile);
   await p.evaluate(prefix=>{
     localStorage.setItem(prefix+'basket.0','1');
@@ -238,19 +235,15 @@ test('Device opt-in, tab isolation, reload, cloned storage, end and deletion',as
   const q = await p.context().newPage();
   await q.goto(url+tile);
   assert.equal(await q.inputValue('#tile-side'),'');
-  await enterDevice(q);
-  assert.equal(await q.inputValue('#tile-side'),'');
-  assert.ok(await q.evaluate(()=>privateReads.includes(activeKey)));
   await side(q,'0,5');
-  await q.click('#tile-save');
-  await q.waitForFunction(()=>localStorage.getItem(learningPrefix+'progress.v1'));
+  assert.deepEqual(await q.evaluate(()=>privateReads),[]);
+  await saveAndWait(q,'#tile-save');
   await one(q,'immediate');
   assert.equal(await p.inputValue('#tile-side'),'0,25');
   assert.deepEqual(await p.evaluate(()=>privateReads),[]);
   await p.reload();
   assert.equal(await p.inputValue('#tile-side'),'0,25');
   const popup = p.waitForEvent('popup');
-  // window.open clones the opener's sessionStorage, as tab duplication does.
   await p.evaluate(()=>{window.open(location.href,'_blank');});
   const clone = await popup;
   await clone.waitForLoadState();
@@ -259,42 +252,48 @@ test('Device opt-in, tab isolation, reload, cloned storage, end and deletion',as
   assert.equal((await historyOf(clone)).order,0);
   await clone.close();
   const personal = await p.evaluate(()=>JSON.stringify(localStorage));
-  await Promise.all([p.waitForEvent('load'),p.press('#session-end','Enter')]);
+  await p.press('#session-end','Enter');
+  await Promise.all([p.waitForEvent('load'),p.click('#save-discard')]);
   assert.equal(await p.inputValue('#tile-side'),'');
   assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),personal);
-  await enterDevice(p);
+  assert.deepEqual(await p.evaluate(()=>privateReads),[]);
+  await p.click('#session-list');
+  await p.click('#work-list article button');
   assert.equal(await p.inputValue('#tile-side'),'0,5');
+  await one(p,'immediate');
   await Promise.all([side(p,'0.50'),side(q,'0.5')]);
-  await q.evaluate(()=>navigator.locks.request(learningPrefix+'progress.v1',()=>{}));
   await one(q,'immediate');
-  assert.equal((await historyOf(q)).order,3);
+  await Promise.all([saveAndWait(p),saveAndWait(q)]);
+  assert.equal(await p.evaluate(()=>learningStore.browserRecords().size),3);
   await q.reload();
-  assert.equal(await q.isChecked('#session-device'),true);
+  assert.equal(await q.inputValue('#tile-side'),'0.5');
   await q.evaluate(()=>{
     localStorage.setItem(learningPrefix+'reminders.v1','[]');
     localStorage.setItem(learningPrefix+'variants.v1.tile','{}');
     pendingWrites.add(activeId);
   });
-  const locked = q.waitForEvent('load');
   p.once('dialog',d=>d.accept());
   await p.click('#clear-work');
-  await locked;
+  await q.waitForFunction(()=>learningStore.revoked);
   await q.evaluate(()=>persistWork());
-  assert.equal(await q.isChecked('#session-tab'),true);
+  await side(q,'0,51');
+  assert.equal(await q.isDisabled('#session-save'),true);
+  await q.reload();
+  assert.equal(await q.inputValue('#tile-side'),'');
+  assert.equal((await historyOf(q)).order,0);
   assert.equal(await p.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith(learningPrefix))),false);
   assert.equal(await p.evaluate(()=>localStorage.getItem('parabolas-darbnica.analytics.off')),'1');
   assert.equal(await p.evaluate(()=>localStorage.getItem('parabolas-darbnica.theme')),'dark');
   await Promise.all([p.waitForEvent('load'),p.click('#session-end')]);
-  assert.equal(await p.isChecked('#session-tab'),true);
+  assert.equal(await p.isVisible('#session-save'),true);
 });
 
 for (const mode of ['tab','device']) test('Clear 20 saved answers and reload in '+mode+' mode',async t=>{
   const p = await pageFor(t,tile);
-  if (mode==='device') await enterDevice(p);
   for (let i=0;i<20;i++) {
     if (i) await p.click('#tile-new');
     await side(p,i===0?'0,5':'0,'+(101+i));
-    await p.click('#tile-save');
+    await saveAndWait(p,'#tile-save');
   }
   const snapshot = ()=>p.evaluate(({mode,prefix})=>{
     const store = mode==='device' ? localStorage : sessionStorage;
@@ -312,7 +311,7 @@ for (const mode of ['tab','device']) test('Clear 20 saved answers and reload in 
   await p.reload();
   const after = await snapshot();
   assert.deepEqual(cleared.keys,[],'No learning keys may remain after deletion');
-  assert.equal(await p.isChecked('#session-'+mode),true);
+  assert.equal(await p.getAttribute('#session-options','data-state'),'temporary');
   // A new blank exercise may create fresh keys on reload, but no old answer may return.
   assert.deepEqual(after.saved,[]);
   assert.deepEqual(after.keys.filter(k=>before.saved.includes(k)),[]);
@@ -350,7 +349,7 @@ test('Legacy tile snapshot, no inferred help, fresh grade, same mathematical key
   assert.equal((await historyOf(p)).order,0);
   await side(p,'0,5');
   await one(p,'immediate');
-  await p.click('#tile-save');
+  await saveAndWait(p,'#tile-save');
   await p.evaluate(()=>storyPools.tile.reverse());
   await p.click('#skill-picker > summary');
   await p.click('#skill-expand');
@@ -410,7 +409,7 @@ test('Intercept analytics before sending. Private evidence is absent from copied
     await p.click('#discriminant-practice > summary');
     await p.fill('#student-discriminant','816250339');
     await p.press('#student-discriminant','Enter');
-    await p.click('#save-work');
+    await saveAndWait(p,'#save-work');
     const before = await historyOf(p);
     assert.ok(before.order>0);
     const check = value=>assert.ok(!JSON.stringify(value).includes('816250339'));
@@ -419,14 +418,17 @@ test('Intercept analytics before sending. Private evidence is absent from copied
     const link = await p.evaluate(()=>window.copied);
     assert.match(link,/#prakse=/);
     check([link,p.url()]);
-    await p.click('#open-worksheet');
-    await p.emulateMedia({media:'print'});
-    check(await p.locator('body').ariaSnapshot());
-    check(await p.locator('#worksheet-preview').textContent());
-    assert.ok((await p.pdf({format:'A4'})).length>1000);
-    await p.emulateMedia({media:'screen'});
-    // Chromium dispatches afterprint for page.pdf and closes the preview.
-    await p.waitForSelector('#worksheet-preview',{state:'hidden'});
+    for (const answers of [false,true]) {
+      await p.click('#open-worksheet');
+      if (answers) await p.getByRole('radio',{name:'Uzdevumus un atbilžu lapu'}).check();
+      await p.emulateMedia({media:'print'});
+      check(await p.locator('body').ariaSnapshot());
+      check(await p.locator('#worksheet-preview').textContent());
+      assert.ok((await p.pdf({format:'A4'})).length>1000);
+      await p.emulateMedia({media:'screen'});
+      // Chromium dispatches afterprint for page.pdf and closes the preview.
+      await p.waitForSelector('#worksheet-preview',{state:'hidden'});
+    }
     assert.equal((await historyOf(p)).order,before.order);
     await p.fill('#student-task','x² = 4');
     await p.press('#student-task','Enter');
@@ -506,4 +508,276 @@ test('Practice follows a changed mathematical variant, not the shuffled slot',as
   await side(p,String(L/n));
   const history = await historyOf(p);
   assert.deepEqual(history.rows.map(r=>[r.variant,r.outcome]),[['6/12','pending'],[L+'/'+n,'immediate']]);
+});
+
+// Browser snapshots are independent of the automatically restored tab draft.
+async function savedCount(p) {
+  return p.evaluate(()=>learningStore.browserRecords().size);
+}
+async function solveAndNote(p,answer,note) {
+  await p.fill('#practice-notes',note);
+  await p.fill('#practice-answer',answer);
+  if (await p.isVisible('#excluded-answer')) await p.fill('#excluded-answer','0');
+  await p.click('#practice-check');
+  assert.match(await p.innerText('#practice-feedback'),/Pareizi!/);
+}
+async function endLesson(p,choice) {
+  const load = p.waitForEvent('load');
+  await p.click('#session-end');
+  if (choice) await p.click(choice);
+  await load;
+}
+
+test('A saved parabola never switches to the earlier rational exercise',async t=>{
+  const p = await pageFor(t,'#prasme=rational.roots-and-domain');
+  await solveAndNote(p,'−2; 2','AGRĀKAIS_DARBS');
+  await saveAndWait(p,'#save-work');
+  assert.equal(await savedCount(p),1);
+  await endLesson(p);
+  await p.goto(url+'#practice-title');
+  await p.click('#notebook > summary');
+  await p.selectOption('#work-filter','errors');
+  await p.click('#back-to-work');
+  await solveAndNote(p,'1; 2','TESTA_PIEZIME');
+  const current = ()=>p.evaluate(()=>[workshop.dataset.family,activeWork().coefficients,
+    practiceAnswer.value,notesBox.value,document.getElementById('practice-feedback').innerText,
+    document.getElementById('practice-curve').getAttribute('d'),setProgress.textContent,performance.timeOrigin]);
+  const before = await current();
+  assert.deepEqual(before.slice(0,4),['parabola',[1,-3,2],'1; 2','TESTA_PIEZIME']);
+  await p.dblclick('#session-save');
+  await p.waitForSelector('#session-options[data-state=saved]');
+  assert.deepEqual(await current(),before);
+  assert.equal(await savedCount(p),2);
+  assert.equal(await p.isHidden('#save-work'),true);
+  assert.match(await p.innerText('#save-title'),/^Saglabāts šajā pārlūkā plkst\. \d\d\.\d\d$/);
+  assert.ok((await p.innerText('#work-status')).includes(await p.innerText('#save-title')));
+  await p.press('#session-list','Enter');
+  const cards = p.locator('#work-list article');
+  await cards.first().waitFor();
+  assert.equal(await p.inputValue('#work-filter'),'all');
+  assert.match(await cards.first().innerText(),/TESTA_PIEZIME/);
+  await p.click('#back-to-work');
+  assert.deepEqual(await current(),before);
+  await endLesson(p);
+  const reopened = await p.context().newPage();
+  reopened.setDefaultTimeout(5000);
+  await reopened.goto(url);
+  assert.equal(await reopened.inputValue('#practice-notes'),'');
+  assert.equal(await reopened.locator('#work-list article').count(),0);
+  await reopened.click('#session-list');
+  for (const [note,family,answer] of [['AGRĀKAIS_DARBS','rational','−2; 2'],['TESTA_PIEZIME','parabola','1; 2']]) {
+    const row = reopened.locator('#work-list article').filter({hasText:note});
+    await row.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    assert.deepEqual(await reopened.evaluate(()=>[workshop.dataset.family,notesBox.value,practiceAnswer.value,activeWork().status]),
+      [family,note,answer,'correct']);
+  }
+  await reopened.fill('#practice-notes','Izlabotā versija');
+  assert.equal(await reopened.innerText('#save-title'),'Izmaiņas vēl nav saglabātas');
+  await reopened.click('#session-end');
+  await reopened.click('#save-cancel');
+  assert.equal(await reopened.inputValue('#practice-notes'),'Izlabotā versija');
+  const openEarlier = reopened.locator('#work-list article').filter({hasText:'AGRĀKAIS_DARBS'}).locator('button').first();
+  await openEarlier.click();
+  await reopened.click('#save-cancel');
+  assert.equal(await reopened.inputValue('#practice-notes'),'Izlabotā versija');
+  await openEarlier.click();
+  await reopened.click('#save-continue');
+  await reopened.waitForFunction(()=>notesBox.value==='AGRĀKAIS_DARBS');
+  assert.equal(await savedCount(reopened),3);
+  assert.match(await reopened.innerText('#work-list'),/Izlabotā versija/);
+  await reopened.locator('#work-list article').filter({hasText:'TESTA_PIEZIME'}).locator('button').first().click();
+  assert.equal(await reopened.inputValue('#practice-notes'),'TESTA_PIEZIME');
+  assert.equal(await reopened.inputValue('#practice-answer'),'1; 2');
+});
+
+test('Failed writes preserve the last version and retries are idempotent',async t=>{
+  for (const fault of ['SecurityError','QuotaExceededError','afterWrite','limit']) {
+    const p = await pageFor(t,'#practice-title');
+    await solveAndNote(p,'1; 2','original');
+    await saveAndWait(p);
+    await p.fill('#practice-notes','edit');
+    await p.evaluate(fault=>{
+      const save = Storage.prototype.setItem;
+      const full = [];
+      if (fault==='limit') for(let i=1;i<200;i++) {
+        const name = learningPrefix+makeId();
+        localStorage.setItem(name,JSON.stringify(activeWork()));
+        full.push(name);
+      }
+      Storage.prototype.setItem = function(key,value) {
+        if (this!==localStorage || !key.startsWith(learningPrefix)) return save.call(this,key,value);
+        if (fault==='afterWrite') save.call(this,key,value);
+        throw new DOMException('Test refusal',fault);
+      };
+      window.allowWrites = ()=>{
+        Storage.prototype.setItem = save;
+        for(const name of full) localStorage.removeItem(name);
+      };
+    },fault);
+    await p.click('#session-end');
+    await p.click('#save-continue');
+    await p.waitForSelector('#session-options[data-state=error]');
+    assert.equal(await p.innerText('#save-title'),'Neizdevās saglabāt');
+    assert.equal(await p.inputValue('#practice-notes'),'edit');
+    assert.equal(await p.innerText('#session-save'),'Mēģināt vēlreiz');
+    if (fault==='limit') assert.match(await p.innerText('#session-info'),/200/);
+    await p.evaluate(()=>allowWrites());
+    await p.press('#save-work','Enter');
+    await p.waitForSelector('#session-options[data-state=saved]');
+    const notes = await p.evaluate(()=>[...learningStore.browserRecords().values()].map(r=>r.notes).sort());
+    assert.deepEqual(notes,['edit','original'],fault);
+  }
+});
+
+test('Delayed save cannot capture changes or revive work after deletion',async t=>{
+  const p = await pageFor(t,'#practice-title');
+  await solveAndNote(p,'1; 2','one');
+  const hold = ()=>p.evaluate(()=>new Promise(ready=>{
+    navigator.locks.request(learningPrefix+'notebook',()=>new Promise(release=>{
+      window.releaseSave=release;
+      ready();
+    }));
+  }));
+  await hold();
+  await p.press('#session-save','Enter');
+  await p.press('#session-save','Enter');
+  await p.click('#save-work');
+  await p.fill('#practice-notes','two');
+  await p.evaluate(()=>releaseSave());
+  await p.waitForFunction(()=>!pendingSave);
+  assert.equal(await savedCount(p),0);
+  assert.equal(await p.inputValue('#practice-notes'),'two');
+  await p.evaluate(()=>{
+    document.querySelector('#session-save').click();
+    document.querySelector('#save-work').click();
+  });
+  await p.waitForSelector('#session-options[data-state=saved]');
+  assert.equal(await savedCount(p),1);
+  await hold();
+  await p.fill('#practice-notes','do not resurrect');
+  await p.click('#session-save');
+  p.once('dialog',d=>d.accept());
+  await p.click('#clear-work');
+  await p.evaluate(()=>releaseSave());
+  await p.evaluate(()=>navigator.locks.request(learningPrefix+'notebook',()=>true));
+  assert.equal(await savedCount(p),0);
+  assert.equal(await p.inputValue('#practice-notes'),'');
+});
+
+test('Only the chosen work and its own help history survive the lesson',async t=>{
+  const p = await pageFor(t,'#practice-title');
+  await p.fill('#practice-notes','ONLY_TEMP_3007');
+  await p.click('#discriminant-practice > summary');
+  await p.fill('#student-discriminant','1');
+  await p.press('#student-discriminant','Enter');
+  await p.click('#skill-picker > summary');
+  await p.click('#skill-expand');
+  await p.click('#skill-picker a[href="#prasme=rational.tile"]');
+  await side(p,'0,25');
+  await side(p,'0,5');
+  const before = await historyOf(p);
+  assert.equal(before.rows.length,2);
+  await saveAndWait(p);
+  assert.deepEqual(await historyOf(p),before);
+  assert.equal(await p.evaluate(()=>JSON.stringify(localStorage).includes('ONLY_TEMP_3007')),false);
+  assert.equal(await p.evaluate(()=>JSON.stringify(localStorage).includes('quadratic.discriminant')),false);
+  await p.click('#session-end');
+  assert.match(await p.innerText('#save-reason'),/citi iesāktie darbi/);
+  await Promise.all([p.waitForEvent('load'),p.click('#save-discard')]);
+  await p.click('#session-list');
+  await p.click('#work-list article button');
+  const step = await one(p,'supported');
+  assert.equal(step.side.error,'area-for-side');
+  assert.equal(await p.inputValue('#tile-side'),'0,5');
+  const prior = await historyOf(p);
+  await p.click('#work-list article button');
+  assert.deepEqual(await historyOf(p),prior);
+});
+
+test('Single save action at phone and desktop widths with keyboard and touch',async t=>{
+  for (const width of [320,375,1200]) for (const theme of ['light','dark']) {
+    const p = await pageFor(t,'#practice-title',width,theme);
+    if (width<600) await p.addStyleTag({content:'html {font-size:21px} #session-options * {font-size:max(1rem,21px)}'});
+    assert.equal(await p.isDisabled('#session-save'),true);
+    assert.equal(await p.getAttribute('#save-title','role'),'status');
+    await solveAndNote(p,'1; 2','Rīga');
+    await capture(p,'temporary-'+width+'-'+theme,'#session-options');
+    const fits = ()=>p.evaluate(()=>[document.documentElement.scrollWidth<=innerWidth,
+      ...[...document.querySelectorAll('#session-options button,#save-title,#session-info')].filter(n=>!n.hidden)
+        .map(n=>n.getBoundingClientRect().right<=innerWidth && n.scrollWidth<=n.clientWidth+1)]);
+    assert.ok((await fits()).every(Boolean),width+' '+theme);
+    if (width<600) await p.tap('#session-save');
+    else await p.press('#session-save','Enter');
+    await p.waitForSelector('#session-options[data-state=saved]');
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'save-title');
+    assert.ok((await fits()).every(Boolean),width+' '+theme);
+    assert.match(await p.locator('#session-options').ariaSnapshot(),/Saglabāts šajā pārlūkā plkst/);
+    await capture(p,'saved-'+width+'-'+theme,'#session-options');
+    await p.fill('#practice-answer','3');
+    await capture(p,'edited-'+width+'-'+theme,'#session-options');
+    assert.ok((await fits()).every(Boolean));
+    await p.evaluate(()=>{
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(k,v) {
+        if(this===localStorage) throw new DOMException('Full','QuotaExceededError');
+        set.call(this,k,v);
+      };
+    });
+    await p.click('#save-work');
+    await p.waitForSelector('#session-options[data-state=error]');
+    assert.ok((await fits()).every(Boolean));
+    assert.match(await p.innerText('#work-status'),/Neizdevās saglabāt/);
+    await capture(p,'error-'+width+'-'+theme,'#session-options');
+  }
+});
+
+test('Only explicit saves carry the visible grade across sessions in every family',async t=>{
+  for (const [hash,input,value,feedback] of [
+    ['#prasme=hyperbola.coefficient','#practice-answer','−6','#practice-feedback'],
+    ['#prasme=polynomial.value','#poly-answer','−6','#poly-feedback'],
+    ['#discriminant-practice','#student-discriminant','1','#discriminant-feedback'],
+    [week,'#run-week [data-answer]','12','#run-week [data-feedback]']
+  ]) {
+    const p = await pageFor(t,hash);
+    const field = p.locator(input).first();
+    if (hash===week) {
+      const fields = p.locator(input);
+      for (const [i,v] of ['12','360','1','2'].entries()) await fields.nth(i).fill(v);
+    } else {
+      await field.fill(value);
+      if (hash==='#discriminant-practice') await p.check('#discriminant-form [value="2"]');
+    }
+    await field.press('Enter');
+    assert.match(await p.innerText(feedback),/Pareizi!/,hash);
+    const prior = await historyOf(p);
+    await saveAndWait(p);
+    assert.deepEqual(await historyOf(p),prior);
+    await endLesson(p);
+    assert.equal((await historyOf(p)).order,0);
+    await p.click('#session-list');
+    const card = p.locator('#work-list article');
+    await card.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    assert.equal(await field.inputValue(),value,hash);
+    assert.match(await p.innerText(feedback),/Pareizi!/,hash);
+    assert.equal(await p.isHidden('#session-save'),true);
+    if (hash===week || hash==='#discriminant-practice') {
+      assert.equal(prior.rows.length,1);
+      assert.deepEqual((await historyOf(p)).rows,prior.rows,hash);
+    }
+  }
+});
+
+test('A saved polynomial input can gain a grade without changing its original version',async t=>{
+  const p = await pageFor(t,'#prasme=polynomial.value');
+  await p.fill('#poly-answer','−6');
+  await saveAndWait(p);
+  await p.press('#poly-answer','Enter');
+  assert.match(await p.innerText('#poly-feedback'),/Pareizi!/);
+  assert.equal(await p.innerText('#save-title'),'Izmaiņas vēl nav saglabātas');
+  await saveAndWait(p,'#poly-save');
+  await p.click('#session-list');
+  const cards = p.locator('#work-list article');
+  await cards.nth(1).waitFor();
+  assert.match(await cards.last().innerText(),/Nav pārbaudīts/);
+  assert.match(await cards.first().innerText(),/Pareizi!/);
 });

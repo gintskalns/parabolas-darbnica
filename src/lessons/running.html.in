@@ -38,7 +38,7 @@
     <figcaption data-reading></figcaption>
   </figure>
   <p data-finish hidden>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p>
-  <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
+  <button type="button" class="work-button" data-save disabled>Saglabāt šajā pārlūkā</button>
   <span role="status" data-saved></span>
 </section>
 <section class="card application-card rational-practice" id="run-hill" aria-labelledby="practice-title" hidden>
@@ -145,7 +145,7 @@
     </details>
     <details><summary>Interesanti fakti</summary><p>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p></details>
   </div>
-  <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
+  <button type="button" class="work-button" data-save disabled>Saglabāt šajā pārlūkā</button>
   <span role="status" data-saved></span>
 </section>
 <section id="run-reserve" class="card application-card rational-practice" aria-labelledby="practice-title" hidden>
@@ -195,7 +195,7 @@
     <button class="primary-action">Pārbaudīt</button>
   </form>
   <p data-feedback role="status"></p><p data-worked hidden></p>
-  <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button><span data-saved role="status"></span>
+  <button type="button" class="work-button" data-save disabled>Saglabāt šajā pārlūkā</button><span data-saved role="status"></span>
 </section>
 <section id="run-climb" class="card application-card rational-practice" aria-labelledby="practice-title" hidden>
   <p><strong>Matīsa skrējiena laboratorija</strong></p>
@@ -238,5 +238,5 @@
     <button class="work-button">Pārbaudīt ierašanās laiku</button><p id="clock-feedback" data-clock-feedback role="status"></p>
     <p data-clock-worked hidden></p>
   </form>
-  <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button><span data-saved role="status"></span>
+  <button type="button" class="work-button" data-save disabled>Saglabāt šajā pārlūkā</button><span data-saved role="status"></span>
 </section>

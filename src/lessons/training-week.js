@@ -125,7 +125,7 @@ function assessTrainingWeek(values,week=firstTrainingWeek) {
 function bindTrainingWeek() {
   const panel = document.getElementById('run-week'), form = panel.querySelector('form');
   const fields = [...form.querySelectorAll('[data-answer]')], feedback = panel.querySelector('[data-feedback]');
-  const save = panel.querySelector('[data-save]'), figure = panel.querySelector('figure');
+  const figure = panel.querySelector('figure');
   const slot = figure.parentElement, explorer = document.getElementById('week-explorer');
   const caption = figure.querySelector('figcaption'), coordinate = figure.querySelector('[data-coordinate]');
   const rows = panel.querySelector('[data-days]');
@@ -239,7 +239,6 @@ function bindTrainingWeek() {
     practicePlotVisible = runEquals(values[0],week.sunday.km);
     if (explorer.hidden) figure.hidden = !practicePlotVisible;
     panel.querySelector('[data-effort]').hidden = result.status!=='correct';
-    save.disabled = !['incorrect','correct'].includes(result.status);
     panel.querySelector('[data-saved]').textContent = '';
   }
   form.addEventListener('input',()=>{
@@ -259,6 +258,5 @@ function bindTrainingWeek() {
     startExercise(['week',trainingWeekSequence.recent.at(-1)]);
     fields[0].focus();
   });
-  save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});
   return {...runLessons.week,key:'week',set:[['week']],solved:new Set(),panel,input:fields[0],render,showExplorer};
 }

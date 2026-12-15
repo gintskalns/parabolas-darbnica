@@ -238,7 +238,10 @@ function practiceCases(edited) {
     skill('polynomial.'+kind);
     const seen=new Set();
     for (let group=0;group<4;group++) {
-      if (group) q('#new-exercise-set').click();
+      if (group) {
+        q('#new-exercise-set').click();
+        if (q('#save-confirm').open) q('#save-discard').click();
+      }
       const cases=JSON.parse(sessionStorage.getItem(learningPrefix+'polynomial')).sets[kind].set;
       for (const [slot,key] of cases.entries()) {
         q('#poly-choice').selectedIndex=slot;

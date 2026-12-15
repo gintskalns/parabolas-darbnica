@@ -119,10 +119,31 @@ function bindEvidence() {
       try { learningStore.setItem(key,JSON.stringify(state)); }
       catch { /* The same evidence remains in memory. */ }
     }
-    // Serialize the read/modify/write across personal tabs. A deletion cancels
-    // pending callbacks and the storage boundary checks the generation again.
-    if (learningStore.device && navigator.locks) navigator.locks.request(key,commit);
-    else commit();
+    // Working evidence is private to this lesson. Saving a version copies
+    // the selected variant's events without grading or recording a new check.
+    commit();
+  }
+  function forWork(work) {
+    const identity = pilotIdentity(work);
+    if (!identity || work.progressRef==='legacy') return [];
+    const ref = problemRef(identity);
+    try { state = read(); } catch { learningStore.warn(); }
+    return state.events.filter(event=>problemRef(event)===ref);
+  }
+  function restore(work) {
+    const identity = pilotIdentity(work);
+    if (!identity || work.progressRef==='legacy') return;
+    try {
+      const events = work.stepHistory ?? JSON.parse(learningStore.legacyHistory())?.events;
+      if (!Array.isArray(events)) return;
+      const current = read(), known = new Set(current.events.map(e=>e.id));
+      const extra = events.filter(e=>e && typeof e.id==='string' && !known.has(e.id) &&
+        problemRef(e)===problemRef(identity));
+      if (!extra.length) return;
+      addEvidence(current,extra,progressDay());
+      state = current;
+      learningStore.setItem(key,JSON.stringify(state));
+    } catch { learningStore.warn(); }
   }
   function check(result, hints=[]) {
     const identity = pilotIdentity(activeWork());
@@ -132,7 +153,7 @@ function bindEvidence() {
     return problemRef(identity);
   }
   return {
-    check,
+    check, forWork, restore,
     help(kind,work=activeWork(),step) { record(pilotIdentity(work),[{kind,step}]); },
     reset() { revision++; state = newEvidence(); }
   };

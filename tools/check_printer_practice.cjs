@@ -77,6 +77,7 @@ for (const width of [375,1200]) test('Find the second printer time at '+width+' 
   assert.equal(await hours.inputValue(),'2');
   assert.match(await feedback.innerText(),/^Nepareizi/);
   await save.click();
+  await page.waitForSelector('#session-options[data-state=saved]');
   await hours.fill('12');
   await hours.press('Enter');
   assert.equal(await feedback.innerText(),'Pareizi!');
@@ -108,6 +109,7 @@ for (const width of [375,1200]) test('Find the second printer time at '+width+' 
   await checkLimit.click();
   assert.match(await page.locator('#printer-limit-feedback').innerText(),/Pareizi!.*horizontāla asimptota/);
   await save.click();
+  await page.waitForSelector('#session-options[data-state=saved]');
   await page.reload();
   await page.locator('#notebook summary').first().click();
   const cards = page.locator('#work-list article');

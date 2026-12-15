@@ -57,6 +57,7 @@ for (const [file, marker, section] of [
   ['skills/learning-session.js', '// @include skills/learning-session.js'],
   ['skills/learning-progress.js', '// @include skills/learning-progress.js'],
   ['skills/learning-evidence.js', '// @include skills/learning-evidence.js'],
+  ['skills/browser-saves.js', '// @include skills/browser-saves.js'],
   ['skills/practice-navigation.js', '// @include skills/practice-navigation.js'],
   ['skills/catalogue.css', '/* @include skills/catalogue.css */'],
   ['skills/catalogue.js', '// @include skills/catalogue.js'],

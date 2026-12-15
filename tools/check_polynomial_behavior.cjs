@@ -48,6 +48,7 @@ test('Predict how a cubic meets the axis and retain both checked attempts', asyn
     for (const i of [0,1,2]) await oldChoices.nth(i).check();
     await check.click();
     await save.click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     html = current;
     await page.reload();
     assert.equal(await type.inputValue(),'roots');
@@ -74,7 +75,10 @@ test('Predict how a cubic meets the axis and retain both checked attempts', asyn
       const hint = await feedback.innerText();
       assert.match(hint,/Pie x = −2 izvēle ir pareiza/);
       assert.ok(hint.includes(sign > 0 ? 'f(0) = 2 un f(2) = 4 ar f(1) = 0' : 'f(0) = −2 un f(2) = −4 ar f(1) = 0'));
-      if (slot === 0) await save.click();
+      if (slot === 0) {
+        await save.click();
+        await page.waitForSelector('#session-options[data-state=saved]');
+      }
       await short.click(); await check.click();
       assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nPie x = −2 izvēle ir pareiza. Pie x = 1 pārbaudi izvēli.');
       await touch.press('Space');
@@ -90,7 +94,10 @@ test('Predict how a cubic meets the axis and retain both checked attempts', asyn
       assert.ok(l*sign < 0 && r*sign > 0 && Math.abs(z)<0.004);
       assert.ok(before*sign > 0.15 && after*sign > 0.15 && Math.abs(tangent)<0.002);
       assert.match(await page.locator('#set-progress').innerText(),/1 no 4/);
-      if (slot === 0) await save.click();
+      if (slot === 0) {
+        await save.click();
+        await page.waitForSelector('#session-options[data-state=saved]');
+      }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
     await page.reload();
@@ -107,10 +114,12 @@ test('Predict how a cubic meets the axis and retain both checked attempts', asyn
     await filter.selectOption('errors');
     assert.equal(await cards.count(),1);
     await wrong.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await page.click('#save-discard'); // The last slot still has a temporary answer.
     assert.ok(await first.isChecked() && await second.isChecked());
     await page.locator('#poly-return').click();
     await filter.selectOption('all');
     await cards.filter({hasText:'Atzīmē saknes'}).getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await page.click('#save-discard');
     assert.equal(await type.inputValue(),'roots');
     assert.deepEqual(await oldChoices.evaluateAll(inputs => inputs.filter(i=>i.checked).map(i=>i.value)),['−1','0','1']);
     assert.equal(await feedback.innerText(),'Pareizi!');
@@ -144,6 +153,7 @@ test('Compare multiplicities, correct only B and reopen both attempts', async t 
     await oldTouch.check();
     await check.click();
     await save.click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     html = current;
     await page.reload();
     await type.selectOption('multiplicity');
@@ -166,6 +176,7 @@ test('Compare multiplicities, correct only B and reopen both attempts', async t 
     assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nA — pareizi. B — Kad x pāriet no 0,5 uz 1,5, kā mainās (x − 1)³ zīme?');
     assert.ok(await page.locator('#poly-curve').isHidden());
     await save.click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     await short.click();
     await check.click();
     assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nA — pareizi. B — pārbaudi grafika uzvedību.');
@@ -174,6 +185,7 @@ test('Compare multiplicities, correct only B and reopen both attempts', async t 
     await check.click();
     assert.equal(await feedback.innerText(),'Pareizi!');
     await save.click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     await guided.click();
     await check.click();
     const solution = await page.locator('#poly-worked').innerText();
@@ -236,6 +248,7 @@ test('Build a cubic from roots and a point, correct its scale and preserve both 
     for (const [i,v] of correctPair.entries()) await previous.nth(i).selectOption(v);
     await check.click();
     await save.click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     html = current;
     await page.reload();
     await type.selectOption('construction');
@@ -257,6 +270,7 @@ test('Build a cubic from roots and a point, correct its scale and preserve both 
     assert.match(await feedback.innerText(),/f\(0\) = 4.*vajag −4/);
     assert.ok(await curve.isHidden());
     await save.click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     await short.click();
     await check.click();
     assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nAbi reizinātāji ir pareizi. Pārbaudi a vērtību.');
@@ -270,6 +284,7 @@ test('Build a cubic from roots and a point, correct its scale and preserve both 
     await guided.click();
     await check.click();
     await save.click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     const worked = await page.locator('#poly-worked').innerText();
     for (const text of ['−4 = a·2·1, tātad a = −2','(−2; 0) ir vienkāršā sakne','(1; 0) ir divkāršā sakne','(0; −4) ir dotais punkts']) assert.ok(worked.includes(text),text);
     assert.deepEqual(await page.locator('#poly-points text').allTextContents(),['(−2; 0)','(1; 0)','(0; −4)']);

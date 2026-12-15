@@ -382,7 +382,7 @@ function setupHillPreview(help,row,refreshHint) {
 function bindRun(key) {
   const lesson = runLessons[key], panel = document.getElementById('run-'+key);
   const fields = [...panel.querySelectorAll('[data-answer]')];
-  const feedback=panel.querySelector('[data-feedback]'), save=panel.querySelector('[data-save]');
+  const feedback=panel.querySelector('[data-feedback]');
   const help = key==='hill' && newStoryControls(key,panel,panel.querySelector('form'));
   const drawGraph = key==='pace' && bindPaceGraph(panel,panel.querySelector('[type=range]'));
   let displayed, showHillSolution, previewPace=false, hillError;
@@ -466,7 +466,6 @@ function bindRun(key) {
       finish.hidden = !success;
       showHillSolution(help.hidden ? 'idle' : result.status);
     } else panel.querySelector('[data-finish]').hidden=result.status!=='correct';
-    save.disabled=!['correct','incorrect'].includes(result.status);
     panel.querySelector('[data-saved]').textContent='';
   }
   function predict() {
@@ -492,7 +491,6 @@ function bindRun(key) {
     updateDraft({status:assessRun(key,fields.map(f=>f.value),undefined,activeWork().variantV1).status});
     render(activeWork());
   });
-  save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});
   return {...lesson,key,panel,input:fields[0],render,set:[[key]],solved:new Set()};
 }
 // Both grading and plotting read the same time and pace models.
@@ -586,7 +584,7 @@ function bindRunningPlan(key) {
   const form = panel.querySelector('form'), fields = [...form.querySelectorAll('[data-answer]')];
   const timeFields = form.querySelectorAll('[data-km]');
   const boxes = [...form.querySelectorAll('[type=checkbox]')], clock = panel.querySelector('[data-clock]');
-  const save = panel.querySelector('[data-save]'), feedback = panel.querySelector('[data-feedback]');
+  const feedback = panel.querySelector('[data-feedback]');
   if (key==='reserve') {
     guideBefore(form,'Atzīmē visus kilometrus, kuros Matīss ir tieši laikā, izvēlies abus intervālus un aprēķini faktiskos laikus pie 2 un 4 km minūtēs.',
       ['x ir veiktā distance km. Plānotais laiks ir 6x minūtes.',
@@ -646,7 +644,6 @@ function bindRunningPlan(key) {
       : 'Atliek 30 − 6 = 24 km. Kāpumam vajag 6 × 8 = 48 min. Bez pieturas: 180 − 48 = 132 min un 132 ÷ 24 = 5:30 min/km. Ar pieturu: 132 − 12 = 120 min un 120 ÷ 24 = 5:00 min/km.';
     if (clock && includeClock) renderClock(work);
     panel.querySelector('[data-saved]').textContent = '';
-    save.disabled = !['incorrect','correct'].includes(result.status);
     drawRunningPlan(key,panel);
   }
   form.addEventListener('input',()=>{
@@ -676,7 +673,6 @@ function bindRunningPlan(key) {
       renderClock(activeWork());
     });
   }
-  save.addEventListener('click',()=>{saveAttempt();panel.querySelector('[data-saved]').textContent=workStatus.textContent;});
   return {...lesson,key,panel,input:boxes[0] ?? fields[0],render,set:[[key]],solved:new Set()};
 }
 const runningSeries = {week:bindTrainingWeek(),pace:bindRun('pace'),hill:bindRun('hill'),reserve:bindRunningPlan('reserve'),climb:bindRunningPlan('climb')};

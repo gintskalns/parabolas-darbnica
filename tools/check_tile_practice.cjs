@@ -38,10 +38,12 @@ for (const width of [375,1200]) {
     assert.ok(await graph.isHidden());
     assert.ok(await choice.isHidden());
     await save.click();
+    await page.waitForSelector('#session-options[data-state=saved]');
 
     await submit('0,5');
     assert.equal(await feedback.innerText(),'Pareizi!');
     await save.click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     assert.equal(await page.locator('#tile-steps').isVisible(), mode === 'Risini pats');
     assert.ok(await graph.isVisible());
     assert.match(await page.locator('#tile-reading').innerText(),/mala ir 0,5 m un visai terasei vajag 144 plāksnes/);
@@ -82,6 +84,7 @@ for (const width of [375,1200]) {
       assert.ok(await feedback.isVisible());
       assert.deepEqual(await progress(),afterFirst);
       await save.click();
+      await page.waitForSelector('#session-options[data-state=saved]');
     }
     if (mode === 'Risini pats' && width === 375 && process.env.TILE_PRACTICE_SCREENSHOT) {
       await verdict.evaluate(el => el.scrollIntoView({block:'end'}));
@@ -101,6 +104,7 @@ for (const width of [375,1200]) {
     assert.equal(await cards.count(),2);
     assert.match(await cards.first().innerText(),/Tieši 72 plāksnes\? Jā — nepareizi/);
     await cards.last().getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await page.click('#save-discard'); // Leave the unsaved decimal-point version.
     assert.equal(await side.inputValue(),'0,25');
     assert.match(await feedback.innerText(),/^Nepareizi/);
     assert.deepEqual(errors,[]);

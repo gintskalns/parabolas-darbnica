@@ -41,6 +41,6 @@
     <p>Kāpēc slodzes kilometru skaits uz dubļainas takas nemainās, lai gan skriet ir grūtāk?</p>
     <details><summary>Salīdzini savu skaidrojumu</summary><p>Distance un kāpums paliek tie paši. Rādītājs neņem vērā takas segumu, bet dubļos katrs solis var prasīt vairāk pūļu.</p></details>
   </div>
-  <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
+  <button type="button" class="work-button" data-save disabled>Saglabāt šajā pārlūkā</button>
   <span role="status" data-saved></span>
 </section>
