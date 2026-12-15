@@ -8,7 +8,7 @@ const runLessons = {
   pace:{family:'hyperbola', title:'Pulkstenis rāda ātrumu. Kāds ir temps?',
     fields:['Temps pie 10 km/h','Decimālminūtes','Ātrums (km/h)']},
   hill:{family:'parabola', title:'Kur palika kāpuma metri?',
-    fields:['Virsotne (km)','Augstums (m)','D+ (m)','D− (m)','Finišs mīnus starts (m)','Slīpums (%)']}
+    fields:['Virsotne (km)','Augstums (m)','D+ (m)','D− (m)','Augstuma izmaiņa no starta līdz finišam (m)','Slīpums (%)']}
 };
 const paceAt = speed => 60/speed;
 // h(x) = 300 + 2qc x − c x². Distance q is in km, elevation in metres.
@@ -168,7 +168,7 @@ function explainRunHill(help,row) {
     'Augstumi\nStarts. h(0) = 300 m.\nVirsotne. '+height(q)+' = '+peak+' m.\nFinišs. '+height(4)+' = '+finish+' m.',
     'Kāpums\nD+ = '+peak+' − 300 = '+up+' m.',
     'Kritums\nD− = '+peak+' − '+finish+' = '+down+' m.',
-    'Finišs mīnus starts\n'+finish+' − 300 = '+net+' m.\nPārbaude. '+up+' − '+down+' = '+net+' m.',
+    'Augstuma izmaiņa no starta līdz finišam\nΔh = '+finish+' − 300 = '+net+' m.\nPārbaude. '+up+' − '+down+' = '+net+' m.',
     'Vidējais augšupceļa slīpums\n'+q+' km = '+q*1000+' m.\n'+up+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.'
   ].map(line=>practiceDecimalCommas(line).replace(/-(?=\d)/g,'−')));
 }
@@ -195,7 +195,7 @@ function showHillChecks(panel,row) {
     ['Starts → finišs',d=>number(d.start)+' → '+number(d.finish)+' m'],
     ['Virsotne',d=>number(d.q)+' km, '+number(d.peak)+' m'],
     ['Kāpums D+',d=>number(d.up)+' m'],['Kritums D−',d=>number(d.down)+' m'],
-    ['Izmaiņa Δh',d=>hillSigned(d.net)+' m'],['Slīpums',slope]
+    ['Augstuma izmaiņa Δh',d=>hillSigned(d.net)+' m'],['Slīpums',slope]
   ]) {
     const tr = table.insertRow(), heading = document.createElement('th');
     heading.scope = 'row';
@@ -310,7 +310,7 @@ function drawRunHill(panel,[q,c],distance,solution,comparison,showChange=false) 
   const title = comparison && !same ? 'Cits paugurs g(x)' : 'Tavs uzdevums h(x)';
   const totals = same && !solution ? '' : title+'\nD+ = '+exampleNumber(up)+' m, D− = '+exampleNumber(down)+' m.\n'+
     (finish===300?'Starts un finišs ir 300 m augstumā.':'Starts ir 300 m, finišs ir '+finish+' m augstumā.')+
-    '\nVirsotne ir pie '+exampleNumber(q)+' km, '+exampleNumber(peak)+' m augstumā.\nFinišs mīnus starts = '+hillSigned(net)+' m.\nVidējais slīpums = '+exampleNumber(up)+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.';
+    '\nVirsotne ir pie '+exampleNumber(q)+' km, '+exampleNumber(peak)+' m augstumā.\nAugstuma izmaiņa no starta līdz finišam\n'+finish+' − 300 = '+hillSigned(net)+' m.\nVidējais slīpums = '+exampleNumber(up)+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.';
   const delta = showChange ? 'Tavs uzdevums · Δh = h(4) − h(0) = '+hillSigned(targetNet)+' m.' : '';
   reading.textContent = [same?question:'',totals,delta].filter(Boolean).join('\n');
   return axes;
@@ -437,20 +437,23 @@ function bindRun(key) {
         help.replaceChildren(panel.querySelector('#hill-guide').content.cloneNode(true));
         explainRunHill(help,row);
         help.append(lessonSymbols(['x ir attālums kilometros no starta. h(x) ir augstums metros. Skaitlis 300 ir augstums startā.',
-          'D+ saskaita tikai augstuma pieaugumu. D− saskaita kritumu kā pozitīvu lielumu. Starpība ir D+ − D−.',
+          'D+ saskaita tikai augstuma pieaugumu. D− saskaita kritumu kā pozitīvu lielumu. Δh ir augstuma izmaiņa no starta līdz finišam. To aprēķina, no kāpuma D+ atņemot kritumu D−.',
           'Slīpums procentos ir kāpums dalīts ar horizontālo attālumu vienādās mērvienībās un reizināts ar 100.']));
-        guideBefore(panel.querySelector('form'),storySummary(work)+'. Posmā no 0 līdz 4 km atrodi virsotni (km, m), kāpumu, kritumu, augstuma starpību (m) un augšupceļa slīpumu (%).');
+        guideBefore(panel.querySelector('form'),storySummary(work)+'. Posmā no 0 līdz 4 km atrodi virsotni (km, m), kāpumu, kritumu, augstuma izmaiņu no starta līdz finišam (m) un augšupceļa slīpumu (%).');
         showHillSolution = setupHillPreview(help,row,refreshHillHint);
         displayed = row;
       }
+      const netHelp = panel.querySelector('#hill-net-help');
+      netHelp.hidden = help.hidden;
       hillError = help.hidden ? undefined : result.wrong;
       fields.forEach((field,i)=>{
         if (hillError===i) {
           field.setAttribute('aria-invalid','true');
-          field.setAttribute('aria-describedby',feedback.id);
+          field.setAttribute('aria-describedby',i===4 ? feedback.id+' '+netHelp.id : feedback.id);
         } else {
           field.removeAttribute('aria-invalid');
-          field.removeAttribute('aria-describedby');
+          if (i===4 && !netHelp.hidden) field.setAttribute('aria-describedby',netHelp.id);
+          else field.removeAttribute('aria-describedby');
         }
       });
       const success = !help.hidden && result.status==='correct';

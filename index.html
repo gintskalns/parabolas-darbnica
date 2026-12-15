@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-7HyBZbR4qadwZbG6+vpYHqaxqKHJcA+/jeLT5MxLrzU='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-FXqc0zBBSjg/3j1Ix+wib2LvfYd/3eYmRIg1/c6dGlg='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -338,6 +338,7 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 .trip-line-key { display:inline-block; width:2em; border-top:2px dashed var(--hyperbola); vertical-align:middle; }
 :is(#trip-preview, #printer-preview) svg { cursor:crosshair; }
 #hill-route:not([hidden]) ~ figure svg { cursor:crosshair; }
+#hill-net-help { display:block; margin:2px 0 6px; color:var(--muted); font-size:.92rem; }
 #hill-toggle-change { display:block; margin:10px auto 0; }
 #run-hill input[aria-invalid="true"] { border:2px solid var(--error-text); }
 #run-hill label:has(input[aria-invalid="true"])::after { content:"⚠ Pārbaudi šo lauku."; color:var(--error-text); font-weight:700; }
@@ -2169,7 +2170,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </section>
 <section class="card application-card rational-practice" id="run-hill" aria-labelledby="practice-title" hidden>
   <p><strong>Matīsa skrējiena laboratorija</strong></p>
-  <p>Matīss skrien pāri pauguram. Viņa augstumu metros apraksta <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta kilometros (0 ≤ x ≤ 4). Nosaki virsotnes attālumu un augstumu, kāpumu, kritumu, finiša augstuma starpību pret startu un vidējo augšupceļa slīpumu.</p>
+  <p>Matīss skrien pāri pauguram. Viņa augstumu metros apraksta <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta kilometros (0 ≤ x ≤ 4). Nosaki virsotnes attālumu un augstumu, kāpumu, kritumu, augstuma izmaiņu no starta līdz finišam un vidējo augšupceļa slīpumu.</p>
   <template id="hill-guide">
     <details id="hill-hint">
       <summary>Špikeris</summary>
@@ -2180,7 +2181,8 @@ summary .skill-difficulty { margin-inline-start:.6em; }
         <li><strong>Nolasi trīs augstumus.</strong> Formulā x vietā ievieto 0 startā, virsotnes attālumu augstākajā punktā un 4 finišā.</li>
         <li><strong>Aprēķini kāpumu D+.</strong> No virsotnes augstuma atņem starta augstumu.</li>
         <li><strong>Aprēķini kritumu D−.</strong> No virsotnes augstuma atņem finiša augstumu. Kritumu pieraksti kā pozitīvu lielumu.</li>
-        <li><strong>Salīdzini finišu ar startu.</strong> No finiša augstuma atņem starta augstumu. To pašu iegūsi, no D+ atņemot D−.</li>
+        <li><strong>Aprēķini augstuma izmaiņu no starta līdz finišam.</strong> No finiša augstuma atņem starta augstumu. Ja finišs ir augstāk par startu, rezultāts ir pozitīvs. Ja zemāk, tas ir negatīvs. Ja abi ir vienā augstumā, rezultāts ir 0.
+          <div>Δh = h(4) − h(0) = D+ − D−.</div></li>
         <li><strong>Aprēķini vidējo slīpumu.</strong> Izmanto tikai attālumu no starta līdz virsotnei. Reizini kilometrus ar 1000, lai abi lielumi būtu metros. Iegūto attiecību reizini ar 100, lai izteiktu to procentos.
           <div id="hill-slope-rule"></div>
         </li>
@@ -2239,7 +2241,11 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     <label>Virsotnes augstums (m) <input data-answer inputmode="decimal" maxlength="32"></label>
     <label>Kopējais kāpums D+ (m) <input data-answer inputmode="decimal" maxlength="32"></label>
     <label>Kopējais kritums D− (m) <input data-answer inputmode="decimal" maxlength="32"></label>
-    <label>Finišs mīnus starts (m) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <label>
+      <span id="hill-net-label">Augstuma izmaiņa no starta līdz finišam (m)</span>
+      <small id="hill-net-help">No finiša augstuma atņem starta augstumu. Ja finišs ir augstāk, ievadi pozitīvu skaitli, ja zemāk – negatīvu. Ja abi ir vienā augstumā, ievadi 0.</small>
+      <input data-answer inputmode="decimal" maxlength="32" aria-labelledby="hill-net-label">
+    </label>
     <label>Vidējais augšupceļa slīpums (%) <input data-answer inputmode="decimal" maxlength="32"></label>
     <button class="primary-action" type="submit">Pārbaudīt</button>
   </form>
@@ -9847,7 +9853,7 @@ const runLessons = {
   pace:{family:'hyperbola', title:'Pulkstenis rāda ātrumu. Kāds ir temps?',
     fields:['Temps pie 10 km/h','Decimālminūtes','Ātrums (km/h)']},
   hill:{family:'parabola', title:'Kur palika kāpuma metri?',
-    fields:['Virsotne (km)','Augstums (m)','D+ (m)','D− (m)','Finišs mīnus starts (m)','Slīpums (%)']}
+    fields:['Virsotne (km)','Augstums (m)','D+ (m)','D− (m)','Augstuma izmaiņa no starta līdz finišam (m)','Slīpums (%)']}
 };
 const paceAt = speed => 60/speed;
 // h(x) = 300 + 2qc x − c x². Distance q is in km, elevation in metres.
@@ -10007,7 +10013,7 @@ function explainRunHill(help,row) {
     'Augstumi\nStarts. h(0) = 300 m.\nVirsotne. '+height(q)+' = '+peak+' m.\nFinišs. '+height(4)+' = '+finish+' m.',
     'Kāpums\nD+ = '+peak+' − 300 = '+up+' m.',
     'Kritums\nD− = '+peak+' − '+finish+' = '+down+' m.',
-    'Finišs mīnus starts\n'+finish+' − 300 = '+net+' m.\nPārbaude. '+up+' − '+down+' = '+net+' m.',
+    'Augstuma izmaiņa no starta līdz finišam\nΔh = '+finish+' − 300 = '+net+' m.\nPārbaude. '+up+' − '+down+' = '+net+' m.',
     'Vidējais augšupceļa slīpums\n'+q+' km = '+q*1000+' m.\n'+up+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.'
   ].map(line=>practiceDecimalCommas(line).replace(/-(?=\d)/g,'−')));
 }
@@ -10034,7 +10040,7 @@ function showHillChecks(panel,row) {
     ['Starts → finišs',d=>number(d.start)+' → '+number(d.finish)+' m'],
     ['Virsotne',d=>number(d.q)+' km, '+number(d.peak)+' m'],
     ['Kāpums D+',d=>number(d.up)+' m'],['Kritums D−',d=>number(d.down)+' m'],
-    ['Izmaiņa Δh',d=>hillSigned(d.net)+' m'],['Slīpums',slope]
+    ['Augstuma izmaiņa Δh',d=>hillSigned(d.net)+' m'],['Slīpums',slope]
   ]) {
     const tr = table.insertRow(), heading = document.createElement('th');
     heading.scope = 'row';
@@ -10149,7 +10155,7 @@ function drawRunHill(panel,[q,c],distance,solution,comparison,showChange=false) 
   const title = comparison && !same ? 'Cits paugurs g(x)' : 'Tavs uzdevums h(x)';
   const totals = same && !solution ? '' : title+'\nD+ = '+exampleNumber(up)+' m, D− = '+exampleNumber(down)+' m.\n'+
     (finish===300?'Starts un finišs ir 300 m augstumā.':'Starts ir 300 m, finišs ir '+finish+' m augstumā.')+
-    '\nVirsotne ir pie '+exampleNumber(q)+' km, '+exampleNumber(peak)+' m augstumā.\nFinišs mīnus starts = '+hillSigned(net)+' m.\nVidējais slīpums = '+exampleNumber(up)+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.';
+    '\nVirsotne ir pie '+exampleNumber(q)+' km, '+exampleNumber(peak)+' m augstumā.\nAugstuma izmaiņa no starta līdz finišam\n'+finish+' − 300 = '+hillSigned(net)+' m.\nVidējais slīpums = '+exampleNumber(up)+' ÷ '+q*1000+' × 100 = '+exampleNumber(slope)+' %.';
   const delta = showChange ? 'Tavs uzdevums · Δh = h(4) − h(0) = '+hillSigned(targetNet)+' m.' : '';
   reading.textContent = [same?question:'',totals,delta].filter(Boolean).join('\n');
   return axes;
@@ -10276,20 +10282,23 @@ function bindRun(key) {
         help.replaceChildren(panel.querySelector('#hill-guide').content.cloneNode(true));
         explainRunHill(help,row);
         help.append(lessonSymbols(['x ir attālums kilometros no starta. h(x) ir augstums metros. Skaitlis 300 ir augstums startā.',
-          'D+ saskaita tikai augstuma pieaugumu. D− saskaita kritumu kā pozitīvu lielumu. Starpība ir D+ − D−.',
+          'D+ saskaita tikai augstuma pieaugumu. D− saskaita kritumu kā pozitīvu lielumu. Δh ir augstuma izmaiņa no starta līdz finišam. To aprēķina, no kāpuma D+ atņemot kritumu D−.',
           'Slīpums procentos ir kāpums dalīts ar horizontālo attālumu vienādās mērvienībās un reizināts ar 100.']));
-        guideBefore(panel.querySelector('form'),storySummary(work)+'. Posmā no 0 līdz 4 km atrodi virsotni (km, m), kāpumu, kritumu, augstuma starpību (m) un augšupceļa slīpumu (%).');
+        guideBefore(panel.querySelector('form'),storySummary(work)+'. Posmā no 0 līdz 4 km atrodi virsotni (km, m), kāpumu, kritumu, augstuma izmaiņu no starta līdz finišam (m) un augšupceļa slīpumu (%).');
         showHillSolution = setupHillPreview(help,row,refreshHillHint);
         displayed = row;
       }
+      const netHelp = panel.querySelector('#hill-net-help');
+      netHelp.hidden = help.hidden;
       hillError = help.hidden ? undefined : result.wrong;
       fields.forEach((field,i)=>{
         if (hillError===i) {
           field.setAttribute('aria-invalid','true');
-          field.setAttribute('aria-describedby',feedback.id);
+          field.setAttribute('aria-describedby',i===4 ? feedback.id+' '+netHelp.id : feedback.id);
         } else {
           field.removeAttribute('aria-invalid');
-          field.removeAttribute('aria-describedby');
+          if (i===4 && !netHelp.hidden) field.setAttribute('aria-describedby',netHelp.id);
+          else field.removeAttribute('aria-describedby');
         }
       });
       const success = !help.hidden && result.status==='correct';

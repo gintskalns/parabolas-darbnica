@@ -43,7 +43,7 @@
 </section>
 <section class="card application-card rational-practice" id="run-hill" aria-labelledby="practice-title" hidden>
   <p><strong>Matīsa skrējiena laboratorija</strong></p>
-  <p>Matīss skrien pāri pauguram. Viņa augstumu metros apraksta <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta kilometros (0 ≤ x ≤ 4). Nosaki virsotnes attālumu un augstumu, kāpumu, kritumu, finiša augstuma starpību pret startu un vidējo augšupceļa slīpumu.</p>
+  <p>Matīss skrien pāri pauguram. Viņa augstumu metros apraksta <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta kilometros (0 ≤ x ≤ 4). Nosaki virsotnes attālumu un augstumu, kāpumu, kritumu, augstuma izmaiņu no starta līdz finišam un vidējo augšupceļa slīpumu.</p>
   <template id="hill-guide">
     <details id="hill-hint">
       <summary>Špikeris</summary>
@@ -54,7 +54,8 @@
         <li><strong>Nolasi trīs augstumus.</strong> Formulā x vietā ievieto 0 startā, virsotnes attālumu augstākajā punktā un 4 finišā.</li>
         <li><strong>Aprēķini kāpumu D+.</strong> No virsotnes augstuma atņem starta augstumu.</li>
         <li><strong>Aprēķini kritumu D−.</strong> No virsotnes augstuma atņem finiša augstumu. Kritumu pieraksti kā pozitīvu lielumu.</li>
-        <li><strong>Salīdzini finišu ar startu.</strong> No finiša augstuma atņem starta augstumu. To pašu iegūsi, no D+ atņemot D−.</li>
+        <li><strong>Aprēķini augstuma izmaiņu no starta līdz finišam.</strong> No finiša augstuma atņem starta augstumu. Ja finišs ir augstāk par startu, rezultāts ir pozitīvs. Ja zemāk, tas ir negatīvs. Ja abi ir vienā augstumā, rezultāts ir 0.
+          <div>Δh = h(4) − h(0) = D+ − D−.</div></li>
         <li><strong>Aprēķini vidējo slīpumu.</strong> Izmanto tikai attālumu no starta līdz virsotnei. Reizini kilometrus ar 1000, lai abi lielumi būtu metros. Iegūto attiecību reizini ar 100, lai izteiktu to procentos.
           <div id="hill-slope-rule"></div>
         </li>
@@ -113,7 +114,11 @@
     <label>Virsotnes augstums (m) <input data-answer inputmode="decimal" maxlength="32"></label>
     <label>Kopējais kāpums D+ (m) <input data-answer inputmode="decimal" maxlength="32"></label>
     <label>Kopējais kritums D− (m) <input data-answer inputmode="decimal" maxlength="32"></label>
-    <label>Finišs mīnus starts (m) <input data-answer inputmode="decimal" maxlength="32"></label>
+    <label>
+      <span id="hill-net-label">Augstuma izmaiņa no starta līdz finišam (m)</span>
+      <small id="hill-net-help">No finiša augstuma atņem starta augstumu. Ja finišs ir augstāk, ievadi pozitīvu skaitli, ja zemāk – negatīvu. Ja abi ir vienā augstumā, ievadi 0.</small>
+      <input data-answer inputmode="decimal" maxlength="32" aria-labelledby="hill-net-label">
+    </label>
     <label>Vidējais augšupceļa slīpums (%) <input data-answer inputmode="decimal" maxlength="32"></label>
     <button class="primary-action" type="submit">Pārbaudīt</button>
   </form>

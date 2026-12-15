@@ -70,6 +70,10 @@ function checkProfiles() {
     const steps=[...panel.querySelectorAll('#hill-worked li')];
     check(steps.length===6 && steps.every((step,i)=>step.textContent.includes('= '+n(expected[i])+[' km',' m',' m',' m',' m',' %'][i])),'steps');
     check(steps[1].textContent.includes('= '+finish+' m'),'finish');
+    const netLabel='Augstuma izmaiņa no starta līdz finišam';
+    check(get('#hill-net-label').textContent===netLabel+' (m)' &&
+      get('#hill-hint li:nth-child(5)').textContent.includes('Δh = h(4) − h(0)') &&
+      steps[4].textContent.includes(netLabel),'height change wording');
     get('#hill-show-solution').click();
     check(+slider.value===q,'summit slider');
     geometry(row);
@@ -103,6 +107,7 @@ function checkProfiles() {
     check(get('#hill-why').textContent.includes(net<0?'zemāk':net>0?'augstāk':'tikpat augstu'),'finish sign');
     const reading=get('#hill-reading');
     check(reading.textContent.includes('D+ = '+n(up)+' m, D− = '+n(down)+' m') && !reading.textContent.includes('Δh'),'ascent/descent');
+    check(reading.textContent.includes(netLabel+'\n'+finish+' − 300 = '+signed(net)+' m.'),'signed finish minus start');
     get('#hill-toggle-change').click();
     check(reading.textContent.includes('Δh = h(4) − h(0) = '+signed(net)+' m'),'change label');
     geometry(row);
@@ -165,7 +170,7 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
           await height.fill(String(h));
           if (h===4*c) {
             assert.equal(await reading.innerText(),'Abu pauguru profili sakrīt. Kā tu to vari matemātiski pierādīt?');
-            assert.doesNotMatch(await l('#hill-preview').ariaSnapshot(),/D\+ =|Vidējais slīpums|Finišs mīnus|Virsotne ir pie/);
+            assert.doesNotMatch(await l('#hill-preview').ariaSnapshot(),/D\+ =|Vidējais slīpums|Augstuma izmaiņa no starta|Virsotne ir pie/);
             assert.ok(await change.isHidden());
             if (c===20) await capture('match','#hill-preview');
           } else assert.match(await reading.innerText(),/Cits paugurs g\(x\)/);
@@ -282,6 +287,11 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       assert.deepEqual(await fields.evaluateAll(nodes=>nodes.map(el=>el.value)),['1,5','309','25','25','-16','0,6']);
       assert.equal(await status.innerText(),'');
       await fields.nth(2).fill('9');
+      await fields.nth(4).fill('+16');
+      await submit();
+      assert.equal(await fields.nth(4).getAttribute('aria-describedby'),'hill-feedback hill-net-help');
+      await fields.nth(4).fill('-16');
+      assert.equal(await fields.nth(4).getAttribute('aria-describedby'),'hill-net-help');
       await submit();
       assert.equal(await status.innerText(),'Pareizi!');
       assert.equal(await l('#hill-why').innerText(),'Matīss uzkāpa 9 m un pēc tam noskrēja 25 m lejup. 9 − 25 = −16 m. Tāpēc finišs ir 16 m zemāk par startu.');
@@ -322,6 +332,8 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       assert.equal(await status.innerText(),'Pareizi!');
       await page.locator('#show-answer-only').click();
       assert.ok(await l('#hill-help').isHidden());
+      assert.ok(await l('#hill-net-help').isHidden());
+      assert.equal(await fields.nth(4).getAttribute('aria-describedby'),null);
       assert.ok(await l('[data-finish]').isHidden());
       assert.ok(await change.isHidden());
       assert.ok(await reading.isHidden());
