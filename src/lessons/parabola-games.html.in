@@ -11,7 +11,7 @@
   </svg>
   <form id="guess-form" novalidate>
     <label for="guess-formula">Tava formula</label>
-    <input id="guess-formula" maxlength="160" placeholder="y = …" autocomplete="off" required>
+    <input id="guess-formula" aria-describedby="guess-result" maxlength="160" placeholder="y = …" autocomplete="off" required>
     <button class="primary-action">Pārbaudīt</button>
     <button type="button" class="coefficient-reset" id="guess-next">Nākamais grafiks</button>
   </form>

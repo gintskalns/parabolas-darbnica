@@ -313,17 +313,17 @@ const polynomialExercise = (() => {
    'Pārbaudi katru doto skaitli r. Ja f(r) = 0, tas der.';
   example.querySelector('p').textContent = behavior ?
     'Cita funkcija ir g(x) = x² − 25 = (x − 5)(x + 5). Pie saknes 5 iegūst g(4,9) = −0,99 un g(5,1) = 1,01. Zīme mainās.' :
-   'Ja g(x) = x³ − 2x − 4, tad g(2) = 8 − 4 − 4 = 0. Tātad 2 ir sakne.';
+   'Ja g(x) = x³ − 2x − 21, tad g(3) = 27 − 6 − 21 = 0. Tātad 3 ir sakne.';
   function discussion(title,text) {
    const d = document.createElement('details'), summary = document.createElement('summary');
    summary.textContent = title;
    d.append(summary,text);
    classroom.append(d);
   }
-  discussion(behavior ? 'Vai −f maina šķērsošanu? Salīdzini x² − 1 un (x² − 1)².' :
-    'Ja f(x) = −x³ + 4x un doti −2, −1, 1, 2, kura sakne sarakstā nav dota?',
-    behavior ? 'Pie ±1 pirmais grafiks šķērso asi, otrais abās vietās pieskaras. Reizinot ar −1, abas zīmes apmainās, bet secinājums saglabājas.' :
-    'Sarakstā der −2 un 2. Pie −1 iegūst −3. Trūkst 0, jo f(0) = 0. Vērtē tikai dotos kandidātus.');
+  discussion(behavior ? 'Vai −f maina šķērsošanu? Salīdzini x² − 16 un (x² − 16)².' :
+    'Ja g(x) = (x − 3)(x − 4)(x − 5) un doti 3, 5, 6, kura sakne sarakstā nav dota?',
+    behavior ? 'Pie ±4 pirmais grafiks šķērso asi, otrais abās vietās pieskaras. Reizinot ar −1, abas zīmes apmainās, bet secinājums saglabājas.' :
+    'Sarakstā der 3 un 5. Pie 6 iegūst 6. Trūkst 4, jo g(4) = 0. Vērtē tikai dotos kandidātus.');
   discussion('Parādīt aprēķinu pa soļiem',behavior ? behaviorSteps(task) : rootSteps(task));
   classroom.lastElementChild.dataset.solution = '';
   if (!['correct','incorrect'].includes(status)) return;
@@ -481,7 +481,7 @@ const polynomialExercise = (() => {
      'Pārbaudi punktu ('+xText+'; '+exampleNumber(y)+') grafikā.'];
   const guide = guideBefore(document.getElementById('poly-value-form'),prompt,
     mode==='practice'?symbols:null,mode==='practice'?calculation:null,
-    mode==='practice' && (!candidates || pair) ? 'Citai funkcijai g(x) = (x − 5)² ir g(4) = 1 un g(5) = 0. Sakne 5 ir divkārša.' : null);
+    mode==='practice' && (!candidates || pair) ? 'Citai funkcijai g(x) = (x − 5)² ir g(−2) = 49. Sakne 5 ir divkārša.' : null);
   const nextSkill = polynomialSkills[polynomialSkills.findIndex(skill => skill.exercise === type.value) + 1];
   nextLink.hidden = mode !== 'practice' || status !== 'correct' || !nextSkill;
   if (!nextLink.hidden) {
@@ -502,7 +502,7 @@ const polynomialExercise = (() => {
    toggle.className='work-button';
    toggle.textContent=preview?'Paslēpt grafiku':'Aplūkot grafiku';
    toggle.addEventListener('click',()=>{
-    if (!preview && !confirmSolution()) return;
+    if (!preview && !confirmSolution(['polynomial',current,'graph'])) return;
     render(!preview);
     document.querySelector('#poly-value-form').previousElementSibling.querySelector('button').focus();
    });
@@ -658,15 +658,15 @@ const polynomialExercise = (() => {
   }
  });
  answer.addEventListener('input', () => edit(answer.value));
- choices.addEventListener('change', () => {
+ choices.addEventListener('input', () => {
   edit(Array.from(choices.querySelectorAll('input:checked'), box => box.value).join('; '));
  });
- predictions.addEventListener('change', () => {
+ predictions.addEventListener('input', () => {
   const groups = predictions.querySelectorAll('fieldset');
   edit(Array.from(groups,group => group.querySelector('input:checked')?.value || '').join(';'));
   graph.style.display = 'none';
  });
- polynomialMultiplicity.controls.addEventListener('change', () => {
+ polynomialMultiplicity.controls.addEventListener('input', () => {
   edit(polynomialMultiplicity.read());
   graph.style.display = 'none';
   document.getElementById('poly-pair-key').hidden = true;
@@ -692,7 +692,8 @@ const polynomialExercise = (() => {
   saveButton.disabled = true;
   saveStatus.textContent = '';
   nextLink.hidden = true;
-  feedback.textContent = worked.textContent = '';
+  editFeedback(feedback);
+  worked.textContent = '';
   points.replaceChildren();
   if (!historyAttempt) save();
  }

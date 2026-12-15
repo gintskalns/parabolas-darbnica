@@ -24,6 +24,13 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
       page.setDefaultTimeout(4500);
       t.after(()=>page.close());
       const errors=[],network=[];
+      // A confirmed solution can reopen without leaving an unused listener behind.
+      let confirmations=0;
+      page.on('dialog',dialog=>{
+        assert.match(dialog.message(),/Šajā skatā/);
+        confirmations++;
+        return dialog.accept();
+      });
       page.on('pageerror',e=>errors.push(e.message));
       page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
       await page.goto(url.href);
@@ -49,6 +56,7 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
         ['x²=2x+3',[-1,3],[1,-4],16,['x = (2 ± 4)/2','(−1)² = 1, labā puse 2·(−1) + 3 = 1','3² = 9, labā puse 2·3 + 3 = 9']],
         ['2x²−3x+1=0',[0.5,1],[0.75,-0.125],1,['x = (3 ± 1)/4','2·(0,5)² − 3·(0,5) + 1 = 0','x₁ = 0,5, x₂ = 1']],
       ]){
+        const before=confirmations;
         await solve(expr);
         assert.ok(await panel.isVisible(),expr);
         assert.equal(await page.locator('#svg-title').textContent(),'Starpības grafiks');
@@ -65,20 +73,22 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
             axes:[...svg.querySelectorAll('#scales text')].map(el=>el.textContent).filter(v=>v==='x'||v==='y')};
         },{roots,vertex});
         assert.deepEqual(reading,{markers:true,vertex:true,onCurve:true,axes:['x','y']});
-        if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
         await solution.locator('summary').press('Enter');
+        assert.equal(confirmations,before+1);
         const steps=await page.locator('#equation-steps').innerText();
         for(const str of ['D = b² − 4ac',' = '+D,'x = (−b ± √D)',...checks])assert.ok(steps.includes(str),expr+' missing '+str+' in '+steps);
-        if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
         await solution.locator('summary').press('Enter');
         assert.equal(await solution.getAttribute('open'),null);
+        await solution.locator('summary').press('Enter');
+        assert.equal(await solution.getAttribute('open'),'');
+        assert.equal(confirmations,before+1);
+        await solution.locator('summary').press('Enter');
         if(expr==='x²=4'){
           assert.equal(await grade('roots','2; −2'),'Pareizi!');
           assert.match(await grade('roots','2'),/Viena sakne/);
         }
         if(expr==='x²=2x+3' && process.env.EQUATION_SCREENSHOTS && theme===(width===375?'dark':'light')){
           await grade('roots','−1; 3');
-          if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
           await solution.locator('summary').click();
           await panel.scrollIntoViewIfNeeded();
           await page.screenshot({fullPage:width===375,path:path.join(process.env.EQUATION_SCREENSHOTS,'sp1-equation-'+width+'.png')});

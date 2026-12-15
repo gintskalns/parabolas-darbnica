@@ -50,12 +50,21 @@ test('Existing decimal notation in the point, vertex and discriminant fields', (
   assert.equal(assessDiscriminant(two, '1,0', '2').message, 'Pareizi!');
 });
 
-test('A comma between two answers suggests the student’s own semicolon list', () => {
+test('Only show a numeric example when both values differ from every root', () => {
+  for (const pair of ['1; 2','2; 1','1,0; 2,00','1; 5','2/2; 5','x₁; x₂']) {
+    assert.equal(context.safeRootExample(two.roots,pair),'x₁; x₂');
+  }
+  assert.equal(context.safeRootExample(two.roots,'3; 5'),'3; 5');
+  assert.equal(context.safeRootExample(exercise([1,-8,15]).roots,'3; 5'),'x₁; x₂');
+  for (const answer of ['1; 2','2; 1','1,0; 2,00']) assert.equal(check(answer).status,'correct');
+});
+
+test('A comma between two answers suggests a safe semicolon list', () => {
   for (const task of [two, exercise([1, -4, 3])]) {
     for (const answer of ['1,2', '1, 2']) {
       const result = check(answer, task);
       assert.equal(result.status, 'invalid');
-      assert.equal(result.hint, 'Šķiet, ka ievadīji divas saknes. Atdali tās ar semikolu, piemēram: 1; 2.');
+      assert.equal(result.hint, 'Šķiet, ka ievadīji divas saknes. Atdali tās ar semikolu, piemēram: x₁; x₂.');
     }
   }
   assert.match(check('−4, 7').hint, /−4; 7\.$/);

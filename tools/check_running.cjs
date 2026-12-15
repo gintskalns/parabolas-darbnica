@@ -341,11 +341,33 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   await fields.last().press('Enter');
   assert.equal(await climb.locator('[data-feedback]').innerText(),'Pareizi!');
   const clock=climb.locator('[data-clock]');
-  await clock.fill('10:38:24');await clock.press('Enter');
-  assert.match(await climb.locator('[data-clock-feedback]').innerText(),/Pieskaiti starta laiku/);
-  await clock.fill('17:38:24');await clock.press('Enter');
-  assert.match(await climb.locator('[data-clock-feedback]').innerText(),/Pareizi!.*638,4 min.*17:38:24.*01:08:24/);
+  const message = climb.locator('[data-clock-feedback]');
+  const edited = 'Atbilde mainīta. Pārbaudi vēlreiz.';
+  assert.equal(await message.innerText(),'Atbilde vēl nav pārbaudīta.');
+  for (const [raw,expected] of [
+    ['','Ievadi ierašanās laiku.'],['   ','Ievadi ierašanās laiku.'],
+    ['17:61:00','Ievadi laiku formātā hh:mm:ss.'],
+    ['10:38:24','Pārbaudi, vai skrējiena ilgumam pieskaitīji starta laiku.'],
+    ['17:38:40','Atceries, ka minūtes decimāldaļa jāreizina ar 60.'],
+    ['17:38:24','Pareizi!']
+  ]) {
+    await clock.fill(raw);
+    if (raw) assert.equal(await message.innerText(),edited);
+    await clock.press('Enter');
+    assert.equal(await message.innerText(),expected);
+    assert.equal(await climb.locator('[data-feedback]').innerText(),'Pareizi!');
+  }
+  const calculationText = climb.locator('[data-clock-worked]');
+  assert.match(await calculationText.innerText(),/638,4 min.*17:38:24.*01:08:24/);
+  await clock.press('Backspace');
+  assert.equal(await message.innerText(),edited);
+  assert.ok(await calculationText.isHidden());
   assert.equal(await climb.locator('[data-feedback]').innerText(),'Pareizi!');
+  await clock.fill('17:38:24');
+  await clock.press('Enter');
+  await fields.last().fill('5:01');
+  assert.equal(await climb.locator('[data-feedback]').innerText(),edited);
+  assert.equal(await message.innerText(),'Pareizi!');
   assert.deepEqual(errors,[]);
 });
 

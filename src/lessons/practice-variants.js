@@ -65,8 +65,14 @@ function lessonPrompt(text) {
   return box;
 }
 // The browser restores focus when the student cancels.
-function confirmSolution() {
-  return window.confirm('Šajā skatā būs redzams risinājums. Vai vēlies to atvērt? Izvēlies «Atcelt», lai turpinātu patstāvīgi.');
+// Scope confirmations to this page session. Never store learner input or cancelled requests.
+const confirmedSolutions = new Set();
+function confirmSolution(identity) {
+  const key = JSON.stringify(identity);
+  if (confirmedSolutions.has(key)) return true;
+  if (!window.confirm('Šajā skatā būs redzams risinājums. Vai vēlies to atvērt? Izvēlies «Atcelt», lai turpinātu patstāvīgi.')) return false;
+  confirmedSolutions.add(key);
+  return true;
 }
 function lessonHelp(host, rule, example, question, reason, solution, symbols) {
   const help = lessonSection('Špikeris',rule);
@@ -79,7 +85,27 @@ function lessonHelp(host, rule, example, question, reason, solution, symbols) {
 }
 document.addEventListener('click',event=>{
   const summary = event.target.closest('details[data-solution] > summary');
-  if (summary && !summary.parentElement.open && !confirmSolution()) event.preventDefault();
+  if (!summary || summary.parentElement.open) return;
+  const section = summary.parentElement;
+  const owner = section.parentElement.closest('[id]');
+  // Identify the task by its givens, never by an edited answer, button label or graph position.
+  const lesson = section.closest('.lesson-guide,.life-variant,dialog,#poly-practice');
+  let variant = lesson?.querySelector('.lesson-prompt')?.textContent;
+  if (section.closest('#practice-view') && activeWork()) variant = taskData(activeWork());
+  if (section.closest('#poly-practice')) variant = [document.getElementById('poly-type').value,
+    document.querySelector('#poly-value-form').previousElementSibling.querySelector('.lesson-prompt')?.textContent];
+  if (section.closest('#intersection-card')) variant = document.getElementById('intersection-equations').textContent;
+  if (section.closest('#sketch-lesson')) variant = document.getElementById('sketch-desc-A').textContent;
+  if (section.closest('#basket-lesson')) variant = document.getElementById('basket-target').textContent;
+  if (section.closest('#guess-lesson')) variant = document.querySelector('#guess-lesson svg').getAttribute('aria-label');
+  if (section.closest('#equation-panel')) variant = activeEquation?.original;
+  if (section.closest('#shift-lesson')) variant = document.getElementById('shift-example').value;
+  if (section.closest('#rational-life')) variant = document.getElementById('rational-story').value;
+  const key = [owner?.id,section.id || summary.textContent,variant];
+  if (!confirmSolution(key)) {
+    event.preventDefault();
+    summary.focus({preventScroll:true});
+  }
 },true);
 
 function inspectPoint(dot, label, action) {

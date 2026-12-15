@@ -31,7 +31,7 @@ function renderCrossing(checked = false, preview = false, keepFeedback = false) 
   view.className='work-button';
   view.textContent=preview?'Paslēpt grafiku un aprēķinu':'Aplūkot grafiku un aprēķinu';
   view.addEventListener('click',()=>{
-   if (!preview && !confirmSolution()) return;
+   if (!preview && !confirmSolution(['crossing',practiceIntercept])) return;
    renderCrossing(false,!preview,true);
    crossingSteps.open=!preview;
    crossingGuess.focus();
@@ -88,11 +88,14 @@ function setCrossingMode(mode) {
  document.getElementById('intersection-slider-row').hidden = practice;
  crossingGuess.value = '';
  document.getElementById('intersection-answer').hidden = practice;
- document.getElementById('intersection-result').textContent = '';
+ renderAnswerFeedback(document.getElementById('intersection-result'),'idle');
 }
 crossingCard.addEventListener('toggle', () => { if (crossingCard.open && !crossingCard.querySelector('.lesson-guide')) renderCrossing(); });
 crossingSlider.addEventListener('input', event => { event.stopPropagation(); renderCrossing(); });
-crossingGuess.addEventListener('change', () => { crossingSteps.open=false; renderCrossing(); });
+crossingGuess.addEventListener('input', () => {
+ crossingSteps.open=false;
+ editFeedback(document.getElementById('intersection-result'),()=>renderCrossing());
+});
 crossingQuestion.addEventListener('submit', event => {
  event.preventDefault();
  if (!crossingGuess.value) {
@@ -100,7 +103,7 @@ crossingQuestion.addEventListener('submit', event => {
   return;
  }
  const expected = lineIntersections(practiceIntercept).points.length;
- if (Number(crossingGuess.value)!==expected && !confirmSolution()) {
+ if (Number(crossingGuess.value)!==expected && !confirmSolution(['crossing',practiceIntercept])) {
   renderAnswerFeedback(document.getElementById('intersection-result'),'incorrect','Pārbaudi diskriminanta zīmi. Izvēlies vēlreiz vai atver aprēķinu.');
   return;
  }

@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s4Ms5KK8XWycVgjWs/JhEG5R1UoAHxPJhdel9jQOIig='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/rBERfxH7QZGUEd0hIBzIhq6EoK33jtq+KXj9tXwSt8='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Matricu darbnīca · 2×2 reizināšana</title>
@@ -444,10 +444,14 @@
     for (const [index, input] of inputs.entries()) {
       input.addEventListener('focus', () => selectCell(index));
       input.addEventListener('input', () => {
-        if (feedback.childElementCount) {
-          clearFeedback();
-          inputs.forEach(clearCellFeedback);
-        }
+        if (!input.dataset.state) return;
+        // Only this cell and the total depend on the edited value.
+        clearCellFeedback(input);
+        document.getElementById(input.id + '-issue')?.remove();
+        const issues = feedback.querySelector('ul');
+        clearFeedback();
+        feedback.append('Atbilde mainīta. Pārbaudi vēlreiz.');
+        if (issues?.childElementCount) feedback.append(issues);
       });
     }
 

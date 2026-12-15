@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {workshopBrowser} = require('./workshop_browser.cjs');
+// Use the same Chromium process for the wider edit and retry matrix.
+require('./answer_edit_cases.cjs');
 
 const workshop = new URL(process.env.WORKSHOP_URL || pathToFileURL(path.resolve(__dirname, '../index.html')));
 workshop.searchParams.set('analytics','off');
@@ -124,7 +126,12 @@ for (const width of [375,1200]) for (const colorScheme of ['light','dark']) {
     await submit.click(); await verify(panel,'incorrect',retry);
     assert.match(await panel.innerText(),/Pareizi: 3 no 4/);
     assert.match(await panel.locator('li').innerText(),/c₂₂/);
-    await cells.nth(3).fill('3'); await submit.click(); await verify(panel,'correct','Pareizi!');
+    await cells.nth(3).fill('3');
+    assert.equal(await panel.innerText(),'Atbilde mainīta. Pārbaudi vēlreiz.');
+    assert.deepEqual(await cells.evaluateAll(list=>list.map(c=>c.dataset.state)),['right','right','right',undefined]);
+    assert.equal(await cells.nth(3).getAttribute('aria-invalid'),null);
+    assert.equal(await cells.nth(3).getAttribute('aria-describedby'),null);
+    await submit.click(); await verify(panel,'correct','Pareizi!');
     await page.getByRole('button',{name:'Sākt no jauna'}).click();
     assert.equal(await panel.textContent(),'');
   });

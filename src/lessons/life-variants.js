@@ -30,9 +30,9 @@ function trainExample() {
     question:'Vilcienam jānobrauc '+s+' km tieši '+duration+' laikā. Kāds vidējais ātrums vajadzīgs?',
     relation:'x ir vidējais ātrums v, y ir laiks t. Ceļš s = '+s+' km, t = s/v. Pie v = 0 laiks nav definēts.',
     rule:convert+' Atrodi laiku uz y ass, virzies līdz līknei, tad lejup uz x asi.',
-    example:'Ja 84 km veic 1 h 12 min, tad t = 1 + 12/60 = 1,2 h un v = 84 ÷ 1,2 = 70 km/h.',
+    example:'Ja 66 km veic 1 h 12 min, tad t = 1 + 12/60 = 1,2 h un v = 66 ÷ 1,2 = 55 km/h.',
     questionClass:'Paslēp parakstus. Kā nolasīsi abu punktu ātrumu un laiku?',
-    reason:'Pie '+comparison+' km/h vajag '+exampleNumber(s/comparison)+' h. Pie '+v+' km/h vajag '+time+' h. Piemēram, 150 km divās stundās nozīmē 75 km/h.',
+    reason:'Pie '+comparison+' km/h vajag '+exampleNumber(s/comparison)+' h. Pie '+v+' km/h vajag '+time+' h.',
     steps:[convert+' Kopā '+duration+' = '+time+' h.',
       'No ceļa s = v · t atrodi ātrumu. Abas puses drīkst dalīt ar laiku, jo t > 0.',
       'Nepieciešamais ātrums ir '+s+' ÷ '+time+' = '+v+' km/h.',
@@ -84,8 +84,8 @@ function capacityExample(id,row=lifeStream(id).current()) {
       'Pie 5 dm ar vienu gareno trauku un 2 L pudeli iegūst 125 + 5 + 2 = 132 L.',
     questionClass:box ? 'Kāpēc trīskārša šķautne dod 27 reizes lielāku tilpumu?' :
       'Kā mainīsies kopējais tilpums, ja pie x = 3 dm pievienosim vēl vienu gareno trauku? Kas notiks, palielinot pudeles tilpumu par 1 L?',
-    reason:box ? 'Trīs izmēri katrs pieaug 3 reizes. 3 × 3 × 3 = 27. Pie 2, 3 un 4 dm tilpumi ir 8, 27 un 64 L.' :
-      'Četri trauki: 27 + 3 + 3 + 1 = 34 L. Trīs trauki: x³ + x + 1 dod 31 L. Ar otro gareno trauku un 2 L pudeli x³ + 2x + 2 dod 35 L.'};
+    reason:box ? 'Trīs izmēri katrs pieaug 3 reizes. 3 × 3 × 3 = 27. Piemēram, pie 9 dm tilpums ir 729 L.' :
+      'Katrs papildu trauks ar šķērsgriezuma laukumu 1 dm² palielina ietilpību par x litriem. Pudele dod vēl vienu litru.'};
 }
 
 // Only compare quantities in the same unit, after testing the actual target.
@@ -119,12 +119,14 @@ function preparePrediction(card,model) {
   field.maxLength = 128;
   field.autocomplete = 'off';
   feedback.setAttribute('role','status');
+  feedback.id = model.id+'-prediction-feedback';
+  field.setAttribute('aria-describedby',feedback.id);
   label.append('Mana atbilde ('+(model.unit || 'km/h')+') ',field);
   const check = document.createElement('button'), next = document.createElement('button');
   check.type = next.type = 'button';
   check.textContent = 'Pārbaudīt atbildi';
   next.textContent = 'Jauns uzdevums';
-  field.addEventListener('input',()=>{renderAnswerFeedback(feedback,'idle');});
+  field.addEventListener('input',()=>editFeedback(feedback));
   field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check.click();}});
   check.addEventListener('click',()=>{
     const [status,detail] = checkPrediction(model,field.value);
@@ -141,7 +143,7 @@ function preparePrediction(card,model) {
     if (!card.querySelector('figure').hidden) showExample(card,true);
   }
   button.addEventListener('click',()=>{
-    if (!confirmSolution()) return;
+    if (!confirmSolution([model.id,model.question,'graph'])) return;
     reveal();
     if (card.querySelector('figure').hidden) showExample(card,true);
     field.focus();

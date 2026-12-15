@@ -41,7 +41,7 @@ function explainPrinterRates([first,together],help) {
   // Use the same stacked fractions as the rational-function reference card.
   const formula = (id,...parts)=>help.querySelector('#printer-'+id).append(domainFormula(...parts));
   formula('equation',[1,first],'+',[1,'x'],'=',[1,together]);
-  formula('example-rate',[1,3],'−',[1,12],'=',[3,12],'=',[1,4]);
+  formula('example-rate',[1,7],'−',[1,14],'=',[2,14],'−',[1,14],'=',[1,14]);
   formula('difference',[1,'x'],'=',[1,together],'−',[1,first]);
   for (const time of [together,first]) {
     const multiplier = common/time;
@@ -104,7 +104,7 @@ function setupPrinterPreview(row,help) {
   slider.addEventListener('input',()=>select(slider.valueAsNumber));
   reveal.addEventListener('click',()=>{
     if (slider.valueAsNumber===answer) select(start);
-    else if (confirmSolution()) select(answer);
+    else if (confirmSolution(['printer',row,'graph'])) select(answer);
   });
   select(start);
 }
@@ -141,7 +141,7 @@ function drawPrinterPractice(row) {
 
 function showPrinterLimit(choice,checked,[a]=storyPools.printer[0]) {
   const feedback = document.getElementById('printer-limit-feedback');
-  if (!choice) { feedback.textContent = ''; return; }
+  if (!choice) { renderAnswerFeedback(feedback,'idle'); return; }
   const status = choice === 'no' ? 'correct' : 'incorrect';
   renderAnswerFeedback(feedback, status);
   if (practiceMode === 'practice') feedback.append(' ', choice === 'no'

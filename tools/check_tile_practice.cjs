@@ -66,7 +66,7 @@ for (const width of [375,1200]) {
     assert.equal(await choice.inputValue(),'');
     for (const answer of ['yes','no']) {
       await choice.selectOption(answer);
-      assert.equal(await verdict.innerText(),'');
+      assert.equal(await verdict.innerText(),answer==='yes'?'':'Atbilde mainīta. Pārbaudi vēlreiz.');
       await check.click();
       const message = await verdict.innerText();
       if (answer === 'yes') {

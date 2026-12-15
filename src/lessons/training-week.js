@@ -132,7 +132,7 @@ function bindTrainingWeek() {
     graphButton.className='work-button';
     graphButton.textContent='Aplūkot nedēļas grafiku';
     graphButton.addEventListener('click',()=>{
-      if (!confirmSolution()) return;
+      if (!confirmSolution(['week',week.id,'graph'])) return;
       practicePlotVisible=true;
       figure.hidden=false;
       figure.scrollIntoView({block:'nearest'});
@@ -216,7 +216,7 @@ function bindTrainingWeek() {
   }
   form.addEventListener('input',()=>{
     updateDraft({answer:JSON.stringify(fields.map(f=>f.value)),status:'idle'});
-    render(activeWork());
+    editFeedback(feedback,()=>render(activeWork()));
   });
   form.addEventListener('submit',event=>{
     event.preventDefault();

@@ -128,7 +128,7 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
   }
   input.addEventListener('input', () => {
     updateDraft({answer:input.value,status:'idle',...blankLimit});
-    render(activeWork());
+    editFeedback(part('feedback'),()=>render(activeWork()));
   });
   input.form.addEventListener('submit', event => {
     event.preventDefault();
@@ -136,9 +136,14 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     render(activeWork());
     learningAnalytics?.action('check-answer');
   });
-  limit?.addEventListener(numericLimit ? 'input' : 'change', () => {
+  limit?.addEventListener('invalid', event=>{
+    event.preventDefault();
+    renderAnswerFeedback(part('limit-feedback'),'empty','Izvēlies papildatbildi.');
+    limit.focus();
+  });
+  limit?.addEventListener('input', () => {
     updateDraft(numericLimit ? {limitAnswer:limit.value,limitChecked:false} : blankLimit);
-    showLimit('',false);
+    editFeedback(part('limit-feedback'),()=>showLimit('',false));
     saveStatus.textContent = '';
   });
   limit?.form.addEventListener('submit', event => {

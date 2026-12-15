@@ -72,7 +72,7 @@ function closeRationalFigure() {
 
 function hideRationalResult() {
  closeRationalFigure();
- document.getElementById('rational-verdict').textContent = '';
+ renderAnswerFeedback(document.getElementById('rational-verdict'),'idle');
 }
 
 function askRationalQuestion() {
@@ -96,7 +96,7 @@ function askRationalQuestion() {
  preview.addEventListener('click',()=>{
   if (!rationalFigure.hidden) {
    closeRationalFigure();
-  } else if (confirmSolution()) {
+  } else if (confirmSolution(['rational',rationalStory.value,'graph'])) {
    displayRationalStory(story);
 
   }
@@ -137,21 +137,27 @@ function drawRationalStory(story, graphId = 'rational-life') {
 }
 
 rationalStory.addEventListener('change', askRationalQuestion);
-rationalPrediction.addEventListener('change', hideRationalResult);
+const rationalVerdict = document.getElementById('rational-verdict');
+rationalPrediction.addEventListener('invalid',event=>{
+ event.preventDefault();
+ renderAnswerFeedback(rationalVerdict,'empty','Izvēlies paredzējumu.');
+ rationalPrediction.focus();
+});
+rationalPrediction.addEventListener('input',()=>editFeedback(rationalVerdict,hideRationalResult));
 rationalLifeCard.querySelector('form').addEventListener('submit', event => {
  event.preventDefault();
  const story = rationalStories[rationalStory.value];
  const retryHint = story.retryHints?.[rationalPrediction.value];
  if (retryHint) {
   hideRationalResult();
-  document.getElementById('rational-verdict').textContent = retryHint;
+  renderAnswerFeedback(rationalVerdict,'incorrect',retryHint,false);
   return;
  }
 
- document.getElementById('rational-verdict').textContent = rationalPrediction.value === story.answer
-  ? 'Pareizi!' : 'Paredzējums nesakrīt ar aprēķinu.';
- if (rationalPrediction.value !== story.answer && !confirmSolution()) {
-  document.getElementById('rational-verdict').textContent += rationalStory.value==='trip'
+ const correct = rationalPrediction.value === story.answer;
+ renderAnswerFeedback(rationalVerdict,correct?'correct':'incorrect',correct?'Pareizi!':'Paredzējums nesakrīt ar aprēķinu.',false);
+ if (rationalPrediction.value !== story.answer && !confirmSolution(['rational',rationalStory.value,'graph'])) {
+  rationalVerdict.textContent += rationalStory.value==='trip'
     ? ' Vai arī biļetes cena mainās, ja brauc divreiz vairāk skolēnu?'
     : ' Kas notiek ar rindu skaitu un plākšņu skaitu katrā rindā?';
   return;
