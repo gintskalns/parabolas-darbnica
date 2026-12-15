@@ -78,7 +78,7 @@ function checkProfiles() {
       get('[data-curve] path').getAttribute('stroke-dasharray')==='7 5','target distinction');
     const height=get('#hill-height');
     let scale;
-    for (const h of [20,100]) {
+    for (let h=20;h<=100;h+=10) {
       height.value=h;
       height.dispatchEvent(new Event('input'));
       const current=geometry([2,h/4],row);
@@ -86,6 +86,35 @@ function checkProfiles() {
       scale=current;
     }
     check(!get('[data-feedback]').textContent && !get('[data-answer]').value,'exploration graded');
+    // Grade all profiles and compare the actual labels with independent
+    // elevations, including the two uphill distances and the raised route.
+    const fields = panel.querySelectorAll('[data-answer]');
+    fields.forEach((field,i)=>{ field.value=n(expected[i]); field.dispatchEvent(new Event('input')); });
+    get('form').requestSubmit();
+    check(get('[data-feedback]').textContent==='Pareizi!' && !get('[data-finish]').hidden,'grade');
+    const up=peak-300, down=peak-finish, net=finish-300;
+    const signed=v=>(v>0?'+':'')+n(v);
+    const dir=(q,start,end)=>[n(start)+' → '+n(end)+' m',n(q)+' km, '+n(peak)+' m',n(peak-start)+' m',n(peak-end)+' m',
+      signed(end-start)+' m',n(peak-start)+' ÷ '+q*1000+' × 100 = '+n(100*(peak-start)/(q*1000))+' %'];
+    const forward=dir(q,300,finish), reverse=dir(4-q,finish,300);
+    const rows=[...panel.querySelectorAll('#hill-directions tbody tr')];
+    check(rows.length===6 && rows.every((tr,i)=>tr.cells[1].textContent===forward[i] && tr.cells[2].textContent===reverse[i]),'directions');
+    check(get('#hill-raised').textContent.includes('400 m, '+n(peak+100)+' m, '+n(finish+100)+' m'),'raised');
+    check(get('#hill-why').textContent.includes(net<0?'zemāk':net>0?'augstāk':'tikpat augstu'),'finish sign');
+    const reading=get('#hill-reading');
+    check(reading.textContent.includes('D+ = '+n(up)+' m, D− = '+n(down)+' m') && !reading.textContent.includes('Δh'),'ascent/descent');
+    get('#hill-toggle-change').click();
+    check(reading.textContent.includes('Δh = h(4) − h(0) = '+signed(net)+' m'),'change label');
+    geometry(row);
+    const [start,summit,end]=panel.querySelectorAll('[data-curve] circle');
+    const lines=get('#hill-change').children;
+    check(lines.length===(net?5:2) && +lines[0].getAttribute('y1')===+start.getAttribute('cy') &&
+      +lines[1].getAttribute('y2')===+end.getAttribute('cy'),'true change scale');
+    if (net>0) {
+      const marker=+lines[2].getAttribute('x1');
+      check(marker>+summit.getAttribute('cx')+8 && marker<+end.getAttribute('cx')-8,'clear of points');
+    }
+    check(document.documentElement.scrollWidth<=innerWidth,'page overflow');
   }
   return storyPools.hill.length;
 }
@@ -109,10 +138,58 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       const fill=async values=>{for(const [i,v] of values.entries()) await fields.nth(i).fill(v);};
       const submit=()=>fields.last().press('Enter');
       const capture=async (name,selector)=>{
-        if (process.env.HILL_CAPTURES && width!==768)
+        if (process.env.HILL_CAPTURES)
           await l(selector).screenshot({path:resolve(process.env.HILL_CAPTURES,name+'-'+width+'-'+colorScheme+'.png')});
       };
       assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme);
+      const reading=l('#hill-reading'), height=l('#hill-height'), change=l('#hill-toggle-change');
+      const values=()=>fields.evaluateAll(nodes=>nodes.map(el=>el.value));
+      const snapshot=()=>page.evaluate(()=>JSON.stringify([activeWork(),Object.entries(localStorage)]));
+      const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      const graph=l('#hill-show-solution'), compare=l('#hill-compare');
+      assert.deepEqual(await page.evaluate(()=>storyData(activeWork())),[2,20]);
+      // Start with a genuinely fresh session. Accepting preview is not permission
+      // to show the answer, even when the comparison happens to match.
+      for (const c of [20,5,15]) {
+        if (c!==20) await start(2,c);
+        accept=true;
+        await l('#hill-preview > summary').tap();
+        accept=false;
+        const count=dialogs.length;
+        await graph.press('Enter');
+        assert.equal(dialogs.length,count+1);
+        assert.ok(await graph.evaluate(el=>document.activeElement===el));
+        await compare.tap();
+        assert.notEqual(await height.inputValue(),String(c*4));
+        for (let h=20;h<=100;h+=10) {
+          await height.fill(String(h));
+          if (h===4*c) {
+            assert.equal(await reading.innerText(),'Abu pauguru profili sakrīt. Kā tu to vari matemātiski pierādīt?');
+            assert.doesNotMatch(await l('#hill-preview').ariaSnapshot(),/D\+ =|Vidējais slīpums|Finišs mīnus|Virsotne ir pie/);
+            assert.ok(await change.isHidden());
+            if (c===20) await capture('match','#hill-preview');
+          } else assert.match(await reading.innerText(),/Cits paugurs g\(x\)/);
+        }
+        assert.deepEqual(await values(),Array(6).fill(''));
+        await compare.click();
+        accept=true;
+        await graph.press('Enter');
+        assert.equal(dialogs.length,count+2);
+        assert.match(await reading.innerText(),new RegExp((300+4*c)+' m'));
+        await graph.click();
+        await graph.click();
+        assert.equal(dialogs.length,count+2);
+        assert.ok(await l('[data-save]').isDisabled());
+        assert.ok(await l('[data-finish]').isHidden());
+        if (c===20) {
+          await change.click();
+          assert.match(await reading.innerText(),/Δh = h\(4\) − h\(0\) = 0 m/);
+          await capture('level','figure');
+        }
+        await fits();
+      }
+      accept=false;
+      dialogs.length=0;
       await start(1.5,4);
       await l('#hill-hint > summary').press('Enter');
       assert.match(await l('#hill-hint li').first().innerText(),/^Atrodi virsotni/);
@@ -140,24 +217,96 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       assert.equal(await route.inputValue(),'1.6');
       await svg.tap({position});
       assert.equal(await route.inputValue(),'1.5');
-      await l('#hill-show-solution').click();
+      // A worked example cannot authorize the graph reveal for this variant.
+      const attempts=dialogs.length;
+      accept=false;
+      await graph.press('Enter');
+      assert.equal(dialogs.length,attempts+1);
+      assert.ok(await change.isHidden());
+      assert.doesNotMatch(await reading.innerText(),/D\+ =/);
+      accept=true;
+      await route.fill('2.1');
+      assert.match(await reading.innerText(),/307,56 m/);
+      await capture('point','figure');
+      await fits();
+      await graph.click();
       await capture('control','figure');
       await l('#hill-compare').tap();
       await capture('compare','figure');
+      await fits();
       await fill(['2','309','9','25','-16','0,6']);
       await submit();
-      assert.match(await status.innerText(),/Nepareizi.*cita paugura/s);
+      const hint=await status.innerText();
+      assert.match(hint,/Nepareizi.*otra paugura/s);
+      assert.equal(await height.inputValue(),'80');
+      assert.ok(await height.isVisible());
+      await submit();
+      assert.equal(await status.innerText(),hint);
+      const before=await snapshot();
+      await height.press('ArrowLeft');
+      assert.equal(await snapshot(),before);
+      await compare.click();
+      assert.doesNotMatch(await status.innerText(),/otra paugura/);
+      await compare.click();
+      assert.equal(await status.innerText(),hint);
+      await height.fill('80');
       await fields.first().fill('1,5');
+      await fields.nth(1).fill('380');
+      await submit();
+      assert.match(await status.innerText(),/cita paugura/);
+      const old=await snapshot();
+      await height.press('ArrowLeft');
+      assert.equal(await snapshot(),old);
+      assert.doesNotMatch(await status.innerText(),/cita paugura/);
+      await height.fill('80');
+      assert.match(await status.innerText(),/cita paugura/);
+      await fields.nth(1).fill('309');
       assert.equal(await status.innerText(),'Atbilde mainīta. Pārbaudi vēlreiz.');
       await fields.nth(2).fill('25');
       await submit();
-      assert.match(await status.innerText(),/D−.*D\+/s);
+      assert.match(await status.innerText(),/Pārbaudi D\+.*25 m atbilst kritumam D−/s);
+      assert.equal(await l('[aria-invalid=true]').count(),1);
+      assert.equal(await fields.nth(2).getAttribute('aria-describedby'),'hill-feedback');
+      await capture('error','form');
+      await capture('feedback','[data-feedback]');
+      await fits();
+      for (const [value,message] of [['',/Aizpildi.*D\+/],['x',/D\+.*skaitli/],['80',/Vairāki lielumi/],['25',/kritumam/]]) {
+        await fields.nth(2).fill(value);
+        assert.equal(await l('[aria-invalid=true]').count(),0);
+        await submit();
+        assert.match(await status.innerText(),message);
+        assert.deepEqual(await values(),['1,5','309',value,'25','-16','0,6']);
+        assert.ok(await height.isVisible());
+      }
       await hill.getByRole('button',{name:'Mēģināt vēlreiz'}).click();
       assert.deepEqual(await fields.evaluateAll(nodes=>nodes.map(el=>el.value)),['1,5','309','25','25','-16','0,6']);
       assert.equal(await status.innerText(),'');
       await fields.nth(2).fill('9');
       await submit();
       assert.equal(await status.innerText(),'Pareizi!');
+      assert.equal(await l('#hill-why').innerText(),'Matīss uzkāpa 9 m un pēc tam noskrēja 25 m lejup. 9 − 25 = −16 m. Tāpēc finišs ir 16 m zemāk par startu.');
+      const questions=l('[data-finish] details');
+      assert.equal(await questions.count(),5);
+      assert.equal(await l('[data-finish] details[open]').count(),0);
+      assert.equal(await questions.last().locator('summary').innerText(),'Interesanti fakti');
+      const state=await snapshot(), ticks=await l('#hill-axes').textContent();
+      await change.press('Enter');
+      assert.equal(await change.innerText(),'Paslēpt augstuma izmaiņu');
+      assert.ok(await change.evaluate(el=>document.activeElement===el));
+      assert.equal(await route.inputValue(),'1.5');
+      assert.equal(await l('#hill-axes').textContent(),ticks);
+      await capture('delta','#hill-preview');
+      await change.tap();
+      assert.equal(await change.innerText(),'Rādīt augstuma izmaiņu');
+      for (let i=0;i<4;i++) {
+        const summary=questions.nth(i).locator('summary');
+        await summary.press('Enter');
+        await fits();
+        if (i===1) await capture('reverse','[data-finish]');
+        await summary.press('Enter');
+      }
+      assert.equal(await snapshot(),state);
+      assert.deepEqual(await values(),['1,5','309','9','25','-16','0,6']);
       await l('#hill-compare').click();
       await l('#hill-height').press('Home');
       assert.equal(await status.innerText(),'Pareizi!');
@@ -165,15 +314,22 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       await route.press('Home');
       assert.equal(await status.innerText(),'Pareizi!');
       await fields.first().fill('1.5');
+      assert.ok(await l('[data-finish]').isHidden());
+      assert.ok(await change.isHidden());
+      assert.doesNotMatch(await reading.innerText(),/D\+ =/);
       assert.equal(await status.innerText(),'Atbilde mainīta. Pārbaudi vēlreiz.');
       await submit();
       assert.equal(await status.innerText(),'Pareizi!');
       await page.locator('#show-answer-only').click();
       assert.ok(await l('#hill-help').isHidden());
+      assert.ok(await l('[data-finish]').isHidden());
+      assert.ok(await change.isHidden());
+      assert.ok(await reading.isHidden());
       await page.locator('#show-practice').click();
       await start(2,20);
       await l('#hill-preview > summary').click();
       await l('#hill-compare').click();
+      await height.fill('80');
       assert.match(await l('#hill-reading').innerText(),/profili sakrīt/);
       await fill(['2','380','80','80','0','4']);
       await submit();
@@ -182,19 +338,70 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       assert.equal(await status.innerText(),'');
       assert.ok(await fields.evaluateAll(nodes=>nodes.every(el=>!el.value)));
       assert.ok(await l('#hill-count').isHidden());
+      assert.equal(await l('#hill-why').textContent(),'');
+      assert.equal(await l('#hill-directions tbody tr').count(),0);
+      assert.ok(await change.isHidden());
       assert.notEqual(await l('#hill-formula').innerText(),'h(x) = 300 + 80x − 20x²');
       await start(1.5,8);
       await l('#hill-preview > summary').click();
       await route.press('End');
       assert.match(await l('#hill-reading').innerText(),/268 m/);
       await capture('finish','figure');
+      for (const [q,c,name] of [[1.5,11,'low'],[3.5,4,'short']]) {
+        await start(q,c);
+        await l('#hill-preview > summary').click();
+        await graph.click();
+        await capture(name,'figure');
+      }
       await start(3.5,11);
       await l('#hill-preview > summary').click();
       await l('#hill-show-solution').click();
       await capture('high','figure');
+      await change.click();
+      await capture('positive','figure');
       assert.equal(await page.evaluate(checkProfiles),40);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       assert.deepEqual(failures,[]);
     });
+  }
+});
+
+test('Hill guide returns from training week with the same draft, grade and focus',async t=>{
+  const browser=await workshopBrowser();
+  const page=await browser.newPage({offline:true,viewport:{width:375,height:900},hasTouch:true});
+  t.after(()=>page.close());
+  page.setDefaultTimeout(5000);
+  await page.goto(url);
+  const el=selector=>page.locator(selector), fields=el('#run-hill [data-answer]');
+  const guide=el('.skill-support[data-skill="running.hill"]');
+  async function arrived(type,family) {
+    await page.waitForFunction(type=>location.hash==='#prasme=running.'+type &&
+      document.activeElement===document.querySelector('#practice-title'),type);
+    assert.equal(await el('#practice-type').inputValue(),type);
+    assert.equal(await el('.family-picker button[aria-pressed=true]').getAttribute('value'),family);
+    assert.equal(await el('#show-practice').getAttribute('aria-pressed'),'true');
+    assert.equal(await el('#practice-title-difficulty').innerText(),'Grūtības pakāpe 5/10');
+  }
+  await arrived('hill','parabola');
+  const answers=['2','380','80','80','0','4'];
+  for (const stage of ['unfinished','incorrect','correct']) {
+    if (stage==='unfinished') await fields.first().fill('3');
+    else {
+      for (let i=stage==='incorrect'?1:0;i<6;i++) await fields.nth(i).fill(answers[i]);
+      await fields.last().press('Enter');
+    }
+    const before=await page.evaluate(()=>activeWork());
+    assert.equal(before.status,stage==='unfinished'?'idle':stage);
+    const feedback=el('#hill-feedback'), verdict=await feedback.innerText();
+    if (!await guide.locator('details').evaluate(e=>e.open)) await guide.locator('summary').tap();
+    await guide.locator('a[href="#prasme=running.week"]').tap();
+    await arrived('week','linear');
+    await el('.skill-resume').press('Enter');
+    await arrived('hill','parabola');
+    const after=await page.evaluate(()=>activeWork());
+    assert.deepEqual(after.variantV1,before.variantV1);
+    assert.equal(after.status,before.status);
+    assert.deepEqual(await fields.evaluateAll(nodes=>nodes.map(el=>el.value)),JSON.parse(before.answer));
+    assert.equal(await feedback.innerText(),verdict);
   }
 });

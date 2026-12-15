@@ -110,11 +110,23 @@ test('Hill targets win before any comparison and ambiguous numbers stay neutral'
   const answers=['1,5','309','9','25','-16','0.6'];
   const check=(values,other)=>context.assessRun('hill',values,undefined,[1.5,4],other);
   ok(check(answers,[2,20]));
-  assert.match(check(['2',...answers.slice(1)],[2,20]).hint,/cita paugura/);
-  const ascent=value=>answers.map((answer,i)=>i===2?value:answer);
-  assert.match(check(ascent('25'),[2,20]).hint,/D−/);
-  assert.doesNotMatch(check(ascent('80'),[2,20]).hint,/cita paugura/);
-  assert.doesNotMatch(check(['2',...answers.slice(1)]).hint,/cita paugura/);
+  const changed=(i,value)=>answers.map((answer,j)=>i===j?value:answer);
+  ok(check(['3/2','+309','9','25','−16','3/5'],[2,20]));
+  for (const [i,value,hint] of [
+    [0,'2','2 km atbilst otra paugura virsotnei. Atrodi virsotni uz nepārtrauktās līknes.'],
+    [2,'25','Pārbaudi D+. 25 m atbilst kritumam D−. No virsotnes augstuma atņem starta augstumu.'],
+    [3,'−25','Kritumu D− pieraksti kā pozitīvu lielumu. Par cik metriem augstums samazinājās?'],
+    [4,'+16','Finišs ir zemāk par startu. Kādai jābūt starpības zīmei?'],
+    [5,'0,225','Kāds ir attālums līdz virsotnei? Slīpumam izmanto šo attālumu metros.'],
+    [2,'80','Vairāki lielumi sakrīt. Kuru lielumu prasa šajā laukā?']
+  ]) {
+    const result=check(changed(i,value),[2,20]);
+    assert.equal(result.wrong,i);
+    assert.equal(result.hint,hint);
+  }
+  assert.match(check(changed(2,'')).hint,/Aizpildi.*D\+/);
+  assert.match(check(changed(2,'?')).hint,/D\+.*ievadi skaitli/);
+  assert.doesNotMatch(check(changed(0,'2')).hint,/paugura/);
   // Only the other summit has height 380 m.
   assert.match(check(answers.map((v,i)=>i===1?'380':v),[2,20]).hint,/cita paugura/);
 });

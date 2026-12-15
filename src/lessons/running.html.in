@@ -83,22 +83,24 @@
       </div>
       <div id="hill-other" hidden>
         <p><strong>Cits paugurs.</strong> Virsotne vienmēr ir pie 2 km. Ar A apzīmējam kāpumu no starta līdz virsotnei. Atbildes ievadi par sākotnējo maršrutu.</p>
-        <p>h(x) = 300 + A · [1 − ((x − 2)/2)²]</p>
+        <p>g(x) = 300 + A · [1 − ((x − 2)/2)²]</p>
         <label for="hill-height">Kāpums A <strong id="hill-height-label"></strong></label>
         <input id="hill-height" type="range" min="20" max="100" step="10" value="80" autocomplete="off" aria-describedby="hill-reading">
       </div>
       <figure>
-        <div class="hill-key"><strong>Tavs uzdevums</strong><span hidden>Cits paugurs</span></div>
+        <div class="hill-key"><strong>Tavs uzdevums h(x)</strong><span hidden>Cits paugurs g(x)</span></div>
         <svg viewBox="0 0 350 280" role="img" aria-label="Paugura augstuma profils" aria-describedby="hill-reading">
-          <g id="hill-grid"></g><g id="hill-axes" fill="var(--axis-label)" font-size="14"></g><g data-target></g><g data-curve></g>
+          <g id="hill-grid"></g><g id="hill-axes" fill="var(--axis-label)" font-size="14"></g><g id="hill-change"></g><g data-target></g><g data-curve></g>
         </svg>
         <figcaption id="hill-reading" aria-live="polite" aria-atomic="true"></figcaption>
       </figure>
+      <button type="button" class="work-button" id="hill-toggle-change" hidden>Rādīt augstuma izmaiņu</button>
       <button type="button" class="work-button" id="hill-show-solution">Parādīt risinājumu grafikā</button>
       <button type="button" class="work-button" id="hill-compare">Izpētīt citu pauguru</button>
     </details>
     <details id="hill-discussion">
       <summary>Pārrunājiet klasē</summary>
+      <p>Parādi sava uzdevuma līkni. Pamato, vai finišs ir zemāk, tikpat augstu vai augstāk par startu.</p>
       <p>Kāpēc kopējais kāpums ir pozitīvs, lai gan finišs var būt zemāks par startu?</p>
       <details data-solution><summary>Pamatojums</summary>
         <p>D+ saskaita visus kāpuma metrus ceļā līdz virsotnei. Lejupceļš tos neatceļ. Ja kritums D− ir lielāks par D+, tad augstuma izmaiņa D+ − D− ir negatīva.</p>
@@ -115,8 +117,29 @@
     <label>Vidējais augšupceļa slīpums (%) <input data-answer inputmode="decimal" maxlength="32"></label>
     <button class="primary-action" type="submit">Pārbaudīt</button>
   </form>
-  <p role="status" data-feedback></p>
-  <p data-finish hidden>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p>
+  <p role="status" data-feedback id="hill-feedback"></p>
+  <div data-finish hidden>
+    <p id="hill-why"></p>
+    <h3>Pārbaudi, vai saprati!</h3>
+    <p>Vispirms izsaki minējumu, tad atver skaidrojumu. Šīs atbildes nevērtē.</p>
+    <details><summary>Vai kāpums D+ var būt pozitīvs, ja finišs ir zemāk par startu?</summary>
+      <p id="hill-ascent"></p>
+    </details>
+    <details><summary>Kas mainītos, ja Matīss skrietu pretējā virzienā?</summary>
+      <p id="hill-reverse"></p>
+      <table id="hill-directions">
+        <thead><tr><th scope="col">Lielums</th><th scope="col">Turp</th><th scope="col">Atpakaļ</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+    <details><summary>Vai kāpums mainīsies, ja visu pauguru pacels par 100 m?</summary>
+      <p id="hill-raised"></p>
+    </details>
+    <details><summary>Kāpēc slīpumam izmantojam attālumu līdz virsotnei, nevis visus 4 km?</summary>
+      <p id="hill-slope"></p>
+    </details>
+    <details><summary>Interesanti fakti</summary><p>Matīsa vidējais temps Spartatlonā 2014. gadā bija ap 8:35 min/km, bet 2021. gadā — ap 6:03 min/km. Abos aprēķinos ietilpst pieturas.</p></details>
+  </div>
   <button type="button" class="work-button" data-save disabled>Saglabāt mēģinājumu</button>
   <span role="status" data-saved></span>
 </section>

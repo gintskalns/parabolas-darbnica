@@ -177,7 +177,9 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   assert.deepEqual(await inputs.evaluateAll(fields=>fields.map(f=>f.value)),values);
   await hill.locator('[type=submit]').click();
   assert.match(await hill.locator('[data-feedback]').innerText(),/Salīdzini starta un virsotnes/);
-  assert.match(await hill.locator('svg').textContent(),/Starts: 300 m.*380 m/);
+  // Neither opening the worked steps nor a failed check reopens a hidden graph solution.
+  assert.doesNotMatch(await hill.locator('svg').textContent(),/Starts: 300 m/);
+  assert.equal(await route.inputValue(),'4');
   await hill.locator('[data-save]').click();
   await inputs.nth(2).fill('80');
   await hill.locator('[type=submit]').click();
@@ -191,7 +193,7 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   await slide(hill,'40');
   assert.equal(await hill.locator('#hill-axes').textContent(),ticks);
   assert.notEqual(await path.getAttribute('d'),before);
-  assert.match(await hill.locator('figcaption').innerText(),/finišs ir 300 m.*340 m.*D\+ = 40 m, D− = 40 m.*2 %/s);
+  assert.match(await hill.locator('figcaption').innerText(),/Cits paugurs g\(x\).*D\+ = 40 m, D− = 40 m.*finišs ir 300 m.*340 m.*2 %/s);
   assert.match(await hill.locator('svg').textContent(),/Augstums virs jūras līmeņa \(m\).*Horizontālais attālums \(km\)/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await hill.locator('[data-save]').click();

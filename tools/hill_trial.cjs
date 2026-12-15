@@ -42,6 +42,17 @@ assert.deepEqual(selected.slice(0,16),original);
 const expected=original.slice();
 for (const q of [1.5,2.5,3.5]) for (let c=4;c<=11;c++) expected.push([q,c]);
 assert.deepEqual(selected,expected);
+// Walk the reversed polynomial from its own starting elevation. Compare
+// every displayed quantity without calling the production slope formula.
+for (const row of selected) {
+  const [q,c]=row, [at,peak,up,down,net,slope]=walk(row);
+  const {forward,reverse,raised}=app.hillDirections(row);
+  assert.deepEqual({...forward},{start:300,finish:300+net,q:at,peak,up,down,net,slope});
+  const [back,top,rise,drop,delta,grade]=walk([4-q,c],4,300+net);
+  assert.deepEqual({...reverse},{start:300+net,finish:300,q:back,peak:top,up:rise,down:drop,net:delta,slope:grade});
+  assert.deepEqual([...raised],[400,peak+100,400+net]);
+  assert.deepEqual(walk(row,4,400),[at,peak+100,up,down,net,slope]);
+}
 const holdout=process.argv.includes('--holdout');
 const seed=holdout?271828183:20261215, reloadEvery=holdout?23:37;
 function trial(pool) {
