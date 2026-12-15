@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-+co81j3e1edqVcb5/+xe8CD8aLt71CFNO1nGq5YLta0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-4O713C6jlyxrCLBOYrPR9Bj/5jRRxRpdDFw+a3psdvI='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -564,17 +564,45 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 /* @include lessons/hyperbola-sketch.css */
 /* @include lessons/parabola-games.css */
 /* @include lessons/equation.css */
-#session-options { min-width:0; margin:0 0 16px; padding:8px 14px 12px; border:1px solid var(--border); border-radius:var(--radius-panel); background:var(--surface); }
-#session-options legend { font-weight:700; padding-inline:5px; }
-#session-options div { display:flex; flex-wrap:wrap; gap:4px 20px; align-items:center; }
-#session-options label { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; }
-#session-options input { width:1.15em; height:1.15em; accent-color:var(--accent); margin:0; }
-#session-options button { margin:0 0 0 auto; min-height:44px; }
-#session-options p { font-size:.875rem; margin:6px 0 0; color:var(--muted); }
-#session-options #session-warning { color:var(--error-text); }
-#session-warning:empty { display:none; }
-@media(max-width:600px) { #session-options button { margin-left:0; } }
-@media print { #session-options { display:none; } }
+#session-options {
+  --save-bg:#fff6e2; --save-ink:#804800;
+  min-width:0; margin-bottom:16px; border:1px solid var(--border); border-radius:var(--radius-card);
+  background:var(--surface); overflow-wrap:anywhere;
+}
+#session-options[data-state=saved] { --save-bg:#e2f5ee; --save-ink:#006356; }
+#session-options[data-state=error] { --save-bg:#fff0eb; --save-ink:#962d1b; }
+:root[data-theme=dark] #session-options { --save-bg:#40331e; --save-ink:#ffda8a; }
+:root[data-theme=dark] #session-options[data-state=saved] { --save-bg:#153934; --save-ink:#91f0db; }
+:root[data-theme=dark] #session-options[data-state=error] { --save-bg:#482522; --save-ink:#ffb4a4; }
+.save-strip { display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:start; gap:12px; padding:16px 20px; border-radius:var(--radius-card) var(--radius-card) 0 0; border-left:5px solid var(--save-ink); background:var(--save-bg); }
+#session-options svg { background:transparent; padding:0; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.save-strip > svg { margin-top:3px; color:var(--save-ink); }
+#save-title { display:block; font-size:1.12rem; line-height:1.4; color:var(--save-ink); }
+#session-info { font-size:.94rem; line-height:1.48; margin:4px 0 0; }
+#session-options button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; margin:0; font:inherit; font-weight:700; }
+#session-save, #save-continue { align-self:center; padding:10px 15px; color:var(--on-action); background:var(--action); border:1px solid transparent; border-radius:var(--radius-control); }
+#session-save:disabled { background:var(--surface); color:var(--muted); border-color:var(--control-border); cursor:default; }
+.session-links { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 12px; padding:5px 20px; border-top:1px solid var(--border); }
+.session-links button { background:none; border:0; color:var(--muted); padding:4px 0; }
+#session-options #session-list { color:var(--accent-text); text-decoration:underline; text-underline-offset:3px; }
+#session-warning, #notebook-warning { color:var(--error-text); margin:8px 16px; }
+#session-warning:empty, #notebook-warning:empty { display:none; }
+#session-options :focus-visible, #save-confirm button:focus-visible, .save-message:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.save-message { display:inline-block; max-width:100%; overflow-wrap:anywhere; margin:8px 0; color:var(--muted); }
+.save-message[data-state=saved] { color:var(--accent-text); font-weight:700; }
+.save-message[data-state=error] { color:var(--error-text); }
+#save-confirm { box-sizing:border-box; width:min(32rem,94vw); color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-card); padding:20px; }
+#save-confirm::backdrop { background:#15181888; }
+#save-confirm button { font:inherit; font-weight:700; padding:10px 12px; width:100%; min-height:44px; margin:5px 0; white-space:normal; }
+#save-discard { color:var(--error-text); }
+#work-list h3 { overflow-wrap:anywhere; }
+@media(max-width:720px) {
+  .save-strip { grid-template-columns:20px minmax(0,1fr); gap:10px; padding:12px; }
+  #session-save { grid-column:1/-1; width:100%; white-space:normal; }
+  .session-links { padding:3px 12px; }
+}
+@media print { #session-options,#save-confirm,.save-message { display:none !important; } }
+
 /* @include skills/catalogue.css */
 .skill-difficulty { display:inline-block; font-size:1rem; font-weight:600; color:var(--accent-text); }
 summary .skill-difficulty { margin-inline-start:.6em; }
@@ -689,16 +717,34 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <p>Funkcijai y ir rezultāts pie izvēlētā x. Raksti y = un izteiksmi vai tikai izteiksmi. Ar daļu 2/x modelē apgrieztu sakarību, kur x ≠ 0.</p>
   </details>
 </form>
-<fieldset id="session-options" aria-describedby="session-info">
-  <legend>Kur glabāt darbu?</legend>
-  <div>
-    <label><input id="session-tab" type="radio" name="learning-place" autocomplete="off" checked> Tikai šī nodarbība</label>
-    <label><input id="session-device" type="radio" name="learning-place" autocomplete="off"> Saglabāt šajā ierīcē</label>
-    <button id="session-end" class="work-button" type="button">Beigt nodarbību</button>
+<section id="session-options" aria-label="Darba saglabāšana" data-state="temporary">
+  <div class="save-strip">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="save-icon" d="M12 7v5l3 2"/></svg>
+    <div class="save-description">
+      <strong id="save-title" role="status" aria-atomic="true" tabindex="-1">Darbs tikai šajā cilnē</strong>
+      <p id="session-info"></p>
+    </div>
+    <button id="session-save" type="button" class="primary-action" aria-describedby="session-info" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3ZM7 3v6h9V3M7 21v-8h10v8"/></svg>
+      <span>Saglabāt šajā pārlūkā</span>
+    </button>
   </div>
-  <p id="session-info">Atbildes, piezīmes, uzdevumi un progress paliek šajā cilnē līdz nodarbības beigām. Izvēloties ierīci, atvērsies pārlūkā saglabātais darbs. To varēs atvērt arī citi šīs ierīces lietotāji. Pagaidu darbu nepārnes.</p>
+  <div class="session-links">
+    <button type="button" id="session-list" aria-controls="notebook" aria-expanded="false">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM4 18q0-2 2-2h14M9 8h7"/></svg>
+      Mani risinājumi
+    </button>
+    <button id="session-end" type="button">Beigt nodarbību</button>
+  </div>
   <p id="session-warning" role="alert"></p>
-</fieldset>
+</section>
+<dialog id="save-confirm" aria-labelledby="save-question" aria-describedby="save-reason">
+  <h2 id="save-question"></h2>
+  <p id="save-reason"></p>
+  <button type="button" class="primary-action" id="save-continue">Saglabāt un turpināt</button>
+  <button type="button" class="work-button" id="save-cancel" autofocus>Atcelt</button>
+  <button type="button" class="work-button" id="save-discard"></button>
+</dialog>
 <section class="card application-card" id="week-explorer" hidden>
   <h2>Saliec Matīsa treniņu nedēļu</h2>
   <p data-week-laps></p>
@@ -1332,7 +1378,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <div id="substitution-lines"></div>
     </details>
     <label class="fit-choice" hidden><input type="checkbox" id="show-student-points" autocomplete="off" aria-controls="student-points student-comparison" aria-describedby="practice-scale"> Parādīt grafikā manu sakņu pārbaudi</label>
-    <button id="save-work" class="work-button" type="button">Saglabāt risinājumu</button>
+    <button id="save-work" class="work-button" type="button">Saglabāt šajā pārlūkā</button>
     <p id="work-status" class="hint work-status" role="status"></p>
     <p id="storage-warning" class="work-status" role="status"></p>
   </div>
@@ -1341,10 +1387,13 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </section>
   <details id="notebook" class="card notebook">
     <summary>Mani risinājumi</summary>
-    <p class="hint">Melnraksti un mēģinājumi glabājas atbilstoši izvēlei «Kur glabāt darbu?».</p>
+    <p class="hint">Šīs nodarbības melnraksti pazudīs, kad beigsi nodarbību. Pārlūkā saglabātie darbi paliks pieejami arī vēlāk. Izvēlies darbu, ko atvērt.</p>
     <label for="work-filter">Rādīt</label>
     <select id="work-filter"><option value="all">Visi</option><option value="errors">Ar kļūdām</option></select>
+    <p id="notebook-warning" role="status"></p>
+    <button id="legacy-root-set" class="work-button" type="button" hidden>Atvērt agrāko sakņu komplektu</button>
     <div id="work-list"></div>
+    <button type="button" class="work-button" id="back-to-work">Atgriezties pie uzdevuma</button>
     <a href="#clear-work">Pāriet uz mācību datu dzēšanu</a>
   </details>
 
@@ -1354,8 +1403,8 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <h3>Izmēģini klasē</h3>
   <p>Laukā «Ieraksti savu uzdevumu» ievadi <strong>x²&nbsp;=&nbsp;4</strong> un nospied «Rādīt risinājumu». Mēģini atrast abas saknes, atdali tās ar semikolu un nospied «Pārbaudīt saknes». Tad atver risinājuma soļus un salīdzini tos ar savu aprēķinu.</p>
   <h3>Tavs darbs un uzdevuma saite</h3>
-  <p>Lapas augšā izvēlies, vai darbu glabāt tikai šajā nodarbībā vai arī šajā ierīcē. Ja pēc vienādojuma atvēršanas nosūtīsi tā saiti klasesbiedram, viņš varēs atvērt to pašu vienādojumu. Tavas atbildes un pieraksti saitē nav iekļauti.</p>
-  <button id="clear-work" class="work-button" type="button">Dzēst mācību datus šajā ierīcē</button>
+  <p>Ar «Saglabāt šajā pārlūkā» saglabā tikai atvērto darbu. «Mani risinājumi» ļauj izvēlēties agrāku darbu. To var atvērt arī citi šī pārlūka profila lietotāji. «Beigt nodarbību» dzēš pagaidu darbus, bet saglabātos atstāj. Ja pēc vienādojuma atvēršanas nosūtīsi tā saiti klasesbiedram, viņš varēs atvērt to pašu vienādojumu. Tavas atbildes un pieraksti saitē nav iekļauti.</p>
+  <button id="clear-work" class="work-button" type="button">Dzēst šīs nodarbības un pārlūkā saglabātos mācību datus</button>
   <p class="hint" id="clear-work-status" role="status"></p>
   <h3>Lietošanas statistika</h3>
   <p>Publiskajā darbnīcā Umami uzskaita lapas skatījumus un tādas darbības kā vingrinājumu ģenerēšana, atbilžu pārbaude un špikera atvēršana. Tas saņem arī ekrāna izmēru, mācību režīmu un tajā pavadīto laiku, kamēr cilne ir redzama. Vienādojumus, atbildes un pierakstus Umami nesūta.</p>
@@ -4428,6 +4477,7 @@ function showPracticeReference(cards, topic) {
 }
 let polynomialRunOpen = false;
 function chooseView(mode) {
+ queueMicrotask(refreshSave);
  const linearExplore = mode==='explore' && workshop.dataset.family==='linear';
  runningSeries.week.showExplorer(linearExplore);
  const polynomialPractice = mode !== 'explore' && workshop.dataset.family === 'polynomial' && !polynomialRunOpen;
@@ -4826,7 +4876,6 @@ function displayWork(work) {
   notesBox.value = work.notes;
   practiceSolution.open = false;
   displayWorkVerdict(work);
-  workStatus.textContent = '';
   practiceXUnit = practiceYUnit = domain ? Math.max(2,Math.ceil((Math.sqrt(Math.abs(work.domain[1]))+Math.abs(work.domain[2]||0))/3.5)) : 1;
   if (series===rootsSeries || series===symmetrySeries) {
     const [vx,vy] = decimalVertex(currentExercise);
@@ -5178,7 +5227,6 @@ const pendingRemovals = new Set();
 const notebook = document.getElementById('notebook');
 const workList = document.getElementById('work-list');
 const workFilter = document.getElementById('work-filter');
-const workStatus = document.getElementById('work-status');
 const storageWarning = document.getElementById('storage-warning');
 const dateFormat = new Intl.DateTimeFormat('lv-LV', {dateStyle:'medium', timeStyle:'short'});
 let activeId;
@@ -5553,7 +5601,7 @@ function readRecord(text) {
   } else if ('polynomial' in r) {
     const task = r.polynomial;
     if (r.kind !== 'saved' || !task || typeof task !== 'object' ||
-        !['practice','answer'].includes(r.mode) || !['correct','incorrect','invalid'].includes(r.status) ||
+        !['practice','answer'].includes(r.mode) || !['correct','incorrect','invalid','idle'].includes(r.status) ||
         ['own','symmetry','domain','point','power','coefficients','slot'].some(key => key in r)) return null;
     if ('lesson' in task) {
       if (!['root-multiplicity-v1','roots-and-point-v1'].includes(task.lesson) || Object.keys(task).length !== 1) return null;
@@ -5588,12 +5636,18 @@ function readRecord(text) {
   // Vecajā formātā vieta 4 apzīmēja atsevišķo ģenerēto piemēru. Paturam tā koeficientus.
   if ('slot' in r && (!c || c[0] !== 1 || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > legacyInitialSet.length ||
       (r.slot < legacyInitialSet.length && !sameEquation(legacyInitialSet[r.slot], c)))) return null;
-  if (!r.polynomial && r.status !== 'idle' && !(r.kind==='saved' && (r.tile || r.trip || r.printer || r.running==='hill'))) {
+  // Preserve the grade of an explicit snapshot. Older records without that
+  // marker still use the existing validation of historical grading formats.
+  if (!r.polynomial && r.status !== 'idle' && !(r.kind==='saved' &&
+      (r.savedMode==='practice' || r.savedMode==='answer' || r.tile || r.trip || r.printer || r.running==='hill'))) {
     const verdict = r.running ? assessRun(r.running,runValues(r.running,r.answer),r.weekVariant,r.variantV1) : r.tile ? assessTileSide(r.answer,r.variantV1) : r.trip ? assessTripSize(r.answer,r.variantV1) : r.printer ? assessPrinterTime(r.answer,r.variantV1) : r.symmetry ? assessSymmetry(exerciseForWork(r),r.answer,r.signs) : r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
     r.status = verdict.status;
   }
   // Veciem mēģinājumiem papildlauku nav. Saglabātu tekstu neapgriežam un nepārveidojam par skaitli.
   const extras = {...emptyExtras};
+  if (Number.isSafeInteger(r.savedTime) && r.savedTime>0 && r.savedTime<=8640000000000000) extras.savedTime = r.savedTime;
+  if (Array.isArray(r.stepHistory)) extras.stepHistory = r.stepHistory;
+  if (r.savedMode==='practice' || r.savedMode==='answer') extras.savedMode = r.savedMode;
   for (const key of Object.keys(extras)) {
     if (!Object.hasOwn(r, key)) continue;
     if (typeof r[key] !== typeof extras[key] || (typeof r[key] === 'string' && r[key].length > 128)) return null;
@@ -5700,6 +5754,7 @@ function loadNotebook() {
   renderNotebook();
 }
 function persistWork() {
+  queueMicrotask(refreshSave);
   try {
     // Vispirms saglabājam saturu, tad aktīvo norādi un tikai pēc tam izņemam aizstātos melnrakstus.
     for (const id of pendingWrites) {
@@ -5799,39 +5854,46 @@ function updateDraft(changes) {
   // Saglabāts mēģinājums ir momentuzņēmums. Turpmākie labojumi pieder jaunam melnrakstam.
   if (previous.kind === 'saved') activeId = makeId();
   const draft = {...previous, ...changes, kind:'draft', time:Date.now()};
+  if (previous.kind==='saved') draft.savedTime = previous.time;
+  delete draft.stepHistory;
   // An explicit retry starts blank. Within a draft, keep evidence of a checked mistake after edits.
   draft.hadErrors = (previous.kind === 'draft' && hasCheckedError(previous)) || currentAnswerHasError(draft);
   records.set(activeId, draft);
   pendingWrites.add(activeId);
-  workStatus.textContent = '';
   persistWork();
   return true;
 }
-// A saved attempt has its own identity, even when it came from a retry.
-function snapshotAttempt(work) {
-  const id = makeId();
-  records.set(id, {...work, kind:'saved', time:Date.now()});
-  pendingWrites.add(id);
-  return id;
-}
-function saveAttempt() {
-  const work = activeWork();
-  if (work.kind === 'draft') {
-    forgetRecord(activeId);
-    activeId = snapshotAttempt(work);
-  }
-  if (!storedIds.has(activeId)) pendingWrites.add(activeId);
-  const saved = persistWork();
-  workStatus.textContent = saved ? 'Mēģinājums saglabāts sadaļā «Mani risinājumi».' : '';
-  renderNotebook();
-}
 function renderNotebook() {
-  if (!notebook.open) return;
+  sessionList.setAttribute('aria-expanded',String(notebook.open));
   workList.replaceChildren();
+  document.getElementById('legacy-root-set').hidden = true;
+  if (!notebook.open) return;
+  const warning = document.getElementById('notebook-warning');
   const errorsOnly = workFilter.value === 'errors';
-  const items = [...records].filter(([id,r]) => errorsOnly ? r.kind === 'saved' && hasCheckedError(r) :
-    r.kind === 'saved' || (id !== activeId && started(r)))
-    .sort((a,b) => b[1].time - a[1].time);
+  let personal = new Map();
+  try {
+    personal = learningStore.browserRecords();
+    const previous = learningStore.legacySet();
+    const legacy = document.getElementById('legacy-root-set');
+    const level = readLevel(previous?.level ?? 3);
+    legacy.hidden = !validSet(previous?.set) || !previous.set.every(c=>fitsLevel(c,level));
+    legacy.onclick = ()=>guardWork(()=>{
+      rootsSeries.level = level;
+      rootsSeries.seed = null;
+      rootsSeries.set = previous.set;
+      rootsSeries.solved.clear();
+      mergeSetProgress(previous);
+      startExercise(previous.set[0]);
+      chooseView('practice');
+      practiceAnswer.focus();
+    });
+    warning.textContent = '';
+  } catch (error) {
+    warning.textContent = 'Neizdevās atvērt pārlūkā saglabātos darbus. '+saveError(error);
+  }
+  const temporary = [...records].filter(([id,r])=>!personal.has(id) && id!==activeId && r.kind==='draft' && hasInput(r));
+  const items = [...personal,...temporary].filter(([,r])=>!errorsOnly || (r.kind==='saved' && hasCheckedError(r)))
+    .sort(([a,x],[b,y])=>Number(b===lastSavedId)-Number(a===lastSavedId) || y.time-x.time);
   if (!items.length) { workList.textContent = errorsOnly ? 'Nav saglabātu mēģinājumu ar kļūdām' : 'Šeit parādīsies melnraksti un saglabātie mēģinājumi.'; return; }
   // Tikai saglabāts pareizs mēģinājums noslēdz šī vienādojuma atkārtošanu.
   const solvedEquations = new Set();
@@ -5840,13 +5902,15 @@ function renderNotebook() {
   }
   for (const [id,r] of items) {
     const card = document.createElement('article');
+    const inBrowser = personal.has(id);
+    card.dataset.place = inBrowser ? 'browser' : 'tab';
     const title = document.createElement('h3');
     title.textContent = (r.running || r.tile || r.printer || r.trip) ? seriesOf(r).title : r.polynomial ? polynomialExercise.title(r.polynomial) : r.symmetry ? 'Simetrijas ass un zīmju intervāli · y = '+practiceDecimalCommas(polynomialText(exerciseForWork(r).coefficients)) : r.domain ? 'y = '+domainExpression(...r.domain.slice(1)) : r.power ? powerRows.map(e=>powerText(r.power[0],e)).join(' un ') : r.point ? 'y = k/x · punkts ' + pointText(r.point) : practiceDecimalCommas(polynomialText(r.coefficients.map(n => parseDecimal(String(n))))) + ' = 0';
     if (r.own) title.textContent = 'Mana formula · ' + title.textContent;
     const meta = document.createElement('p');
     meta.className = 'hint';
-    meta.textContent = [r.kind === 'draft' ? 'Melnraksts' : 'Saglabāts mēģinājums', dateFormat.format(r.time), r.polynomial && r.status === 'invalid' ? 'Nederīga ievade' : statusLabels[r.status]].join(' · ');
-    if (pendingWrites.has(id)) meta.textContent += ' · Tikai šajā lapā';
+    meta.textContent = [inBrowser ? 'Šajā pārlūkā' : 'Tikai šajā cilnē',r.kind === 'draft' ? 'Melnraksts' : 'Saglabāts mēģinājums', dateFormat.format(r.time), r.polynomial && r.status === 'invalid' ? 'Nederīga ievade' : statusLabels[r.status]].join(' · ');
+    if (!inBrowser && pendingWrites.has(id)) meta.textContent += ' · Tikai šajā lapā';
     const notes = document.createElement('p');
     notes.className = 'work-notes';
     notes.textContent = 'Pieraksti: ' + (r.notes || '—');
@@ -5923,11 +5987,7 @@ function renderNotebook() {
       open.type = 'button';
       open.className = 'work-button';
       open.textContent = 'Atvērt mēģinājumu';
-      open.addEventListener('click',()=>{
-        if (r.polynomial) { polynomialExercise.open(id, r, false); return; }
-        openWork(id,r);
-        ((r.running || r.tile || r.printer || r.trip) ? seriesOf(r).input : r.power ? powerFields[0] : r.domain ? excludedField : r.noRoots ? noRealRoots : practiceAnswer).focus();
-      });
+      open.addEventListener('click',()=>guardWork(()=>openFromNotebook(id,r,false)));
       card.append(open);
     }
     if (r.kind === 'draft' || canRetry) {
@@ -5935,17 +5995,33 @@ function renderNotebook() {
       button.type = 'button';
       button.className = 'work-button';
       button.textContent = r.kind === 'draft' ? 'Turpināt melnrakstu' : 'Risināt vēlreiz';
-      button.addEventListener('click', () => {
-        if (r.polynomial) { polynomialExercise.open(id, r, true); return; }
-        if (r.kind === 'draft') openWork(id, r);
-        else if (r.own) openWork(makeId(), {...blankWork(r.coefficients), own:true});
-        else startExercise(taskData(r));
-        ((r.running || r.tile || r.printer || r.trip) ? seriesOf(r).input : r.power ? powerFields[0] : practiceAnswer.disabled ? noRealRoots : practiceAnswer).focus();
+      button.addEventListener('click',()=>{
+        const open = ()=>openFromNotebook(id,r,r.kind==='saved');
+        if (id===activeId && r.kind==='draft') open();
+        else guardWork(open);
       });
       card.append(button);
     }
     workList.append(card);
   }
+}
+function openFromNotebook(id,r,retry) {
+  if (learningStore.revoked) return;
+  if (r.polynomial) {
+    if (!retry) records.set(id,r);
+    polynomialExercise.open(id,r,retry);
+    return;
+  }
+  if (!retry) {
+    if (r.kind==='saved' || r.savedMode) evidence.restore(r);
+    practiceMode = r.savedMode ?? practiceMode;
+    openWork(id,r);
+  } else if (r.own) openWork(makeId(), {...blankWork(r.coefficients),own:true});
+  else startExercise(taskData(r));
+  chooseView(practiceMode);
+  const target = series.input ?? (r.power ? powerFields[0] : r.domain ? excludedField :
+    practiceAnswer.disabled ? noRealRoots : practiceAnswer);
+  target.focus();
 }
 function resetNotebook() {
   lessonStreams.clear();
@@ -5982,56 +6058,23 @@ function resetNotebook() {
   renderNotebook();
 }
 function clearLearningData() {
-  const scope = learningStore.device ? 'šīs ierīces pārlūkā' : 'šajā nodarbībā';
-  if (!window.confirm('Dzēst visus mācību datus, arī progresu un piezīmes, '+scope+'?')) return;
+  if (!window.confirm('Dzēst visus šīs nodarbības un šajā pārlūkā saglabātos mācību datus, arī progresu un piezīmes? Šo darbību nevar atsaukt.')) return;
+  try {
+    learningStore.erase();
+  } catch {
+    document.getElementById('clear-work-status').textContent = 'Neizdevās dzēst visus datus pārlūkā. Mēģini vēlreiz.';
+    return;
+  }
+  resetSaveState();
   resetNotebook();
   confirmedSolutions.clear();
   evidence.reset();
-  try {
-    learningStore.erase();
-    storageWarning.textContent = '';
-    document.getElementById('clear-work-status').textContent = 'Mācību dati dzēsti.';
-  } catch {
-    document.getElementById('clear-work-status').textContent = 'Neizdevās dzēst visus datus pārlūkā. Mēģini vēlreiz.';
-  }
+  storageWarning.textContent = '';
+  document.getElementById('clear-work-status').textContent = 'Mācību dati dzēsti.';
+  refreshSave();
 }
 notebook.addEventListener('toggle', renderNotebook);
 workFilter.addEventListener('change', renderNotebook);
-// Citas cilnes mēģinājumi parādās sarakstā. Paralēli iesākts labojums paliek atsevišķs.
-window.addEventListener('storage', event => {
-  if (!learningStore.device || event.storageArea !== localStorage) return;
-  if (event.key === null || (event.key === activeKey && event.newValue === null)) {
-    resetNotebook();
-    storageWarning.textContent = '';
-    return;
-  }
-  if (event.key === activeKey) {
-    mergeSetProgress(parseStored(event.newValue, 2048));
-    renderSetProgress();
-    return;
-  }
-  if (!event.key.startsWith(learningPrefix)) return;
-  const id = event.key.slice(learningPrefix.length);
-  if (!/^[0-9a-f]{32}$/.test(id)) return;
-  const incoming = readRecord(event.newValue);
-  if (id === activeId && (!incoming || activeWork().kind === 'draft')) {
-    const local = activeWork();
-    if (JSON.stringify(local) !== JSON.stringify(incoming)) {
-      activeId = makeId();
-      records.set(activeId, {...local, kind:'draft'});
-      if (pendingWrites.delete(id)) pendingWrites.add(activeId);
-    }
-  }
-  if (incoming && (storedIds.has(id) || storedIds.size < recordLimit)) {
-    records.set(id, incoming);
-    storedIds.add(id);
-  } else if (!incoming) {
-    records.delete(id);
-    storedIds.delete(id);
-  }
-  renderNotebook();
-});
-document.getElementById('save-work').addEventListener('click', saveAttempt);
 document.getElementById('clear-work').addEventListener('click', clearLearningData);
 
 function switchPracticeSeries(family) {
@@ -6210,6 +6253,7 @@ practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include skills/practice-skills.js
 // @include skills/learning-progress.js
 // @include skills/learning-evidence.js
+// @include skills/browser-saves.js
 // @include skills/practice-navigation.js
 // @include skills/catalogue.js
 // @include lessons/equation-view.js
@@ -6223,6 +6267,7 @@ positionExplorerGraph();
 drawViewport();update();
 restoreStudentTask();
 if (!location.hash) polynomialExercise.resume();
+refreshSave();
 </script>
 </body>
 </html>

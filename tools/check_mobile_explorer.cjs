@@ -243,6 +243,7 @@ test('Polynomial exercise sets survive mode changes and reloads independently of
     await short.click();
     assert.equal(await progress.innerText(), beforeReset);
     await page.getByRole('button', {name:'4 jauni vingrinājumi'}).click();
+    await page.click('#save-discard');
     const next = await signatures();
     assert.equal(new Set(next).size, 4);
     assert.ok(next.every(task => !initial.includes(task)));
@@ -280,7 +281,7 @@ test('A successful polynomial retry keeps the original checked answer in the not
     await page.locator('.family-picker button[value=polynomial]').click();
     await page.locator('#show-practice').click();
     const answer = page.locator('#poly-answer');
-    const save = page.getByRole('button',{name:'Saglabāt mēģinājumu',exact:true});
+    const save = page.locator('#poly-save');
     const notebook = page.locator('#notebook');
     const cards = notebook.locator('article');
     const progress = page.locator('#set-progress');
@@ -301,6 +302,7 @@ test('A successful polynomial retry keeps the original checked answer in the not
     assert.ok(await save.isDisabled());
     await check('−10');
     await save.click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     assert.equal(await progress.innerText(), 'Atrisināti 0 no 4');
     await page.locator('#new-exercise-set').click();
     const newSet = await signatures();
@@ -324,6 +326,7 @@ test('A successful polynomial retry keeps the original checked answer in the not
     assert.equal(await page.locator('#poly-feedback').innerText(),'Pareizi!');
     assert.equal(await page.locator('#poly-points text').textContent(),'(−2; −6)');
     await save.click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     assert.equal(await progress.innerText(),'Atrisināti 0 no 4');
     await page.reload();
     assert.deepEqual(await signatures(),newSet);
@@ -380,6 +383,7 @@ test('PR #85 polynomial progress resumes in answer-only mode and preserves decim
     await page.locator('#poly-choice').selectOption({index:3});
     await answer.fill('0.625'); await answer.press('Enter');
     await page.locator('#poly-save').click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     await page.reload();
     await page.locator('#notebook summary').click();
     const card = page.locator('#work-list article');
@@ -410,6 +414,7 @@ test('Polynomial root choices, tangent and notebook retry survive mode switches 
     await page.locator('#poly-answer').fill('−6');
     await page.locator('#poly-answer').press('Enter');
     await page.locator('#poly-save').click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     await page.reload();
     await page.locator('#poly-type').selectOption('roots');
     const boxes = page.locator('#poly-root-choices input');
@@ -428,6 +433,7 @@ test('Polynomial root choices, tangent and notebook retry survive mode switches 
     assert.equal(await feedback.innerText(),'Nepareizi. Vari mēģināt vēlreiz.\nPareizi atzīmētās saknes: −1; 0. f(2) = 2³ − 2 = 6. Saknē funkcijas vērtība ir 0. Atrodi vēl vienu sakni.');
     assert.deepEqual(await selected(),['−1','0','2']);
     await page.locator('#poly-save').click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     assert.match(await progress.innerText(),/0 no 4/);
     await notebook.locator('summary').click();
     await filter.selectOption('errors');
@@ -438,6 +444,7 @@ test('Polynomial root choices, tangent and notebook retry survive mode switches 
     assert.equal(await feedback.innerText(),'Pareizi!');
     assert.deepEqual(await page.locator('#poly-points text').allTextContents(),['(−1; 0)','(0; 0)','(1; 0)']);
     await page.locator('#poly-save').click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     await page.reload();
     await notebook.locator('summary').click();
     await filter.selectOption('all');
@@ -481,6 +488,8 @@ test('Polynomial root choices, tangent and notebook retry survive mode switches 
     assert.match(await progress.innerText(),/4 no 4/);
     assert.equal(await feedback.innerText(),'Pareizi!');
     await page.locator('#new-exercise-set').click();
+    assert.match(await page.innerText('#save-reason'),/nesaglabātās atbildes/);
+    await page.click('#save-discard');
     assert.match(await progress.innerText(),/0 no 4/);
     assert.deepEqual(await selected(),[]);
     assert.deepEqual(errors,[]);

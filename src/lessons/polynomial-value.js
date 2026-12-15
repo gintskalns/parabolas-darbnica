@@ -62,10 +62,9 @@ const polynomialExercise = (() => {
  const picker = document.getElementById('poly-picker');
  const newSet = document.getElementById('new-exercise-set');
  const answer = document.getElementById('poly-answer');
- const saveButton = document.getElementById('poly-save');
- const saveStatus = document.getElementById('poly-save-status');
  const returnButton = document.getElementById('poly-return');
  let historyAttempt = null;
+ let displayedStatus = 'idle';
  const feedback = document.getElementById('poly-feedback');
  const nextLink = document.getElementById('poly-next-skill');
  const worked = document.getElementById('poly-worked');
@@ -95,6 +94,7 @@ const polynomialExercise = (() => {
   return {set, slot:0, answers:set.map(() => ''), checked:set.map(() => false), solved:[], view:null, savedIds:[], hadErrors:[]};
  }
  function save() {
+  queueMicrotask(refreshSave);
   state.view = mode;
   state.explorer = explorerPolynomial.map(({n,e}) => n.toString() + 'e' + e);
   const stored = {...sets};
@@ -124,6 +124,7 @@ const polynomialExercise = (() => {
    // Sets written by PR #85 have neither notebook field.
    return {set:s.set, previous:s.previous, used:s.used, reflected:Array.isArray(s.reflected)?s.reflected.slice(0,4).map(v=>v===true):[], slot:s.slot, answers:s.answers, checked:s.checked, solved:s.solved, view:s.view, explorer:s.explorer,
     savedIds:Array.isArray(s.savedIds) ? s.savedIds.slice(0,4) : [],
+    previousTimes:Array.isArray(s.previousTimes) ? s.previousTimes.slice(0,4).map(n=>Number.isSafeInteger(n)?n:0) : [],
     hadErrors:Array.isArray(s.hadErrors) ? s.hadErrors.slice(0,4) : []};
  }
  function load() {
@@ -419,11 +420,8 @@ const polynomialExercise = (() => {
   const formula = document.getElementById('poly-practice-formula');
   if (constructing) formula.textContent = status === 'correct' ? polynomialConstruction.formula : polynomialConstruction.preview(response());
   else formula.textContent = pair ? polynomialMultiplicity.title : 'f(x) = ' + polynomialText(decimals);
-  saveButton.hidden = viewing;
-  const savedId = historyAttempt ? historyAttempt.savedId : state.savedIds[slot];
-  saveButton.disabled = status === 'idle' || storedIds.has(savedId);
-  saveStatus.textContent = viewing ? 'Saglabātais mēģinājums.' :
-   storedIds.has(savedId) ? 'Mēģinājums saglabāts sadaļā «Mani risinājumi».' : '';
+  displayedStatus = status;
+  queueMicrotask(refreshSave);
   let detail = '';
   if (status === 'invalid') {
    if (constructing) detail = polynomialConstruction.assess(response()).hint;
@@ -581,6 +579,10 @@ const polynomialExercise = (() => {
   if (persist && !historyAttempt) save();
  }
  function generate() {
+  const others = state.answers.some((answer,i)=>i!==state.slot && answer && !state.savedIds[i]);
+  guardWork(replaceSet,{replaceSet:true,others});
+ }
+ function replaceSet() {
   const available = catalogues[kind].map((_,i) => i).filter(i => !state.set.includes(i));
   state = sets[kind] = pools[kind] ? nextGroup(kind,state) : fresh(Array.from({length:4}, () => drawItem(available)));
   render();
@@ -600,37 +602,41 @@ const polynomialExercise = (() => {
   else if (!work.polynomial.candidates) answer.focus();
   else returnButton.focus();
  }
- returnButton.addEventListener('click', () => {
+ returnButton.addEventListener('click', () => guardWork(()=>{
   historyAttempt = null;
   chooseView(state.view || mode);
   (selector.hidden ? type : selector).focus();
- });
- saveButton.addEventListener('click', () => {
-  const polynomial = task();
-  const status = historyAttempt ? historyAttempt.status : grade(polynomial);
-  if (saveButton.disabled || historyAttempt?.readOnly || status === 'idle') return;
-  const priorId = historyAttempt ? historyAttempt.savedId : state.savedIds[state.slot];
-  const id = records.has(priorId) ? priorId : snapshotAttempt({
-   polynomial, answer:response(), status, mode, hadErrors:historyAttempt ? historyAttempt.hadErrors : !!state.hadErrors[state.slot],
-   notes:'', noRoots:false, ...emptyExtras
-  });
+ }));
+ // Capture what was already graded on screen. Saving must not call grade().
+ function currentAttempt() {
+  const prior = historyAttempt ? historyAttempt.savedId : state.savedIds[state.slot];
+  if (prior && records.has(prior)) return records.get(prior);
+  return {polynomial:task(), answer:response(), status:displayedStatus, mode, kind:'draft',
+   savedTime:historyAttempt ? historyAttempt.savedTime : state.previousTimes?.[state.slot],
+   hadErrors:historyAttempt ? historyAttempt.hadErrors : !!state.hadErrors[state.slot],
+   notes:'', noRoots:false, ...emptyExtras};
+ }
+ function markSaved(id) {
   if (historyAttempt) historyAttempt.savedId = id;
-  else state.savedIds[state.slot] = id;
-  const written = persistWork();
-  if (!historyAttempt) save();
-  render();
-  if (!written) saveStatus.textContent = storageWarning.textContent;
-  renderNotebook();
- });
- reflect.addEventListener('click',()=>{
+  else {
+   state.savedIds[state.slot] = id;
+   save();
+  }
+ }
+ function otherDrafts() {
+  return Object.values(sets).some(group=>group.answers.some((answer,i)=>
+   (answer || group.checked[i]) && !group.savedIds[i] && (historyAttempt || !mode || group!==state || i!==state.slot)));
+ }
+ reflect.addEventListener('click',()=>guardWork(()=>{
   state.reflected ??= [];
   state.reflected[state.slot] = !state.reflected[state.slot];
   state.checked[state.slot] = false;
   state.answers[state.slot] = '';
   state.savedIds[state.slot] = null;
+  if (state.previousTimes) state.previousTimes[state.slot] = null;
   render();
   save();
- });
+ }));
  selector.addEventListener('change', () => {
   state.slot = selector.selectedIndex;
   render();
@@ -681,16 +687,23 @@ const polynomialExercise = (() => {
   if (historyAttempt) {
    historyAttempt.answer = value;
    historyAttempt.status = 'idle';
-   if (historyAttempt.savedId) historyAttempt.hadErrors = false;
+   if (historyAttempt.savedId) {
+    historyAttempt.hadErrors = false;
+    historyAttempt.savedTime = records.get(historyAttempt.savedId)?.time;
+   }
    historyAttempt.savedId = null;
   } else {
-   if (state.savedIds[state.slot]) state.hadErrors[state.slot] = false;
+   if (state.savedIds[state.slot]) {
+    state.hadErrors[state.slot] = false;
+    state.previousTimes ??= [];
+    state.previousTimes[state.slot] = records.get(state.savedIds[state.slot])?.time;
+   }
    state.savedIds[state.slot] = null;
    state.answers[state.slot] = value;
    state.checked[state.slot] = false;
   }
-  saveButton.disabled = true;
-  saveStatus.textContent = '';
+  displayedStatus = 'idle';
+  queueMicrotask(refreshSave);
   nextLink.hidden = true;
   editFeedback(feedback);
   worked.textContent = '';
@@ -701,6 +714,8 @@ const polynomialExercise = (() => {
   event.preventDefault();
   if (historyAttempt?.readOnly) return;
   const status = grade(task());
+  // Checking an already saved draft adds a grade to a new version.
+  if (status!==displayedStatus && currentAttempt().kind==='saved') edit(response());
   if (historyAttempt) {
    historyAttempt.status = status;
    if (status === 'incorrect') historyAttempt.hadErrors = true;
@@ -713,5 +728,5 @@ const polynomialExercise = (() => {
   render();
   learningAnalytics?.action('check-answer');
  });
- return {show, load, resume, open, selectExercise, title, worksheetRows, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
+ return {currentAttempt, markSaved, otherDrafts, show, load, resume, open, selectExercise, title, worksheetRows, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
 })();

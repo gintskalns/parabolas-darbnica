@@ -146,7 +146,7 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   await slider.press('End'); await checkSpeed(18,'3:20');
   assert.equal(await predictions.nth(0).inputValue(),'6:00');
   assert.equal(await stored(),draftBeforeDrag);
-  assert.ok(await pace.locator('[data-save]').isDisabled());
+  assert.ok(await pace.locator('[data-save]').isEnabled());
   await slider.fill('11');
   if (process.env.PACE_GRAPH_CAPTURES) {
     const dir=process.env.PACE_GRAPH_CAPTURES;
@@ -210,6 +210,7 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   assert.doesNotMatch(await hill.locator('svg').textContent(),/Starts: 300 m/);
   assert.equal(await route.inputValue(),'4');
   await hill.locator('[data-save]').click();
+  await page.waitForSelector('#session-options[data-state=saved]');
   await inputs.nth(2).fill('80');
   await hill.locator('[type=submit]').click();
   assert.equal(await hill.locator('[data-feedback]').innerText(),'Pareizi!');
@@ -227,6 +228,7 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   assert.match(await hill.locator('svg').textContent(),/Augstums virs jūras līmeņa \(m\).*Horizontālais attālums \(km\)/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await hill.locator('[data-save]').click();
+  await page.waitForSelector('#session-options[data-state=saved]');
   await page.reload();
   await page.locator('#notebook summary').first().click();
   const cards=page.locator('#work-list article').filter({hasText:'Saglabāts mēģinājums'});
@@ -290,7 +292,7 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
     assert.match(await worked.innerText(),expected);
   }
   assert.equal(await savedState(),beforeHelp);
-  assert.ok(await reserve.locator('[data-save]').isDisabled());
+  assert.ok(await reserve.locator('[data-save]').isEnabled());
   assert.equal(await reserve.locator('[data-feedback]').innerText(),'');
   assert.deepEqual(await reserve.locator('input:checked').evaluateAll(boxes=>boxes.map(box=>box.value)),['3']);
   assert.deepEqual(await times.evaluateAll(fields=>fields.map(f=>f.value)),['12','24']);
@@ -309,10 +311,12 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   await times.nth(1).press('Enter');
   assert.match(await reserve.locator('[data-feedback]').innerText(),/Matīss šeit atpaliek par minūti/);
   await reserve.locator('[data-save]').click();
+  await page.waitForSelector('#session-options[data-state=saved]');
   await times.nth(1).fill('25');
   await times.nth(1).press('Enter');
   assert.equal(await reserve.locator('[data-feedback]').innerText(),'Pareizi!');
   await reserve.locator('[data-save]').click();
+  await page.waitForSelector('#session-options[data-state=saved]');
   assert.match(await reserve.locator('svg').textContent(),/Laika rezerve pret plānu \(min\).*Veiktā distance \(km\).*\(2; \+1\).*\(4; −1\)/);
   await checkGraph(reserve,[[2,1],[4,-1]]);
   await checkLayout(page,reserve);
@@ -368,7 +372,7 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   assert.deepEqual(await fields.evaluateAll(inputs=>inputs.map(input=>input.value)),draft);
   assert.equal(await savedState(),beforeClimbHelp);
   assert.equal(await climb.locator('[data-feedback]').innerText(),'');
-  assert.ok(await climb.locator('[data-save]').isDisabled());
+  assert.ok(await climb.locator('[data-save]').isEnabled());
   await fields.last().press('Enter');
   assert.match(await climb.locator('[data-feedback]').innerText(),/132 minūtēm pietura aizņem 12/);
   assert.match(await climb.locator('[data-feedback]').innerText(),/rezultāts bez pieturas/);
@@ -477,12 +481,14 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   }
   await check.click();
   assert.match(await feedback.innerText(),/Pareizi aprēķināts atlikums/);
-  assert.ok(await save.isDisabled());
+  // A partially completed week can now be saved without claiming it is correct.
+  assert.ok(await save.isEnabled());
   await fields.nth(2).fill('0'); await fields.nth(3).fill('3');
   await check.click();
   assert.match(await feedback.innerText(),/Distances mērķis sasniegts\. Kāpuma ir par 90 m vairāk\. Kā mainītos kāpums, ja vienu B apli aizstātu ar A apli\?/);
   assert.match(await feedback.innerText(),/12 km un 450 m D\+/);
   await save.click();
+  await page.waitForSelector('#session-options[data-state=saved]');
   await fields.nth(2).fill('1');
   await fields.nth(3).fill('2');
   await fields.nth(3).press('Enter');
@@ -517,6 +523,7 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   assert.equal(await effort.locator('[data-effort-formula]').innerText(),'60 + 1200 ÷ 100 = 72 km');
   await checkRaceFacts(page,panel);
   await save.click();
+  await page.waitForSelector('#session-options[data-state=saved]');
   await page.locator('#show-explorer').click();
   assert.ok(await page.locator('#week-explorer').isVisible());
   const stored = ()=>page.evaluate(()=>JSON.stringify(sessionStorage));
@@ -609,6 +616,7 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
       assert.equal(await effort.locator('[data-week-distance]').innerText(),'54 km');
       assert.equal(await effort.locator('[data-effort-formula]').innerText(),'54 + 1000 ÷ 100 = 64 km');
       await save.click();
+      await page.waitForSelector('#session-options[data-state=saved]');
       t.diagnostic('Verified 54 km example with five points, (2; 320), +60 m hint and 64 km including the climb.');
     }
   }

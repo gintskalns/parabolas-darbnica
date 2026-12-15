@@ -429,9 +429,8 @@ test('A teacher shares the displayed root set without sharing work', async t => 
       localStorage.setItem(key,JSON.stringify(pointer));
     });
     await old.goto(home);
-    old.once('dialog',dialog=>dialog.accept());
-    await Promise.all([old.waitForEvent('load'),old.locator('#session-device').check()]);
-    assert.ok(await old.locator('#session-device').isChecked());
+    await old.click('#session-list');
+    await old.click('#legacy-root-set');
     await verifyRecipient(await freshProfile(await copy(old)),'1',expected);
   });
 });
@@ -654,7 +653,7 @@ test('Public pages hide the opt-out control and respect the preference saved in 
     assert.equal(receipts.length,start+1,'One page view reaches the local receiver before opt-out');
     const about = page.getByRole('region',{name:'Par šo lapu'});
     const optOut = about.getByLabel('Neuzskaitīt šo pārlūku');
-    const remove = about.getByRole('button',{name:'Dzēst šīs nodarbības mācību datus'});
+    const remove = about.getByRole('button',{name:'Dzēst šīs nodarbības un pārlūkā saglabātos mācību datus'});
     assert.ok(await optOut.isHidden());
     assert.ok(await about.locator('#analytics-status').isHidden());
     await about.scrollIntoViewIfNeeded();
@@ -672,6 +671,7 @@ test('Public pages hide the opt-out control and respect the preference saved in 
     await page.locator('#practice-answer').fill('1; 2');
     await page.locator('#practice-check').click();
     await page.locator('#save-work').click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     const notebook = page.locator('#notebook');
     const savedNotes = notebook.locator('article').getByText('Pieraksti: SP6a testa pieraksts',{exact:true});
     await notebook.locator('summary').click();
@@ -769,7 +769,10 @@ for (const width of [375,1200]) for (const {skill,family,title,fields} of worksh
     const artifacts = process.env.SP5_ARTIFACTS;
     let previous;
     for (const set of ['initial','new']) {
-      if (set==='new') await page.getByRole('button',{name:'4 jauni vingrinājumi'}).click();
+      if (set==='new') {
+        await page.getByRole('button',{name:'4 jauni vingrinājumi'}).click();
+        if (poly) await page.click('#save-discard');
+      }
       const questions = [];
       for (let slot=0;slot<4;slot++) {
         await picker.selectOption({index:slot});

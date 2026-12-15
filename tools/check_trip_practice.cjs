@@ -89,6 +89,7 @@ for (const width of [375,1200]) {
     }
     assert.ok(await graph.isHidden());
     await save.click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     await size.fill('20');
     await size.press('Enter');
     assert.equal(await main.innerText(),'Pareizi!');
@@ -114,6 +115,7 @@ for (const width of [375,1200]) {
     if (mode === 'Risini pats') assert.match(await bonus.innerText(),/120\/17 \+ 4 ≈ 11,06 €.*120\/18 \+ 4 ≈ 10,67 €/);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     await save.click();
+    await page.waitForSelector('#session-options[data-state=saved]');
     await page.reload();
     await page.locator('#notebook summary').first().click();
     const cards = page.locator('#work-list article');

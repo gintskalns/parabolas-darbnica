@@ -480,6 +480,7 @@ test('Inspect candidate points and compare the two simple and two double roots',
       await check.click();
       assert.equal(await l('#poly-feedback').innerText(),'Pareizi!');
       await l('#poly-save').click();
+      await page.waitForSelector('#session-options[data-state=saved]');
       checked.push(formula);
     }
   }
