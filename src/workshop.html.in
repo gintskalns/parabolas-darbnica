@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-E3iV5dXyOlM70RP5LoV6huEfYfdVg6H9KnbKiZxbNBc='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-4O713C6jlyxrCLBOYrPR9Bj/5jRRxRpdDFw+a3psdvI='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -342,8 +342,27 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 #hill-toggle-change { display:block; margin:10px auto 0; }
 #run-hill input[aria-invalid="true"] { border:2px solid var(--error-text); }
 #run-hill label:has(input[aria-invalid="true"])::after { content:"⚠ Pārbaudi šo lauku."; color:var(--error-text); font-weight:700; }
-#run-hill [data-finish] details { border-top:1px solid var(--hint-border); margin:0; padding-block:10px; }
-#run-hill [data-finish] summary { color:var(--accent-text); font-weight:700; cursor:pointer; }
+#run-hill [data-finish] details, #spartathlon-facts, #spartathlon-facts details { border-top:1px solid var(--hint-border); margin:0; padding-block:10px; }
+#run-hill [data-finish] summary, #spartathlon-facts summary { color:var(--accent-text); font-weight:700; cursor:pointer; }
+#spartathlon-facts .race-story { max-width:46rem; margin-top:12px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+#spartathlon-facts h4 { margin:0; font-size:1.12rem; }
+#spartathlon-facts p, #spartathlon-facts dl { margin:8px 0; }
+#spartathlon-facts :is(ol,ul) { padding-inline-start:1.4em; margin:10px 0; }
+#spartathlon-facts li + li { margin-top:8px; }
+#spartathlon-facts a { color:var(--accent-text); text-underline-offset:.18em; }
+#spartathlon-facts a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+#spartathlon-facts .race-source { font-size:.92rem; color:var(--muted); margin:12px 0 16px; }
+#spartathlon-facts .race-pace { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:8px; }
+.race-pace > div { background:var(--surface-tinted); padding:10px 12px; border-radius:var(--radius-control); }
+.race-pace dt, .race-results dt { font-weight:700; }
+.race-pace dd { margin:0; }
+.race-pace strong { display:block; font-size:1.25rem; color:var(--accent-text); }
+.race-results > div { display:grid; grid-template-columns:3em minmax(0,1fr); gap:6px 10px; padding:10px 0; }
+.race-results > div + div { border-top:1px solid var(--hint-border); }
+.race-results dd { grid-column:2; margin:0; display:flex; flex-wrap:wrap; align-items:end; gap:0 12px; }
+.race-results dd span { flex:1 1 7rem; }
+.race-results small { display:block; color:var(--muted); }
+.race-results time { margin-inline-start:auto; font-weight:650; white-space:nowrap; }
 #hill-reading, #hill-directions :is(th,td) { text-wrap:balance; }
 #hill-directions { width:100%; max-width:44rem; table-layout:fixed; border-collapse:collapse; font-variant-numeric:tabular-nums; }
 #hill-directions :is(th,td) { text-align:left; vertical-align:top; border-bottom:1px solid var(--hint-border); padding:6px 3px; overflow-wrap:anywhere; }

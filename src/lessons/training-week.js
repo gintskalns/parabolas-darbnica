@@ -239,6 +239,7 @@ function bindTrainingWeek() {
     practicePlotVisible = runEquals(values[0],week.sunday.km);
     if (explorer.hidden) figure.hidden = !practicePlotVisible;
     panel.querySelector('[data-effort]').hidden = result.status!=='correct';
+    renderRunFacts(panel);
     panel.querySelector('[data-saved]').textContent = '';
   }
   form.addEventListener('input',()=>{

@@ -31,6 +31,7 @@ const rationalSkills = [
   href:'#prasme=rational.' + key, target:'practice-title'
 }));
 
+const spartathlonKeywords = ['Spartatlons','Spartatlona','Spartatlonu','Spartathlon'];
 const practiceSkills = [
   {id:'quadratic.discriminant', difficulty:2,
     subjects:['Matemātika'], contexts:[], types:['Aprēķins'],
@@ -59,19 +60,19 @@ const practiceSkills = [
   ...hyperbolaSkills,
   ...polynomialSkills,
   ...rationalSkills,
-  {id:'running.week', difficulty:5,
+  {id:'running.week', difficulty:5, keywords:spartathlonKeywords,
     subjects:['Matemātika'], contexts:['Sports'], types:['Plānošana', 'Aprēķins'],
     name:'Saliec Matīsa treniņu nedēļu', family:'linear', exercise:'week', href:'#prasme=running.week', target:'practice-title'},
-  {id:'running.pace', difficulty:3, keywords:['ātrums','ātrumu','ātruma'],
+  {id:'running.pace', difficulty:3, keywords:[...spartathlonKeywords,'ātrums','ātrumu','ātruma'],
     subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Aprēķins'],
     name:'Pulkstenis rāda ātrumu. Kāds ir temps?', family:'hyperbola', exercise:'pace', href:'#prasme=running.pace', target:'practice-title'},
-  {id:'running.reserve', difficulty:5,
+  {id:'running.reserve', difficulty:5, keywords:spartathlonKeywords,
     subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Grafika lasīšana', 'Salīdzināšana'],
     name:'Kurā kilometrā Matīss ir priekšā plānam?', family:'polynomial', exercise:'reserve', href:'#prasme=running.reserve', target:'practice-title'},
-  {id:'running.climb', difficulty:5,
+  {id:'running.climb', difficulty:5, keywords:[...spartathlonKeywords,'KP22'],
     subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Aprēķins'],
     name:'Kāds temps vajadzīgs pēc kāpuma?', family:'rational', exercise:'climb', href:'#prasme=running.climb', target:'practice-title'},
-  {id:'running.hill', difficulty:5,
+  {id:'running.hill', difficulty:5, keywords:spartathlonKeywords,
     subjects:['Matemātika'], contexts:['Sports'], types:['Analīze', 'Grafika lasīšana'],
     name:'Kur palika kāpuma metri?', family:'parabola', exercise:'hill', href:'#prasme=running.hill', target:'practice-title'},
 ];

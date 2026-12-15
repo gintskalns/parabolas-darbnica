@@ -379,6 +379,24 @@ function setupHillPreview(help,row,refreshHint) {
   };
 }
 
+// One optional disclosure for the whole series. The climb and KP22 can
+// each be solved first. Reading the facts must not count as a hint.
+function renderRunFacts(panel) {
+  const facts = document.getElementById('spartathlon-facts');
+  const solved = panel.querySelector('[data-feedback][data-state="correct"], [data-clock-feedback][data-state="correct"]');
+  const moving = !panel.contains(facts);
+  facts.hidden = !solved || !!panel.closest('.answer-only');
+  if (facts.hidden || moving) {
+    facts.open = false;
+    for (const section of facts.querySelectorAll('details[open]')) section.open = false;
+  }
+  if (moving && !facts.hidden) {
+    const checks = panel.querySelector('[data-finish]');
+    if (checks) checks.append(facts);
+    else panel.querySelector('[data-save]').before(facts);
+  }
+}
+
 function bindRun(key) {
   const lesson = runLessons[key], panel = document.getElementById('run-'+key);
   const fields = [...panel.querySelectorAll('[data-answer]')];
@@ -465,7 +483,8 @@ function bindRun(key) {
       if (success) showHillChecks(panel,row);
       finish.hidden = !success;
       showHillSolution(help.hidden ? 'idle' : result.status);
-    } else panel.querySelector('[data-finish]').hidden=result.status!=='correct';
+    }
+    renderRunFacts(panel);
     panel.querySelector('[data-saved]').textContent='';
   }
   function predict() {
@@ -621,6 +640,7 @@ function bindRunningPlan(key) {
     const explanation = panel.querySelector('[data-clock-worked]');
     explanation.hidden = verdict.status !== 'correct';
     explanation.textContent = explanation.hidden ? '' : '79,8 × 8 = 638,4 min = 10 h 38 min 24 s. Ierašanās '+clockReading(kp22Arrival)+'. Kavējums pret 16:30 ir '+clockReading(kp22Arrival-16.5*3600)+'.';
+    renderRunFacts(panel);
   }
   function render(work, includeClock = true) {
     const values = runValues(key,work.answer);
@@ -643,6 +663,7 @@ function bindRunningPlan(key) {
       ? 'Pie 2 km R = +1 min: 12 − 1 = 11 min. Pie 4 km R = −1 min: 24 − (−1) = 25 min.'
       : 'Atliek 30 − 6 = 24 km. Kāpumam vajag 6 × 8 = 48 min. Bez pieturas: 180 − 48 = 132 min un 132 ÷ 24 = 5:30 min/km. Ar pieturu: 132 − 12 = 120 min un 120 ÷ 24 = 5:00 min/km.';
     if (clock && includeClock) renderClock(work);
+    else renderRunFacts(panel);
     panel.querySelector('[data-saved]').textContent = '';
     drawRunningPlan(key,panel);
   }
