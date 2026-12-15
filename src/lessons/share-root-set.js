@@ -66,5 +66,13 @@ function restoreSharedRootSet() {
     persistWork();
   } else startExercise(set[0]);
   viewingSharedRootSet = true;
+  // Native Back restores a shared set URL rather than a skill fragment.
+  if (reviewVisit?.hash === location.hash) {
+    const skill = reviewVisit.from;
+    const target = document.getElementById(skill.target);
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    finishSkillVisit(skill, target);
+    focusSkillHeading(target, location.hash);
+  }
   return true;
 }

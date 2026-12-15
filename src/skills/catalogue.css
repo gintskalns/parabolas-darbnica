@@ -202,3 +202,58 @@
   .activity-bar .back-to-catalogue { display:none !important; }
 }
 #skill-picker > summary { scroll-margin-block-start:10px; }
+
+/* Make the guide available only in guided practice, including modal lessons. */
+body:has(#skill-picker[hidden]) .skill-support,
+.own-practice .skill-support { display:none; }
+.skill-support {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  margin:4px 0 12px;
+  overflow-wrap:anywhere;
+  color:var(--text);
+  font-size:1rem;
+  line-height:1.45;
+  text-align:left;
+}
+.practice-head > .skill-support { margin:0; }
+.skill-support details { margin:0; padding:0; }
+.skill-support summary, .skill-support .skill-resume {
+  box-sizing:border-box;
+  min-height:44px;
+  padding:10px 12px;
+  font:inherit;
+  font-weight:650;
+  cursor:pointer;
+  color:var(--accent-text);
+  border-radius:var(--radius-control);
+}
+.skill-support summary { list-style-position:inside; background:var(--surface-tinted); }
+.skill-support .skill-resume {
+  display:block;
+  margin:0 0 6px;
+  max-width:100%;
+  border:1px solid var(--accent);
+  background:var(--surface);
+  text-align:left;
+}
+.skill-support :is(a,summary,button):focus-visible {
+  outline:3px solid var(--accent);
+  outline-offset:2px;
+}
+.skill-path {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));
+  gap:14px;
+  padding:14px;
+  background:var(--surface);
+  border:1px solid var(--control-border);
+  border-radius:var(--radius-control);
+}
+.skill-path > div { min-width:0; }
+.skill-path p { margin:4px 0 0; line-height:1.45; }
+.skill-path .skill-name { display:block; font-weight:650; margin-top:6px; }
+.skill-path a.skill-name { color:var(--accent-text); text-underline-offset:3px; padding-block:4px; }
+.skill-path small { display:inline-block; padding:0 5px; background:var(--surface-tinted); color:var(--text); border-radius:5px; }
+@media print { .skill-support { display:none !important; } }

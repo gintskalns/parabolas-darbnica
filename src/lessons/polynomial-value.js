@@ -482,7 +482,7 @@ const polynomialExercise = (() => {
   const guide = guideBefore(document.getElementById('poly-value-form'),prompt,
     mode==='practice'?symbols:null,mode==='practice'?calculation:null,
     mode==='practice' && (!candidates || pair) ? 'Citai funkcijai g(x) = (x − 5)² ir g(−2) = 49. Sakne 5 ir divkārša.' : null);
-  const nextSkill = polynomialSkills[polynomialSkills.findIndex(skill => skill.exercise === type.value) + 1];
+  const nextSkill = nextPracticeSkill(skillsById.get(type.selectedOptions[0].dataset.skill));
   nextLink.hidden = mode !== 'practice' || status !== 'correct' || !nextSkill;
   if (!nextLink.hidden) {
    nextLink.href = nextSkill.href;
