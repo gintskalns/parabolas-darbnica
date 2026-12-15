@@ -17,7 +17,15 @@ function setupSkillCatalogue() {
   const noContext = 'Bez praktiska konteksta';
   const collator = new Intl.Collator('lv');
   const selected = new Map();
-  let interval = null;
+  // Keep browsing choices separate from temporary changes to search results.
+  const browsingExpansion = new Map();
+  let expansion = browsingExpansion;
+  const searchText = new WeakMap();
+  let interval = null, renderedFamily;
+
+  function normalize(text) {
+    return text.toLocaleLowerCase('lv').normalize('NFD').replace(/\p{M}/gu,'');
+  }
 
   function tags(skill, key) {
     if (key === 'family') return [familyNames.get(skill.family)];
@@ -55,14 +63,19 @@ function setupSkillCatalogue() {
     byId('filters').append(panel);
   }
 
-  function matches(skill, query) {
-    const words = [skill.name, difficultyText(skill)];
+  function matches(skill, terms) {
     for (const key of categories) {
       const choices = selected.get(key), values = tags(skill,key);
       if (choices.size && !values.some(value => choices.has(value))) return false;
-      words.push(...values);
     }
-    return words.join(' ').toLocaleLowerCase('lv').includes(query);
+    if (!terms.length) return true;
+    if (!searchText.has(skill)) {
+      const fields = [skill.name, difficultyText(skill), ...categories.flatMap(key => tags(skill,key)),
+        ...(skill.keywords || [])];
+      searchText.set(skill, normalize(fields.join(' ')));
+    }
+    const text = searchText.get(skill);
+    return terms.every(term => text.includes(term));
   }
 
   function setBounds({levels,from:low,to:high}) {
@@ -95,7 +108,12 @@ function setupSkillCatalogue() {
   }
 
   function render() {
-    const query = search.value.trim().toLocaleLowerCase('lv');
+    renderedFamily = workshop.dataset.family;
+    const active = [...selected.values()].flatMap(values => [...values]);
+    if (group.value !== 'family') active.push('Grupēt pēc: ' + group.selectedOptions[0].text);
+    if (sort.value !== 'course') active.push('Kārtot: ' + sort.selectedOptions[0].text);
+    byId('active').textContent = active.join(' · ');
+    const query = normalize(search.value).split(/\s+/).filter(Boolean);
     const eligible = practiceSkills.filter(skill => matches(skill,query));
     const range = catalogueRange(eligible,interval);
     if (range.reset) interval = null;
@@ -131,13 +149,17 @@ function setupSkillCatalogue() {
       const order = [...familyNames.values()];
       names.sort((a,b) => order.indexOf(a)-order.indexOf(b));
     } else names.sort(collator.compare);
-    const filtered = found.length < practiceSkills.length;
+    const filtered = query.length > 0 || found.length < practiceSkills.length;
     for (const name of names) {
       const members = groups.get(name);
       const section = element('details'), summary = element('summary',name);
       summary.append(' ',element('span',members.length));
       section.append(summary,list(members));
-      section.open = filtered || group.value !== 'family' || members[0].family === workshop.dataset.family;
+      const key = group.value + ':' + name;
+      section.dataset.group = key;
+      section.open = expansion.get(key) ?? (filtered || group.value !== 'family' || members[0].family === workshop.dataset.family);
+      // Summary activation (including Enter/Space) precedes the native toggle.
+      summary.addEventListener('click', () => expansion.set(key,!section.open));
       results.append(section);
     }
   }
@@ -149,11 +171,16 @@ function setupSkillCatalogue() {
     if (low === +from.options[0].value && high === +to.options[to.length-1].value) interval = null;
     render();
   });
-  search.addEventListener('input',render);
+  search.addEventListener('input', () => {
+    // Reveal each new query's matches. Sorting retains manual toggles for that query.
+    expansion = search.value.trim() ? new Map() : browsingExpansion;
+    render();
+  });
   group.addEventListener('change',render);
   sort.addEventListener('change',render);
   document.getElementById('clear-skill-range').addEventListener('click', () => {
     search.value = '';
+    expansion = browsingExpansion;
     interval = null;
     for (const choices of selected.values()) choices.clear();
     for (const panel of byId('filters').children) {
@@ -164,13 +191,17 @@ function setupSkillCatalogue() {
     render();
   });
   for (const action of ['expand','collapse']) byId(action).addEventListener('click', () => {
-    for (const section of results.querySelectorAll('details')) section.open = action === 'expand';
+    for (const section of results.querySelectorAll('details')) {
+      section.open = action === 'expand';
+      expansion.set(section.dataset.group,section.open);
+    }
   });
   // A native details toggle is queued after opening. Choose the active
   // group synchronously for pointer, keyboard and return-button activation.
   const summary = skillPicker.querySelector(':scope > summary');
   summary.addEventListener('click', () => {
-    if (!skillPicker.open) render();
+    // A repeat visit to the same family can reuse the existing list.
+    if (!skillPicker.open && renderedFamily !== workshop.dataset.family) render();
   });
   document.getElementById('return-to-skills').addEventListener('click', () => {
     render();

@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-nq/+bpkDK7JFWSo1PxsLL+3rhBifbfSlCfMit+b5nRk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-CI+2ektYlAnp9QGqEQ/hev7tl8f/C/dSSvIOUSnTpFE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -638,7 +638,13 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #skill-picker #skill-single { line-height:44px; margin:0; font-weight:650; }
 .skill-search { flex:1 1 11rem; min-width:0; }
 .skill-search input, .catalogue-view select { display:block; width:100%; margin-top:4px; }
-#skill-filters { flex-basis:100%; display:grid; gap:8px; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; }
+#skill-more { border-block:1px solid var(--border); }
+#skill-more > summary { padding:10px 0; min-height:44px; color:var(--accent-text); }
+#skill-active:not(:empty) { display:block; font-size:.92em; font-weight:400; overflow-wrap:anywhere; }
+#skill-more[open] #skill-active { display:none; }
+#skill-more .catalogue-view { margin-block:12px; }
+#skill-picker summary:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+#skill-filters { display:grid; gap:8px; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; }
 #skill-filters details { border:1px solid var(--border); border-radius:var(--radius-control); background:var(--surface-muted); }
 #skill-filters summary { padding:10px; min-height:44px; }
 #skill-filters summary span { display:block; color:var(--accent-text); font-size:.92em; }
@@ -1288,28 +1294,31 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <input id="skill-search" type="search" placeholder="Piemēram, temps" autocomplete="off">
     </label>
     <button type="button" class="coefficient-reset" id="clear-skill-range">Notīrīt atlasi</button>
+  </div>
+  <details id="skill-more">
+    <summary>Papildu filtri<span id="skill-active"></span></summary>
     <div id="skill-filters"></div>
-  </div>
-  <div class="catalogue-view">
-    <label>Grupēt pēc
-      <select id="skill-group">
-        <option value="family">Funkcijas veida</option>
-        <option value="difficulty">Grūtības pakāpes</option>
-        <option value="subjects">Mācību jomas</option>
-        <option value="contexts">Praktiskā lietojuma</option>
-        <option value="types">Uzdevuma veida</option>
-        <option value="all">Vienots saraksts</option>
-      </select>
-    </label>
-    <label>Kārtot
-      <select id="skill-sort">
-        <option value="course">Mācību secībā</option>
-        <option value="name">Pēc nosaukuma (A–Ž)</option>
-        <option value="asc">No vieglākā</option>
-        <option value="desc">No grūtākā</option>
-      </select>
-    </label>
-  </div>
+    <div class="catalogue-view">
+      <label>Grupēt pēc
+        <select id="skill-group">
+          <option value="family">Funkcijas veida</option>
+          <option value="difficulty">Grūtības pakāpes</option>
+          <option value="subjects">Mācību jomas</option>
+          <option value="contexts">Praktiskā lietojuma</option>
+          <option value="types">Uzdevuma veida</option>
+          <option value="all">Vienots saraksts</option>
+        </select>
+      </label>
+      <label>Kārtot
+        <select id="skill-sort">
+          <option value="course">Mācību secībā</option>
+          <option value="name">Pēc nosaukuma (A–Ž)</option>
+          <option value="asc">No vieglākā</option>
+          <option value="desc">No grūtākā</option>
+        </select>
+      </label>
+    </div>
+  </details>
   <div class="catalogue-results">
     <div role="status" aria-atomic="true">
       <p id="skill-count"></p>
@@ -10723,7 +10732,7 @@ const practiceSkills = [
   {id:'running.week', difficulty:5,
     subjects:['Matemātika'], contexts:['Sports'], types:['Plānošana', 'Aprēķins'],
     name:'Saliec Matīsa treniņu nedēļu', family:'linear', exercise:'week', href:'#prasme=running.week', target:'practice-title'},
-  {id:'running.pace', difficulty:3,
+  {id:'running.pace', difficulty:3, keywords:['ātrums','ātrumu','ātruma'],
     subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Aprēķins'],
     name:'Pulkstenis rāda ātrumu. Kāds ir temps?', family:'hyperbola', exercise:'pace', href:'#prasme=running.pace', target:'practice-title'},
   {id:'running.reserve', difficulty:5,
@@ -10872,7 +10881,15 @@ function setupSkillCatalogue() {
   const noContext = 'Bez praktiska konteksta';
   const collator = new Intl.Collator('lv');
   const selected = new Map();
-  let interval = null;
+  // Keep browsing choices separate from temporary changes to search results.
+  const browsingExpansion = new Map();
+  let expansion = browsingExpansion;
+  const searchText = new WeakMap();
+  let interval = null, renderedFamily;
+
+  function normalize(text) {
+    return text.toLocaleLowerCase('lv').normalize('NFD').replace(/\p{M}/gu,'');
+  }
 
   function tags(skill, key) {
     if (key === 'family') return [familyNames.get(skill.family)];
@@ -10910,14 +10927,19 @@ function setupSkillCatalogue() {
     byId('filters').append(panel);
   }
 
-  function matches(skill, query) {
-    const words = [skill.name, difficultyText(skill)];
+  function matches(skill, terms) {
     for (const key of categories) {
       const choices = selected.get(key), values = tags(skill,key);
       if (choices.size && !values.some(value => choices.has(value))) return false;
-      words.push(...values);
     }
-    return words.join(' ').toLocaleLowerCase('lv').includes(query);
+    if (!terms.length) return true;
+    if (!searchText.has(skill)) {
+      const fields = [skill.name, difficultyText(skill), ...categories.flatMap(key => tags(skill,key)),
+        ...(skill.keywords || [])];
+      searchText.set(skill, normalize(fields.join(' ')));
+    }
+    const text = searchText.get(skill);
+    return terms.every(term => text.includes(term));
   }
 
   function setBounds({levels,from:low,to:high}) {
@@ -10950,7 +10972,12 @@ function setupSkillCatalogue() {
   }
 
   function render() {
-    const query = search.value.trim().toLocaleLowerCase('lv');
+    renderedFamily = workshop.dataset.family;
+    const active = [...selected.values()].flatMap(values => [...values]);
+    if (group.value !== 'family') active.push('Grupēt pēc: ' + group.selectedOptions[0].text);
+    if (sort.value !== 'course') active.push('Kārtot: ' + sort.selectedOptions[0].text);
+    byId('active').textContent = active.join(' · ');
+    const query = normalize(search.value).split(/\s+/).filter(Boolean);
     const eligible = practiceSkills.filter(skill => matches(skill,query));
     const range = catalogueRange(eligible,interval);
     if (range.reset) interval = null;
@@ -10986,13 +11013,17 @@ function setupSkillCatalogue() {
       const order = [...familyNames.values()];
       names.sort((a,b) => order.indexOf(a)-order.indexOf(b));
     } else names.sort(collator.compare);
-    const filtered = found.length < practiceSkills.length;
+    const filtered = query.length > 0 || found.length < practiceSkills.length;
     for (const name of names) {
       const members = groups.get(name);
       const section = element('details'), summary = element('summary',name);
       summary.append(' ',element('span',members.length));
       section.append(summary,list(members));
-      section.open = filtered || group.value !== 'family' || members[0].family === workshop.dataset.family;
+      const key = group.value + ':' + name;
+      section.dataset.group = key;
+      section.open = expansion.get(key) ?? (filtered || group.value !== 'family' || members[0].family === workshop.dataset.family);
+      // Summary activation (including Enter/Space) precedes the native toggle.
+      summary.addEventListener('click', () => expansion.set(key,!section.open));
       results.append(section);
     }
   }
@@ -11004,11 +11035,16 @@ function setupSkillCatalogue() {
     if (low === +from.options[0].value && high === +to.options[to.length-1].value) interval = null;
     render();
   });
-  search.addEventListener('input',render);
+  search.addEventListener('input', () => {
+    // Reveal each new query's matches. Sorting retains manual toggles for that query.
+    expansion = search.value.trim() ? new Map() : browsingExpansion;
+    render();
+  });
   group.addEventListener('change',render);
   sort.addEventListener('change',render);
   document.getElementById('clear-skill-range').addEventListener('click', () => {
     search.value = '';
+    expansion = browsingExpansion;
     interval = null;
     for (const choices of selected.values()) choices.clear();
     for (const panel of byId('filters').children) {
@@ -11019,13 +11055,17 @@ function setupSkillCatalogue() {
     render();
   });
   for (const action of ['expand','collapse']) byId(action).addEventListener('click', () => {
-    for (const section of results.querySelectorAll('details')) section.open = action === 'expand';
+    for (const section of results.querySelectorAll('details')) {
+      section.open = action === 'expand';
+      expansion.set(section.dataset.group,section.open);
+    }
   });
   // A native details toggle is queued after opening. Choose the active
   // group synchronously for pointer, keyboard and return-button activation.
   const summary = skillPicker.querySelector(':scope > summary');
   summary.addEventListener('click', () => {
-    if (!skillPicker.open) render();
+    // A repeat visit to the same family can reuse the existing list.
+    if (!skillPicker.open && renderedFamily !== workshop.dataset.family) render();
   });
   document.getElementById('return-to-skills').addEventListener('click', () => {
     render();
