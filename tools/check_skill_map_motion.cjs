@@ -161,7 +161,27 @@ for (const width of [375,1200]) for (const colorScheme of ['light','dark']) {
     const openGroups = async () => (await groups()).filter(g=>g[2]).map(g=>g[0]);
     const partial = ['Hiperbola','Polinoms'];
     await el('#skill-collapse').click();
+    // Searching reveals matches without replacing the pupil's browsing layout.
+    await search.fill('temps hiperbola');
+    assert.deepEqual(await openGroups(),['Hiperbola']);
+    assert.equal(await links.getAttribute('href'),'#prasme=running.pace');
+    await el('#skill-collapse').click();
+    await sorting.selectOption('name');
+    assert.deepEqual(await openGroups(),[]);
+    await search.fill('temps');
+    assert.equal(await links.count(),2);
+    await search.fill('');
+    assert.deepEqual(await openGroups(),[]);
+    await sorting.selectOption('course');
     for (const name of partial) await el('#skill-results summary').filter({hasText:name}).press('Enter');
+    await search.fill('diskriminantu');
+    assert.deepEqual(await openGroups(),['Parabola']);
+    await el('#skill-results summary').press('Enter');
+    await search.fill('zzz999');
+    assert.equal(await links.count(),0);
+    await clear.click();
+    assert.deepEqual(await openGroups(),partial);
+    await checkWork();
     for (const order of ['name','asc','desc','course']) {
       await sorting.selectOption(order);
       assert.deepEqual(await openGroups(),partial);

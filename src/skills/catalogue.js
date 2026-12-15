@@ -17,8 +17,9 @@ function setupSkillCatalogue() {
   const noContext = 'Bez praktiska konteksta';
   const collator = new Intl.Collator('lv');
   const selected = new Map();
-  // Only a deliberate choice overrides the initial active family or a search match.
-  const expansion = new Map();
+  // Keep browsing choices separate from temporary changes to search results.
+  const browsingExpansion = new Map();
+  let expansion = browsingExpansion;
   const searchText = new WeakMap();
   let interval = null, renderedFamily;
 
@@ -148,7 +149,7 @@ function setupSkillCatalogue() {
       const order = [...familyNames.values()];
       names.sort((a,b) => order.indexOf(a)-order.indexOf(b));
     } else names.sort(collator.compare);
-    const filtered = found.length < practiceSkills.length;
+    const filtered = query.length > 0 || found.length < practiceSkills.length;
     for (const name of names) {
       const members = groups.get(name);
       const section = element('details'), summary = element('summary',name);
@@ -170,11 +171,16 @@ function setupSkillCatalogue() {
     if (low === +from.options[0].value && high === +to.options[to.length-1].value) interval = null;
     render();
   });
-  search.addEventListener('input',render);
+  search.addEventListener('input', () => {
+    // Reveal each new query's matches. Sorting retains manual toggles for that query.
+    expansion = search.value.trim() ? new Map() : browsingExpansion;
+    render();
+  });
   group.addEventListener('change',render);
   sort.addEventListener('change',render);
   document.getElementById('clear-skill-range').addEventListener('click', () => {
     search.value = '';
+    expansion = browsingExpansion;
     interval = null;
     for (const choices of selected.values()) choices.clear();
     for (const panel of byId('filters').children) {
