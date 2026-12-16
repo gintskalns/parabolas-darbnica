@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-22mzqlxKm5tnstbhikstrFxPIowo7yxWD4RMSqf+z8E='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-joKOimTVK902qF5pjDi+1Ied9885nFf8MCZF+IpqFq4='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -687,7 +687,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 .save-strip, .session-links { display:flex; align-items:center; min-width:0; }
 .save-strip { flex:1; gap:14px; }
 .save-description { flex:1; min-width:0; }
-#save-title { display:flex; gap:9px; align-items:center; font-size:1rem; line-height:1.35; color:var(--save-ink); }
+.save-heading { display:flex; gap:9px; align-items:center; font-size:1rem; line-height:1.35; color:var(--save-ink); }
 #session-info { font-size:.875rem; line-height:1.42; margin:2px 0 0 calc(1.15rem + 9px); white-space:pre-line; }
 #session-info:empty { display:none; }
 /* Both instructions use the same space, including when text wraps on a phone. */
@@ -706,7 +706,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #session-options .session-links button { color:var(--muted); background:none; border:0; padding:6px 9px; }
 #session-options #session-list { color:var(--accent-text); }
 #session-options .session-links button:hover { text-decoration:underline; text-underline-offset:3px; }
-#session-warning { flex-basis:100%; }
+#session-warning, #transition-warning { flex-basis:100%; min-width:0; }
 @media (min-width:62rem) {
   .session-links::after { content:''; order:1; height:1.25rem; border-left:1px solid var(--save-border); }
   #session-end { order:2; }
@@ -725,10 +725,10 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 }
 @media (max-width:22rem) {
   #session-options .session-links svg { display:none; }
-  #save-title { font-size:.9375rem; gap:6px; }
+  .save-heading { font-size:.9375rem; gap:6px; }
 }
-#session-warning, #notebook-warning { color:var(--error-text); margin:8px 16px; }
-#session-warning:empty, #notebook-warning:empty { display:none; }
+#session-warning, #notebook-warning, #transition-warning { color:var(--error-text); margin:8px 16px; }
+#session-warning:empty, #notebook-warning:empty, #transition-warning:empty { display:none; }
 #session-options :focus-visible, #save-confirm button:focus-visible, .save-message:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 .save-message { display:inline-block; max-width:100%; overflow-wrap:anywhere; margin:8px 0; color:var(--muted); }
 .save-message[data-state=saved] { color:var(--accent-text); font-weight:700; }
@@ -1201,10 +1201,10 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 <section id="session-options" aria-label="Darba saglabāšana" data-state="temporary">
   <div class="save-strip">
     <div class="save-description">
-      <strong id="save-title" role="status" aria-atomic="true" tabindex="-1">
+      <div class="save-heading">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path id="save-icon" d="M12 16v-4M12 8h.01"/></svg>
-        <span>Darbs glabājas tikai šajā cilnē</span>
-      </strong>
+        <strong id="save-title" role="status" aria-atomic="true" aria-describedby="session-info" tabindex="-1">Darbs glabājas tikai šajā cilnē</strong>
+      </div>
       <p id="session-info"></p>
     </div>
     <button id="session-save" type="button" class="primary-action" aria-describedby="session-info" disabled>
@@ -1220,6 +1220,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     <button id="session-end" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H4v18h5M9 12h12m-5-5 5 5-5 5"/></svg>Beigt nodarbību</button>
   </div>
   <p id="session-warning" role="alert"></p>
+  <p id="transition-warning" role="alert"></p>
 </section>
 <dialog id="save-confirm" aria-labelledby="save-question" aria-describedby="save-reason">
   <h2 id="save-question"></h2>
@@ -2954,7 +2955,8 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <p>Laukā «Ieraksti savu uzdevumu» ievadi <strong>x²&nbsp;=&nbsp;4</strong> un nospied «Rādīt risinājumu». Mēģini atrast abas saknes, atdali tās ar semikolu un nospied «Pārbaudīt saknes». Tad atver risinājuma soļus un salīdzini tos ar savu aprēķinu.</p>
   <h3>Tavs darbs un uzdevuma saite</h3>
   <p>Ar «Saglabāt šajā pārlūkā» saglabā tikai atvērto darbu. «Mani risinājumi» ļauj izvēlēties agrāku darbu. To var atvērt arī citi šī pārlūka profila lietotāji. «Beigt nodarbību» dzēš pagaidu darbus, bet saglabātos atstāj. Ja pēc vienādojuma atvēršanas nosūtīsi tā saiti klasesbiedram, viņš varēs atvērt to pašu vienādojumu. Tavas atbildes un pieraksti saitē nav iekļauti.</p>
-  <button id="clear-work" class="work-button" type="button">Dzēst šīs nodarbības un pārlūkā saglabātos mācību datus</button>
+  <p id="clear-work-help" class="hint">Ja datoru lieto vairāki cilvēki, pirms dzēšanas aizver pārējās darbnīcas cilnes. Atvērtā vecās versijas cilnē var palikt iepriekšējais darbs.</p>
+  <button id="clear-work" class="work-button" type="button" aria-describedby="clear-work-help">Dzēst šīs nodarbības un pārlūkā saglabātos mācību datus</button>
   <p class="hint" id="clear-work-status" role="status"></p>
   <h3>Lietošanas statistika</h3>
   <p>Publiskajā darbnīcā Umami uzskaita lapas skatījumus un tādas darbības kā vingrinājumu ģenerēšana, atbilžu pārbaude un špikera atvēršana. Tas saņem arī ekrāna izmēru, mācību režīmu un tajā pavadīto laiku, kamēr cilne ir redzama. Vienādojumus, atbildes un pierakstus Umami nesūta.</p>
@@ -6320,7 +6322,8 @@ function assessDomain(work) {
  return {status, rootsOK, excludedOK, hasError, hint:status==='correct' ? undefined : hint};
 }
 function syncDomainFeedback(work, scroll=false) {
- const result = assessDomain(work), checked = work.status!=='idle';
+ const checked = work.status!=='idle' && work.kind!=='saved';
+ const result = checked ? assessDomain(work) : null;
  practiceAnswer.setAttribute('aria-invalid',String(checked && !result.rootsOK));
  excludedField.setAttribute('aria-invalid',String(checked && !result.excludedOK));
  displayVerdict(work.status,scroll,checked ? result.hint : undefined);
@@ -6453,16 +6456,16 @@ function assessPowers(k, values) {
  return {cells,status,hasError};
 }
 function showPowerVerdict(work, scroll=false) {
- const {cells} = assessPowers(work.power[0],work.values);
+ const cells = work.kind==='saved' ? [] : assessPowers(work.power[0],work.values).cells;
  powerFields.forEach((field,i)=>{
-  const checked = work.status !== 'idle';
+  const checked = work.status !== 'idle' && cells.length>0;
   field.nextElementSibling.textContent = checked ? cells[i] : '';
   field.setAttribute('aria-invalid',String(checked && cells[i] !== 'Pareizi!'));
  });
  const count = cells.filter(cell=>cell==='Pareizi!').length;
  const hint = work.status==='incorrect' ? 'Pareizi aizpildīti '+count+' no 4 laukiem. Pārbaudi atzīmētos laukus.' :
   work.status==='empty' || work.status==='invalid' ? 'Pārbaudi ievadi atzīmētajos laukos.' : undefined;
- displayVerdict(work.status,scroll,hint);
+ displayVerdict(work.status,scroll,cells.length ? hint : undefined);
 }
 function drawPowerExercise() {
  const k = currentExercise.power[0], exponent = Number(exponentChoice.value);
@@ -7072,7 +7075,7 @@ const polynomialExercise = (() => {
  const answer = document.getElementById('poly-answer');
  const returnButton = document.getElementById('poly-return');
  let historyAttempt = null;
- let displayedStatus = 'idle';
+ let displayedStatus = 'idle', displayedHint = '';
  const feedback = document.getElementById('poly-feedback');
  const nextLink = document.getElementById('poly-next-skill');
  const worked = document.getElementById('poly-worked');
@@ -7111,7 +7114,7 @@ const polynomialExercise = (() => {
    for (const field of ['set','previous','used']) if (group[field]) group[field] = group[field].map(id=>keyOf(k,id));
   }
   try { learningStore.setItem(learningPrefix + 'polynomial', JSON.stringify({kind, sets:stored})); }
-  catch { storageWarning.textContent = 'Neizdevās saglabāt polinoma vingrinājumus šajā pārlūkā.'; }
+  catch { /* refreshSave reports the failed tab copy separately from a device save. */ }
  }
  function restoreSet(s, catalogueSize, k) {
    if (pools[k] && s?.version===1) {
@@ -7380,7 +7383,7 @@ const polynomialExercise = (() => {
   }
   inspector.append(reading);
  }
- function render(preview=false) {
+ function render(preview=false,submitted=false) {
   const {slot} = state;
   const current = task();
   const pair = current.lesson === 'root-multiplicity-v1';
@@ -7424,20 +7427,23 @@ const polynomialExercise = (() => {
    });
    choices.querySelector('div').replaceChildren(...labels);
   } else question.textContent = 'Cik ir f(' + xText + ')?';
-  const status = historyAttempt ? historyAttempt.status : state.checked[slot] ? grade(current) : 'idle';
+  const saved = !submitted && records.get(historyAttempt ? historyAttempt.savedId : state.savedIds[slot]);
+  const status = historyAttempt?.status ?? saved?.status ?? (state.checked[slot] ? grade(current) : 'idle');
   const formula = document.getElementById('poly-practice-formula');
   if (constructing) formula.textContent = status === 'correct' ? polynomialConstruction.formula : polynomialConstruction.preview(response());
   else formula.textContent = pair ? polynomialMultiplicity.title : 'f(x) = ' + polynomialText(decimals);
   displayedStatus = status;
   queueMicrotask(refreshSave);
-  let detail = '';
-  if (status === 'invalid') {
+  // Keep the original explanation with the verdict. Reopening must not
+  // recheck a historical response just to reconstruct an old hint.
+  let detail = saved?.checkedHint ?? '';
+  if (!saved && status === 'invalid') {
    if (constructing) detail = polynomialConstruction.assess(response()).hint;
    else if (pair) detail = polynomialMultiplicity.assess(response(),behaviorAtRoots).hint;
    else if (current.behavior) detail = 'Izvēlies atbildi pie katras saknes.';
    else detail = candidates ? 'Atzīmē iespējamās saknes.' : 'Ievadi skaitlisku atbildi.';
   }
-  if (status === 'incorrect') {
+  if (status === 'incorrect' && (!saved || (!detail && !current.lesson && !candidates))) {
    if (constructing) detail = polynomialConstruction.assess(response(),mode !== 'answer').hint;
    else if (pair) detail = polynomialMultiplicity.assess(response(),behaviorAtRoots,mode !== 'answer').hint;
    else if (current.behavior) detail = explainBehavior(current,false,mode !== 'answer');
@@ -7461,6 +7467,7 @@ const polynomialExercise = (() => {
    else if (x === -2 && sameEquation(coefficients, catalogue[0][0])) detail = 'Ievieto −2 abās x vietās un pievērs uzmanību mīnusam pirms otrā x.';
    else detail = 'Ievieto ' + xText + ' katra x vietā formulā ' + polynomialText(decimals) + '. Vispirms aprēķini pakāpi.';
   }
+  displayedHint = detail;
   renderAnswerFeedback(feedback, status, detail);
   inspections(current,status);
   const prompt = constructing ? 'Izvēlies reizinātājus saknēm −2 un 1 un atrodi a, ja f(0) = −4.' :
@@ -7620,6 +7627,7 @@ const polynomialExercise = (() => {
   const prior = historyAttempt ? historyAttempt.savedId : state.savedIds[state.slot];
   if (prior && records.has(prior)) return records.get(prior);
   return {polynomial:task(), answer:response(), status:displayedStatus, mode, kind:'draft',
+   ...(displayedHint ? {checkedHint:displayedHint} : {}),
    savedTime:historyAttempt ? historyAttempt.savedTime : state.previousTimes?.[state.slot],
    hadErrors:historyAttempt ? historyAttempt.hadErrors : !!state.hadErrors[state.slot],
    notes:'', noRoots:false, ...emptyExtras};
@@ -7711,6 +7719,7 @@ const polynomialExercise = (() => {
    state.checked[state.slot] = false;
   }
   displayedStatus = 'idle';
+  displayedHint = '';
   queueMicrotask(refreshSave);
   nextLink.hidden = true;
   editFeedback(feedback);
@@ -7733,7 +7742,7 @@ const polynomialExercise = (() => {
    if (status === 'correct' && !state.solved.includes(state.slot)) state.solved.push(state.slot);
    save();
   }
-  render();
+  render(false,true);
   learningAnalytics?.action('check-answer');
  });
  return {currentAttempt, markSaved, otherDrafts, show, load, resume, open, selectExercise, title, worksheetRows, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
@@ -7935,7 +7944,7 @@ function clearDiscriminantFeedback() {
 function showDiscriminantResult(work, focusInvalid = false, submitted) {
   clearDiscriminantFeedback();
   if (!work.discriminantChecked) return;
-  const {message, invalid, hasError} = submitted ?? assessDiscriminant(currentExercise, work.discriminant, work.rootCount);
+  const {message, invalid, hasError} = submitted ?? discriminantFeedbackFor(work,currentExercise);
   renderAnswerFeedback(discriminantFeedback, invalid !== undefined ? 'invalid' : hasError ? 'incorrect' : 'correct', message);
   if (invalid === 'D') studentDiscriminant.setAttribute('aria-invalid', 'true');
   if (invalid && focusInvalid) (invalid === 'D' ? studentDiscriminant : discriminantForm.elements.rootCount[0]).focus();
@@ -7949,7 +7958,8 @@ discriminantForm.addEventListener('submit', event => {
   const discriminant = studentDiscriminant.value, rootCount = discriminantForm.elements.rootCount.value;
   const result = assessDiscriminant(currentExercise,discriminant,rootCount);
   const progressRef = evidence.check(result,result.hints);
-  updateDraft({discriminant,rootCount,discriminantChecked:true,discriminantError:!!result.hasError,progressRef});
+  updateDraft({discriminant,rootCount,discriminantChecked:true,discriminantError:!!result.hasError,
+    discriminantResult:checkedResult(result),progressRef});
   showDiscriminantResult(activeWork(),true,result);
 });
 
@@ -7966,7 +7976,7 @@ function clearVertexFeedback() {
 function showVertexResult(work, focusInvalid = false) {
   clearVertexFeedback();
   if (!work.vertexChecked) return;
-  const {message, invalid} = assessVertex(currentExercise, work.vertexX, work.vertexY);
+  const {message, invalid} = work.vertexResult ?? assessVertex(currentExercise, work.vertexX, work.vertexY);
   renderAnswerFeedback(vertexFeedback, invalid !== undefined ? 'invalid' : message === 'Pareizi!' ? 'correct' : 'incorrect', message);
   if (invalid !== undefined) {
     vertexFields[invalid].setAttribute('aria-invalid', 'true');
@@ -7985,7 +7995,9 @@ vertexPracticeForm.addEventListener('input', () => {
 });
 vertexPracticeForm.addEventListener('submit', event => {
   event.preventDefault();
-  updateDraft({vertexX:vertexFields[0].value, vertexY:vertexFields[1].value, vertexChecked:true});
+  const [vertexX,vertexY] = vertexFields.map(field=>field.value);
+  const vertexResult = checkedResult(assessVertex(currentExercise,vertexX,vertexY));
+  updateDraft({vertexX,vertexY,vertexChecked:true,vertexResult});
   showVertexResult(activeWork(), true);
 });
 vertexSolution.addEventListener('toggle', () => {
@@ -8018,7 +8030,7 @@ function drawSignStrip(work, result) {
   const roots = [...currentExercise.roots].sort((a,b)=>a-b).map(practiceX);
   const y = practiceY(-4*practiceYUnit)+54;
   const ends = [44,...roots,540];
-  const checked = work.status !== 'idle';
+  const checked = work.status !== 'idle' && work.kind!=='saved';
   const signs = practiceSolution.open ? symmetrySigns(currentExercise) : work.signs;
   for (let i=0;i<3;i++) {
     const wrong = checked && work.signs[i] && !result.signsOK[i];
@@ -8030,8 +8042,8 @@ function drawSignStrip(work, result) {
   for (const x of roots) strip.append(svgElement('text',{x,y:y+11,'text-anchor':'middle',fill:'var(--text)','font-size':18},'0'));
 }
 function showSymmetryFeedback(work, scroll=false) {
-  const result = assessSymmetry(currentExercise,work.answer,work.signs);
-  const checked = work.status !== 'idle';
+  const checked = work.status !== 'idle' && work.kind!=='saved';
+  const result = checked ? assessSymmetry(currentExercise,work.answer,work.signs) : null;
   practiceAnswer.setAttribute('aria-invalid',String(checked && !result.axisOK));
   signFields.forEach((field,i) => field.setAttribute('aria-invalid',String(!!(checked && work.signs[i] && !result.signsOK[i]))));
   drawSignStrip(work,result);
@@ -8275,7 +8287,10 @@ function syncPracticeSolution() {
     ? (open ? 'Paslēpt aprēķinu pa soļiem' : 'Parādīt aprēķinu pa soļiem') : open ? 'Paslēpt pareizo atbildi' : 'Parādīt pareizo atbildi';
   practiceMarks.replaceChildren();
   practiceMarks.setAttribute('visibility',open?'visible':'hidden');
-  if (series === symmetrySeries) drawSignStrip(activeWork(),assessSymmetry(currentExercise,activeWork().answer,activeWork().signs));
+  if (series === symmetrySeries) {
+    const work = activeWork();
+    drawSignStrip(work,work.kind==='saved' ? null : assessSymmetry(currentExercise,work.answer,work.signs));
+  }
   if (!open) {
     key.textContent = practiceDisc.textContent = practiceRoots.textContent = '';
     return;
@@ -8489,38 +8504,42 @@ function assessAnswer(roots, answer, none, equals = practiceNumberEquals,
 // All learning data goes through this boundary. Appearance and analytics preferences
 // deliberately use their own keys. A fresh navigation never opens device history.
 const learningPrefix = 'parabolas-darbnica.learning.v1.';
+class UnverifiedSave extends Error {}
+class QueueError extends Error {}
+class NewerWork extends Error {}
 const learningStore = (() => {
   const renewal = learningPrefix+'resume-tab';
   const generation = 'parabolas-darbnica.deletion-generation';
-  const warning = document.getElementById('session-warning');
+  const receipt = 'parabolas-darbnica.deletion-confirmed';
+  // Only writes that have not reached sessionStorage need an in-memory copy.
   const memory = new Map();
-  let tab, ended = false, failed = false;
-  let epoch, revoked = false;
-  try { epoch = localStorage.getItem(generation); } catch { /* Retry only on request. */ }
+  let tab, ended = false, notice = '';
+  let epoch, revoked = false, lastWritten, clearedView = false;
+  try { epoch = localStorage.getItem(generation); } catch { /* No safe baseline for a device write. */ }
 
-  function removeLearning(storage) {
-    // Deleting an entry can reorder Storage.key(i). Collect the names before removing any.
-    const isLearningKey = key=>key.startsWith(learningPrefix);
-    const keys = Object.keys(storage).filter(isLearningKey);
-    for (const key of keys) storage.removeItem(key);
-    if (Object.keys(storage).some(isLearningKey)) throw new Error('Learning data remains in storage');
+  const learningKeys = storage=>Object.keys(storage).filter(k=>k.startsWith(learningPrefix));
+  function removeLearning(storage,keep=()=>false) {
+    // Storage may reorder keys. Snapshot first and verify against a new list.
+    for (const key of learningKeys(storage)) if (!keep(key)) storage.removeItem(key);
+    if (learningKeys(storage).some(key=>!keep(key))) throw new Error('Learning data remains in storage');
   }
   function warn() {
-    failed = true;
-    warning.textContent = 'Neizdevās droši saglabāt darbu. Turpini šajā lapā. Pēc pārlādes izmaiņas var pazust.';
+    notice = 'Daļu cilnes datu neizdevās nolasīt. Pēc pārlādes darbs var būt nepilnīgs.';
   }
   // A new document never resumes a personal profile automatically. Only this
   // tab's own reload can resume its working copies, including saved receipts.
   try {
     tab = window.sessionStorage;
-    const resume = performance.getEntriesByType('navigation')[0]?.type === 'reload'
-      && !document.wasDiscarded && tab.getItem(renewal)===('tab'+(epoch ?? ''));
+    const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+    const resume = reload && !document.wasDiscarded && epoch!==undefined &&
+      tab.getItem(renewal)===('tab'+(epoch ?? ''));
     tab.removeItem(renewal);
+    if (tab.getItem(renewal)!==null) throw new Error('Stale reload marker');
+    if (reload && !resume && Object.keys(tab).some(k=>k.startsWith(learningPrefix))) {
+      notice = 'Pēc pārlādes nevarēja droši atjaunot melnrakstu. Saglabātos darbus meklē sadaļā «Mani risinājumi».';
+    }
     if (!resume) removeLearning(tab);
-    const probe = learningPrefix+'probe';
-    tab.setItem(probe,'1');
-    tab.removeItem(probe);
-  } catch { warn(); }
+  } catch { tab = null; }
 
   function end() {
     ended = true;
@@ -8530,32 +8549,141 @@ const learningStore = (() => {
     location.reload();
   }
   window.addEventListener('pagehide',event=>{
-    if (ended || revoked || !tab || event.persisted) return;
-    try { tab.setItem(renewal,'tab'+(epoch ?? '')); }
-    catch { warn(); }
+    if (ended || revoked || retiring || !tab || event.persisted) return;
+    // The marker commits the whole tab, including the active pointer. Retry
+    // the latest in-memory values, never authorize a partial or older copy.
+    try {
+      if (notebookPending && !persistWork()) return;
+      for (const [key,value] of memory) learningStore.setItem(key,value);
+      if (epoch!==undefined && localStorage.getItem(generation)===epoch) {
+        tab.setItem(renewal,'tab'+(epoch ?? ''));
+      }
+    } catch { /* Missing marker is explained in the next document. */ }
   });
   window.addEventListener('pageshow',event=>{ if (event.persisted) end(); });
 
   // The generation token contains no history. A deletion in another tab
   // invalidates pending writes and the old tab's saved receipts.
-  window.addEventListener('storage',event=>{
-    if (event.key!==generation && event.key!==null) return;
+  function transitionWarning() {
+    const text = 'Pārlūkā vēl var būt pieejams agrāks darbs. Aizver vecās darbnīcas cilnes. Pirms atkārtotas dzēšanas pārbaudi, vai nav jaunu darbu, ko vēlies paturēt.';
+    document.getElementById('transition-warning').textContent = text;
+    document.getElementById('clear-work-status').textContent = text;
+  }
+  // #140 does not take a lock when it erases. Reconcile only the last
+  // immutable row written by this tab, never an untagged legacy row or a
+  // different writer's work. A delayed notice must not sweep the notebook.
+  function checkLegacyErase(now) {
+    const row = lastWritten;
+    lastWritten = undefined;
+    if (!row || row.epoch!==epoch || !/^[0-9a-f]{32}$/.test(now)) return;
+    exclusive(()=>{
+      if (localStorage.getItem(row.key)!==row.text) return;
+      if (localStorage.getItem(generation)!==now) return transitionWarning();
+      localStorage.removeItem(row.key);
+      if (localStorage.getItem(row.key)!==null) transitionWarning();
+    }).catch(transitionWarning);
+  }
+  function revoke() {
+    if (revoked) return;
     revoked = true;
     try { if (tab) removeLearning(tab); } catch { warn(); }
     memory.clear();
     notebook.open = false;
     workList.replaceChildren();
+    try { checkLegacyErase(localStorage.getItem(generation)); }
+    catch { transitionWarning(); }
     refreshSave();
+  }
+  window.addEventListener('storage',event=>{
+    // A non-cooperating older page can write after a confirmed erase. Its
+    // untagged row could also be later work. Never delete it automatically.
+    if (event.key?.startsWith(learningPrefix) && event.newValue!==null) {
+      try {
+        if (event.storageArea!==localStorage || !epoch?.startsWith('v2:erase:') ||
+            localStorage.getItem(generation)!==epoch || localStorage.getItem(receipt)!==epoch ||
+            !/^[0-9a-f]{32}$/.test(event.key.slice(learningPrefix.length))) return;
+        if (localStorage.getItem(event.key)===event.newValue &&
+            JSON.parse(event.newValue)?.deletionGeneration!==epoch) transitionWarning();
+      } catch { transitionWarning(); }
+      return;
+    }
+    if (event.key!==generation && event.key!==receipt && event.key!==null) return;
+    // Notifications can arrive after a new lesson. Only invalidate this
+    // tab if its generation has expired. Never sweep shared data here.
+    try {
+      if (event.storageArea!==localStorage || localStorage.getItem(generation)===epoch) return;
+    } catch { /* Cannot verify this lesson. */ }
+    if (revoked) refreshSave();
+    else revoke();
+    if (!clearedView && learningStore.deletedElsewhere) {
+      clearedView = true;
+      clearLessonView(true);
+    }
   });
   function browserStorage() {
     const store = window.localStorage;
     const now = store.getItem(generation);
-    if (epoch===undefined) epoch = now;
-    if (ended || revoked || epoch!==now) {
-      revoked = true;
-      throw new Error('stale lesson');
-    }
+    if (epoch!==now) revoke();
+    if (ended || revoked) throw new Error('stale lesson');
     return store;
+  }
+  // A Web Lock by itself cannot exclude an IndexedDB-only tab. Every
+  // mutation needs the same IDB turn. Keep the outer lock for #140 writers.
+  async function exclusive(action) {
+    const name = learningPrefix+'notebook';
+    const cancel = new AbortController();
+    const timer = setTimeout(()=>cancel.abort(),5000);
+    try {
+      const enter = ()=>queueMutation(name,action,cancel.signal);
+      if (!navigator.locks) return await enter();
+      return await navigator.locks.request(name,{signal:cancel.signal},enter);
+    } catch (error) {
+      if (cancel.signal.aborted) throw new QueueError('Beidzās rindas gaidīšanas laiks.');
+      throw error;
+    } finally { clearTimeout(timer); }
+  }
+  function queueMutation(name,action,signal) {
+    return new Promise((resolve,reject)=>{
+      let finished = false, request;
+      function fail(message) {
+        if (finished) return;
+        finished = true;
+        reject(new QueueError(message));
+      }
+      const timeout = ()=>fail('Beidzās rindas gaidīšanas laiks.');
+      if (signal.aborted) return timeout();
+      signal.addEventListener('abort',timeout,{once:true});
+      const unavailable = 'Neizdevās atvērt pārlūka datu rindu.';
+      try {
+        if (!window.indexedDB) return fail('Pārlūka datu rinda nav pieejama.');
+        request = indexedDB.open(name,1);
+      } catch { return fail(unavailable); }
+      request.onblocked = ()=>fail('Pārlūka datu rinda ir bloķēta.');
+      request.onerror = ()=>fail(unavailable);
+      request.onupgradeneeded = ()=>{
+        if (finished) request.transaction.abort();
+        else request.result.createObjectStore('queue');
+      };
+      request.onsuccess = ()=>{
+        const db = request.result;
+        try {
+          if (finished) return;
+          const transaction = db.transaction('queue','readwrite');
+          const interrupted = ()=>fail('Darbība rindā tika pārtraukta.');
+          transaction.onabort = interrupted;
+          const turn = transaction.objectStore('queue').get(0);
+          turn.onerror = interrupted;
+          turn.onsuccess = ()=>{
+            // After a timeout even a late successful open or turn is inert.
+            // The synchronous action is the commit point for localStorage.
+            if (finished) return;
+            finished = true;
+            try { resolve(action()); } catch (error) { reject(error); }
+          };
+        } catch { fail(unavailable); }
+        finally { db.close(); }
+      };
+    });
   }
   function entryKeys(store) {
     return Object.keys(store).filter(k=>k.startsWith(learningPrefix) &&
@@ -8564,56 +8692,137 @@ const learningStore = (() => {
   // One atomic key contains the answer, grade and only its own evidence.
   // Never update a previous attempt or the legacy device active pointer.
   function writeAttempt(id,snapshot) {
+    if (retiring) throw new QueueError('Vispirms pabeidz datu dzēšanu.');
     const store = browserStorage();
     const key = learningPrefix+id;
     const previous = store.getItem(key);
+    const keys = entryKeys(store);
+    if (previous===null && keys.includes(key)) throw new UnverifiedSave();
     // After a refusal use the time of the successful retry. If the first write
     // landed, its original timestamp must still match during verification.
     if (previous===null) snapshot.time = Date.now();
-    const text = JSON.stringify(snapshot);
+    const text = JSON.stringify({...snapshot,deletionGeneration:epoch});
+    if (!readRecord(text)) throw new Error('Unsupported attempt');
     if (previous!==null && previous!==text) throw new Error('different version');
     if (previous===null) {
-      if (entryKeys(store).length>=recordLimit) throw new RangeError('notebook full');
-      store.setItem(key,text);
+      if (keys.length>=recordLimit) throw new RangeError('notebook full');
+      lastWritten = {key,text,epoch};
+      try { store.setItem(key,text); }
+      catch (error) {
+        // A wrapper or browser can report an error after the write landed.
+        let absent = false;
+        try { absent = store.getItem(key)===null && !entryKeys(store).includes(key); }
+        catch { /* The outcome is unknown. */ }
+        if (absent) throw error;
+        throw new UnverifiedSave();
+      }
     }
-    if (browserStorage().getItem(key)!==text || !entryKeys(store).includes(key)) {
-      throw new Error('unverified write');
-    }
+    try {
+      if (browserStorage().getItem(key)===text && entryKeys(store).includes(key)) return;
+    } catch { /* Keep the same id for verification on explicit retry. */ }
+    throw new UnverifiedSave();
   }
   function browserRecords() {
     const store = browserStorage();
     const items = new Map();
     for (const key of entryKeys(store)) {
-      const row = readRecord(store.getItem(key));
-      if (!row) continue;
+      const text = store.getItem(key);
+      const row = readRecord(text,epoch);
+      if (!row) {
+        // A newly opened page may have missed the late write event. Check
+        // only on explicit notebook access, never scan history at startup.
+        if (epoch?.startsWith('v2:erase:') && store.getItem(receipt)===epoch &&
+            readRecord(text)) transitionWarning();
+        continue;
+      }
       if (row.kind==='saved') row.savedMode ??= 'practice';
       items.set(key.slice(learningPrefix.length),row);
     }
     return items;
   }
-  function erase() {
-    if (ended || !tab) throw new Error('Storage unavailable');
+  // Retire the old lesson first. A failed sweep is NOT a deletion receipt.
+  // Later lessons stamp rows with the new epoch, so retries can leave them alone.
+  const unfinished = store=>epoch?.startsWith('v2:erase:') && store.getItem(receipt)!==epoch;
+  let retryKeys, retiring = false;
+  async function erase() {
+    // When the queue itself fails, do not silently extend the user's request
+    // to new rows on the next click. A fresh confirmation is required.
+    const initial = retryKeys;
     const store = window.localStorage;
-    epoch = makeId();
-    store.setItem(generation,epoch);
-    if (store.getItem(generation)!==epoch) throw new Error('Unverified deletion');
-    removeLearning(store);
-    removeLearning(tab);
-    memory.clear();
-    failed = revoked = false;
-    warning.textContent = '';
+    retryKeys ??= new Set(learningKeys(store));
+    return exclusive(()=>{
+      if (ended || !tab) throw new Error('Storage unavailable');
+      const current = browserStorage();
+      const retry = unfinished(current);
+      if (!retry && initial && learningKeys(current).some(key=>!initial.has(key))) {
+        retryKeys = undefined;
+        throw new NewerWork();
+      }
+      if (!retry) {
+        const next = 'v2:erase:'+makeId();
+        const previous = epoch;
+        try { current.setItem(generation,next); }
+        finally {
+          // A storage wrapper may throw after writing or silently drop a
+          // write. Adopt only the epoch actually observed, never an assumed one.
+          const observed = current.getItem(generation);
+          if (observed===next) {
+            epoch = next;
+            retiring = true;
+          } else if (observed!==previous) revoke();
+        }
+        if (epoch!==next) throw new Error('Unverified deletion');
+      }
+      if (current.getItem(generation)!==epoch) throw new Error('Unverified deletion');
+      // Only a retry can encounter rows belonging to a later lesson.
+      const keep = key=>{
+        if (!retry) return false;
+        const value = current.getItem(key);
+        if (value===null) throw new Error('Unreadable entry');
+        let row;
+        try { row = JSON.parse(value); } catch { return false; }
+        return row?.deletionGeneration===epoch;
+      };
+      removeLearning(current,keep);
+      if (retiring) {
+        removeLearning(tab);
+        memory.clear();
+        notice = '';
+      }
+      if (current.getItem(generation)!==epoch || learningKeys(current).some(key=>!keep(key))) {
+        throw new Error('Lesson changed during deletion');
+      }
+      current.setItem(receipt,epoch);
+      if (current.getItem(receipt)!==epoch) throw new Error('Missing receipt');
+      const result = {reset:retiring, kept:!retiring || learningKeys(current).length>0};
+      if (retiring) lastWritten = undefined;
+      retiring = false;
+      retryKeys = undefined;
+      return result;
+    });
   }
   return {
-    end, erase, warn, browserRecords, writeAttempt,
+    end, erase, warn, browserRecords, writeAttempt, exclusive,
     get revoked() { return revoked; },
-    legacySet() { return parseStored(browserStorage().getItem(activeKey),2048); },
-    legacyHistory() { return browserStorage().getItem(learningPrefix+'progress.v1'); },
+    get retiring() { return retiring; },
+    get deletedElsewhere() {
+      if (!revoked) return false;
+      try {
+        const now = localStorage.getItem(generation);
+        return !!now && now!==epoch && localStorage.getItem(receipt)===now;
+      } catch { return false; }
+    },
+    get incomplete() { return !tab || memory.size>0 || notebookPending; },
+    get notice() { return notice; },
+    forgetPending(key) { memory.delete(key); },
+    legacySet() { return epoch?.startsWith('v2:') ? null : parseStored(browserStorage().getItem(activeKey),2048); },
+    legacyHistory() { return epoch?.startsWith('v2:') ? null : browserStorage().getItem(learningPrefix+'progress.v1'); },
     get length() { return tab?.length ?? 0; },
     key(i) { return tab?.key(i); },
     getItem(key) {
       try {
-        if (ended) return null;
-        if (failed && memory.has(key)) return memory.get(key);
+        if (ended || revoked) return null;
+        if (memory.has(key)) return memory.get(key);
         const value = tab?.getItem(key) ?? null;
         if (value !== null && !key.startsWith(learningPrefix+'basket.')) {
           const data = JSON.parse(value);
@@ -8623,17 +8832,18 @@ const learningStore = (() => {
       } catch { warn(); return memory.get(key) ?? null; }
     },
     setItem(key,value) {
-      try {
-        if (ended || revoked) return;
-        memory.set(key,value);
-        if (failed || !tab) throw new Error('Memory only');
-        tab.setItem(key,value);
-      } catch (error) { warn(); throw error; }
+      if (ended || revoked) return;
+      memory.set(key,value);
+      if (!tab) throw new Error('Memory only');
+      tab.setItem(key,value);
+      if (tab.getItem(key)!==value) throw new Error('Tab write unverified');
+      memory.delete(key);
     },
     removeItem(key) {
-      if (ended) return;
+      if (ended || revoked) return;
       memory.delete(key);
-      if (!failed) tab?.removeItem(key);
+      tab?.removeItem(key);
+      if (tab?.getItem(key)!=null) throw new Error('Tab removal unverified');
     },
   };
 })();
@@ -8910,6 +9120,8 @@ function displayWorkVerdict(work) {
   if (work.symmetry) { showSymmetryFeedback(work); return; }
   if (work.domain) { syncDomainFeedback(work); return; }
   if (work.power) { showPowerVerdict(work); return; }
+  // Reopening a snapshot must not run today's grader, even to get a hint.
+  if (work.kind==='saved') { displayVerdict(work.status,false,work.checkedHint); return; }
   if (work.point) {
     displayVerdict(work.status, false, work.status === 'idle' ? undefined : assessPoint(work.point, work.answer).hint);
     return;
@@ -8942,6 +9154,7 @@ function started(work) {
 function forgetRecord(id) {
   records.delete(id);
   pendingWrites.delete(id);
+  learningStore.forgetPending(learningPrefix+id);
   if (storedIds.has(id)) pendingRemovals.add(id);
 }
 // PRACTICE_RECORDS_BEGIN
@@ -8952,6 +9165,23 @@ const statusLabels = {correct:'Pareizi!', incorrect:'Nepareizi', idle:'Nav pārb
 function hasCheckedError(work) {
   return work.hadErrors === true || currentAnswerHasError(work);
 }
+// Save the original secondary feedback as plain data. Older releases only
+// stored a discriminant error flag and, for the pilot, per-step outcomes.
+function checkedResult({message,invalid,hasError}) {
+  return {message,invalid,hasError:!!hasError};
+}
+function discriminantFeedbackFor(work,exercise) {
+  if (work.discriminantResult) return work.discriminantResult;
+  if (work.kind==='saved' && typeof work.discriminantError==='boolean') {
+    const steps = work.stepHistory?.findLast(e=>e?.kind==='check' && e.steps?.D)?.steps;
+    const incomplete = value=>value==='empty' || value==='invalid';
+    const invalid = incomplete(steps?.D) || !work.discriminant.trim() ? 'D' :
+      incomplete(steps?.count) || !work.rootCount ? 'count' : undefined;
+    return {invalid,hasError:work.discriminantError,
+      message:invalid ? 'Pārbaudi ievadītos datus.' : work.discriminantError ? 'Nepareizi' : 'Pareizi!'};
+  }
+  return assessDiscriminant(exercise,work.discriminant,work.rootCount);
+}
 function currentAnswerHasError(work) {
   if (work.running === 'climb' && work.checkpointChecked && checkpointVerdict(runValues(work.running,work.answer).at(-1)).status === 'incorrect') return true;
   if (work.trip && work.kind === 'saved' && work.limitChecked &&
@@ -8960,13 +9190,13 @@ function currentAnswerHasError(work) {
   if (work.tile && work.limitAnswer && work.limitAnswer !== tileLimitAnswer(storyData(work))) return true;
   if (work.point && work.quadrantsChecked && work.quadrants && work.quadrants !== hyperbolaQuadrants(pointK(work.point))) return true;
   if (work.status !== 'idle') {
-    if (work.domain) return assessDomain(work).hasError;
-    if (work.power) return assessPowers(work.power[0],work.values).hasError;
+    if (work.kind!=='saved' && work.domain) return assessDomain(work).hasError;
+    if (work.kind!=='saved' && work.power) return assessPowers(work.power[0],work.values).hasError;
     if (work.status === 'incorrect') return true;
   }
   if (!work.vertexChecked && !work.discriminantChecked) return false;
   const exercise = exerciseForWork(work);
-  return !!((work.vertexChecked && assessVertex(exercise,work.vertexX,work.vertexY).hasError) ||
+  return !!((work.vertexChecked && (work.vertexResult ?? assessVertex(exercise,work.vertexX,work.vertexY)).hasError) ||
     (work.discriminantChecked && (work.discriminantError ?? assessDiscriminant(exercise,work.discriminant,work.rootCount).hasError)));
 }
 function parseStored(text, limit) {
@@ -9001,10 +9231,13 @@ function validSet(set) {
   return Array.isArray(set) && set.length === initialSet.length && set.every(validEquation) &&
     new Set(set.map(equationKey)).size === set.length;
 }
-function readRecord(text) {
+function readRecord(text,epoch) {
   const r = parseStored(text, 30000);
   if (!r || !['draft','saved'].includes(r.kind)) return null;
-  let ownExercise;
+  // Only device reads supply an epoch (null before the first deletion).
+  // Untagged records are valid through legacy deletions, but never after v2.
+  if (epoch!==undefined && (Object.hasOwn(r,'deletionGeneration') ?
+      r.deletionGeneration!==epoch : epoch?.startsWith('v2:'))) return null;
   if ('variantV1' in r && (!Array.isArray(r.variantV1) || !storyPools[storyKey(r)]?.some(row=>sameEquation(row,r.variantV1)))) return null;
   if ('running' in r) {
     if ('weekVariant' in r && (r.running !== 'week' || !validTrainingWeekId(r.weekVariant))) return null;
@@ -9040,7 +9273,7 @@ function readRecord(text) {
     if (r.own !== true || 'domain' in r || 'point' in r || 'power' in r || 'slot' in r ||
         !Array.isArray(r.coefficients) || r.coefficients.length !== 3 ||
         !r.coefficients.every(s => typeof s === 'string' && s.length <= 256)) return null;
-    try { ownExercise = exerciseForWork(r); } catch { return null; }
+    try { exerciseForWork(r); } catch { return null; }
   } else if ('domain' in r) {
     if (!validDomain(r.domain) || 'power' in r || 'point' in r || 'coefficients' in r ||
         typeof r.excluded !== 'string' || r.excluded.length>128) return null;
@@ -9059,13 +9292,7 @@ function readRecord(text) {
   // Vecajā formātā vieta 4 apzīmēja atsevišķo ģenerēto piemēru. Paturam tā koeficientus.
   if ('slot' in r && (!c || c[0] !== 1 || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > legacyInitialSet.length ||
       (r.slot < legacyInitialSet.length && !sameEquation(legacyInitialSet[r.slot], c)))) return null;
-  // Preserve the grade of an explicit snapshot. Older records without that
-  // marker still use the existing validation of historical grading formats.
-  if (!r.polynomial && r.status !== 'idle' && !(r.kind==='saved' &&
-      (r.savedMode==='practice' || r.savedMode==='answer' || r.tile || r.trip || r.printer || r.running==='hill'))) {
-    const verdict = r.running ? assessRun(r.running,runValues(r.running,r.answer),r.weekVariant,r.variantV1) : r.tile ? assessTileSide(r.answer,r.variantV1) : r.trip ? assessTripSize(r.answer,r.variantV1) : r.printer ? assessPrinterTime(r.answer,r.variantV1) : r.symmetry ? assessSymmetry(exerciseForWork(r),r.answer,r.signs) : r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
-    r.status = verdict.status;
-  }
+  // Validation above checks the stored verdict. Only a new submission can change it.
   // Veciem mēģinājumiem papildlauku nav. Saglabātu tekstu neapgriežam un nepārveidojam par skaitli.
   const extras = {...emptyExtras};
   if (Number.isSafeInteger(r.savedTime) && r.savedTime>0 && r.savedTime<=8640000000000000) extras.savedTime = r.savedTime;
@@ -9075,6 +9302,15 @@ function readRecord(text) {
     if (!Object.hasOwn(r, key)) continue;
     if (typeof r[key] !== typeof extras[key] || (typeof r[key] === 'string' && r[key].length > 128)) return null;
     extras[key] = r[key];
+  }
+  if (typeof r.checkedHint==='string' && r.checkedHint.length<=2048) extras.checkedHint = r.checkedHint;
+  if (typeof r.discriminantError==='boolean') extras.discriminantError = r.discriminantError;
+  for (const [field,invalid] of [['vertexResult',[0,1]],['discriminantResult',['D','count']]]) {
+    const result = r[field];
+    if (typeof result?.message==='string' && result.message.length<=512 &&
+        typeof result.hasError==='boolean' && (result.invalid===undefined || invalid.includes(result.invalid))) {
+      extras[field] = checkedResult(result);
+    }
   }
   if (!['','0','1','2'].includes(extras.rootCount)) return null;
   if ((r.running || r.tile || r.trip || r.printer || r.polynomial || r.point || r.power || r.domain || r.symmetry) && (hasVertexWork(extras) || hasDiscriminantWork(extras))) return null;
@@ -9176,7 +9412,10 @@ function loadNotebook() {
   displayWork(activeWork());
   renderNotebook();
 }
+// A record alone cannot be resumed until its matching pointer was written.
+let notebookPending = false;
 function persistWork() {
+  notebookPending = true;
   queueMicrotask(refreshSave);
   try {
     // Vispirms saglabājam saturu, tad aktīvo norādi un tikai pēc tam izņemam aizstātos melnrakstus.
@@ -9204,11 +9443,12 @@ function persistWork() {
       pendingRemovals.delete(id);
     }
     storageWarning.textContent = '';
+    notebookPending = false;
     return true;
   } catch (error) {
     storageWarning.textContent = error instanceof RangeError
       ? 'Sasniegts ' + recordLimit + ' ierakstu limits. Jaunais darbs pagaidām ir tikai atvērtajā lapā.'
-      : 'Neizdevās saglabāt pārlūkā. Vari turpināt risināt, bet pēc lapas aizvēršanas izmaiņas var pazust.';
+      : '';
     return false;
   }
 }
@@ -9265,6 +9505,7 @@ function selectPracticeExercise() {
 function editWork(status, scroll = false, hint) {
   if (scroll || status !== activeWork().status) displayVerdict(status, scroll, hint);
   const changed = updateDraft({notes:notesBox.value, answer:practiceAnswer.value, noRoots:noRealRoots.checked, status,
+    ...(scroll && hint ? {checkedHint:hint} : {}),
     ...(currentExercise.domain ? {excluded:excludedField.value} : {})});
   if (currentExercise.domain) syncDomainFeedback(activeWork());
   if (series === symmetrySeries) showSymmetryFeedback(activeWork());
@@ -9273,10 +9514,18 @@ function editWork(status, scroll = false, hint) {
 }
 function updateDraft(changes) {
   const previous = activeWork();
-  if (Object.entries(changes).every(([key, value]) => previous[key] === value)) return false;
+  if (Object.entries(changes).every(([key,value])=>previous[key]===value ||
+      ((key==='vertexResult' || key==='discriminantResult') &&
+        JSON.stringify(previous[key])===JSON.stringify(value)))) return false;
   // Saglabāts mēģinājums ir momentuzņēmums. Turpmākie labojumi pieder jaunam melnrakstam.
   if (previous.kind === 'saved') activeId = makeId();
   const draft = {...previous, ...changes, kind:'draft', time:Date.now()};
+  if (draft.status==='idle') delete draft.checkedHint;
+  if (!draft.vertexChecked) delete draft.vertexResult;
+  if (!draft.discriminantChecked) {
+    delete draft.discriminantResult;
+    delete draft.discriminantError;
+  }
   if (previous.kind==='saved') draft.savedTime = previous.time;
   delete draft.stepHistory;
   // An explicit retry starts blank. Within a draft, keep evidence of a checked mistake after edits.
@@ -9290,7 +9539,7 @@ function renderNotebook() {
   sessionList.setAttribute('aria-expanded',String(notebook.open));
   workList.replaceChildren();
   document.getElementById('legacy-root-set').hidden = true;
-  if (!notebook.open) return;
+  if (!notebook.open || learningStore.revoked) return;
   const warning = document.getElementById('notebook-warning');
   const errorsOnly = workFilter.value === 'errors';
   let personal = new Map();
@@ -9365,7 +9614,7 @@ function renderNotebook() {
     card.append(title, meta);
     if (!r.polynomial && !r.printer && !r.trip && !r.tile && !r.running) card.append(notes);
     card.append(answer);
-    if (r.coefficients && r.status === 'incorrect') {
+    if (r.kind!=='saved' && r.coefficients && r.status === 'incorrect') {
       const exercise = exerciseForWork(r);
       const {hint} = assessAnswer(exercise.exactRoots ?? exercise.roots,r.answer,r.noRoots);
       if (hint) { const feedback = document.createElement('p'); feedback.textContent = hint; card.append(feedback); }
@@ -9374,7 +9623,7 @@ function renderNotebook() {
       const exercise = exerciseForWork(r);
       answer.textContent = ['Simetrijas ass x = '+(r.answer || '—'),
         ...intervalLabels(exercise).map((bounds,i)=>bounds+': '+(r.signs[i] || '—'))].join('\n');
-      if (r.status !== 'idle') {
+      if (r.kind!=='saved' && r.status !== 'idle') {
         const hint = assessSymmetry(exercise,r.answer,r.signs).hint;
         if (hint) { const feedback = document.createElement('p'); feedback.textContent = hint; card.append(feedback); }
       }
@@ -9390,14 +9639,14 @@ function renderNotebook() {
       if (vertexStarted) {
         const vertex = document.createElement('p');
         vertex.className = 'work-answer';
-        const verdict = r.vertexChecked ? assessVertex(exercise, r.vertexX, r.vertexY).message : 'Nav pārbaudīts';
+        const verdict = r.vertexChecked ? (r.vertexResult ?? assessVertex(exercise, r.vertexX, r.vertexY)).message : 'Nav pārbaudīts';
         vertex.textContent = 'Virsotne: x = ' + (r.vertexX || '—') + ', y = ' + (r.vertexY || '—') + ' · ' + verdict;
         card.append(vertex);
       }
       if (discriminantStarted) {
         const disc = document.createElement('p');
         disc.className = 'work-answer';
-        const verdict = r.discriminantChecked ? assessDiscriminant(exercise, r.discriminant, r.rootCount).message : 'Nav pārbaudīts';
+        const verdict = r.discriminantChecked ? discriminantFeedbackFor(r,exercise).message : 'Nav pārbaudīts';
         disc.textContent = 'D = ' + (r.discriminant || '—') + ' · Dažādu reālo sakņu skaits: ' + (r.rootCount || '—') + ' · ' + verdict;
         card.append(disc);
       }
@@ -9446,7 +9695,8 @@ function openFromNotebook(id,r,retry) {
     practiceAnswer.disabled ? noRealRoots : practiceAnswer);
   target.focus();
 }
-function resetNotebook() {
+function resetNotebook(keepLesson=false) {
+  const lesson = keepLesson && series.render ? series.key : null;
   lessonStreams.clear();
   const wasPolynomial = polynomialExercise.visible();
   polynomialExercise.reset();
@@ -9454,6 +9704,7 @@ function resetNotebook() {
   runningSeries.week.lastId = undefined;
   workFilter.value = 'all';
   records.clear(); storedIds.clear(); pendingWrites.clear(); pendingRemovals.clear();
+  notebookPending = false;
   rootsSeries.lastId = pointSeries.lastId = powerSeries.lastId = undefined;
   tileSeries.lastId = tripSeries.lastId = printerSeries.lastId = undefined;
   domainSeries.lastId = undefined;
@@ -9475,25 +9726,43 @@ function resetNotebook() {
   pointSeries.solved.clear();
   series = rootsSeries;
   activeId = makeId();
-  records.set(activeId, blankWork(series.set[0]));
+  records.set(activeId, blankWork(lesson ? [lesson] : series.set[0]));
   displayWork(activeWork());
   if (wasPolynomial) chooseView(practiceMode);
   renderNotebook();
 }
-function clearLearningData() {
-  if (!window.confirm('Dzēst visus šīs nodarbības un šajā pārlūkā saglabātos mācību datus, arī progresu un piezīmes? Šo darbību nevar atsaukt.')) return;
-  try {
-    learningStore.erase();
-  } catch {
-    document.getElementById('clear-work-status').textContent = 'Neizdevās dzēst visus datus pārlūkā. Mēģini vēlreiz.';
-    return;
-  }
+function clearLessonView(keepLesson=false) {
+  if (savePrompt.open) savePrompt.close();
   resetSaveState();
-  resetNotebook();
   confirmedSolutions.clear();
   evidence.reset();
+  resetNotebook(keepLesson);
   storageWarning.textContent = '';
-  document.getElementById('clear-work-status').textContent = 'Mācību dati dzēsti.';
+  document.getElementById('transition-warning').textContent = '';
+  if (keepLesson) document.getElementById('clear-work-status').textContent = '';
+  refreshSave();
+}
+async function clearLearningData() {
+  const main = document.querySelector('main');
+  if (main.inert) return;
+  if (!window.confirm('Dzēst visus šīs nodarbības un šajā pārlūkā saglabātos mācību datus, arī progresu un piezīmes? Šo darbību nevar atsaukt. Pirms dzēšanas aizver citas darbnīcas cilnes ar veco versiju.')) return;
+  const status = document.getElementById('clear-work-status');
+  status.textContent = 'Dzēš mācību datus…';
+  main.inert = true;
+  let result;
+  try {
+    result = await learningStore.erase();
+  } catch (error) {
+    const recovery = error instanceof QueueError ?
+      error.message+' Aizver citas darbnīcas cilnes, pārbaudi pārlūka krātuves pieejamību un mēģini vēlreiz.' :
+      error instanceof NewerWork ? 'Ir pievienots jauns darbs. Pirms jaunas dzēšanas pārbaudi sadaļu «Mani risinājumi».' :
+      'Pārbaudi pārlūka krātuvi un mēģini vēlreiz.';
+    status.textContent = 'Neizdevās dzēst visus datus pārlūkā. '+recovery;
+    refreshSave();
+    return;
+  } finally { main.inert = false; }
+  if (result.reset) clearLessonView();
+  status.textContent = result.kept ? 'Iepriekšējās nodarbības dati dzēsti. Jaunās nodarbības dati saglabāti.' : 'Mācību dati dzēsti.';
   refreshSave();
 }
 notebook.addEventListener('toggle', renderNotebook);
@@ -9626,7 +9895,8 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
       displayed = row;
     }
     input.value = work.answer;
-    const result = work.status === 'idle' ? {status:'idle'} : submitted ?? assess(work.answer,row);
+    const result = submitted ?? (work.kind==='saved' || work.status==='idle' ?
+      {status:work.status,hint:work.status==='idle' ? '' : work.checkedHint} : assess(work.answer,row));
     const detail = result.status === 'incorrect' && practiceMode === 'answer' ? '' : result.hint;
     renderAnswerFeedback(part('feedback'),result.status,detail);
     part('result').hidden = result.status !== 'correct';
@@ -9652,7 +9922,7 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
   input.form.addEventListener('submit', event => {
     event.preventDefault();
     const result = assess(input.value,storyData(activeWork()));
-    const changes = {answer:input.value,status:result.status};
+    const changes = {answer:input.value,status:result.status,checkedHint:result.hint ?? ''};
     if (key==='tile') {
       const shown = practiceMode==='practice' && result.status==='incorrect' && result.hint;
       changes.progressRef = evidence.check(result,shown ? ['side'] : []);
@@ -10308,7 +10578,8 @@ function bindTrainingWeek() {
     showWeek(week);
     const values = runValues('week',work.answer), checked = work.status!=='idle';
     fields.forEach((f,i)=>{f.value=values[i];});
-    const result = submitted ?? (checked ? assessTrainingWeek(values,week) : {status:'idle'});
+    const result = submitted ?? (checked && work.kind!=='saved' ? assessTrainingWeek(values,week) :
+      {status:work.status,hint:checked ? work.checkedHint : '',laps:checked && submittedLaps(values,week)});
     const {laps} = result;
     renderAnswerFeedback(feedback,result.status,result.hint);
     if (checked && laps) {
@@ -10331,7 +10602,7 @@ function bindTrainingWeek() {
     const values = fields.map(f=>f.value);
     const result = assessTrainingWeek(values,trainingWeek(activeWork().weekVariant));
     const progressRef = evidence.check(result,result.hints);
-    updateDraft({status:result.status,answer:JSON.stringify(values),progressRef});
+    updateDraft({status:result.status,answer:JSON.stringify(values),progressRef,checkedHint:result.hint ?? ''});
     render(activeWork(),result);
   });
   panel.querySelector('[data-new-week]').addEventListener('click',()=>{
@@ -10779,7 +11050,8 @@ function bindRun(key) {
     fields.forEach((f,i)=>{f.value=values[i];});
     const checked=work.status!=='idle';
     const comparison = key==='hill' && displayed===storyData(work) ? visibleComparison() : null;
-    const result=checked ? assessRun(key,values,undefined,work.variantV1,comparison) : {status:'idle'};
+    const result=checked && work.kind!=='saved' ? assessRun(key,values,undefined,work.variantV1,comparison) :
+      {status:work.status,hint:work.checkedHint};
     renderAnswerFeedback(feedback,result.status,key==='hill' ?
       (practiceMode==='practice' || result.status!=='incorrect' ? result.hint : '') : result.hint);
     if (result.status==='correct' && key==='pace') feedback.append(' 5:30 min/km = 5,5 min/km. 60 ÷ 5,5 ≈ 10,91 km/h.');
@@ -10850,7 +11122,8 @@ function bindRun(key) {
   panel.querySelector('form').addEventListener('submit',event=>{
     event.preventDefault();
     if (key==='pace' && !activeWork().predicted && !previewPace) {predict();return;}
-    updateDraft({status:assessRun(key,fields.map(f=>f.value),undefined,activeWork().variantV1).status});
+    const result = assessRun(key,fields.map(f=>f.value),undefined,activeWork().variantV1);
+    updateDraft({status:result.status,checkedHint:result.hint ?? ''});
     render(activeWork());
   });
   return {...lesson,key,panel,input:fields[0],render,set:[[key]],solved:new Set()};
@@ -10998,7 +11271,8 @@ function bindRunningPlan(key) {
       if (hint.hidden) field.removeAttribute('aria-describedby');
       else field.setAttribute('aria-describedby',hint.id);
     }
-    const result = work.status === 'idle' ? {status:'idle'} : assessRunningPlan(key,values);
+    const result = work.kind==='saved' || work.status==='idle' ?
+      {status:work.status,hint:work.checkedHint} : assessRunningPlan(key,values);
     renderAnswerFeedback(feedback,result.status,result.hint);
     const correct = result.status === 'correct', worked = panel.querySelector('[data-worked]');
     worked.hidden = !correct;
@@ -11021,7 +11295,7 @@ function bindRunningPlan(key) {
       panel.querySelector('[data-distance]').value='6';
       panel.querySelector('[data-stop]').value='12';
     }
-    updateDraft({status:result.status});
+    updateDraft({status:result.status,checkedHint:result.hint ?? ''});
     render(activeWork(),false);
   });
   if (clock) {
@@ -12467,6 +12741,22 @@ const saveButtons = [...document.querySelectorAll('#save-work,#poly-save,#tile-s
 const saveClock = new Intl.DateTimeFormat('lv-LV',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const saveTime = time=>saveClock.format(time).replace(':','.');
 let pendingSave, failedSave, confirmAction, lastSavedId;
+const retryKey = learningPrefix+'unverified';
+// Keep a possible receipt only in this tab. The same draft can verify the
+// original bytes after a reload without opening the device's history.
+{
+  const retry = parseStored(learningStore.getItem(retryKey),90000);
+  if (retry?.unverified && typeof retry.id==='string' && /^[0-9a-f]{32}$/.test(retry.id) &&
+      typeof retry.signature==='string' && readRecord(JSON.stringify(retry.snapshot))?.kind==='saved') {
+    failedSave = retry;
+  }
+}
+function saveSignature(work) {
+  if (!work) return null;
+  // readRecord normalizes optional fields and property order across reloads.
+  const row = {...work,kind:'saved',savedMode:practiceMode,time:work.time ?? 0};
+  return JSON.stringify([work.polynomial ? null : activeId,readRecord(JSON.stringify(row))]);
+}
 function resetSaveState() {
   pendingSave = failedSave = confirmAction = lastSavedId = undefined;
   workList.replaceChildren();
@@ -12486,28 +12776,34 @@ function saveError(error) {
   if (error instanceof RangeError) return 'Sasniegta 200 darbu robeža.';
   if (error.name==='QuotaExceededError') return 'Pārlūka krātuvē nepietiek vietas.';
   if (error.name==='SecurityError') return 'Pārlūks neatļauj saglabāt datus.';
-  if (learningStore.revoked) return 'Citā cilnē dati ir dzēsti. Sāc jaunu nodarbību.';
+  if (error instanceof QueueError) return error.message+' Darbs nav saglabāts. Aizver citas darbnīcas cilnes un mēģini vēlreiz.';
   return 'Neizdevās pārbaudīt ierakstu.';
 }
 function refreshSave() {
   const work = currentAttempt(), ready = hasInput(work);
-  const saved = work?.kind==='saved' && work.savedMode && !learningStore.revoked;
+  const inactive = learningStore.revoked || learningStore.retiring;
+  const saved = work?.kind==='saved' && work.savedMode && !inactive;
   const edited = work?.savedTime;
-  const failed = failedSave && failedSave.signature===JSON.stringify(work);
+  const failed = failedSave && failedSave.signature===saveSignature(work);
   const exploring = skillPicker.dataset.mode === 'explore';
-  const state = learningStore.revoked || failed ? 'error' : exploring ? 'explore' :
+  // A deletion or failed save must remain visible even in the explorer.
+  const state = inactive || failed ? 'error' : exploring ? 'explore' :
     saved ? 'saved' : edited ? 'edited' : 'temporary';
   const loss = 'Aizverot cilni, nesaglabātais darbs pazudīs.\n';
   const privacy = 'Saglabāto darbu varēs atvērt arī citi šī pārlūka profila lietotāji.';
   const first = 'Lai saglabātu darbu, vispirms ievadi atbildi vai piezīmi.';
   let title = 'Darbs glabājas tikai šajā cilnē', hint = loss+(ready ? privacy : first);
   let action = 'Saglabāt šajā pārlūkā';
-  let icon = 'M12 16v-4M12 8h.01';
-  if (state==='error') {
-    icon = 'M12 7v6M12 17h.01';
+  let icon = state==='error' ? 'M12 7v6M12 17h.01' : 'M12 16v-4M12 8h.01';
+  if (learningStore.revoked) {
+    title = learningStore.deletedElsewhere ? 'Dati dzēsti citā cilnē' : 'Šī nodarbība vairs nav aktīva';
+    hint = 'Sāc jaunu nodarbību.';
+  } else if (learningStore.retiring) {
+    title = 'Datu dzēšana nav pabeigta';
+    hint = 'Atkārto dzēšanu lapas apakšā.';
+  } else if (failed) {
     title = 'Neizdevās saglabāt';
-    hint = learningStore.revoked ? 'Citā cilnē dati ir dzēsti. Sāc jaunu nodarbību.' :
-      failedSave.reason+' Ievadītais paliek šajā cilnē.';
+    hint = failedSave.reason+' Ievadītais paliek šajā cilnē.';
     action = 'Mēģināt vēlreiz';
   } else if (exploring) {
     title = 'Izvēlētais uzdevums atvērsies režīmā «Risini pats».';
@@ -12522,11 +12818,26 @@ function refreshSave() {
     hint = 'Iepriekšējā versija saglabāta plkst. '+saveTime(edited)+'. '+(ready ? privacy : first);
     action = 'Saglabāt izmaiņas';
   }
+  const tabProblem = learningStore.incomplete;
+  if (!inactive) {
+    if (saved && tabProblem) {
+      hint = 'Cilnes kopiju neizdevās atjaunināt. Pēc pārlādes atver darbu sadaļā «Mani risinājumi».';
+    } else if (failedSave?.unverified) {
+      if (failed) {
+        title = 'Saglabāšana nav apstiprināta';
+        hint = 'Ieraksts, iespējams, jau ir sadaļā «Mani risinājumi». To var redzēt arī citi šī profila lietotāji. Mēģini vēlreiz, lai to pārbaudītu.';
+      } else {
+        hint = 'Iepriekšējais ieraksts var būt sadaļā «Mani risinājumi». '+hint;
+      }
+    }
+  }
   savePanel.dataset.state = state;
   document.getElementById('save-icon').setAttribute('d',icon);
   // Do not repeatedly announce the same status on every keystroke.
   const text = (node,value)=>{ if (node.textContent!==value) node.textContent=value; };
-  text(saveTitle.querySelector('span'),title);
+  text(saveTitle,title);
+  text(document.getElementById('session-warning'),learningStore.revoked || saved ? '' : tabProblem ?
+    'Cilnes melnraksts nav droši saglabāts. Pēc pārlādes izmaiņas var pazust.' : learningStore.notice);
   const info = document.getElementById('session-info');
   if (state==='temporary') {
     // Reserve room for the other instruction without announcing hidden copy.
@@ -12545,11 +12856,11 @@ function refreshSave() {
       message.classList.add('save-message');
       message.dataset.state = state;
       message.tabIndex = -1;
-      text(message,title+(state==='error' ? '. '+hint : saved ? '. Skaties «Mani risinājumi».' :
+      text(message,title+(state==='error' || (saved && tabProblem) ? '. '+hint : saved ? '. Skaties «Mani risinājumi».' :
         edited ? '. Iepriekšējā versija saglabāta plkst. '+saveTime(edited)+'.' : ''));
     }
     text(top ? button.querySelector('span') : button,action);
-    button.disabled = saved || !ready || learningStore.revoked;
+    button.disabled = saved || !ready || inactive;
     button.hidden = saved || (top && exploring);
     button.setAttribute('aria-busy',String(!!pendingSave));
   }
@@ -12570,8 +12881,8 @@ function acceptReceipt(id,snapshot) {
 }
 async function saveAttempt(button) {
   const work = currentAttempt();
-  if (pendingSave || !unsaved(work) || learningStore.revoked) return false;
-  const signature = JSON.stringify(work);
+  if (pendingSave || !unsaved(work) || learningStore.revoked || learningStore.retiring) return false;
+  const signature = saveSignature(work);
   // A readback may fail after the write succeeded. Retry the identical key
   // and payload instead of appending an indistinguishable second attempt.
   const ticket = failedSave?.signature===signature ? failedSave : {
@@ -12582,9 +12893,11 @@ async function saveAttempt(button) {
   refreshSave();
   function commit() {
     // The learner may have changed exercises or ended the session while waiting.
-    if (pendingSave!==ticket || JSON.stringify(currentAttempt())!==signature) return false;
-    if (!readRecord(JSON.stringify(ticket.snapshot))) throw new Error('Unsupported attempt');
+    if (pendingSave!==ticket || saveSignature(currentAttempt())!==signature) return false;
     learningStore.writeAttempt(ticket.id,ticket.snapshot);
+    if (failedSave?.unverified) {
+      try { learningStore.removeItem(retryKey); } catch { learningStore.warn(); }
+    }
     failedSave = undefined;
     const focusHere = document.activeElement===button;
     acceptReceipt(ticket.id,ticket.snapshot);
@@ -12593,10 +12906,15 @@ async function saveAttempt(button) {
     return true;
   }
   try {
-    const done = navigator.locks ? await navigator.locks.request(learningPrefix+'notebook',commit) : commit();
-    return done;
+    return await learningStore.exclusive(commit);
   } catch (error) {
+    if (pendingSave!==ticket || learningStore.revoked) return false;
     failedSave = {...ticket,reason:saveError(error)};
+    if (error instanceof UnverifiedSave) {
+      failedSave.unverified = true;
+      try { learningStore.setItem(retryKey,JSON.stringify(failedSave)); }
+      catch { /* The pending receipt remains in memory. */ }
+    }
     return false;
   } finally {
     if (pendingSave===ticket) pendingSave = undefined;

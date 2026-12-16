@@ -228,7 +228,8 @@ function bindTrainingWeek() {
     showWeek(week);
     const values = runValues('week',work.answer), checked = work.status!=='idle';
     fields.forEach((f,i)=>{f.value=values[i];});
-    const result = submitted ?? (checked ? assessTrainingWeek(values,week) : {status:'idle'});
+    const result = submitted ?? (checked && work.kind!=='saved' ? assessTrainingWeek(values,week) :
+      {status:work.status,hint:checked ? work.checkedHint : '',laps:checked && submittedLaps(values,week)});
     const {laps} = result;
     renderAnswerFeedback(feedback,result.status,result.hint);
     if (checked && laps) {
@@ -251,7 +252,7 @@ function bindTrainingWeek() {
     const values = fields.map(f=>f.value);
     const result = assessTrainingWeek(values,trainingWeek(activeWork().weekVariant));
     const progressRef = evidence.check(result,result.hints);
-    updateDraft({status:result.status,answer:JSON.stringify(values),progressRef});
+    updateDraft({status:result.status,answer:JSON.stringify(values),progressRef,checkedHint:result.hint ?? ''});
     render(activeWork(),result);
   });
   panel.querySelector('[data-new-week]').addEventListener('click',()=>{

@@ -693,6 +693,7 @@ test('Public pages hide the opt-out control and respect the preference saved in 
     assert.ok(await savedNotes.isVisible());
     page.once('dialog',dialog=>dialog.accept());
     await remove.click();
+    await about.locator('#clear-work-status').filter({hasText:'Mācību dati dzēsti.'}).waitFor();
     assert.equal(await about.locator('#clear-work-status').innerText(),'Mācību dati dzēsti.');
     await page.reload({waitUntil:'networkidle'});
     assert.ok(await optOut.isHidden());

@@ -152,7 +152,7 @@ test('Every real root in 500 generated sets accepts five forms and rejects a one
   }
 });
 
-test('Legacy saved work survives regrading and an unchecked draft stays unchecked', () => {
+test('Legacy verdicts survive changes to the grader and unchecked work stays unchecked', () => {
   const saved = {kind:'saved', coefficients:[1, -3, 2], noRoots:false, notes:'Pirmais solis', time:1000};
   for (const [answer, stored, expected] of [
     ['x1=1; x2=2', 'invalid', 'correct'],
@@ -162,7 +162,8 @@ test('Legacy saved work survives regrading and an unchecked draft stays unchecke
   ]) {
     const record = context.readRecord(JSON.stringify({...saved, answer, status:stored}));
     assert.ok(record);
-    assert.equal(record.status, expected);
+    assert.equal(record.status, stored);
+    if (stored!=='idle') assert.equal(assessAnswer([1,2],answer,false).status,expected);
     assert.equal(record.answer, answer);
     assert.equal(record.notes, saved.notes);
   }
@@ -259,10 +260,10 @@ for (const n of [2,3,5]) {
     const root = '√' + n;
     for (const answer of [`−${root}; ${root}`, `${root}; −${root}`, `-sqrt(${n}); +${root}`]) {
       assert.equal(assessAnswer(task.exactRoots, answer, false).status, 'correct');
-      // Loading a checked record regrades the original text.
+      // The independent grade above does not change a historical attempt.
       const restored = context.readRecord(JSON.stringify({...saved, answer, status:'incorrect'}));
       assert.equal(restored.answer, answer);
-      assert.equal(restored.status, 'correct');
+      assert.equal(restored.status, 'incorrect');
       assert.equal(restored.own, true);
     }
     for (const answer of [root, `${root}; ${root}`, `−√7; ${root}`]) {

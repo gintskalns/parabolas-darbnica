@@ -9,6 +9,22 @@ const saveButtons = [...document.querySelectorAll('#save-work,#poly-save,#tile-s
 const saveClock = new Intl.DateTimeFormat('lv-LV',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const saveTime = time=>saveClock.format(time).replace(':','.');
 let pendingSave, failedSave, confirmAction, lastSavedId;
+const retryKey = learningPrefix+'unverified';
+// Keep a possible receipt only in this tab. The same draft can verify the
+// original bytes after a reload without opening the device's history.
+{
+  const retry = parseStored(learningStore.getItem(retryKey),90000);
+  if (retry?.unverified && typeof retry.id==='string' && /^[0-9a-f]{32}$/.test(retry.id) &&
+      typeof retry.signature==='string' && readRecord(JSON.stringify(retry.snapshot))?.kind==='saved') {
+    failedSave = retry;
+  }
+}
+function saveSignature(work) {
+  if (!work) return null;
+  // readRecord normalizes optional fields and property order across reloads.
+  const row = {...work,kind:'saved',savedMode:practiceMode,time:work.time ?? 0};
+  return JSON.stringify([work.polynomial ? null : activeId,readRecord(JSON.stringify(row))]);
+}
 function resetSaveState() {
   pendingSave = failedSave = confirmAction = lastSavedId = undefined;
   workList.replaceChildren();
@@ -28,28 +44,34 @@ function saveError(error) {
   if (error instanceof RangeError) return 'Sasniegta 200 darbu robeža.';
   if (error.name==='QuotaExceededError') return 'Pārlūka krātuvē nepietiek vietas.';
   if (error.name==='SecurityError') return 'Pārlūks neatļauj saglabāt datus.';
-  if (learningStore.revoked) return 'Citā cilnē dati ir dzēsti. Sāc jaunu nodarbību.';
+  if (error instanceof QueueError) return error.message+' Darbs nav saglabāts. Aizver citas darbnīcas cilnes un mēģini vēlreiz.';
   return 'Neizdevās pārbaudīt ierakstu.';
 }
 function refreshSave() {
   const work = currentAttempt(), ready = hasInput(work);
-  const saved = work?.kind==='saved' && work.savedMode && !learningStore.revoked;
+  const inactive = learningStore.revoked || learningStore.retiring;
+  const saved = work?.kind==='saved' && work.savedMode && !inactive;
   const edited = work?.savedTime;
-  const failed = failedSave && failedSave.signature===JSON.stringify(work);
+  const failed = failedSave && failedSave.signature===saveSignature(work);
   const exploring = skillPicker.dataset.mode === 'explore';
-  const state = learningStore.revoked || failed ? 'error' : exploring ? 'explore' :
+  // A deletion or failed save must remain visible even in the explorer.
+  const state = inactive || failed ? 'error' : exploring ? 'explore' :
     saved ? 'saved' : edited ? 'edited' : 'temporary';
   const loss = 'Aizverot cilni, nesaglabātais darbs pazudīs.\n';
   const privacy = 'Saglabāto darbu varēs atvērt arī citi šī pārlūka profila lietotāji.';
   const first = 'Lai saglabātu darbu, vispirms ievadi atbildi vai piezīmi.';
   let title = 'Darbs glabājas tikai šajā cilnē', hint = loss+(ready ? privacy : first);
   let action = 'Saglabāt šajā pārlūkā';
-  let icon = 'M12 16v-4M12 8h.01';
-  if (state==='error') {
-    icon = 'M12 7v6M12 17h.01';
+  let icon = state==='error' ? 'M12 7v6M12 17h.01' : 'M12 16v-4M12 8h.01';
+  if (learningStore.revoked) {
+    title = learningStore.deletedElsewhere ? 'Dati dzēsti citā cilnē' : 'Šī nodarbība vairs nav aktīva';
+    hint = 'Sāc jaunu nodarbību.';
+  } else if (learningStore.retiring) {
+    title = 'Datu dzēšana nav pabeigta';
+    hint = 'Atkārto dzēšanu lapas apakšā.';
+  } else if (failed) {
     title = 'Neizdevās saglabāt';
-    hint = learningStore.revoked ? 'Citā cilnē dati ir dzēsti. Sāc jaunu nodarbību.' :
-      failedSave.reason+' Ievadītais paliek šajā cilnē.';
+    hint = failedSave.reason+' Ievadītais paliek šajā cilnē.';
     action = 'Mēģināt vēlreiz';
   } else if (exploring) {
     title = 'Izvēlētais uzdevums atvērsies režīmā «Risini pats».';
@@ -64,11 +86,26 @@ function refreshSave() {
     hint = 'Iepriekšējā versija saglabāta plkst. '+saveTime(edited)+'. '+(ready ? privacy : first);
     action = 'Saglabāt izmaiņas';
   }
+  const tabProblem = learningStore.incomplete;
+  if (!inactive) {
+    if (saved && tabProblem) {
+      hint = 'Cilnes kopiju neizdevās atjaunināt. Pēc pārlādes atver darbu sadaļā «Mani risinājumi».';
+    } else if (failedSave?.unverified) {
+      if (failed) {
+        title = 'Saglabāšana nav apstiprināta';
+        hint = 'Ieraksts, iespējams, jau ir sadaļā «Mani risinājumi». To var redzēt arī citi šī profila lietotāji. Mēģini vēlreiz, lai to pārbaudītu.';
+      } else {
+        hint = 'Iepriekšējais ieraksts var būt sadaļā «Mani risinājumi». '+hint;
+      }
+    }
+  }
   savePanel.dataset.state = state;
   document.getElementById('save-icon').setAttribute('d',icon);
   // Do not repeatedly announce the same status on every keystroke.
   const text = (node,value)=>{ if (node.textContent!==value) node.textContent=value; };
-  text(saveTitle.querySelector('span'),title);
+  text(saveTitle,title);
+  text(document.getElementById('session-warning'),learningStore.revoked || saved ? '' : tabProblem ?
+    'Cilnes melnraksts nav droši saglabāts. Pēc pārlādes izmaiņas var pazust.' : learningStore.notice);
   const info = document.getElementById('session-info');
   if (state==='temporary') {
     // Reserve room for the other instruction without announcing hidden copy.
@@ -87,11 +124,11 @@ function refreshSave() {
       message.classList.add('save-message');
       message.dataset.state = state;
       message.tabIndex = -1;
-      text(message,title+(state==='error' ? '. '+hint : saved ? '. Skaties «Mani risinājumi».' :
+      text(message,title+(state==='error' || (saved && tabProblem) ? '. '+hint : saved ? '. Skaties «Mani risinājumi».' :
         edited ? '. Iepriekšējā versija saglabāta plkst. '+saveTime(edited)+'.' : ''));
     }
     text(top ? button.querySelector('span') : button,action);
-    button.disabled = saved || !ready || learningStore.revoked;
+    button.disabled = saved || !ready || inactive;
     button.hidden = saved || (top && exploring);
     button.setAttribute('aria-busy',String(!!pendingSave));
   }
@@ -112,8 +149,8 @@ function acceptReceipt(id,snapshot) {
 }
 async function saveAttempt(button) {
   const work = currentAttempt();
-  if (pendingSave || !unsaved(work) || learningStore.revoked) return false;
-  const signature = JSON.stringify(work);
+  if (pendingSave || !unsaved(work) || learningStore.revoked || learningStore.retiring) return false;
+  const signature = saveSignature(work);
   // A readback may fail after the write succeeded. Retry the identical key
   // and payload instead of appending an indistinguishable second attempt.
   const ticket = failedSave?.signature===signature ? failedSave : {
@@ -124,9 +161,11 @@ async function saveAttempt(button) {
   refreshSave();
   function commit() {
     // The learner may have changed exercises or ended the session while waiting.
-    if (pendingSave!==ticket || JSON.stringify(currentAttempt())!==signature) return false;
-    if (!readRecord(JSON.stringify(ticket.snapshot))) throw new Error('Unsupported attempt');
+    if (pendingSave!==ticket || saveSignature(currentAttempt())!==signature) return false;
     learningStore.writeAttempt(ticket.id,ticket.snapshot);
+    if (failedSave?.unverified) {
+      try { learningStore.removeItem(retryKey); } catch { learningStore.warn(); }
+    }
     failedSave = undefined;
     const focusHere = document.activeElement===button;
     acceptReceipt(ticket.id,ticket.snapshot);
@@ -135,10 +174,15 @@ async function saveAttempt(button) {
     return true;
   }
   try {
-    const done = navigator.locks ? await navigator.locks.request(learningPrefix+'notebook',commit) : commit();
-    return done;
+    return await learningStore.exclusive(commit);
   } catch (error) {
+    if (pendingSave!==ticket || learningStore.revoked) return false;
     failedSave = {...ticket,reason:saveError(error)};
+    if (error instanceof UnverifiedSave) {
+      failedSave.unverified = true;
+      try { learningStore.setItem(retryKey,JSON.stringify(failedSave)); }
+      catch { /* The pending receipt remains in memory. */ }
+    }
     return false;
   } finally {
     if (pendingSave===ticket) pendingSave = undefined;
