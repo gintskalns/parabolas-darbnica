@@ -12,6 +12,10 @@
   --catalogue-bg:#173b37;
   --catalogue-hover:#1b4943;
 }
+#skill-picker .guided-badge { display:none; }
+#skill-picker[data-mode=answer] .guided-badge {
+  display:inline-block; margin-left:.5em; font-weight:650; color:var(--muted);
+}
 #skill-picker[open] { padding-bottom:var(--catalogue-inset); }
 #skill-picker > summary {
   display:flex;
@@ -204,7 +208,7 @@
 #skill-picker > summary { scroll-margin-block-start:10px; }
 
 /* Make the guide available only in guided practice, including modal lessons. */
-body:has(#skill-picker[hidden]) .skill-support,
+body:has(#skill-picker:not([data-mode=practice])) .skill-support,
 .own-practice .skill-support { display:none; }
 .skill-support {
   width:100%;
