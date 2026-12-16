@@ -1,10 +1,10 @@
 <section class="card application-card rational-practice" id="printer-practice" aria-labelledby="practice-title" hidden>
-  <p>Pirmais printeris viens pats pasūtījumu izdrukā 6 stundās. Abi printeri kopā to pabeidz tieši 4 stundās. Cik stundās otrais printeris viens pats izdrukātu visu pasūtījumu?</p>
-  <p class="hint">Abi drukā vienmērīgi, un darbu var sadalīt.</p>
+  <p>Skolai jāizdrukā darba lapas. Pirmais printeris viens pats visas lapas izdrukā 6 stundās. Ja abi printeri sāk vienlaikus un katrs drukā savu daļu, visas lapas ir gatavas pēc 4 stundām. Cik stundās otrais printeris viens pats izdrukātu visas darba lapas?</p>
+  <p class="hint">Katrs printeris drukā nemainīgā ātrumā. Vienā stundā tie var izdrukāt atšķirīgu lapu skaitu.</p>
   <template id="printer-guide">
     <details id="printer-hint">
       <summary>Špikeris</summary>
-      <p><strong>Kā rodas vienādojums?</strong> Visu pasūtījumu apzīmējam ar 1. Ja darbu sadala vienādās daļās pa stundām, var salīdzināt, cik katrs paveic vienā stundā.</p>
+      <p><strong>Kā rodas vienādojums?</strong> Visas darba lapas kopā ir viens pasūtījums. Apzīmē to ar 1. Salīdzini, kādu daļu no visām lapām vienā stundā izdrukā pirmais printeris un kādu daļu abi kopā.</p>
       <ol class="example-steps">
         <li><strong>Pirmais printeris.</strong> Viss darbs aizņem <span data-print="firstTime"></span>. Vienā stundā tas izdrukā <span data-print="firstRate"></span> no pasūtījuma.</li>
         <li><strong>Otrais printeris.</strong> Ar x apzīmējam stundu skaitu, kas tam vajadzīgs vienam pašam. Stundā tas izdrukā 1/x no pasūtījuma.</li>
@@ -46,7 +46,12 @@
     </details>
     <details data-solution id="printer-preview">
       <summary>Aplūkot grafiku</summary>
-      <p>Uz x ass nolasi, cik stundās pasūtījumu izdrukātu otrais printeris viens pats. Uz y ass nolasi, cik stundās to paveiktu abi kopā.</p>
+      <p class="lesson-prompt"><strong>Uzdevumā dots</strong>Visu darba lapu izdrukāšanai pirmajam printerim vienam pašam vajag <span data-print="firstTime"></span>. Abiem kopā tam pašam darbam vajag <span data-print="bothTime"></span>. Uz x ass meklē laiku, kurā otrais printeris viens pats izdrukātu visas lapas.</p>
+      <details>
+        <summary>Kā atrisināt uzdevumu ar grafiku?</summary>
+        <p>Uz y ass atrodi abu kopīgo laiku <span data-print="bothTime"></span>. Seko pārtrauktajai līnijai līdz līknei. No krustpunkta virzies uz leju līdz x asij un nolasi otrā printera laiku stundās.</p>
+        <p>Ar slīdni maini tikai otrā printera laiku. Pārbaudi, vai stundā paveikto darba daļu summa dod uzdevumā norādīto kopīgo ātrumu.</p>
+      </details>
       <details id="printer-graph-formula">
         <summary>Kā iegūst grafika formulu?</summary>
         <p>Ja abu kopīgais darba laiks ir y stundas, tad stundā abi paveic 1/y darba. Saskaiti abu printeru stundā paveiktās daļas.</p>
@@ -67,6 +72,7 @@
         </svg>
       </figure>
       <p id="printer-preview-tip">Izvēlies punktu grafikā vai pārvieto slīdni pa pusstundai. Kur līkne šķērso pārtraukto līniju?</p>
+      <p><strong>Tavs pašreizējais izpētes variants</strong></p>
       <label for="printer-count">Otrais printeris viens pats <strong id="printer-count-label"></strong></label>
       <input id="printer-count" type="range" min="0.5" step="0.5" autocomplete="off" aria-describedby="printer-total">
       <div id="printer-total" aria-live="polite" aria-atomic="true"></div>
@@ -106,7 +112,7 @@
       <div id="printer-rates"></div>
     </figure>
     <form id="printer-limit-form">
-      <label for="printer-limit">Pirmais printeris viens pats darbu pabeidz 6 stundās. Vai abi kopā varētu to pabeigt tieši 6 stundās, ja arī otrais visu laiku drukā ar pozitīvu ātrumu?</label>
+      <label for="printer-limit">Pirmais printeris viens pats visas lapas izdrukā 6 stundās. Iedomājies, ka tam palīdz cits, ļoti lēns printeris. Abi sāk vienlaikus, un katrs izdrukā daļu lapu. Vai abi kopā varētu izdrukāt visas lapas tieši 6 stundās?</label>
       <select id="printer-limit" required>
         <option value="">Izvēlies atbildi</option><option value="yes">Jā</option><option value="no">Nē</option>
       </select>

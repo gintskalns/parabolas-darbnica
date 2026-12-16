@@ -214,3 +214,73 @@ test('All vessel and cube prompts, feedback and worked values use the same physi
     }
   }
 });
+
+test('Trip and printer variants satisfy the integer constraints, including exact budget boundaries',()=>{
+  const {trip,printer} = run('storyPools');
+  assert.equal(trip.length,36);
+  assert.equal(printer.length,27);
+  const pairs = new Set(), hours = new Set(), speeds = [0,0,0];
+  let exact = 0;
+  for (const row of trip) {
+    const [bus,p,c,m] = row, [n,k] = context.tripGroups(row);
+    assert.ok(Number.isInteger(n) && Number.isInteger(k) && n>k && k>0);
+    assert.equal(n*(c-p),bus);
+    assert.ok((k-1)*(m-p)<bus && bus<=k*(m-p));
+    pairs.add(n+'/'+k);
+    if (bus===k*(m-p)) exact++;
+    ok(context.assessTripSize(String(n),row));
+    ok(context.assessTripLimit(String(k),row));
+    for (const count of [k-1,k+1]) assert.equal(context.assessTripLimit(String(count),row).status,'incorrect');
+    for (const count of [k-1,k]) {
+      assert.equal(context.tripCalculation(row,count).includes('≈'),(100*bus)%count!==0);
+    }
+  }
+  assert.equal(pairs.size,32);
+  assert.equal(exact,10);
+  for (const row of printer) {
+    const [a,T] = row, x = context.printerTime(row);
+    assert.ok([a,T,x].every(n=>Number.isInteger(n) && n>0) && T<a);
+    assert.equal(T*(a+x),a*x);
+    speeds[1+Math.sign(x-a)]++;
+    hours.add(x);
+    ok(context.assessPrinterTime(String(x),row));
+    assert.equal(context.printerComparison(row,x),0);
+  }
+  assert.deepEqual(speeds,[9,9,9]);
+  assert.equal(hours.size,17);
+  for (const x of [6,9,11.99,12,12.01,18]) {
+    assert.equal(context.printerComparison([6,4],x),Math.sign(x-12));
+  }
+  for (const answer of ['12','12,0','12.0']) ok(context.assessPrinterTime(answer,[6,4]));
+  for (const [T,x] of [[2,3],[3,6]]) ok(context.assessPrinterTime(String(x),[6,T]));
+});
+
+// The original tuples form a prefix. Use the same shipped stream for both pools.
+// Clearing only the in-memory cache simulates reading the saved cycle in a new document.
+for (const [key,size] of [['trip',18],['printer',16]]) test(key+' | compare 10,000 seeded draws per pool',t=>{
+  const all = run('storyPools.'+key);
+  for (const pool of [all.slice(0,size),all]) {
+    saved.clear();
+    run('lessonStreams.clear()');
+    let state = 202612161;
+    const next = ()=>((state = (Math.imul(state,1664525)+1013904223)>>>0)/2**32);
+    const recent = [pool[0]], used = new Set(recent);
+    const counts = Array(pool.length).fill(0), answers = {};
+    for (let i=1;i<=10000;i++) {
+      if (i%137===0) run('lessonStreams.clear()');
+      const stream = context.lessonStream(key,pool);
+      assert.equal(stream.current(),recent.at(-1));
+      if (used.size===pool.length) used.clear();
+      const row = stream.next(next);
+      assert.ok(row && !recent.includes(row) && !used.has(row));
+      recent.push(row);
+      if (recent.length>10) recent.shift();
+      used.add(row);
+      counts[pool.indexOf(row)]++;
+      const answer = key==='trip' ? context.tripGroups(row).join('/') : context.printerTime(row);
+      answers[answer] = (answers[answer]??0)+1;
+    }
+    assert.ok(counts.every(n=>n>0));
+    t.diagnostic(JSON.stringify({key,counts,answers}));
+  }
+});

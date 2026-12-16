@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-4O713C6jlyxrCLBOYrPR9Bj/5jRRxRpdDFw+a3psdvI='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-s2IQdxCFFd4O4TmPbntVZfnEJ6OGqOIhj7jW0pw/upE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -337,6 +337,9 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 :is(#trip-selection, #printer-selection) circle { stroke:var(--surface); stroke-width:1.5; }
 .trip-line-key { display:inline-block; width:2em; border-top:2px dashed var(--hyperbola); vertical-align:middle; }
 :is(#trip-preview, #printer-preview) svg { cursor:crosshair; }
+.story-grid-options { display:flex; flex-wrap:wrap; justify-content:center; gap:0 16px; font-size:.9rem; }
+#printer-rates label { display:grid; grid-template-columns:1fr 30%; gap:8px; align-items:center; margin-top:6px; }
+#printer-rates progress { width:100%; accent-color:var(--accent); }
 #hill-route:not([hidden]) ~ figure svg { cursor:crosshair; }
 #hill-net-help { display:block; margin:2px 0 6px; color:var(--muted); font-size:.92rem; }
 #hill-toggle-change { display:block; margin:10px auto 0; }
@@ -1948,12 +1951,12 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
 </dialog>
 <section class="card application-card rational-practice" id="printer-practice" aria-labelledby="practice-title" hidden>
-  <p>Pirmais printeris viens pats pasūtījumu izdrukā 6 stundās. Abi printeri kopā to pabeidz tieši 4 stundās. Cik stundās otrais printeris viens pats izdrukātu visu pasūtījumu?</p>
-  <p class="hint">Abi drukā vienmērīgi, un darbu var sadalīt.</p>
+  <p>Skolai jāizdrukā darba lapas. Pirmais printeris viens pats visas lapas izdrukā 6 stundās. Ja abi printeri sāk vienlaikus un katrs drukā savu daļu, visas lapas ir gatavas pēc 4 stundām. Cik stundās otrais printeris viens pats izdrukātu visas darba lapas?</p>
+  <p class="hint">Katrs printeris drukā nemainīgā ātrumā. Vienā stundā tie var izdrukāt atšķirīgu lapu skaitu.</p>
   <template id="printer-guide">
     <details id="printer-hint">
       <summary>Špikeris</summary>
-      <p><strong>Kā rodas vienādojums?</strong> Visu pasūtījumu apzīmējam ar 1. Ja darbu sadala vienādās daļās pa stundām, var salīdzināt, cik katrs paveic vienā stundā.</p>
+      <p><strong>Kā rodas vienādojums?</strong> Visas darba lapas kopā ir viens pasūtījums. Apzīmē to ar 1. Salīdzini, kādu daļu no visām lapām vienā stundā izdrukā pirmais printeris un kādu daļu abi kopā.</p>
       <ol class="example-steps">
         <li><strong>Pirmais printeris.</strong> Viss darbs aizņem <span data-print="firstTime"></span>. Vienā stundā tas izdrukā <span data-print="firstRate"></span> no pasūtījuma.</li>
         <li><strong>Otrais printeris.</strong> Ar x apzīmējam stundu skaitu, kas tam vajadzīgs vienam pašam. Stundā tas izdrukā 1/x no pasūtījuma.</li>
@@ -1995,7 +1998,12 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     </details>
     <details data-solution id="printer-preview">
       <summary>Aplūkot grafiku</summary>
-      <p>Uz x ass nolasi, cik stundās pasūtījumu izdrukātu otrais printeris viens pats. Uz y ass nolasi, cik stundās to paveiktu abi kopā.</p>
+      <p class="lesson-prompt"><strong>Uzdevumā dots</strong>Visu darba lapu izdrukāšanai pirmajam printerim vienam pašam vajag <span data-print="firstTime"></span>. Abiem kopā tam pašam darbam vajag <span data-print="bothTime"></span>. Uz x ass meklē laiku, kurā otrais printeris viens pats izdrukātu visas lapas.</p>
+      <details>
+        <summary>Kā atrisināt uzdevumu ar grafiku?</summary>
+        <p>Uz y ass atrodi abu kopīgo laiku <span data-print="bothTime"></span>. Seko pārtrauktajai līnijai līdz līknei. No krustpunkta virzies uz leju līdz x asij un nolasi otrā printera laiku stundās.</p>
+        <p>Ar slīdni maini tikai otrā printera laiku. Pārbaudi, vai stundā paveikto darba daļu summa dod uzdevumā norādīto kopīgo ātrumu.</p>
+      </details>
       <details id="printer-graph-formula">
         <summary>Kā iegūst grafika formulu?</summary>
         <p>Ja abu kopīgais darba laiks ir y stundas, tad stundā abi paveic 1/y darba. Saskaiti abu printeru stundā paveiktās daļas.</p>
@@ -2016,6 +2024,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
         </svg>
       </figure>
       <p id="printer-preview-tip">Izvēlies punktu grafikā vai pārvieto slīdni pa pusstundai. Kur līkne šķērso pārtraukto līniju?</p>
+      <p><strong>Tavs pašreizējais izpētes variants</strong></p>
       <label for="printer-count">Otrais printeris viens pats <strong id="printer-count-label"></strong></label>
       <input id="printer-count" type="range" min="0.5" step="0.5" autocomplete="off" aria-describedby="printer-total">
       <div id="printer-total" aria-live="polite" aria-atomic="true"></div>
@@ -2055,7 +2064,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <div id="printer-rates"></div>
     </figure>
     <form id="printer-limit-form">
-      <label for="printer-limit">Pirmais printeris viens pats darbu pabeidz 6 stundās. Vai abi kopā varētu to pabeigt tieši 6 stundās, ja arī otrais visu laiku drukā ar pozitīvu ātrumu?</label>
+      <label for="printer-limit">Pirmais printeris viens pats visas lapas izdrukā 6 stundās. Iedomājies, ka tam palīdz cits, ļoti lēns printeris. Abi sāk vienlaikus, un katrs izdrukā daļu lapu. Vai abi kopā varētu izdrukāt visas lapas tieši 6 stundās?</label>
       <select id="printer-limit" required>
         <option value="">Izvēlies atbildi</option><option value="yes">Jā</option><option value="no">Nē</option>
       </select>
@@ -2067,7 +2076,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <span id="printer-save-status" role="status"></span>
 </section>
 <section class="card application-card rational-practice" id="trip-practice" aria-labelledby="practice-title" hidden>
-  <p>Autobusa noma visai grupai maksā 120 €. Šo summu skolēni sadala vienādi, un katrs vēl maksā 4 € par muzeja biļeti. Cik skolēniem jābrauc, lai katrs kopā maksātu tieši 10 €?</p>
+  <p>Autobusa noma visai grupai maksā 120 €. Skolēni šo summu sadala vienādi. Katrs vēl maksā 4 € par savu muzeja biļeti. Cik skolēniem jābrauc, lai katrs par braucienu un biļeti kopā maksātu tieši 10 €?</p>
   <template id="trip-guide">
     <details id="trip-hint">
       <summary>Špikeris</summary>
@@ -2094,6 +2103,12 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     </details>
     <details data-solution id="trip-preview">
       <summary>Aplūkot grafiku</summary>
+      <p class="lesson-prompt"><strong>Uzdevumā dots</strong><span data-trip="costs"></span> Par braucienu un biļeti kopā katram jāmaksā tieši <span data-trip="cost"></span> €.</p>
+      <details>
+        <summary>Kā atrisināt uzdevumu ar grafiku?</summary>
+        <p>Uz y ass atrodi doto maksu vienam skolēnam. Virzies pa pārtraukto līniju līdz punktam un taisni uz leju līdz x asij. Tur nolasi skolēnu skaitu.</p>
+        <p>Ar slīdni izmēģini dažādus grupas lielumus. Pārbaudi, vai noma, dalīta ar skolēnu skaitu, kopā ar biļeti dod prasīto cenu.</p>
+      </details>
       <p>Katrs punkts rāda, cik maksā viens skolēns, ja grupā ir x skolēni. Skolēnu skaits ir vesels skaitlis, tāpēc punktus nesavienojam.</p>
       <figure>
         <figcaption><span class="trip-line-key" aria-hidden="true"></span> Pārtrauktā līnija rāda prasīto cenu <strong data-trip="target"></strong>.</figcaption>
@@ -2107,7 +2122,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       </figure>
       <label class="fit-choice"><input type="checkbox" id="trip-full" autocomplete="off"> Rādīt arī grupas ar 1–9 skolēniem</label>
       <p id="trip-preview-tip">Izvēlies punktu vai pārvieto slīdni. Kurš punkts atrodas uz pārtrauktās līnijas?</p>
-      <label for="trip-count">Skolēnu skaits <strong id="trip-count-label"></strong></label>
+      <label for="trip-count">Izpēte · skolēnu skaits <strong id="trip-count-label"></strong></label>
       <input id="trip-count" type="range" min="10" max="30" step="1" value="10" autocomplete="off" aria-describedby="trip-price">
       <div id="trip-price" aria-live="polite" aria-atomic="true"></div>
       <button type="button" class="work-button" id="trip-show-solution">Parādīt risinājumu grafikā</button>
@@ -2139,12 +2154,18 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <p>Tagad meklē mazāko grupu, kurai pietiek ar norādīto naudu. Katrs drīkst maksāt arī mazāk. Atņem biļetes cenu no atļautās summas un aprēķini, cik skolēnu vajag, lai segtu visu autobusa nomu.</p>
       <p>Ja dalījums nav vesels skaitlis, noapaļo uz augšu. Ar vienu skolēnu mazāk naudas autobusam nepietiktu.</p>
       <details data-solution><summary>Papilduzdevuma aprēķins</summary><ol id="trip-limit-steps" class="example-steps"></ol></details>
-      <details>
+      <details data-solution>
         <summary>Salīdzini divus budžetus</summary>
-        <p>Ja autobuss maksā 120 €, biļete 4 € un katrs var maksāt līdz 11 €, salīdzini 17 un 18 skolēnu grupas. Pirmajā katram jāmaksā aptuveni 11,06 €, otrajā aptuveni 10,67 €. Tāpēc vajag vismaz 18 skolēnus.</p>
-        <p>Ja autobuss maksā 150 €, biļete 3 € un katrs var maksāt līdz 10 €, autobusam paliek 7 € no katra. Ar 21 skolēnu nepietiek, jo 21 × 7 = 147 €. Ar 22 pietiek, jo 22 × 7 = 154 €.</p>
+        <p>Citā ekskursijā autobuss maksā 240 € un biļete 2 €. Ja katram ir 8 €, autobusam paliek 6 €. Vajag vismaz 40 skolēnus, jo 39 × 6 &lt; 240 un 40 × 6 = 240.</p>
+        <p>Ja katram ir 9 €, autobusam paliek 7 €. Tagad pietiek ar 35 skolēniem, jo 34 × 7 = 238 un 35 × 7 = 245. Kā mainījās mazākā derīgā grupa?</p>
       </details>
     </details>
+    <form>
+      <label for="trip-limit">Autobusa noma visai grupai maksā 120 €. Skolēni šo summu sadala vienādi. Katrs vēl maksā 4 € par savu muzeja biļeti. Cik skolēniem vismaz jābrauc, lai katrs par braucienu un biļeti kopā maksātu ne vairāk kā 11 €?</label>
+      <input id="trip-limit" type="text" inputmode="numeric" maxlength="128" autocomplete="off">
+      <button type="submit" class="work-button">Pārbaudīt papildatbildi</button>
+      <p id="trip-limit-feedback" role="status"></p>
+    </form>
     <figure>
       <p class="formula" id="trip-equation"></p>
       <svg viewBox="0 0 350 280" role="img" aria-labelledby="trip-graph-title trip-reading">
@@ -2155,18 +2176,13 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       </svg>
       <figcaption id="trip-reading">Punkts (20; 10) nozīmē: 20 skolēni, katram jāmaksā 10 €.</figcaption>
     </figure>
-    <details id="trip-zoom" data-guided>
+    <details id="trip-zoom" data-guided data-solution>
       <summary>Tuvplāns pie cenas robežas</summary>
+      <p id="fare-caption"></p>
       <svg viewBox="0 0 350 280" role="img" aria-label="Divu blakus esošu grupu cenas">
         <g id="fare-grid"></g><g id="fare-axes" fill="var(--axis-label)" font-size="15"></g><g id="fare-points"></g>
       </svg>
     </details>
-    <form>
-      <label for="trip-limit">Cik skolēniem jābrauc vismaz, lai katrs maksātu ne vairāk kā 11 €?</label>
-      <input id="trip-limit" type="text" inputmode="numeric" maxlength="128" autocomplete="off">
-      <button type="submit" class="work-button">Pārbaudīt papildatbildi</button>
-      <p id="trip-limit-feedback" role="status"></p>
-    </form>
   </div>
   <button type="button" class="work-button" id="trip-save" disabled>Saglabāt šajā pārlūkā</button>
   <span id="trip-save-status" role="status"></span>
@@ -9479,13 +9495,21 @@ const storyPools = {
   trip:[[120,4,10,11],[150,3,9,10],...Array.from({length:16},(_,i)=>{
     const n = 12+i, p = 2+i%4, share = 4+i%5;
     return [n*share,p,p+share,p+share+1];
-  })],
+  }),
+    [104,2,10,12],[98,3,10,12],[120,3,11,14],[96,5,11,13],
+    [102,4,10,13],[126,2,9,11],[95,4,9,12],[120,5,11,14],
+    [126,4,10,13],[198,3,12,14],[138,2,8,11],[144,3,9,11],
+    [200,4,12,15],[156,2,8,10],[162,5,11,14],[140,4,9,11],
+    [174,5,11,13],[180,3,9,12]],
   // [terrace side, tiles per row, follow-up count]
   tile:[[6,12,72],[8,8,100],[8,10,63],[4,8,36],[6,6,48],[9,12,64],[5,10,80],[10,8,81],
     [3,6,44],[7,10,49],[8,4,50],[6,8,100],[9,6,60],[10,10,25],[4,5,24],[5,4,16]],
   // [first printer, together]. Every second time is integral.
   printer:[[6,4],[8,6],[4,2],[5,4],[6,3],[8,4],[9,6],[10,5],
-    [10,8],[12,4],[12,6],[12,8],[12,9],[15,10],[16,8],[18,12]],
+    [10,8],[12,4],[12,6],[12,8],[12,9],[15,10],[16,8],[18,12],
+    [6,2],[12,3],[15,6],[18,6],
+    [20,4],[24,6],[24,8],[28,12],
+    [18,9],[20,10],[22,11]],
   // [peak distance, curvature] for h(x) = 300 + 2qc x − c x²
   hill:[[2,20],[3,10],...Array.from({length:7},(_,i)=>[2,5+i*2]),
     ...[4,5,6,7,8,9,11].map(c=>[3,c]),
@@ -9543,6 +9567,60 @@ function setSteps(key,lines) {
     return li;
   }));
 }
+// Keep the target and the projection lines visible even when the grid is hidden.
+function storyGrid(id,axes) {
+  const grid = document.getElementById(id+'-grid'), svg = grid.ownerSVGElement;
+  let controls = document.getElementById(id+'-options');
+  if (!controls) {
+    controls = document.createElement('div');
+    controls.id = id+'-options';
+    controls.className = 'story-grid-options';
+    for (const [name,text] of [['grid','Rādīt režģi'],['fine','Rādīt smalko režģi']]) {
+      const label = document.createElement('label'), box = document.createElement('input');
+      label.className = 'fit-choice';
+      box.type = 'checkbox';
+      box.autocomplete = 'off';
+      box.checked = name==='grid';
+      box.id = id+'-show-'+name;
+      box.setAttribute('aria-controls',grid.id);
+      label.append(box,' '+text);
+      controls.append(label);
+    }
+    svg.after(controls);
+  }
+  const [base,fine] = controls.querySelectorAll('input');
+  const major = svgElement('g',{}), minor = svgElement('g',{});
+  major.append(...grid.querySelectorAll('.plot-grid-major'));
+  grid.prepend(minor,major);
+  const {plotX,plotY,xMin,xMax,yMin,yMax} = axes;
+  for (const axis of ['x','y']) {
+    const horizontal = axis==='x', min = horizontal?xMin:yMin, max = horizontal?xMax:yMax;
+    const ticks = svg.querySelectorAll('[data-axis="'+axis+'"]');
+    if (ticks.length<2) continue;
+    const step = Number(ticks[1].dataset.value)-Number(ticks[0].dataset.value);
+    const parts = horizontal && id.startsWith('trip') ? step : 4;
+    for (let i=Math.ceil(min*parts/step);i*step/parts<max;i++) {
+      if (i%parts===0) continue;
+      const v = i*step/parts;
+      const line = horizontal ? {x1:plotX(v),x2:plotX(v),y1:plotY(yMin),y2:plotY(yMax)}
+        : {x1:plotX(xMin),x2:plotX(xMax),y1:plotY(v),y2:plotY(v)};
+      minor.append(svgElement('line',{...line,class:'plot-grid-minor'}));
+    }
+  }
+  function sync() {
+    fine.disabled = !base.checked;
+    major.setAttribute('display',base.checked?'inline':'none');
+    minor.setAttribute('display',base.checked && fine.checked?'inline':'none');
+  }
+  controls.onchange = sync;
+  sync();
+}
+function storyGuides(axes,x,y) {
+  const {plotX,plotY,xMin,yMin} = axes;
+  return svgElement('path',{d:'M'+plotX(xMin)+' '+plotY(y)+' H'+plotX(x)+' V'+plotY(yMin),
+    fill:'none',stroke:'var(--point-blue)','stroke-width':1.5,'stroke-dasharray':'3 3'});
+}
+
 // Story exercises use the same check, edit and notebook snapshot flow.
 function bindRationalPractice({key, title, inputId, describe, assess, draw, showLimit}) {
   const part = name => document.getElementById(key+'-'+name);
@@ -9557,10 +9635,10 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     help.hidden = practiceMode !== 'practice';
     if (displayed!==row) {
       describe(row,panel,help);
-      const [a,b,c] = row;
+      const [a,b] = row;
       const task = key==='tile' ? 'Terase ir '+a+' × '+a+' m. Atrodi vienas no '+b*b+' plāksnēm malas garumu metros.' :
-        key==='printer' ? 'Pirmais strādā '+a+' h, abi kopā '+b+' h. Atrodi otrā printera laiku vienatnē (h).' :
-        'Autobuss maksā '+a+' €, biļete '+b+' €. Atrodi skolēnu skaitu, ja katrs maksā tieši '+c+' €.';
+        key==='printer' ? 'Pirmais printeris viens pats visas darba lapas izdrukā '+a+' stundās. Strādājot vienlaikus, abi printeri to pašu lapu skaitu izdrukā '+b+' stundās. Cik stundās visas šīs lapas izdrukātu otrais printeris viens pats?' :
+        panel.querySelector('p').textContent;
       const symbols = key==='tile' ? ['n ir plākšņu skaits gar vienu malu. Kvadrātā ir n rindas pa n plāksnēm.',
         'x ir plāksnes mala metros. Dalot terases malu ar n, iegūst x. Laukums x² ir kvadrātmetros.'] :
         key==='printer' ? ['x ir meklētais otrā printera laiks stundās. 1/x ir tā darba daļa stundā.',
@@ -9581,7 +9659,9 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
       displayed = row;
     }
     input.value = work.answer;
-    const result = work.status === 'idle' ? {status:'idle'} : submitted ?? assess(work.answer,row);
+    // Only a deliberate check can replace a saved trip or printer verdict.
+    const snapshot = work.kind==='saved' && key!=='tile';
+    const result = submitted ?? (snapshot || work.status==='idle' ? {status:work.status} : assess(work.answer,row));
     const detail = result.status === 'incorrect' && practiceMode === 'answer' ? '' : result.hint;
     renderAnswerFeedback(part('feedback'),result.status,detail);
     part('result').hidden = result.status !== 'correct';
@@ -9601,7 +9681,7 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     if (result.status === 'correct') draw(row);
   }
   input.addEventListener('input', () => {
-    updateDraft({answer:input.value,status:'idle',...blankLimit});
+    updateDraft({answer:input.value,status:'idle',...(key==='tile'?blankLimit:{})});
     editFeedback(part('feedback'),()=>render(activeWork()));
   });
   input.form.addEventListener('submit', event => {
@@ -9634,12 +9714,16 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
 }
 // Invert the shared rate model: x = first × together / (first − together).
 function printerTime([a,T]) { return a*T/(a-T); }
+// Compare the work times before rounding the displayed coordinates.
+function printerComparison([a,T],x) {
+  return Math.sign((a-T)*x-a*T);
+}
 function describePrinter(row,panel,help) {
   const [a,T] = row, b = printerTime(row);
-  panel.querySelector('p').textContent = 'Pirmais printeris viens pats izdrukā pasūtījumu '+a+' stundās. Abi kopā to pabeidz '+T+' stundās. Cik stundās darbu paveiks otrais printeris viens pats?';
-  panel.querySelector('label[for=printer-limit]').textContent = 'Vai abi kopā varētu pabeigt darbu tieši '+a+' stundās, ja arī otrais drukā ar pozitīvu ātrumu?';
+  panel.querySelector('p').textContent = 'Skolai jāizdrukā darba lapas. Pirmais printeris viens pats visas lapas izdrukā '+a+' stundās. Ja abi printeri sāk vienlaikus un katrs drukā savu daļu, visas lapas ir gatavas pēc '+T+' stundām. Cik stundās otrais printeris viens pats izdrukātu visas darba lapas?';
+  panel.querySelector('label[for=printer-limit]').textContent = 'Pirmais printeris viens pats visas lapas izdrukā '+a+' stundās. Iedomājies, ka tam palīdz cits, ļoti lēns printeris. Abi sāk vienlaikus, un katrs izdrukā daļu lapu. Vai abi kopā varētu izdrukāt visas lapas tieši '+a+' stundās?';
   const lines = ['Stundā abi paveic 1/'+T+' darba, pirmais — 1/'+a+'.',
-    'Otrais paveic 1/'+T+' − 1/'+a+' = 1/'+b+' darba stundā. Tātad vajag '+b+' h.'];
+    'Otrais stundā paveic atlikušo daļu. 1/x = 1/'+T+' − 1/'+a+' = 1/'+b+' darba stundā. Tātad vajag '+b+' h.'];
   setSteps('printer',lines);
   help.replaceChildren(document.getElementById('printer-guide').content.cloneNode(true));
   explainPrinterRates(row,help);
@@ -9702,6 +9786,7 @@ function setupPrinterPreview(row,help) {
     xStep,xMax:xStep*5,yMax:first+1,yStep:Math.ceil(first/6)});
   const {plotX,plotY,xMax} = axes;
   slider.max = String(xMax);
+  storyGrid('printer-preview',axes);
   drawPrinterCurve(help.querySelector('#printer-preview-curve'),axes,first);
   help.querySelector('#printer-preview-grid').append(svgElement('line',{
     x1:plotX(0),x2:plotX(xMax),y1:plotY(together),y2:plotY(together),
@@ -9709,11 +9794,10 @@ function setupPrinterPreview(row,help) {
   function select(hours) {
     slider.value = String(hours);
     const x = slider.valueAsNumber, y = first*x/(first+x);
-    const px = plotX(x), py = plotY(y), solved = x===answer;
+    const px = plotX(x), py = plotY(y), comparison = printerComparison(row,x), solved = comparison===0;
     const rounded = Number(y.toFixed(2));
     const xText = exampleNumber(x), yText = exampleNumber(rounded);
-    marker.replaceChildren(svgElement('line',{x1:px,x2:px,y1:py,y2:plotY(0),
-      stroke:'var(--point-blue)','stroke-width':1.5,'stroke-dasharray':'3 3'}));
+    marker.replaceChildren(storyGuides(axes,x,y));
     // Keep the label on the clear side of the rising curve, inside the plot.
     const left = px>=plotX(xMax/2), nearBottom = py>plotY(0)-30;
     let labelY = left ? py-14 : Math.min(py+23,plotY(0)-7);
@@ -9725,8 +9809,9 @@ function setupPrinterPreview(row,help) {
     slider.setAttribute('aria-valuetext',xText+' h');
     const sign = y===rounded ? ' = ' : ' ≈ ';
     help.querySelector('#printer-total').textContent =
-      'Abi kopā · y'+sign+yText+' h\n'+first+' · '+xText+' ÷ ('+xText+' + '+first+')'+sign+yText+' h'+
-      (solved?'\nLai abi darbu paveiktu '+together+' stundās, otrajam vienam pašam vajag '+answer+' h.':'');
+      'Otrais viens pats · x = '+xText+' h\nAbi kopā · y'+sign+yText+' h\n'+first+' · '+xText+' ÷ ('+xText+' + '+first+')'+sign+yText+' h'+
+      (solved ? '\nKopīgais laiks sakrīt ar doto. Pārbaude: '+together+'/'+first+' + '+together+'/'+answer+' = 1.'
+        : '\nKopīgais laiks ir '+(comparison<0?'īsāks':'garāks')+' par uzdevumā doto laiku ('+together+' h).');
     reveal.textContent = solved ? 'Atgriezties pie sākuma punkta' : 'Parādīt risinājumu grafikā';
   }
   // Taps and keyboard input share the same half-hour steps. Neither submits the form.
@@ -9749,7 +9834,7 @@ function assessPrinterTime(answer,row=storyPools.printer[0]) {
     const hours = parsePracticeNumber(answer);
     if (practiceNumberEquals(hours, parseDecimal(String(secondPrinterHours)))) return {status:'correct'};
     const hint = practiceNumberEquals(hours, parseDecimal(String(a-T)))
-      ? 'Ja otrais printeris viens pats pabeigtu darbu '+(a-T)+' stundās, vai kopā vajadzētu '+T+' h? Atņem darba daļas stundā: 1/'+T+' − 1/'+a+'.'
+      ? 'Kādu darba daļu stundā paveic abi, un kādu pirmais?'
       : 'Salīdzini, cik daudz darba vienā stundā paveic abi printeri un cik paveic pirmais viens pats.';
     return {status:'incorrect', hint};
   } catch {
@@ -9760,7 +9845,8 @@ function assessPrinterTime(answer,row=storyPools.printer[0]) {
 function drawPrinterPractice(row) {
   const [a,T] = row, x = printerTime(row), xMax = 2*x;
   const axes = drawExampleAxes('printer', {...rationalStories.printers.axes,
-    separateUnits:true,xMax, yMax:a+2, xStep:Math.ceil(xMax/5), yStep:2});
+    separateUnits:true,xMax, yMax:a+Math.max(2,Math.ceil(a/6)), xStep:Math.ceil(xMax/5), yStep:2});
+  storyGrid('printer',axes);
   const group = document.getElementById('printer-marks');
   group.replaceChildren();
   drawPrinterCurve(group, axes,a);
@@ -9770,6 +9856,7 @@ function drawPrinterPractice(row) {
     stroke:'var(--axis)', 'stroke-width':2, 'stroke-dasharray':'6 4'}),
     svgElement('text', {x:plotX(xMax)-4, y:limit-6, 'text-anchor':'end', fill:'var(--axis-label)'}, 'y = '+a));
   const y = T;
+  group.append(storyGuides(axes,x,y));
   drawExamplePoint(group, plotX(x), plotY(y), '('+exampleNumber(x)+'; '+exampleNumber(y)+')', {dx:-6,dy:-10,anchor:'end'});
 }
 
@@ -9791,14 +9878,21 @@ function tripGroups([bus,ticket,cost,cap]) {
   return [bus/(cost-ticket),Math.ceil(bus/(cap-ticket))];
 }
 function tripCalculation([bus,ticket],count) {
-  const exact = (bus*100)%count === 0;
-  const price = (bus/count+ticket).toFixed(2).replace('.',',');
-  return bus+' ÷ '+count+' + '+ticket+(exact?' = ':' ≈ ')+price+' €';
+  return bus+' ÷ '+count+' + '+ticket+tripFare([bus,ticket],count);
+}
+function tripFare([bus,ticket],count) {
+  const cents = bus*100;
+  return (cents%count===0?' = ':' ≈ ')+tripPriceText([bus,ticket],count)+' €';
+}
+function tripPriceText([bus,ticket],count) {
+  return (ticket+Math.round(bus*100/count)/100).toFixed(2).replace('.',',');
 }
 function describeTrip(row,panel,help) {
   const [bus,p,c,m] = row, [n,min] = tripGroups(row);
-  panel.querySelector('p').textContent = 'Autobusa noma visai grupai maksā '+bus+' €. Šo summu skolēni sadala vienādi, un katrs vēl maksā '+p+' € par muzeja biļeti. Cik skolēniem jābrauc, lai katrs kopā maksātu tieši '+c+' €?';
-  panel.querySelector('label[for=trip-limit]').textContent = 'Cik skolēniem jābrauc vismaz, lai katrs maksātu ne vairāk kā '+m+' €?';
+  // Only the bus rental is split. Each student pays for one museum ticket.
+  const costs = 'Autobusa noma visai grupai maksā '+bus+' €. Skolēni šo summu sadala vienādi. Katrs vēl maksā '+p+' € par savu muzeja biļeti.';
+  panel.querySelector('p').textContent = costs+' Cik skolēniem jābrauc, lai katrs par braucienu un biļeti kopā maksātu tieši '+c+' €?';
+  panel.querySelector('label[for=trip-limit]').textContent = costs+' Cik skolēniem vismaz jābrauc, lai katrs par braucienu un biļeti kopā maksātu ne vairāk kā '+m+' €?';
   const lines = ['Atņem biļetes cenu. Viena skolēna daļa par autobusu ir\n'+c+' − '+p+' = '+(c-p)+' €.',
     'Sareizini viena skolēna daļu ar skolēnu skaitu. Kopā jāiegūst autobusa nomas maksa.\n'+(c-p)+' × x = '+bus,
     'Abas vienādojuma puses dali ar '+(c-p)+'.\nx = '+bus+' ÷ '+(c-p)+' = '+n,
@@ -9806,7 +9900,7 @@ function describeTrip(row,panel,help) {
   setSteps('trip',lines);
   // Keep the exploratory graph and its controls outside the graded answer form.
   help.replaceChildren(document.getElementById('trip-guide').content.cloneNode(true));
-  const values = {bus,ticket:p,cost:c,share:bus+' ÷ x',
+  const values = {costs,bus,ticket:p,cost:c,share:bus+' ÷ x',
     target:c+' €',five:'5 skolēni. '+tripCalculation(row,5),ten:'10 skolēni. '+tripCalculation(row,10)};
   for (const field of help.querySelectorAll('[data-trip]')) field.textContent = values[field.dataset.trip];
   setSteps('trip-worked',lines);
@@ -9839,9 +9933,8 @@ function setupTripPreview(row,help) {
     slider.value = String(count);
     const x = slider.valueAsNumber;
     const px = axes.plotX(x), py = axes.plotY(price(x));
-    const fare = price(x).toFixed(2).replace('.',',').replace(/,00$/,'');
-    marker.replaceChildren(svgElement('line',{x1:px,x2:px,y1:py,y2:axes.plotY(axes.yMin),
-      stroke:'var(--point-blue)','stroke-width':1.5,'stroke-dasharray':'3 3'}));
+    const fare = tripPriceText(row,x).replace(/,00$/,'');
+    marker.replaceChildren(storyGuides(axes,x,price(x)));
     // Prices decrease to the right. Leave room above the highest point under the label.
     const right = axes.plotX(axes.xMax), halfWidth = 52;
     const beside = px+9+2*halfWidth<=right;
@@ -9853,8 +9946,8 @@ function setupTripPreview(row,help) {
       {dx:labelX-px,dy:labelY-py,anchor:beside?'start':'middle'});
     preview.querySelector('#trip-count-label').textContent = String(x);
     const solved = x===answer;
-    preview.querySelector('#trip-price').textContent = tripCalculation(row,x)+
-      (solved?'\nKatrs maksā tieši '+target+' €. Vajadzīgais skolēnu skaits ir '+x+'.':'');
+    preview.querySelector('#trip-price').textContent = 'Skolēnu skaits x = '+x+'\nMaksa katram y = '+tripCalculation(row,x)+
+      (solved?'\nKatrs maksā tieši '+target+' €. Vajadzīgais skolēnu skaits ir '+x+'.':'\nMaksa ir '+(x<answer?'lielāka':'mazāka')+' par '+target+' €.');
     reveal.textContent = solved ? 'Atgriezties pie sākuma punkta' : 'Parādīt risinājumu grafikā';
   }
   function plot() {
@@ -9864,6 +9957,7 @@ function setupTripPreview(row,help) {
     axes = drawExampleAxes('trip-preview',{...rationalStories.trip.axes,separateUnits:true,
       xMin:first-1,xMax:last+1,xStep:5,yMin:full.checked?0:Math.floor(price(last))-1,
       yMax:Math.ceil(price(first))+1,yStep:1});
+    storyGrid('trip-preview',axes);
     const y = axes.plotY(target);
     preview.querySelector('#trip-preview-grid').append(svgElement('line',{
       x1:axes.plotX(axes.xMin),x2:axes.plotX(axes.xMax),y1:y,y2:y,
@@ -9902,28 +9996,52 @@ function assessTripSize(answer,row=storyPools.trip[0]) {
     'No katra skolēna '+row[2]+' € vispirms samaksā par biļeti. Cik paliek autobusam?');
 }
 function assessTripLimit(answer,row=storyPools.trip[0]) {
-  return assessTripCount(answer,tripGroups(row)[1],'Pārbaudi, kura ir mazākā grupa, kam ar '+row[3]+' € no katra pietiek gan biļetēm, gan autobusam.');
+  const [bus,p,,cap] = row, min = tripGroups(row)[1];
+  const result = assessTripCount(answer,min,'Pārbaudi, kura ir mazākā grupa, kam ar '+cap+' € no katra pietiek gan biļetēm, gan autobusam.');
+  if (result.status!=='incorrect') return result;
+  const count = Number(answer.replace(',','.'));
+  if (!Number.isSafeInteger(count) || count<=0) return result;
+  result.hint = count<min
+    ? 'Pēc biļešu apmaksas autobusam paliek '+count+' × '+(cap-p)+' €. Vai ar to pietiek?'
+    : 'Ar šo budžetu pietiek. Vai pietiktu arī mazākai grupai? Pārbaudi, vai vēl var nosegt '+bus+' € nomu.';
+  return result;
 }
 function drawTripPractice(row) {
   const [bus,p,c,m] = row, [n,min] = tripGroups(row);
   const price = x=>bus/x+p;
   const xMax = Math.max(24,n+4), yMax = Math.ceil((bus+p)/8)*8;
-  const points = Array.from({length:xMax},(_,i)=>[i+1,price(i+1)]);
   const axes = {...rationalStories.trip.axes,xMax,yMax};
   document.getElementById('trip-equation').textContent = 'y = '+bus+'/x + '+p;
   const reading = document.getElementById('trip-reading');
   reading.textContent = 'Punkts ('+n+'; '+c+') nozīmē: '+n+' skolēni, katram jāmaksā '+c+' €. Pārtrauktā līnija rāda '+m+' € robežu.';
-  drawRationalStory({axes,points,marked:[n],labelPosition:n<=16?{dx:8,dy:-13}:{dx:-8,dy:-13,anchor:'end'}},'trip');
-  document.querySelectorAll('#trip-points circle').forEach((dot,i)=>{
-    const label = (i+1)+' skolēni · '+price(i+1).toFixed(2).replace('.',',')+' € katram';
+  const mainAxes = drawExampleAxes('trip',{...axes,separateUnits:true});
+  const dots = document.getElementById('trip-points');
+  dots.replaceChildren();
+  for (let x=1;x<=xMax;x++) {
+    const y = price(x);
+    const px = mainAxes.plotX(x), py = mainAxes.plotY(y);
+    if (x===n) drawExamplePoint(dots,px,py,'('+n+'; '+c+')',{dx:8,dy:-18,anchor:'middle'});
+    else dots.append(svgElement('circle',{cx:px,cy:py,r:3,fill:'var(--accent)'}));
+    const label = 'Skolēnu skaits '+x+' · maksa katram'+tripFare(row,x);
+    const dot = dots.querySelector('circle:last-of-type');
     inspectPoint(dot,label,()=>{reading.textContent = label;});
-  });
-  const zoom = drawExampleAxes('fare',{...axes,xMin:min-2,xMax:min+1,xStep:1,yMin:m-1,yMax:m+1,yStep:0.5,separateUnits:true});
+  }
+  storyGrid('trip',mainAxes);
+  document.getElementById('trip-grid').append(storyGuides(mainAxes,n,c));
+  const span = Math.max(1,Math.ceil(2*Math.max(price(min-1)-m,m-price(min)))/2+0.5);
+  const zoom = drawExampleAxes('fare',{...axes,xMin:min-2,xMax:min+1,xStep:1,yMin:m-span,yMax:m+span,yStep:0.5,separateUnits:true});
+  storyGrid('fare',zoom);
+  document.getElementById('fare-caption').textContent = 'Robeža ir '+m+' €. Meklē pirmo punktu uz līnijas vai zem tās. '+
+    tripCalculation(row,min-1)+'. '+tripCalculation(row,min)+'. '+(bus===min*(m-p)?'Robežcena ir atļauta.':'Cena ir zem robežas.');
   const group = document.getElementById('fare-points');
   group.replaceChildren();
-  for (const x of [min-1,min]) drawExamplePoint(group,zoom.plotX(x),zoom.plotY(price(x)),
-    price(x).toFixed(2).replace('.',',')+' €',{dx:0,dy:x===min?24:-12,anchor:'middle'});
-  for (const [id,y] of [['trip',224-192*m/yMax],['fare',zoom.plotY(m)]]) {
+  for (const x of [min-1,min]) {
+    const y = price(x);
+    group.append(storyGuides(zoom,x,y));
+    drawExamplePoint(group,zoom.plotX(x),zoom.plotY(y),tripFare(row,x).trim(),
+      {dx:x===min?8:-8,dy:x===min?24:-12,anchor:x===min?'start':'end'});
+  }
+  for (const [id,y] of [['trip',mainAxes.plotY(m)],['fare',zoom.plotY(m)]]) {
     document.getElementById(id+'-grid').append(svgElement('line',{x1:54,x2:326,y1:y,y2:y,stroke:'var(--axis)','stroke-width':2,'stroke-dasharray':'5 5'}));
   }
 }
@@ -9934,7 +10052,7 @@ function showTripLimit(answer,checked,row) {
   renderAnswerFeedback(feedback,result.status,practiceMode==='answer' && result.status==='incorrect'?'':result.hint);
   if (result.status !== 'correct' || practiceMode !== 'practice') return;
   const [bus,p] = row, min = tripGroups(row)[1];
-  const price = n=>bus+'/'+n+' + '+p+' ≈ '+(bus/n+p).toFixed(2).replace('.',',')+' €';
+  const price = n=>bus+'/'+n+' + '+p+tripFare(row,n);
   feedback.append(' ',price(min-1)+' vēl neder, bet '+price(min)+' jau der.');
 }
 const tripSeries = bindRationalPractice({

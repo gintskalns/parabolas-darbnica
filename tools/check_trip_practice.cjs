@@ -51,7 +51,7 @@ for (const width of [375,1200]) {
       await hint.getByText('Šī uzdevuma aprēķins',{exact:true}).click();
       assert.equal(await page.locator('#trip-worked-steps li').count(),4);
       assert.match(await hint.innerText(),/120 ÷ 6 = 20/);
-      await preview.locator('summary').click();
+      await preview.locator(':scope > summary').click();
       const count = preview.locator('#trip-count'), point = preview.locator('#trip-selection text');
       assert.equal(await preview.locator('[data-trip=target]').innerText(),'10 €');
       assert.equal(await point.textContent(),'(10; 16)');
