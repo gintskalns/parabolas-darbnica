@@ -1,5 +1,7 @@
 <section class="card application-card rational-practice" id="run-pace" aria-labelledby="practice-title" hidden>
-  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
+    <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="pace">Treniņš pa soļiem</button>
+  </div>
   <p>Pulkstenis rāda 10 km/h. Paredzi, cik minūtēs Matīss veiks vienu kilometru.</p>
   <form>
     <details class="run-help">
@@ -41,7 +43,9 @@
   <span role="status" data-saved></span>
 </section>
 <section class="card application-card rational-practice" id="run-hill" aria-labelledby="practice-title" hidden>
-  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
+    <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="hill">Treniņš pa soļiem</button>
+  </div>
   <p>Matīss skrien pāri pauguram. Viņa augstumu metros apraksta <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta kilometros (0 ≤ x ≤ 4). Nosaki virsotnes attālumu un augstumu, kāpumu, kritumu, augstuma izmaiņu no starta līdz finišam un vidējo augšupceļa slīpumu.</p>
   <template id="hill-guide">
     <details id="hill-hint">
@@ -147,7 +151,9 @@
   <span role="status" data-saved></span>
 </section>
 <section id="run-reserve" class="card application-card rational-practice" aria-labelledby="practice-title" hidden>
-  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
+    <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="reserve">Treniņš pa soļiem</button>
+  </div>
   <p>Matīss plāno skriet ar tempu 6:00 min/km. Laika rezerve R ir plānotais laiks mīnus faktiskais laiks. Pozitīva rezerve nozīmē, ka Matīss ir priekšā plānam.</p>
   <figure><p class="formula">R(x) = x(x − 3)(x − 6)/8, 0 ≤ x ≤ 6</p>
     <svg viewBox="0 0 350 280" role="img" aria-label="Laika rezerve sešu kilometru skrējienā"><g id="reserve-grid"></g><g id="reserve-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g></svg>
@@ -196,7 +202,10 @@
   <button type="button" class="work-button" data-save disabled>Saglabāt šajā pārlūkā</button><span data-saved role="status"></span>
 </section>
 <section id="run-climb" class="card application-card rational-practice" aria-labelledby="practice-title" hidden>
-  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
+    <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="climb">Treniņš pa soļiem</button>
+    <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="checkpoint">Treniņš KP22</button>
+  </div>
   <p>Matīss vēlas noskriet 30 km tieši 3 stundās. Pirmos x kilometrus kāpumā viņš skrien ar tempu 8:00 min/km. Atlikušajā posmā viņš pietur kopā s minūtes.</p>
   <p class="formula">p(x) = (180 − 8x − s)/(30 − x), 0 ≤ x ≤ 10</p>
   <details data-solution id="climb-preview"><summary>Aplūkot grafiku un mainīt kāpuma garumu</summary>

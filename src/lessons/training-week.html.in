@@ -1,5 +1,7 @@
 <section class="card application-card rational-practice" id="run-week" aria-labelledby="practice-title" hidden>
-  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
+    <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="week">Treniņš pa soļiem</button>
+  </div>
   <p>Nedēļas mērķis ir <strong data-week-goal></strong>. D+ ir visu kāpumu summa.</p>
   <button type="button" class="work-button" data-new-week>Jauna treniņu nedēļa</button>
   <form>

@@ -4,6 +4,7 @@ const {resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
 require('./hill_cases.cjs');
+require('./running_coach_browser.cjs');
 
 async function checkLayout(page,card) {
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));

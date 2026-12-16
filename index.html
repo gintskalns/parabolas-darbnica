@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-7loRhTx7EAyTZZvG0SkvRm6uva4gxfDUnvp/ZOEkx0U='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-8jqZ8nhROkn/FNReGaHawatYkewvted0U7sEWIMmH8E='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -1008,6 +1008,141 @@ body:has(#skill-picker:not([data-mode=practice])) .skill-support,
 .skill-path a.skill-name { color:var(--accent-text); text-underline-offset:3px; padding-block:4px; }
 .skill-path small { display:inline-block; padding:0 5px; background:var(--surface-tinted); color:var(--text); border-radius:5px; }
 @media print { .skill-support { display:none !important; } }
+.rc-launch {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:0 0 16px}
+.rc-launch strong{margin-inline-end:auto}
+.rc-launch .rc-open{margin:0;min-height:44px}
+.answer-only .rc-launch button{display:none}
+body:has(#run-coach[open]){overflow:hidden}
+#run-coach{width:min(1076px,97vw);max-width:100%;max-height:96vh;max-height:96dvh;padding:0 22px 24px;color:var(--text);background:var(--page);border:1px solid var(--border);border-radius:18px;overscroll-behavior:contain;overflow-wrap:anywhere;scroll-padding-top:80px}
+#run-coach::backdrop{background:rgb(8 28 31 / 58%)}
+#run-coach [hidden]{display:none!important}
+#run-coach :is(h2,h3,p,dd,dl){margin:0}
+#run-coach .rc-defs{position:absolute;overflow:hidden}
+#run-coach :is(button,input){font:inherit;margin:0;min-height:44px;min-width:0;background:var(--surface);color:var(--accent-text);border:1px solid var(--control-border);border-radius:10px;padding:8px 12px}
+#run-coach button{cursor:pointer;font-size:15px;line-height:1.35;font-weight:650}
+#run-coach :is(button,summary,input):focus-visible{outline:3px solid var(--point-blue);outline-offset:2px}
+#run-coach button:hover{background:var(--surface-tinted)}
+#run-coach button:is([aria-pressed=true],.rc-action){background:var(--action);color:var(--on-action);border-color:var(--action)}
+#run-coach :is(.rc-top,.rc-hero,.rc-actions,.rc-steps,dl div){display:flex;align-items:center;justify-content:space-between;gap:10px}
+#run-coach .rc-top{position:sticky;top:0;z-index:2;background:var(--page);padding:11px 0;border-bottom:1px solid var(--border);font-size:20px;letter-spacing:-.4px;line-height:1.2}
+#rc-close{white-space:nowrap;display:flex;align-items:center;gap:9px}
+#rc-close span{font-size:22px;line-height:1}
+#rc-switcher{margin:14px 0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#rc-switcher button{display:flex;align-items:center;gap:8px;justify-content:center;padding:7px 3px;border-color:transparent;background:transparent;color:var(--text)}
+#rc-switcher span{font-size:12px;background:var(--surface);border:1px solid var(--border);border-radius:7px;min-width:28px;padding:4px 2px;color:var(--accent-text)}
+#rc-switcher button[aria-pressed=true] span{background:#ffcf74;color:#183d39;border-color:transparent}
+#run-coach .rc-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:18px;align-items:start}
+#run-coach :is(article,aside){min-width:0;background:var(--surface);padding:24px;border:1px solid var(--border);border-radius:16px}
+#run-coach .rc-hero{margin-bottom:13px}
+#rc-kicker,#rc-target{color:var(--accent-text);font-size:13px;font-weight:700}
+#rc-kicker{text-transform:uppercase;letter-spacing:.7px}
+#run-coach #rc-title{font-size:clamp(28px,3vw,40px);line-height:1.12;letter-spacing:-1px;margin-top:6px}
+#rc-mini{flex:none;width:24%;height:auto;max-width:144px}
+#rc-prompt{font-size:17px}
+#rc-prompt strong{color:var(--accent-text);white-space:nowrap}
+#rc-context table{margin-top:12px;width:100%;border:1px solid var(--border);border-radius:8px;overflow:hidden;font-variant-numeric:tabular-nums;font-size:14px;border-spacing:0}
+#rc-context :is(td,th){padding:4px 2px;text-align:center}
+#rc-context th{background:var(--surface-muted);color:var(--accent-text)}
+#rc-formula,#rc-readout,#rc-receipt:not(:empty),#rc-feedback:not(:empty),#rc-offer,#rc-confirm,#rc-hintText{display:block;color:var(--accent-text);background:var(--surface-tinted);padding:11px 13px;border-radius:10px;margin-top:12px;font-size:15px}
+#run-coach #rc-receipt:not(:empty){margin-top:12px}
+#run-coach #rc-feedback.bad{background:var(--incorrect-bg);color:var(--incorrect-text)}
+#rc-formula{font-size:17px;font-weight:700}
+#rc-formula small{display:block;font-weight:400;font-size:14px}
+#run-coach .rc-steps{font-size:14px;color:var(--accent-text);margin:18px 0 10px}
+#rc-meter{display:flex;gap:5px;width:128px;max-width:30%}
+#rc-meter i{flex:1;background:var(--border);border-radius:5px;height:5px}
+#rc-meter .done{background:var(--accent-text)}
+#rc-meter .now{background:#dd9d33}
+#rc-results{display:flex;flex-wrap:wrap;gap:5px}
+#rc-results:not(:empty){margin-bottom:10px}
+#rc-results span{background:var(--surface-tinted);color:var(--accent-text);border-radius:6px;font-size:13px;padding:4px 8px;max-width:100%}
+#run-coach h3{line-height:1.36;font-size:20px;letter-spacing:-.35px}
+#run-coach #rc-question{margin:4px 0 14px}
+#rc-answerForm{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+#rc-answerForm.options{grid-template-columns:1fr}
+#rc-answerForm.options #rc-check{justify-self:end}
+#rc-inputs{display:grid;gap:9px;min-width:0}
+#rc-inputs.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#rc-inputs.roots{grid-template-columns:repeat(7,minmax(0,1fr))}
+#rc-inputs.choices{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
+#rc-inputs .field{display:block;min-width:0;margin:0}
+#rc-inputs .number{position:relative}
+#rc-inputs label,#rc-slideLabel{display:block;font-size:14px;font-weight:650;margin-bottom:6px}
+#rc-inputs input{width:100%;font-size:17px;height:50px;color:var(--text);padding:10px 43px 10px 12px}
+#rc-inputs .long input{padding-right:79px}
+#rc-inputs .unit{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+#run-coach #rc-sign{position:absolute;left:3px;top:3px;background:var(--surface-tinted);border-color:transparent;font-size:18px;padding:6px 12px}
+#rc-sign+input{padding-left:54px}
+#run-coach #rc-check{min-height:50px;padding-inline:24px;font-size:16px}
+#rc-inputs .outline{padding-inline:3px}
+#rc-offer strong{display:block}
+#run-coach :is(#rc-confirm,#rc-offer) button{margin:6px 5px 0 0}
+#run-coach #rc-following{margin-top:12px}
+#run-coach .rc-actions{margin-top:15px;border-top:1px solid var(--border);padding-top:9px;flex-wrap:wrap}
+#run-coach .rc-actions button{background:transparent;border-color:transparent;padding:7px}
+#run-coach .rc-actions button:is(:hover,[aria-expanded=true]){background:var(--surface-tinted);border-color:var(--border)}
+#run-coach #rc-hintText{background:var(--notice-bg);color:var(--notice-text)}
+#rc-plot{margin-top:12px}
+#run-coach #rc-graphTitle{font-size:17px}
+#rc-chart{display:block;touch-action:pan-y;cursor:crosshair;width:100%;margin:8px 0;background:var(--plot);border-radius:10px}
+#rc-chart text{fill:var(--axis-label);font:14px system-ui,sans-serif}
+#rc-chart .grid{stroke:var(--border)}
+#rc-chart .axis{stroke:var(--axis);stroke-width:1.3}
+#rc-chart .mark{stroke:var(--accent-text);stroke-width:2.8;fill:none}
+#rc-chart .guide{stroke:var(--accent-text);stroke-width:1.4;stroke-dasharray:3 4}
+#rc-chart .alt{stroke:var(--hyperbola);stroke-width:2;stroke-dasharray:6 4;fill:none}
+#rc-chart .target-line{stroke:var(--point-blue);stroke-width:1.4;stroke-dasharray:4 4}
+#rc-chart .target{fill:none;stroke:var(--point-blue);stroke-width:2}
+#rc-chart .reading{stroke:#223839;stroke-width:2;fill:#ffbd55}
+#run-coach #rc-slider{display:block;width:100%;accent-color:var(--accent-text);min-height:32px;padding:0;border:none}
+#rc-readout{font-weight:700}
+#run-coach #rc-chartNote{color:var(--muted);font-size:14px;margin-top:8px}
+#run-coach details{margin-top:12px;font-size:15px}
+#run-coach summary{min-height:44px;padding-block:10px;font-weight:650;color:var(--accent-text);cursor:pointer}
+#rc-solution{padding-left:22px;margin-top:4px}
+#rc-solution li+li{margin-top:6px}
+#run-coach #rc-focusLabel{margin:12px 0 18px;font-weight:650;color:var(--accent-text)}
+#run-coach dl div{margin-block:9px;font-size:15px}
+#run-coach dd{font-weight:700}
+#run-coach #rc-memory{font-size:14px;color:var(--muted);margin:18px 0 0;border-top:1px solid var(--border);padding-top:15px}
+@media(max-width:950px){
+ #run-coach{padding-inline:14px}
+ #run-coach :is(article,aside){padding:16px}
+ #rc-answerForm:has(.pair){grid-template-columns:1fr}
+ #rc-switcher button{font-size:14px;gap:4px}
+}
+@media(max-width:810px){
+ #run-coach .rc-cols{grid-template-columns:1fr;gap:12px}
+ #rc-switcher{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:9px 0}
+}
+@media(max-width:540px){
+ #run-coach{width:100%;height:100%;max-height:100%;border-radius:0;padding:0 10px 18px;border:0}
+ #run-coach .rc-top{font-size:16px;padding:8px 2px}
+ #run-coach #rc-close{font-size:13px;padding:4px 7px;gap:5px}
+ #rc-switcher span{font-size:11px;min-width:22px;padding:3px 1px}
+ #rc-switcher button{font-size:13px;padding:3px 0}
+ #run-coach :is(article,aside){padding:15px}
+ #run-coach #rc-title{font-size:clamp(22px,6.6vw,32px)}
+ #rc-kicker{font-size:11px;letter-spacing:.2px}
+ #rc-mini{width:26%}
+ #rc-prompt,#rc-formula{font-size:16px}
+ #rc-context table{font-size:12px}
+ #run-coach h3{font-size:18px}
+ #run-coach .rc-steps,#rc-target{font-size:13px}
+ #rc-answerForm{grid-template-columns:1fr;gap:10px}
+ #rc-answerForm.options #rc-check{justify-self:stretch}
+ #rc-inputs.choices{grid-template-columns:1fr}
+ #rc-inputs.roots{gap:4px}
+ #run-coach .rc-actions{gap:4px}
+ #run-coach .rc-actions button{font-size:13px;padding-inline:3px}
+ #rc-chart text{font-size:15px}
+}
+@media(max-width:360px){#rc-switcher button{font-size:12px}#rc-context table{font-size:11px}#run-coach .rc-actions button{font-size:12px}}
+
+#run-coach #rc-given:not(:empty){font-size:14px;color:var(--muted);margin:5px 0}
+#run-coach #rc-reveal{font-size:14px;margin-top:4px}
+.rc-launch .rc-inactive{font-size:14px;color:var(--error-text)}
+.rc-launch .rc-open:disabled{opacity:.6;cursor:not-allowed}
 .skill-difficulty { display:inline-block; font-size:1rem; font-weight:600; color:var(--accent-text); }
 summary .skill-difficulty { margin-inline-start:.6em; }
 #poly-practice-title-difficulty, dialog .skill-difficulty { display:block; margin-bottom:.65em; }
@@ -2260,7 +2395,9 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <span id="tile-save-status" role="status"></span>
 </section>
 <section class="card application-card rational-practice" id="run-pace" aria-labelledby="practice-title" hidden>
-  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
+    <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="pace">Treniņš pa soļiem</button>
+  </div>
   <p>Pulkstenis rāda 10 km/h. Paredzi, cik minūtēs Matīss veiks vienu kilometru.</p>
   <form>
     <details class="run-help">
@@ -2302,7 +2439,9 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <span role="status" data-saved></span>
 </section>
 <section class="card application-card rational-practice" id="run-hill" aria-labelledby="practice-title" hidden>
-  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
+    <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="hill">Treniņš pa soļiem</button>
+  </div>
   <p>Matīss skrien pāri pauguram. Viņa augstumu metros apraksta <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta kilometros (0 ≤ x ≤ 4). Nosaki virsotnes attālumu un augstumu, kāpumu, kritumu, augstuma izmaiņu no starta līdz finišam un vidējo augšupceļa slīpumu.</p>
   <template id="hill-guide">
     <details id="hill-hint">
@@ -2408,7 +2547,9 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <span role="status" data-saved></span>
 </section>
 <section id="run-reserve" class="card application-card rational-practice" aria-labelledby="practice-title" hidden>
-  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
+    <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="reserve">Treniņš pa soļiem</button>
+  </div>
   <p>Matīss plāno skriet ar tempu 6:00 min/km. Laika rezerve R ir plānotais laiks mīnus faktiskais laiks. Pozitīva rezerve nozīmē, ka Matīss ir priekšā plānam.</p>
   <figure><p class="formula">R(x) = x(x − 3)(x − 6)/8, 0 ≤ x ≤ 6</p>
     <svg viewBox="0 0 350 280" role="img" aria-label="Laika rezerve sešu kilometru skrējienā"><g id="reserve-grid"></g><g id="reserve-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g></svg>
@@ -2457,7 +2598,10 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <button type="button" class="work-button" data-save disabled>Saglabāt šajā pārlūkā</button><span data-saved role="status"></span>
 </section>
 <section id="run-climb" class="card application-card rational-practice" aria-labelledby="practice-title" hidden>
-  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
+    <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="climb">Treniņš pa soļiem</button>
+    <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="checkpoint">Treniņš KP22</button>
+  </div>
   <p>Matīss vēlas noskriet 30 km tieši 3 stundās. Pirmos x kilometrus kāpumā viņš skrien ar tempu 8:00 min/km. Atlikušajā posmā viņš pietur kopā s minūtes.</p>
   <p class="formula">p(x) = (180 − 8x − s)/(30 − x), 0 ≤ x ≤ 10</p>
   <details data-solution id="climb-preview"><summary>Aplūkot grafiku un mainīt kāpuma garumu</summary>
@@ -2647,7 +2791,9 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   </div>
 </details>
 <section class="card application-card rational-practice" id="run-week" aria-labelledby="practice-title" hidden>
-  <p><strong>Matīsa skrējiena laboratorija</strong></p>
+  <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
+    <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="week">Treniņš pa soļiem</button>
+  </div>
   <p>Nedēļas mērķis ir <strong data-week-goal></strong>. D+ ir visu kāpumu summa.</p>
   <button type="button" class="work-button" data-new-week>Jauna treniņu nedēļa</button>
   <form>
@@ -2995,6 +3141,95 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     <footer>Atbilžu lapa <span>2 / 2</span></footer>
   </article>
 </section>
+<dialog id="run-coach" aria-labelledby="rc-name">
+  <div class="rc-top">
+    <strong id="rc-name">Matīsa skrējiena laboratorija</strong>
+    <button id="rc-close" type="button" aria-label="Aizvērt treniņu un atgriezties uzdevumā" autofocus>Atpakaļ <span aria-hidden="true">×</span></button>
+  </div>
+  <nav id="rc-switcher" aria-label="Skrējiena treniņi"></nav>
+  <div class="rc-cols">
+    <article>
+      <div class="rc-hero">
+        <div><div id="rc-kicker"></div><h2 tabindex="-1" id="rc-title"></h2></div>
+        <svg id="rc-mini" viewBox="0 0 180 104" aria-hidden="true"><use href="#rc-run0"/></svg>
+      </div>
+      <p id="rc-prompt"></p>
+      <div id="rc-context"></div>
+      <div id="rc-formula" hidden></div>
+      <div class="rc-steps"><strong id="rc-step"></strong><span id="rc-meter" aria-hidden="true"></span></div>
+      <div id="rc-results" aria-label="Atrisinātie soļi"></div>
+      <div class="rc-label" id="rc-target"></div>
+      <p id="rc-given"></p>
+      <h3 id="rc-question" aria-live="polite"></h3>
+      <form id="rc-answerForm" autocomplete="off">
+        <div id="rc-inputs" role="group" aria-labelledby="rc-question"></div>
+        <button id="rc-check" type="submit" class="rc-action">Pārbaudīt</button>
+      </form>
+      <div id="rc-feedback" role="status"></div>
+      <div id="rc-offer" hidden role="status">
+        <strong>Pamēģinām pa vienam solim?</strong>
+        <button id="rc-accept" type="button">Parādīt mājienu</button>
+        <button id="rc-dismiss" type="button">Turpināt patstāvīgi</button>
+      </div>
+      <button id="rc-following" type="button" hidden></button>
+      <div class="rc-actions">
+        <button id="rc-hint" type="button" aria-controls="rc-hintText" aria-expanded="false">Mājiens</button>
+        <button id="rc-graph" type="button" aria-controls="rc-plot" aria-expanded="false">Grafiks</button>
+        <button id="rc-next" type="button">Jauns uzdevums →</button>
+      </div>
+      <div id="rc-confirm" role="group" aria-labelledby="rc-ask" hidden>
+        <p id="rc-ask">Atvērt citu variantu? Nepabeigtais risinājums pazudīs. Jau pārbaudītais prasmes solis paliks treniņa statistikā.</p>
+        <button id="rc-change" type="button" class="rc-action">Atvērt jaunu</button>
+        <button id="rc-keep" type="button">Turpināt iesākto</button>
+      </div>
+      <div id="rc-hintText" hidden></div>
+      <section id="rc-plot" hidden aria-labelledby="rc-graphTitle">
+        <h3 id="rc-graphTitle"></h3>
+        <svg id="rc-chart" role="img" aria-labelledby="rc-graphTitle" aria-describedby="rc-readout rc-chartNote" viewBox="0 0 460 230"></svg>
+        <label id="rc-slideLabel" for="rc-slider"></label>
+        <input id="rc-slider" type="range">
+        <button id="rc-reveal" type="button" aria-controls="rc-readout">Parādīt punkta vērtības (palīdzība)</button>
+        <output for="rc-slider" id="rc-readout"></output>
+        <p id="rc-chartNote"></p>
+      </section>
+      <details id="rc-explain">
+        <summary>Risinājuma soļi</summary>
+        <ol id="rc-solution"></ol>
+      </details>
+    </article>
+    <aside aria-labelledby="rc-progress">
+      <h3 id="rc-progress">Mans progress</h3>
+      <p id="rc-focusLabel"></p>
+      <dl>
+        <div><dt>Pārbaudīti piemēri</dt><dd id="rc-total">0</dd></div>
+        <div><dt>Atrisināti</dt><dd id="rc-right">0</dd></div>
+        <div><dt>Uzreiz bez palīdzības</dt><dd id="rc-solo">0</dd></div>
+      </dl>
+      <p id="rc-receipt" role="status"></p>
+      <p id="rc-memory">Treniņš paliek šajā cilnē līdz pārlādei vai nodarbības beigām. Tas nemaina tavu pamatuzdevumu un netiek pievienots sadaļai «Mani risinājumi».</p>
+      <details><summary>Kā skaita progresu?</summary>
+        <p>Katram uzdevumam vērtē vienu prasmi. Labojums papildina to pašu mēģinājumu. Grafiku vari pētīt brīvi. Par palīdzību uzskaita šī soļa mājienu, precīzo punkta vērtību atsegšanu vai risinājuma atvēršanu pirms prasmes izpildes.</p>
+      </details>
+    </aside>
+  </div>
+<svg width="0" height="0" aria-hidden="true" class="rc-defs"><defs>
+<g id="rc-scenery" stroke="#214b4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="130" cy="31" r="20" fill="#ffbe58" stroke="none"/><path d="M9 85Q55 39 85 60Q104 67 124 54Q148 41 172 85Z" fill="#a2dcd0"/><path d="M17 85Q47 64 79 74T121 69Q141 53 162 85" fill="#55b5a2"/><path d="M7 85H173M29 92H68m52 0h25M19 30q6-7 11 0q6-7 12 0" fill="none" stroke="var(--accent-text)"/></g>
+<symbol id="rc-run0" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="52" y="21" width="71" height="64" rx="8" fill="#fffdf3"/><path d="M52 39H123V28Q123 21 115 21H60Q52 21 52 28Z" fill="#47b49e"/><path d="M69 14v14m37-14v14"/><path d="M66 51h6m12 0h6m13 0h6M66 67h6m12 0h6" stroke-width="6"/><circle cx="111" cy="71" r="15" fill="#ffc056"/><path d="m104 71 5 5 10-11" fill="none"/></g></symbol>
+<symbol id="rc-run1" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="#47b49e"><rect x="67" y="6" width="34" height="89" rx="8"/><rect x="107" y="39" width="10" height="19" rx="2" fill="#ffc056"/><circle cx="84" cy="50" r="33" fill="#2c7770"/><circle cx="84" cy="50" r="26" fill="#fffdf3"/><path d="M84 28v4m0 36v4M62 50h4m36 0h4M84 36v14l12 9" fill="none"/><circle cx="84" cy="50" r="4" fill="#ffc056"/></g></symbol>
+<symbol id="rc-run2" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M30 81V16h111v65" fill="none"/><path d="M31 19Q86 40 141 19V9Q86 28 31 9Z" fill="#fff9dd"/><path d="M34 61Q60 28 86 61T137 61" stroke-width="4" stroke="#155c57" fill="none"/><path d="M26 61h122" stroke-dasharray="4 5"/><circle cx="86" cy="61" r="5" fill="#ffbb51"/><circle cx="60" cy="45" r="6" fill="#ffbb51"/></g></symbol>
+<symbol id="rc-run3" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 85 76 25 139 85Z" fill="#62b8a4"/><path d="m53 45 23-20 23 22-15-6-6 10-9-11Z" fill="#fff9dd"/><path d="M33 84Q48 70 61 67T74 53Q110 69 77 73T66 84" fill="#fff2b0"/><path d="M76 25V5l23 5-23 8" fill="#ffba53"/><circle cx="131" cy="68" r="17" fill="#fff9dd"/><path d="M126 62v12m10-12v12" stroke-width="5"/></g></symbol>
+<symbol id="rc-run4" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M67 85 82 54h14l14 31" fill="#ffefb8"/><path d="M41 84V23h88v61h-9V34H50v50Z" fill="#fff9dd"/><rect x="36" y="18" width="98" height="27" rx="4" fill="#ffc55d"/><path d="M53 51h15v9H53m64-9h-15v9h15" fill="#47b49e"/></g><text x="85" y="37" fill="#214b4a" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="16">KP22</text></symbol><symbol id="rc-run5" viewBox="0 0 249 115" aria-hidden="true">
+<circle cx="176" cy="32" r="23" fill="#f5b444"/>
+<g stroke="#224b4e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M24 92Q77 32 112 57T163 64Q203 31 239 95Z" fill="#9cd5c9"/>
+<path d="M7 95Q37 93 71 59T140 52Q195 93 238 95Z" fill="#56af9d"/>
+<path d="M44 94Q63 79 91 69Q120 58 110 43C136 68 85 77 80 94" fill="#fff5c3" stroke-width="1.6"/>
+<path d="M110 42V7m1 1 27 6-27 9" fill="#f7ad45"/>
+<g fill="#245d55"><path d="M183 91V76h-11l7-12h-4l8-15 9 15h-4l7 12h-12M211 93V84h-10l6-9h-3l7-12 8 12h-4l6 9h-10M34 90V73H22l8-14h-5l9-15 9 15h-4l8 14H34"/></g>
+<path d="M8 95h232m-221 7h43m101 0h53" fill="none"/>
+<path d="M42 25q5-7 11 0 6-7 12 0" fill="none" stroke="var(--accent-text)"/>
+</g></symbol></defs></svg>
+</dialog>
 <script id="workshop-script">
 let activeEquation = null;
 'use strict';
@@ -9744,6 +9979,7 @@ function resetNotebook(keepLesson=false) {
   renderNotebook();
 }
 function clearLessonView(keepLesson=false) {
+  runningCoach.reset();
   if (savePrompt.open) savePrompt.close();
   resetSaveState();
   confirmedSolutions.clear();
@@ -14093,6 +14329,1413 @@ worksheetPreview.addEventListener('keydown', event => {
 });
 window.addEventListener('afterprint', closeWorksheet);
 window.addEventListener('hashchange', closeWorksheet);
+// One in-memory practice track per skill. Never add indices from this pool
+// to the legacy notebook. The shared rows keep their original order and IDs.
+function createRunningCoachModel(weeks, hills) {
+  const pools = [
+    [
+      ...weeks.map(({ id, days, lapKm, climbA, climbB, a, b }) => [id, days, lapKm, climbA, climbB, a, b]),
+      ...[
+        [
+          21,
+          [
+            [0, 0],
+            [6, 70],
+            [9, 180],
+            [10, 100],
+            [0, 0],
+            [15, 250]
+          ],
+          3,
+          60,
+          130,
+          4,
+          0
+        ],
+        [
+          22,
+          [
+            [5, 80],
+            [0, 0],
+            [8, 140],
+            [7, 120],
+            [0, 0],
+            [16, 250]
+          ],
+          4,
+          65,
+          125,
+          0,
+          3
+        ]
+      ]
+    ],
+    // Speed in km/h and the other segment's seconds per km.
+    [
+      [10, 330],
+      [8, 270],
+      [8, 300],
+      [8, 345],
+      [8, 375],
+      [8, 420],
+      [8, 465],
+      [10, 285],
+      [10, 315],
+      [10, 360],
+      [10, 390],
+      [10, 435],
+      [10, 480],
+      [12, 300],
+      [12, 330],
+      [12, 375],
+      [12, 405],
+      [12, 450],
+      [12, 495],
+      [15, 315],
+      [15, 345],
+      [15, 390],
+      [15, 420],
+      [15, 465]
+    ],
+    // Planned min/km, internal zero, sign and scale divisor of R.
+    [
+      [6, 3, 1, 8],
+      [5, 2, -1, 10],
+      [5, 2, 1, 10],
+      [5, 3, -1, 8],
+      [5, 3, 1, 8],
+      [5, 4, -1, 10],
+      [5, 4, 1, 10],
+      [6, 2, -1, 10],
+      [6, 2, 1, 10],
+      [6, 3, -1, 8],
+      [6, 4, -1, 10],
+      [6, 4, 1, 10],
+      [7, 2, -1, 10],
+      [7, 2, 1, 10],
+      [7, 3, -1, 8],
+      [7, 3, 1, 8],
+      [7, 4, -1, 10],
+      [7, 4, 1, 10],
+      [8, 2, -1, 10],
+      [8, 2, 1, 10],
+      [8, 3, -1, 8],
+      [8, 3, 1, 8],
+      [8, 4, -1, 10],
+      [8, 4, 1, 10]
+    ],
+    // Uphill kilometres, min/km and stop minutes.
+    [
+      [6, 8, 12],
+      [5, 7, 5],
+      [5, 7, 10],
+      [5, 7, 15],
+      [6, 7, 6],
+      [6, 7, 12],
+      [6, 7, 14],
+      [10, 7, 6],
+      [10, 7, 9],
+      [5, 8, 5],
+      [5, 8, 10],
+      [5, 8, 15],
+      [6, 8, 6],
+      [6, 8, 14],
+      [10, 8, 6],
+      [10, 8, 9],
+      [3, 9, 9],
+      [5, 9, 5],
+      [5, 9, 10],
+      [5, 9, 15],
+      [6, 9, 6],
+      [6, 9, 12],
+      [6, 9, 14],
+      [10, 9, 6],
+      [10, 9, 9]
+    ],
+    // Seconds per km and seconds stopped at 40 km.
+    [
+      [480, 0],
+      [420, 684],
+      [390, 0],
+      [390, 720],
+      [400, 0],
+      [400, 720],
+      [410, 0],
+      [410, 720],
+      [420, 0],
+      [420, 720],
+      [430, 0],
+      [430, 720],
+      [440, 0],
+      [440, 720],
+      [450, 0],
+      [450, 720],
+      [460, 0],
+      [460, 720],
+      [470, 0],
+      [470, 720],
+      [480, 720],
+      [490, 0],
+      [490, 720],
+      [400, 1800]
+    ],
+    hills
+  ];
+
+  const titles = [
+    'Treniņu nedēļa',
+    'Temps un ātrums',
+    'Laika rezerve',
+    'Pēc kāpuma',
+    'Spartatlona KP22',
+    'Paugurs'
+  ];
+  const names = ['Nedēļa', 'Temps', 'Rezerve', 'Kāpums', 'KP22', 'Paugurs'];
+  const topics = [
+    'Lineāra sakarība',
+    'Hiperbola',
+    'Polinoms',
+    'Racionāla funkcija',
+    'Laika aprēķins',
+    'Kvadrātfunkcija'
+  ];
+  const fmt = (x) =>
+    String(Math.round(x * 1e6) / 1e6)
+      .replace('.', ',')
+      .replace('-', '−');
+  const two = (x) => String(x).padStart(2, '0');
+  const pace = (sec) => Math.floor(Math.round(sec) / 60) + ':' + two(Math.round(sec) % 60);
+  const clock = (t) => [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map(two).join(':');
+  const val = (v, unit = '') => fmt(v) + (unit ? ' ' + unit : '');
+  const sign = (v) => (v > 0 ? '+' : '') + fmt(v);
+  const toNumber = (src) => {
+    const x = src.trim().replace(/−/g, '-').replace(',', '.');
+    if (!/^[+-]?(?:\d{1,8}(?:\.\d{1,7})?|\.\d{1,7})$/.test(x)) return null;
+    return Number(x);
+  };
+  function shown(step, v) {
+    if (step.type === 'pair') return step.ids.map((x, j) => x + ' = ' + val(v[j], step.unit)).join(' · ');
+    if (step.type === 'roots') return v.join(', ') + ' km';
+    if (step.type === 'choose') return step.choices[v];
+    if (step.type === 'clock') return clock(v);
+    if (step.type === 'tempo') return pace(v) + ' min/km';
+    return val(v, step.unit);
+  }
+  function step(title, question, goal, hint, why, unit = '', other = {}) {
+    return { title, question, goal, hint, why, unit, type: 'number', ...other };
+  }
+  function lessonFor(k, i) {
+    const row = pools[k][i];
+    if (k === 0) {
+      const [, days, len, A, B, a, b] = row;
+      const km = days.reduce((s, p) => s + p[0], 0),
+        gain = days.reduce((s, p) => s + p[1], 0);
+      const n = a + b,
+        d = n * len,
+        h = a * A + b * B;
+      return {
+        focus: 2,
+        skill: 'A un B apļu sadalījums',
+        goalKey: a + '/' + b,
+        group: Math.sign(a - b),
+        prompt:
+          'Matīsa nedēļas mērķis ir <strong>' +
+          (km + d) +
+          ' km</strong> un <strong>' +
+          (gain + h) +
+          ' m kāpuma</strong>. D+ ir visu kāpumu summa. Svētdien viņš skries tikai pilnus A vai B apļus. Mērķi jāsasniedz precīzi.',
+        table: days,
+        desc:
+          'Mērķis ' +
+          (km + d) +
+          ' km un ' +
+          (gain + h) +
+          ' m D+. A un B apļi pa ' +
+          len +
+          ' km ar ' +
+          A +
+          ' un ' +
+          B +
+          ' m kāpumu.',
+        formula: 'A aplis · ' + len + ' km, ' + A + ' m D+<br>B aplis · ' + len + ' km, ' + B + ' m D+',
+        steps: [
+          step(
+            'Distance',
+            'Cik kilometru vēl jānoskrien svētdien?',
+            d,
+            'Saskaiti pirmo sešu dienu distances un atņem summu no nedēļas mērķa.',
+            km + d + ' − ' + km + ' = ' + d + ' km.',
+            'km'
+          ),
+          step(
+            'Kāpums',
+            'Cik kāpuma metru vēl vajag svētdien?',
+            h,
+            'Saskaiti tikai D+ rindas vērtības un salīdzini ar nedēļas mērķi.',
+            gain + h + ' − ' + gain + ' = ' + h + ' m.',
+            'm'
+          ),
+          step(
+            'Apļu skaits',
+            'Cik pilnu katra veida apļu vajag, lai sasniegtu abus mērķus? Vari ievadīt arī 0.',
+            [a, b],
+            'Dali ' +
+              d +
+              ' km ar ' +
+              len +
+              ' km. Iztēlojies, ka visi apļi ir A. Aizstājot vienu A apli ar B apli, kāpums pieaug par ' +
+              (B - A) +
+              ' m.',
+            d +
+              ' ÷ ' +
+              len +
+              ' = ' +
+              n +
+              ' apļi. B apļu skaits ir (' +
+              h +
+              ' − ' +
+              n +
+              ' × ' +
+              A +
+              ') ÷ ' +
+              (B - A) +
+              ' = ' +
+              b +
+              '. A apļu skaits ir ' +
+              n +
+              ' − ' +
+              b +
+              ' = ' +
+              a +
+              '.',
+            '',
+            {
+              type: 'pair',
+              ids: ['A apļi', 'B apļi'],
+              integer: true,
+              error: (v) =>
+                v[0] + v[1] !== n
+                  ? 'Šādi sanāk ' + (v[0] + v[1]) * len + ' km. Pārbaudi kopējo apļu skaitu.'
+                  : 'Distance ir pareiza. Šis sadalījums dod ' +
+                    (A * v[0] + B * v[1]) +
+                    ' m kāpuma. Salīdzini ar svētdienas mērķi.'
+            }
+          )
+        ],
+        summary:
+          'Pārbaude — ' +
+          a +
+          ' × ' +
+          A +
+          ' + ' +
+          b +
+          ' × ' +
+          B +
+          ' = ' +
+          h +
+          ' m. Kopā ar pārējām dienām ir ' +
+          (km + d) +
+          ' km un ' +
+          (gain + h) +
+          ' m D+.'
+      };
+    }
+    if (k === 1) {
+      const [v, s] = row,
+        x = Math.round(360000 / s) / 100,
+        u = s / 60;
+      return {
+        focus: 2,
+        skill: 'No tempa uz ātrumu',
+        goalKey: x,
+        group: s < 360 ? 'fast' : 'slow',
+        prompt:
+          'Pirmajā posmā Matīsa pulkstenis rāda <strong>' +
+          v +
+          ' km/h</strong>. Otrajā posmā tas rāda tempu <strong>' +
+          pace(s) +
+          ' min/km</strong>.',
+        desc: v + ' km/h un ' + pace(s) + ' min/km.',
+        formula: 'Temps = 60 ÷ ātrums',
+        note: 'Tempu norādi minūtēs uz kilometru ar sekundes precizitāti. Ātrumu mēra kilometros stundā.',
+        steps: [
+          step(
+            'Pirmais posms',
+            'Cik ilgā laikā Matīss veic vienu kilometru pirmajā posmā?',
+            3600 / v,
+            'Vienā stundā ir 60 minūtes. Sadali tās vienādi starp ' + v + ' kilometriem.',
+            '60 ÷ ' + v + ' = ' + fmt(60 / v) + ' min/km jeb ' + pace(3600 / v) + ' min/km.',
+            'min/km',
+            { type: 'tempo' }
+          ),
+          step(
+            'Decimālminūtes',
+            'Kā otrā posma tempu ' + pace(s) + ' min/km pierakstīt decimālminūtēs?',
+            u,
+            'Sekunžu skaitu dali ar 60. Piemēram, 4:15 nozīmē 4 + 15/60 = 4,25 minūtes.',
+            pace(s) + ' = ' + Math.floor(s / 60) + ' + ' + (s % 60) + '/60 = ' + fmt(u) + ' min/km.',
+            'min/km',
+            {
+              error: (v) =>
+                v === Number(pace(s).replace(':', '.'))
+                  ? fmt(v) +
+                    ' minūtes ir ' +
+                    pace(v * 60) +
+                    '. Lai pārvērstu ' +
+                    (s % 60) +
+                    ' sekundes minūtes daļā, dali ar 60.'
+                  : 'Pārbaudi, kādu minūtes daļu veido ' + (s % 60) + ' sekundes.'
+            }
+          ),
+          step(
+            'Otrais posms',
+            'Kāds bija ātrums otrajā posmā? Noapaļo līdz simtdaļām.',
+            x,
+            'Dali 60 ar otrā posma tempu decimālminūtēs. Noapaļo tikai rezultātu.',
+            '60 ÷ ' + fmt(u) + (3600 % s === 0 ? ' = ' : ' ≈ ') + fmt(x) + ' km/h.',
+            'km/h'
+          )
+        ],
+        summary: 'Pieaugot ātrumam, viena kilometra veikšanai vajag mazāk laika.'
+      };
+    }
+    if (k === 2) {
+      const [t, r, z, d] = row,
+        l = r === 2 ? 1 : 2,
+        u = r === 4 ? 5 : 4,
+        R = (x) => (z * x * (x - r) * (x - 6)) / d;
+      const opts = ['0 < x < ' + r, r + ' < x < 6'],
+        ahead = z > 0 ? 0 : 1,
+        behind = 1 - ahead;
+      const equation = 'R(x) = ' + (z < 0 ? '−' : '') + 'x(x − ' + r + ')(x − 6) / ' + d;
+      return {
+        focus: 3,
+        skill: 'Faktiskais laiks abos posmos',
+        goalKey: [t * l - R(l), t * u - R(u)].join('/'),
+        group: z,
+        prompt:
+          'Matīss plāno veikt <strong>6 km</strong> ar tempu <strong>' +
+          pace(t * 60) +
+          ' min/km</strong>. Lai iegūtu laika rezervi, no plānotā laika atņem faktisko laiku.',
+        desc: 'Plāns ' + pace(t * 60) + ' min/km. ' + equation,
+        formula: equation,
+        note: 'x — distance kilometros no 0 līdz 6. R(x) — rezerve minūtēs.',
+        steps: [
+          step(
+            'Tieši laikā',
+            'Pie kurām kilometru atzīmēm Matīss ir tieši laikā? Atzīmē visas.',
+            [0, r, 6],
+            'Atrodi visas vietas, kur R(x) ir nulle. Pārbaudi arī startu un finišu.',
+            'R(x) ir nulle, ja kāds no reizinātājiem ir nulle. Tātad 0, ' + r + ' un 6 km.',
+            '',
+            { type: 'roots' }
+          ),
+          step(
+            'Priekšā',
+            'Kurā posmā Matīss ir priekšā plānam?',
+            ahead,
+            'Atrodi posmu, kur rezerve ir pozitīva. Apskati līkni virs horizontālās ass.',
+            opts[ahead] + '. Pozitīva rezerve nozīmē, ka patērēts mazāk laika, nekā plānots.',
+            '',
+            { type: 'choose', choices: opts }
+          ),
+          step(
+            'Atpaliek',
+            'Kurā posmā Matīss atpaliek no plāna?',
+            behind,
+            'Meklē, kur līkne ir zem nulles. Punktus ar rezervi 0 neiekļauj.',
+            opts[behind] + '. Negatīva rezerve nozīmē, ka patērēts vairāk laika.',
+            '',
+            { type: 'choose', choices: opts }
+          ),
+          step(
+            'Faktiskais laiks',
+            'Cik minūtes kopš starta pagājušas pie ' + l + ' km un pie ' + u + ' km?',
+            [t * l - R(l), t * u - R(u)],
+            'Faktiskais laiks = plāna laiks − rezerve. Atņemot negatīvu rezervi, laiks palielinās.',
+            [l, u]
+              .map((x) => x + ' km — ' + x * t + ' − (' + sign(R(x)) + ') = ' + fmt(t * x - R(x)) + ' min.')
+              .join(' '),
+            'min',
+            {
+              type: 'pair',
+              ids: [l + ' km', u + ' km'],
+              error: (v) => {
+                const first = v[0] !== t * l - R(l),
+                  x = first ? l : u,
+                  other = first ? u : l;
+                if (v[first ? 0 : 1] === t * other - R(other))
+                  return 'Šis ir laiks pie ' + other + ' km. Pārbaudi atzīmi pie ' + x + ' km.';
+                return 'Pārbaudi laiku pie ' + x + ' km. Plāns ir ' + x * t + ' min. Ņem vērā rezerves zīmi.';
+              }
+            }
+          )
+        ],
+        summary: 'Finišā R(6) = 0. Matīss 6 km veic ' + 6 * t + ' minūtēs.'
+      };
+    }
+    if (k === 3) {
+      const [x, q, s] = row,
+        d = 30 - x,
+        t = 180 - q * x,
+        p = (60 * t) / d,
+        h = (60 * (t - s)) / d;
+      return {
+        focus: 4,
+        skill: 'Kustības temps ar pieturu',
+        goalKey: h,
+        group: x,
+        prompt:
+          'Matīss plāno noskriet <strong>30 km tieši 3 stundās</strong>. Pirmos <strong>' +
+          x +
+          ' km</strong> viņš skrien kalnā ar tempu <strong>' +
+          pace(q * 60) +
+          ' min/km</strong>. Salīdzini skrējienu bez pieturas un ar ' +
+          s +
+          ' minūšu pieturu pēc kāpuma.',
+        desc: '30 km 3 stundās. Kāpums ' + x + ' km, temps ' + q + ' min/km, pietura ' + s + ' min.',
+        formula: 'p(x) = (180 − ' + q + 'x − s) / (30 − x)',
+        note: 'x — kāpuma garums (km), s — pieturas ilgums (min), p — atlikušā posma temps (min/km). Tempu norādi ar sekundes precizitāti.',
+        steps: [
+          step(
+            'Distance',
+            'Cik kilometru atliek pēc kāpuma?',
+            d,
+            'No kopējās distances atņem kāpuma garumu.',
+            '30 − ' + x + ' = ' + d + ' km.',
+            'km'
+          ),
+          step(
+            'Bez pieturas',
+            'Cik minūtes atliek skriešanai pēc kāpuma, ja Matīss nepietur?',
+            t,
+            'Pārvērt trīs stundas minūtēs un atņem kāpumā pavadīto laiku.',
+            '180 − ' + q + ' × ' + x + ' = ' + t + ' min.',
+            'min'
+          ),
+          step(
+            'Pirmais temps',
+            'Kāds temps vajadzīgs atlikušajā posmā bez pieturas?',
+            p,
+            'Atlikušās minūtes dali ar atlikušajiem kilometriem. Minūtes daļu reizini ar 60.',
+            t + ' × 60 ÷ ' + d + ' = ' + p + ' s/km jeb ' + pace(p) + ' min/km.',
+            'min/km',
+            { type: 'tempo' }
+          ),
+          step(
+            'Ar pieturu',
+            'Cik minūtes atlikušajā posmā paliek kustībai, ja pietura ilgst ' + s + ' minūtes?',
+            t - s,
+            'Pietura ietilpst plānotajās trīs stundās.',
+            t + ' − ' + s + ' = ' + (t - s) + ' min.',
+            'min',
+            {
+              error: (v) =>
+                v === t
+                  ? 'Tik daudz laika būtu bez pieturas. Atņem arī pieturas ilgumu.'
+                  : 'No atlikušā laika atņem pieturas ilgumu.'
+            }
+          ),
+          step(
+            'Otrais temps',
+            'Kāds kustības temps tagad vajadzīgs pēc kāpuma?',
+            h,
+            'Atlikušais attālums nemainās. Kustībai atvēlētās minūtes reizini ar 60 un dali ar kilometriem.',
+            t - s + ' × 60 ÷ ' + d + ' = ' + h + ' s/km jeb ' + pace(h) + ' min/km.',
+            'min/km',
+            {
+              type: 'tempo',
+              error: (v) =>
+                v === p
+                  ? 'Tas ir temps bez pieturas. Tagad tikpat kilometru jāveic īsākā laikā.'
+                  : 'Pārbaudi laiku, kas paliek tieši skriešanai, un pārrēķini to sekundēs.'
+            }
+          )
+        ],
+        summary: 'Pieturas dēļ katrs no atlikušajiem ' + d + ' km jāveic par ' + (p - h) + ' sekundēm ātrāk.'
+      };
+    }
+    if (k === 4) {
+      const [p, s] = row,
+        run = (p * 798) / 10,
+        arr = 25200 + run + s,
+        gap = 59400 - arr;
+      const stop = s ? 'Pie 40 km viņš apstājas uz ' + clock(s) + ' (hh:mm:ss).' : 'Pieturu nav.';
+      return {
+        focus: 1,
+        skill: 'Ierašanās pulksteņa laiks',
+        goalKey: arr,
+        group: Math.sign(gap),
+        prompt:
+          'Mācību modelī Matīss startē plkst. <strong>07:00</strong>. KP22 atrodas pie <strong>79,8 km</strong> un tiek slēgts plkst. <strong>16:30</strong>. Temps ir <strong>' +
+          pace(p) +
+          ' min/km</strong>. ' +
+          stop,
+        desc:
+          'KP22 · 79,8 km · starts 07:00 · slēgšana 16:30 · ' + pace(p) + ' min/km · pietura ' + clock(s) + '.',
+        steps: [
+          step(
+            'Ilgums',
+            'Cik ilgi Matīss skries līdz KP22, neskaitot pieturas?',
+            run,
+            'Pārvērt viena kilometra tempu sekundēs un reizini ar 79,8. Tad izsaki ilgumu stundās, minūtēs un sekundēs.',
+            p + ' × 79,8 = ' + run + ' s jeb ' + clock(run) + '.',
+            '',
+            { type: 'clock' }
+          ),
+          step(
+            'Ierašanās',
+            'Cikos Matīss ieradīsies KP22? Ieskaiti arī paredzētās pieturas.',
+            arr,
+            'Sāc ar starta pulksteņa laiku. Pieskaiti skriešanas ilgumu un pieturas laiku.',
+            '07:00:00 + ' + clock(run) + ' + ' + clock(s) + ' = ' + clock(arr) + '.',
+            '',
+            {
+              type: 'clock',
+              error: (v) =>
+                v === run
+                  ? 'Tas ir skriešanas ilgums. Vēl jāpieskaita starts un visas pieturas.'
+                  : s && v === arr - s
+                    ? 'Neaizmirsti pieturas laiku.'
+                    : 'Pārbaudi pilnās minūtes un sekundes. Stundā ir 60 minūtes.'
+            }
+          ),
+          step(
+            'Kontrollaiks',
+            'Kā ierašanās laiks attiecas pret slēgšanas brīdi?',
+            gap > 0 ? 0 : gap === 0 ? 1 : 2,
+            'Salīdzini ierašanās laiku ar 16:30:00, ņemot vērā arī sekundes.',
+            gap === 0
+              ? 'Ierašanās tieši 16:30:00 šajā modelī vēl tiek ieskaitīta.'
+              : 'Starpība ir ' + clock(Math.abs(gap)) + '.',
+            '',
+            { type: 'choose', choices: ['Pirms slēgšanas', 'Tieši slēgšanas brīdī', 'Pēc slēgšanas'] }
+          )
+        ],
+        summary:
+          gap === 0
+            ? 'Matīss paspēj tieši laikā.'
+            : gap > 0
+              ? 'Līdz slēgšanai vēl ir ' + clock(gap) + '.'
+              : 'Matīss nokavē par ' + clock(-gap) + '.'
+      };
+    }
+    const [q, c] = row,
+      b = 2 * q * c,
+      [, top, up, down, net, slope] = hillResults(row),
+      z = top - down;
+    const equation = 'h(x) = 300 + ' + b + 'x − ' + c + 'x²';
+    return {
+      focus: 4,
+      skill: 'Augstuma izmaiņa Δh',
+      goalKey: net,
+      group: Math.sign(net),
+      prompt:
+        'Matīss skrien <strong>4 km</strong> pāri pauguram. Augstumu virs jūras līmeņa aprēķini pēc formulas.',
+      desc: equation + ' · 0 ≤ x ≤ 4 km.',
+      formula: equation,
+      note: 'x — attālums no starta (km), h(x) — augstums (m).',
+      steps: [
+        step(
+          'Virsotne',
+          'Cik kilometru no starta līdz paugura virsotnei?',
+          q,
+          'Izmanto xᵥ = −b / (2a). Šeit a = −' + c + ' un b = ' + b + '.',
+          '−' + b + ' ÷ (−' + 2 * c + ') = ' + fmt(q) + ' km.',
+          'km'
+        ),
+        step(
+          'Augstums',
+          'Cik metru virs jūras līmeņa ir paugura virsotne?',
+          top,
+          'Ievieto x = ' + fmt(q) + ' funkcijā h(x).',
+          'h(' + fmt(q) + ') = ' + fmt(top) + ' m.',
+          'm'
+        ),
+        step(
+          'Kāpums D+',
+          'Par cik metriem Matīss uzkāpj no starta līdz virsotnei?',
+          up,
+          'No virsotnes augstuma atņem starta augstumu.',
+          fmt(top) + ' − 300 = ' + fmt(up) + ' m.',
+          'm'
+        ),
+        step(
+          'Kritums D−',
+          'Par cik metriem Matīss nolaižas no virsotnes līdz finišam?',
+          down,
+          'Aprēķini h(4). Kritums ir pozitīva starpība starp virsotnes un finiša augstumu.',
+          fmt(top) + ' − ' + fmt(z) + ' = ' + fmt(down) + ' m.',
+          'm'
+        ),
+        step(
+          'Izmaiņa Δh',
+          'Kāda ir augstuma izmaiņa metros no starta līdz finišam? Ievēro zīmi.',
+          net,
+          'No finiša augstuma atņem starta augstumu. To pašu dod D+ mīnus D−.',
+          fmt(z) + ' − 300 = ' + sign(net) + ' m.',
+          'm',
+          {
+            signed: true,
+            error: (v) =>
+              v === -net
+                ? 'Pārbaudi zīmi. Vai Matīss finišē augstāk vai zemāk, nekā sāka?'
+                : 'Salīdzini starta un finiša augstumu. Kāpums viens pats vēl nenosaka izmaiņu.'
+          }
+        ),
+        step(
+          'Slīpums',
+          'Kāds ir vidējais augšupceļa slīpums procentos?',
+          slope,
+          'Kāpumu metros dali ar attālumu līdz virsotnei metros un reizini ar 100.',
+          fmt(up) + ' ÷ ' + q * 1000 + ' × 100 % = ' + fmt(slope) + ' %.',
+          '%'
+        )
+      ],
+      summary: 'Augstuma izmaiņa ir ' + sign(net) + ' m. Vidējais augšupceļa slīpums ir ' + fmt(slope) + ' %.'
+    };
+  }
+  function graphModel(k, i) {
+    const row = pools[k][i];
+    if (k === 0) {
+      const [, , , A, B, a, b] = row,
+        n = a + b,
+        y = (x) => n * A + x * (B - A);
+      return {
+        targets: [],
+        title: 'Svētdienas apļi un kāpums',
+        label: 'B apļu skaits',
+        min: 0,
+        max: n,
+        step: 1,
+        y,
+        discrete: true,
+        xt: 'B apļi',
+        yt: 'D+ (m)',
+        ticks: 1,
+        show: (x) => 'A apļi — ' + (n - x) + ' · B apļi — ' + x + ' · D+ ' + y(x) + ' m',
+        note: 'Katrs punkts ir viens iespējams apļu sadalījums, saglabājot vajadzīgo distanci. Izpēti, kā mainās kāpums.'
+      };
+    }
+    if (k === 1) {
+      const y = (x) => 60 / x;
+      return {
+        targets: [row[0]],
+        title: 'Kā ātrums ietekmē tempu?',
+        label: 'Ātrums (km/h)',
+        min: 6,
+        max: 18,
+        step: 0.01,
+        y,
+        xt: 'km/h',
+        yt: 'min/km',
+        ticks: 2,
+        show: (x) =>
+          fmt(x) + ' km/h · temps ' + (Number.isInteger(3600 / x) ? '' : '≈ ') + pace(3600 / x) + ' min/km',
+        note: 'Uz vertikālās ass ir decimālminūtes. Pulksteņa rādījums noapaļots līdz veselai sekundei.'
+      };
+    }
+    if (k === 2) {
+      const [, r, z, d] = row,
+        y = (x) => (z * x * (x - r) * (x - 6)) / d;
+      return {
+        targets: [r === 2 ? 1 : 2, r === 4 ? 5 : 4],
+        title: 'Laika rezerve trasē',
+        label: 'Attālums no starta (km)',
+        min: 0,
+        max: 6,
+        step: 0.1,
+        y,
+        xt: 'km',
+        yt: 'R (min)',
+        ticks: 1,
+        show: (x) =>
+          fmt(x) +
+          ' km · R = ' +
+          sign(y(x)) +
+          ' min · ' +
+          (y(x) > 0 ? 'priekšā plānam' : y(x) < 0 ? 'atpaliek' : 'tieši laikā'),
+        note: 'Horizontālā līnija pie 0 minūtēm atbilst plānam. Pārvieto punktu arī pāri šai līnijai.'
+      };
+    }
+    if (k === 3) {
+      const [, q, s] = row,
+        y = (x) => (180 - q * x - s) / (30 - x),
+        alt = (x) => (180 - q * x) / (30 - x);
+      return {
+        targets: [row[0]],
+        title: 'Atlikušā posma temps',
+        label: 'Kāpuma garums (km)',
+        min: 0,
+        max: 10,
+        step: 0.1,
+        y,
+        alt,
+        xt: 'km',
+        yt: 'min/km',
+        ticks: 2,
+        show: (x) =>
+          fmt(x) + ' km · bez pieturas ' + pace(alt(x) * 60) + ' · ar pieturu ' + pace(y(x) * 60) + ' min/km',
+        note:
+          'Pārtrauktā līnija rāda tempu bez pieturas. Nepārtrauktā līnija ietver ' +
+          s +
+          ' minūšu pieturu. Tempi noapaļoti līdz sekundei.'
+      };
+    }
+    if (k === 4) {
+      const [p, s] = row,
+        sec = (x) => 25200 + Math.round(x * p) + (x > 40 ? s : 0),
+        y = (x) => sec(x) / 3600;
+      return {
+        targets: [79.8],
+        title: 'Pulksteņa laiks trasē',
+        label: 'Attālums no starta (km)',
+        min: 0,
+        max: 79.8,
+        step: 0.1,
+        y,
+        xt: 'km',
+        yt: 'Laiks',
+        ticks: 20,
+        limit: 16.5,
+        points: [
+          [0, 7],
+          [40, y(40)],
+          [40, y(40) + s / 3600],
+          [79.8, y(79.8)]
+        ],
+        show: (x) =>
+          fmt(x) + ' km · ' + clock(sec(x)) + (x === 40 && s ? ' → ' + clock(sec(x) + s) + ' pēc pieturas' : ''),
+        note:
+          'Pārtrauktā līnija atbilst plkst. 16:30.' +
+          (s ? ' Pie 40 km laiks rit, kamēr distance nemainās.' : '') +
+          ' Slīdņa galā ir KP22.'
+      };
+    }
+    const [q, c] = row,
+      y = (x) => 300 + 2 * q * c * x - c * x * x;
+    return {
+      targets: [0, 4],
+      title: 'Paugura augstuma profils',
+      label: 'Attālums no starta (km)',
+      min: 0,
+      max: 4,
+      step: 0.1,
+      y,
+      xt: 'km',
+      yt: 'm',
+      ticks: 1,
+      show: (x) => fmt(x) + ' km no starta · augstums ' + fmt(y(x)) + ' m',
+      note: 'Pārvieto punktu pa līkni vai izvēlies vietu grafikā. Salīdzini starta un finiša augstumu.'
+    };
+  }
+  function parse(s, example) {
+    if (s.type === 'choose') return example.picks[0] ?? null;
+    if (s.type === 'roots') return example.picks.length ? [...example.picks] : null;
+    if (s.type === 'pair') {
+      const v = [0, 1].map((j) => toNumber(example.raw[j] || ''));
+      return v.some((n) => n === null || (s.integer && (!Number.isInteger(n) || n < 0))) ? null : v;
+    }
+    const raw = (example.raw[0] || '').trim();
+    if (s.type === 'clock') {
+      const a = /^([01]?\d|2[0-3]):([0-5]\d):([0-5]\d)$/.exec(raw);
+      return a ? 3600 * +a[1] + 60 * +a[2] + +a[3] : null;
+    }
+    if (s.type === 'tempo') {
+      const a = /^(\d{1,2}):([0-5]\d)$/.exec(raw);
+      if (a) return +a[1] * 60 + +a[2];
+      const v = toNumber(raw);
+      return v === null || v < 0 || v >= 100 ? null : Math.round(v * 60);
+    }
+    return toNumber(raw);
+  }
+
+  // A cycle counts every variant shown, including those skipped. Graded evidence
+  // advances only on a valid submission at the designated step.
+  const ids = pools.map((pool) => pool.map((_, i) => i));
+  const traits = ids.map((list, k) =>
+    list.map((i) => {
+      const { goalKey, group } = lessonFor(k, i);
+      return { goalKey, group };
+    })
+  );
+  function session(k, first = 0) {
+    return {
+      k,
+      cycle: [first],
+      tail: [first],
+      stats: [0, 0, 0],
+      receipt: '',
+      adaptive: newAdaptiveSession(k === 5 ? 'hill' : 'coach', pools[k][first])
+    };
+  }
+  function draw(state, random = Math.random) {
+    state.receipt = '';
+    const { k, adaptive } = state;
+    if (state.cycle.length === pools[k].length) state.cycle = [];
+    let options = ids[k].filter((i) => !state.tail.includes(i) && !state.cycle.includes(i));
+    const prev = state.tail.at(-1),
+      last = traits[k][prev];
+    function prefer(test) {
+      const best = options.filter((i) => test(traits[k][i]));
+      if (best.length) options = best;
+    }
+    prefer((x) => x.goalKey !== last.goalKey);
+    if (k === 5) {
+      const rank = adaptiveRank('hill', pools[k][prev], adaptive.latest, adaptive.phase === 'opening');
+      const best = Math.max(...options.map((i) => rank(pools[k][i])));
+      options = options.filter((i) => rank(pools[k][i]) === best);
+    } else if (adaptive.latest) {
+      // Reinforce the same kind after difficulty. Vary it after unassisted success.
+      prefer((x) => (adaptive.latest === 'correct' ? x.group !== last.group : x.group === last.group));
+    }
+    const i = options[Math.floor(options.length * random())];
+    state.cycle.push(i);
+    state.tail = [...state.tail, i].slice(-10);
+    adaptive.current = JSON.stringify(pools[k][i]);
+    adaptive.latest = null;
+    adaptive.step = 'fresh';
+    adaptive.phase = 'ordinary';
+    return i;
+  }
+  function observe(state, e, ok) {
+    const first = e.first === null;
+    if (first) {
+      e.first = ok;
+      state.stats[0]++;
+    }
+    if (ok) {
+      state.stats[1]++;
+      if (e.first && !e.helped) state.stats[2]++;
+    }
+    if (e.helped) state.adaptive.step = 'blocked';
+    if (observeAdaptiveStep(state.adaptive, ok && e.first ? 'correct' : 'incorrect')) e.offer = true;
+    if (ok) e.offer = false;
+    state.receipt = ok
+      ? e.helped
+        ? 'Pareizi ar palīdzību.'
+        : e.first
+          ? 'Pareizi uzreiz.'
+          : 'Pareizi pēc labojuma.'
+      : 'Pamēģini vēlreiz. Skaitām vienu piemēru.';
+  }
+  return {
+    pools,
+    names,
+    titles,
+    topics,
+    fmt,
+    pace,
+    clock,
+    lessonFor,
+    graphModel,
+    shown,
+    parse,
+    session,
+    draw,
+    observe
+  };
+}
+// A drill is intentionally separate from the open work. Its lifetime ends
+// on reload, lesson reset or revocation. No learner data leaves the dialog.
+const runningCoach = (() => {
+  const root = document.getElementById('run-coach');
+  const $ = (key) => document.getElementById('rc-' + key);
+  const keys = ['week', 'pace', 'reserve', 'climb', 'checkpoint', 'hill'];
+  const sessions = new Map();
+  let model, subject, state, example, lesson, chartModel;
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  function say(key, msg, bad = false) {
+    $(key).textContent = msg;
+    $(key).classList.toggle('bad', bad);
+  }
+  function textNode(parent, tag, s, cls) {
+    const node = document.createElement(tag);
+    node.textContent = s;
+    if (cls) node.className = cls;
+    parent.append(node);
+    return node;
+  }
+  function rich(key, text) {
+    const parent = $(key);
+    parent.replaceChildren();
+    for (const piece of text.split(/(<strong>.*?<\/strong>|<br>)/)) {
+      if (piece === '<br>') textNode(parent, 'br', '');
+      else if (piece.startsWith('<strong>')) textNode(parent, 'strong', piece.slice(8, -9));
+      else parent.append(piece);
+    }
+  }
+  function fresh(i) {
+    return {
+      i,
+      pos: 0,
+      revealed: false,
+      raw: [],
+      picks: [],
+      hint: false,
+      helped: false,
+      first: null,
+      plot: false,
+      slider: null,
+      solution: false,
+      offer: false,
+      msg: '',
+      bad: false
+    };
+  }
+  function initialIndex(k) {
+    const work = activeWork();
+    if (work.running !== keys[k]) return 0;
+    if (k === 0)
+      return Math.max(
+        0,
+        trainingWeeks.findIndex((w) => w.id === work.weekVariant)
+      );
+    if (k === 5)
+      return Math.max(
+        0,
+        storyPools.hill.findIndex((row) => same(row, work.variantV1))
+      );
+    return 0;
+  }
+  function enter(k) {
+    const { topics, titles, lessonFor } = model;
+    subject = k;
+    if (!sessions.has(k)) {
+      const i = initialIndex(k);
+      sessions.set(k, { ...model.session(k, i), example: fresh(i) });
+    }
+    state = sessions.get(k);
+    example = state.example;
+    lesson = lessonFor(k, example.i);
+    for (const [j, b] of [...$('switcher').children].entries()) b.setAttribute('aria-pressed', String(j === k));
+    say('kicker', 'Nr. ' + (21 + k) + '  /  ' + topics[k]);
+    say('title', titles[k]);
+    $('mini').firstElementChild.setAttribute('href', '#rc-run' + k);
+    rich('prompt', lesson.prompt);
+    $('formula').hidden = !lesson.formula;
+    rich('formula', lesson.formula || '');
+    if (lesson.note) textNode($('formula'), 'small', lesson.note);
+    $('context').replaceChildren();
+    if (lesson.table) {
+      const table = textNode($('context'), 'table', '');
+      table.setAttribute('aria-label', 'Treniņi no pirmdienas līdz sestdienai');
+      [
+        ['Diena', 'Pr', 'Ot', 'Tr', 'Ce', 'Pk', 'Se'],
+        ['km', ...lesson.table.map((a) => a[0])],
+        ['D+ (m)', ...lesson.table.map((a) => a[1])]
+      ].forEach((items, r) => {
+        const tr = textNode(table, 'tr', '');
+        items.forEach((n, j) => {
+          const cell = textNode(tr, j && r ? 'td' : 'th', String(n));
+          if (!j || !r) cell.scope = r ? 'row' : 'col';
+        });
+      });
+    }
+
+    $('confirm').hidden = true;
+    $('explain').open = example.solution;
+    $('solution').replaceChildren();
+    for (const s of lesson.steps) textNode($('solution'), 'li', s.why);
+    drawStep();
+    setGraph();
+    root.scrollTop = 0;
+    $('title').focus({ preventScroll: true });
+  }
+  function update() {
+    ['total', 'right', 'solo'].forEach((id, j) => say(id, state.stats[j]));
+    say('focusLabel', lesson.skill + ' · ' + (lesson.focus + 1) + '. solis');
+    say('receipt', state.receipt);
+    $('offer').hidden = !example.offer;
+  }
+  function edit() {
+    example.msg = '';
+    example.bad = false;
+    say('feedback', '');
+    $('confirm').hidden = true;
+  }
+  function inputs(s) {
+    const area = $('inputs');
+    area.replaceChildren();
+    $('answerForm').classList.toggle('options', !!s?.choices || s?.type === 'roots');
+    if (!s) return;
+    if (s.choices || s.type === 'roots') {
+      const mult = s.type === 'roots';
+      area.className = mult ? 'roots' : 'choices';
+      (s.choices || ['0', '1', '2', '3', '4', '5', '6']).forEach((label, j) => {
+        const b = textNode(area, 'button', label, 'outline');
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(example.picks.includes(j)));
+        if (mult) b.setAttribute('aria-label', label + ' km');
+        b.onclick = () => {
+          if (mult)
+            example.picks = example.picks.includes(j)
+              ? example.picks.filter((n) => n !== j)
+              : [...example.picks, j].sort((a, b) => a - b);
+          else example.picks = [j];
+          [...area.children].forEach((x, t) => x.setAttribute('aria-pressed', String(example.picks.includes(t))));
+          edit();
+        };
+      });
+      return;
+    }
+    area.className = s.ids ? 'pair' : 'one';
+    const temp = s.type === 'tempo',
+      time = s.type === 'clock';
+    (s.ids || [temp ? 'Temps (min:ss vai decimālminūtes)' : time ? 'Laiks (hh:mm:ss)' : s.title]).forEach(
+      (name, j) => {
+        const box = textNode(area, 'div', '', 'field'),
+          lab = textNode(box, 'label', name),
+          wrap = textNode(box, 'div', '', 'number');
+        const btn = s.signed ? textNode(wrap, 'button', '±', 'sign') : null;
+        const input = textNode(wrap, 'input', '');
+        input.id = lab.htmlFor = j ? 'rc-answer2' : 'rc-answer';
+        input.type = 'text';
+        input.autocomplete = 'off';
+        input.maxLength = 24;
+        input.inputMode = temp || time ? 'text' : s.integer ? 'numeric' : 'decimal';
+        input.value = example.raw[j] || '';
+        input.placeholder = temp ? 'min:ss' : time ? 'hh:mm:ss' : s.ids ? '…' : 'Ievadi skaitli';
+        input.setAttribute('aria-describedby', 'rc-given rc-question rc-feedback');
+        input.setAttribute('aria-label', name + (s.unit ? ' (' + s.unit + ')' : ''));
+        if (s.unit) {
+          textNode(wrap, 'span', s.unit, 'unit');
+          if (s.unit.length > 3) wrap.classList.add('long');
+        }
+        input.oninput = () => {
+          example.raw[j] = input.value;
+          edit();
+        };
+        if (btn) {
+          btn.type = 'button';
+          btn.id = 'rc-sign';
+          btn.setAttribute('aria-label', 'Mainīt skaitļa zīmi');
+          btn.onclick = () => {
+            input.value = /^[-−]/.test(input.value) ? input.value.slice(1) : '-' + input.value.replace(/^\+/, '');
+            input.oninput();
+            input.focus();
+          };
+        }
+      }
+    );
+  }
+  function drawStep() {
+    const { titles, shown, pools } = model;
+    say('target', 'Tavs uzdevums · ' + (example.i + 1) + '. variants no ' + pools[subject].length);
+    const j = example.pos,
+      n = lesson.steps.length,
+      s = lesson.steps[j];
+    $('meter').replaceChildren();
+    $('results').replaceChildren();
+    say('step', s ? j + 1 + '. solis no ' + n + ' · ' + s.title : n + ' no ' + n + ' soļiem · Atrisināts');
+    lesson.steps.forEach((a, t) => {
+      textNode($('meter'), 'i', '', t < j ? 'done' : t === j ? 'now' : '');
+      if (t < j) textNode($('results'), 'span', (a.ids ? '' : a.title + '  ') + shown(a, a.goal));
+    });
+    say('given', s && j > 0 ? lesson.desc : '');
+    say('question', s ? s.question : 'Visi soļi ir pareizi!');
+    $('answerForm').hidden = $('hint').hidden = !s;
+    inputs(s);
+    $('hintText').hidden = !example.hint;
+    $('hint').setAttribute('aria-expanded', String(example.hint));
+    say('hintText', s?.hint || '');
+    $('following').hidden = !!s || subject === 5;
+    say(
+      'following',
+      subject === 3
+        ? 'Papildjautājums · Nr. 25 KP22 →'
+        : subject < 5
+          ? 'Tālāk · Nr. ' + (subject + 22) + ' ' + titles[subject + 1] + ' →'
+          : ''
+    );
+    say('feedback', s ? example.msg : lesson.summary, example.bad);
+
+    $('explain').querySelector('summary').textContent = s ? 'Parādīt risinājuma soļus' : 'Risinājuma soļi';
+    update();
+  }
+  $('answerForm').onsubmit = (e) => {
+    e.preventDefault();
+    $('confirm').hidden = true;
+    const s = lesson.steps[example.pos];
+    if (!s) return;
+    const v = model.parse(s, example);
+    if (v === null) {
+      example.msg =
+        {
+          pair: s.integer ? 'Ievadi abus apļu skaitus veselos skaitļos no 0.' : 'Ievadi minūtes abos laukos.',
+          choose: 'Izvēlies vienu atbildi.',
+          roots: 'Atzīmē vismaz vienu kilometra atzīmi.',
+          clock: 'Pārbaudi laiku formā hh:mm:ss. Minūtēs un sekundēs jābūt diviem cipariem no 00 līdz 59.',
+          tempo: 'Ievadi tempu kā min:ss vai decimālminūtēs.'
+        }[s.type] || 'Ievadi skaitli. Daļai izmanto komatu vai punktu.';
+      if (subject === 1 && example.pos === 1 && example.raw[0]?.includes(':'))
+        example.msg = 'Šeit vajag decimālminūtes. Minūtēm pieskaiti sekunžu skaitu, kas dalīts ar 60.';
+      example.bad = true;
+      say('feedback', example.msg, true);
+      return;
+    }
+    const ok = same(v, s.goal);
+
+    if (example.pos === lesson.focus) {
+      if ($('explain').open) example.helped = true;
+      model.observe(state, example, ok);
+    }
+    if (!ok) {
+      example.msg = s.error ? s.error(v) : s.hint;
+      if (s.type === 'tempo' && /[.,]/.test(example.raw[0]))
+        example.msg = 'Tavs skaitlis decimālminūtēs atbilst tempam ' + model.pace(v) + ' min/km. ' + example.msg;
+      example.bad = true;
+      say('feedback', example.msg, true);
+      update();
+      return;
+    }
+    example.pos++;
+    if (example.plot) paint();
+    example.msg = 'Pareizi! ' + s.why;
+    example.bad = false;
+    example.picks = [];
+    example.raw = [];
+    example.hint = false;
+    drawStep();
+    const focus = $('inputs').querySelector('input,button') || $('next');
+    focus.focus({ preventScroll: true });
+    $('feedback').scrollIntoView({ block: 'nearest' });
+  };
+  $('hint').onclick = () => {
+    example.hint = !example.hint;
+    example.offer = false;
+    update();
+    if (example.hint && example.pos === lesson.focus) example.helped = true;
+    $('hintText').hidden = !example.hint;
+    $('hint').setAttribute('aria-expanded', String(example.hint));
+    if (example.hint) $('hintText').scrollIntoView({ block: 'nearest' });
+  };
+
+  // Observe disclosure before another interaction can replace the active variant.
+  new MutationObserver(() => {
+    if (!example) return;
+    example.solution = $('explain').open;
+    if (example.solution && example.pos <= lesson.focus) example.helped = true;
+  }).observe($('explain'), { attributes: true, attributeFilter: ['open'] });
+  $('accept').onclick = () => {
+    if (!example.hint) $('hint').click();
+    else $('dismiss').click();
+  };
+  $('dismiss').onclick = () => {
+    example.offer = false;
+    update();
+    $('inputs').querySelector('input,button')?.focus();
+  };
+  function next() {
+    state.example = fresh(model.draw(state));
+    enter(subject);
+  }
+  $('next').onclick = () => {
+    if (
+      example.pos < lesson.steps.length &&
+      (example.pos || example.picks.length || example.raw.some((v) => v.trim()))
+    ) {
+      $('confirm').hidden = false;
+      $('keep').focus();
+    } else next();
+  };
+  $('keep').onclick = () => {
+    $('confirm').hidden = true;
+    $('next').focus();
+  };
+  $('change').onclick = next;
+  $('following').onclick = () => {
+    if (subject < 5) enter(subject + 1);
+  };
+  function setGraph() {
+    const m = (chartModel = model.graphModel(subject, example.i)),
+      s = $('slider');
+    $('plot').hidden = !example.plot;
+    $('graph').setAttribute('aria-expanded', String(example.plot));
+    s.min = m.min;
+    s.max = m.max;
+    s.step = m.step;
+    s.value = example.slider ?? m.targets[0] ?? m.min;
+    say('graphTitle', m.title + ' · ' + (example.i + 1) + '. variants');
+    say('slideLabel', m.label);
+    say('chartNote', m.note);
+    $('chart').replaceChildren();
+    say('readout', '');
+    if (example.plot) paint();
+  }
+  function paint() {
+    const m = chartModel,
+      s = $('slider'),
+      x = (example.slider = +s.value),
+      y = m.y(x);
+    const seq = (n, fn) =>
+      Array.from({ length: n + 1 }, (_, j) => {
+        const a = m.min + ((m.max - m.min) * j) / n;
+        return [a, fn(a)];
+      });
+    const points = m.points || seq(m.discrete ? m.max : 240, m.y),
+      alt = m.alt ? seq(120, m.alt) : [];
+    const values = [...points, ...alt].map((p) => p[1]);
+    if (m.limit) values.push(m.limit);
+    const low = Math.min(...values),
+      high = Math.max(...values);
+    const step =
+      [0.1, 0.2, 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200, 250, 300].find(
+        (z) => z >= (high - low) / 5
+      ) || 400;
+    const lo = Math.floor(low / step) * step,
+      hi = Math.ceil(high / step) * step;
+    const px = (n) => 56 + (378 * (n - m.min)) / (m.max - m.min),
+      py = (n) => 178 - (146 * (n - lo)) / (hi - lo);
+
+    const svg = $('chart');
+    svg.replaceChildren();
+    function shape(tag, attributes) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [attr, value] of Object.entries(attributes)) el.setAttribute(attr, String(value));
+      svg.append(el);
+      return el;
+    }
+    const line = (x1, y1, x2, y2, cls = 'grid') => shape('line', { x1, y1, x2, y2, class: cls });
+    const text = (x, y, n, anchor = 'middle') => (shape('text', { x, y, 'text-anchor': anchor }).textContent = n);
+    const path = (p, cls) =>
+      shape('polyline', { class: cls, points: p.map(([a, b]) => px(a) + ',' + py(b)).join(' ') });
+    text(7, 18, 'y · ' + m.yt, 'start');
+    text(448, 221, 'x · ' + m.xt, 'end');
+    for (let v = lo; v < hi + 0.000001; v += step) {
+      line(56, py(v), 434, py(v), Math.abs(v) < 1e-8 ? 'axis' : 'grid');
+      text(49, py(v) + 5, subject === 4 ? model.clock(Math.round(v * 3600)).slice(0, 5) : model.fmt(v), 'end');
+    }
+    for (let a = m.min; a < m.max; a += m.ticks) {
+      line(px(a), 32, px(a), 178);
+      text(px(a), 198, model.fmt(a));
+    }
+    line(434, 32, 434, 178);
+    text(434, 198, model.fmt(m.max));
+    line(56, 178, 434, 178, 'axis');
+    line(56, 32, 56, 178, 'axis');
+    if (m.limit) line(56, py(m.limit), 434, py(m.limit), 'alt');
+    if (alt.length) path(alt, 'alt');
+    if (m.discrete)
+      for (const [a, b] of points) shape('circle', { cx: px(a), cy: py(b), r: 4.3, fill: 'var(--accent-text)' });
+    else path(points, 'mark');
+    for (const a of m.targets) {
+      line(px(a), 178, px(a), py(m.y(a)), 'target-line');
+      shape('circle', { cx: px(a), cy: py(m.y(a)), r: 9.5, class: 'target' });
+      if (m.alt) shape('circle', { cx: px(a), cy: py(m.alt(a)), r: 6, class: 'target' });
+    }
+    line(px(x), 178, px(x), py(y), 'guide');
+    line(px(x), py(y), 56, py(y), 'guide');
+    shape('circle', { cx: px(x), cy: py(y), r: 5.8, class: 'reading' });
+    const visible = example.revealed || example.pos > lesson.focus;
+    const value = visible ? m.show(x) : 'x = ' + model.fmt(x) + ' ' + m.xt;
+    $('reveal').hidden = visible;
+    say('readout', value);
+    s.setAttribute('aria-valuetext', value);
+    const labels = m.targets.map(model.fmt).join(' un ');
+    say('chartNote', (labels ? 'Uzdevuma atzīmes (' + labels + ' ' + m.xt + '). ' : '') + m.note);
+  }
+  $('reveal').onclick = () => {
+    example.revealed = true;
+    if (example.pos <= lesson.focus) example.helped = true;
+    paint();
+    $('slider').focus({ preventScroll: true });
+  };
+  $('slider').oninput = paint;
+  $('chart').onclick = (e) => {
+    const m = chartModel,
+      box = $('chart').getBoundingClientRect(),
+      r = (((e.clientX - box.x) / box.width) * 460 - 56) / 378;
+    $('slider').value = m.min + Math.min(1, Math.max(0, r)) * (m.max - m.min);
+    paint();
+  };
+  $('graph').onclick = () => {
+    example.plot = !example.plot;
+    setGraph();
+    if (example.plot) $('plot').scrollIntoView({ block: 'nearest' });
+  };
+
+  function reset() {
+    if (root.open) root.close();
+    sessions.clear();
+    state = example = lesson = chartModel = null;
+    $('explain').open = false;
+    for (const id of [
+      'inputs',
+      'results',
+      'solution',
+      'hintText',
+      'feedback',
+      'receipt',
+      'chart',
+      'readout',
+      'context',
+      'prompt',
+      'formula',
+      'target',
+      'step',
+      'question',
+      'given',
+      'title',
+      'total',
+      'right',
+      'solo'
+    ])
+      $(id).replaceChildren();
+    $('confirm').hidden = $('offer').hidden = $('plot').hidden = true;
+    $('slider').min = '0';
+    $('slider').max = '1';
+    $('slider').value = '0';
+    $('slider').removeAttribute('aria-valuetext');
+  }
+  function retire() {
+    reset();
+    for (const box of document.querySelectorAll('.rc-launch')) {
+      for (const button of box.querySelectorAll('[data-coach]')) button.disabled = true;
+      if (!box.querySelector('.rc-inactive')) {
+        const msg = textNode(box, 'span', 'Nodarbība vairs nav aktīva. Sāc jaunu nodarbību.', 'rc-inactive');
+        msg.setAttribute('role', 'status');
+      }
+    }
+  }
+  function open(k) {
+    if (practiceMode !== 'practice') return;
+    if (learningStore.revoked) return retire();
+    if (learningStore.retiring) {
+      document.getElementById('clear-work-status').scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (!model) {
+      model = createRunningCoachModel(trainingWeeks, storyPools.hill);
+      model.names.forEach((name, j) => {
+        const b = textNode($('switcher'), 'button', '');
+        b.type = 'button';
+        textNode(b, 'span', String(21 + j));
+        textNode(b, 'b', name);
+        b.setAttribute('aria-label', 'Nr. ' + (21 + j) + ' ' + model.titles[j]);
+        b.onclick = () => enter(j);
+      });
+    }
+    root.showModal();
+    enter(k);
+  }
+  for (const button of document.querySelectorAll('[data-coach]')) {
+    const k = keys.indexOf(button.dataset.coach);
+    button.addEventListener('click', () => open(k));
+  }
+  $('close').onclick = () => root.close();
+  root.addEventListener('close', () => {
+    if (example) example.solution = $('explain').open;
+  });
+  window.addEventListener('pagehide', reset);
+  window.addEventListener('storage', () => {
+    if (learningStore.revoked) retire();
+  });
+  window.addEventListener('hashchange', () => {
+    if (root.open) root.close();
+  });
+  return { reset };
+})();
 polynomialExercise.load();
 loadNotebook();
 checkButton.disabled = false;
