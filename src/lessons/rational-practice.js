@@ -144,10 +144,10 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     help.hidden = practiceMode !== 'practice';
     if (displayed!==row) {
       describe(row,panel,help);
-      const [a,b,c] = row;
+      const [a,b] = row;
       const task = key==='tile' ? 'Terase ir '+a+' × '+a+' m. Atrodi vienas no '+b*b+' plāksnēm malas garumu metros.' :
-        key==='printer' ? 'Pirmais strādā '+a+' h, abi kopā '+b+' h. Atrodi otrā printera laiku vienatnē (h).' :
-        'Autobuss maksā '+a+' €, biļete '+b+' €. Atrodi skolēnu skaitu, ja katrs maksā tieši '+c+' €.';
+        key==='printer' ? 'Pirmais printeris viens pats visas darba lapas izdrukā '+a+' stundās. Strādājot vienlaikus, abi printeri to pašu lapu skaitu izdrukā '+b+' stundās. Cik stundās visas šīs lapas izdrukātu otrais printeris viens pats?' :
+        panel.querySelector('p').textContent;
       const symbols = key==='tile' ? ['n ir plākšņu skaits gar vienu malu. Kvadrātā ir n rindas pa n plāksnēm.',
         'x ir plāksnes mala metros. Dalot terases malu ar n, iegūst x. Laukums x² ir kvadrātmetros.'] :
         key==='printer' ? ['x ir meklētais otrā printera laiks stundās. 1/x ir tā darba daļa stundā.',

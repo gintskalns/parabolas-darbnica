@@ -6,8 +6,8 @@ function printerComparison([a,T],x) {
 }
 function describePrinter(row,panel,help) {
   const [a,T] = row, b = printerTime(row);
-  panel.querySelector('p').textContent = 'Pirmais printeris viens pats izdrukā pasūtījumu '+a+' stundās. Abi kopā to pabeidz '+T+' stundās. Cik stundās darbu paveiks otrais printeris viens pats?';
-  panel.querySelector('label[for=printer-limit]').textContent = 'Vai abi kopā varētu pabeigt darbu tieši '+a+' stundās, ja arī otrais drukā ar pozitīvu ātrumu?';
+  panel.querySelector('p').textContent = 'Skolai jāizdrukā darba lapas. Pirmais printeris viens pats visas lapas izdrukā '+a+' stundās. Ja abi printeri sāk vienlaikus un katrs drukā savu daļu, visas lapas ir gatavas pēc '+T+' stundām. Cik stundās otrais printeris viens pats izdrukātu visas darba lapas?';
+  panel.querySelector('label[for=printer-limit]').textContent = 'Pirmais printeris viens pats visas lapas izdrukā '+a+' stundās. Iedomājies, ka tam palīdz cits, ļoti lēns printeris. Abi sāk vienlaikus, un katrs izdrukā daļu lapu. Vai abi kopā varētu izdrukāt visas lapas tieši '+a+' stundās?';
   const lines = ['Stundā abi paveic 1/'+T+' darba, pirmais — 1/'+a+'.',
     'Otrais stundā paveic atlikušo daļu. 1/x = 1/'+T+' − 1/'+a+' = 1/'+b+' darba stundā. Tātad vajag '+b+' h.'];
   setSteps('printer',lines);

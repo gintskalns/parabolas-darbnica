@@ -1,5 +1,5 @@
 <section class="card application-card rational-practice" id="trip-practice" aria-labelledby="practice-title" hidden>
-  <p>Autobusa noma visai grupai maksā 120 €. Šo summu skolēni sadala vienādi, un katrs vēl maksā 4 € par muzeja biļeti. Cik skolēniem jābrauc, lai katrs kopā maksātu tieši 10 €?</p>
+  <p>Autobusa noma visai grupai maksā 120 €. Skolēni šo summu sadala vienādi. Katrs vēl maksā 4 € par savu muzeja biļeti. Cik skolēniem jābrauc, lai katrs par braucienu un biļeti kopā maksātu tieši 10 €?</p>
   <template id="trip-guide">
     <details id="trip-hint">
       <summary>Špikeris</summary>
@@ -26,7 +26,7 @@
     </details>
     <details data-solution id="trip-preview">
       <summary>Aplūkot grafiku</summary>
-      <p class="lesson-prompt"><strong>Uzdevumā dots</strong>Autobuss maksā <span data-trip="bus"></span> €, biļete <span data-trip="ticket"></span> €. Katram jāmaksā tieši <span data-trip="cost"></span> €.</p>
+      <p class="lesson-prompt"><strong>Uzdevumā dots</strong><span data-trip="costs"></span> Par braucienu un biļeti kopā katram jāmaksā tieši <span data-trip="cost"></span> €.</p>
       <details>
         <summary>Kā atrisināt uzdevumu ar grafiku?</summary>
         <p>Uz y ass atrodi doto maksu vienam skolēnam. Virzies pa pārtraukto līniju līdz punktam un taisni uz leju līdz x asij. Tur nolasi skolēnu skaitu.</p>
@@ -84,7 +84,7 @@
       </details>
     </details>
     <form>
-      <label for="trip-limit">Cik skolēniem jābrauc vismaz, lai katrs maksātu ne vairāk kā 11 €?</label>
+      <label for="trip-limit">Autobusa noma visai grupai maksā 120 €. Skolēni šo summu sadala vienādi. Katrs vēl maksā 4 € par savu muzeja biļeti. Cik skolēniem vismaz jābrauc, lai katrs par braucienu un biļeti kopā maksātu ne vairāk kā 11 €?</label>
       <input id="trip-limit" type="text" inputmode="numeric" maxlength="128" autocomplete="off">
       <button type="submit" class="work-button">Pārbaudīt papildatbildi</button>
       <p id="trip-limit-feedback" role="status"></p>

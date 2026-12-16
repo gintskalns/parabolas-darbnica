@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-QfxTJdXFoIZrr7sR3L7QK7BInVSWlZIHeGgVP0CX02Q='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-s2IQdxCFFd4O4TmPbntVZfnEJ6OGqOIhj7jW0pw/upE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -1951,12 +1951,12 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <form method="dialog"><button class="coefficient-reset">Atgriezties pie vingrinājumiem</button></form>
 </dialog>
 <section class="card application-card rational-practice" id="printer-practice" aria-labelledby="practice-title" hidden>
-  <p>Pirmais printeris viens pats pasūtījumu izdrukā 6 stundās. Abi printeri kopā to pabeidz tieši 4 stundās. Cik stundās otrais printeris viens pats izdrukātu visu pasūtījumu?</p>
-  <p class="hint">Abi drukā vienmērīgi, un darbu var sadalīt.</p>
+  <p>Skolai jāizdrukā darba lapas. Pirmais printeris viens pats visas lapas izdrukā 6 stundās. Ja abi printeri sāk vienlaikus un katrs drukā savu daļu, visas lapas ir gatavas pēc 4 stundām. Cik stundās otrais printeris viens pats izdrukātu visas darba lapas?</p>
+  <p class="hint">Katrs printeris drukā nemainīgā ātrumā. Vienā stundā tie var izdrukāt atšķirīgu lapu skaitu.</p>
   <template id="printer-guide">
     <details id="printer-hint">
       <summary>Špikeris</summary>
-      <p><strong>Kā rodas vienādojums?</strong> Visu pasūtījumu apzīmējam ar 1. Ja darbu sadala vienādās daļās pa stundām, var salīdzināt, cik katrs paveic vienā stundā.</p>
+      <p><strong>Kā rodas vienādojums?</strong> Visas darba lapas kopā ir viens pasūtījums. Apzīmē to ar 1. Salīdzini, kādu daļu no visām lapām vienā stundā izdrukā pirmais printeris un kādu daļu abi kopā.</p>
       <ol class="example-steps">
         <li><strong>Pirmais printeris.</strong> Viss darbs aizņem <span data-print="firstTime"></span>. Vienā stundā tas izdrukā <span data-print="firstRate"></span> no pasūtījuma.</li>
         <li><strong>Otrais printeris.</strong> Ar x apzīmējam stundu skaitu, kas tam vajadzīgs vienam pašam. Stundā tas izdrukā 1/x no pasūtījuma.</li>
@@ -1998,7 +1998,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     </details>
     <details data-solution id="printer-preview">
       <summary>Aplūkot grafiku</summary>
-      <p class="lesson-prompt"><strong>Uzdevumā dots</strong>Pirmais viens pats drukā <span data-print="firstTime"></span>, abi kopā drukā <span data-print="bothTime"></span>. Meklē otrā printera laiku vienatnē.</p>
+      <p class="lesson-prompt"><strong>Uzdevumā dots</strong>Visu darba lapu izdrukāšanai pirmajam printerim vienam pašam vajag <span data-print="firstTime"></span>. Abiem kopā tam pašam darbam vajag <span data-print="bothTime"></span>. Uz x ass meklē laiku, kurā otrais printeris viens pats izdrukātu visas lapas.</p>
       <details>
         <summary>Kā atrisināt uzdevumu ar grafiku?</summary>
         <p>Uz y ass atrodi abu kopīgo laiku <span data-print="bothTime"></span>. Seko pārtrauktajai līnijai līdz līknei. No krustpunkta virzies uz leju līdz x asij un nolasi otrā printera laiku stundās.</p>
@@ -2064,7 +2064,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <div id="printer-rates"></div>
     </figure>
     <form id="printer-limit-form">
-      <label for="printer-limit">Pirmais printeris viens pats darbu pabeidz 6 stundās. Vai abi kopā varētu to pabeigt tieši 6 stundās, ja arī otrais visu laiku drukā ar pozitīvu ātrumu?</label>
+      <label for="printer-limit">Pirmais printeris viens pats visas lapas izdrukā 6 stundās. Iedomājies, ka tam palīdz cits, ļoti lēns printeris. Abi sāk vienlaikus, un katrs izdrukā daļu lapu. Vai abi kopā varētu izdrukāt visas lapas tieši 6 stundās?</label>
       <select id="printer-limit" required>
         <option value="">Izvēlies atbildi</option><option value="yes">Jā</option><option value="no">Nē</option>
       </select>
@@ -2076,7 +2076,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <span id="printer-save-status" role="status"></span>
 </section>
 <section class="card application-card rational-practice" id="trip-practice" aria-labelledby="practice-title" hidden>
-  <p>Autobusa noma visai grupai maksā 120 €. Šo summu skolēni sadala vienādi, un katrs vēl maksā 4 € par muzeja biļeti. Cik skolēniem jābrauc, lai katrs kopā maksātu tieši 10 €?</p>
+  <p>Autobusa noma visai grupai maksā 120 €. Skolēni šo summu sadala vienādi. Katrs vēl maksā 4 € par savu muzeja biļeti. Cik skolēniem jābrauc, lai katrs par braucienu un biļeti kopā maksātu tieši 10 €?</p>
   <template id="trip-guide">
     <details id="trip-hint">
       <summary>Špikeris</summary>
@@ -2103,7 +2103,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     </details>
     <details data-solution id="trip-preview">
       <summary>Aplūkot grafiku</summary>
-      <p class="lesson-prompt"><strong>Uzdevumā dots</strong>Autobuss maksā <span data-trip="bus"></span> €, biļete <span data-trip="ticket"></span> €. Katram jāmaksā tieši <span data-trip="cost"></span> €.</p>
+      <p class="lesson-prompt"><strong>Uzdevumā dots</strong><span data-trip="costs"></span> Par braucienu un biļeti kopā katram jāmaksā tieši <span data-trip="cost"></span> €.</p>
       <details>
         <summary>Kā atrisināt uzdevumu ar grafiku?</summary>
         <p>Uz y ass atrodi doto maksu vienam skolēnam. Virzies pa pārtraukto līniju līdz punktam un taisni uz leju līdz x asij. Tur nolasi skolēnu skaitu.</p>
@@ -2161,7 +2161,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       </details>
     </details>
     <form>
-      <label for="trip-limit">Cik skolēniem jābrauc vismaz, lai katrs maksātu ne vairāk kā 11 €?</label>
+      <label for="trip-limit">Autobusa noma visai grupai maksā 120 €. Skolēni šo summu sadala vienādi. Katrs vēl maksā 4 € par savu muzeja biļeti. Cik skolēniem vismaz jābrauc, lai katrs par braucienu un biļeti kopā maksātu ne vairāk kā 11 €?</label>
       <input id="trip-limit" type="text" inputmode="numeric" maxlength="128" autocomplete="off">
       <button type="submit" class="work-button">Pārbaudīt papildatbildi</button>
       <p id="trip-limit-feedback" role="status"></p>
@@ -9635,10 +9635,10 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     help.hidden = practiceMode !== 'practice';
     if (displayed!==row) {
       describe(row,panel,help);
-      const [a,b,c] = row;
+      const [a,b] = row;
       const task = key==='tile' ? 'Terase ir '+a+' × '+a+' m. Atrodi vienas no '+b*b+' plāksnēm malas garumu metros.' :
-        key==='printer' ? 'Pirmais strādā '+a+' h, abi kopā '+b+' h. Atrodi otrā printera laiku vienatnē (h).' :
-        'Autobuss maksā '+a+' €, biļete '+b+' €. Atrodi skolēnu skaitu, ja katrs maksā tieši '+c+' €.';
+        key==='printer' ? 'Pirmais printeris viens pats visas darba lapas izdrukā '+a+' stundās. Strādājot vienlaikus, abi printeri to pašu lapu skaitu izdrukā '+b+' stundās. Cik stundās visas šīs lapas izdrukātu otrais printeris viens pats?' :
+        panel.querySelector('p').textContent;
       const symbols = key==='tile' ? ['n ir plākšņu skaits gar vienu malu. Kvadrātā ir n rindas pa n plāksnēm.',
         'x ir plāksnes mala metros. Dalot terases malu ar n, iegūst x. Laukums x² ir kvadrātmetros.'] :
         key==='printer' ? ['x ir meklētais otrā printera laiks stundās. 1/x ir tā darba daļa stundā.',
@@ -9720,8 +9720,8 @@ function printerComparison([a,T],x) {
 }
 function describePrinter(row,panel,help) {
   const [a,T] = row, b = printerTime(row);
-  panel.querySelector('p').textContent = 'Pirmais printeris viens pats izdrukā pasūtījumu '+a+' stundās. Abi kopā to pabeidz '+T+' stundās. Cik stundās darbu paveiks otrais printeris viens pats?';
-  panel.querySelector('label[for=printer-limit]').textContent = 'Vai abi kopā varētu pabeigt darbu tieši '+a+' stundās, ja arī otrais drukā ar pozitīvu ātrumu?';
+  panel.querySelector('p').textContent = 'Skolai jāizdrukā darba lapas. Pirmais printeris viens pats visas lapas izdrukā '+a+' stundās. Ja abi printeri sāk vienlaikus un katrs drukā savu daļu, visas lapas ir gatavas pēc '+T+' stundām. Cik stundās otrais printeris viens pats izdrukātu visas darba lapas?';
+  panel.querySelector('label[for=printer-limit]').textContent = 'Pirmais printeris viens pats visas lapas izdrukā '+a+' stundās. Iedomājies, ka tam palīdz cits, ļoti lēns printeris. Abi sāk vienlaikus, un katrs izdrukā daļu lapu. Vai abi kopā varētu izdrukāt visas lapas tieši '+a+' stundās?';
   const lines = ['Stundā abi paveic 1/'+T+' darba, pirmais — 1/'+a+'.',
     'Otrais stundā paveic atlikušo daļu. 1/x = 1/'+T+' − 1/'+a+' = 1/'+b+' darba stundā. Tātad vajag '+b+' h.'];
   setSteps('printer',lines);
@@ -9889,8 +9889,10 @@ function tripPriceText([bus,ticket],count) {
 }
 function describeTrip(row,panel,help) {
   const [bus,p,c,m] = row, [n,min] = tripGroups(row);
-  panel.querySelector('p').textContent = 'Autobusa noma visai grupai maksā '+bus+' €. Šo summu skolēni sadala vienādi, un katrs vēl maksā '+p+' € par muzeja biļeti. Cik skolēniem jābrauc, lai katrs kopā maksātu tieši '+c+' €?';
-  panel.querySelector('label[for=trip-limit]').textContent = 'Autobuss maksā '+bus+' €, biļete '+p+' €. Cik skolēniem jābrauc vismaz, lai katrs maksātu ne vairāk kā '+m+' €?';
+  // Only the bus rental is split. Each student pays for one museum ticket.
+  const costs = 'Autobusa noma visai grupai maksā '+bus+' €. Skolēni šo summu sadala vienādi. Katrs vēl maksā '+p+' € par savu muzeja biļeti.';
+  panel.querySelector('p').textContent = costs+' Cik skolēniem jābrauc, lai katrs par braucienu un biļeti kopā maksātu tieši '+c+' €?';
+  panel.querySelector('label[for=trip-limit]').textContent = costs+' Cik skolēniem vismaz jābrauc, lai katrs par braucienu un biļeti kopā maksātu ne vairāk kā '+m+' €?';
   const lines = ['Atņem biļetes cenu. Viena skolēna daļa par autobusu ir\n'+c+' − '+p+' = '+(c-p)+' €.',
     'Sareizini viena skolēna daļu ar skolēnu skaitu. Kopā jāiegūst autobusa nomas maksa.\n'+(c-p)+' × x = '+bus,
     'Abas vienādojuma puses dali ar '+(c-p)+'.\nx = '+bus+' ÷ '+(c-p)+' = '+n,
@@ -9898,7 +9900,7 @@ function describeTrip(row,panel,help) {
   setSteps('trip',lines);
   // Keep the exploratory graph and its controls outside the graded answer form.
   help.replaceChildren(document.getElementById('trip-guide').content.cloneNode(true));
-  const values = {bus,ticket:p,cost:c,share:bus+' ÷ x',
+  const values = {costs,bus,ticket:p,cost:c,share:bus+' ÷ x',
     target:c+' €',five:'5 skolēni. '+tripCalculation(row,5),ten:'10 skolēni. '+tripCalculation(row,10)};
   for (const field of help.querySelectorAll('[data-trip]')) field.textContent = values[field.dataset.trip];
   setSteps('trip-worked',lines);

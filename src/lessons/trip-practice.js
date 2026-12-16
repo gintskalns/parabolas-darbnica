@@ -14,8 +14,10 @@ function tripPriceText([bus,ticket],count) {
 }
 function describeTrip(row,panel,help) {
   const [bus,p,c,m] = row, [n,min] = tripGroups(row);
-  panel.querySelector('p').textContent = 'Autobusa noma visai grupai maksā '+bus+' €. Šo summu skolēni sadala vienādi, un katrs vēl maksā '+p+' € par muzeja biļeti. Cik skolēniem jābrauc, lai katrs kopā maksātu tieši '+c+' €?';
-  panel.querySelector('label[for=trip-limit]').textContent = 'Autobuss maksā '+bus+' €, biļete '+p+' €. Cik skolēniem jābrauc vismaz, lai katrs maksātu ne vairāk kā '+m+' €?';
+  // Only the bus rental is split. Each student pays for one museum ticket.
+  const costs = 'Autobusa noma visai grupai maksā '+bus+' €. Skolēni šo summu sadala vienādi. Katrs vēl maksā '+p+' € par savu muzeja biļeti.';
+  panel.querySelector('p').textContent = costs+' Cik skolēniem jābrauc, lai katrs par braucienu un biļeti kopā maksātu tieši '+c+' €?';
+  panel.querySelector('label[for=trip-limit]').textContent = costs+' Cik skolēniem vismaz jābrauc, lai katrs par braucienu un biļeti kopā maksātu ne vairāk kā '+m+' €?';
   const lines = ['Atņem biļetes cenu. Viena skolēna daļa par autobusu ir\n'+c+' − '+p+' = '+(c-p)+' €.',
     'Sareizini viena skolēna daļu ar skolēnu skaitu. Kopā jāiegūst autobusa nomas maksa.\n'+(c-p)+' × x = '+bus,
     'Abas vienādojuma puses dali ar '+(c-p)+'.\nx = '+bus+' ÷ '+(c-p)+' = '+n,
@@ -23,7 +25,7 @@ function describeTrip(row,panel,help) {
   setSteps('trip',lines);
   // Keep the exploratory graph and its controls outside the graded answer form.
   help.replaceChildren(document.getElementById('trip-guide').content.cloneNode(true));
-  const values = {bus,ticket:p,cost:c,share:bus+' ÷ x',
+  const values = {costs,bus,ticket:p,cost:c,share:bus+' ÷ x',
     target:c+' €',five:'5 skolēni. '+tripCalculation(row,5),ten:'10 skolēni. '+tripCalculation(row,10)};
   for (const field of help.querySelectorAll('[data-trip]')) field.textContent = values[field.dataset.trip];
   setSteps('trip-worked',lines);
