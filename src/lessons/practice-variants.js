@@ -17,12 +17,18 @@ function lessonStream(key, pool) {
   lessonStreams.set(name,state);
   return {
     current:() => byId.get(state.recent.at(-1)),
-    next(random = Math.random) {
+    next(random = Math.random, rank) {
       if (state.used.length === pool.length) state.used = [];
       const available = [...byId.keys()].filter(id => !state.used.includes(id) && !state.recent.includes(id));
       // Alternate square and non-square follow-ups, with eight of each per cycle.
-      const options = key === 'tile' ? available.filter(id =>
+      let options = key === 'tile' ? available.filter(id =>
         Number.isInteger(Math.sqrt(byId.get(id)[2])) === (state.used.length%2 === 1)) : available;
+      // Rank only already eligible rows. A tie (including all zeroes) still takes one draw.
+      if (rank) {
+        const ranks = options.map(id=>rank(byId.get(id)));
+        const best = Math.max(...ranks);
+        if (best>0) options = options.filter((_,i)=>ranks[i]===best);
+      }
       const id = (key.startsWith('guess') || key==='vessels' || key==='train' || key==='box') && state.used.length === 1 && state.recent.length === 1
         ? options[0] : drawItem(options,random);
       state.used.push(id);

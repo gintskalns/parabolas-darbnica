@@ -1,6 +1,6 @@
 // Invert the shared rate model: x = first × together / (first − together).
 function printerTime([a,T]) { return a*T/(a-T); }
-function describePrinter(row,panel,help) {
+function describePrinter(row,panel,help,adaptive) {
   const [a,T] = row, b = printerTime(row);
   panel.querySelector('p').textContent = 'Pirmais printeris viens pats izdrukā pasūtījumu '+a+' stundās. Abi kopā to pabeidz '+T+' stundās. Cik stundās darbu paveiks otrais printeris viens pats?';
   panel.querySelector('label[for=printer-limit]').textContent = 'Vai abi kopā varētu pabeigt darbu tieši '+a+' stundās, ja arī otrais drukā ar pozitīvu ātrumu?';
@@ -9,7 +9,7 @@ function describePrinter(row,panel,help) {
   setSteps('printer',lines);
   help.replaceChildren(document.getElementById('printer-guide').content.cloneNode(true));
   explainPrinterRates(row,help);
-  setupPrinterPreview(row,help);
+  setupPrinterPreview(row,help,adaptive);
   help.append(lessonSection('Papilduzdevums · vai kopā vajadzēs '+a+' h?',[
     'Pirmais stundā izdrukā 1/'+a+' darba. Otrs printeris pievieno pozitīvu darba daļu.',
     'Tādēļ kopā stundā paveic vairāk nekā 1/'+a+' darba. Pasūtījums būs gatavs ātrāk nekā '+a+' stundās.'
@@ -57,7 +57,7 @@ function explainPrinterRates([first,together],help) {
   formula('graph-sum',['x',denominator],'+',[first,denominator],'=',['x + '+first,denominator]);
   formula('graph-time','y','=',[denominator,'x + '+first]);
 }
-function setupPrinterPreview(row,help) {
+function setupPrinterPreview(row,help,adaptive) {
   const [first,together] = row, answer = printerTime(row);
   const start = first===answer ? first/2 : first;
   const svg = help.querySelector('#printer-preview svg');
@@ -93,6 +93,7 @@ function setupPrinterPreview(row,help) {
     help.querySelector('#printer-total').textContent =
       'Abi kopā · y'+sign+yText+' h\n'+first+' · '+xText+' ÷ ('+xText+' + '+first+')'+sign+yText+' h'+
       (solved?'\nLai abi darbu paveiktu '+together+' stundās, otrajam vienam pašam vajag '+answer+' h.':'');
+    if (solved && svg.getClientRects().length) adaptive.helped(true);
     reveal.textContent = solved ? 'Atgriezties pie sākuma punkta' : 'Parādīt risinājumu grafikā';
   }
   // Taps and keyboard input share the same half-hour steps. Neither submits the form.

@@ -317,7 +317,7 @@ function drawRunHill(panel,[q,c],distance,solution,comparison,showChange=false) 
 }
 
 // Keep both sliders local to the preview. Neither changes the exercise or its answers.
-function setupHillPreview(help,row,refreshHint) {
+function setupHillPreview(help,row,refreshHint,adaptive) {
   const preview = help.querySelector('#hill-preview'), svg = preview.querySelector('svg');
   const distance = help.querySelector('#hill-count'), height = help.querySelector('#hill-height');
   const reveal = help.querySelector('#hill-show-solution'), compare = help.querySelector('#hill-compare');
@@ -362,7 +362,10 @@ function setupHillPreview(help,row,refreshHint) {
   distance.addEventListener('input',()=>showSolution(false));
   height.addEventListener('input',()=>{ draw(); refreshHint(); });
   reveal.addEventListener('click',()=>{
-    if (solution || confirmSolution(['hill',row,'graph'])) showSolution(!solution);
+    if (solution || confirmSolution(['hill',row,'graph'])) {
+      if (!solution) adaptive.helped(true);
+      showSolution(!solution);
+    }
     else reveal.focus({preventScroll:true});
   });
   toggle.addEventListener('click',()=>{ change=!change; draw(); });
@@ -401,7 +404,8 @@ function bindRun(key) {
   const lesson = runLessons[key], panel = document.getElementById('run-'+key);
   const fields = [...panel.querySelectorAll('[data-answer]')];
   const feedback=panel.querySelector('[data-feedback]');
-  const help = key==='hill' && newStoryControls(key,panel,panel.querySelector('form'));
+  const adaptive = key==='hill' ? bindAdaptivePractice(key,panel,feedback) : null;
+  const help = key==='hill' && newStoryControls(key,panel,panel.querySelector('form'),adaptive);
   const drawGraph = key==='pace' && bindPaceGraph(panel,panel.querySelector('[type=range]'));
   let displayed, showHillSolution, previewPace=false, hillError;
   function visibleComparison() {
@@ -432,6 +436,7 @@ function bindRun(key) {
     guide.prepend(preview);
   }
   function render(work) {
+    adaptive?.dismiss();
     const values=runValues(key,work.answer);
     fields.forEach((f,i)=>{f.value=values[i];});
     const checked=work.status!=='idle';
@@ -459,7 +464,7 @@ function bindRun(key) {
           'D+ saskaita tikai augstuma pieaugumu. D− saskaita kritumu kā pozitīvu lielumu. Δh ir augstuma izmaiņa no starta līdz finišam. To aprēķina, no kāpuma D+ atņemot kritumu D−.',
           'Slīpums procentos ir kāpums dalīts ar horizontālo attālumu vienādās mērvienībās un reizināts ar 100.']));
         guideBefore(panel.querySelector('form'),storySummary(work)+'. Posmā no 0 līdz 4 km atrodi virsotni (km, m), kāpumu, kritumu, augstuma izmaiņu no starta līdz finišam (m) un augšupceļa slīpumu (%).');
-        showHillSolution = setupHillPreview(help,row,refreshHillHint);
+        showHillSolution = setupHillPreview(help,row,refreshHillHint,adaptive);
         displayed = row;
       }
       const netHelp = panel.querySelector('#hill-net-help');
@@ -502,15 +507,18 @@ function bindRun(key) {
   }
   panel.querySelector('[data-predict]')?.addEventListener('click',predict);
   fields.forEach(field=>field.addEventListener('input',()=>{
+    adaptive?.edit();
     updateDraft({answer:JSON.stringify(fields.map(f=>f.value)),status:'idle'});
     editFeedback(feedback,()=>render(activeWork()));
   }));
   panel.querySelector('form').addEventListener('submit',event=>{
     event.preventDefault();
     if (key==='pace' && !activeWork().predicted && !previewPace) {predict();return;}
-    const result = assessRun(key,fields.map(f=>f.value),undefined,activeWork().variantV1);
+    const work = activeWork();
+    const result = assessRun(key,fields.map(f=>f.value),undefined,work.variantV1);
     updateDraft({status:result.status,checkedHint:result.hint ?? ''});
     render(activeWork());
+    adaptive?.checked(work,result);
   });
   return {...lesson,key,panel,input:fields[0],render,set:[[key]],solved:new Set()};
 }

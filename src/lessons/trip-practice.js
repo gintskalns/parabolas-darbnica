@@ -144,10 +144,11 @@ function showTripLimit(answer,checked,row) {
   if (!checked) { renderAnswerFeedback(feedback,'idle'); return; }
   const result = assessTripLimit(answer,row);
   renderAnswerFeedback(feedback,result.status,practiceMode==='answer' && result.status==='incorrect'?'':result.hint);
-  if (result.status !== 'correct' || practiceMode !== 'practice') return;
+  if (result.status !== 'correct' || practiceMode !== 'practice') return result;
   const [bus,p] = row, min = tripGroups(row)[1];
   const price = n=>bus+'/'+n+' + '+p+' ≈ '+(bus/n+p).toFixed(2).replace('.',',')+' €';
   feedback.append(' ',price(min-1)+' vēl neder, bet '+price(min)+' jau der.');
+  return result;
 }
 const tripSeries = bindRationalPractice({
   key:'trip', title:'Cik skolēniem jābrauc ekskursijā?', inputId:'trip-size',

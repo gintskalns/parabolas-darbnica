@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-joKOimTVK902qF5pjDi+1Ied9885nFf8MCZF+IpqFq4='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-7loRhTx7EAyTZZvG0SkvRm6uva4gxfDUnvp/ZOEkx0U='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -286,6 +286,11 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 .practice-select { position: relative; }
 .own-practice .practice-picker > :not(#return-to-set) { display:none; }
 #history-choice { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.step-offer { margin:12px 0; padding:12px 14px; background:var(--surface-tinted); border-inline-start:4px solid var(--accent-text); border-radius:var(--radius-control); overflow-wrap:anywhere; }
+.step-offer strong { display:block; margin-bottom:6px; color:var(--accent-text); }
+.step-offer .work-button { margin:4px 8px 4px 0; min-height:44px; max-width:100%; white-space:normal; }
+.step-offer .work-button:first-of-type { background:var(--accent-text); color:var(--surface); }
+.step-offer p { margin:0; }
 .practice-picker button, .work-button { padding: 6px 12px; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--surface-tinted); color: var(--accent-text); font: inherit; font-weight: 650; cursor: pointer; }
 .notebook { margin-top: 16px; }
 .notebook a { color:var(--accent-text); }
@@ -4684,12 +4689,18 @@ function lessonStream(key, pool) {
   lessonStreams.set(name,state);
   return {
     current:() => byId.get(state.recent.at(-1)),
-    next(random = Math.random) {
+    next(random = Math.random, rank) {
       if (state.used.length === pool.length) state.used = [];
       const available = [...byId.keys()].filter(id => !state.used.includes(id) && !state.recent.includes(id));
       // Alternate square and non-square follow-ups, with eight of each per cycle.
-      const options = key === 'tile' ? available.filter(id =>
+      let options = key === 'tile' ? available.filter(id =>
         Number.isInteger(Math.sqrt(byId.get(id)[2])) === (state.used.length%2 === 1)) : available;
+      // Rank only already eligible rows. A tie (including all zeroes) still takes one draw.
+      if (rank) {
+        const ranks = options.map(id=>rank(byId.get(id)));
+        const best = Math.max(...ranks);
+        if (best>0) options = options.filter((_,i)=>ranks[i]===best);
+      }
       const id = (key.startsWith('guess') || key==='vessels' || key==='train' || key==='box') && state.used.length === 1 && state.recent.length === 1
         ? options[0] : drawItem(options,random);
       state.used.push(id);
@@ -8804,6 +8815,7 @@ const learningStore = (() => {
   return {
     end, erase, warn, browserRecords, writeAttempt, exclusive,
     get revoked() { return revoked; },
+    get available() { return !ended && !revoked && !retiring && !notice && !this.incomplete; },
     get retiring() { return retiring; },
     get deletedElsewhere() {
       if (!revoked) return false;
@@ -9787,6 +9799,219 @@ function switchPracticeSeries(family) {
     selectPracticeExercise();
   }
 }
+// The grader owns correctness. These codes only guide the next draw, never the grade.
+function adaptiveOutcome(key,row,result,answer) {
+  if (result.status==='correct') return 'correct';
+  if (result.status!=='incorrect') return null;
+  if (key==='hill') {
+    // assessRun reports the first error. Field 6 can fail after a correct Δh.
+    if (result.wrong===5) return 'correct';
+    return result.wrong===4 ? 'incorrect' : null;
+  }
+  const [a,b] = row;
+  const alternative = key==='printer' ? a-b : tripGroups(row)[1]-1;
+  return practiceNumberEquals(parsePracticeNumber(answer),parseDecimal(String(alternative)))
+    ? 'alternative' : 'incorrect';
+}
+
+function adaptiveRank(key,row,outcome,opening=false) {
+  if (key==='printer') {
+    const [a,T] = row, x = printerTime(row);
+    const simple = (a,x)=>2*x===a || x===a || x===2*a;
+    return candidate=>{
+      const [b,t] = candidate, y = printerTime(candidate);
+      if (a*t===b*T || x===y) return 0;
+      if (outcome==='correct' && simple(a,x) && !simple(b,y)) return 2;
+      if (outcome==='alternative' && b<=2*t) return 2;
+      return 1;
+    };
+  }
+  if (key==='trip') {
+    const kind = ([bus,ticket,,cap])=>{
+      const d = cap-ticket, r = bus%d;
+      return r===0 ? 'exact' : 2*r<d ? 'small' : 'large';
+    };
+    const previous = kind(row), count = tripGroups(row)[1];
+    const target = outcome==='correct' ? (previous==='small'?'exact':'small') :
+      outcome==='alternative' && previous==='small' ? 'large' : null;
+    return candidate=>{
+      const next = kind(candidate);
+      if (next===previous || tripGroups(candidate)[1]===count) return 0;
+      const differentGap = candidate[3]-candidate[2]!==row[3]-row[2];
+      return 1 + (next===target ? 2 : 0) + Number(differentGap);
+    };
+  }
+  const net = hillResults(row)[4];
+  return candidate=>{
+    const change = hillResults(candidate)[4];
+    if (!net) return opening && change<0 ? 2 : Number(change!==0);
+    if (net*change>=0) return 0;
+    return Math.abs(change)!==Math.abs(net) ? 2 : 1;
+  };
+}
+
+function newAdaptiveSession(key,row) {
+  return {current:JSON.stringify(row),history:[],offered:false,step:'fresh',latest:null,
+    phase:key==='hill' && row[0]===2 && row[1]===20 ? 'opening' : 'ordinary'};
+}
+
+function validAdaptiveSession(state,pool) {
+  const valid = id=>pool.some(row=>JSON.stringify(row)===id);
+  if (!state || !valid(state.current) || typeof state.offered!=='boolean' ||
+      !['fresh','blocked','counted'].includes(state.step) ||
+      !['ordinary','opening','lower','followup'].includes(state.phase) ||
+      ![null,'correct','incorrect','alternative'].includes(state.latest) ||
+      !Array.isArray(state.history) || state.history.length>4 ||
+      !state.history.every(item=>item && valid(item.id) && typeof item.correct==='boolean') ||
+      new Set(state.history.map(item=>item.id)).size!==state.history.length) return false;
+  return state.step==='counted' ? state.history.at(-1)?.id===state.current : state.latest===null;
+}
+
+function observeAdaptiveStep(state,outcome) {
+  state.latest = state.step==='blocked' ? null : outcome;
+  if (!outcome || state.step!=='fresh') return false;
+  if (state.history.some(item=>item.id===state.current)) {
+    state.step = 'blocked';
+    state.latest = null;
+    return false;
+  }
+  state.step = 'counted';
+  const correct = outcome==='correct';
+  state.history = [...state.history.slice(-3),{id:state.current,correct}];
+  if (state.offered || correct || state.history.length<4 || state.history.filter(item=>!item.correct).length<3) return false;
+  state.offered = true;
+  return true;
+}
+
+function nextAdaptiveRow(stream,key,state,enabled,random=Math.random) {
+  const row = stream.current();
+  const paired = enabled && state.step==='counted' && state.latest && state.phase!=='followup' &&
+    state.current===JSON.stringify(row);
+  const opening = state.phase==='opening';
+  const result = stream.next(random,paired ? adaptiveRank(key,row,state.latest,opening) : undefined);
+  // One follow-up, except for the initial symmetric, lower, higher hill sequence.
+  state.phase = !paired ? 'ordinary' : opening && key==='hill' && hillResults(result)[4]<0 ? 'lower' : 'followup';
+  state.current = JSON.stringify(result);
+  state.step = 'fresh';
+  state.latest = null;
+  return result;
+}
+
+function firstPracticeStep(key,row) {
+  const [a,b,,cap] = row;
+  if (key==='printer') return 'Abi kopā stundā paveic 1/'+b+' darba. Pirmais viens pats stundā paveic 1/'+a+' darba. Cik lielu darba daļu stundā paveic otrais?';
+  if (key==='trip') return 'No '+cap+' € par biļeti jāsamaksā '+b+' €. Cik no katra skolēna maksājuma paliek autobusam?';
+  const finish = 300+hillResults(row)[4];
+  return 'Finišs ir '+exampleNumber(finish)+' m augstumā, starts ir 300 m augstumā. No finiša augstuma atņem starta augstumu. Vai iegūsi pozitīvu skaitli, negatīvu skaitli vai nulli?';
+}
+
+// Separate from saved attempts and the long-term progress pilots. Only the current
+// lesson tab sees these four first verdicts and the one-use offer latch.
+function bindAdaptivePractice(key,panel,feedback) {
+  const name = learningPrefix+'adaptive.v1.'+key;
+  const pool = storyPools[key];
+  let offer;
+  function dismiss() {
+    offer?.remove();
+    offer = null;
+  }
+  function load(stream) {
+    const raw = learningStore.getItem(name);
+    if (!learningStore.available) return null;
+    if (raw===null) return newAdaptiveSession(key,stream.current());
+    const state = parseStored(raw,2048);
+    return validAdaptiveSession(state,pool) && state.current===JSON.stringify(stream.current()) ? state : null;
+  }
+  function save(state) {
+    try { learningStore.setItem(name,JSON.stringify(state)); }
+    catch { learningStore.warn(); return false; }
+    return true;
+  }
+  function current(work,state) {
+    return state && work.kind==='draft' && !work.savedTime && !work.savedMode &&
+      storyKey(work)===key && JSON.stringify(storyData(work))===state.current;
+  }
+  function show(row) {
+    offer = document.createElement('div');
+    offer.className = 'step-offer';
+    offer.id = key+'-offer';
+    const prompt = document.createElement('strong');
+    prompt.textContent = 'Pamēģinām pa vienam solim?';
+    const first = document.createElement('button'), skip = document.createElement('button');
+    for (const button of [first,skip]) {
+      button.type = 'button';
+      button.className = 'work-button';
+    }
+    first.textContent = 'Rādīt pirmo soli';
+    skip.textContent = 'Turpināt patstāvīgi';
+    const field = key==='hill' ? panel.querySelectorAll('[data-answer]')[4] :
+      panel.querySelector(key==='trip'?'#trip-limit':'#printer-hours');
+    skip.addEventListener('click',()=>{ dismiss(); field.focus({preventScroll:true}); });
+    first.addEventListener('click',()=>{
+      const step = document.createElement('p');
+      step.textContent = firstPracticeStep(key,row);
+      step.tabIndex = -1;
+      offer.replaceChildren(step);
+      step.focus({preventScroll:true});
+    });
+    offer.append(prompt,first,skip);
+    offer.setAttribute('aria-live','polite');
+    feedback.after(offer);
+  }
+  function checked(work,result,answer) {
+    dismiss();
+    const state = load(lessonStream(key,pool));
+    if (!current(work,state)) return;
+    const outcome = adaptiveOutcome(key,storyData(work),result,answer);
+    if (practiceMode!=='practice') {
+      if (outcome) state.step = 'blocked';
+      state.latest = null;
+      save(state);
+      return;
+    }
+    const invite = observeAdaptiveStep(state,outcome);
+    if (save(state) && invite) show(storyData(work));
+  }
+  function edit() {
+    dismiss();
+    const state = load(lessonStream(key,pool));
+    if (!current(activeWork(),state) || !state.latest) return;
+    state.latest = null;
+    save(state);
+  }
+  function helped(revealed=false) {
+    const state = load(lessonStream(key,pool));
+    if (practiceMode!=='practice' || !current(activeWork(),state)) return;
+    if (revealed || state.step==='fresh') {
+      state.step = 'blocked';
+      state.latest = null;
+      save(state);
+      dismiss();
+    }
+  }
+  function next() {
+    dismiss();
+    const stream = lessonStream(key,pool);
+    const state = load(stream);
+    if (!state) return stream.next();
+    const enabled = practiceMode==='practice' && current(activeWork(),state);
+    const row = nextAdaptiveRow(stream,key,state,enabled);
+    save(state);
+    return row;
+  }
+
+  // Only actual disclosures count. Opening a graph, moving its point or cancelling
+  // a confirmation never submits an answer. The trip's first question is separate.
+  const relevant = key==='trip' ? '#trip-limit-help, #trip-limit-help details, #trip-zoom, #trip-help > details[data-solution]:not(#trip-preview)' :
+    '#'+key+'-hint, #'+key+'-hint details, #'+key+'-help [data-evidence], #printer-graph-formula';
+  new MutationObserver(changes=>{
+    for (const {target} of changes) {
+      if (target.open && target.isConnected && target.matches(relevant) && target.getClientRects().length)
+        helped(target.hasAttribute('data-solution') || target.id==='trip-zoom');
+    }
+  }).observe(panel,{subtree:true,attributes:true,attributeFilter:['open']});
+  return {checked,edit,dismiss,helped,next};
+}
 // Each tuple is also the immutable notebook payload. Missing data means the legacy starter.
 const storyPools = {
   // [bus, ticket, exact price, cap]
@@ -9819,14 +10044,14 @@ function storySummary(work) {
   if (work.printer) return 'Pirmais '+a+' h, kopā '+b+' h';
   return 'h(x) = 300 + '+2*a*b+'x − '+b+'x²';
 }
-function newStoryControls(key,panel,anchor) {
+function newStoryControls(key,panel,anchor,adaptive) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'work-button';
   button.id = key+'-new';
   button.textContent = 'Jauns uzdevums';
   button.addEventListener('click',()=>{
-    const row = lessonStream(key,storyPools[key]).next();
+    const row = adaptive ? adaptive.next() : lessonStream(key,storyPools[key]).next();
     series.solved.clear();
     startExercise([key,...row]);
     series.input.focus();
@@ -9841,6 +10066,7 @@ function newStoryControls(key,panel,anchor) {
   retry.addEventListener('click',()=>{
     // Editing an existing attempt must not consume a new variant or clear a field.
     const work = activeWork();
+    adaptive?.edit();
     if (work.status!=='idle') {
       updateDraft({status:'idle'});
       series.render(activeWork());
@@ -9864,13 +10090,15 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
   const limit = part('limit'), numericLimit = limit instanceof HTMLInputElement;
   const blankLimit = !limit ? {} : numericLimit ? {limitAnswer:'',limitChecked:false} : {limitAnswer:''};
 
-  const help = newStoryControls(key,panel,input.form);
+  const adaptive = key==='tile' ? null : bindAdaptivePractice(key,panel,part(key==='trip'?'limit-feedback':'feedback'));
+  const help = newStoryControls(key,panel,input.form,adaptive);
   let displayed;
   function render(work,submitted) {
+    adaptive?.dismiss();
     const row = storyData(work);
     help.hidden = practiceMode !== 'practice';
     if (displayed!==row) {
-      describe(row,panel,help);
+      describe(row,panel,help,adaptive);
       const [a,b,c] = row;
       const task = key==='tile' ? 'Terase ir '+a+' × '+a+' m. Atrodi vienas no '+b*b+' plāksnēm malas garumu metros.' :
         key==='printer' ? 'Pirmais strādā '+a+' h, abi kopā '+b+' h. Atrodi otrā printera laiku vienatnē (h).' :
@@ -9916,12 +10144,14 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     if (result.status === 'correct') draw(row);
   }
   input.addEventListener('input', () => {
+    adaptive?.edit();
     updateDraft({answer:input.value,status:'idle',...blankLimit});
     editFeedback(part('feedback'),()=>render(activeWork()));
   });
   input.form.addEventListener('submit', event => {
     event.preventDefault();
-    const result = assess(input.value,storyData(activeWork()));
+    const work = activeWork();
+    const result = assess(input.value,storyData(work));
     const changes = {answer:input.value,status:result.status,checkedHint:result.hint ?? ''};
     if (key==='tile') {
       const shown = practiceMode==='practice' && result.status==='incorrect' && result.hint;
@@ -9929,6 +10159,7 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     }
     updateDraft(changes);
     render(activeWork(),result);
+    if (key==='printer') adaptive.checked(work,result,input.value);
     learningAnalytics?.action('check-answer');
   });
   limit?.addEventListener('invalid', event=>{
@@ -9937,19 +10168,22 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     limit.focus();
   });
   limit?.addEventListener('input', () => {
+    if (key==='trip') adaptive.edit();
     updateDraft(numericLimit ? {limitAnswer:limit.value,limitChecked:false} : blankLimit);
     editFeedback(part('limit-feedback'),()=>showLimit('',false));
   });
   limit?.form.addEventListener('submit', event => {
     event.preventDefault();
+    const work = activeWork();
     updateDraft({limitAnswer:limit.value,...(numericLimit ? {limitChecked:true} : {})});
-    showLimit(limit.value,true,storyData(activeWork()));
+    const result = showLimit(limit.value,true,storyData(work));
+    if (key==='trip') adaptive.checked(work,result,limit.value);
   });
   return {key,title,panel,input,render,set:[[key]],solved:new Set()};
 }
 // Invert the shared rate model: x = first × together / (first − together).
 function printerTime([a,T]) { return a*T/(a-T); }
-function describePrinter(row,panel,help) {
+function describePrinter(row,panel,help,adaptive) {
   const [a,T] = row, b = printerTime(row);
   panel.querySelector('p').textContent = 'Pirmais printeris viens pats izdrukā pasūtījumu '+a+' stundās. Abi kopā to pabeidz '+T+' stundās. Cik stundās darbu paveiks otrais printeris viens pats?';
   panel.querySelector('label[for=printer-limit]').textContent = 'Vai abi kopā varētu pabeigt darbu tieši '+a+' stundās, ja arī otrais drukā ar pozitīvu ātrumu?';
@@ -9958,7 +10192,7 @@ function describePrinter(row,panel,help) {
   setSteps('printer',lines);
   help.replaceChildren(document.getElementById('printer-guide').content.cloneNode(true));
   explainPrinterRates(row,help);
-  setupPrinterPreview(row,help);
+  setupPrinterPreview(row,help,adaptive);
   help.append(lessonSection('Papilduzdevums · vai kopā vajadzēs '+a+' h?',[
     'Pirmais stundā izdrukā 1/'+a+' darba. Otrs printeris pievieno pozitīvu darba daļu.',
     'Tādēļ kopā stundā paveic vairāk nekā 1/'+a+' darba. Pasūtījums būs gatavs ātrāk nekā '+a+' stundās.'
@@ -10006,7 +10240,7 @@ function explainPrinterRates([first,together],help) {
   formula('graph-sum',['x',denominator],'+',[first,denominator],'=',['x + '+first,denominator]);
   formula('graph-time','y','=',[denominator,'x + '+first]);
 }
-function setupPrinterPreview(row,help) {
+function setupPrinterPreview(row,help,adaptive) {
   const [first,together] = row, answer = printerTime(row);
   const start = first===answer ? first/2 : first;
   const svg = help.querySelector('#printer-preview svg');
@@ -10042,6 +10276,7 @@ function setupPrinterPreview(row,help) {
     help.querySelector('#printer-total').textContent =
       'Abi kopā · y'+sign+yText+' h\n'+first+' · '+xText+' ÷ ('+xText+' + '+first+')'+sign+yText+' h'+
       (solved?'\nLai abi darbu paveiktu '+together+' stundās, otrajam vienam pašam vajag '+answer+' h.':'');
+    if (solved && svg.getClientRects().length) adaptive.helped(true);
     reveal.textContent = solved ? 'Atgriezties pie sākuma punkta' : 'Parādīt risinājumu grafikā';
   }
   // Taps and keyboard input share the same half-hour steps. Neither submits the form.
@@ -10247,10 +10482,11 @@ function showTripLimit(answer,checked,row) {
   if (!checked) { renderAnswerFeedback(feedback,'idle'); return; }
   const result = assessTripLimit(answer,row);
   renderAnswerFeedback(feedback,result.status,practiceMode==='answer' && result.status==='incorrect'?'':result.hint);
-  if (result.status !== 'correct' || practiceMode !== 'practice') return;
+  if (result.status !== 'correct' || practiceMode !== 'practice') return result;
   const [bus,p] = row, min = tripGroups(row)[1];
   const price = n=>bus+'/'+n+' + '+p+' ≈ '+(bus/n+p).toFixed(2).replace('.',',')+' €';
   feedback.append(' ',price(min-1)+' vēl neder, bet '+price(min)+' jau der.');
+  return result;
 }
 const tripSeries = bindRationalPractice({
   key:'trip', title:'Cik skolēniem jābrauc ekskursijā?', inputId:'trip-size',
@@ -10931,7 +11167,7 @@ function drawRunHill(panel,[q,c],distance,solution,comparison,showChange=false) 
 }
 
 // Keep both sliders local to the preview. Neither changes the exercise or its answers.
-function setupHillPreview(help,row,refreshHint) {
+function setupHillPreview(help,row,refreshHint,adaptive) {
   const preview = help.querySelector('#hill-preview'), svg = preview.querySelector('svg');
   const distance = help.querySelector('#hill-count'), height = help.querySelector('#hill-height');
   const reveal = help.querySelector('#hill-show-solution'), compare = help.querySelector('#hill-compare');
@@ -10976,7 +11212,10 @@ function setupHillPreview(help,row,refreshHint) {
   distance.addEventListener('input',()=>showSolution(false));
   height.addEventListener('input',()=>{ draw(); refreshHint(); });
   reveal.addEventListener('click',()=>{
-    if (solution || confirmSolution(['hill',row,'graph'])) showSolution(!solution);
+    if (solution || confirmSolution(['hill',row,'graph'])) {
+      if (!solution) adaptive.helped(true);
+      showSolution(!solution);
+    }
     else reveal.focus({preventScroll:true});
   });
   toggle.addEventListener('click',()=>{ change=!change; draw(); });
@@ -11015,7 +11254,8 @@ function bindRun(key) {
   const lesson = runLessons[key], panel = document.getElementById('run-'+key);
   const fields = [...panel.querySelectorAll('[data-answer]')];
   const feedback=panel.querySelector('[data-feedback]');
-  const help = key==='hill' && newStoryControls(key,panel,panel.querySelector('form'));
+  const adaptive = key==='hill' ? bindAdaptivePractice(key,panel,feedback) : null;
+  const help = key==='hill' && newStoryControls(key,panel,panel.querySelector('form'),adaptive);
   const drawGraph = key==='pace' && bindPaceGraph(panel,panel.querySelector('[type=range]'));
   let displayed, showHillSolution, previewPace=false, hillError;
   function visibleComparison() {
@@ -11046,6 +11286,7 @@ function bindRun(key) {
     guide.prepend(preview);
   }
   function render(work) {
+    adaptive?.dismiss();
     const values=runValues(key,work.answer);
     fields.forEach((f,i)=>{f.value=values[i];});
     const checked=work.status!=='idle';
@@ -11073,7 +11314,7 @@ function bindRun(key) {
           'D+ saskaita tikai augstuma pieaugumu. D− saskaita kritumu kā pozitīvu lielumu. Δh ir augstuma izmaiņa no starta līdz finišam. To aprēķina, no kāpuma D+ atņemot kritumu D−.',
           'Slīpums procentos ir kāpums dalīts ar horizontālo attālumu vienādās mērvienībās un reizināts ar 100.']));
         guideBefore(panel.querySelector('form'),storySummary(work)+'. Posmā no 0 līdz 4 km atrodi virsotni (km, m), kāpumu, kritumu, augstuma izmaiņu no starta līdz finišam (m) un augšupceļa slīpumu (%).');
-        showHillSolution = setupHillPreview(help,row,refreshHillHint);
+        showHillSolution = setupHillPreview(help,row,refreshHillHint,adaptive);
         displayed = row;
       }
       const netHelp = panel.querySelector('#hill-net-help');
@@ -11116,15 +11357,18 @@ function bindRun(key) {
   }
   panel.querySelector('[data-predict]')?.addEventListener('click',predict);
   fields.forEach(field=>field.addEventListener('input',()=>{
+    adaptive?.edit();
     updateDraft({answer:JSON.stringify(fields.map(f=>f.value)),status:'idle'});
     editFeedback(feedback,()=>render(activeWork()));
   }));
   panel.querySelector('form').addEventListener('submit',event=>{
     event.preventDefault();
     if (key==='pace' && !activeWork().predicted && !previewPace) {predict();return;}
-    const result = assessRun(key,fields.map(f=>f.value),undefined,activeWork().variantV1);
+    const work = activeWork();
+    const result = assessRun(key,fields.map(f=>f.value),undefined,work.variantV1);
     updateDraft({status:result.status,checkedHint:result.hint ?? ''});
     render(activeWork());
+    adaptive?.checked(work,result);
   });
   return {...lesson,key,panel,input:fields[0],render,set:[[key]],solved:new Set()};
 }

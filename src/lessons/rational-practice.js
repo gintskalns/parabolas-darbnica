@@ -30,14 +30,14 @@ function storySummary(work) {
   if (work.printer) return 'Pirmais '+a+' h, kopā '+b+' h';
   return 'h(x) = 300 + '+2*a*b+'x − '+b+'x²';
 }
-function newStoryControls(key,panel,anchor) {
+function newStoryControls(key,panel,anchor,adaptive) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'work-button';
   button.id = key+'-new';
   button.textContent = 'Jauns uzdevums';
   button.addEventListener('click',()=>{
-    const row = lessonStream(key,storyPools[key]).next();
+    const row = adaptive ? adaptive.next() : lessonStream(key,storyPools[key]).next();
     series.solved.clear();
     startExercise([key,...row]);
     series.input.focus();
@@ -52,6 +52,7 @@ function newStoryControls(key,panel,anchor) {
   retry.addEventListener('click',()=>{
     // Editing an existing attempt must not consume a new variant or clear a field.
     const work = activeWork();
+    adaptive?.edit();
     if (work.status!=='idle') {
       updateDraft({status:'idle'});
       series.render(activeWork());
@@ -75,13 +76,15 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
   const limit = part('limit'), numericLimit = limit instanceof HTMLInputElement;
   const blankLimit = !limit ? {} : numericLimit ? {limitAnswer:'',limitChecked:false} : {limitAnswer:''};
 
-  const help = newStoryControls(key,panel,input.form);
+  const adaptive = key==='tile' ? null : bindAdaptivePractice(key,panel,part(key==='trip'?'limit-feedback':'feedback'));
+  const help = newStoryControls(key,panel,input.form,adaptive);
   let displayed;
   function render(work,submitted) {
+    adaptive?.dismiss();
     const row = storyData(work);
     help.hidden = practiceMode !== 'practice';
     if (displayed!==row) {
-      describe(row,panel,help);
+      describe(row,panel,help,adaptive);
       const [a,b,c] = row;
       const task = key==='tile' ? 'Terase ir '+a+' × '+a+' m. Atrodi vienas no '+b*b+' plāksnēm malas garumu metros.' :
         key==='printer' ? 'Pirmais strādā '+a+' h, abi kopā '+b+' h. Atrodi otrā printera laiku vienatnē (h).' :
@@ -127,12 +130,14 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     if (result.status === 'correct') draw(row);
   }
   input.addEventListener('input', () => {
+    adaptive?.edit();
     updateDraft({answer:input.value,status:'idle',...blankLimit});
     editFeedback(part('feedback'),()=>render(activeWork()));
   });
   input.form.addEventListener('submit', event => {
     event.preventDefault();
-    const result = assess(input.value,storyData(activeWork()));
+    const work = activeWork();
+    const result = assess(input.value,storyData(work));
     const changes = {answer:input.value,status:result.status,checkedHint:result.hint ?? ''};
     if (key==='tile') {
       const shown = practiceMode==='practice' && result.status==='incorrect' && result.hint;
@@ -140,6 +145,7 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     }
     updateDraft(changes);
     render(activeWork(),result);
+    if (key==='printer') adaptive.checked(work,result,input.value);
     learningAnalytics?.action('check-answer');
   });
   limit?.addEventListener('invalid', event=>{
@@ -148,13 +154,16 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
     limit.focus();
   });
   limit?.addEventListener('input', () => {
+    if (key==='trip') adaptive.edit();
     updateDraft(numericLimit ? {limitAnswer:limit.value,limitChecked:false} : blankLimit);
     editFeedback(part('limit-feedback'),()=>showLimit('',false));
   });
   limit?.form.addEventListener('submit', event => {
     event.preventDefault();
+    const work = activeWork();
     updateDraft({limitAnswer:limit.value,...(numericLimit ? {limitChecked:true} : {})});
-    showLimit(limit.value,true,storyData(activeWork()));
+    const result = showLimit(limit.value,true,storyData(work));
+    if (key==='trip') adaptive.checked(work,result,limit.value);
   });
   return {key,title,panel,input,render,set:[[key]],solved:new Set()};
 }
