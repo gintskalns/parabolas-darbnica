@@ -46,7 +46,12 @@
     </details>
     <details data-solution id="printer-preview">
       <summary>Aplūkot grafiku</summary>
-      <p>Uz x ass nolasi, cik stundās pasūtījumu izdrukātu otrais printeris viens pats. Uz y ass nolasi, cik stundās to paveiktu abi kopā.</p>
+      <p class="lesson-prompt"><strong>Uzdevumā dots</strong>Pirmais viens pats drukā <span data-print="firstTime"></span>, abi kopā drukā <span data-print="bothTime"></span>. Meklē otrā printera laiku vienatnē.</p>
+      <details>
+        <summary>Kā atrisināt uzdevumu ar grafiku?</summary>
+        <p>Uz y ass atrodi abu kopīgo laiku <span data-print="bothTime"></span>. Seko pārtrauktajai līnijai līdz līknei. No krustpunkta virzies uz leju līdz x asij un nolasi otrā printera laiku stundās.</p>
+        <p>Ar slīdni maini tikai otrā printera laiku. Pārbaudi, vai stundā paveikto darba daļu summa dod uzdevumā norādīto kopīgo ātrumu.</p>
+      </details>
       <details id="printer-graph-formula">
         <summary>Kā iegūst grafika formulu?</summary>
         <p>Ja abu kopīgais darba laiks ir y stundas, tad stundā abi paveic 1/y darba. Saskaiti abu printeru stundā paveiktās daļas.</p>
@@ -67,6 +72,7 @@
         </svg>
       </figure>
       <p id="printer-preview-tip">Izvēlies punktu grafikā vai pārvieto slīdni pa pusstundai. Kur līkne šķērso pārtraukto līniju?</p>
+      <p><strong>Tavs pašreizējais izpētes variants</strong></p>
       <label for="printer-count">Otrais printeris viens pats <strong id="printer-count-label"></strong></label>
       <input id="printer-count" type="range" min="0.5" step="0.5" autocomplete="off" aria-describedby="printer-total">
       <div id="printer-total" aria-live="polite" aria-atomic="true"></div>

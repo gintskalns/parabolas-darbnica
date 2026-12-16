@@ -26,6 +26,12 @@
     </details>
     <details data-solution id="trip-preview">
       <summary>Aplūkot grafiku</summary>
+      <p class="lesson-prompt"><strong>Uzdevumā dots</strong>Autobuss maksā <span data-trip="bus"></span> €, biļete <span data-trip="ticket"></span> €. Katram jāmaksā tieši <span data-trip="cost"></span> €.</p>
+      <details>
+        <summary>Kā atrisināt uzdevumu ar grafiku?</summary>
+        <p>Uz y ass atrodi doto maksu vienam skolēnam. Virzies pa pārtraukto līniju līdz punktam un taisni uz leju līdz x asij. Tur nolasi skolēnu skaitu.</p>
+        <p>Ar slīdni izmēģini dažādus grupas lielumus. Pārbaudi, vai noma, dalīta ar skolēnu skaitu, kopā ar biļeti dod prasīto cenu.</p>
+      </details>
       <p>Katrs punkts rāda, cik maksā viens skolēns, ja grupā ir x skolēni. Skolēnu skaits ir vesels skaitlis, tāpēc punktus nesavienojam.</p>
       <figure>
         <figcaption><span class="trip-line-key" aria-hidden="true"></span> Pārtrauktā līnija rāda prasīto cenu <strong data-trip="target"></strong>.</figcaption>
@@ -39,7 +45,7 @@
       </figure>
       <label class="fit-choice"><input type="checkbox" id="trip-full" autocomplete="off"> Rādīt arī grupas ar 1–9 skolēniem</label>
       <p id="trip-preview-tip">Izvēlies punktu vai pārvieto slīdni. Kurš punkts atrodas uz pārtrauktās līnijas?</p>
-      <label for="trip-count">Skolēnu skaits <strong id="trip-count-label"></strong></label>
+      <label for="trip-count">Izpēte · skolēnu skaits <strong id="trip-count-label"></strong></label>
       <input id="trip-count" type="range" min="10" max="30" step="1" value="10" autocomplete="off" aria-describedby="trip-price">
       <div id="trip-price" aria-live="polite" aria-atomic="true"></div>
       <button type="button" class="work-button" id="trip-show-solution">Parādīt risinājumu grafikā</button>
@@ -71,12 +77,18 @@
       <p>Tagad meklē mazāko grupu, kurai pietiek ar norādīto naudu. Katrs drīkst maksāt arī mazāk. Atņem biļetes cenu no atļautās summas un aprēķini, cik skolēnu vajag, lai segtu visu autobusa nomu.</p>
       <p>Ja dalījums nav vesels skaitlis, noapaļo uz augšu. Ar vienu skolēnu mazāk naudas autobusam nepietiktu.</p>
       <details data-solution><summary>Papilduzdevuma aprēķins</summary><ol id="trip-limit-steps" class="example-steps"></ol></details>
-      <details>
+      <details data-solution>
         <summary>Salīdzini divus budžetus</summary>
-        <p>Ja autobuss maksā 120 €, biļete 4 € un katrs var maksāt līdz 11 €, salīdzini 17 un 18 skolēnu grupas. Pirmajā katram jāmaksā aptuveni 11,06 €, otrajā aptuveni 10,67 €. Tāpēc vajag vismaz 18 skolēnus.</p>
-        <p>Ja autobuss maksā 150 €, biļete 3 € un katrs var maksāt līdz 10 €, autobusam paliek 7 € no katra. Ar 21 skolēnu nepietiek, jo 21 × 7 = 147 €. Ar 22 pietiek, jo 22 × 7 = 154 €.</p>
+        <p>Citā ekskursijā autobuss maksā 240 € un biļete 2 €. Ja katram ir 8 €, autobusam paliek 6 €. Vajag vismaz 40 skolēnus, jo 39 × 6 &lt; 240 un 40 × 6 = 240.</p>
+        <p>Ja katram ir 9 €, autobusam paliek 7 €. Tagad pietiek ar 35 skolēniem, jo 34 × 7 = 238 un 35 × 7 = 245. Kā mainījās mazākā derīgā grupa?</p>
       </details>
     </details>
+    <form>
+      <label for="trip-limit">Cik skolēniem jābrauc vismaz, lai katrs maksātu ne vairāk kā 11 €?</label>
+      <input id="trip-limit" type="text" inputmode="numeric" maxlength="128" autocomplete="off">
+      <button type="submit" class="work-button">Pārbaudīt papildatbildi</button>
+      <p id="trip-limit-feedback" role="status"></p>
+    </form>
     <figure>
       <p class="formula" id="trip-equation"></p>
       <svg viewBox="0 0 350 280" role="img" aria-labelledby="trip-graph-title trip-reading">
@@ -87,18 +99,13 @@
       </svg>
       <figcaption id="trip-reading">Punkts (20; 10) nozīmē: 20 skolēni, katram jāmaksā 10 €.</figcaption>
     </figure>
-    <details id="trip-zoom" data-guided>
+    <details id="trip-zoom" data-guided data-solution>
       <summary>Tuvplāns pie cenas robežas</summary>
+      <p id="fare-caption"></p>
       <svg viewBox="0 0 350 280" role="img" aria-label="Divu blakus esošu grupu cenas">
         <g id="fare-grid"></g><g id="fare-axes" fill="var(--axis-label)" font-size="15"></g><g id="fare-points"></g>
       </svg>
     </details>
-    <form>
-      <label for="trip-limit">Cik skolēniem jābrauc vismaz, lai katrs maksātu ne vairāk kā 11 €?</label>
-      <input id="trip-limit" type="text" inputmode="numeric" maxlength="128" autocomplete="off">
-      <button type="submit" class="work-button">Pārbaudīt papildatbildi</button>
-      <p id="trip-limit-feedback" role="status"></p>
-    </form>
   </div>
   <button type="button" class="work-button" id="trip-save" disabled>Saglabāt šajā pārlūkā</button>
   <span id="trip-save-status" role="status"></span>

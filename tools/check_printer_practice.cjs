@@ -70,7 +70,7 @@ for (const width of [375,1200]) test('Find the second printer time at '+width+' 
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await hours.fill('2');
   await hours.press('Enter');
-  assert.match(await feedback.innerText(), /Nepareizi.*\nJa otrais printeris viens pats pabeigtu darbu 2 stundās/);
+  assert.match(await feedback.innerText(), /Nepareizi.*\nKādu darba daļu stundā paveic abi, un kādu pirmais\?/);
   assert.ok(await graph.isHidden());
   await reveal.click();
   assert.equal(await point.textContent(),'(6; 3)');

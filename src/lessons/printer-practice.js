@@ -1,11 +1,15 @@
 // Invert the shared rate model: x = first × together / (first − together).
 function printerTime([a,T]) { return a*T/(a-T); }
+// Compare the work times before rounding the displayed coordinates.
+function printerComparison([a,T],x) {
+  return Math.sign((a-T)*x-a*T);
+}
 function describePrinter(row,panel,help) {
   const [a,T] = row, b = printerTime(row);
   panel.querySelector('p').textContent = 'Pirmais printeris viens pats izdrukā pasūtījumu '+a+' stundās. Abi kopā to pabeidz '+T+' stundās. Cik stundās darbu paveiks otrais printeris viens pats?';
   panel.querySelector('label[for=printer-limit]').textContent = 'Vai abi kopā varētu pabeigt darbu tieši '+a+' stundās, ja arī otrais drukā ar pozitīvu ātrumu?';
   const lines = ['Stundā abi paveic 1/'+T+' darba, pirmais — 1/'+a+'.',
-    'Otrais paveic 1/'+T+' − 1/'+a+' = 1/'+b+' darba stundā. Tātad vajag '+b+' h.'];
+    'Otrais stundā paveic atlikušo daļu. 1/x = 1/'+T+' − 1/'+a+' = 1/'+b+' darba stundā. Tātad vajag '+b+' h.'];
   setSteps('printer',lines);
   help.replaceChildren(document.getElementById('printer-guide').content.cloneNode(true));
   explainPrinterRates(row,help);
@@ -68,6 +72,7 @@ function setupPrinterPreview(row,help) {
     xStep,xMax:xStep*5,yMax:first+1,yStep:Math.ceil(first/6)});
   const {plotX,plotY,xMax} = axes;
   slider.max = String(xMax);
+  storyGrid('printer-preview',axes);
   drawPrinterCurve(help.querySelector('#printer-preview-curve'),axes,first);
   help.querySelector('#printer-preview-grid').append(svgElement('line',{
     x1:plotX(0),x2:plotX(xMax),y1:plotY(together),y2:plotY(together),
@@ -75,11 +80,10 @@ function setupPrinterPreview(row,help) {
   function select(hours) {
     slider.value = String(hours);
     const x = slider.valueAsNumber, y = first*x/(first+x);
-    const px = plotX(x), py = plotY(y), solved = x===answer;
+    const px = plotX(x), py = plotY(y), comparison = printerComparison(row,x), solved = comparison===0;
     const rounded = Number(y.toFixed(2));
     const xText = exampleNumber(x), yText = exampleNumber(rounded);
-    marker.replaceChildren(svgElement('line',{x1:px,x2:px,y1:py,y2:plotY(0),
-      stroke:'var(--point-blue)','stroke-width':1.5,'stroke-dasharray':'3 3'}));
+    marker.replaceChildren(storyGuides(axes,x,y));
     // Keep the label on the clear side of the rising curve, inside the plot.
     const left = px>=plotX(xMax/2), nearBottom = py>plotY(0)-30;
     let labelY = left ? py-14 : Math.min(py+23,plotY(0)-7);
@@ -91,8 +95,9 @@ function setupPrinterPreview(row,help) {
     slider.setAttribute('aria-valuetext',xText+' h');
     const sign = y===rounded ? ' = ' : ' ≈ ';
     help.querySelector('#printer-total').textContent =
-      'Abi kopā · y'+sign+yText+' h\n'+first+' · '+xText+' ÷ ('+xText+' + '+first+')'+sign+yText+' h'+
-      (solved?'\nLai abi darbu paveiktu '+together+' stundās, otrajam vienam pašam vajag '+answer+' h.':'');
+      'Otrais viens pats · x = '+xText+' h\nAbi kopā · y'+sign+yText+' h\n'+first+' · '+xText+' ÷ ('+xText+' + '+first+')'+sign+yText+' h'+
+      (solved ? '\nKopīgais laiks sakrīt ar doto. Pārbaude: '+together+'/'+first+' + '+together+'/'+answer+' = 1.'
+        : '\nKopīgais laiks ir '+(comparison<0?'īsāks':'garāks')+' par uzdevumā doto laiku ('+together+' h).');
     reveal.textContent = solved ? 'Atgriezties pie sākuma punkta' : 'Parādīt risinājumu grafikā';
   }
   // Taps and keyboard input share the same half-hour steps. Neither submits the form.
@@ -115,7 +120,7 @@ function assessPrinterTime(answer,row=storyPools.printer[0]) {
     const hours = parsePracticeNumber(answer);
     if (practiceNumberEquals(hours, parseDecimal(String(secondPrinterHours)))) return {status:'correct'};
     const hint = practiceNumberEquals(hours, parseDecimal(String(a-T)))
-      ? 'Ja otrais printeris viens pats pabeigtu darbu '+(a-T)+' stundās, vai kopā vajadzētu '+T+' h? Atņem darba daļas stundā: 1/'+T+' − 1/'+a+'.'
+      ? 'Kādu darba daļu stundā paveic abi, un kādu pirmais?'
       : 'Salīdzini, cik daudz darba vienā stundā paveic abi printeri un cik paveic pirmais viens pats.';
     return {status:'incorrect', hint};
   } catch {
@@ -126,7 +131,8 @@ function assessPrinterTime(answer,row=storyPools.printer[0]) {
 function drawPrinterPractice(row) {
   const [a,T] = row, x = printerTime(row), xMax = 2*x;
   const axes = drawExampleAxes('printer', {...rationalStories.printers.axes,
-    separateUnits:true,xMax, yMax:a+2, xStep:Math.ceil(xMax/5), yStep:2});
+    separateUnits:true,xMax, yMax:a+Math.max(2,Math.ceil(a/6)), xStep:Math.ceil(xMax/5), yStep:2});
+  storyGrid('printer',axes);
   const group = document.getElementById('printer-marks');
   group.replaceChildren();
   drawPrinterCurve(group, axes,a);
@@ -136,6 +142,7 @@ function drawPrinterPractice(row) {
     stroke:'var(--axis)', 'stroke-width':2, 'stroke-dasharray':'6 4'}),
     svgElement('text', {x:plotX(xMax)-4, y:limit-6, 'text-anchor':'end', fill:'var(--axis-label)'}, 'y = '+a));
   const y = T;
+  group.append(storyGuides(axes,x,y));
   drawExamplePoint(group, plotX(x), plotY(y), '('+exampleNumber(x)+'; '+exampleNumber(y)+')', {dx:-6,dy:-10,anchor:'end'});
 }
 
