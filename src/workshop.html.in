@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-4O713C6jlyxrCLBOYrPR9Bj/5jRRxRpdDFw+a3psdvI='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-CbxPTonBzUPvkkDztnAGE3KF7Q1uliU21OoZo4bcezc='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -585,8 +585,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 .session-links { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 12px; padding:5px 20px; border-top:1px solid var(--border); }
 .session-links button { background:none; border:0; color:var(--muted); padding:4px 0; }
 #session-options #session-list { color:var(--accent-text); text-decoration:underline; text-underline-offset:3px; }
-#session-warning, #notebook-warning { color:var(--error-text); margin:8px 16px; }
-#session-warning:empty, #notebook-warning:empty { display:none; }
+#session-warning, #notebook-warning, #transition-warning { color:var(--error-text); margin:8px 16px; }
+#session-warning:empty, #notebook-warning:empty, #transition-warning:empty { display:none; }
 #session-options :focus-visible, #save-confirm button:focus-visible, .save-message:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 .save-message { display:inline-block; max-width:100%; overflow-wrap:anywhere; margin:8px 0; color:var(--muted); }
 .save-message[data-state=saved] { color:var(--accent-text); font-weight:700; }
@@ -721,7 +721,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <div class="save-strip">
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path id="save-icon" d="M12 7v5l3 2"/></svg>
     <div class="save-description">
-      <strong id="save-title" role="status" aria-atomic="true" tabindex="-1">Darbs tikai šajā cilnē</strong>
+      <strong id="save-title" role="status" aria-atomic="true" aria-describedby="session-info" tabindex="-1">Darbs tikai šajā cilnē</strong>
       <p id="session-info"></p>
     </div>
     <button id="session-save" type="button" class="primary-action" aria-describedby="session-info" disabled>
@@ -737,6 +737,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     <button id="session-end" type="button">Beigt nodarbību</button>
   </div>
   <p id="session-warning" role="alert"></p>
+  <p id="transition-warning" role="alert"></p>
 </section>
 <dialog id="save-confirm" aria-labelledby="save-question" aria-describedby="save-reason">
   <h2 id="save-question"></h2>
@@ -1404,7 +1405,8 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <p>Laukā «Ieraksti savu uzdevumu» ievadi <strong>x²&nbsp;=&nbsp;4</strong> un nospied «Rādīt risinājumu». Mēģini atrast abas saknes, atdali tās ar semikolu un nospied «Pārbaudīt saknes». Tad atver risinājuma soļus un salīdzini tos ar savu aprēķinu.</p>
   <h3>Tavs darbs un uzdevuma saite</h3>
   <p>Ar «Saglabāt šajā pārlūkā» saglabā tikai atvērto darbu. «Mani risinājumi» ļauj izvēlēties agrāku darbu. To var atvērt arī citi šī pārlūka profila lietotāji. «Beigt nodarbību» dzēš pagaidu darbus, bet saglabātos atstāj. Ja pēc vienādojuma atvēršanas nosūtīsi tā saiti klasesbiedram, viņš varēs atvērt to pašu vienādojumu. Tavas atbildes un pieraksti saitē nav iekļauti.</p>
-  <button id="clear-work" class="work-button" type="button">Dzēst šīs nodarbības un pārlūkā saglabātos mācību datus</button>
+  <p id="clear-work-help" class="hint">Ja datoru lieto vairāki cilvēki, pirms dzēšanas aizver pārējās darbnīcas cilnes. Atvērtā vecās versijas cilnē var palikt iepriekšējais darbs.</p>
+  <button id="clear-work" class="work-button" type="button" aria-describedby="clear-work-help">Dzēst šīs nodarbības un pārlūkā saglabātos mācību datus</button>
   <p class="hint" id="clear-work-status" role="status"></p>
   <h3>Lietošanas statistika</h3>
   <p>Publiskajā darbnīcā Umami uzskaita lapas skatījumus un tādas darbības kā vingrinājumu ģenerēšana, atbilžu pārbaude un špikera atvēršana. Tas saņem arī ekrāna izmēru, mācību režīmu un tajā pavadīto laiku, kamēr cilne ir redzama. Vienādojumus, atbildes un pierakstus Umami nesūta.</p>
@@ -4053,7 +4055,8 @@ function assessDomain(work) {
  return {status, rootsOK, excludedOK, hasError, hint:status==='correct' ? undefined : hint};
 }
 function syncDomainFeedback(work, scroll=false) {
- const result = assessDomain(work), checked = work.status!=='idle';
+ const checked = work.status!=='idle' && work.kind!=='saved';
+ const result = checked ? assessDomain(work) : null;
  practiceAnswer.setAttribute('aria-invalid',String(checked && !result.rootsOK));
  excludedField.setAttribute('aria-invalid',String(checked && !result.excludedOK));
  displayVerdict(work.status,scroll,checked ? result.hint : undefined);
@@ -4186,16 +4189,16 @@ function assessPowers(k, values) {
  return {cells,status,hasError};
 }
 function showPowerVerdict(work, scroll=false) {
- const {cells} = assessPowers(work.power[0],work.values);
+ const cells = work.kind==='saved' ? [] : assessPowers(work.power[0],work.values).cells;
  powerFields.forEach((field,i)=>{
-  const checked = work.status !== 'idle';
+  const checked = work.status !== 'idle' && cells.length>0;
   field.nextElementSibling.textContent = checked ? cells[i] : '';
   field.setAttribute('aria-invalid',String(checked && cells[i] !== 'Pareizi!'));
  });
  const count = cells.filter(cell=>cell==='Pareizi!').length;
  const hint = work.status==='incorrect' ? 'Pareizi aizpildīti '+count+' no 4 laukiem. Pārbaudi atzīmētos laukus.' :
   work.status==='empty' || work.status==='invalid' ? 'Pārbaudi ievadi atzīmētajos laukos.' : undefined;
- displayVerdict(work.status,scroll,hint);
+ displayVerdict(work.status,scroll,cells.length ? hint : undefined);
 }
 function drawPowerExercise() {
  const k = currentExercise.power[0], exponent = Number(exponentChoice.value);
@@ -4666,7 +4669,7 @@ function clearDiscriminantFeedback() {
 function showDiscriminantResult(work, focusInvalid = false, submitted) {
   clearDiscriminantFeedback();
   if (!work.discriminantChecked) return;
-  const {message, invalid, hasError} = submitted ?? assessDiscriminant(currentExercise, work.discriminant, work.rootCount);
+  const {message, invalid, hasError} = submitted ?? discriminantFeedbackFor(work,currentExercise);
   renderAnswerFeedback(discriminantFeedback, invalid !== undefined ? 'invalid' : hasError ? 'incorrect' : 'correct', message);
   if (invalid === 'D') studentDiscriminant.setAttribute('aria-invalid', 'true');
   if (invalid && focusInvalid) (invalid === 'D' ? studentDiscriminant : discriminantForm.elements.rootCount[0]).focus();
@@ -4680,7 +4683,8 @@ discriminantForm.addEventListener('submit', event => {
   const discriminant = studentDiscriminant.value, rootCount = discriminantForm.elements.rootCount.value;
   const result = assessDiscriminant(currentExercise,discriminant,rootCount);
   const progressRef = evidence.check(result,result.hints);
-  updateDraft({discriminant,rootCount,discriminantChecked:true,discriminantError:!!result.hasError,progressRef});
+  updateDraft({discriminant,rootCount,discriminantChecked:true,discriminantError:!!result.hasError,
+    discriminantResult:checkedResult(result),progressRef});
   showDiscriminantResult(activeWork(),true,result);
 });
 
@@ -4697,7 +4701,7 @@ function clearVertexFeedback() {
 function showVertexResult(work, focusInvalid = false) {
   clearVertexFeedback();
   if (!work.vertexChecked) return;
-  const {message, invalid} = assessVertex(currentExercise, work.vertexX, work.vertexY);
+  const {message, invalid} = work.vertexResult ?? assessVertex(currentExercise, work.vertexX, work.vertexY);
   renderAnswerFeedback(vertexFeedback, invalid !== undefined ? 'invalid' : message === 'Pareizi!' ? 'correct' : 'incorrect', message);
   if (invalid !== undefined) {
     vertexFields[invalid].setAttribute('aria-invalid', 'true');
@@ -4716,7 +4720,9 @@ vertexPracticeForm.addEventListener('input', () => {
 });
 vertexPracticeForm.addEventListener('submit', event => {
   event.preventDefault();
-  updateDraft({vertexX:vertexFields[0].value, vertexY:vertexFields[1].value, vertexChecked:true});
+  const [vertexX,vertexY] = vertexFields.map(field=>field.value);
+  const vertexResult = checkedResult(assessVertex(currentExercise,vertexX,vertexY));
+  updateDraft({vertexX,vertexY,vertexChecked:true,vertexResult});
   showVertexResult(activeWork(), true);
 });
 vertexSolution.addEventListener('toggle', () => {
@@ -4749,7 +4755,7 @@ function drawSignStrip(work, result) {
   const roots = [...currentExercise.roots].sort((a,b)=>a-b).map(practiceX);
   const y = practiceY(-4*practiceYUnit)+54;
   const ends = [44,...roots,540];
-  const checked = work.status !== 'idle';
+  const checked = work.status !== 'idle' && work.kind!=='saved';
   const signs = practiceSolution.open ? symmetrySigns(currentExercise) : work.signs;
   for (let i=0;i<3;i++) {
     const wrong = checked && work.signs[i] && !result.signsOK[i];
@@ -4761,8 +4767,8 @@ function drawSignStrip(work, result) {
   for (const x of roots) strip.append(svgElement('text',{x,y:y+11,'text-anchor':'middle',fill:'var(--text)','font-size':18},'0'));
 }
 function showSymmetryFeedback(work, scroll=false) {
-  const result = assessSymmetry(currentExercise,work.answer,work.signs);
-  const checked = work.status !== 'idle';
+  const checked = work.status !== 'idle' && work.kind!=='saved';
+  const result = checked ? assessSymmetry(currentExercise,work.answer,work.signs) : null;
   practiceAnswer.setAttribute('aria-invalid',String(checked && !result.axisOK));
   signFields.forEach((field,i) => field.setAttribute('aria-invalid',String(!!(checked && work.signs[i] && !result.signsOK[i]))));
   drawSignStrip(work,result);
@@ -5006,7 +5012,10 @@ function syncPracticeSolution() {
     ? (open ? 'Paslēpt aprēķinu pa soļiem' : 'Parādīt aprēķinu pa soļiem') : open ? 'Paslēpt pareizo atbildi' : 'Parādīt pareizo atbildi';
   practiceMarks.replaceChildren();
   practiceMarks.setAttribute('visibility',open?'visible':'hidden');
-  if (series === symmetrySeries) drawSignStrip(activeWork(),assessSymmetry(currentExercise,activeWork().answer,activeWork().signs));
+  if (series === symmetrySeries) {
+    const work = activeWork();
+    drawSignStrip(work,work.kind==='saved' ? null : assessSymmetry(currentExercise,work.answer,work.signs));
+  }
   if (!open) {
     key.textContent = practiceDisc.textContent = practiceRoots.textContent = '';
     return;
@@ -5491,6 +5500,8 @@ function displayWorkVerdict(work) {
   if (work.symmetry) { showSymmetryFeedback(work); return; }
   if (work.domain) { syncDomainFeedback(work); return; }
   if (work.power) { showPowerVerdict(work); return; }
+  // Reopening a snapshot must not run today's grader, even to get a hint.
+  if (work.kind==='saved') { displayVerdict(work.status,false,work.checkedHint); return; }
   if (work.point) {
     displayVerdict(work.status, false, work.status === 'idle' ? undefined : assessPoint(work.point, work.answer).hint);
     return;
@@ -5519,6 +5530,7 @@ function started(work) {
 function forgetRecord(id) {
   records.delete(id);
   pendingWrites.delete(id);
+  learningStore.forgetPending(learningPrefix+id);
   if (storedIds.has(id)) pendingRemovals.add(id);
 }
 // PRACTICE_RECORDS_BEGIN
@@ -5529,6 +5541,23 @@ const statusLabels = {correct:'Pareizi!', incorrect:'Nepareizi', idle:'Nav pārb
 function hasCheckedError(work) {
   return work.hadErrors === true || currentAnswerHasError(work);
 }
+// Save the original secondary feedback as plain data. Older releases only
+// stored a discriminant error flag and, for the pilot, per-step outcomes.
+function checkedResult({message,invalid,hasError}) {
+  return {message,invalid,hasError:!!hasError};
+}
+function discriminantFeedbackFor(work,exercise) {
+  if (work.discriminantResult) return work.discriminantResult;
+  if (work.kind==='saved' && typeof work.discriminantError==='boolean') {
+    const steps = work.stepHistory?.findLast(e=>e?.kind==='check' && e.steps?.D)?.steps;
+    const incomplete = value=>value==='empty' || value==='invalid';
+    const invalid = incomplete(steps?.D) || !work.discriminant.trim() ? 'D' :
+      incomplete(steps?.count) || !work.rootCount ? 'count' : undefined;
+    return {invalid,hasError:work.discriminantError,
+      message:invalid ? 'Pārbaudi ievadītos datus.' : work.discriminantError ? 'Nepareizi' : 'Pareizi!'};
+  }
+  return assessDiscriminant(exercise,work.discriminant,work.rootCount);
+}
 function currentAnswerHasError(work) {
   if (work.running === 'climb' && work.checkpointChecked && checkpointVerdict(runValues(work.running,work.answer).at(-1)).status === 'incorrect') return true;
   if (work.trip && work.kind === 'saved' && work.limitChecked &&
@@ -5537,13 +5566,13 @@ function currentAnswerHasError(work) {
   if (work.tile && work.limitAnswer && work.limitAnswer !== tileLimitAnswer(storyData(work))) return true;
   if (work.point && work.quadrantsChecked && work.quadrants && work.quadrants !== hyperbolaQuadrants(pointK(work.point))) return true;
   if (work.status !== 'idle') {
-    if (work.domain) return assessDomain(work).hasError;
-    if (work.power) return assessPowers(work.power[0],work.values).hasError;
+    if (work.kind!=='saved' && work.domain) return assessDomain(work).hasError;
+    if (work.kind!=='saved' && work.power) return assessPowers(work.power[0],work.values).hasError;
     if (work.status === 'incorrect') return true;
   }
   if (!work.vertexChecked && !work.discriminantChecked) return false;
   const exercise = exerciseForWork(work);
-  return !!((work.vertexChecked && assessVertex(exercise,work.vertexX,work.vertexY).hasError) ||
+  return !!((work.vertexChecked && (work.vertexResult ?? assessVertex(exercise,work.vertexX,work.vertexY)).hasError) ||
     (work.discriminantChecked && (work.discriminantError ?? assessDiscriminant(exercise,work.discriminant,work.rootCount).hasError)));
 }
 function parseStored(text, limit) {
@@ -5578,10 +5607,13 @@ function validSet(set) {
   return Array.isArray(set) && set.length === initialSet.length && set.every(validEquation) &&
     new Set(set.map(equationKey)).size === set.length;
 }
-function readRecord(text) {
+function readRecord(text,epoch) {
   const r = parseStored(text, 30000);
   if (!r || !['draft','saved'].includes(r.kind)) return null;
-  let ownExercise;
+  // Only device reads supply an epoch (null before the first deletion).
+  // Untagged records are valid through legacy deletions, but never after v2.
+  if (epoch!==undefined && (Object.hasOwn(r,'deletionGeneration') ?
+      r.deletionGeneration!==epoch : epoch?.startsWith('v2:'))) return null;
   if ('variantV1' in r && (!Array.isArray(r.variantV1) || !storyPools[storyKey(r)]?.some(row=>sameEquation(row,r.variantV1)))) return null;
   if ('running' in r) {
     if ('weekVariant' in r && (r.running !== 'week' || !validTrainingWeekId(r.weekVariant))) return null;
@@ -5617,7 +5649,7 @@ function readRecord(text) {
     if (r.own !== true || 'domain' in r || 'point' in r || 'power' in r || 'slot' in r ||
         !Array.isArray(r.coefficients) || r.coefficients.length !== 3 ||
         !r.coefficients.every(s => typeof s === 'string' && s.length <= 256)) return null;
-    try { ownExercise = exerciseForWork(r); } catch { return null; }
+    try { exerciseForWork(r); } catch { return null; }
   } else if ('domain' in r) {
     if (!validDomain(r.domain) || 'power' in r || 'point' in r || 'coefficients' in r ||
         typeof r.excluded !== 'string' || r.excluded.length>128) return null;
@@ -5636,13 +5668,7 @@ function readRecord(text) {
   // Vecajā formātā vieta 4 apzīmēja atsevišķo ģenerēto piemēru. Paturam tā koeficientus.
   if ('slot' in r && (!c || c[0] !== 1 || !Number.isInteger(r.slot) || r.slot < 0 || r.slot > legacyInitialSet.length ||
       (r.slot < legacyInitialSet.length && !sameEquation(legacyInitialSet[r.slot], c)))) return null;
-  // Preserve the grade of an explicit snapshot. Older records without that
-  // marker still use the existing validation of historical grading formats.
-  if (!r.polynomial && r.status !== 'idle' && !(r.kind==='saved' &&
-      (r.savedMode==='practice' || r.savedMode==='answer' || r.tile || r.trip || r.printer || r.running==='hill'))) {
-    const verdict = r.running ? assessRun(r.running,runValues(r.running,r.answer),r.weekVariant,r.variantV1) : r.tile ? assessTileSide(r.answer,r.variantV1) : r.trip ? assessTripSize(r.answer,r.variantV1) : r.printer ? assessPrinterTime(r.answer,r.variantV1) : r.symmetry ? assessSymmetry(exerciseForWork(r),r.answer,r.signs) : r.domain ? assessDomain(r) : r.power ? assessPowers(r.power[0],r.values) : r.point ? assessPoint(r.point, r.answer) : assessAnswer(ownExercise?.exactRoots ?? practiceExercise(c.map(String)).roots, r.answer, r.noRoots);
-    r.status = verdict.status;
-  }
+  // Validation above checks the stored verdict. Only a new submission can change it.
   // Veciem mēģinājumiem papildlauku nav. Saglabātu tekstu neapgriežam un nepārveidojam par skaitli.
   const extras = {...emptyExtras};
   if (Number.isSafeInteger(r.savedTime) && r.savedTime>0 && r.savedTime<=8640000000000000) extras.savedTime = r.savedTime;
@@ -5652,6 +5678,15 @@ function readRecord(text) {
     if (!Object.hasOwn(r, key)) continue;
     if (typeof r[key] !== typeof extras[key] || (typeof r[key] === 'string' && r[key].length > 128)) return null;
     extras[key] = r[key];
+  }
+  if (typeof r.checkedHint==='string' && r.checkedHint.length<=2048) extras.checkedHint = r.checkedHint;
+  if (typeof r.discriminantError==='boolean') extras.discriminantError = r.discriminantError;
+  for (const [field,invalid] of [['vertexResult',[0,1]],['discriminantResult',['D','count']]]) {
+    const result = r[field];
+    if (typeof result?.message==='string' && result.message.length<=512 &&
+        typeof result.hasError==='boolean' && (result.invalid===undefined || invalid.includes(result.invalid))) {
+      extras[field] = checkedResult(result);
+    }
   }
   if (!['','0','1','2'].includes(extras.rootCount)) return null;
   if ((r.running || r.tile || r.trip || r.printer || r.polynomial || r.point || r.power || r.domain || r.symmetry) && (hasVertexWork(extras) || hasDiscriminantWork(extras))) return null;
@@ -5753,7 +5788,10 @@ function loadNotebook() {
   displayWork(activeWork());
   renderNotebook();
 }
+// A record alone cannot be resumed until its matching pointer was written.
+let notebookPending = false;
 function persistWork() {
+  notebookPending = true;
   queueMicrotask(refreshSave);
   try {
     // Vispirms saglabājam saturu, tad aktīvo norādi un tikai pēc tam izņemam aizstātos melnrakstus.
@@ -5781,11 +5819,12 @@ function persistWork() {
       pendingRemovals.delete(id);
     }
     storageWarning.textContent = '';
+    notebookPending = false;
     return true;
   } catch (error) {
     storageWarning.textContent = error instanceof RangeError
       ? 'Sasniegts ' + recordLimit + ' ierakstu limits. Jaunais darbs pagaidām ir tikai atvērtajā lapā.'
-      : 'Neizdevās saglabāt pārlūkā. Vari turpināt risināt, bet pēc lapas aizvēršanas izmaiņas var pazust.';
+      : '';
     return false;
   }
 }
@@ -5842,6 +5881,7 @@ function selectPracticeExercise() {
 function editWork(status, scroll = false, hint) {
   if (scroll || status !== activeWork().status) displayVerdict(status, scroll, hint);
   const changed = updateDraft({notes:notesBox.value, answer:practiceAnswer.value, noRoots:noRealRoots.checked, status,
+    ...(scroll && hint ? {checkedHint:hint} : {}),
     ...(currentExercise.domain ? {excluded:excludedField.value} : {})});
   if (currentExercise.domain) syncDomainFeedback(activeWork());
   if (series === symmetrySeries) showSymmetryFeedback(activeWork());
@@ -5850,10 +5890,18 @@ function editWork(status, scroll = false, hint) {
 }
 function updateDraft(changes) {
   const previous = activeWork();
-  if (Object.entries(changes).every(([key, value]) => previous[key] === value)) return false;
+  if (Object.entries(changes).every(([key,value])=>previous[key]===value ||
+      ((key==='vertexResult' || key==='discriminantResult') &&
+        JSON.stringify(previous[key])===JSON.stringify(value)))) return false;
   // Saglabāts mēģinājums ir momentuzņēmums. Turpmākie labojumi pieder jaunam melnrakstam.
   if (previous.kind === 'saved') activeId = makeId();
   const draft = {...previous, ...changes, kind:'draft', time:Date.now()};
+  if (draft.status==='idle') delete draft.checkedHint;
+  if (!draft.vertexChecked) delete draft.vertexResult;
+  if (!draft.discriminantChecked) {
+    delete draft.discriminantResult;
+    delete draft.discriminantError;
+  }
   if (previous.kind==='saved') draft.savedTime = previous.time;
   delete draft.stepHistory;
   // An explicit retry starts blank. Within a draft, keep evidence of a checked mistake after edits.
@@ -5867,7 +5915,7 @@ function renderNotebook() {
   sessionList.setAttribute('aria-expanded',String(notebook.open));
   workList.replaceChildren();
   document.getElementById('legacy-root-set').hidden = true;
-  if (!notebook.open) return;
+  if (!notebook.open || learningStore.revoked) return;
   const warning = document.getElementById('notebook-warning');
   const errorsOnly = workFilter.value === 'errors';
   let personal = new Map();
@@ -5942,7 +5990,7 @@ function renderNotebook() {
     card.append(title, meta);
     if (!r.polynomial && !r.printer && !r.trip && !r.tile && !r.running) card.append(notes);
     card.append(answer);
-    if (r.coefficients && r.status === 'incorrect') {
+    if (r.kind!=='saved' && r.coefficients && r.status === 'incorrect') {
       const exercise = exerciseForWork(r);
       const {hint} = assessAnswer(exercise.exactRoots ?? exercise.roots,r.answer,r.noRoots);
       if (hint) { const feedback = document.createElement('p'); feedback.textContent = hint; card.append(feedback); }
@@ -5951,7 +5999,7 @@ function renderNotebook() {
       const exercise = exerciseForWork(r);
       answer.textContent = ['Simetrijas ass x = '+(r.answer || '—'),
         ...intervalLabels(exercise).map((bounds,i)=>bounds+': '+(r.signs[i] || '—'))].join('\n');
-      if (r.status !== 'idle') {
+      if (r.kind!=='saved' && r.status !== 'idle') {
         const hint = assessSymmetry(exercise,r.answer,r.signs).hint;
         if (hint) { const feedback = document.createElement('p'); feedback.textContent = hint; card.append(feedback); }
       }
@@ -5967,14 +6015,14 @@ function renderNotebook() {
       if (vertexStarted) {
         const vertex = document.createElement('p');
         vertex.className = 'work-answer';
-        const verdict = r.vertexChecked ? assessVertex(exercise, r.vertexX, r.vertexY).message : 'Nav pārbaudīts';
+        const verdict = r.vertexChecked ? (r.vertexResult ?? assessVertex(exercise, r.vertexX, r.vertexY)).message : 'Nav pārbaudīts';
         vertex.textContent = 'Virsotne: x = ' + (r.vertexX || '—') + ', y = ' + (r.vertexY || '—') + ' · ' + verdict;
         card.append(vertex);
       }
       if (discriminantStarted) {
         const disc = document.createElement('p');
         disc.className = 'work-answer';
-        const verdict = r.discriminantChecked ? assessDiscriminant(exercise, r.discriminant, r.rootCount).message : 'Nav pārbaudīts';
+        const verdict = r.discriminantChecked ? discriminantFeedbackFor(r,exercise).message : 'Nav pārbaudīts';
         disc.textContent = 'D = ' + (r.discriminant || '—') + ' · Dažādu reālo sakņu skaits: ' + (r.rootCount || '—') + ' · ' + verdict;
         card.append(disc);
       }
@@ -6023,7 +6071,8 @@ function openFromNotebook(id,r,retry) {
     practiceAnswer.disabled ? noRealRoots : practiceAnswer);
   target.focus();
 }
-function resetNotebook() {
+function resetNotebook(keepLesson=false) {
+  const lesson = keepLesson && series.render ? series.key : null;
   lessonStreams.clear();
   const wasPolynomial = polynomialExercise.visible();
   polynomialExercise.reset();
@@ -6031,6 +6080,7 @@ function resetNotebook() {
   runningSeries.week.lastId = undefined;
   workFilter.value = 'all';
   records.clear(); storedIds.clear(); pendingWrites.clear(); pendingRemovals.clear();
+  notebookPending = false;
   rootsSeries.lastId = pointSeries.lastId = powerSeries.lastId = undefined;
   tileSeries.lastId = tripSeries.lastId = printerSeries.lastId = undefined;
   domainSeries.lastId = undefined;
@@ -6052,25 +6102,43 @@ function resetNotebook() {
   pointSeries.solved.clear();
   series = rootsSeries;
   activeId = makeId();
-  records.set(activeId, blankWork(series.set[0]));
+  records.set(activeId, blankWork(lesson ? [lesson] : series.set[0]));
   displayWork(activeWork());
   if (wasPolynomial) chooseView(practiceMode);
   renderNotebook();
 }
-function clearLearningData() {
-  if (!window.confirm('Dzēst visus šīs nodarbības un šajā pārlūkā saglabātos mācību datus, arī progresu un piezīmes? Šo darbību nevar atsaukt.')) return;
-  try {
-    learningStore.erase();
-  } catch {
-    document.getElementById('clear-work-status').textContent = 'Neizdevās dzēst visus datus pārlūkā. Mēģini vēlreiz.';
-    return;
-  }
+function clearLessonView(keepLesson=false) {
+  if (savePrompt.open) savePrompt.close();
   resetSaveState();
-  resetNotebook();
   confirmedSolutions.clear();
   evidence.reset();
+  resetNotebook(keepLesson);
   storageWarning.textContent = '';
-  document.getElementById('clear-work-status').textContent = 'Mācību dati dzēsti.';
+  document.getElementById('transition-warning').textContent = '';
+  if (keepLesson) document.getElementById('clear-work-status').textContent = '';
+  refreshSave();
+}
+async function clearLearningData() {
+  const main = document.querySelector('main');
+  if (main.inert) return;
+  if (!window.confirm('Dzēst visus šīs nodarbības un šajā pārlūkā saglabātos mācību datus, arī progresu un piezīmes? Šo darbību nevar atsaukt. Pirms dzēšanas aizver citas darbnīcas cilnes ar veco versiju.')) return;
+  const status = document.getElementById('clear-work-status');
+  status.textContent = 'Dzēš mācību datus…';
+  main.inert = true;
+  let result;
+  try {
+    result = await learningStore.erase();
+  } catch (error) {
+    const recovery = error instanceof QueueError ?
+      error.message+' Aizver citas darbnīcas cilnes, pārbaudi pārlūka krātuves pieejamību un mēģini vēlreiz.' :
+      error instanceof NewerWork ? 'Ir pievienots jauns darbs. Pirms jaunas dzēšanas pārbaudi sadaļu «Mani risinājumi».' :
+      'Pārbaudi pārlūka krātuvi un mēģini vēlreiz.';
+    status.textContent = 'Neizdevās dzēst visus datus pārlūkā. '+recovery;
+    refreshSave();
+    return;
+  } finally { main.inert = false; }
+  if (result.reset) clearLessonView();
+  status.textContent = result.kept ? 'Iepriekšējās nodarbības dati dzēsti. Jaunās nodarbības dati saglabāti.' : 'Mācību dati dzēsti.';
   refreshSave();
 }
 notebook.addEventListener('toggle', renderNotebook);

@@ -436,7 +436,8 @@ function bindRun(key) {
     fields.forEach((f,i)=>{f.value=values[i];});
     const checked=work.status!=='idle';
     const comparison = key==='hill' && displayed===storyData(work) ? visibleComparison() : null;
-    const result=checked ? assessRun(key,values,undefined,work.variantV1,comparison) : {status:'idle'};
+    const result=checked && work.kind!=='saved' ? assessRun(key,values,undefined,work.variantV1,comparison) :
+      {status:work.status,hint:work.checkedHint};
     renderAnswerFeedback(feedback,result.status,key==='hill' ?
       (practiceMode==='practice' || result.status!=='incorrect' ? result.hint : '') : result.hint);
     if (result.status==='correct' && key==='pace') feedback.append(' 5:30 min/km = 5,5 min/km. 60 ÷ 5,5 ≈ 10,91 km/h.');
@@ -507,7 +508,8 @@ function bindRun(key) {
   panel.querySelector('form').addEventListener('submit',event=>{
     event.preventDefault();
     if (key==='pace' && !activeWork().predicted && !previewPace) {predict();return;}
-    updateDraft({status:assessRun(key,fields.map(f=>f.value),undefined,activeWork().variantV1).status});
+    const result = assessRun(key,fields.map(f=>f.value),undefined,activeWork().variantV1);
+    updateDraft({status:result.status,checkedHint:result.hint ?? ''});
     render(activeWork());
   });
   return {...lesson,key,panel,input:fields[0],render,set:[[key]],solved:new Set()};
@@ -655,7 +657,8 @@ function bindRunningPlan(key) {
       if (hint.hidden) field.removeAttribute('aria-describedby');
       else field.setAttribute('aria-describedby',hint.id);
     }
-    const result = work.status === 'idle' ? {status:'idle'} : assessRunningPlan(key,values);
+    const result = work.kind==='saved' || work.status==='idle' ?
+      {status:work.status,hint:work.checkedHint} : assessRunningPlan(key,values);
     renderAnswerFeedback(feedback,result.status,result.hint);
     const correct = result.status === 'correct', worked = panel.querySelector('[data-worked]');
     worked.hidden = !correct;
@@ -678,7 +681,7 @@ function bindRunningPlan(key) {
       panel.querySelector('[data-distance]').value='6';
       panel.querySelector('[data-stop]').value='12';
     }
-    updateDraft({status:result.status});
+    updateDraft({status:result.status,checkedHint:result.hint ?? ''});
     render(activeWork(),false);
   });
   if (clock) {

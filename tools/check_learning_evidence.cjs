@@ -72,6 +72,10 @@ async function saveAndWait(p,selector='#session-save') {
   await p.waitForSelector('#session-options[data-state=saved]');
 }
 
+// Use the same loopback server and real built application as the other reload checks.
+require('./save_reliability.cjs')({pageFor,side,tile,saveAndWait,historyOf});
+require('./save_coordination.cjs')({pageFor,side,tile,saveAndWait});
+
 for (const width of [375,1200]) for (const theme of ['light','dark']) {
   const view = width+'-'+theme;
   test('A. Partial discriminant, scoped hint and first success '+view,async t=>{
@@ -327,6 +331,7 @@ for (const mode of ['tab','device']) test('Clear 20 saved answers and reload in 
   assert.equal(before.saved.length,20);
   p.once('dialog',d=>d.accept());
   await p.click('#clear-work');
+  await p.waitForFunction(()=>document.querySelector('#clear-work-status').textContent==='Mācību dati dzēsti.');
   assert.equal(await p.innerText('#clear-work-status'),'Mācību dati dzēsti.');
   const cleared = await snapshot();
   await p.reload();
@@ -352,6 +357,7 @@ test('Do not report success when the browser leaves a learning key behind',async
   });
   p.once('dialog',d=>d.accept());
   await p.click('#clear-work');
+  await p.waitForFunction(()=>document.querySelector('#clear-work-status').textContent.includes('Neizdevās'));
   assert.ok(await p.evaluate(()=>sessionStorage.getItem(activeKey)!==null));
   assert.match(await p.innerText('#clear-work-status'),/Neizdevās dzēst visus datus/);
 });
@@ -638,7 +644,7 @@ test('Failed writes preserve the last version and retries are idempotent',async 
     await p.click('#session-end');
     await p.click('#save-continue');
     await p.waitForSelector('#session-options[data-state=error]');
-    assert.equal(await p.innerText('#save-title'),'Neizdevās saglabāt');
+    assert.equal(await p.innerText('#save-title'),fault==='afterWrite' ? 'Saglabāšana nav apstiprināta' : 'Neizdevās saglabāt');
     assert.equal(await p.inputValue('#practice-notes'),'edit');
     assert.equal(await p.innerText('#session-save'),'Mēģināt vēlreiz');
     if (fault==='limit') assert.match(await p.innerText('#session-info'),/200/);
