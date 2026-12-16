@@ -106,7 +106,8 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
       displayed = row;
     }
     input.value = work.answer;
-    const result = work.status === 'idle' ? {status:'idle'} : submitted ?? assess(work.answer,row);
+    const result = submitted ?? (work.kind==='saved' || work.status==='idle' ?
+      {status:work.status,hint:work.status==='idle' ? '' : work.checkedHint} : assess(work.answer,row));
     const detail = result.status === 'incorrect' && practiceMode === 'answer' ? '' : result.hint;
     renderAnswerFeedback(part('feedback'),result.status,detail);
     part('result').hidden = result.status !== 'correct';
@@ -132,7 +133,7 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
   input.form.addEventListener('submit', event => {
     event.preventDefault();
     const result = assess(input.value,storyData(activeWork()));
-    const changes = {answer:input.value,status:result.status};
+    const changes = {answer:input.value,status:result.status,checkedHint:result.hint ?? ''};
     if (key==='tile') {
       const shown = practiceMode==='practice' && result.status==='incorrect' && result.hint;
       changes.progressRef = evidence.check(result,shown ? ['side'] : []);

@@ -64,7 +64,7 @@ const polynomialExercise = (() => {
  const answer = document.getElementById('poly-answer');
  const returnButton = document.getElementById('poly-return');
  let historyAttempt = null;
- let displayedStatus = 'idle';
+ let displayedStatus = 'idle', displayedHint = '';
  const feedback = document.getElementById('poly-feedback');
  const nextLink = document.getElementById('poly-next-skill');
  const worked = document.getElementById('poly-worked');
@@ -103,7 +103,7 @@ const polynomialExercise = (() => {
    for (const field of ['set','previous','used']) if (group[field]) group[field] = group[field].map(id=>keyOf(k,id));
   }
   try { learningStore.setItem(learningPrefix + 'polynomial', JSON.stringify({kind, sets:stored})); }
-  catch { storageWarning.textContent = 'Neizdevās saglabāt polinoma vingrinājumus šajā pārlūkā.'; }
+  catch { /* refreshSave reports the failed tab copy separately from a device save. */ }
  }
  function restoreSet(s, catalogueSize, k) {
    if (pools[k] && s?.version===1) {
@@ -372,7 +372,7 @@ const polynomialExercise = (() => {
   }
   inspector.append(reading);
  }
- function render(preview=false) {
+ function render(preview=false,submitted=false) {
   const {slot} = state;
   const current = task();
   const pair = current.lesson === 'root-multiplicity-v1';
@@ -416,20 +416,23 @@ const polynomialExercise = (() => {
    });
    choices.querySelector('div').replaceChildren(...labels);
   } else question.textContent = 'Cik ir f(' + xText + ')?';
-  const status = historyAttempt ? historyAttempt.status : state.checked[slot] ? grade(current) : 'idle';
+  const saved = !submitted && records.get(historyAttempt ? historyAttempt.savedId : state.savedIds[slot]);
+  const status = historyAttempt?.status ?? saved?.status ?? (state.checked[slot] ? grade(current) : 'idle');
   const formula = document.getElementById('poly-practice-formula');
   if (constructing) formula.textContent = status === 'correct' ? polynomialConstruction.formula : polynomialConstruction.preview(response());
   else formula.textContent = pair ? polynomialMultiplicity.title : 'f(x) = ' + polynomialText(decimals);
   displayedStatus = status;
   queueMicrotask(refreshSave);
-  let detail = '';
-  if (status === 'invalid') {
+  // Keep the original explanation with the verdict. Reopening must not
+  // recheck a historical response just to reconstruct an old hint.
+  let detail = saved?.checkedHint ?? '';
+  if (!saved && status === 'invalid') {
    if (constructing) detail = polynomialConstruction.assess(response()).hint;
    else if (pair) detail = polynomialMultiplicity.assess(response(),behaviorAtRoots).hint;
    else if (current.behavior) detail = 'Izvēlies atbildi pie katras saknes.';
    else detail = candidates ? 'Atzīmē iespējamās saknes.' : 'Ievadi skaitlisku atbildi.';
   }
-  if (status === 'incorrect') {
+  if (status === 'incorrect' && (!saved || (!detail && !current.lesson && !candidates))) {
    if (constructing) detail = polynomialConstruction.assess(response(),mode !== 'answer').hint;
    else if (pair) detail = polynomialMultiplicity.assess(response(),behaviorAtRoots,mode !== 'answer').hint;
    else if (current.behavior) detail = explainBehavior(current,false,mode !== 'answer');
@@ -453,6 +456,7 @@ const polynomialExercise = (() => {
    else if (x === -2 && sameEquation(coefficients, catalogue[0][0])) detail = 'Ievieto −2 abās x vietās un pievērs uzmanību mīnusam pirms otrā x.';
    else detail = 'Ievieto ' + xText + ' katra x vietā formulā ' + polynomialText(decimals) + '. Vispirms aprēķini pakāpi.';
   }
+  displayedHint = detail;
   renderAnswerFeedback(feedback, status, detail);
   inspections(current,status);
   const prompt = constructing ? 'Izvēlies reizinātājus saknēm −2 un 1 un atrodi a, ja f(0) = −4.' :
@@ -612,6 +616,7 @@ const polynomialExercise = (() => {
   const prior = historyAttempt ? historyAttempt.savedId : state.savedIds[state.slot];
   if (prior && records.has(prior)) return records.get(prior);
   return {polynomial:task(), answer:response(), status:displayedStatus, mode, kind:'draft',
+   ...(displayedHint ? {checkedHint:displayedHint} : {}),
    savedTime:historyAttempt ? historyAttempt.savedTime : state.previousTimes?.[state.slot],
    hadErrors:historyAttempt ? historyAttempt.hadErrors : !!state.hadErrors[state.slot],
    notes:'', noRoots:false, ...emptyExtras};
@@ -703,6 +708,7 @@ const polynomialExercise = (() => {
    state.checked[state.slot] = false;
   }
   displayedStatus = 'idle';
+  displayedHint = '';
   queueMicrotask(refreshSave);
   nextLink.hidden = true;
   editFeedback(feedback);
@@ -725,7 +731,7 @@ const polynomialExercise = (() => {
    if (status === 'correct' && !state.solved.includes(state.slot)) state.solved.push(state.slot);
    save();
   }
-  render();
+  render(false,true);
   learningAnalytics?.action('check-answer');
  });
  return {currentAttempt, markSaved, otherDrafts, show, load, resume, open, selectExercise, title, worksheetRows, describePredictions, generate, visible:() => !panel.hidden, reset() { show(null, false); kind = 'value'; sets = initialSets(); state = sets[kind]; }};
