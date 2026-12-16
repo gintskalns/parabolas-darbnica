@@ -301,6 +301,7 @@ const learningStore = (() => {
   return {
     end, erase, warn, browserRecords, writeAttempt, exclusive,
     get revoked() { return revoked; },
+    get available() { return !ended && !revoked && !retiring && !notice && !this.incomplete; },
     get retiring() { return retiring; },
     get deletedElsewhere() {
       if (!revoked) return false;
