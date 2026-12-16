@@ -39,6 +39,7 @@ for (const [file, marker, section] of [
   ['lessons/training-week.js', '// @include lessons/training-week.js'],
   ['lessons/running.js', '// @include lessons/running.js'],
   ['lessons/tile-practice.js', '// @include lessons/tile-practice.js'],
+  ['lessons/adaptive-practice.js', '// @include lessons/adaptive-practice.js'],
   ['lessons/rational-practice.js', '// @include lessons/rational-practice.js'],
   ['lessons/printer-practice.js', '// @include lessons/printer-practice.js'],
   ['lessons/printer-practice.html.in', '<!-- @include lessons/printer-practice.html.in -->'],
