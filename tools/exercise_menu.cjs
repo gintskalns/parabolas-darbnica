@@ -12,13 +12,10 @@ async function openExerciseMenu(page) {
 }
 
 async function chooseTheme(page, theme) {
-  const opened = await openExerciseMenu(page);
-  await page.selectOption('#appearance', theme);
-  if (opened) {
-    const toggle = page.locator('#exercise-menu');
-    await toggle.click();
-    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  if (await page.getAttribute('html', 'data-theme') !== theme) {
+    await page.click('#exercise-theme');
   }
+  assert.equal(await page.getAttribute('html', 'data-theme'), theme);
 }
 
 module.exports = { openExerciseMenu, chooseTheme };

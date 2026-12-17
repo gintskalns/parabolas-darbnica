@@ -63,6 +63,38 @@ for (const [width, height, theme] of [[320,568,'light'],[375,667,'dark'],[1200,8
   });
 }
 
+test('Workshop | a single theme button follows the device until a choice is saved', async t => {
+  const p = await start(t, 375, 667, 'light');
+  await p.goto(url + 'running.pace');
+  const button = p.locator('#exercise-theme');
+  async function check(theme) {
+    const label = theme === 'light' ? 'Ieslēgt tumšo režīmu' : 'Ieslēgt gaišo režīmu';
+    assert.equal(await p.getAttribute('html', 'data-theme'), theme);
+    assert.equal(await button.getAttribute('aria-label'), label);
+    assert.equal(await button.getAttribute('title'), label);
+    assert.ok(await button.locator(theme === 'light' ? '.moon' : '.sun').isVisible());
+  }
+  await check('light');
+  await p.emulateMedia({colorScheme:'dark'});
+  await p.waitForSelector('#exercise-theme .sun');
+  await check('dark');
+  await button.press('Space');
+  await check('light');
+  assert.equal(await p.getAttribute('#exercise-menu','aria-expanded'), 'false');
+  await p.reload();
+  await check('light');
+  await p.click('#exercise-menu');
+  assert.equal(await p.locator('#appearance, label[for="appearance"]').count(), 0);
+  assert.equal(await p.locator('#workshop-header select').count(), 1);
+  assert.ok(await p.isVisible('#motion'));
+  await button.click();
+  await check('dark');
+  assert.equal(await p.getAttribute('#exercise-menu','aria-expanded'), 'true');
+  await p.emulateMedia({colorScheme:'light'});
+  await p.reload();
+  await check('dark');
+});
+
 test('Illustrated tasks | focus, theme, save and menu keep the same response', async t => {
   const p = await start(t, 375, 667, 'light');
   await p.goto(url + 'rational.printer');
@@ -83,7 +115,7 @@ test('Illustrated tasks | focus, theme, save and menu keep the same response', a
   assert.ok(await collapse.isVisible());
   assert.equal(await collapse.getAttribute('aria-describedby'), 'exercise-menu-help');
   assert.match(await p.innerText('#exercise-menu-help'), /Uzdevums paliks atvērts/);
-  assert.ok(await p.isVisible('#appearance') && await p.isVisible('#session-list'));
+  assert.ok(await p.isVisible('#exercise-theme') && await p.isVisible('#session-list'));
   await collapse.click();
   assert.ok(await p.isHidden('#exercise-menu-help') && await p.isHidden('#workshop-header'));
   assert.equal(await p.getAttribute('#exercise-menu','aria-describedby'), null);

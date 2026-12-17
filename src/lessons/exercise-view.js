@@ -26,7 +26,6 @@ const exerciseView = (() => {
   });
   const menuHelp = document.getElementById('exercise-menu-help');
   const hero = document.getElementById('exercise-hero');
-  const theme = document.getElementById('appearance');
   const heading = document.getElementById('practice-title');
 
   // The keyboard follows the card, its related skills, then the return link.
@@ -62,10 +61,6 @@ const exerciseView = (() => {
     expand(open);
     if (open) skillPicker.open = false;
     bar.scrollIntoView({block:'start'});
-  });
-  document.getElementById('exercise-theme').addEventListener('click', () => {
-    theme.value = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    theme.dispatchEvent(new Event('change', {bubbles:true}));
   });
   workshop.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented ||
