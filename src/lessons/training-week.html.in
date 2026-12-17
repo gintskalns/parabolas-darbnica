@@ -1,9 +1,7 @@
 <section class="card application-card rational-practice" id="run-week" aria-labelledby="practice-title" hidden>
-  <p><strong>Matīsa skrējiena laboratorija</strong></p>
-  <p>Nedēļas mērķis ir <strong data-week-goal></strong>. D+ ir visu kāpumu summa.</p>
-  <button type="button" class="work-button" data-new-week>Jauna treniņu nedēļa</button>
+  <p>Matīsa mērķis ir <strong data-week-goal></strong>. D+ ir visu kāpumu summa.</p>
   <form>
-    <p>Cik kilometru un cik kāpuma metru vēl pietrūkst? Papildini svētdienas rindu.</p>
+    <p><strong>Tavs uzdevums</strong> · Aizpildi tabulu.</p>
     <table><caption>Matīsa treniņu nedēļa</caption>
       <thead><tr><th scope="col">Diena</th><th scope="col">Distance (km)</th><th scope="col">D+ (m)</th></tr></thead>
       <tbody data-days></tbody>
@@ -12,6 +10,9 @@
         <td><input data-answer type="text" inputmode="decimal" maxlength="32" aria-label="Svētdien pietrūkst kāpuma metru"></td>
       </tr></tbody>
     </table>
+    <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
+      <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="week">Treniņš pa soļiem</button>
+    </div>
     <p data-laps></p>
     <div class="week-laps">
       <label>A apļu skaits <input data-answer type="text" maxlength="32" inputmode="numeric"></label>
@@ -23,6 +24,7 @@
     </details>
     <button class="primary-action" type="submit">Pārbaudīt</button>
   </form>
+  <button type="button" class="work-button" data-new-week>Jauna treniņu nedēļa</button>
   <p role="status" data-feedback></p>
   <div id="week-plot-slot">
     <figure id="week-plot" hidden>

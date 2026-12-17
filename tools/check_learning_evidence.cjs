@@ -3,6 +3,7 @@ const {test,before,after} = require('node:test');
 const {once} = require('node:events');
 const {createServer} = require('node:http');
 const {chromium} = require('playwright');
+const {openExerciseMenu,chooseTheme} = require('./exercise_menu.cjs');
 const {resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const fs = require('node:fs');
@@ -42,7 +43,7 @@ async function pageFor(t,hash='',width=1200,theme='light') {
   page.on('pageerror',e=>errors.push(e.message));
   t.after(()=>assert.deepEqual(errors,[]));
   await page.goto(url+hash);
-  await page.selectOption('#appearance',theme);
+  await chooseTheme(page,theme);
   return page;
 }
 async function capture(p,name,selector) {
@@ -155,7 +156,10 @@ for (const width of [375,1200]) for (const theme of ['light','dark']) {
 
     test('C. Matīss, only climb needed help '+mode+' '+view,async t=>{
       const p = await pageFor(t,week,width,theme);
-      if (mode==='answer') await p.click('#show-answer-only');
+      if (mode==='answer') {
+        await openExerciseMenu(p);
+        await p.click('#show-answer-only');
+      }
       const panel = p.locator('#run-week'), fields = panel.locator('[data-answer]');
       assert.match(await panel.innerText(),/Tavs uzdevums/);
       const put = async(i,value)=>fields.nth(i).fill(String(value));
@@ -564,6 +568,7 @@ async function solveAndNote(p,answer,note) {
   assert.match(await p.innerText('#practice-feedback'),/Pareizi!/);
 }
 async function endLesson(p,choice) {
+  await openExerciseMenu(p);
   const load = p.waitForEvent('load');
   await p.click('#session-end');
   if (choice) await p.click(choice);
@@ -857,6 +862,7 @@ test('Only explicit saves carry the visible grade across sessions in every famil
     assert.deepEqual(await historyOf(p),prior);
     await endLesson(p);
     assert.equal((await historyOf(p)).order,0);
+    await openExerciseMenu(p);
     await p.click('#session-list');
     const card = p.locator('#work-list article');
     await card.getByRole('button',{name:'Atvērt mēģinājumu'}).click();

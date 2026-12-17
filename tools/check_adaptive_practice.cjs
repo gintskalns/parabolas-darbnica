@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const {resolve,join}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {workshopBrowser}=require('./workshop_browser.cjs');
+const {openExerciseMenu,chooseTheme}=require('./exercise_menu.cjs');
 const url=pathToFileURL(resolve(__dirname,'../index.html')).href+'?analytics=off#prasme=';
 const screens=process.env.ADAPTIVE_CAPTURES;
 const selectors={printer:'#printer-hours',trip:'#trip-limit',hill:'#run-hill [data-answer]'};
@@ -21,8 +22,8 @@ async function start(t,key,width=375,theme='light') {
   t.after(async()=>{ await p.close(); assert.deepEqual(errors,[]); });
   await p.addInitScript(()=>{Math.random=()=>.24;});
   await p.goto(entry(key));
-  await p.selectOption('#appearance',theme);
   await p.waitForSelector(panels[key]);
+  await chooseTheme(p,theme);
   return p;
 }
 async function enter(p,id,str) {
@@ -193,13 +194,16 @@ test('Hill uses first evaluated fifth field, then a lower and higher finish',asy
 test('Answer only, end and deletion cannot show or retain an offer',async t=>{
   const p=await start(t,'printer');
   p.on('dialog',d=>d.accept());
+  await openExerciseMenu(p);
   await p.click('#show-answer-only');
   for(let i=0;i<4;i++){await answer(p,'printer');await next(p,'printer');}
   assert.equal((await read(p,'printer')).history.length,0);
   assert.equal(await p.locator('.step-offer').count(),0);
+  await openExerciseMenu(p);
   await p.click('#show-practice');
   await answer(p,'printer');
   assert.equal((await read(p,'printer')).history.length,1);
+  await openExerciseMenu(p);
   await p.click('#session-list');
   await p.click('#clear-work');
   // The erase may be queued behind a save in other tabs. Check its receipt first.
@@ -208,6 +212,7 @@ test('Answer only, end and deletion cannot show or retain an offer',async t=>{
   await p.reload();
   await p.waitForSelector('#printer-practice');
   await answer(p,'printer');
+  await openExerciseMenu(p);
   await p.click('#session-end');
   await Promise.all([p.waitForEvent('load'),p.click('#save-discard')]);
   assert.equal(await read(p,'printer'),null);
@@ -228,6 +233,7 @@ test('Legacy saved work and its edits cannot change the active stream or first v
   },id);
   await next(p,'printer');
   const before=await read(p,'printer');
+  await openExerciseMenu(p);
   await p.click('#session-list');
   await p.getByText('Atvērt mēģinājumu',{exact:true}).first().click();
   assert.equal(await p.inputValue('#printer-hours'),'2');
@@ -257,6 +263,7 @@ test('A pending or cancelled navigation consumes no row and cannot create an off
   const p=await start(t,'printer');
   await answer(p,'printer');
   const before=await read(p,'printer'),current=await row(p);
+  await openExerciseMenu(p);
   await p.click('#session-end');
   await p.click('#save-cancel');
   assert.deepEqual(await read(p,'printer'),before);

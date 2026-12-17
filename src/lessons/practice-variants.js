@@ -134,12 +134,17 @@ function inspectPoint(dot, label, action) {
 function guideBefore(anchor, question, symbols, steps, example, hint) {
   const panel = document.createElement('div');
   panel.className = 'lesson-guide';
-  if (anchor.previousElementSibling?.classList.contains('lesson-guide')) anchor.previousElementSibling.remove();
+  // In the running activities the task is already written above the fields.
+  // Put the optional explanations after the fields in keyboard order too.
+  const after = !!anchor.closest('#run-week,#run-pace,#run-reserve,#run-climb');
+  const previous = after ? anchor.nextElementSibling : anchor.previousElementSibling;
+  if (previous?.classList.contains('lesson-guide')) previous.remove();
   if (hint) panel.append(lessonSection('Špikeris',hint,false,'sheet'));
   if (symbols) panel.append(lessonSymbols(symbols));
   if (example) panel.append(lessonSection('Cits piemērs',example,false,'example'));
   if (steps) panel.append(lessonSection('Aprēķins pa soļiem',steps,true,'reveal'));
   if (question) panel.append(lessonPrompt(question));
-  anchor.before(panel);
+  if (after) anchor.after(panel);
+  else anchor.before(panel);
   return panel;
 }

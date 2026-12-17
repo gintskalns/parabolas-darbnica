@@ -5,6 +5,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
+const {openExerciseMenu} = require('./exercise_menu.cjs');
 
 const root = path.resolve(__dirname,'..');
 const url = new URL(process.env.WORKSHOP_URL || pathToFileURL(path.join(root,'index.html')));
@@ -750,6 +751,7 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
           assert.equal(await page.locator('.skill-support:visible, #practice-view [data-guided]:visible:not(#practice-type)').count(),0,fragment);
         }
         if (await page.locator('dialog[open]').count()) await page.keyboard.press('Escape');
+        await openExerciseMenu(page);
         await page.click('#show-'+start);
         await expand();
       }
@@ -882,6 +884,7 @@ for (const width of [375,1200]) test('Follow the five rational skills at '+width
   assert.ok(await menu.evaluate(details => details.open));
   assert.ok(await menu.locator(':scope > summary').evaluate(el=>document.activeElement===el));
   await menu.locator(':scope > summary').click();
+  await openExerciseMenu(page);
   await el('#practice-type').selectOption('domain');
   assert.equal(new URL(page.url()).hash,routes[1][0]);
   await page.reload();
@@ -1108,7 +1111,7 @@ test('Study guides, review links and return to unfinished work',async t=>{
         assert.equal(await box.locator('.skill-name').count(),edges.length);
         for (const edge of edges) {
           const target = find(edge.id);
-          const title = await el('.family-picker button[value="'+target.family+'"]').innerText();
+          const title = (await el('.family-picker button[value="'+target.family+'"]').innerText()).trim();
           const item = box.locator('.skill-name').filter({hasText:target.name});
           assert.equal(await item.innerText(),title+' · '+target.name+' '+target.difficulty+'/10');
           assert.equal(await item.getAttribute('href'),skill.afterSuccess && skill.next===edge ? null : target.href);

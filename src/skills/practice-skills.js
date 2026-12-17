@@ -28,7 +28,8 @@ const rationalSkills = [
   [5, 'printer','printer','Aprēķināt otrā printera darba laiku', ['Matemātika'], ['Druka'], ['Aprēķins']],
 ].map(([difficulty, key, exercise, name, subjects, contexts, types]) => ({
   difficulty, subjects, contexts, types, id:'rational.' + key, name, exercise, family:'rational',
-  href:'#prasme=rational.' + key, target:'practice-title'
+  href:'#prasme=rational.' + key, target:'practice-title',
+  keywords: key==='trip' ? ['Ekskursija','Autobuss'] : key==='printer' ? ['Printeri'] : []
 }));
 
 const spartathlonKeywords = ['Spartatlons','Spartatlona','Spartatlonu','Spartathlon'];
@@ -66,13 +67,13 @@ const practiceSkills = [
   {id:'running.pace', difficulty:3, keywords:[...spartathlonKeywords,'ātrums','ātrumu','ātruma'],
     subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Aprēķins'],
     name:'Pulkstenis rāda ātrumu. Kāds ir temps?', family:'hyperbola', exercise:'pace', href:'#prasme=running.pace', target:'practice-title'},
-  {id:'running.reserve', difficulty:5, keywords:spartathlonKeywords,
+  {id:'running.reserve', difficulty:5, keywords:[...spartathlonKeywords,'Laika rezerve'],
     subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Grafika lasīšana', 'Salīdzināšana'],
     name:'Kurā kilometrā Matīss ir priekšā plānam?', family:'polynomial', exercise:'reserve', href:'#prasme=running.reserve', target:'practice-title'},
-  {id:'running.climb', difficulty:5, keywords:[...spartathlonKeywords,'KP22'],
+  {id:'running.climb', difficulty:5, keywords:[...spartathlonKeywords,'Kāpums','KP22'],
     subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Aprēķins'],
     name:'Kāds temps vajadzīgs pēc kāpuma?', family:'rational', exercise:'climb', href:'#prasme=running.climb', target:'practice-title'},
-  {id:'running.hill', difficulty:5, keywords:spartathlonKeywords,
+  {id:'running.hill', difficulty:5, keywords:[...spartathlonKeywords,'Paugurs'],
     subjects:['Matemātika'], contexts:['Sports'], types:['Analīze', 'Grafika lasīšana'],
     name:'Kur palika kāpuma metri?', family:'parabola', exercise:'hill', href:'#prasme=running.hill', target:'practice-title'},
 ];

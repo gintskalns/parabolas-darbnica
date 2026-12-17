@@ -1,0 +1,72 @@
+<dialog id="run-coach" aria-labelledby="rc-name">
+  <div class="rc-top">
+    <strong id="rc-name">Matīsa skrējiena laboratorija</strong>
+    <button id="rc-close" type="button" aria-label="Aizvērt treniņu un atgriezties uzdevumā" autofocus>Atpakaļ <span aria-hidden="true">×</span></button>
+  </div>
+  <nav id="rc-switcher" aria-label="Skrējiena treniņi"></nav>
+  <div class="rc-cols">
+    <article>
+      <div class="rc-hero">
+        <div><div id="rc-kicker"></div><h2 tabindex="-1" id="rc-title"></h2></div>
+        <svg id="rc-mini" viewBox="0 0 249 115" aria-hidden="true"><use href="#task-art-21"/></svg>
+      </div>
+      <p id="rc-prompt"></p>
+      <div id="rc-context"></div>
+      <div id="rc-formula" hidden></div>
+      <div class="rc-steps"><strong id="rc-step"></strong><span id="rc-meter" aria-hidden="true"></span></div>
+      <div id="rc-results" aria-label="Atrisinātie soļi"></div>
+      <div class="rc-label" id="rc-target"></div>
+      <p id="rc-given"></p>
+      <h3 id="rc-question" aria-live="polite"></h3>
+      <form id="rc-answerForm" autocomplete="off">
+        <div id="rc-inputs" role="group" aria-labelledby="rc-question"></div>
+        <button id="rc-check" type="submit" class="rc-action">Pārbaudīt</button>
+      </form>
+      <div id="rc-feedback" role="status"></div>
+      <div id="rc-offer" hidden role="status">
+        <strong>Pamēģinām pa vienam solim?</strong>
+        <button id="rc-accept" type="button">Parādīt mājienu</button>
+        <button id="rc-dismiss" type="button">Turpināt patstāvīgi</button>
+      </div>
+      <button id="rc-following" type="button" hidden></button>
+      <div class="rc-actions">
+        <button id="rc-hint" type="button" aria-controls="rc-hintText" aria-expanded="false">Mājiens</button>
+        <button id="rc-graph" type="button" aria-controls="rc-plot" aria-expanded="false">Grafiks</button>
+        <button id="rc-next" type="button">Jauns uzdevums →</button>
+      </div>
+      <div id="rc-confirm" role="group" aria-labelledby="rc-ask" hidden>
+        <p id="rc-ask">Atvērt citu variantu? Nepabeigtais risinājums pazudīs. Jau pārbaudītais prasmes solis paliks treniņa statistikā.</p>
+        <button id="rc-change" type="button" class="rc-action">Atvērt jaunu</button>
+        <button id="rc-keep" type="button">Turpināt iesākto</button>
+      </div>
+      <div id="rc-hintText" hidden></div>
+      <section id="rc-plot" hidden aria-labelledby="rc-graphTitle">
+        <h3 id="rc-graphTitle"></h3>
+        <svg id="rc-chart" role="img" aria-labelledby="rc-graphTitle" aria-describedby="rc-readout rc-chartNote" viewBox="0 0 460 230"></svg>
+        <label id="rc-slideLabel" for="rc-slider"></label>
+        <input id="rc-slider" type="range">
+        <button id="rc-reveal" type="button" aria-controls="rc-readout">Parādīt punkta vērtības (palīdzība)</button>
+        <output for="rc-slider" id="rc-readout"></output>
+        <p id="rc-chartNote"></p>
+      </section>
+      <details id="rc-explain">
+        <summary>Risinājuma soļi</summary>
+        <ol id="rc-solution"></ol>
+      </details>
+    </article>
+    <aside aria-labelledby="rc-progress">
+      <h3 id="rc-progress">Mans progress</h3>
+      <p id="rc-focusLabel"></p>
+      <dl>
+        <div><dt>Pārbaudīti piemēri</dt><dd id="rc-total">0</dd></div>
+        <div><dt>Atrisināti</dt><dd id="rc-right">0</dd></div>
+        <div><dt>Uzreiz bez palīdzības</dt><dd id="rc-solo">0</dd></div>
+      </dl>
+      <p id="rc-receipt" role="status"></p>
+      <p id="rc-memory">Treniņš paliek šajā cilnē līdz pārlādei vai nodarbības beigām. Tas nemaina tavu pamatuzdevumu un netiek pievienots sadaļai «Mani risinājumi».</p>
+      <details><summary>Kā skaita progresu?</summary>
+        <p>Katram uzdevumam vērtē vienu prasmi. Labojums papildina to pašu mēģinājumu. Grafiku vari pētīt brīvi. Par palīdzību uzskaita šī soļa mājienu, precīzo punkta vērtību atsegšanu vai risinājuma atvēršanu pirms prasmes izpildes.</p>
+      </details>
+    </aside>
+  </div>
+</dialog>
