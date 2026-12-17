@@ -243,5 +243,5 @@ main.story-compact #session-options .save-strip {padding:0;flex-direction:row;ga
   [data-story] .rational-practice > form {margin-top:5px}
   [data-story] #run-reserve fieldset label {margin:0;padding:2px}
   [data-story] #run-reserve fieldset {padding:4px}
-  [data-story] #run-reserve .formula {margin:0;padding:6px}
+  [data-story] #run-reserve .formula {margin:0;padding:6px 4px;font-size:.9375rem;word-spacing:-.12em}
 }
