@@ -261,6 +261,7 @@ main.story-compact #session-options .save-strip {padding:0;flex-direction:row;ga
 main:not([data-story]) {padding-top:0}
 /* Keep the logo and full name on one toolbar row, including in compact tasks. */
 @media (max-width:460px) {
+  #exercise-bar {gap:4px}
   #quick-family {width:54px;padding:0}
   .quick-families span {
     display:flex;align-items:center;position:absolute;inset:1px;
@@ -269,9 +270,9 @@ main:not([data-story]) {padding-top:0}
   }
   .quick-families::after {right:8px}
   #exercise-bar #exercise-menu {padding-inline:6px;gap:4px}
+  .story-compact #exercise-bar #exercise-menu svg {width:16px}
 }
 @media (max-width:369px) {
-  #exercise-bar {gap:4px}
   .story-compact #exercise-bar #exercise-menu {min-width:44px;justify-content:center}
   .story-compact #exercise-menu span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
