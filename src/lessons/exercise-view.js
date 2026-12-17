@@ -11,6 +11,7 @@ const exerciseView = (() => {
   ]);
   const bar = document.getElementById('exercise-bar');
   const menu = document.getElementById('exercise-menu');
+  const menuHelp = document.getElementById('exercise-menu-help');
   const hero = document.getElementById('exercise-hero');
   const theme = document.getElementById('appearance');
   const heading = document.getElementById('practice-title');
@@ -37,7 +38,10 @@ const exerciseView = (() => {
 
   function expand(open) {
     menu.setAttribute('aria-expanded', String(open));
-    menu.querySelector('span').textContent = open ? 'Aizvērt' : 'Izvēlne';
+    menu.querySelector('span').textContent = open ? 'Sakļaut izvēlni' : 'Izvēlne';
+    menuHelp.hidden = !open;
+    if (open) menu.setAttribute('aria-describedby', menuHelp.id);
+    else menu.removeAttribute('aria-describedby');
     workshop.classList.toggle('story-compact', !bar.hidden && !open);
   }
   menu.addEventListener('click', () => {

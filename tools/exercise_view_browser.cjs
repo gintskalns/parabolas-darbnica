@@ -76,7 +76,16 @@ test('Illustrated tasks | focus, theme, save and menu keep the same response', a
   assert.equal(await p.getAttribute('html','data-theme'),'dark');
   await p.click('#exercise-menu');
   assert.equal(await p.getAttribute('#exercise-menu','aria-expanded'),'true');
+  const collapse = p.getByRole('button', {name:'Sakļaut izvēlni', exact:true});
+  assert.ok(await collapse.isVisible());
+  assert.equal(await collapse.getAttribute('aria-describedby'), 'exercise-menu-help');
+  assert.match(await p.innerText('#exercise-menu-help'), /Uzdevums paliks atvērts/);
   assert.ok(await p.isVisible('#appearance') && await p.isVisible('#session-list'));
+  await collapse.click();
+  assert.ok(await p.isHidden('#exercise-menu-help') && await p.isHidden('#workshop-header'));
+  assert.equal(await p.getAttribute('#exercise-menu','aria-describedby'), null);
+  assert.equal(await input.inputValue(),'12');
+  await p.getByRole('button',{name:'Izvēlne',exact:true}).click();
   await p.keyboard.press('Escape');
   assert.equal(await p.getAttribute('#exercise-menu','aria-expanded'),'false');
   assert.equal(await input.inputValue(),'12');

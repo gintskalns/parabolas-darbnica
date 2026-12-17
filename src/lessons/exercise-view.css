@@ -21,7 +21,10 @@
 #exercise-bar button:hover {background:var(--surface-tinted)}
 #exercise-bar button:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
 :root:not([data-theme=dark]) #exercise-theme .sun, :root[data-theme=dark] #exercise-theme .moon,
-#exercise-menu[aria-expanded=true] .bars, #exercise-menu[aria-expanded=false] .close {display:none}
+#exercise-menu[aria-expanded=true] .bars, #exercise-menu[aria-expanded=false] .collapse {display:none}
+#exercise-menu-help {
+  flex-basis:100%;margin:0;color:var(--muted);font-size:.9rem;line-height:1.4;text-align:right;text-wrap:balance;
+}
 main[data-story] {padding-block-start:0;max-width:958px;--gutter:clamp(16px,3vw,32px)}
 body:has(main[data-story]) {background:var(--page)}
 :root[data-theme=light] body:has(main[data-story]) {
@@ -196,6 +199,7 @@ main.story-compact #session-options .save-strip {padding:0;flex-direction:row;ga
   #exercise-bar {gap:6px;min-height:54px;margin-bottom:6px}
   #exercise-bar button {padding:6px 10px;gap:6px;font-size:.9rem}
   #exercise-bar .exercise-brand svg {width:32px;height:32px}
+  #exercise-menu-help {text-align:left}
   .story-compact #session-options .save-strip {align-items:center;gap:7px}
   .story-compact #session-options #session-info {line-height:1.3}
   .story-compact #session-options:has(#session-save:not(:disabled)) .save-strip {flex-wrap:wrap}
@@ -205,6 +209,8 @@ main.story-compact #session-options .save-strip {padding:0;flex-direction:row;ga
   [data-story] .rational-practice > :is(#trip-new,#printer-new,#hill-new,[data-new-week]) {margin-top:5px}
 }
 @media (max-width:385px) {
+  #exercise-bar #exercise-menu[aria-expanded=true] {padding-block:3px;line-height:1.2}
+  #exercise-menu[aria-expanded=true] span {max-width:4em}
   [data-story] #exercise-hero {gap:4px}
   .story-compact #skill-picker > summary {gap:6px;font-size:.86rem;padding-inline:8px}
   .story-compact #session-options #session-save {font-size:.86rem;padding-inline:9px}

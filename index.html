@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-88tIisnUqXm4oAh39/rU/89qCuT/oL6Rv0BkyPB+Ugg='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-+xmuqZRxP0HuLSHqWxmHj3Eoo2/XekKIkrw1eO8/ClI='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -1288,7 +1288,10 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 #exercise-bar button:hover {background:var(--surface-tinted)}
 #exercise-bar button:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
 :root:not([data-theme=dark]) #exercise-theme .sun, :root[data-theme=dark] #exercise-theme .moon,
-#exercise-menu[aria-expanded=true] .bars, #exercise-menu[aria-expanded=false] .close {display:none}
+#exercise-menu[aria-expanded=true] .bars, #exercise-menu[aria-expanded=false] .collapse {display:none}
+#exercise-menu-help {
+  flex-basis:100%;margin:0;color:var(--muted);font-size:.9rem;line-height:1.4;text-align:right;text-wrap:balance;
+}
 main[data-story] {padding-block-start:0;max-width:958px;--gutter:clamp(16px,3vw,32px)}
 body:has(main[data-story]) {background:var(--page)}
 :root[data-theme=light] body:has(main[data-story]) {
@@ -1463,6 +1466,7 @@ main.story-compact #session-options .save-strip {padding:0;flex-direction:row;ga
   #exercise-bar {gap:6px;min-height:54px;margin-bottom:6px}
   #exercise-bar button {padding:6px 10px;gap:6px;font-size:.9rem}
   #exercise-bar .exercise-brand svg {width:32px;height:32px}
+  #exercise-menu-help {text-align:left}
   .story-compact #session-options .save-strip {align-items:center;gap:7px}
   .story-compact #session-options #session-info {line-height:1.3}
   .story-compact #session-options:has(#session-save:not(:disabled)) .save-strip {flex-wrap:wrap}
@@ -1472,6 +1476,8 @@ main.story-compact #session-options .save-strip {padding:0;flex-direction:row;ga
   [data-story] .rational-practice > :is(#trip-new,#printer-new,#hill-new,[data-new-week]) {margin-top:5px}
 }
 @media (max-width:385px) {
+  #exercise-bar #exercise-menu[aria-expanded=true] {padding-block:3px;line-height:1.2}
+  #exercise-menu[aria-expanded=true] span {max-width:4em}
   [data-story] #exercise-hero {gap:4px}
   .story-compact #skill-picker > summary {gap:6px;font-size:.86rem;padding-inline:8px}
   .story-compact #session-options #session-save {font-size:.86rem;padding-inline:9px}
@@ -1540,9 +1546,10 @@ main.story-compact #session-options .save-strip {padding:0;flex-direction:row;ga
     </svg>
   </button>
   <button type="button" id="exercise-menu" aria-expanded="false" aria-controls="workshop-header task-entry session-options exercise-selection">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M3 5h18M3 12h18M3 19h18"/><path class="close" d="m5 5 14 14M5 19 19 5"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M3 5h18M3 12h18M3 19h18"/><path class="collapse" d="m5 15 7-7 7 7" stroke-linejoin="round"/></svg>
     <span>Izvēlne</span>
   </button>
+  <p id="exercise-menu-help" hidden>Paslēpsies tikai lapas augšdaļa. Uzdevums paliks atvērts.</p>
 </div>
 <header id="workshop-header">
 <div class="header-top">
@@ -16180,6 +16187,7 @@ const exerciseView = (() => {
   ]);
   const bar = document.getElementById('exercise-bar');
   const menu = document.getElementById('exercise-menu');
+  const menuHelp = document.getElementById('exercise-menu-help');
   const hero = document.getElementById('exercise-hero');
   const theme = document.getElementById('appearance');
   const heading = document.getElementById('practice-title');
@@ -16206,7 +16214,10 @@ const exerciseView = (() => {
 
   function expand(open) {
     menu.setAttribute('aria-expanded', String(open));
-    menu.querySelector('span').textContent = open ? 'Aizvērt' : 'Izvēlne';
+    menu.querySelector('span').textContent = open ? 'Sakļaut izvēlni' : 'Izvēlne';
+    menuHelp.hidden = !open;
+    if (open) menu.setAttribute('aria-describedby', menuHelp.id);
+    else menu.removeAttribute('aria-describedby');
     workshop.classList.toggle('story-compact', !bar.hidden && !open);
   }
   menu.addEventListener('click', () => {
