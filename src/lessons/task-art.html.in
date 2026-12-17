@@ -1,0 +1,155 @@
+<svg id="task-art-defs" width="0" height="0" style="position:absolute;width:0;height:0;margin:0;overflow:hidden" aria-hidden="true" focusable="false">
+<defs>
+
+<g id="task-art-printer-body" stroke="#21494c" stroke-width="2.1" stroke-linejoin="round">
+<ellipse cx="57" cy="92" rx="54" ry="5" fill="#6c8a83" opacity=".22" stroke="none"/>
+<path d="M23 32V4h65v28" fill="#fffdf7"/>
+<path d="M32 13h42m-42 7h30" fill="none" stroke="#91aaa4" stroke-linecap="round"/>
+<rect x="6" y="28" width="101" height="51" rx="9" fill="currentColor"/>
+<path d="M7 44h99" fill="none"/><circle cx="93" cy="36" r="2" fill="#fffcdd" stroke="none"/>
+<path d="M17 36h17" fill="none" stroke="white" stroke-linecap="round"/>
+<rect x="18" y="54" width="77" height="15" rx="3" fill="#24484b"/>
+<path d="M25 62h62l5 25H19Z" fill="#fffdf7"/><path d="M32 71h39m-40 7h48" stroke="#71938c" stroke-linecap="round"/>
+</g>
+
+<symbol id="task-art-18" viewBox="0 0 249 115">
+  <ellipse cx="123" cy="99" rx="115" ry="5" fill="#69958a" opacity=".22"/>
+  <g stroke="#245153" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(189 8)"><path d="M25 42v47" stroke-width="4"/><path d="M25 52C20 44 5 31 5 21a20 20 0 0 1 40 0c0 11-13 22-20 31Z" fill="#63bbab"/><circle cx="25" cy="21" r="8" fill="#fffdf7"/></g>
+  <path d="M12 79V37Q12 25 25 25h124q13 0 17 10l14 29v15q0 6-7 6H19q-7 0-7-6Z" fill="#f3b354"/>
+  <path d="M14 66h164v10H14" fill="#60b5a7" stroke="none"/>
+  <path d="M23 36h92v22H23ZM146 36h11q3 0 5 6l8 16h-24Z" fill="#d2efea"/>
+  <path d="M25 56l16-18m16 18 15-18m21 18 16-18" stroke="#fffef6" stroke-width="3"/>
+  <path d="M45 37v21m23-21v21m23-21v21M25 57h89M123 85V36h16v49" fill="none"/>
+  <rect x="127" y="41" width="8" height="21" rx="1" fill="#e1f7f2" stroke-width="1.7"/>
+  <path d="M15 66h103m26 0h35M173 73h6m-165 0h5" fill="none"/>
+  <g fill="#23484a"><circle cx="42" cy="85" r="13"/><circle cx="156" cy="85" r="13"/></g>
+  <g fill="#fff7df"><circle cx="42" cy="85" r="6"/><circle cx="156" cy="85" r="6"/></g>
+  <path d="M40 25v-8h66v8M54 15v-5h11v5m14 0v-4h11v4" fill="none"/>
+  <path d="M12 99h216" opacity=".6"/></g>
+</symbol>
+
+<symbol id="task-art-20" viewBox="0 0 249 115">
+  <use href="#task-art-printer-body" color="#f0ac51" transform="translate(126 6) scale(.93)"/>
+  <use href="#task-art-printer-body" color="#63bbab" transform="translate(0 13)"/>
+  <path d="m113 27 5-12m4 20 9-6M104 21l-1-9" fill="none" stroke="var(--accent-text,#115e59)" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+
+<symbol id="task-art-21" viewBox="0 0 249 115">
+  <ellipse cx="124" cy="99" rx="114" ry="5" fill="#69958a" opacity=".22"/>
+  <g stroke="#224b4e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="158" cy="35" r="20" fill="#f5b444" stroke="none"/>
+    <path d="M92 96Q130 35 159 56T198 67Q220 66 238 96Z" fill="#9cd5c9"/>
+    <path d="M81 96Q109 65 144 73Q163 77 179 56Q202 31 230 96Z" fill="#56af9d"/>
+    <path d="M191 49V16l29 8-29 10" fill="#f7ad45"/>
+    <path d="M196 49Q157 70 192 76T178 96H150Q186 85 168 79T189 49" stroke-width="1.7" fill="#fff5c3"/>
+    <path d="M9 96H240M29 104h47m91 0h44" fill="none"/>
+    <rect x="17" y="21" width="106" height="75" rx="10" fill="#fffdf7"/>
+    <path d="M17 42V31Q17 21 27 21H113Q123 21 123 31V42Z" fill="#63bbab"/>
+    <path d="M25 35V31Q25 28 28 28H33" stroke="#fffdf7" stroke-width="2.7" fill="none"/>
+    <path d="M43 13V29M97 13V29" stroke-width="7"/>
+    <path d="M43 13V29M97 13V29" stroke="#edf9f6" stroke-width="2.4"/>
+    <path d="M34 57h7m14 0h7m14 0h7m14 0h7M34 74h7m14 0h7m14 0h7" stroke-width="7" stroke="#396966"/>
+    <circle cx="112" cy="81" r="22" fill="#f4b352"/>
+    <path d="M101 81l8 8 15-17" stroke-width="4.7" fill="none"/>
+  </g>
+</symbol>
+
+<symbol id="task-art-22" viewBox="0 0 249 115">
+  <ellipse cx="122" cy="100" rx="114" ry="6" fill="#69958a" opacity=".22"/>
+  <g stroke="#21494c" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(8 57 56)">
+      <rect x="35" y="5" width="44" height="100" rx="9" fill="#f4b352"/>
+      <path d="M44 6v96M70 6v96" stroke="#bc8139" fill="none" stroke-width="1.6"/>
+      <rect x="94" y="44" width="9" height="20" rx="3" fill="#ffbe58"/>
+      <circle cx="57" cy="55" r="39" fill="#63bbab"/>
+      <circle cx="57" cy="55" r="31" fill="#fffdf7"/>
+      <path d="M57 30v5m0 40v5M32 55h5m40 0h5" stroke-width="3.1"/>
+      <path d="M57 56 70 42M57 56 47 48" stroke-width="3.7" fill="none"/>
+      <circle cx="57" cy="55" r="4" fill="#ffbe58"/>
+    </g>
+    <path d="M112 20h18m-26 13h21m-12 13h7M221 37l10-6m-20-2 2-9" fill="none" stroke="var(--accent-text,#115e59)" stroke-width="3.3"/>
+    <g transform="rotate(10 177 72)">
+      <path d="M117 80Q115 67 127 38Q129 33 134 39Q147 52 159 37L166 28Q170 24 174 31L181 45Q193 59 223 62Q237 63 237 78V82L126 89Z" fill="#63bbab"/>
+      <path d="M193 54Q214 61 223 62Q234 63 236 72Q213 79 196 70Z" fill="#f4b352"/>
+      <path d="M118 72 123 49Q143 51 149 76" fill="#2c7770"/>
+      <path d="M138 70 158 54 166 62 180 53 187 61 165 76 157 67 149 74Z" fill="#fffdf7" stroke="none"/>
+      <path d="M165 42l9-5m-4 12 9-5m-3 12 9-5" stroke-width="4" stroke="#fffdf7"/>
+      <path d="M117 74Q135 71 155 77T195 79Q221 80 236 73Q243 79 236 86Q219 100 171 92Q145 87 120 88Q113 87 117 74Z" fill="#fffdf7"/>
+      <path d="M127 83v5m15-5v5m51 0v6m13-6v5m13-8v6" stroke-width="2"/>
+    </g>
+  </g>
+</symbol>
+
+<symbol id="task-art-23" viewBox="0 0 249 115">
+  <ellipse cx="121" cy="100" rx="115" ry="6" fill="#69958a" opacity=".22"/>
+  <g stroke="#224b4e" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="126" cy="34" r="21" fill="#f5b444" stroke="none"/>
+    <path d="M57 95Q93 32 130 56T175 60Q217 43 240 95Z" fill="#9cd5c9"/>
+    <path d="M55 95Q102 51 141 75T206 76Q222 68 239 95Z" fill="#56af9d"/>
+    <path d="M174 68Q134 70 151 78T110 95H164Q198 88 172 80T179 68Z" fill="#fff5c3" stroke-width="1.7"/>
+    <path d="M174 67V10" stroke-width="3.6"/>
+    <g transform="translate(174 12)">
+      <path d="M0 0Q15-4 30 1T60 2V38Q45 42 30 37T0 36Z" fill="#fffdf7"/>
+      <path d="M0 0Q7-2 15-1V11Q7 10 0 12ZM30 1Q38 4 45 4V16Q38 16 30 13ZM15 11Q23 11 30 13V25Q23 23 15 23ZM45 16Q53 16 60 14V26Q53 28 45 28ZM0 24Q7 22 15 23V35Q7 34 0 36ZM30 25Q38 28 45 28V40Q38 40 30 37Z" stroke="none" fill="#224b4e"/>
+    </g>
+    <path d="M7 95H241M25 104h42m118 0h31" fill="none"/>
+    <path d="M23 20H87C87 42 65 46 65 54S87 68 87 89H23C23 68 45 62 45 54S23 42 23 20Z" fill="#fffdf7"/>
+    <path d="M32 31Q56 38 78 31C74 41 57 46 57 54H53C53 46 37 41 32 31ZM31 87Q36 79 55 71Q74 79 79 87Z" fill="#f4b352" stroke-width="1.6"/>
+    <path d="M55 59v2m0 5v1" stroke="#cf8424" stroke-width="3.7"/>
+    <rect x="16" y="10" width="78" height="11" rx="5" fill="#63bbab"/>
+    <rect x="16" y="87" width="78" height="11" rx="5" fill="#63bbab"/>
+    <path d="M23 15h18m-18 77h18" stroke="#fffdf7" stroke-width="2.2"/>
+  </g>
+</symbol>
+
+<symbol id="task-art-24" viewBox="0 0 249 115">
+  <circle cx="159" cy="31" r="22" fill="#f5b444"/>
+  <g stroke="#224b4e" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M88 94 163 47Q177 35 190 44L240 94Z" fill="#9cd5c9"/>
+    <path d="M7 94 95 21Q102 16 109 22L182 94Z" fill="#56af9d"/>
+    <path d="M108 22 179 93H132Z" fill="#2d8e80" stroke="none"/>
+    <path d="M68 43 95 21Q102 16 109 22L136 49 116 42 106 54 95 39 82 48 82 40Z" fill="#fffdf7"/>
+    <path d="M34 94Q54 78 85 73T83 66Q66 62 100 50Q79 62 98 63T117 74Q118 80 92 83T75 94" fill="#fff5c3" stroke-width="1.7"/>
+    <path d="M12 94H241M26 102h41m27 0h33m44 0h51" fill="none"/>
+    <circle cx="191" cy="72" r="25" fill="#f4b352"/>
+    <path d="M185 61v22m12-22v22" stroke-width="6.8"/>
+    <path d="M27 29q6-7 12 0 6-7 12 0m155-6q5-6 10 0 5-6 10 0" fill="none" stroke="var(--accent-text,#115e59)"/>
+  </g>
+</symbol>
+
+<symbol id="task-art-25" viewBox="0 0 249 115">
+  <circle cx="47" cy="42" r="20" fill="#f5b444"/>
+  <g stroke="#224b4e" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M7 93Q34 42 62 61T110 60Q134 46 153 67T198 61Q220 47 241 93Z" fill="#9cd5c9"/>
+    <path d="M8 93Q46 56 92 78T159 73Q188 40 240 93Z" fill="#56af9d"/>
+    <path d="M99 100 118 68H132L152 100Z" fill="#fff5c3"/>
+    <path d="M125 74v5m0 7v7" stroke="#b48b36"/>
+    <path d="M7 93H102m47 0h92m-224 8h45m123 0h39" fill="none"/>
+    <g fill="#245d55">
+      <path d="M37 92V77H23l9-15h-5l10-19 11 19h-5l9 15H37M216 92V77h-14l9-15h-5l10-19 11 19h-5l9 15H216"/>
+    </g>
+    <path d="M63 93V39h18v54Zm105 0V39h18v54Z" fill="#fffdf7"/>
+    <path d="M63 59h18v13H63Zm105 0h18v13h-18Z" fill="#63bbab"/>
+    <path d="M58 93v-9h28v9Zm105 0v-9h28v9Z" fill="#2c7770"/>
+    <rect x="55" y="11" width="139" height="38" rx="7" fill="#f4b352"/>
+    <path d="M62 23V19Q62 17 64 17H73" fill="none" stroke="#fffdf7" stroke-width="2.8"/>
+    <path d="M85 20v20m14-20L85 31m7-5 8 14m9 0V20h7a6 6 0 1 1 0 12h-7m22-6c0-8 13-8 13-1 0 5-9 10-13 15h14m9-14c0-8 13-8 13-1 0 5-9 10-13 15h14" fill="none" stroke-width="4.8"/>
+  </g>
+</symbol>
+
+<symbol id="task-art-26" viewBox="0 0 249 115">
+  <circle cx="176" cy="32" r="23" fill="#f5b444"/>
+  <g stroke="#224b4e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M24 92Q77 32 112 57T163 64Q203 31 239 95Z" fill="#9cd5c9"/>
+  <path d="M7 95Q37 93 71 59T140 52Q195 93 238 95Z" fill="#56af9d"/>
+  <path d="M44 94Q63 79 91 69Q120 58 110 43C136 68 85 77 80 94" fill="#fff5c3" stroke-width="1.6"/>
+  <path d="M110 42V7m1 1 27 6-27 9" fill="#f7ad45"/>
+  <g fill="#245d55"><path d="M183 91V76h-11l7-12h-4l8-15 9 15h-4l7 12h-12M211 93V84h-10l6-9h-3l7-12 8 12h-4l6 9h-10M34 90V73H22l8-14h-5l9-15 9 15h-4l8 14H34"/></g>
+  <path d="M8 95h232m-221 7h43m101 0h53" fill="none"/>
+  <path d="M42 25q5-7 11 0 6-7 12 0" fill="none" stroke="var(--accent-text,#115e59)"/>
+  </g>
+</symbol>
+
+</defs>
+</svg>

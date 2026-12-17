@@ -3,19 +3,21 @@ const {test} = require('node:test');
 const {resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
+const {openExerciseMenu} = require('./exercise_menu.cjs');
 require('./hill_cases.cjs');
 require('./running_coach_browser.cjs');
+require('./exercise_view_browser.cjs');
 
 async function checkLayout(page,card) {
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
-  assert.deepEqual(await card.locator('svg').evaluate(svg=>[...svg.querySelectorAll('text')].filter(el=>{
+  assert.deepEqual(await card.locator('figure svg').evaluate(svg=>[...svg.querySelectorAll('text')].filter(el=>{
     const b=el.getBBox(), view=svg.viewBox.baseVal;
     return b.x<0 || b.y<0 || b.x+b.width>view.width || b.y+b.height>view.height;
   }).map(el=>el.textContent)),[]);
 }
 // Use the axis ticks to verify the marker coordinates on the actual SVG path.
 async function checkGraph(card, expected) {
-  const readings = await card.locator('svg').evaluate(svg=>{
+  const readings = await card.locator('figure svg').evaluate(svg=>{
     function value(axis, pixel) {
       const [first, second] = svg.querySelectorAll('text[data-axis="'+axis+'"]');
       const pixelOf = el => Number(el.getAttribute(axis)) - (axis==='y' ? 5 : 0);
@@ -76,7 +78,9 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   url.searchParams.set('analytics','off');
   await page.goto(url.href);
   async function open(family,key) {
+    await openExerciseMenu(page);
     await page.locator('.family-picker button[value='+family+']').click();
+    await openExerciseMenu(page);
     await page.locator('#show-practice').click();
     await page.locator('#skill-picker > summary').click();
     const search=page.locator('#skill-search');
@@ -258,7 +262,9 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   url.searchParams.set('analytics','off');
   async function open(family, key) {
     await page.goto(url.href);
+    await openExerciseMenu(page);
     await page.locator('.family-picker button[value='+family+']').click();
+    await openExerciseMenu(page);
     await page.locator('#show-practice').click();
     await page.locator('#skill-picker > summary').click();
     await page.locator('#skill-expand').click();
@@ -334,7 +340,7 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   assert.equal(await times.nth(1).inputValue(),'23');
   const climb = await open('rational','climb');
   await climb.locator('#climb-preview > summary').click();
-  const graph = climb.locator('svg');
+  const graph = climb.locator('figure svg');
   const stop = climb.locator('[data-stop]'), slider = climb.locator('[data-distance]');
   await slider.fill('4');
   const point=graph.locator('circle');
@@ -436,6 +442,7 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   url.searchParams.set('analytics','off');
   await page.goto(url.href);
   await page.getByRole('button',{name:'Lineārā funkcija',exact:true}).click();
+  await openExerciseMenu(page);
   await page.locator('#show-practice').click();
   await page.locator('#skill-picker > summary').click();
   await page.locator('#skill-expand').click();
@@ -525,6 +532,7 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   await checkRaceFacts(page,panel);
   await save.click();
   await page.waitForSelector('#session-options[data-state=saved]');
+  await openExerciseMenu(page);
   await page.locator('#show-explorer').click();
   assert.ok(await page.locator('#week-explorer').isVisible());
   const stored = ()=>page.evaluate(()=>JSON.stringify(sessionStorage));

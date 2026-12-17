@@ -3,6 +3,7 @@ const path = require('node:path');
 const {test} = require('node:test');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
+const {openExerciseMenu} = require('./exercise_menu.cjs');
 
 for (const width of [375,1200]) test('Find the second printer time at '+width+' px', async t => {
   const browser = await chromium.launch();
@@ -121,6 +122,7 @@ for (const width of [375,1200]) test('Find the second printer time at '+width+' 
   assert.equal(await cards.count(),1);
   await cards.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
   assert.equal(await hours.inputValue(),'2');
+  await openExerciseMenu(page);
   await page.getByRole('button',{name:'Tikai atbilde',exact:true}).click();
   assert.ok(await help.isHidden());
   await hours.press('Enter');

@@ -8,7 +8,7 @@
     <article>
       <div class="rc-hero">
         <div><div id="rc-kicker"></div><h2 tabindex="-1" id="rc-title"></h2></div>
-        <svg id="rc-mini" viewBox="0 0 180 104" aria-hidden="true"><use href="#rc-run0"/></svg>
+        <svg id="rc-mini" viewBox="0 0 249 115" aria-hidden="true"><use href="#task-art-21"/></svg>
       </div>
       <p id="rc-prompt"></p>
       <div id="rc-context"></div>
@@ -69,21 +69,4 @@
       </details>
     </aside>
   </div>
-<svg width="0" height="0" aria-hidden="true" class="rc-defs"><defs>
-<g id="rc-scenery" stroke="#214b4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="130" cy="31" r="20" fill="#ffbe58" stroke="none"/><path d="M9 85Q55 39 85 60Q104 67 124 54Q148 41 172 85Z" fill="#a2dcd0"/><path d="M17 85Q47 64 79 74T121 69Q141 53 162 85" fill="#55b5a2"/><path d="M7 85H173M29 92H68m52 0h25M19 30q6-7 11 0q6-7 12 0" fill="none" stroke="var(--accent-text)"/></g>
-<symbol id="rc-run0" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="52" y="21" width="71" height="64" rx="8" fill="#fffdf3"/><path d="M52 39H123V28Q123 21 115 21H60Q52 21 52 28Z" fill="#47b49e"/><path d="M69 14v14m37-14v14"/><path d="M66 51h6m12 0h6m13 0h6M66 67h6m12 0h6" stroke-width="6"/><circle cx="111" cy="71" r="15" fill="#ffc056"/><path d="m104 71 5 5 10-11" fill="none"/></g></symbol>
-<symbol id="rc-run1" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="#47b49e"><rect x="67" y="6" width="34" height="89" rx="8"/><rect x="107" y="39" width="10" height="19" rx="2" fill="#ffc056"/><circle cx="84" cy="50" r="33" fill="#2c7770"/><circle cx="84" cy="50" r="26" fill="#fffdf3"/><path d="M84 28v4m0 36v4M62 50h4m36 0h4M84 36v14l12 9" fill="none"/><circle cx="84" cy="50" r="4" fill="#ffc056"/></g></symbol>
-<symbol id="rc-run2" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M30 81V16h111v65" fill="none"/><path d="M31 19Q86 40 141 19V9Q86 28 31 9Z" fill="#fff9dd"/><path d="M34 61Q60 28 86 61T137 61" stroke-width="4" stroke="#155c57" fill="none"/><path d="M26 61h122" stroke-dasharray="4 5"/><circle cx="86" cy="61" r="5" fill="#ffbb51"/><circle cx="60" cy="45" r="6" fill="#ffbb51"/></g></symbol>
-<symbol id="rc-run3" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 85 76 25 139 85Z" fill="#62b8a4"/><path d="m53 45 23-20 23 22-15-6-6 10-9-11Z" fill="#fff9dd"/><path d="M33 84Q48 70 61 67T74 53Q110 69 77 73T66 84" fill="#fff2b0"/><path d="M76 25V5l23 5-23 8" fill="#ffba53"/><circle cx="131" cy="68" r="17" fill="#fff9dd"/><path d="M126 62v12m10-12v12" stroke-width="5"/></g></symbol>
-<symbol id="rc-run4" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M67 85 82 54h14l14 31" fill="#ffefb8"/><path d="M41 84V23h88v61h-9V34H50v50Z" fill="#fff9dd"/><rect x="36" y="18" width="98" height="27" rx="4" fill="#ffc55d"/><path d="M53 51h15v9H53m64-9h-15v9h15" fill="#47b49e"/></g><text x="85" y="37" fill="#214b4a" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="16">KP22</text></symbol><symbol id="rc-run5" viewBox="0 0 249 115" aria-hidden="true">
-<circle cx="176" cy="32" r="23" fill="#f5b444"/>
-<g stroke="#224b4e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M24 92Q77 32 112 57T163 64Q203 31 239 95Z" fill="#9cd5c9"/>
-<path d="M7 95Q37 93 71 59T140 52Q195 93 238 95Z" fill="#56af9d"/>
-<path d="M44 94Q63 79 91 69Q120 58 110 43C136 68 85 77 80 94" fill="#fff5c3" stroke-width="1.6"/>
-<path d="M110 42V7m1 1 27 6-27 9" fill="#f7ad45"/>
-<g fill="#245d55"><path d="M183 91V76h-11l7-12h-4l8-15 9 15h-4l7 12h-12M211 93V84h-10l6-9h-3l7-12 8 12h-4l6 9h-10M34 90V73H22l8-14h-5l9-15 9 15h-4l8 14H34"/></g>
-<path d="M8 95h232m-221 7h43m101 0h53" fill="none"/>
-<path d="M42 25q5-7 11 0 6-7 12 0" fill="none" stroke="var(--accent-text)"/>
-</g></symbol></defs></svg>
 </dialog>

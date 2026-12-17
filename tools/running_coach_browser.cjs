@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { workshopBrowser } = require('./workshop_browser.cjs');
+const { openExerciseMenu } = require('./exercise_menu.cjs');
 const { solutions } = require('./running_coach_cases.cjs');
 
 async function visit(t, skill = 'week', width = 1100) {
@@ -192,8 +193,10 @@ test('Guided running | step assistance, corrections, KP22 and independent drafts
 
 test('Guided running | blank after deletion and unavailable in answer-only mode', async (t) => {
   const p = await visit(t, 'hill');
+  await openExerciseMenu(p);
   await p.click('#show-answer-only');
   assert.ok(await p.isHidden('[data-coach=hill]'));
+  await openExerciseMenu(p);
   await p.click('#show-practice');
   await p.click('[data-coach=hill]');
   await p.fill('#rc-answer', '12345');

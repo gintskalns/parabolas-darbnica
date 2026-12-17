@@ -73,7 +73,7 @@ const runningCoach = (() => {
     for (const [j, b] of [...$('switcher').children].entries()) b.setAttribute('aria-pressed', String(j === k));
     say('kicker', 'Nr. ' + (21 + k) + '  /  ' + topics[k]);
     say('title', titles[k]);
-    $('mini').firstElementChild.setAttribute('href', '#rc-run' + k);
+    $('mini').firstElementChild.setAttribute('href', '#task-art-' + (21 + k));
     rich('prompt', lesson.prompt);
     $('formula').hidden = !lesson.formula;
     rich('formula', lesson.formula || '');

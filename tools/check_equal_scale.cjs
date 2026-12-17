@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
+const {openExerciseMenu} = require('./exercise_menu.cjs');
 
 const url = new URL(process.env.WORKSHOP_URL || pathToFileURL(path.resolve(__dirname,'..','index.html')));
 url.searchParams.set('analytics','off');
@@ -147,10 +148,12 @@ for (const width of [375,1200]) test('Graph units and animation preference at '+
   await page.locator('#printer-hours').fill('12');
   await page.locator('#printer-hours').press('Enter');
   t.diagnostic('Printer practice CSS px/unit (x,y): '+(await measure(page,'#printer-axes')).join(', '));
+  await openExerciseMenu(page);
   await type('trip');
   await page.locator('#trip-size').fill('20');
   await page.locator('#trip-size').press('Enter');
   await measure(page,'#trip-axes');
+  await openExerciseMenu(page);
   for (const [family,mode] of [['parabola','roots'],['parabola','symmetry'],['hyperbola','point'],['rational','domain'],['rational','powers']]) {
     await choose(family); await practice(); await type(mode); await measure(page,'#practice-axes');
   }

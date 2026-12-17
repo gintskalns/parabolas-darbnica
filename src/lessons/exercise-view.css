@@ -1,0 +1,241 @@
+/* A short masthead, a single task card and the same controls as the full workshop. */
+#exercise-bar, #exercise-hero, .checkpoint-hero, .exercise-brand, #exercise-bar button {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+#exercise-bar {
+  flex-wrap:wrap;min-height:60px;
+  padding:7px 0;
+  border-bottom:1px solid var(--border);
+  margin-bottom:10px;
+}
+.exercise-brand {margin-right:auto;line-height:1.04;font-size:1.06rem;font-weight:760;letter-spacing:-.04em}
+#exercise-bar svg {background:transparent;margin:0;padding:0;width:36px;height:36px;flex:none}
+#exercise-bar button {
+  font:inherit;font-weight:650;font-size:.95rem;background:var(--surface);color:var(--accent-text);
+  border:1px solid var(--border);border-radius:11px;min-height:44px;padding:8px 13px;cursor:pointer;
+}
+#exercise-bar #exercise-theme {padding:0;justify-content:center;min-width:44px;border-radius:50%}
+#exercise-bar button svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+#exercise-bar button:hover {background:var(--surface-tinted)}
+#exercise-bar button:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+:root:not([data-theme=dark]) #exercise-theme .sun, :root[data-theme=dark] #exercise-theme .moon,
+#exercise-menu[aria-expanded=true] .bars, #exercise-menu[aria-expanded=false] .close {display:none}
+main[data-story] {padding-block-start:0;max-width:958px;--gutter:clamp(16px,3vw,32px)}
+body:has(main[data-story]) {background:var(--page)}
+:root[data-theme=light] body:has(main[data-story]) {
+  --page:#f7f9f8;--text:#192f34;--muted:#506464;--surface-tinted:#e9f5f1;
+  --border:#d6e1de;--control-border:#879f9b;--hint-surface:#f5faf8;--hint-border:#cddfd8;
+}
+main[data-story] header .eyebrow, main.story-compact :is(#workshop-header,#task-entry,#exercise-selection,.session-links) {display:none}
+main.story-compact {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:start}
+main.story-compact > * {grid-column:1/-1;min-width:0}
+main.story-compact #session-options .save-strip {padding:0;flex-direction:row;gap:12px;min-height:44px}
+.story-compact #session-options .save-heading {font-size:.875rem;gap:6px;line-height:1.24}
+.story-compact #session-options #session-save {
+  border-radius:11px;padding:7px 12px;border:1px solid var(--save-border);
+  background:var(--surface);color:var(--save-ink);
+}
+.story-compact #session-options #session-save:disabled {opacity:.72}
+.story-compact #session-options #session-save:not(:disabled):hover {background:var(--surface-tinted)}
+.story-compact #session-options #session-save svg {width:18px;height:18px}
+.exercise-privacy, .exercise-save-label {display:none}
+/* The first character must not move the question. Keep the full state and
+   privacy text in the menu and in the save button's accessible description. */
+.story-compact #session-options {
+  grid-area:3/1/4/-1;min-height:44px;display:block;padding:9px 12px;margin:6px 0;background:var(--save-bg);
+  border:1px solid var(--save-border);border-radius:11px
+}
+.story-compact #session-options #session-info {font-size:.875rem;margin:3px 0 0;white-space:normal}
+.story-compact:not(:has(#skill-picker[open])) #session-options[data-state=temporary]:not(:has(#session-warning:not(:empty),#transition-warning:not(:empty))) {
+  display:contents;
+  .save-strip {display:contents}
+  .save-description {grid-area:3/1/4/-1}
+  .save-heading, #session-info, #session-save span:first-of-type {
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;
+  }
+  .exercise-privacy {display:block;font-size:.81rem;line-height:1.32;color:var(--muted);margin:7px 0 0}
+  .exercise-save-label {display:inline}
+  #session-save {grid-area:2/2;justify-self:end}
+}
+.story-compact #skill-picker {grid-area:2/1;margin:0;padding:0;justify-self:start;border-width:0;background:transparent}
+.story-compact #skill-picker[open] {grid-column:1/-1;justify-self:stretch;background:var(--surface);padding:0 var(--catalogue-inset) 12px;border:1px solid var(--border)}
+.story-compact #skill-picker > summary {min-height:44px;margin:0;padding:6px 12px;gap:7px;border-radius:10px;color:var(--accent-text);font-size:.95rem}
+.story-compact #skill-picker[open] > summary {margin-inline:calc(-1 * var(--catalogue-inset))}
+.story-compact #skill-picker > summary .catalogue-icon {width:20px;height:20px;background:none;color:inherit;padding:0}
+.story-compact #skill-picker .catalogue-label {font:inherit;text-transform:none;letter-spacing:normal;color:inherit}
+.story-compact #skill-picker .catalogue-question {display:none}
+.story-compact #skill-picker > summary::after {height:7px;width:7px;border-width:0 2px 2px 0;margin:0 2px 0 4px}
+
+/* The illustrated title and form are one continuous reading surface. */
+[data-story] #practice-view {display:flex;flex-direction:column;min-width:0;margin:12px 0 0;gap:0;line-height:1.45}
+[data-story] #practice-view .practice-head, [data-story] #skill-picker ~ #practice-view .activity-bar {display:contents}
+[data-story] #exercise-selection {order:-5;margin:0 0 12px}
+[data-story] #practice-view .activity-name {
+  background:var(--surface);border:1px solid var(--border);border-bottom:0;border-radius:18px 18px 0 0;
+  padding:var(--gutter) var(--gutter) 0;flex:none;
+}
+#exercise-hero,.checkpoint-hero {justify-content:space-between}
+#exercise-kicker,.exercise-kicker {
+  font-size:clamp(.69rem,1.7vw,.81rem);font-weight:770;text-transform:uppercase;
+  letter-spacing:.075em;line-height:1.38;color:var(--accent-text);
+}
+#exercise-name {font-weight:790;font-size:clamp(1.7rem,5vw,2.7rem);letter-spacing:-.05em;line-height:1.07;margin-top:6px}
+[data-story] #practice-view .task-art {
+  background:transparent;padding:0;margin:0;flex:none;width:33%;height:auto;
+  min-width:95px;max-width:215px;
+}
+[data-story] #skill-picker ~ #practice-view #practice-title {
+  color:var(--text);font-size:clamp(1.18rem,2.5vw,1.48rem);letter-spacing:-.023em;
+  font-weight:740;margin:16px 0 0;line-height:1.24;scroll-margin-top:155px;
+}
+[data-story] #skill-picker ~ #practice-view #practice-title:focus-visible {outline:none;color:var(--accent-text)}
+[data-story] #skill-picker ~ #practice-view #practice-title-difficulty {
+  font-size:.84rem;font-weight:550;color:var(--muted);margin:4px 0 0;
+}
+[data-story] #practice-view > .rational-practice {
+  margin:0;padding:0 var(--gutter) var(--gutter);border:1px solid var(--border);border-top:0;
+  background:var(--surface);border-radius:0 0 18px 18px;min-width:0;
+  display:flex;flex-direction:column;box-shadow:0 7px 14px -12px #29463f25;overflow-wrap:anywhere;
+}
+[data-story] #practice-view .skill-support {order:4;margin:12px 0 0}
+[data-story] #skill-picker ~ #practice-view .back-to-catalogue {
+  order:5;margin:8px auto;width:fit-content;max-width:100%;font-size:.95rem;
+  color:var(--accent-text);background:none;border:0;
+}
+[data-story] .rational-practice > * {min-width:0}
+[data-story] .rational-practice > p {margin:10px 0 6px}
+[data-story] .rational-practice > [role=status]:empty {display:none}
+[data-story] .rational-practice > form {margin:12px 0 0}
+[data-story] .rational-practice > .lesson-guide {display:contents}
+[data-story] .rational-practice > .lesson-guide > .lesson-prompt {
+  font-size:1rem;background:none;margin:12px 0 0;padding:0;color:var(--text);border:0;
+}
+[data-story] .rational-practice > .lesson-guide > .lesson-prompt strong {display:inline;color:var(--accent-text);font-size:.9rem}
+[data-story] .rational-practice > .lesson-guide > .lesson-prompt strong::after {content:" · ";color:var(--control-border)}
+[data-story] .rational-practice > .lesson-guide > :not(.lesson-prompt),
+[data-story] .rational-practice > :is(#trip-help,#printer-help,#hill-help) {order:2}
+[data-story] .rational-practice > :is(#trip-new,#printer-new,#hill-new,[data-new-week]) {order:1;align-self:flex-end;margin:12px 0 0}
+[data-story] .rational-practice > :is([data-save],#printer-save,#trip-save,[data-saved],.save-message,.work-button:last-child) {order:5;align-self:flex-start}
+[data-story] .rational-practice > :is(#printer-result,#trip-result,[data-finish],#spartathlon-facts) {order:3}
+[data-story] .rational-practice > :is([data-save],#printer-save,#trip-save) {margin:16px 0 3px}
+[data-story] .rational-practice > :is([data-saved],.save-message) {font-size:.89rem}
+[data-story] .rational-practice :is(button,input,summary) {min-height:44px}
+[data-story] .rational-practice input[type=text], [data-story] .rational-practice input[data-answer] {
+  margin-top:5px;font:inherit;min-height:46px;color:var(--text);border:1px solid var(--control-border);
+  background:var(--surface);padding:9px 12px;border-radius:10px;
+}
+[data-story] .rational-practice form label {font-weight:640;font-size:.96rem;line-height:1.36}
+[data-story] .rational-practice input:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+[data-story] .rational-practice .primary-action {background:var(--action);color:var(--on-action);min-height:46px;border-radius:10px}
+[data-story] .rational-practice > :is(#trip-help,#printer-help,#hill-help) {margin:12px 0 0;gap:0 18px}
+[data-story] :is(#trip-help,#printer-help,#hill-help) > details {
+  padding:0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;
+}
+[data-story] :is(#trip-help,#printer-help,#hill-help) > details[open] {padding-bottom:10px;grid-column:1/-1}
+[data-story] :is(#trip-help,#printer-help,#hill-help) > details > summary {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;list-style:none;
+}
+[data-story] :is(#trip-help,#printer-help,#hill-help) > details > summary::-webkit-details-marker {display:none}
+[data-story] :is(#trip-help,#printer-help,#hill-help) > details > summary::after {
+  content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:5px;
+}
+[data-story] :is(#trip-help,#printer-help,#hill-help) > details[open] > summary::after {transform:rotate(225deg)}
+/* Use the current variant's live prompt. Keep graph readouts and inputs independent. */
+[data-story] :is(#trip-practice,#printer-practice):has(> .lesson-guide .lesson-prompt) > p:first-child,
+[data-story] #printer-practice > p.hint {display:none}
+[data-story] :is(#trip-practice,#printer-practice) > form {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:end;margin-top:20px;
+}
+[data-story] :is(#trip-practice,#printer-practice) > form label {grid-column:1/-1;margin:0}
+[data-story] :is(#trip-practice,#printer-practice) > form input {width:100%;margin:0;min-width:0}
+[data-story] .rc-launch {margin:12px 0 0;gap:5px 8px}
+[data-story] .rc-launch strong {display:none}
+[data-story] .rc-launch .rc-open {font-size:.94rem;margin:0;background:var(--surface-tinted);color:var(--accent-text);border-color:transparent;padding:8px 12px}
+[data-story] .rc-launch .rc-open:first-of-type::after {content:" ›";font-size:1.15em}
+[data-story] #run-week table {width:100%;font-variant-numeric:tabular-nums;border-spacing:0;border-collapse:collapse;margin:8px 0 12px}
+[data-story] #run-week :is(th,td) {padding:4px 6px;border-bottom:1px solid var(--border);font-size:.92rem;text-align:center}
+[data-story] #run-week :is(th[scope=row],th:first-child) {text-align:left}
+[data-story] #run-week thead {background:var(--surface-tinted)}
+[data-story] #run-week table input {font-size:1rem;width:100%;max-width:5rem;min-width:3rem;padding:6px;margin:3px auto}
+[data-story] #intersection-practice-slot {order:6}
+[data-story] #run-climb > .lesson-guide > :not(.lesson-prompt) {order:0}
+[data-story] #run-climb .checkpoint-hero {flex-wrap:wrap}
+[data-story] :is(#run-week,#run-climb,#run-pace,#run-hill,#run-reserve) .lesson-guide > .lesson-prompt {display:none}
+[data-story] #run-reserve .formula, [data-story] #run-climb .formula {
+  margin:4px 0 8px;padding:8px;font-size:1rem;line-height:1.35;
+}
+[data-story] #run-climb .formula small {display:block;font-weight:450;margin-top:3px}
+[data-story] #run-climb > form:first-of-type {margin-top:0}
+[data-story] #run-climb > form:first-of-type > .run-help {margin:0}
+[data-story] #run-reserve form figure {margin:12px auto;max-width:470px}
+[data-story] #run-reserve input[type=checkbox] {min-height:20px}
+[data-story] #run-reserve fieldset label {min-height:44px;display:inline-flex;align-items:center}
+[data-story] #run-week form {margin-top:0}
+[data-story] #run-week form > p:first-child {margin:0;font-size:.94rem}
+[data-story] #run-week form > p:first-child strong {font-size:.9rem;color:var(--accent-text)}
+[data-story] #run-week table caption {
+  position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden
+}
+[data-story] #run-reserve > form > fieldset:first-child .run-help {margin:2px 0}
+[data-story] #run-reserve input[type=checkbox] {width:20px;height:20px;accent-color:var(--accent)}
+[data-story] #run-hill form:first-of-type {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+[data-story] #run-hill form:first-of-type > label {display:flex;flex-direction:column;justify-content:flex-end}
+[data-story] #run-hill form:first-of-type > label:nth-child(5) {grid-column:1/-1}
+[data-story] #run-hill form:first-of-type input {width:100%}
+[data-story] #run-hill form:first-of-type > button {align-self:end;margin-bottom:8px}
+[data-story] #run-climb [data-checkpoint] {margin:24px 0 0;padding-top:16px;border-top:1px solid var(--border)}
+[data-story] #run-climb .checkpoint-hero h3 {margin:4px 0;font-size:1.4rem;line-height:1.2}
+[data-story] #run-climb fieldset, [data-story] #run-reserve fieldset {min-width:0;margin-inline:0;border:1px solid var(--border);border-radius:10px;padding:10px}
+[data-story] .rational-practice > :is(#printer-help,#trip-help,#hill-help) > details > summary {line-height:1.3}
+@media (max-width:660px) {
+  main[data-story] {padding-inline:12px}
+  .exercise-brand {font-size:.95rem;gap:7px}
+  .exercise-brand span {max-width:6.7em}
+  #exercise-bar {gap:6px;min-height:54px;margin-bottom:6px}
+  #exercise-bar button {padding:6px 10px;gap:6px;font-size:.9rem}
+  #exercise-bar .exercise-brand svg {width:32px;height:32px}
+  .story-compact #session-options .save-strip {align-items:center;gap:7px}
+  .story-compact #session-options #session-info {line-height:1.3}
+  .story-compact #session-options:has(#session-save:not(:disabled)) .save-strip {flex-wrap:wrap}
+  .story-compact #session-options .save-description {flex-basis:11rem}
+  [data-story] #practice-view {margin:8px 0 0}
+  [data-story] #run-week table :is(th,td) {padding:3px;font-size:.87rem}
+  [data-story] .rational-practice > :is(#trip-new,#printer-new,#hill-new,[data-new-week]) {margin-top:5px}
+}
+@media (max-width:385px) {
+  [data-story] #exercise-hero {gap:4px}
+  .story-compact #skill-picker > summary {gap:6px;font-size:.86rem;padding-inline:8px}
+  .story-compact #session-options #session-save {font-size:.86rem;padding-inline:9px}
+  #exercise-kicker {letter-spacing:.045em}
+  [data-story] #run-climb .rc-launch button {padding:8px;font-size:.87rem}
+}
+@media (max-width:480px) {
+  [data-story=week] #skill-picker ~ #practice-view #practice-title {
+    position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden
+  }
+  [data-story] #run-week table :is(th,td) {padding:2px 3px}
+  [data-story] #run-week table input {margin:1px auto}
+}
+@media print {
+  #exercise-bar, #exercise-hero {display:none}
+}
+@media (max-width:365px) {
+  main[data-story] {--gutter:12px;padding-inline:8px}
+  .story-compact #session-options #session-save svg {display:none}
+  .story-compact #skill-picker > summary {font-size:.835rem}
+  #exercise-name {font-size:1.43rem;letter-spacing:-.05em}
+  #exercise-kicker {font-size:.665rem;letter-spacing:.025em}
+  [data-story] #practice-view .task-art {min-width:72px;width:29%}
+  [data-story] #skill-picker ~ #practice-view #practice-title {margin-top:10px;font-size:1.1rem}
+  [data-story] #run-week table :is(th,td) {line-height:1.27;padding:2px;font-size:.81rem}
+  [data-story] #run-week :is(th,td) {overflow-wrap:anywhere}
+  [data-story] #run-week table input {max-width:3.85rem}
+  [data-story] #run-climb .rc-launch button {padding:5px;font-size:.825rem}
+  [data-story] .rc-launch {margin-top:6px;gap:4px}
+  [data-story] .rational-practice > form {margin-top:5px}
+  [data-story] #run-reserve fieldset label {margin:0;padding:2px}
+  [data-story] #run-reserve fieldset {padding:4px}
+  [data-story] #run-reserve .formula {margin:0;padding:6px}
+}

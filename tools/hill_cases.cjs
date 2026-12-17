@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const {resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {workshopBrowser} = require('./workshop_browser.cjs');
+const {openExerciseMenu} = require('./exercise_menu.cjs');
 const url = pathToFileURL(resolve(__dirname,'../index.html')).href+'?analytics=off#prasme=running.hill';
 
 // Reconstruct marker coordinates from the labelled ticks, independently of plotX/plotY.
@@ -350,6 +351,7 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       await archive.locator('summary').tap();
       assert.ok(await archive.getByText('34:02:19').isVisible());
       assert.ok(await archive.getByText('29:39:57').isVisible());
+      await openExerciseMenu(page);
       await page.locator('#show-answer-only').click();
       assert.ok(await l('#hill-help').isHidden());
       assert.ok(await l('#hill-net-help').isHidden());
@@ -357,6 +359,7 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       assert.ok(await l('[data-finish]').isHidden());
       assert.ok(await change.isHidden());
       assert.ok(await reading.isHidden());
+      await openExerciseMenu(page);
       await page.locator('#show-practice').click();
       await start(2,20);
       await l('#hill-preview > summary').click();

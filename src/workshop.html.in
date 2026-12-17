@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-8jqZ8nhROkn/FNReGaHawatYkewvted0U7sEWIMmH8E='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-88tIisnUqXm4oAh39/rU/89qCuT/oL6Rv0BkyPB+Ugg='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -679,6 +679,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 #poly-feedback:empty { margin: 0; }
 #poly-worked:empty { display: none; }
 /* @include lessons/teacher-tools.css */
+/* @include lessons/exercise-view.css */
 @media (max-width: 480px) {
   .appearance-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); width: 100%; }
   .appearance { display: grid; gap: 2px; }
@@ -696,7 +697,28 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </head>
 <body>
 <main data-family="parabola">
-<header>
+<div id="exercise-bar" hidden>
+  <div class="exercise-brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="11" fill="#115e59"/>
+      <path d="M5 26H35M20 5V35" stroke="#92d7ca" stroke-width="1.2"/>
+      <path d="M6 8Q20 51 34 8" stroke="white" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+      <circle r="3.6" cx="26" cy="25.6" fill="#ffbf52" stroke="#115e59"/>
+    </svg>
+    <span>Matemātikas laboratorija</span>
+  </div>
+  <button type="button" id="exercise-theme" aria-label="Pārslēgt gaišo vai tumšo izskatu">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="moon" d="M20.7 14.5A9 9 0 0 1 9.5 3.3 9 9 0 1 0 20.7 14.5Z"/>
+      <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g>
+    </svg>
+  </button>
+  <button type="button" id="exercise-menu" aria-expanded="false" aria-controls="workshop-header task-entry session-options exercise-selection">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M3 5h18M3 12h18M3 19h18"/><path class="close" d="m5 5 14 14M5 19 19 5"/></svg>
+    <span>Izvēlne</span>
+  </button>
+</div>
+<header id="workshop-header">
 <div class="header-top">
   <div class="eyebrow">Matemātikas laboratorija</div>
   <div class="appearance-settings">
@@ -767,10 +789,11 @@ summary .skill-difficulty { margin-inline-start:.6em; }
         <strong id="save-title" role="status" aria-atomic="true" aria-describedby="session-info" tabindex="-1">Darbs glabājas tikai šajā cilnē</strong>
       </div>
       <p id="session-info"></p>
+      <p class="exercise-privacy" aria-hidden="true">Darbs paliek cilnē. Saglabātu darbu varēs atvērt arī citi šī profila lietotāji.</p>
     </div>
     <button id="session-save" type="button" class="primary-action" aria-describedby="session-info" disabled>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3ZM7 3v6h9V3M7 21v-8h10v8"/></svg>
-      <span>Saglabāt šajā pārlūkā</span>
+      <span>Saglabāt šajā pārlūkā</span><span class="exercise-save-label" aria-hidden="true">Saglabāt</span>
     </button>
   </div>
   <div class="session-links">
@@ -796,7 +819,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M3 5.5 4.7 7.2 8 3.8M3 12l1.7 1.7L8 10.3M3 18.5l1.7 1.7L8 16.8M12 5.5h9M12 12h9M12 18.5h9"/>
     </svg>
-    <span><span class="catalogue-label">Uzdevumu katalogs</span>Ko vēlies trenēt?</span>
+    <span><span class="catalogue-label">Uzdevumu katalogs</span><span class="catalogue-question">Ko vēlies trenēt?</span></span>
   </summary>
   <div class="catalogue-controls">
     <div class="skill-range" id="skill-range">
@@ -1117,6 +1140,13 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <div class="practice-head">
     <div class="activity-bar">
       <div class="activity-name">
+        <div id="exercise-hero" hidden>
+          <div>
+            <div id="exercise-kicker"></div>
+            <div id="exercise-name"></div>
+          </div>
+          <svg class="task-art" viewBox="0 0 249 115" aria-hidden="true"><use href="#task-art-20"/></svg>
+        </div>
         <h2 id="practice-title" tabindex="-1">Atrodi parabolas saknes</h2>
       </div>
       <button type="button" class="back-to-catalogue" aria-controls="skill-picker">
@@ -1126,7 +1156,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
         Atpakaļ uz uzdevumu sarakstu
       </button>
     </div>
-    <div class="practice-picker">
+    <div class="practice-picker" id="exercise-selection">
       <select id="practice-type" data-guided aria-label="Vingrinājuma veids">
         <option value="roots">Parabola · atrodi saknes</option>
         <option value="symmetry">Parabola · Simetrijas ass un zīmju intervāli</option>
@@ -1462,6 +1492,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </main>
 <!-- @include lessons/worksheet.html.in -->
 <!-- @include lessons/running-coach.html.in -->
+<!-- @include lessons/task-art.html.in -->
 <script id="workshop-script">
 let activeEquation = null;
 'use strict';
@@ -4539,6 +4570,7 @@ function chooseView(mode) {
  setCatalogueMode(mode);
  polynomialExercise.show(polynomialPractice ? mode : null);
  practiceView.hidden = exploring || polynomialPractice;
+ exerciseView.sync();
  notebook.hidden = exploring;
  explorerView.hidden = !exploring || linearExplore;
  explorerButton.setAttribute('aria-controls',workshop.dataset.family==='linear'?'week-explorer':'explorer-view');
@@ -4837,6 +4869,7 @@ function displayWork(work) {
   const symmetry = !!work.symmetry;
   series = seriesOf(work);
   polynomialRunOpen = work.running === 'reserve';
+  exerciseView.sync();
   practiceType.hidden = practiceMode === 'answer' && practiceFamily(series) !== 'rational';
   printerSeries.panel.hidden = !work.printer;
   for (const lesson of Object.values(runningSeries)) lesson.panel.hidden = lesson.key !== work.running;
@@ -6115,6 +6148,7 @@ function openFromNotebook(id,r,retry) {
   } else if (r.own) openWork(makeId(), {...blankWork(r.coefficients),own:true});
   else startExercise(taskData(r));
   chooseView(practiceMode);
+  exerciseView.enter();
   const target = series.input ?? (r.power ? powerFields[0] : r.domain ? excludedField :
     practiceAnswer.disabled ? noRealRoots : practiceAnswer);
   target.focus();
@@ -6379,6 +6413,7 @@ practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include lessons/teacher-tools.js
 // @include lessons/running-coach-model.js
 // @include lessons/running-coach.js
+// @include lessons/exercise-view.js
 polynomialExercise.load();
 loadNotebook();
 checkButton.disabled = false;

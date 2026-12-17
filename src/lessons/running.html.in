@@ -4,12 +4,12 @@
   </div>
   <p>Pulkstenis rāda 10 km/h. Paredzi, cik minūtēs Matīss veiks vienu kilometru.</p>
   <form>
+    <label>Temps pie 10 km/h (min/km) <input data-answer maxlength="32" placeholder="min:sek"></label>
     <details class="run-help">
       <summary>Kā aprēķināt?</summary>
       <p>Ja Matīss stundā noskrien 10 km, tad 10 kilometriem vajag 60 minūtes. Cik minūšu vajag vienam kilometram?</p>
       <details data-solution><summary>Parādīt aprēķinu</summary><p>60 ÷ 10 = 6 min/km. Tagad grafikā pārbaudi, kāds ir temps pie 12 km/h.</p></details>
     </details>
-    <label>Temps pie 10 km/h (min/km) <input data-answer maxlength="32" placeholder="min:sek"></label>
     <button type="button" class="work-button" data-predict>Pārbaudīt paredzējumu grafikā</button>
     <div data-inverse hidden>
       <p>Matīss skrien ar tempu 5:30 min/km. Kāds ir viņa ātrums?</p>
@@ -46,7 +46,7 @@
   <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
     <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="hill">Treniņš pa soļiem</button>
   </div>
-  <p>Matīss skrien pāri pauguram. Viņa augstumu metros apraksta <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta kilometros (0 ≤ x ≤ 4). Nosaki virsotnes attālumu un augstumu, kāpumu, kritumu, augstuma izmaiņu no starta līdz finišam un vidējo augšupceļa slīpumu.</p>
+  <p>Matīss skrien pāri pauguram. Augstums metros ir <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta (km), 0 ≤ x ≤ 4. Aprēķini visus sešus lielumus.</p>
   <template id="hill-guide">
     <details id="hill-hint">
       <summary>Špikeris</summary>
@@ -154,19 +154,10 @@
   <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
     <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="reserve">Treniņš pa soļiem</button>
   </div>
-  <p>Matīss plāno skriet ar tempu 6:00 min/km. Laika rezerve R ir plānotais laiks mīnus faktiskais laiks. Pozitīva rezerve nozīmē, ka Matīss ir priekšā plānam.</p>
-  <figure><p class="formula">R(x) = x(x − 3)(x − 6)/8, 0 ≤ x ≤ 6</p>
-    <svg viewBox="0 0 350 280" role="img" aria-label="Laika rezerve sešu kilometru skrējienā"><g id="reserve-grid"></g><g id="reserve-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g></svg>
-  </figure>
+  <p>Matīss plāno skriet 6:00 min/km. Rezerve R ir plānotais laiks mīnus faktiskais laiks minūtēs.</p>
+  <p class="formula">R(x) = x(x − 3)(x − 6)/8, 0 ≤ x ≤ 6</p>
   <form>
-    <fieldset><legend>Kuros kilometros Matīss ir tieši laikā? Atzīmē visus.</legend>
-      <details class="run-help">
-        <summary>Kā risināt?</summary>
-        <p>Tieši laikā nozīmē, ka rezerve ir 0 min. Atrodi visas vietas, kur grafiks atrodas uz horizontālās ass. Pārbaudi arī startu un finišu.</p>
-        <details data-solution><summary>Parādi aprēķinu</summary>
-          <p>Ja x(x − 3)(x − 6)/8 = 0, tad skaitītājs ir 0. Vismaz viens reizinātājs ir 0: x = 0, x − 3 = 0 vai x − 6 = 0. Tātad Matīss ir tieši laikā pie 0, 3 un 6 km.</p>
-        </details>
-      </details>
+    <fieldset><legend>Kur Matīss ir tieši laikā? Atzīmē visus.</legend>
       <label class="run-km"><input type="checkbox" value="0"> 0 km</label>
       <label class="run-km"><input type="checkbox" value="1"> 1 km</label>
       <label class="run-km"><input type="checkbox" value="2"> 2 km</label>
@@ -174,7 +165,17 @@
       <label class="run-km"><input type="checkbox" value="4"> 4 km</label>
       <label class="run-km"><input type="checkbox" value="5"> 5 km</label>
       <label class="run-km"><input type="checkbox" value="6"> 6 km</label>
+      <details class="run-help">
+        <summary>Kā risināt?</summary>
+        <p>Tieši laikā nozīmē, ka rezerve ir 0 min. Atrodi visas vietas, kur grafiks atrodas uz horizontālās ass. Pārbaudi arī startu un finišu.</p>
+        <details data-solution><summary>Parādi aprēķinu</summary>
+          <p>Ja x(x − 3)(x − 6)/8 = 0, tad skaitītājs ir 0. Vismaz viens reizinātājs ir 0: x = 0, x − 3 = 0 vai x − 6 = 0. Tātad Matīss ir tieši laikā pie 0, 3 un 6 km.</p>
+        </details>
+      </details>
     </fieldset>
+    <figure>
+      <svg viewBox="0 0 350 280" role="img" aria-label="Laika rezerve sešu kilometru skrējienā"><g id="reserve-grid"></g><g id="reserve-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g></svg>
+    </figure>
     <details class="run-help">
       <summary>Kā risināt?</summary>
       <p>Virs horizontālās ass rezerve ir pozitīva un Matīss ir priekšā plānam. Zem ass rezerve ir negatīva un viņš atpaliek.</p>
@@ -206,17 +207,10 @@
     <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="climb">Treniņš pa soļiem</button>
     <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="checkpoint">Treniņš KP22</button>
   </div>
-  <p>Matīss vēlas noskriet 30 km tieši 3 stundās. Pirmos x kilometrus kāpumā viņš skrien ar tempu 8:00 min/km. Atlikušajā posmā viņš pietur kopā s minūtes.</p>
-  <p class="formula">p(x) = (180 − 8x − s)/(30 − x), 0 ≤ x ≤ 10</p>
-  <details data-solution id="climb-preview"><summary>Aplūkot grafiku un mainīt kāpuma garumu</summary>
-  <figure>
-    <label>Kāpuma garums x (km) <input data-distance type="range" min="0" max="10" value="6" step="1"></label>
-    <label>Pieturu ilgums s <select data-stop><option value="0">0 min</option><option value="12">12 min</option></select></label>
-    <svg viewBox="0 0 350 280" role="img" aria-label="Atlikušā posma kustības temps atkarībā no kāpuma garuma"><g id="climb-grid"></g><g id="climb-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g></svg>
-    <figcaption data-reading></figcaption>
-  </figure>
-  </details>
-  <form><p>Aprēķini abus variantus, ja kāpuma garums ir 6 km.</p>
+  <p>Matīsa mērķis ir 30 km tieši 3 stundās. Pirmos <strong>6 km</strong> viņš skrien kalnā ar tempu 8:00 min/km. Salīdzini skrējienu ar 12 min pieturu pēc kāpuma un bez tās.</p>
+  <form>
+    <label>Atlikusī distance (km) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
+    <p class="formula">p(x) = (180 − 8x − s)/(30 − x)<small>x ir kāpuma garums (0–10 km), s ir pieturas ilgums minūtēs.</small></p>
     <details class="run-help">
       <summary>Kā risināt?</summary>
       <p>Vispirms atrodi, cik kilometru paliek pēc kāpuma. No kopējā laika atņem kāpumā pavadīto laiku. Ja paredzēta pietura, atņem arī tās laiku. Lai atrastu tempu, kustībai pieejamās minūtes dali ar atlikušajiem kilometriem.</p>
@@ -227,7 +221,6 @@
         <p><strong>Ar 12 min pieturu.</strong> Tiem pašiem 24 km kustībai paliek 132 − 12 = 120 min. Temps ir 120 ÷ 24 = 5 min/km jeb 5:00 min/km.</p>
       </details>
     </details>
-    <label>Atlikusī distance abos variantos (km) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
     <fieldset><legend>Bez pieturas</legend>
       <label>Kustībai pieejamais laiks (min) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
       <label>Vajadzīgais kustības temps (min/km) <input data-answer type="text" maxlength="32" placeholder="min:sek"></label>
@@ -239,7 +232,19 @@
     <button class="primary-action">Pārbaudīt</button>
   </form>
   <p data-feedback role="status"></p><p data-worked hidden></p>
-  <form data-checkpoint hidden><h3>Spartatlona KP22</h3>
+  <details data-solution id="climb-preview"><summary>Aplūkot grafiku un mainīt kāpuma garumu</summary>
+  <figure>
+    <label>Kāpuma garums x (km) <input data-distance type="range" min="0" max="10" value="6" step="1"></label>
+    <label>Pieturu ilgums s <select data-stop><option value="0">0 min</option><option value="12">12 min</option></select></label>
+    <svg viewBox="0 0 350 280" role="img" aria-label="Atlikušā posma kustības temps atkarībā no kāpuma garuma"><g id="climb-grid"></g><g id="climb-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g></svg>
+    <figcaption data-reading></figcaption>
+  </figure>
+  </details>
+  <form data-checkpoint hidden>
+    <div class="checkpoint-hero">
+      <div><div class="exercise-kicker">Nr. 25 / Kontrolpunkts</div><h3>Spartatlona KP22</h3></div>
+      <svg class="task-art" viewBox="0 0 249 115" aria-hidden="true"><use href="#task-art-25"/></svg>
+    </div>
     <p>Starts ir 07:00. Kontrolpunkts atrodas pie 79,8 km un tiek slēgts 16:30. Cikos Matīss ierastos, ja visu šo distanci bez pieturām skrietu ar tempu 8:00 min/km?</p>
     <label>Ierašanās laiks <input data-clock aria-describedby="clock-feedback" type="text" maxlength="32" placeholder="hh:mm:ss"></label>
     <button class="work-button">Pārbaudīt ierašanās laiku</button><p id="clock-feedback" data-clock-feedback role="status"></p>

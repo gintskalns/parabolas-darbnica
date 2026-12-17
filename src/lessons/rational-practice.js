@@ -44,7 +44,8 @@ function newStoryControls(key,panel,anchor,adaptive) {
   });
   const help = document.createElement('div');
   help.id = key+'-help';
-  anchor.before(button,help);
+  if (key==='tile') anchor.before(button,help);
+  else anchor.after(button,help);
   const retry = document.createElement('button');
   retry.type = 'button';
   retry.className = 'work-button';
@@ -87,8 +88,8 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
       describe(row,panel,help,adaptive);
       const [a,b,c] = row;
       const task = key==='tile' ? 'Terase ir '+a+' × '+a+' m. Atrodi vienas no '+b*b+' plāksnēm malas garumu metros.' :
-        key==='printer' ? 'Pirmais strādā '+a+' h, abi kopā '+b+' h. Atrodi otrā printera laiku vienatnē (h).' :
-        'Autobuss maksā '+a+' €, biļete '+b+' €. Atrodi skolēnu skaitu, ja katrs maksā tieši '+c+' €.';
+        key==='printer' ? 'Pirmais printeris viens pats pasūtījumu izdrukā '+a+' h. Abi kopā to paveic '+b+' h. Abi drukā vienmērīgi, un darbu var sadalīt.' :
+        'Skolēni vienādi sadala autobusa nomas maksu '+a+' €. Katrs vēl maksā '+b+' € par muzeja biļeti. Kopā vienam skolēnam jāmaksā tieši '+c+' €.';
       const symbols = key==='tile' ? ['n ir plākšņu skaits gar vienu malu. Kvadrātā ir n rindas pa n plāksnēm.',
         'x ir plāksnes mala metros. Dalot terases malu ar n, iegūst x. Laukums x² ir kvadrātmetros.'] :
         key==='printer' ? ['x ir meklētais otrā printera laiks stundās. 1/x ir tā darba daļa stundā.',

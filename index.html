@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-8jqZ8nhROkn/FNReGaHawatYkewvted0U7sEWIMmH8E='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-88tIisnUqXm4oAh39/rU/89qCuT/oL6Rv0BkyPB+Ugg='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -1017,7 +1017,6 @@ body:has(#run-coach[open]){overflow:hidden}
 #run-coach::backdrop{background:rgb(8 28 31 / 58%)}
 #run-coach [hidden]{display:none!important}
 #run-coach :is(h2,h3,p,dd,dl){margin:0}
-#run-coach .rc-defs{position:absolute;overflow:hidden}
 #run-coach :is(button,input){font:inherit;margin:0;min-height:44px;min-width:0;background:var(--surface);color:var(--accent-text);border:1px solid var(--control-border);border-radius:10px;padding:8px 12px}
 #run-coach button{cursor:pointer;font-size:15px;line-height:1.35;font-weight:650}
 #run-coach :is(button,summary,input):focus-visible{outline:3px solid var(--point-blue);outline-offset:2px}
@@ -1037,7 +1036,7 @@ body:has(#run-coach[open]){overflow:hidden}
 #rc-kicker,#rc-target{color:var(--accent-text);font-size:13px;font-weight:700}
 #rc-kicker{text-transform:uppercase;letter-spacing:.7px}
 #run-coach #rc-title{font-size:clamp(28px,3vw,40px);line-height:1.12;letter-spacing:-1px;margin-top:6px}
-#rc-mini{flex:none;width:24%;height:auto;max-width:144px}
+#rc-mini{flex:none;width:32%;height:auto;max-width:180px;margin:0;background:transparent}
 #rc-prompt{font-size:17px}
 #rc-prompt strong{color:var(--accent-text);white-space:nowrap}
 #rc-context table{margin-top:12px;width:100%;border:1px solid var(--border);border-radius:8px;overflow:hidden;font-variant-numeric:tabular-nums;font-size:14px;border-spacing:0}
@@ -1124,7 +1123,7 @@ body:has(#run-coach[open]){overflow:hidden}
  #run-coach :is(article,aside){padding:15px}
  #run-coach #rc-title{font-size:clamp(22px,6.6vw,32px)}
  #rc-kicker{font-size:11px;letter-spacing:.2px}
- #rc-mini{width:26%}
+ #rc-mini{width:34%}
  #rc-prompt,#rc-formula{font-size:16px}
  #rc-context table{font-size:12px}
  #run-coach h3{font-size:18px}
@@ -1143,6 +1142,14 @@ body:has(#run-coach[open]){overflow:hidden}
 #run-coach #rc-reveal{font-size:14px;margin-top:4px}
 .rc-launch .rc-inactive{font-size:14px;color:var(--error-text)}
 .rc-launch .rc-open:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:540px) and (max-height:700px) {
+  #rc-switcher {margin:5px 0;gap:3px}
+  #run-coach .rc-top {padding-block:4px}
+  #run-coach article {padding:10px}
+  #run-coach .rc-hero {margin-bottom:7px}
+  #run-coach .rc-steps {margin:10px 0 5px}
+  #run-coach #rc-question {margin-bottom:8px}
+}
 .skill-difficulty { display:inline-block; font-size:1rem; font-weight:600; color:var(--accent-text); }
 summary .skill-difficulty { margin-inline-start:.6em; }
 #poly-practice-title-difficulty, dialog .skill-difficulty { display:block; margin-bottom:.65em; }
@@ -1258,6 +1265,247 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   }
   .worksheet-page + .worksheet-page { break-before:page; }
 }
+/* A short masthead, a single task card and the same controls as the full workshop. */
+#exercise-bar, #exercise-hero, .checkpoint-hero, .exercise-brand, #exercise-bar button {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+#exercise-bar {
+  flex-wrap:wrap;min-height:60px;
+  padding:7px 0;
+  border-bottom:1px solid var(--border);
+  margin-bottom:10px;
+}
+.exercise-brand {margin-right:auto;line-height:1.04;font-size:1.06rem;font-weight:760;letter-spacing:-.04em}
+#exercise-bar svg {background:transparent;margin:0;padding:0;width:36px;height:36px;flex:none}
+#exercise-bar button {
+  font:inherit;font-weight:650;font-size:.95rem;background:var(--surface);color:var(--accent-text);
+  border:1px solid var(--border);border-radius:11px;min-height:44px;padding:8px 13px;cursor:pointer;
+}
+#exercise-bar #exercise-theme {padding:0;justify-content:center;min-width:44px;border-radius:50%}
+#exercise-bar button svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+#exercise-bar button:hover {background:var(--surface-tinted)}
+#exercise-bar button:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+:root:not([data-theme=dark]) #exercise-theme .sun, :root[data-theme=dark] #exercise-theme .moon,
+#exercise-menu[aria-expanded=true] .bars, #exercise-menu[aria-expanded=false] .close {display:none}
+main[data-story] {padding-block-start:0;max-width:958px;--gutter:clamp(16px,3vw,32px)}
+body:has(main[data-story]) {background:var(--page)}
+:root[data-theme=light] body:has(main[data-story]) {
+  --page:#f7f9f8;--text:#192f34;--muted:#506464;--surface-tinted:#e9f5f1;
+  --border:#d6e1de;--control-border:#879f9b;--hint-surface:#f5faf8;--hint-border:#cddfd8;
+}
+main[data-story] header .eyebrow, main.story-compact :is(#workshop-header,#task-entry,#exercise-selection,.session-links) {display:none}
+main.story-compact {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:start}
+main.story-compact > * {grid-column:1/-1;min-width:0}
+main.story-compact #session-options .save-strip {padding:0;flex-direction:row;gap:12px;min-height:44px}
+.story-compact #session-options .save-heading {font-size:.875rem;gap:6px;line-height:1.24}
+.story-compact #session-options #session-save {
+  border-radius:11px;padding:7px 12px;border:1px solid var(--save-border);
+  background:var(--surface);color:var(--save-ink);
+}
+.story-compact #session-options #session-save:disabled {opacity:.72}
+.story-compact #session-options #session-save:not(:disabled):hover {background:var(--surface-tinted)}
+.story-compact #session-options #session-save svg {width:18px;height:18px}
+.exercise-privacy, .exercise-save-label {display:none}
+/* The first character must not move the question. Keep the full state and
+   privacy text in the menu and in the save button's accessible description. */
+.story-compact #session-options {
+  grid-area:3/1/4/-1;min-height:44px;display:block;padding:9px 12px;margin:6px 0;background:var(--save-bg);
+  border:1px solid var(--save-border);border-radius:11px
+}
+.story-compact #session-options #session-info {font-size:.875rem;margin:3px 0 0;white-space:normal}
+.story-compact:not(:has(#skill-picker[open])) #session-options[data-state=temporary]:not(:has(#session-warning:not(:empty),#transition-warning:not(:empty))) {
+  display:contents;
+  .save-strip {display:contents}
+  .save-description {grid-area:3/1/4/-1}
+  .save-heading, #session-info, #session-save span:first-of-type {
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;
+  }
+  .exercise-privacy {display:block;font-size:.81rem;line-height:1.32;color:var(--muted);margin:7px 0 0}
+  .exercise-save-label {display:inline}
+  #session-save {grid-area:2/2;justify-self:end}
+}
+.story-compact #skill-picker {grid-area:2/1;margin:0;padding:0;justify-self:start;border-width:0;background:transparent}
+.story-compact #skill-picker[open] {grid-column:1/-1;justify-self:stretch;background:var(--surface);padding:0 var(--catalogue-inset) 12px;border:1px solid var(--border)}
+.story-compact #skill-picker > summary {min-height:44px;margin:0;padding:6px 12px;gap:7px;border-radius:10px;color:var(--accent-text);font-size:.95rem}
+.story-compact #skill-picker[open] > summary {margin-inline:calc(-1 * var(--catalogue-inset))}
+.story-compact #skill-picker > summary .catalogue-icon {width:20px;height:20px;background:none;color:inherit;padding:0}
+.story-compact #skill-picker .catalogue-label {font:inherit;text-transform:none;letter-spacing:normal;color:inherit}
+.story-compact #skill-picker .catalogue-question {display:none}
+.story-compact #skill-picker > summary::after {height:7px;width:7px;border-width:0 2px 2px 0;margin:0 2px 0 4px}
+
+/* The illustrated title and form are one continuous reading surface. */
+[data-story] #practice-view {display:flex;flex-direction:column;min-width:0;margin:12px 0 0;gap:0;line-height:1.45}
+[data-story] #practice-view .practice-head, [data-story] #skill-picker ~ #practice-view .activity-bar {display:contents}
+[data-story] #exercise-selection {order:-5;margin:0 0 12px}
+[data-story] #practice-view .activity-name {
+  background:var(--surface);border:1px solid var(--border);border-bottom:0;border-radius:18px 18px 0 0;
+  padding:var(--gutter) var(--gutter) 0;flex:none;
+}
+#exercise-hero,.checkpoint-hero {justify-content:space-between}
+#exercise-kicker,.exercise-kicker {
+  font-size:clamp(.69rem,1.7vw,.81rem);font-weight:770;text-transform:uppercase;
+  letter-spacing:.075em;line-height:1.38;color:var(--accent-text);
+}
+#exercise-name {font-weight:790;font-size:clamp(1.7rem,5vw,2.7rem);letter-spacing:-.05em;line-height:1.07;margin-top:6px}
+[data-story] #practice-view .task-art {
+  background:transparent;padding:0;margin:0;flex:none;width:33%;height:auto;
+  min-width:95px;max-width:215px;
+}
+[data-story] #skill-picker ~ #practice-view #practice-title {
+  color:var(--text);font-size:clamp(1.18rem,2.5vw,1.48rem);letter-spacing:-.023em;
+  font-weight:740;margin:16px 0 0;line-height:1.24;scroll-margin-top:155px;
+}
+[data-story] #skill-picker ~ #practice-view #practice-title:focus-visible {outline:none;color:var(--accent-text)}
+[data-story] #skill-picker ~ #practice-view #practice-title-difficulty {
+  font-size:.84rem;font-weight:550;color:var(--muted);margin:4px 0 0;
+}
+[data-story] #practice-view > .rational-practice {
+  margin:0;padding:0 var(--gutter) var(--gutter);border:1px solid var(--border);border-top:0;
+  background:var(--surface);border-radius:0 0 18px 18px;min-width:0;
+  display:flex;flex-direction:column;box-shadow:0 7px 14px -12px #29463f25;overflow-wrap:anywhere;
+}
+[data-story] #practice-view .skill-support {order:4;margin:12px 0 0}
+[data-story] #skill-picker ~ #practice-view .back-to-catalogue {
+  order:5;margin:8px auto;width:fit-content;max-width:100%;font-size:.95rem;
+  color:var(--accent-text);background:none;border:0;
+}
+[data-story] .rational-practice > * {min-width:0}
+[data-story] .rational-practice > p {margin:10px 0 6px}
+[data-story] .rational-practice > [role=status]:empty {display:none}
+[data-story] .rational-practice > form {margin:12px 0 0}
+[data-story] .rational-practice > .lesson-guide {display:contents}
+[data-story] .rational-practice > .lesson-guide > .lesson-prompt {
+  font-size:1rem;background:none;margin:12px 0 0;padding:0;color:var(--text);border:0;
+}
+[data-story] .rational-practice > .lesson-guide > .lesson-prompt strong {display:inline;color:var(--accent-text);font-size:.9rem}
+[data-story] .rational-practice > .lesson-guide > .lesson-prompt strong::after {content:" · ";color:var(--control-border)}
+[data-story] .rational-practice > .lesson-guide > :not(.lesson-prompt),
+[data-story] .rational-practice > :is(#trip-help,#printer-help,#hill-help) {order:2}
+[data-story] .rational-practice > :is(#trip-new,#printer-new,#hill-new,[data-new-week]) {order:1;align-self:flex-end;margin:12px 0 0}
+[data-story] .rational-practice > :is([data-save],#printer-save,#trip-save,[data-saved],.save-message,.work-button:last-child) {order:5;align-self:flex-start}
+[data-story] .rational-practice > :is(#printer-result,#trip-result,[data-finish],#spartathlon-facts) {order:3}
+[data-story] .rational-practice > :is([data-save],#printer-save,#trip-save) {margin:16px 0 3px}
+[data-story] .rational-practice > :is([data-saved],.save-message) {font-size:.89rem}
+[data-story] .rational-practice :is(button,input,summary) {min-height:44px}
+[data-story] .rational-practice input[type=text], [data-story] .rational-practice input[data-answer] {
+  margin-top:5px;font:inherit;min-height:46px;color:var(--text);border:1px solid var(--control-border);
+  background:var(--surface);padding:9px 12px;border-radius:10px;
+}
+[data-story] .rational-practice form label {font-weight:640;font-size:.96rem;line-height:1.36}
+[data-story] .rational-practice input:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+[data-story] .rational-practice .primary-action {background:var(--action);color:var(--on-action);min-height:46px;border-radius:10px}
+[data-story] .rational-practice > :is(#trip-help,#printer-help,#hill-help) {margin:12px 0 0;gap:0 18px}
+[data-story] :is(#trip-help,#printer-help,#hill-help) > details {
+  padding:0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;
+}
+[data-story] :is(#trip-help,#printer-help,#hill-help) > details[open] {padding-bottom:10px;grid-column:1/-1}
+[data-story] :is(#trip-help,#printer-help,#hill-help) > details > summary {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;list-style:none;
+}
+[data-story] :is(#trip-help,#printer-help,#hill-help) > details > summary::-webkit-details-marker {display:none}
+[data-story] :is(#trip-help,#printer-help,#hill-help) > details > summary::after {
+  content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:5px;
+}
+[data-story] :is(#trip-help,#printer-help,#hill-help) > details[open] > summary::after {transform:rotate(225deg)}
+/* Use the current variant's live prompt. Keep graph readouts and inputs independent. */
+[data-story] :is(#trip-practice,#printer-practice):has(> .lesson-guide .lesson-prompt) > p:first-child,
+[data-story] #printer-practice > p.hint {display:none}
+[data-story] :is(#trip-practice,#printer-practice) > form {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:end;margin-top:20px;
+}
+[data-story] :is(#trip-practice,#printer-practice) > form label {grid-column:1/-1;margin:0}
+[data-story] :is(#trip-practice,#printer-practice) > form input {width:100%;margin:0;min-width:0}
+[data-story] .rc-launch {margin:12px 0 0;gap:5px 8px}
+[data-story] .rc-launch strong {display:none}
+[data-story] .rc-launch .rc-open {font-size:.94rem;margin:0;background:var(--surface-tinted);color:var(--accent-text);border-color:transparent;padding:8px 12px}
+[data-story] .rc-launch .rc-open:first-of-type::after {content:" ›";font-size:1.15em}
+[data-story] #run-week table {width:100%;font-variant-numeric:tabular-nums;border-spacing:0;border-collapse:collapse;margin:8px 0 12px}
+[data-story] #run-week :is(th,td) {padding:4px 6px;border-bottom:1px solid var(--border);font-size:.92rem;text-align:center}
+[data-story] #run-week :is(th[scope=row],th:first-child) {text-align:left}
+[data-story] #run-week thead {background:var(--surface-tinted)}
+[data-story] #run-week table input {font-size:1rem;width:100%;max-width:5rem;min-width:3rem;padding:6px;margin:3px auto}
+[data-story] #intersection-practice-slot {order:6}
+[data-story] #run-climb > .lesson-guide > :not(.lesson-prompt) {order:0}
+[data-story] #run-climb .checkpoint-hero {flex-wrap:wrap}
+[data-story] :is(#run-week,#run-climb,#run-pace,#run-hill,#run-reserve) .lesson-guide > .lesson-prompt {display:none}
+[data-story] #run-reserve .formula, [data-story] #run-climb .formula {
+  margin:4px 0 8px;padding:8px;font-size:1rem;line-height:1.35;
+}
+[data-story] #run-climb .formula small {display:block;font-weight:450;margin-top:3px}
+[data-story] #run-climb > form:first-of-type {margin-top:0}
+[data-story] #run-climb > form:first-of-type > .run-help {margin:0}
+[data-story] #run-reserve form figure {margin:12px auto;max-width:470px}
+[data-story] #run-reserve input[type=checkbox] {min-height:20px}
+[data-story] #run-reserve fieldset label {min-height:44px;display:inline-flex;align-items:center}
+[data-story] #run-week form {margin-top:0}
+[data-story] #run-week form > p:first-child {margin:0;font-size:.94rem}
+[data-story] #run-week form > p:first-child strong {font-size:.9rem;color:var(--accent-text)}
+[data-story] #run-week table caption {
+  position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden
+}
+[data-story] #run-reserve > form > fieldset:first-child .run-help {margin:2px 0}
+[data-story] #run-reserve input[type=checkbox] {width:20px;height:20px;accent-color:var(--accent)}
+[data-story] #run-hill form:first-of-type {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+[data-story] #run-hill form:first-of-type > label {display:flex;flex-direction:column;justify-content:flex-end}
+[data-story] #run-hill form:first-of-type > label:nth-child(5) {grid-column:1/-1}
+[data-story] #run-hill form:first-of-type input {width:100%}
+[data-story] #run-hill form:first-of-type > button {align-self:end;margin-bottom:8px}
+[data-story] #run-climb [data-checkpoint] {margin:24px 0 0;padding-top:16px;border-top:1px solid var(--border)}
+[data-story] #run-climb .checkpoint-hero h3 {margin:4px 0;font-size:1.4rem;line-height:1.2}
+[data-story] #run-climb fieldset, [data-story] #run-reserve fieldset {min-width:0;margin-inline:0;border:1px solid var(--border);border-radius:10px;padding:10px}
+[data-story] .rational-practice > :is(#printer-help,#trip-help,#hill-help) > details > summary {line-height:1.3}
+@media (max-width:660px) {
+  main[data-story] {padding-inline:12px}
+  .exercise-brand {font-size:.95rem;gap:7px}
+  .exercise-brand span {max-width:6.7em}
+  #exercise-bar {gap:6px;min-height:54px;margin-bottom:6px}
+  #exercise-bar button {padding:6px 10px;gap:6px;font-size:.9rem}
+  #exercise-bar .exercise-brand svg {width:32px;height:32px}
+  .story-compact #session-options .save-strip {align-items:center;gap:7px}
+  .story-compact #session-options #session-info {line-height:1.3}
+  .story-compact #session-options:has(#session-save:not(:disabled)) .save-strip {flex-wrap:wrap}
+  .story-compact #session-options .save-description {flex-basis:11rem}
+  [data-story] #practice-view {margin:8px 0 0}
+  [data-story] #run-week table :is(th,td) {padding:3px;font-size:.87rem}
+  [data-story] .rational-practice > :is(#trip-new,#printer-new,#hill-new,[data-new-week]) {margin-top:5px}
+}
+@media (max-width:385px) {
+  [data-story] #exercise-hero {gap:4px}
+  .story-compact #skill-picker > summary {gap:6px;font-size:.86rem;padding-inline:8px}
+  .story-compact #session-options #session-save {font-size:.86rem;padding-inline:9px}
+  #exercise-kicker {letter-spacing:.045em}
+  [data-story] #run-climb .rc-launch button {padding:8px;font-size:.87rem}
+}
+@media (max-width:480px) {
+  [data-story=week] #skill-picker ~ #practice-view #practice-title {
+    position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden
+  }
+  [data-story] #run-week table :is(th,td) {padding:2px 3px}
+  [data-story] #run-week table input {margin:1px auto}
+}
+@media print {
+  #exercise-bar, #exercise-hero {display:none}
+}
+@media (max-width:365px) {
+  main[data-story] {--gutter:12px;padding-inline:8px}
+  .story-compact #session-options #session-save svg {display:none}
+  .story-compact #skill-picker > summary {font-size:.835rem}
+  #exercise-name {font-size:1.43rem;letter-spacing:-.05em}
+  #exercise-kicker {font-size:.665rem;letter-spacing:.025em}
+  [data-story] #practice-view .task-art {min-width:72px;width:29%}
+  [data-story] #skill-picker ~ #practice-view #practice-title {margin-top:10px;font-size:1.1rem}
+  [data-story] #run-week table :is(th,td) {line-height:1.27;padding:2px;font-size:.81rem}
+  [data-story] #run-week :is(th,td) {overflow-wrap:anywhere}
+  [data-story] #run-week table input {max-width:3.85rem}
+  [data-story] #run-climb .rc-launch button {padding:5px;font-size:.825rem}
+  [data-story] .rc-launch {margin-top:6px;gap:4px}
+  [data-story] .rational-practice > form {margin-top:5px}
+  [data-story] #run-reserve fieldset label {margin:0;padding:2px}
+  [data-story] #run-reserve fieldset {padding:4px}
+  [data-story] #run-reserve .formula {margin:0;padding:6px}
+}
 @media (max-width: 480px) {
   .appearance-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); width: 100%; }
   .appearance { display: grid; gap: 2px; }
@@ -1275,7 +1523,28 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </head>
 <body>
 <main data-family="parabola">
-<header>
+<div id="exercise-bar" hidden>
+  <div class="exercise-brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="11" fill="#115e59"/>
+      <path d="M5 26H35M20 5V35" stroke="#92d7ca" stroke-width="1.2"/>
+      <path d="M6 8Q20 51 34 8" stroke="white" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+      <circle r="3.6" cx="26" cy="25.6" fill="#ffbf52" stroke="#115e59"/>
+    </svg>
+    <span>Matemātikas laboratorija</span>
+  </div>
+  <button type="button" id="exercise-theme" aria-label="Pārslēgt gaišo vai tumšo izskatu">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="moon" d="M20.7 14.5A9 9 0 0 1 9.5 3.3 9 9 0 1 0 20.7 14.5Z"/>
+      <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g>
+    </svg>
+  </button>
+  <button type="button" id="exercise-menu" aria-expanded="false" aria-controls="workshop-header task-entry session-options exercise-selection">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M3 5h18M3 12h18M3 19h18"/><path class="close" d="m5 5 14 14M5 19 19 5"/></svg>
+    <span>Izvēlne</span>
+  </button>
+</div>
+<header id="workshop-header">
 <div class="header-top">
   <div class="eyebrow">Matemātikas laboratorija</div>
   <div class="appearance-settings">
@@ -1346,10 +1615,11 @@ summary .skill-difficulty { margin-inline-start:.6em; }
         <strong id="save-title" role="status" aria-atomic="true" aria-describedby="session-info" tabindex="-1">Darbs glabājas tikai šajā cilnē</strong>
       </div>
       <p id="session-info"></p>
+      <p class="exercise-privacy" aria-hidden="true">Darbs paliek cilnē. Saglabātu darbu varēs atvērt arī citi šī profila lietotāji.</p>
     </div>
     <button id="session-save" type="button" class="primary-action" aria-describedby="session-info" disabled>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3ZM7 3v6h9V3M7 21v-8h10v8"/></svg>
-      <span>Saglabāt šajā pārlūkā</span>
+      <span>Saglabāt šajā pārlūkā</span><span class="exercise-save-label" aria-hidden="true">Saglabāt</span>
     </button>
   </div>
   <div class="session-links">
@@ -1375,7 +1645,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M3 5.5 4.7 7.2 8 3.8M3 12l1.7 1.7L8 10.3M3 18.5l1.7 1.7L8 16.8M12 5.5h9M12 12h9M12 18.5h9"/>
     </svg>
-    <span><span class="catalogue-label">Uzdevumu katalogs</span>Ko vēlies trenēt?</span>
+    <span><span class="catalogue-label">Uzdevumu katalogs</span><span class="catalogue-question">Ko vēlies trenēt?</span></span>
   </summary>
   <div class="catalogue-controls">
     <div class="skill-range" id="skill-range">
@@ -1965,6 +2235,13 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <div class="practice-head">
     <div class="activity-bar">
       <div class="activity-name">
+        <div id="exercise-hero" hidden>
+          <div>
+            <div id="exercise-kicker"></div>
+            <div id="exercise-name"></div>
+          </div>
+          <svg class="task-art" viewBox="0 0 249 115" aria-hidden="true"><use href="#task-art-20"/></svg>
+        </div>
         <h2 id="practice-title" tabindex="-1">Atrodi parabolas saknes</h2>
       </div>
       <button type="button" class="back-to-catalogue" aria-controls="skill-picker">
@@ -1974,7 +2251,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
         Atpakaļ uz uzdevumu sarakstu
       </button>
     </div>
-    <div class="practice-picker">
+    <div class="practice-picker" id="exercise-selection">
       <select id="practice-type" data-guided aria-label="Vingrinājuma veids">
         <option value="roots">Parabola · atrodi saknes</option>
         <option value="symmetry">Parabola · Simetrijas ass un zīmju intervāli</option>
@@ -2400,12 +2677,12 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   </div>
   <p>Pulkstenis rāda 10 km/h. Paredzi, cik minūtēs Matīss veiks vienu kilometru.</p>
   <form>
+    <label>Temps pie 10 km/h (min/km) <input data-answer maxlength="32" placeholder="min:sek"></label>
     <details class="run-help">
       <summary>Kā aprēķināt?</summary>
       <p>Ja Matīss stundā noskrien 10 km, tad 10 kilometriem vajag 60 minūtes. Cik minūšu vajag vienam kilometram?</p>
       <details data-solution><summary>Parādīt aprēķinu</summary><p>60 ÷ 10 = 6 min/km. Tagad grafikā pārbaudi, kāds ir temps pie 12 km/h.</p></details>
     </details>
-    <label>Temps pie 10 km/h (min/km) <input data-answer maxlength="32" placeholder="min:sek"></label>
     <button type="button" class="work-button" data-predict>Pārbaudīt paredzējumu grafikā</button>
     <div data-inverse hidden>
       <p>Matīss skrien ar tempu 5:30 min/km. Kāds ir viņa ātrums?</p>
@@ -2442,7 +2719,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
     <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="hill">Treniņš pa soļiem</button>
   </div>
-  <p>Matīss skrien pāri pauguram. Viņa augstumu metros apraksta <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta kilometros (0 ≤ x ≤ 4). Nosaki virsotnes attālumu un augstumu, kāpumu, kritumu, augstuma izmaiņu no starta līdz finišam un vidējo augšupceļa slīpumu.</p>
+  <p>Matīss skrien pāri pauguram. Augstums metros ir <strong id="hill-formula"></strong>, kur x ir horizontālais attālums no starta (km), 0 ≤ x ≤ 4. Aprēķini visus sešus lielumus.</p>
   <template id="hill-guide">
     <details id="hill-hint">
       <summary>Špikeris</summary>
@@ -2550,19 +2827,10 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
     <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="reserve">Treniņš pa soļiem</button>
   </div>
-  <p>Matīss plāno skriet ar tempu 6:00 min/km. Laika rezerve R ir plānotais laiks mīnus faktiskais laiks. Pozitīva rezerve nozīmē, ka Matīss ir priekšā plānam.</p>
-  <figure><p class="formula">R(x) = x(x − 3)(x − 6)/8, 0 ≤ x ≤ 6</p>
-    <svg viewBox="0 0 350 280" role="img" aria-label="Laika rezerve sešu kilometru skrējienā"><g id="reserve-grid"></g><g id="reserve-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g></svg>
-  </figure>
+  <p>Matīss plāno skriet 6:00 min/km. Rezerve R ir plānotais laiks mīnus faktiskais laiks minūtēs.</p>
+  <p class="formula">R(x) = x(x − 3)(x − 6)/8, 0 ≤ x ≤ 6</p>
   <form>
-    <fieldset><legend>Kuros kilometros Matīss ir tieši laikā? Atzīmē visus.</legend>
-      <details class="run-help">
-        <summary>Kā risināt?</summary>
-        <p>Tieši laikā nozīmē, ka rezerve ir 0 min. Atrodi visas vietas, kur grafiks atrodas uz horizontālās ass. Pārbaudi arī startu un finišu.</p>
-        <details data-solution><summary>Parādi aprēķinu</summary>
-          <p>Ja x(x − 3)(x − 6)/8 = 0, tad skaitītājs ir 0. Vismaz viens reizinātājs ir 0: x = 0, x − 3 = 0 vai x − 6 = 0. Tātad Matīss ir tieši laikā pie 0, 3 un 6 km.</p>
-        </details>
-      </details>
+    <fieldset><legend>Kur Matīss ir tieši laikā? Atzīmē visus.</legend>
       <label class="run-km"><input type="checkbox" value="0"> 0 km</label>
       <label class="run-km"><input type="checkbox" value="1"> 1 km</label>
       <label class="run-km"><input type="checkbox" value="2"> 2 km</label>
@@ -2570,7 +2838,17 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <label class="run-km"><input type="checkbox" value="4"> 4 km</label>
       <label class="run-km"><input type="checkbox" value="5"> 5 km</label>
       <label class="run-km"><input type="checkbox" value="6"> 6 km</label>
+      <details class="run-help">
+        <summary>Kā risināt?</summary>
+        <p>Tieši laikā nozīmē, ka rezerve ir 0 min. Atrodi visas vietas, kur grafiks atrodas uz horizontālās ass. Pārbaudi arī startu un finišu.</p>
+        <details data-solution><summary>Parādi aprēķinu</summary>
+          <p>Ja x(x − 3)(x − 6)/8 = 0, tad skaitītājs ir 0. Vismaz viens reizinātājs ir 0: x = 0, x − 3 = 0 vai x − 6 = 0. Tātad Matīss ir tieši laikā pie 0, 3 un 6 km.</p>
+        </details>
+      </details>
     </fieldset>
+    <figure>
+      <svg viewBox="0 0 350 280" role="img" aria-label="Laika rezerve sešu kilometru skrējienā"><g id="reserve-grid"></g><g id="reserve-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g></svg>
+    </figure>
     <details class="run-help">
       <summary>Kā risināt?</summary>
       <p>Virs horizontālās ass rezerve ir pozitīva un Matīss ir priekšā plānam. Zem ass rezerve ir negatīva un viņš atpaliek.</p>
@@ -2602,17 +2880,10 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="climb">Treniņš pa soļiem</button>
     <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="checkpoint">Treniņš KP22</button>
   </div>
-  <p>Matīss vēlas noskriet 30 km tieši 3 stundās. Pirmos x kilometrus kāpumā viņš skrien ar tempu 8:00 min/km. Atlikušajā posmā viņš pietur kopā s minūtes.</p>
-  <p class="formula">p(x) = (180 − 8x − s)/(30 − x), 0 ≤ x ≤ 10</p>
-  <details data-solution id="climb-preview"><summary>Aplūkot grafiku un mainīt kāpuma garumu</summary>
-  <figure>
-    <label>Kāpuma garums x (km) <input data-distance type="range" min="0" max="10" value="6" step="1"></label>
-    <label>Pieturu ilgums s <select data-stop><option value="0">0 min</option><option value="12">12 min</option></select></label>
-    <svg viewBox="0 0 350 280" role="img" aria-label="Atlikušā posma kustības temps atkarībā no kāpuma garuma"><g id="climb-grid"></g><g id="climb-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g></svg>
-    <figcaption data-reading></figcaption>
-  </figure>
-  </details>
-  <form><p>Aprēķini abus variantus, ja kāpuma garums ir 6 km.</p>
+  <p>Matīsa mērķis ir 30 km tieši 3 stundās. Pirmos <strong>6 km</strong> viņš skrien kalnā ar tempu 8:00 min/km. Salīdzini skrējienu ar 12 min pieturu pēc kāpuma un bez tās.</p>
+  <form>
+    <label>Atlikusī distance (km) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
+    <p class="formula">p(x) = (180 − 8x − s)/(30 − x)<small>x ir kāpuma garums (0–10 km), s ir pieturas ilgums minūtēs.</small></p>
     <details class="run-help">
       <summary>Kā risināt?</summary>
       <p>Vispirms atrodi, cik kilometru paliek pēc kāpuma. No kopējā laika atņem kāpumā pavadīto laiku. Ja paredzēta pietura, atņem arī tās laiku. Lai atrastu tempu, kustībai pieejamās minūtes dali ar atlikušajiem kilometriem.</p>
@@ -2623,7 +2894,6 @@ summary .skill-difficulty { margin-inline-start:.6em; }
         <p><strong>Ar 12 min pieturu.</strong> Tiem pašiem 24 km kustībai paliek 132 − 12 = 120 min. Temps ir 120 ÷ 24 = 5 min/km jeb 5:00 min/km.</p>
       </details>
     </details>
-    <label>Atlikusī distance abos variantos (km) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
     <fieldset><legend>Bez pieturas</legend>
       <label>Kustībai pieejamais laiks (min) <input data-answer type="text" inputmode="decimal" maxlength="32"></label>
       <label>Vajadzīgais kustības temps (min/km) <input data-answer type="text" maxlength="32" placeholder="min:sek"></label>
@@ -2635,7 +2905,19 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     <button class="primary-action">Pārbaudīt</button>
   </form>
   <p data-feedback role="status"></p><p data-worked hidden></p>
-  <form data-checkpoint hidden><h3>Spartatlona KP22</h3>
+  <details data-solution id="climb-preview"><summary>Aplūkot grafiku un mainīt kāpuma garumu</summary>
+  <figure>
+    <label>Kāpuma garums x (km) <input data-distance type="range" min="0" max="10" value="6" step="1"></label>
+    <label>Pieturu ilgums s <select data-stop><option value="0">0 min</option><option value="12">12 min</option></select></label>
+    <svg viewBox="0 0 350 280" role="img" aria-label="Atlikušā posma kustības temps atkarībā no kāpuma garuma"><g id="climb-grid"></g><g id="climb-axes" fill="var(--axis-label)" font-size="14"></g><g data-curve></g></svg>
+    <figcaption data-reading></figcaption>
+  </figure>
+  </details>
+  <form data-checkpoint hidden>
+    <div class="checkpoint-hero">
+      <div><div class="exercise-kicker">Nr. 25 / Kontrolpunkts</div><h3>Spartatlona KP22</h3></div>
+      <svg class="task-art" viewBox="0 0 249 115" aria-hidden="true"><use href="#task-art-25"/></svg>
+    </div>
     <p>Starts ir 07:00. Kontrolpunkts atrodas pie 79,8 km un tiek slēgts 16:30. Cikos Matīss ierastos, ja visu šo distanci bez pieturām skrietu ar tempu 8:00 min/km?</p>
     <label>Ierašanās laiks <input data-clock aria-describedby="clock-feedback" type="text" maxlength="32" placeholder="hh:mm:ss"></label>
     <button class="work-button">Pārbaudīt ierašanās laiku</button><p id="clock-feedback" data-clock-feedback role="status"></p>
@@ -2791,13 +3073,9 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   </div>
 </details>
 <section class="card application-card rational-practice" id="run-week" aria-labelledby="practice-title" hidden>
-  <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
-    <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="week">Treniņš pa soļiem</button>
-  </div>
-  <p>Nedēļas mērķis ir <strong data-week-goal></strong>. D+ ir visu kāpumu summa.</p>
-  <button type="button" class="work-button" data-new-week>Jauna treniņu nedēļa</button>
+  <p>Matīsa mērķis ir <strong data-week-goal></strong>. D+ ir visu kāpumu summa.</p>
   <form>
-    <p>Cik kilometru un cik kāpuma metru vēl pietrūkst? Papildini svētdienas rindu.</p>
+    <p><strong>Tavs uzdevums</strong> · Aizpildi tabulu.</p>
     <table><caption>Matīsa treniņu nedēļa</caption>
       <thead><tr><th scope="col">Diena</th><th scope="col">Distance (km)</th><th scope="col">D+ (m)</th></tr></thead>
       <tbody data-days></tbody>
@@ -2806,6 +3084,9 @@ summary .skill-difficulty { margin-inline-start:.6em; }
         <td><input data-answer type="text" inputmode="decimal" maxlength="32" aria-label="Svētdien pietrūkst kāpuma metru"></td>
       </tr></tbody>
     </table>
+    <div class="rc-launch"><strong>Matīsa skrējiena laboratorija</strong>
+      <button class="work-button rc-open" type="button" aria-haspopup="dialog" aria-controls="run-coach" data-coach="week">Treniņš pa soļiem</button>
+    </div>
     <p data-laps></p>
     <div class="week-laps">
       <label>A apļu skaits <input data-answer type="text" maxlength="32" inputmode="numeric"></label>
@@ -2817,6 +3098,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     </details>
     <button class="primary-action" type="submit">Pārbaudīt</button>
   </form>
+  <button type="button" class="work-button" data-new-week>Jauna treniņu nedēļa</button>
   <p role="status" data-feedback></p>
   <div id="week-plot-slot">
     <figure id="week-plot" hidden>
@@ -3151,7 +3433,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     <article>
       <div class="rc-hero">
         <div><div id="rc-kicker"></div><h2 tabindex="-1" id="rc-title"></h2></div>
-        <svg id="rc-mini" viewBox="0 0 180 104" aria-hidden="true"><use href="#rc-run0"/></svg>
+        <svg id="rc-mini" viewBox="0 0 249 115" aria-hidden="true"><use href="#task-art-21"/></svg>
       </div>
       <p id="rc-prompt"></p>
       <div id="rc-context"></div>
@@ -3212,24 +3494,162 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       </details>
     </aside>
   </div>
-<svg width="0" height="0" aria-hidden="true" class="rc-defs"><defs>
-<g id="rc-scenery" stroke="#214b4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="130" cy="31" r="20" fill="#ffbe58" stroke="none"/><path d="M9 85Q55 39 85 60Q104 67 124 54Q148 41 172 85Z" fill="#a2dcd0"/><path d="M17 85Q47 64 79 74T121 69Q141 53 162 85" fill="#55b5a2"/><path d="M7 85H173M29 92H68m52 0h25M19 30q6-7 11 0q6-7 12 0" fill="none" stroke="var(--accent-text)"/></g>
-<symbol id="rc-run0" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="52" y="21" width="71" height="64" rx="8" fill="#fffdf3"/><path d="M52 39H123V28Q123 21 115 21H60Q52 21 52 28Z" fill="#47b49e"/><path d="M69 14v14m37-14v14"/><path d="M66 51h6m12 0h6m13 0h6M66 67h6m12 0h6" stroke-width="6"/><circle cx="111" cy="71" r="15" fill="#ffc056"/><path d="m104 71 5 5 10-11" fill="none"/></g></symbol>
-<symbol id="rc-run1" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="#47b49e"><rect x="67" y="6" width="34" height="89" rx="8"/><rect x="107" y="39" width="10" height="19" rx="2" fill="#ffc056"/><circle cx="84" cy="50" r="33" fill="#2c7770"/><circle cx="84" cy="50" r="26" fill="#fffdf3"/><path d="M84 28v4m0 36v4M62 50h4m36 0h4M84 36v14l12 9" fill="none"/><circle cx="84" cy="50" r="4" fill="#ffc056"/></g></symbol>
-<symbol id="rc-run2" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M30 81V16h111v65" fill="none"/><path d="M31 19Q86 40 141 19V9Q86 28 31 9Z" fill="#fff9dd"/><path d="M34 61Q60 28 86 61T137 61" stroke-width="4" stroke="#155c57" fill="none"/><path d="M26 61h122" stroke-dasharray="4 5"/><circle cx="86" cy="61" r="5" fill="#ffbb51"/><circle cx="60" cy="45" r="6" fill="#ffbb51"/></g></symbol>
-<symbol id="rc-run3" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 85 76 25 139 85Z" fill="#62b8a4"/><path d="m53 45 23-20 23 22-15-6-6 10-9-11Z" fill="#fff9dd"/><path d="M33 84Q48 70 61 67T74 53Q110 69 77 73T66 84" fill="#fff2b0"/><path d="M76 25V5l23 5-23 8" fill="#ffba53"/><circle cx="131" cy="68" r="17" fill="#fff9dd"/><path d="M126 62v12m10-12v12" stroke-width="5"/></g></symbol>
-<symbol id="rc-run4" viewBox="0 0 180 104"><use href="#rc-scenery"/><g stroke="#214b4a" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M67 85 82 54h14l14 31" fill="#ffefb8"/><path d="M41 84V23h88v61h-9V34H50v50Z" fill="#fff9dd"/><rect x="36" y="18" width="98" height="27" rx="4" fill="#ffc55d"/><path d="M53 51h15v9H53m64-9h-15v9h15" fill="#47b49e"/></g><text x="85" y="37" fill="#214b4a" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="16">KP22</text></symbol><symbol id="rc-run5" viewBox="0 0 249 115" aria-hidden="true">
-<circle cx="176" cy="32" r="23" fill="#f5b444"/>
-<g stroke="#224b4e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M24 92Q77 32 112 57T163 64Q203 31 239 95Z" fill="#9cd5c9"/>
-<path d="M7 95Q37 93 71 59T140 52Q195 93 238 95Z" fill="#56af9d"/>
-<path d="M44 94Q63 79 91 69Q120 58 110 43C136 68 85 77 80 94" fill="#fff5c3" stroke-width="1.6"/>
-<path d="M110 42V7m1 1 27 6-27 9" fill="#f7ad45"/>
-<g fill="#245d55"><path d="M183 91V76h-11l7-12h-4l8-15 9 15h-4l7 12h-12M211 93V84h-10l6-9h-3l7-12 8 12h-4l6 9h-10M34 90V73H22l8-14h-5l9-15 9 15h-4l8 14H34"/></g>
-<path d="M8 95h232m-221 7h43m101 0h53" fill="none"/>
-<path d="M42 25q5-7 11 0 6-7 12 0" fill="none" stroke="var(--accent-text)"/>
-</g></symbol></defs></svg>
 </dialog>
+<svg id="task-art-defs" width="0" height="0" style="position:absolute;width:0;height:0;margin:0;overflow:hidden" aria-hidden="true" focusable="false">
+<defs>
+
+<g id="task-art-printer-body" stroke="#21494c" stroke-width="2.1" stroke-linejoin="round">
+<ellipse cx="57" cy="92" rx="54" ry="5" fill="#6c8a83" opacity=".22" stroke="none"/>
+<path d="M23 32V4h65v28" fill="#fffdf7"/>
+<path d="M32 13h42m-42 7h30" fill="none" stroke="#91aaa4" stroke-linecap="round"/>
+<rect x="6" y="28" width="101" height="51" rx="9" fill="currentColor"/>
+<path d="M7 44h99" fill="none"/><circle cx="93" cy="36" r="2" fill="#fffcdd" stroke="none"/>
+<path d="M17 36h17" fill="none" stroke="white" stroke-linecap="round"/>
+<rect x="18" y="54" width="77" height="15" rx="3" fill="#24484b"/>
+<path d="M25 62h62l5 25H19Z" fill="#fffdf7"/><path d="M32 71h39m-40 7h48" stroke="#71938c" stroke-linecap="round"/>
+</g>
+
+<symbol id="task-art-18" viewBox="0 0 249 115">
+  <ellipse cx="123" cy="99" rx="115" ry="5" fill="#69958a" opacity=".22"/>
+  <g stroke="#245153" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(189 8)"><path d="M25 42v47" stroke-width="4"/><path d="M25 52C20 44 5 31 5 21a20 20 0 0 1 40 0c0 11-13 22-20 31Z" fill="#63bbab"/><circle cx="25" cy="21" r="8" fill="#fffdf7"/></g>
+  <path d="M12 79V37Q12 25 25 25h124q13 0 17 10l14 29v15q0 6-7 6H19q-7 0-7-6Z" fill="#f3b354"/>
+  <path d="M14 66h164v10H14" fill="#60b5a7" stroke="none"/>
+  <path d="M23 36h92v22H23ZM146 36h11q3 0 5 6l8 16h-24Z" fill="#d2efea"/>
+  <path d="M25 56l16-18m16 18 15-18m21 18 16-18" stroke="#fffef6" stroke-width="3"/>
+  <path d="M45 37v21m23-21v21m23-21v21M25 57h89M123 85V36h16v49" fill="none"/>
+  <rect x="127" y="41" width="8" height="21" rx="1" fill="#e1f7f2" stroke-width="1.7"/>
+  <path d="M15 66h103m26 0h35M173 73h6m-165 0h5" fill="none"/>
+  <g fill="#23484a"><circle cx="42" cy="85" r="13"/><circle cx="156" cy="85" r="13"/></g>
+  <g fill="#fff7df"><circle cx="42" cy="85" r="6"/><circle cx="156" cy="85" r="6"/></g>
+  <path d="M40 25v-8h66v8M54 15v-5h11v5m14 0v-4h11v4" fill="none"/>
+  <path d="M12 99h216" opacity=".6"/></g>
+</symbol>
+
+<symbol id="task-art-20" viewBox="0 0 249 115">
+  <use href="#task-art-printer-body" color="#f0ac51" transform="translate(126 6) scale(.93)"/>
+  <use href="#task-art-printer-body" color="#63bbab" transform="translate(0 13)"/>
+  <path d="m113 27 5-12m4 20 9-6M104 21l-1-9" fill="none" stroke="var(--accent-text,#115e59)" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+
+<symbol id="task-art-21" viewBox="0 0 249 115">
+  <ellipse cx="124" cy="99" rx="114" ry="5" fill="#69958a" opacity=".22"/>
+  <g stroke="#224b4e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="158" cy="35" r="20" fill="#f5b444" stroke="none"/>
+    <path d="M92 96Q130 35 159 56T198 67Q220 66 238 96Z" fill="#9cd5c9"/>
+    <path d="M81 96Q109 65 144 73Q163 77 179 56Q202 31 230 96Z" fill="#56af9d"/>
+    <path d="M191 49V16l29 8-29 10" fill="#f7ad45"/>
+    <path d="M196 49Q157 70 192 76T178 96H150Q186 85 168 79T189 49" stroke-width="1.7" fill="#fff5c3"/>
+    <path d="M9 96H240M29 104h47m91 0h44" fill="none"/>
+    <rect x="17" y="21" width="106" height="75" rx="10" fill="#fffdf7"/>
+    <path d="M17 42V31Q17 21 27 21H113Q123 21 123 31V42Z" fill="#63bbab"/>
+    <path d="M25 35V31Q25 28 28 28H33" stroke="#fffdf7" stroke-width="2.7" fill="none"/>
+    <path d="M43 13V29M97 13V29" stroke-width="7"/>
+    <path d="M43 13V29M97 13V29" stroke="#edf9f6" stroke-width="2.4"/>
+    <path d="M34 57h7m14 0h7m14 0h7m14 0h7M34 74h7m14 0h7m14 0h7" stroke-width="7" stroke="#396966"/>
+    <circle cx="112" cy="81" r="22" fill="#f4b352"/>
+    <path d="M101 81l8 8 15-17" stroke-width="4.7" fill="none"/>
+  </g>
+</symbol>
+
+<symbol id="task-art-22" viewBox="0 0 249 115">
+  <ellipse cx="122" cy="100" rx="114" ry="6" fill="#69958a" opacity=".22"/>
+  <g stroke="#21494c" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(8 57 56)">
+      <rect x="35" y="5" width="44" height="100" rx="9" fill="#f4b352"/>
+      <path d="M44 6v96M70 6v96" stroke="#bc8139" fill="none" stroke-width="1.6"/>
+      <rect x="94" y="44" width="9" height="20" rx="3" fill="#ffbe58"/>
+      <circle cx="57" cy="55" r="39" fill="#63bbab"/>
+      <circle cx="57" cy="55" r="31" fill="#fffdf7"/>
+      <path d="M57 30v5m0 40v5M32 55h5m40 0h5" stroke-width="3.1"/>
+      <path d="M57 56 70 42M57 56 47 48" stroke-width="3.7" fill="none"/>
+      <circle cx="57" cy="55" r="4" fill="#ffbe58"/>
+    </g>
+    <path d="M112 20h18m-26 13h21m-12 13h7M221 37l10-6m-20-2 2-9" fill="none" stroke="var(--accent-text,#115e59)" stroke-width="3.3"/>
+    <g transform="rotate(10 177 72)">
+      <path d="M117 80Q115 67 127 38Q129 33 134 39Q147 52 159 37L166 28Q170 24 174 31L181 45Q193 59 223 62Q237 63 237 78V82L126 89Z" fill="#63bbab"/>
+      <path d="M193 54Q214 61 223 62Q234 63 236 72Q213 79 196 70Z" fill="#f4b352"/>
+      <path d="M118 72 123 49Q143 51 149 76" fill="#2c7770"/>
+      <path d="M138 70 158 54 166 62 180 53 187 61 165 76 157 67 149 74Z" fill="#fffdf7" stroke="none"/>
+      <path d="M165 42l9-5m-4 12 9-5m-3 12 9-5" stroke-width="4" stroke="#fffdf7"/>
+      <path d="M117 74Q135 71 155 77T195 79Q221 80 236 73Q243 79 236 86Q219 100 171 92Q145 87 120 88Q113 87 117 74Z" fill="#fffdf7"/>
+      <path d="M127 83v5m15-5v5m51 0v6m13-6v5m13-8v6" stroke-width="2"/>
+    </g>
+  </g>
+</symbol>
+
+<symbol id="task-art-23" viewBox="0 0 249 115">
+  <ellipse cx="121" cy="100" rx="115" ry="6" fill="#69958a" opacity=".22"/>
+  <g stroke="#224b4e" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="126" cy="34" r="21" fill="#f5b444" stroke="none"/>
+    <path d="M57 95Q93 32 130 56T175 60Q217 43 240 95Z" fill="#9cd5c9"/>
+    <path d="M55 95Q102 51 141 75T206 76Q222 68 239 95Z" fill="#56af9d"/>
+    <path d="M174 68Q134 70 151 78T110 95H164Q198 88 172 80T179 68Z" fill="#fff5c3" stroke-width="1.7"/>
+    <path d="M174 67V10" stroke-width="3.6"/>
+    <g transform="translate(174 12)">
+      <path d="M0 0Q15-4 30 1T60 2V38Q45 42 30 37T0 36Z" fill="#fffdf7"/>
+      <path d="M0 0Q7-2 15-1V11Q7 10 0 12ZM30 1Q38 4 45 4V16Q38 16 30 13ZM15 11Q23 11 30 13V25Q23 23 15 23ZM45 16Q53 16 60 14V26Q53 28 45 28ZM0 24Q7 22 15 23V35Q7 34 0 36ZM30 25Q38 28 45 28V40Q38 40 30 37Z" stroke="none" fill="#224b4e"/>
+    </g>
+    <path d="M7 95H241M25 104h42m118 0h31" fill="none"/>
+    <path d="M23 20H87C87 42 65 46 65 54S87 68 87 89H23C23 68 45 62 45 54S23 42 23 20Z" fill="#fffdf7"/>
+    <path d="M32 31Q56 38 78 31C74 41 57 46 57 54H53C53 46 37 41 32 31ZM31 87Q36 79 55 71Q74 79 79 87Z" fill="#f4b352" stroke-width="1.6"/>
+    <path d="M55 59v2m0 5v1" stroke="#cf8424" stroke-width="3.7"/>
+    <rect x="16" y="10" width="78" height="11" rx="5" fill="#63bbab"/>
+    <rect x="16" y="87" width="78" height="11" rx="5" fill="#63bbab"/>
+    <path d="M23 15h18m-18 77h18" stroke="#fffdf7" stroke-width="2.2"/>
+  </g>
+</symbol>
+
+<symbol id="task-art-24" viewBox="0 0 249 115">
+  <circle cx="159" cy="31" r="22" fill="#f5b444"/>
+  <g stroke="#224b4e" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M88 94 163 47Q177 35 190 44L240 94Z" fill="#9cd5c9"/>
+    <path d="M7 94 95 21Q102 16 109 22L182 94Z" fill="#56af9d"/>
+    <path d="M108 22 179 93H132Z" fill="#2d8e80" stroke="none"/>
+    <path d="M68 43 95 21Q102 16 109 22L136 49 116 42 106 54 95 39 82 48 82 40Z" fill="#fffdf7"/>
+    <path d="M34 94Q54 78 85 73T83 66Q66 62 100 50Q79 62 98 63T117 74Q118 80 92 83T75 94" fill="#fff5c3" stroke-width="1.7"/>
+    <path d="M12 94H241M26 102h41m27 0h33m44 0h51" fill="none"/>
+    <circle cx="191" cy="72" r="25" fill="#f4b352"/>
+    <path d="M185 61v22m12-22v22" stroke-width="6.8"/>
+    <path d="M27 29q6-7 12 0 6-7 12 0m155-6q5-6 10 0 5-6 10 0" fill="none" stroke="var(--accent-text,#115e59)"/>
+  </g>
+</symbol>
+
+<symbol id="task-art-25" viewBox="0 0 249 115">
+  <circle cx="47" cy="42" r="20" fill="#f5b444"/>
+  <g stroke="#224b4e" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M7 93Q34 42 62 61T110 60Q134 46 153 67T198 61Q220 47 241 93Z" fill="#9cd5c9"/>
+    <path d="M8 93Q46 56 92 78T159 73Q188 40 240 93Z" fill="#56af9d"/>
+    <path d="M99 100 118 68H132L152 100Z" fill="#fff5c3"/>
+    <path d="M125 74v5m0 7v7" stroke="#b48b36"/>
+    <path d="M7 93H102m47 0h92m-224 8h45m123 0h39" fill="none"/>
+    <g fill="#245d55">
+      <path d="M37 92V77H23l9-15h-5l10-19 11 19h-5l9 15H37M216 92V77h-14l9-15h-5l10-19 11 19h-5l9 15H216"/>
+    </g>
+    <path d="M63 93V39h18v54Zm105 0V39h18v54Z" fill="#fffdf7"/>
+    <path d="M63 59h18v13H63Zm105 0h18v13h-18Z" fill="#63bbab"/>
+    <path d="M58 93v-9h28v9Zm105 0v-9h28v9Z" fill="#2c7770"/>
+    <rect x="55" y="11" width="139" height="38" rx="7" fill="#f4b352"/>
+    <path d="M62 23V19Q62 17 64 17H73" fill="none" stroke="#fffdf7" stroke-width="2.8"/>
+    <path d="M85 20v20m14-20L85 31m7-5 8 14m9 0V20h7a6 6 0 1 1 0 12h-7m22-6c0-8 13-8 13-1 0 5-9 10-13 15h14m9-14c0-8 13-8 13-1 0 5-9 10-13 15h14" fill="none" stroke-width="4.8"/>
+  </g>
+</symbol>
+
+<symbol id="task-art-26" viewBox="0 0 249 115">
+  <circle cx="176" cy="32" r="23" fill="#f5b444"/>
+  <g stroke="#224b4e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M24 92Q77 32 112 57T163 64Q203 31 239 95Z" fill="#9cd5c9"/>
+  <path d="M7 95Q37 93 71 59T140 52Q195 93 238 95Z" fill="#56af9d"/>
+  <path d="M44 94Q63 79 91 69Q120 58 110 43C136 68 85 77 80 94" fill="#fff5c3" stroke-width="1.6"/>
+  <path d="M110 42V7m1 1 27 6-27 9" fill="#f7ad45"/>
+  <g fill="#245d55"><path d="M183 91V76h-11l7-12h-4l8-15 9 15h-4l7 12h-12M211 93V84h-10l6-9h-3l7-12 8 12h-4l6 9h-10M34 90V73H22l8-14h-5l9-15 9 15h-4l8 14H34"/></g>
+  <path d="M8 95h232m-221 7h43m101 0h53" fill="none"/>
+  <path d="M42 25q5-7 11 0 6-7 12 0" fill="none" stroke="var(--accent-text,#115e59)"/>
+  </g>
+</symbol>
+
+</defs>
+</svg>
 <script id="workshop-script">
 let activeEquation = null;
 'use strict';
@@ -5041,13 +5461,18 @@ function inspectPoint(dot, label, action) {
 function guideBefore(anchor, question, symbols, steps, example, hint) {
   const panel = document.createElement('div');
   panel.className = 'lesson-guide';
-  if (anchor.previousElementSibling?.classList.contains('lesson-guide')) anchor.previousElementSibling.remove();
+  // In the running activities the task is already written above the fields.
+  // Put the optional explanations after the fields in keyboard order too.
+  const after = !!anchor.closest('#run-week,#run-pace,#run-reserve,#run-climb');
+  const previous = after ? anchor.nextElementSibling : anchor.previousElementSibling;
+  if (previous?.classList.contains('lesson-guide')) previous.remove();
   if (hint) panel.append(lessonSection('Špikeris',hint,false,'sheet'));
   if (symbols) panel.append(lessonSymbols(symbols));
   if (example) panel.append(lessonSection('Cits piemērs',example,false,'example'));
   if (steps) panel.append(lessonSection('Aprēķins pa soļiem',steps,true,'reveal'));
   if (question) panel.append(lessonPrompt(question));
-  anchor.before(panel);
+  if (after) anchor.after(panel);
+  else anchor.before(panel);
   return panel;
 }
 
@@ -8016,6 +8441,7 @@ function chooseView(mode) {
  setCatalogueMode(mode);
  polynomialExercise.show(polynomialPractice ? mode : null);
  practiceView.hidden = exploring || polynomialPractice;
+ exerciseView.sync();
  notebook.hidden = exploring;
  explorerView.hidden = !exploring || linearExplore;
  explorerButton.setAttribute('aria-controls',workshop.dataset.family==='linear'?'week-explorer':'explorer-view');
@@ -8314,6 +8740,7 @@ function displayWork(work) {
   const symmetry = !!work.symmetry;
   series = seriesOf(work);
   polynomialRunOpen = work.running === 'reserve';
+  exerciseView.sync();
   practiceType.hidden = practiceMode === 'answer' && practiceFamily(series) !== 'rational';
   printerSeries.panel.hidden = !work.printer;
   for (const lesson of Object.values(runningSeries)) lesson.panel.hidden = lesson.key !== work.running;
@@ -9938,6 +10365,7 @@ function openFromNotebook(id,r,retry) {
   } else if (r.own) openWork(makeId(), {...blankWork(r.coefficients),own:true});
   else startExercise(taskData(r));
   chooseView(practiceMode);
+  exerciseView.enter();
   const target = series.input ?? (r.power ? powerFields[0] : r.domain ? excludedField :
     practiceAnswer.disabled ? noRealRoots : practiceAnswer);
   target.focus();
@@ -10294,7 +10722,8 @@ function newStoryControls(key,panel,anchor,adaptive) {
   });
   const help = document.createElement('div');
   help.id = key+'-help';
-  anchor.before(button,help);
+  if (key==='tile') anchor.before(button,help);
+  else anchor.after(button,help);
   const retry = document.createElement('button');
   retry.type = 'button';
   retry.className = 'work-button';
@@ -10337,8 +10766,8 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
       describe(row,panel,help,adaptive);
       const [a,b,c] = row;
       const task = key==='tile' ? 'Terase ir '+a+' × '+a+' m. Atrodi vienas no '+b*b+' plāksnēm malas garumu metros.' :
-        key==='printer' ? 'Pirmais strādā '+a+' h, abi kopā '+b+' h. Atrodi otrā printera laiku vienatnē (h).' :
-        'Autobuss maksā '+a+' €, biļete '+b+' €. Atrodi skolēnu skaitu, ja katrs maksā tieši '+c+' €.';
+        key==='printer' ? 'Pirmais printeris viens pats pasūtījumu izdrukā '+a+' h. Abi kopā to paveic '+b+' h. Abi drukā vienmērīgi, un darbu var sadalīt.' :
+        'Skolēni vienādi sadala autobusa nomas maksu '+a+' €. Katrs vēl maksā '+b+' € par muzeja biļeti. Kopā vienam skolēnam jāmaksā tieši '+c+' €.';
       const symbols = key==='tile' ? ['n ir plākšņu skaits gar vienu malu. Kvadrātā ir n rindas pa n plāksnēm.',
         'x ir plāksnes mala metros. Dalot terases malu ar n, iegūst x. Laukums x² ir kvadrātmetros.'] :
         key==='printer' ? ['x ir meklētais otrā printera laiks stundās. 1/x ir tā darba daļa stundā.',
@@ -12571,7 +13000,8 @@ const rationalSkills = [
   [5, 'printer','printer','Aprēķināt otrā printera darba laiku', ['Matemātika'], ['Druka'], ['Aprēķins']],
 ].map(([difficulty, key, exercise, name, subjects, contexts, types]) => ({
   difficulty, subjects, contexts, types, id:'rational.' + key, name, exercise, family:'rational',
-  href:'#prasme=rational.' + key, target:'practice-title'
+  href:'#prasme=rational.' + key, target:'practice-title',
+  keywords: key==='trip' ? ['Ekskursija','Autobuss'] : key==='printer' ? ['Printeri'] : []
 }));
 
 const spartathlonKeywords = ['Spartatlons','Spartatlona','Spartatlonu','Spartathlon'];
@@ -12609,13 +13039,13 @@ const practiceSkills = [
   {id:'running.pace', difficulty:3, keywords:[...spartathlonKeywords,'ātrums','ātrumu','ātruma'],
     subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Aprēķins'],
     name:'Pulkstenis rāda ātrumu. Kāds ir temps?', family:'hyperbola', exercise:'pace', href:'#prasme=running.pace', target:'practice-title'},
-  {id:'running.reserve', difficulty:5, keywords:spartathlonKeywords,
+  {id:'running.reserve', difficulty:5, keywords:[...spartathlonKeywords,'Laika rezerve'],
     subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Grafika lasīšana', 'Salīdzināšana'],
     name:'Kurā kilometrā Matīss ir priekšā plānam?', family:'polynomial', exercise:'reserve', href:'#prasme=running.reserve', target:'practice-title'},
-  {id:'running.climb', difficulty:5, keywords:[...spartathlonKeywords,'KP22'],
+  {id:'running.climb', difficulty:5, keywords:[...spartathlonKeywords,'Kāpums','KP22'],
     subjects:['Matemātika', 'Fizika'], contexts:['Sports'], types:['Aprēķins'],
     name:'Kāds temps vajadzīgs pēc kāpuma?', family:'rational', exercise:'climb', href:'#prasme=running.climb', target:'practice-title'},
-  {id:'running.hill', difficulty:5, keywords:spartathlonKeywords,
+  {id:'running.hill', difficulty:5, keywords:[...spartathlonKeywords,'Paugurs'],
     subjects:['Matemātika'], contexts:['Sports'], types:['Analīze', 'Grafika lasīšana'],
     name:'Kur palika kāpuma metri?', family:'parabola', exercise:'hill', href:'#prasme=running.hill', target:'practice-title'},
 ];
@@ -13523,6 +13953,7 @@ function showSkillGuide(heading, skill) {
   const box = skillGuide(skill);
   if (current) current.replaceWith(box);
   else if (heading instanceof HTMLDetailsElement) heading.querySelector('summary').after(box);
+  else if (heading.id === 'practice-title' && workshop.dataset.story) practiceView.querySelector('.back-to-catalogue').before(box);
   else if (heading.closest('.activity-bar')) heading.closest('.activity-bar').after(box);
   else document.getElementById(heading.id + '-difficulty').after(box);
   skillGuides.set(heading, box);
@@ -13590,7 +14021,7 @@ function focusSkillHeading(target, hash) {
   function focusHeading() {
     if (location.hash !== hash) return;
     heading.focus({preventScroll:true});
-    heading.scrollIntoView({block:'start'});
+    if (heading.id !== 'practice-title' || !exerciseView.enter()) heading.scrollIntoView({block:'start'});
   }
   // On first load Chromium scrolls to the fragment after parsing the document.
   if (document.readyState === 'loading') {
@@ -15311,7 +15742,7 @@ const runningCoach = (() => {
     for (const [j, b] of [...$('switcher').children].entries()) b.setAttribute('aria-pressed', String(j === k));
     say('kicker', 'Nr. ' + (21 + k) + '  /  ' + topics[k]);
     say('title', titles[k]);
-    $('mini').firstElementChild.setAttribute('href', '#rc-run' + k);
+    $('mini').firstElementChild.setAttribute('href', '#task-art-' + (21 + k));
     rich('prompt', lesson.prompt);
     $('formula').hidden = !lesson.formula;
     rich('formula', lesson.formula || '');
@@ -15735,6 +16166,96 @@ const runningCoach = (() => {
     if (root.open) root.close();
   });
   return { reset };
+})();
+// The standard forms and the step-by-step coach share illustrations, not answers.
+const exerciseView = (() => {
+  const stories = new Map([
+    ['trip', [18, 'Ekskursija', 'Racionāla funkcija']],
+    ['printer', [20, 'Printeri', 'Racionāla funkcija']],
+    ['week', [21, 'Treniņu nedēļa', 'Lineāra sakarība']],
+    ['pace', [22, 'Temps', 'Hiperbola']],
+    ['reserve', [23, 'Laika rezerve', 'Polinoms']],
+    ['climb', [24, 'Kāpums', 'Racionāla funkcija']],
+    ['hill', [26, 'Paugurs', 'Kvadrātfunkcija']]
+  ]);
+  const bar = document.getElementById('exercise-bar');
+  const menu = document.getElementById('exercise-menu');
+  const hero = document.getElementById('exercise-hero');
+  const theme = document.getElementById('appearance');
+  const heading = document.getElementById('practice-title');
+
+  // The keyboard follows the card, its related skills, then the return link.
+  // Restore the original groups when switching to an ordinary workshop exercise.
+  const activity = heading.closest('.activity-bar');
+  const back = activity.querySelector('.back-to-catalogue');
+  const selection = document.getElementById('exercise-selection');
+  const crossings = document.getElementById('intersection-practice-slot');
+  function arrange(active) {
+    const support = skillGuides.get(heading);
+    if (active) {
+      activity.before(selection);
+      if (support) practiceView.append(support);
+      practiceView.append(back, crossings);
+    } else {
+      activity.append(back);
+      if (support) activity.after(support);
+      activity.parentElement.append(selection);
+      activity.parentElement.after(crossings);
+    }
+  }
+
+  function expand(open) {
+    menu.setAttribute('aria-expanded', String(open));
+    menu.querySelector('span').textContent = open ? 'Aizvērt' : 'Izvēlne';
+    workshop.classList.toggle('story-compact', !bar.hidden && !open);
+  }
+  menu.addEventListener('click', () => {
+    const open = menu.getAttribute('aria-expanded') !== 'true';
+    expand(open);
+    if (open) skillPicker.open = false;
+    bar.scrollIntoView({block:'start'});
+  });
+  document.getElementById('exercise-theme').addEventListener('click', () => {
+    theme.value = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    theme.dispatchEvent(new Event('change', {bubbles:true}));
+  });
+  workshop.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || bar.hidden ||
+        menu.getAttribute('aria-expanded') !== 'true' || event.target.closest('dialog, select, input, textarea')) return;
+    if (event.target.closest('header,#exercise-bar,#exercise-selection,#session-options,#task-entry')) {
+      expand(false);
+      menu.focus();
+    }
+  });
+  function enter() {
+    if (bar.hidden) return false;
+    expand(false);
+    bar.scrollIntoView({block:'start'});
+    return true;
+  }
+  function sync() {
+    const item = !practiceView.hidden && stories.get(series.key);
+    const key = item ? series.key : '';
+    if (key === (workshop.dataset.story || '')) return;
+    if (bar.hidden === Boolean(item)) arrange(!!item);
+    bar.hidden = hero.hidden = !item;
+    if (item) {
+      workshop.dataset.story = key;
+      const [number, name, topic] = item;
+      document.getElementById('exercise-kicker').textContent = 'Nr. ' + number + ' / ' + topic;
+      document.getElementById('exercise-name').textContent = name;
+      hero.querySelector('use').setAttribute('href', '#task-art-' + number);
+    } else {
+      delete workshop.dataset.story;
+    }
+    expand(false);
+  }
+  // Selection from the full controls also closes the menu and leaves focus on the exercise.
+  practiceType.addEventListener('change', () => {
+    if (document.querySelector('dialog[open]') || !enter()) return;
+    heading.focus({preventScroll:true});
+  });
+  return {sync, enter};
 })();
 polynomialExercise.load();
 loadNotebook();

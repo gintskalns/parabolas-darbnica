@@ -72,6 +72,7 @@ function showSkillGuide(heading, skill) {
   const box = skillGuide(skill);
   if (current) current.replaceWith(box);
   else if (heading instanceof HTMLDetailsElement) heading.querySelector('summary').after(box);
+  else if (heading.id === 'practice-title' && workshop.dataset.story) practiceView.querySelector('.back-to-catalogue').before(box);
   else if (heading.closest('.activity-bar')) heading.closest('.activity-bar').after(box);
   else document.getElementById(heading.id + '-difficulty').after(box);
   skillGuides.set(heading, box);
@@ -139,7 +140,7 @@ function focusSkillHeading(target, hash) {
   function focusHeading() {
     if (location.hash !== hash) return;
     heading.focus({preventScroll:true});
-    heading.scrollIntoView({block:'start'});
+    if (heading.id !== 'practice-title' || !exerciseView.enter()) heading.scrollIntoView({block:'start'});
   }
   // On first load Chromium scrolls to the fragment after parsing the document.
   if (document.readyState === 'loading') {
