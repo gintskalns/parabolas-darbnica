@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
+const {openExerciseMenu} = require('./exercise_menu.cjs');
 
 const url = new URL(process.env.WORKSHOP_URL || pathToFileURL(path.resolve(__dirname,'../index.html')));
 url.searchParams.set('analytics','off');
@@ -149,6 +150,7 @@ for (const width of [375,1200]) test('Practice reference cards at '+width+' px',
   await el('#practice-type').selectOption('domain');
   await el('#excluded-answer').fill('0'); await checkMain('−2; 2');
   await checkReference('saknes un izslēgtās x vērtības',[/x − 5 = 0.*5 ir izslēgtā vērtība/,/x \+ 4 = 0.*x = −4/,/0\/0.*0 \/ \(−9\) = 0/,/Vienīgā sakne ir −4.*Izslēgtā x vērtība/],el('#practice-answer,#excluded-answer'),mainFeedback);
+  await openExerciseMenu(page);
   await el('#show-answer-only').click(); assert.equal(await el('[data-reference]:visible').count(),0);
   await el('#show-practice').click();
 

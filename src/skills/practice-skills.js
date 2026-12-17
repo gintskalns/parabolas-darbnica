@@ -185,3 +185,18 @@ const skillsById = connectSkills(practiceSkills, skillPaths);
 function nextPracticeSkill(skill) {
   return skill.next && skillsById.get(skill.next.id);
 }
+
+// These are interactive investigations. They share the catalogue and its
+// filters, but opening a graph is not evidence of solving a graded exercise.
+const linearActivities = [
+  {scene:'free',href:'#taisnes',difficulty:3,name:'Trīs taisnes un to krustpunkti',
+    contexts:[],keywords:['slīpums','krustpunkti ar asīm','paralēlas','funkciju grafiki']},
+  {scene:'rent',href:'#taisnes=noma',difficulty:4,name:'Mērierīces noma. Kurš tarifs ir izdevīgākais?',
+    contexts:['Pakalpojumi'],keywords:['cena','tarifi','izmaksas','krustpunkts']},
+  {scene:'run',href:'#taisnes=skrejiens',difficulty:4,name:'Skrējiens. Kad Matīss satiekas ar pārējiem?',
+    contexts:['Sports'],keywords:['distance','satikšanās','ātrums','krustpunkts']},
+  {scene:'water',href:'#taisnes=udens',difficulty:2,name:'Ūdens tvertne. Kad tā būs tukša?',
+    contexts:['Ūdens patēriņš'],keywords:['tilpums','litri','iztukšošanās','krustpunkts ar x asi']}
+].map(activity=>({...activity,id:'linear.'+activity.scene,family:'linear',
+  subjects:['run','water'].includes(activity.scene)?['Matemātika','Fizika']:['Matemātika'],
+  types:['Grafika lasīšana','Izpēte']}));

@@ -11,6 +11,19 @@ const exerciseView = (() => {
   ]);
   const bar = document.getElementById('exercise-bar');
   const menu = document.getElementById('exercise-menu');
+  const families = document.getElementById('quick-family');
+  for (const button of familyButtons) families.add(new Option(button.textContent.trim(), button.value));
+  families.addEventListener('change', () => {
+    const family = families.value;
+    if (!family) return;
+    families.value = '';
+    skillPicker.open = false;
+    openFamilyGraph(family);
+    expand(true);
+    const selected = document.querySelector('.family-picker [aria-pressed=true]');
+    selected.focus({preventScroll:true});
+    selected.scrollIntoView({block:'nearest'});
+  });
   const menuHelp = document.getElementById('exercise-menu-help');
   const hero = document.getElementById('exercise-hero');
   const theme = document.getElementById('appearance');
@@ -42,7 +55,7 @@ const exerciseView = (() => {
     menuHelp.hidden = !open;
     if (open) menu.setAttribute('aria-describedby', menuHelp.id);
     else menu.removeAttribute('aria-describedby');
-    workshop.classList.toggle('story-compact', !bar.hidden && !open);
+    workshop.classList.toggle('story-compact', !open);
   }
   menu.addEventListener('click', () => {
     const open = menu.getAttribute('aria-expanded') !== 'true';
@@ -55,25 +68,29 @@ const exerciseView = (() => {
     theme.dispatchEvent(new Event('change', {bubbles:true}));
   });
   workshop.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || event.defaultPrevented || bar.hidden ||
+    if (event.key !== 'Escape' || event.defaultPrevented ||
         menu.getAttribute('aria-expanded') !== 'true' || event.target.closest('dialog, select, input, textarea')) return;
     if (event.target.closest('header,#exercise-bar,#exercise-selection,#session-options,#task-entry')) {
       expand(false);
       menu.focus();
     }
   });
-  function enter() {
-    if (bar.hidden) return false;
+  function enter(lesson=false) {
+    if (!lesson && !workshop.dataset.story) return false;
     expand(false);
     bar.scrollIntoView({block:'start'});
     return true;
   }
+  let lastView;
   function sync() {
     const item = !practiceView.hidden && stories.get(series.key);
     const key = item ? series.key : '';
-    if (key === (workshop.dataset.story || '')) return;
-    if (bar.hidden === Boolean(item)) arrange(!!item);
-    bar.hidden = hero.hidden = !item;
+    const previous = workshop.dataset.story || '';
+    const view = activeEquation ? 'equation' : skillPicker.dataset.mode === 'explore' ? 'graph' : 'practice';
+    if (key === previous && lastView === view) return;
+    lastView = view;
+    if (!!previous !== !!item) arrange(!!item);
+    hero.hidden = !item;
     if (item) {
       workshop.dataset.story = key;
       const [number, name, topic] = item;
@@ -83,7 +100,7 @@ const exerciseView = (() => {
     } else {
       delete workshop.dataset.story;
     }
-    expand(false);
+    expand(!item);
   }
   // Selection from the full controls also closes the menu and leaves focus on the exercise.
   practiceType.addEventListener('change', () => {

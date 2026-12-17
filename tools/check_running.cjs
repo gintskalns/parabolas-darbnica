@@ -7,6 +7,7 @@ const {openExerciseMenu} = require('./exercise_menu.cjs');
 require('./hill_cases.cjs');
 require('./running_coach_browser.cjs');
 require('./exercise_view_browser.cjs');
+require('./linear_explorer_browser.cjs');
 
 async function checkLayout(page,card) {
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));

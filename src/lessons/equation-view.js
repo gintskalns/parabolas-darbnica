@@ -130,6 +130,30 @@ function restoreStudentTask() {
     openPracticeSkill(skill,history.state?.answerSkill === skill.id ? 'answer' : 'practice');
     return;
   }
+  if (location.hash==='#katalogs') {
+    // Start the preview with the linear group open. Back preserves the current filters.
+    if (document.readyState==='loading') {
+      setWorkshopFamily('linear');
+      chooseView('explore');
+      // A reload can restore a scroll position from a different workshop layout.
+      window.addEventListener('pageshow',()=>requestAnimationFrame(()=>{
+        if (location.hash==='#katalogs' && skillPicker.open) skillPicker.scrollIntoView({block:'start'});
+      }),{once:true});
+    }
+    showCatalogue();
+    return;
+  }
+  const activity=linearActivities.find(item=>item.href===location.hash);
+  if (activity) {
+    openLinearActivity(activity);
+    return;
+  }
+  const family=graphFamily();
+  if (family) {
+    openFamilyGraph(family);
+    if (mobileGraphLayout.matches) document.querySelector('.family-picker').scrollIntoView({block:'nearest'});
+    return;
+  }
   if (restoreSharedRootSet()) return;
   if (!location.hash.startsWith('#f=')) {
     if (activeEquation) chooseView(practiceMode);

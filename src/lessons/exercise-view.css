@@ -31,7 +31,8 @@ body:has(main[data-story]) {background:var(--page)}
   --page:#f7f9f8;--text:#192f34;--muted:#506464;--surface-tinted:#e9f5f1;
   --border:#d6e1de;--control-border:#879f9b;--hint-surface:#f5faf8;--hint-border:#cddfd8;
 }
-main[data-story] header .eyebrow, main.story-compact :is(#workshop-header,#task-entry,#exercise-selection,.session-links) {display:none}
+main.story-compact :is(#workshop-header,#task-entry,.session-links),
+main.story-compact .rational-story-task #exercise-selection {display:none}
 main.story-compact {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:start}
 main.story-compact > * {grid-column:1/-1;min-width:0}
 main.story-compact #session-options .save-strip {padding:0;flex-direction:row;gap:12px;min-height:44px}
@@ -195,7 +196,7 @@ main.story-compact #session-options .save-strip {padding:0;flex-direction:row;ga
 @media (max-width:660px) {
   main[data-story] {padding-inline:12px}
   .exercise-brand {font-size:.95rem;gap:7px}
-  .exercise-brand span {max-width:6.7em}
+  .exercise-brand span {max-width:min-content}
   #exercise-bar {gap:6px;min-height:54px;margin-bottom:6px}
   #exercise-bar button {padding:6px 10px;gap:6px;font-size:.9rem}
   #exercise-bar .exercise-brand svg {width:32px;height:32px}
@@ -244,4 +245,34 @@ main.story-compact #session-options .save-strip {padding:0;flex-direction:row;ga
   [data-story] #run-reserve fieldset label {margin:0;padding:2px}
   [data-story] #run-reserve fieldset {padding:4px}
   [data-story] #run-reserve .formula {margin:0;padding:6px 4px;font-size:.9375rem;word-spacing:-.12em}
+}
+
+.quick-families, .quick-families span {display:none}
+.story-compact .quick-families {display:block;position:relative;margin-right:auto}
+#quick-family {
+  font:inherit;font-weight:650;font-size:.95rem;min-height:44px;
+  border:1px solid var(--border);border-radius:11px;color:var(--accent-text);
+  appearance:none;background:var(--surface);padding:7px 28px 7px 12px;width:7.7em;
+}
+.quick-families::after {
+  content:"";position:absolute;right:13px;top:17px;width:7px;height:7px;
+  border:solid var(--accent-text);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none;
+}
+main:not([data-story]) {padding-top:0}
+/* Keep the logo and full name on one toolbar row, including in compact tasks. */
+@media (max-width:460px) {
+  #exercise-bar {gap:4px}
+  #quick-family {width:54px;padding:0}
+  .quick-families span {
+    display:flex;align-items:center;position:absolute;inset:1px;
+    pointer-events:none;border-radius:10px;padding-left:6px;
+    color:var(--accent-text);background:var(--surface);font-size:.875rem;font-weight:650;
+  }
+  .quick-families::after {right:8px}
+  #exercise-bar #exercise-menu {padding-inline:6px;gap:4px}
+  .story-compact #exercise-bar #exercise-menu svg {width:16px}
+}
+@media (max-width:369px) {
+  .story-compact #exercise-bar #exercise-menu {min-width:44px;justify-content:center}
+  .story-compact #exercise-menu span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }

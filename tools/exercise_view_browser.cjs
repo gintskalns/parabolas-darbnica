@@ -54,7 +54,10 @@ for (const [width, height, theme] of [[320,568,'light'],[375,667,'dark'],[1200,8
     }
     await p.goto(url + 'rational.tile');
     await p.waitForSelector('#tile-practice');
-    assert.ok(await p.isHidden('#exercise-bar') && await p.isVisible('#workshop-header'));
+    await p.waitForSelector('#quick-family');
+    assert.ok(await p.isVisible('#exercise-bar') && await p.isHidden('#workshop-header'));
+    await p.click('#exercise-menu');
+    assert.ok(await p.isVisible('#workshop-header') && await p.isHidden('#quick-family'));
     assert.ok(await p.isVisible('#exercise-selection'));
     assert.ok(await p.isVisible('#practice-view .activity-bar .back-to-catalogue'));
   });

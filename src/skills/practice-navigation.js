@@ -137,10 +137,12 @@ function openPracticeSkill(skill, requested = 'practice') {
 
 function focusSkillHeading(target, hash) {
   const heading = target.querySelector('summary') ?? target;
+  const compact = ['practice-title','poly-practice-title'].includes(heading.id) && exerciseView.enter(true);
   function focusHeading() {
     if (location.hash !== hash) return;
     heading.focus({preventScroll:true});
-    if (heading.id !== 'practice-title' || !exerciseView.enter()) heading.scrollIntoView({block:'start'});
+    if (compact) document.getElementById('exercise-bar').scrollIntoView({block:'start'});
+    else heading.scrollIntoView({block:'start'});
   }
   // On first load Chromium scrolls to the fragment after parsing the document.
   if (document.readyState === 'loading') {
