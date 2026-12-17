@@ -1,3 +1,4 @@
+const {openExerciseMenu} = require('./exercise_menu.cjs');
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -178,6 +179,7 @@ module.exports = ({pageFor,side,tile,saveAndWait,historyOf})=>{
       await p.reload();
       assert.equal(await p.inputValue('#tile-side'),'');
       assert.match(await p.innerText('#session-warning'),/Mani risinājumi/);
+      await openExerciseMenu(p);
       await p.click('#session-list');
       await p.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
       assert.equal(await p.inputValue('#tile-side'),'0,5');
@@ -339,6 +341,7 @@ module.exports = ({pageFor,side,tile,saveAndWait,historyOf})=>{
       window.graded = [];
       assessAnswer = (...args)=>{window.graded.push(args[1]);return check(...args);};
     });
+    await openExerciseMenu(p);
     await p.click('#session-list');
     const item = p.locator('#work-list article').filter({hasText:'LEGACY_01'});
     await item.getByRole('button',{name:'Atvērt mēģinājumu'}).click();

@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-+xmuqZRxP0HuLSHqWxmHj3Eoo2/XekKIkrw1eO8/ClI='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-aJkDefaygtoFyFmM9NX4T73TZxC8sN2qwkm7iZB3jOE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -156,7 +156,7 @@
 }
 .appearance select:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
-*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font-family:system-ui,sans-serif;line-height:1.5}main{max-width:1180px;margin:auto;padding:28px 24px}header{margin-bottom:24px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--accent)}h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:9px 0}header p{margin:0;color:var(--muted)}.workspace{display:grid;grid-template-columns:310px minmax(0,1fr);gap:var(--space-4)}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:0 8px 30px var(--card-shadow);padding:var(--card-padding);min-width:0}h2{font-size:19px;margin:0 0 16px}.formula{background:var(--surface-tinted);color:var(--accent-text);padding:14px;border-radius:var(--radius-panel);font-size:21px;font-weight:700;text-align:center;margin-bottom:20px}.field{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:10px;margin:13px 0}.field label{font-size:22px;font-weight:700}input{width:100%;min-width:0;border:1px solid var(--control-border);background:var(--surface);border-radius:var(--radius-control);padding:11px;font:inherit;color:var(--text)}input:focus{outline:3px solid var(--accent);outline-offset:2px}.hint{font-size:13px;color:var(--muted)}#input-error{color:var(--error-text);font-size:14px;min-height:22px;margin:12px 0 0}.graph-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);flex-wrap:wrap}.graph-head h2{margin:0}.badge{font-size:12px;background:var(--surface-muted);border-radius:30px;padding:5px 10px;color:var(--muted)}svg{width:100%;height:auto;display:block;margin-top:12px;background:var(--surface)}.legend{font-size:13px;color:var(--muted);margin:4px 0 0}.results{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:18px}.result{padding:14px;background:var(--surface-muted);border-radius:var(--radius-panel);min-width:0}.result.wide{grid-column:1/-1}.caption{display:block;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.4px;margin-bottom:5px}.value{font-size:18px;font-weight:700;overflow-wrap:anywhere}.root-value{display:inline-block;margin-right:12px}.lesson{margin-top:22px;padding:21px 24px;border-left:4px solid var(--accent);background:var(--surface-tinted);border-radius:0 14px 14px 0}.lesson h2{margin:0 0 8px}.lesson p{margin:6px 0;font-size:14px}footer{font-size:12px;color:var(--muted);margin-top:18px}#extremum-note{margin:0;font-size:14px;overflow-wrap:anywhere}@media(max-width:720px){main{padding:20px 14px}.workspace{grid-template-columns:1fr;gap:var(--space-4)}.card{padding:var(--card-padding-small)}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.field{display:block;margin:0}.field label{display:block;font-size:17px;margin-bottom:5px}input{padding:10px 6px}.formula{margin-bottom:15px}.results{gap:9px}.value{font-size:16px}.lesson{padding:17px}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font-family:system-ui,sans-serif;line-height:1.5}main{max-width:1180px;margin:auto;padding:28px 24px}header{margin-bottom:24px}h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:9px 0}header p{margin:0;color:var(--muted)}.workspace{display:grid;grid-template-columns:310px minmax(0,1fr);gap:var(--space-4)}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:0 8px 30px var(--card-shadow);padding:var(--card-padding);min-width:0}h2{font-size:19px;margin:0 0 16px}.formula{background:var(--surface-tinted);color:var(--accent-text);padding:14px;border-radius:var(--radius-panel);font-size:21px;font-weight:700;text-align:center;margin-bottom:20px}.field{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:10px;margin:13px 0}.field label{font-size:22px;font-weight:700}input{width:100%;min-width:0;border:1px solid var(--control-border);background:var(--surface);border-radius:var(--radius-control);padding:11px;font:inherit;color:var(--text)}input:focus{outline:3px solid var(--accent);outline-offset:2px}.hint{font-size:13px;color:var(--muted)}#input-error{color:var(--error-text);font-size:14px;min-height:22px;margin:12px 0 0}.graph-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);flex-wrap:wrap}.graph-head h2{margin:0}.badge{font-size:12px;background:var(--surface-muted);border-radius:30px;padding:5px 10px;color:var(--muted)}svg{width:100%;height:auto;display:block;margin-top:12px;background:var(--surface)}.legend{font-size:13px;color:var(--muted);margin:4px 0 0}.results{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:18px}.result{padding:14px;background:var(--surface-muted);border-radius:var(--radius-panel);min-width:0}.result.wide{grid-column:1/-1}.caption{display:block;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.4px;margin-bottom:5px}.value{font-size:18px;font-weight:700;overflow-wrap:anywhere}.root-value{display:inline-block;margin-right:12px}.lesson{margin-top:22px;padding:21px 24px;border-left:4px solid var(--accent);background:var(--surface-tinted);border-radius:0 14px 14px 0}.lesson h2{margin:0 0 8px}.lesson p{margin:6px 0;font-size:14px}footer{font-size:12px;color:var(--muted);margin-top:18px}#extremum-note{margin:0;font-size:14px;overflow-wrap:anywhere}@media(max-width:720px){main{padding:20px 14px}.workspace{grid-template-columns:1fr;gap:var(--space-4)}.card{padding:var(--card-padding-small)}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.field{display:block;margin:0}.field label{display:block;font-size:17px;margin-bottom:5px}input{padding:10px 6px}.formula{margin-bottom:15px}.results{gap:9px}.value{font-size:16px}.lesson{padding:17px}}
 .precision{margin-top:18px}.precision label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}.precision select{width:100%;padding:10px;border:1px solid var(--control-border);border-radius:var(--radius-control);background:var(--surface);color:var(--text);font:inherit}.precision select:focus{outline:3px solid var(--accent);outline-offset:2px}
 .zoom-controls{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:14px}.zoom-controls button{border:1px solid var(--control-border);border-radius:var(--radius-control);background:var(--surface-tinted);color:var(--accent-text);padding:10px 13px;min-height:44px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.zoom-controls button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.zoom-controls button:disabled{color:var(--muted);background:var(--surface-muted);border-style:dashed;cursor:default}
 .point-panel{margin-top:18px;padding:14px;background:var(--surface-muted);border-radius:var(--radius-panel)}.point-panel h3{font-size:16px;margin:0 0 10px}.point-field{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}.point-field button{border:1px solid var(--control-border);border-radius:var(--radius-control);background:var(--surface-tinted);color:var(--accent-text);padding:10px 13px;min-height:44px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.point-field button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.point-field button:disabled{color:var(--muted);background:var(--surface-muted);border-style:dashed;cursor:default}.point-field label{font-weight:700;font-size:14px}.point-field input{width:150px;max-width:100%}.point-values{margin:10px 0 0;overflow-wrap:anywhere}.point-values output{display:block;font-weight:700}#point-status{font-size:14px;margin:6px 0 0;overflow-wrap:anywhere}
@@ -448,8 +448,24 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 }
 .family-picker { display:flex; flex-wrap:wrap; gap:var(--space-2); margin:12px 0; }
 .family-picker button { display:inline-flex; align-items:center; gap:var(--space-2); padding:8px 14px; min-height:44px; border:1px solid var(--control-border); border-radius:var(--radius-control); background:var(--surface); color:var(--text); font:inherit; cursor:pointer; }
-.family-picker button[aria-pressed="true"] { border-color:currentColor; font-weight:700; background:var(--surface-tinted); }
+/* Use an inner outline so selecting a longer name never reflows the button row. */
+.family-picker button[aria-pressed="true"] { color:var(--accent-text); border-color:currentColor; box-shadow:inset 0 0 0 1px currentColor; background:var(--surface-tinted); }
 .family-picker svg { width:27px; height:24px; margin:0; background:transparent; }
+/* All graph families share the same position for the mode switch. */
+header:has(#show-explorer[aria-pressed=true]) {
+  margin-bottom:10px;
+  h1 { font-size:clamp(1.125rem,5vw,1.5rem); margin:6px 0; }
+  .view-switch { margin-top:4px; }
+  @media (max-width:49rem) {
+    .view-switch button { font-size:.92rem; padding:4px; }
+  }
+  @media (min-width:60rem) {
+    display:grid; grid-template-columns:minmax(0,1fr) fit-content(52%); align-items:center; column-gap:12px;
+    .header-top, .family-picker { grid-column:1/-1; }
+    h1 { font-size:clamp(1.5rem,2.6vw,2rem); }
+    .view-switch { margin:0; }
+  }
+}
 .formula-entry { margin:0 0 18px; max-width:32rem; }
 .formula-entry label { font-weight:700; }
 .formula-entry .hint { margin:4px 0 8px; }
@@ -595,9 +611,11 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #session-info { font-size:.875rem; line-height:1.42; margin:2px 0 0 calc(1.15rem + 9px); white-space:pre-line; }
 #session-info:empty { display:none; }
 /* Both instructions use the same space, including when text wraps on a phone. */
-#session-info[data-measure] { display:grid; }
-#session-info[data-measure]::after { content:attr(data-measure); visibility:hidden; }
+#session-info[data-measure], .save-heading[data-measure] { display:grid; }
+#session-info[data-measure]::after, .save-heading[data-measure]::after { content:attr(data-measure); visibility:hidden; }
 #session-info[data-measure]::after, #session-info span { grid-area:1/1; }
+.save-heading[data-measure] { grid-template-columns:auto minmax(0,1fr); }
+.save-heading[data-measure]::after, .save-heading[data-measure] strong { grid-area:1/2; font-weight:bold; }
 #session-options button {
   display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px;
   margin:0; font:inherit; font-size:.925rem; font-weight:650; line-height:1.32; white-space:normal;
@@ -679,6 +697,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 #poly-feedback:empty { margin: 0; }
 #poly-worked:empty { display: none; }
 /* @include lessons/teacher-tools.css */
+/* @include lessons/linear-explorer.css */
 /* @include lessons/exercise-view.css */
 @media (max-width: 480px) {
   .appearance-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); width: 100%; }
@@ -697,7 +716,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </head>
 <body>
 <main data-family="parabola">
-<div id="exercise-bar" hidden>
+<div id="exercise-bar">
   <div class="exercise-brand">
     <svg viewBox="0 0 40 40" aria-hidden="true">
       <rect width="40" height="40" rx="11" fill="#115e59"/>
@@ -707,6 +726,12 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     </svg>
     <span>Matemātikas laboratorija</span>
   </div>
+  <label class="quick-families">
+    <select id="quick-family" aria-label="Atvērt funkcijas grafiku">
+      <option value="">Funkcijas</option>
+    </select>
+    <span aria-hidden="true">f(x)</span>
+  </label>
   <button type="button" id="exercise-theme" aria-label="Pārslēgt gaišo vai tumšo izskatu">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path class="moon" d="M20.7 14.5A9 9 0 0 1 9.5 3.3 9 9 0 1 0 20.7 14.5Z"/>
@@ -721,7 +746,6 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </div>
 <header id="workshop-header">
 <div class="header-top">
-  <div class="eyebrow">Matemātikas laboratorija</div>
   <div class="appearance-settings">
   <div class="appearance">
     <label for="appearance">Izskats</label>
@@ -869,6 +893,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   </div>
   <div id="skill-results"></div>
 </details>
+<!-- @include lessons/linear-explorer.html.in -->
 <section class="card application-card" id="week-explorer" hidden>
   <h2>Saliec Matīsa treniņu nedēļu</h2>
   <p data-week-laps></p>
@@ -3841,21 +3866,43 @@ function setWorkshopFamily(family) {
  clearFormulaFeedback();
 }
 function selectFamily(family) {
- if (family==='linear') {
-  setWorkshopFamily(family);
-  switchPracticeMode('practice');
-  return;
- }
- if (practiceView.hidden || isPowerSumFamily(family)) {
+ if (family==='linear' || workshop.dataset.family==='linear' || practiceView.hidden || isPowerSumFamily(family)) {
   setWorkshopFamily(family);
   chooseView('explore');
  } else {
   switchPracticeSeries(family);
  }
 }
+// The compact shortcut opens a graph, even if a practice task was active.
+function graphRoute(family) {
+ return family==='linear' ? '#taisnes' : '#izpete='+family;
+}
+function graphFamily() {
+ if (linearActivities.some(item=>item.href===location.hash)) return 'linear';
+ return [...familyButtons].find(button=>graphRoute(button.value)===location.hash)?.value;
+}
+function openLinearActivity(activity) {
+ skillPicker.open=false;
+ openFamilyGraph('linear',activity);
+ const button=document.querySelector('#linear-explorer [data-scene="'+activity.scene+'"]');
+ button.focus({preventScroll:true});
+ document.querySelector(workshop.classList.contains('story-compact')?'#exercise-bar':'.family-picker').scrollIntoView({block:'nearest'});
+}
+function openFamilyGraph(family,activity=null) {
+ setWorkshopFamily(family);
+ chooseView('explore');
+ if (family==='linear') linearExplorer.activate(activity?.scene || 'free');
+ const hash=activity?.href || graphRoute(family);
+ if (location.hash!==hash) {
+  if (graphFamily()) history.replaceState(null,'',hash);
+  else history.pushState(null,'',hash);
+ }
+}
 for (const button of familyButtons) button.addEventListener('click', () => {
- if (button.value !== workshop.dataset.family) selectFamily(button.value);
- if (!explorerView.hidden) revealMobileGraph();
+ const switchingLines = button.value==='linear' || workshop.dataset.family==='linear';
+ if (switchingLines || graphFamily()) openFamilyGraph(button.value);
+ else if (button.value !== workshop.dataset.family) selectFamily(button.value);
+ if (!switchingLines && !explorerView.hidden) revealMobileGraph();
 });
 kField.addEventListener('input', updateHyperbola);
 kSlider.addEventListener('input', () => {
@@ -4556,10 +4603,11 @@ function showPracticeReference(cards, topic) {
  }
 }
 let polynomialRunOpen = false;
-function chooseView(mode) {
+function chooseView(mode,withWeek=false) {
  queueMicrotask(refreshSave);
  const linearExplore = mode==='explore' && workshop.dataset.family==='linear';
- runningSeries.week.showExplorer(linearExplore);
+ linearExplorer.show(linearExplore);
+ runningSeries.week.showExplorer(linearExplore && withWeek);
  const polynomialPractice = mode !== 'explore' && workshop.dataset.family === 'polynomial' && !polynomialRunOpen;
  if (mode !== 'practice') clearRootSetFragment();
  if (mode !== 'explore') closeStudentEquation();
@@ -4568,13 +4616,17 @@ function chooseView(mode) {
  learningAnalytics?.setMode(mode);
  const exploring = mode === 'explore';
  const answerOnly = mode === 'answer';
+ // In exploration, place the polynomial hint next to its formula, below the common controls.
+ const note = document.getElementById('polynomial-mode-note');
+ if (exploring && note.parentElement!==explorerView) explorerView.prepend(note);
+ if (!exploring && note.parentElement===explorerView) document.getElementById('workshop-header').append(note);
  setCatalogueMode(mode);
  polynomialExercise.show(polynomialPractice ? mode : null);
  practiceView.hidden = exploring || polynomialPractice;
  exerciseView.sync();
  notebook.hidden = exploring;
  explorerView.hidden = !exploring || linearExplore;
- explorerButton.setAttribute('aria-controls',workshop.dataset.family==='linear'?'week-explorer':'explorer-view');
+ explorerButton.setAttribute('aria-controls',workshop.dataset.family==='linear'?'linear-explorer week-explorer':'explorer-view');
  practiceView.classList.toggle('answer-only', answerOnly);
  for (const element of practiceView.querySelectorAll('[data-guided]')) element.hidden = answerOnly;
  if (workshop.dataset.family === 'rational') practiceType.hidden = false;
@@ -4595,11 +4647,24 @@ function chooseView(mode) {
   endPointDrag();
  }
 }
-practiceButton.addEventListener('click', () => switchPracticeMode('practice'));
-answerOnlyButton.addEventListener('click', () => switchPracticeMode('answer'));
+function enterPractice(mode) {
+ const fromGraph = skillPicker.dataset.mode === 'explore';
+ switchPracticeMode(mode);
+ if (fromGraph && graphFamily()) {
+  const selector=polynomialExercise.visible()?document.getElementById('poly-type'):practiceType;
+  const skill=practiceSkills.find(item=>item.id===selector.selectedOptions[0]?.dataset.skill);
+  if (skill) history.pushState(mode==='answer'?{answerSkill:skill.id}:null,'',skill.href);
+  else history.replaceState(null,'',location.pathname+location.search);
+ }
+ if (fromGraph && workshop.dataset.story) exerciseView.enter();
+}
+practiceButton.addEventListener('click', () => enterPractice('practice'));
+answerOnlyButton.addEventListener('click', () => enterPractice('answer'));
 explorerButton.addEventListener('click', () => {
- chooseView('explore');
- revealMobileGraph();
+ const week = workshop.dataset.story==='week';
+ chooseView('explore', week);
+ if (week) document.getElementById('week-explorer').scrollIntoView({block:'start'});
+ else revealMobileGraph();
 });
 
 // A student's parabola may extend beyond the fixed exercise grid.
@@ -6191,6 +6256,7 @@ function resetNotebook(keepLesson=false) {
   renderNotebook();
 }
 function clearLessonView(keepLesson=false) {
+  linearExplorer.reset();
   runningCoach.reset();
   if (savePrompt.open) savePrompt.close();
   resetSaveState();
@@ -6414,6 +6480,7 @@ practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include lessons/teacher-tools.js
 // @include lessons/running-coach-model.js
 // @include lessons/running-coach.js
+// @include lessons/linear-explorer.js
 // @include lessons/exercise-view.js
 polynomialExercise.load();
 loadNotebook();

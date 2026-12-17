@@ -1,3 +1,4 @@
+const {openExerciseMenu} = require('./exercise_menu.cjs');
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -124,6 +125,7 @@ test('Applied graphs, keyboard, touch and lesson controls',async t=>{
     assert.deepEqual(await snapshot(),row);
 
     step('Open the hyperbola train example');
+    await openExerciseMenu(page);
     await l('.family-picker [value=hyperbola]').click();
     await l('#show-explorer').click();
     const card = l('#bucket-card');
@@ -533,6 +535,7 @@ test('Reload at cycle boundaries, recent groups and unavailable storage',async t
   await l('#tile-new').click();
   assert.ok(!stream.recent.includes(await page.evaluate(()=>JSON.stringify(activeWork().variantV1))));
   for (const key of ['domain','symmetry']) {
+    await openExerciseMenu(page);
     if (key==='symmetry') await l('.family-picker [value=parabola]').click();
     await l('#practice-type').selectOption(key);
     const ids = ()=>page.evaluate(()=>series.set.map(String));

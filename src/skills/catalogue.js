@@ -19,6 +19,7 @@ function setCatalogueMode(mode) {
   for (const link of skillPicker.querySelectorAll('[data-guided-label]')) labelGuidedLink(link);
 }
 
+const catalogueItems = [...practiceSkills,...linearActivities];
 function setupSkillCatalogue() {
   const byId = id => document.getElementById('skill-' + id);
   const search = byId('search'), group = byId('group'), sort = byId('sort');
@@ -56,7 +57,7 @@ function setupSkillCatalogue() {
     panel.dataset.filter = key;
     summary.append(caption);
     panel.append(summary);
-    const values = [...new Set(practiceSkills.flatMap(skill => tags(skill,key)))];
+    const values = [...new Set(catalogueItems.flatMap(skill => tags(skill,key)))];
     if (key !== 'family') values.sort(collator.compare);
     for (const value of values) {
       const label = element('label'), box = element('input');
@@ -111,7 +112,12 @@ function setupSkillCatalogue() {
       const title = familyNames.get(skill.family) + ' · ' + skill.name;
       link.append(element('span',skill.difficulty + '/10'),' ' + title);
       link.setAttribute('aria-label',difficultyText(skill) + ' ' + title);
-      if (!supportsShortAnswer(skill)) {
+      if (skill.scene) {
+        const badge=element('small','Izpēte');
+        badge.className='explore-badge';
+        link.append(' ',badge);
+        link.setAttribute('aria-label',link.getAttribute('aria-label')+'. Izpēti funkciju.');
+      } else if (!supportsShortAnswer(skill)) {
         const badge = element('small','→ Risini pats');
         badge.className = 'guided-badge';
         link.append(badge);
@@ -126,7 +132,8 @@ function setupSkillCatalogue() {
         const state = mode === 'answer' && supportsShortAnswer(skill) ? {answerSkill:skill.id} : null;
         if (location.hash === skill.href) history.replaceState(state,'',skill.href);
         else history.pushState(state,'',skill.href);
-        openPracticeSkill(skill,mode);
+        if (skill.scene) openLinearActivity(skill);
+        else openPracticeSkill(skill,mode);
       });
       item.append(link);
       ul.append(item);
@@ -141,7 +148,7 @@ function setupSkillCatalogue() {
     if (sort.value !== 'course') active.push('Kārtot: ' + sort.selectedOptions[0].text);
     byId('active').textContent = active.join(' · ');
     const query = normalize(search.value).split(/\s+/).filter(Boolean);
-    const eligible = practiceSkills.filter(skill => matches(skill,query));
+    const eligible = catalogueItems.filter(skill => matches(skill,query));
     const range = catalogueRange(eligible,interval);
     if (range.reset) interval = null;
     setBounds(range);
@@ -150,7 +157,7 @@ function setupSkillCatalogue() {
     if (sort.value === 'name') found.sort((a,b) => collator.compare(a.name,b.name));
     if (sort.value === 'asc') found.sort((a,b) => a.difficulty-b.difficulty);
     if (sort.value === 'desc') found.sort((a,b) => b.difficulty-a.difficulty);
-    byId('count').textContent = 'Vingrinājumi ' + found.length + ' no ' + practiceSkills.length;
+    byId('count').textContent = 'Vingrinājumi ' + found.length + ' no ' + catalogueItems.length;
     const message = byId('message');
     message.textContent = !found.length ? 'Nav atrasts neviens vingrinājums. Maini atlasi vai notīri filtrus.' :
       range.reset ? 'Izvēlētajā intervālā nav vingrinājumu. Rādām visas pieejamās grūtības pakāpes.' : '';
@@ -176,7 +183,7 @@ function setupSkillCatalogue() {
       const order = [...familyNames.values()];
       names.sort((a,b) => order.indexOf(a)-order.indexOf(b));
     } else names.sort(collator.compare);
-    const filtered = query.length > 0 || found.length < practiceSkills.length;
+    const filtered = query.length > 0 || found.length < catalogueItems.length;
     for (const name of names) {
       const members = groups.get(name);
       const section = element('details'), summary = element('summary',name);
@@ -240,5 +247,6 @@ function setupSkillCatalogue() {
     button.addEventListener('click', returnToCatalogue);
   }
   render();
+  return returnToCatalogue;
 }
-setupSkillCatalogue();
+const showCatalogue = setupSkillCatalogue();

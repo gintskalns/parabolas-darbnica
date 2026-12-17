@@ -61,6 +61,7 @@ function refreshSave() {
   const privacy = 'Saglabāto darbu varēs atvērt arī citi šī pārlūka profila lietotāji.';
   const first = 'Lai saglabātu darbu, vispirms ievadi atbildi vai piezīmi.';
   let title = 'Darbs glabājas tikai šajā cilnē', hint = loss+(ready ? privacy : first);
+  let alternateTitle;
   let action = 'Saglabāt šajā pārlūkā';
   let icon = state==='error' ? 'M12 7v6M12 17h.01' : 'M12 16v-4M12 8h.01';
   if (learningStore.revoked) {
@@ -74,7 +75,10 @@ function refreshSave() {
     hint = failedSave.reason+' Ievadītais paliek šajā cilnē.';
     action = 'Mēģināt vēlreiz';
   } else if (exploring) {
-    title = 'Izvēlētais uzdevums atvērsies režīmā «Risini pats».';
+    const linear = 'Izpētes formulas un atbildes paliek šajā lapā līdz tās pārlādei.';
+    const other = 'Izvēlētais uzdevums atvērsies režīmā «Risini pats». Izpētes piemēri atver grafiku.';
+    title = workshop.dataset.family==='linear' ? linear : other;
+    alternateTitle = title===linear ? other : linear;
     hint = '';
   } else if (saved) {
     icon = 'm7 12 3 3 7-7';
@@ -104,6 +108,9 @@ function refreshSave() {
   // Do not repeatedly announce the same status on every keystroke.
   const text = (node,value)=>{ if (node.textContent!==value) node.textContent=value; };
   text(saveTitle,title);
+  // Keep the catalogue still even if the other graph's notice needs another line.
+  if (alternateTitle) saveTitle.parentElement.dataset.measure = alternateTitle;
+  else delete saveTitle.parentElement.dataset.measure;
   text(document.getElementById('session-warning'),learningStore.revoked || saved ? '' : tabProblem ?
     'Cilnes melnraksts nav droši saglabāts. Pēc pārlādes izmaiņas var pazust.' : learningStore.notice);
   const info = document.getElementById('session-info');
