@@ -211,7 +211,7 @@ main.story-compact #session-options .save-strip {padding:0;flex-direction:row;ga
 }
 @media (max-width:385px) {
   #exercise-bar #exercise-menu[aria-expanded=true] {padding-block:3px;line-height:1.2}
-  #exercise-menu[aria-expanded=true] span {max-width:4em}
+  #exercise-menu[aria-expanded=true] span {max-width:min-content}
   [data-story] #exercise-hero {gap:4px}
   .story-compact #skill-picker > summary {gap:6px;font-size:.86rem;padding-inline:8px}
   .story-compact #session-options #session-save {font-size:.86rem;padding-inline:9px}

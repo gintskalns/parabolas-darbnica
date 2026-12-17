@@ -1,6 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
+const {openExerciseMenu,chooseTheme} = require('./exercise_menu.cjs');
 
 // All tabs in a case share a disposable profile and one HTTP origin.
 module.exports = ({pageFor,side,tile,saveAndWait})=>{
@@ -70,6 +71,7 @@ module.exports = ({pageFor,side,tile,saveAndWait})=>{
   }
   async function emptyNotebook(p) {
     await p.reload();
+    await openExerciseMenu(p);
     await p.click('#session-list');
     await p.waitForFunction(()=>notebook.open && workList.textContent.length>0);
     assert.equal(await p.locator('#work-list article').count(),0);
@@ -136,7 +138,8 @@ module.exports = ({pageFor,side,tile,saveAndWait})=>{
 
   if (process.env.MATHLAB_CHECK_UPGRADE==='1') {
     scenario('physical removal and #140 rollback on the same origin',async(a,log)=>{
-      await a.selectOption('#appearance','dark');
+      await chooseTheme(a,'dark');
+      await openExerciseMenu(a);
       await a.selectOption('#motion','off');
       await a.evaluate(()=>localStorage.setItem('parabolas-darbnica.analytics.off','1'));
       assert.deepEqual(await settings(a),['dark','off','1']);
@@ -207,6 +210,7 @@ module.exports = ({pageFor,side,tile,saveAndWait})=>{
       await old.close();
       const later = await another(a);
       assert.equal(await later.innerText('#transition-warning'),'');
+      await openExerciseMenu(later);
       await later.click('#session-list');
       await later.waitForFunction(()=>document.getElementById('transition-warning').textContent.length>0);
       assert.equal(await later.locator('#work-list article').count(),0);

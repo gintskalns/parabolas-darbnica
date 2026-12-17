@@ -2,20 +2,20 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lndDXy75YPk58BGjw8YUzZQwpXReHYlDWG37AKuHJz4=' 'sha256-aJkDefaygtoFyFmM9NX4T73TZxC8sN2qwkm7iZB3jOE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-Ek0vzWvs1tKCWdUdgrFUG9lMoCpqakiJW4doI73H5T8='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
 // Uzreiz lietojam saglabāto izvēli. Līdz pirmajai manuālajai maiņai sekojam ierīcei.
 (() => {
-  function bindPreference(id, key, values, mediaQuery) {
+  function bindPreference(attribute, key, values, mediaQuery) {
     const device = window.matchMedia(mediaQuery);
     let preference;
     try {
       const saved = localStorage.getItem(key);
       if (values.includes(saved)) preference = saved;
     } catch { /* The preference still works for the open page. */ }
-    const attribute = id === 'appearance' ? 'theme' : id;
+    const isTheme = attribute === 'theme';
     function apply() {
       const effective = preference ?? values[Number(device.matches)];
       document.documentElement.dataset[attribute] = effective;
@@ -23,24 +23,34 @@
     }
     apply();
     document.addEventListener('DOMContentLoaded', () => {
-      const picker = document.getElementById(id);
+      const control = document.getElementById(isTheme ? 'exercise-theme' : 'motion');
       function sync() {
         const effective = apply();
-        picker.value = preference ?? (id === 'motion' ? 'system' : effective);
+        if (isTheme) {
+          control.title = effective === 'dark' ? 'Ieslēgt gaišo režīmu' : 'Ieslēgt tumšo režīmu';
+          control.setAttribute('aria-label', control.title);
+        } else {
+          control.value = preference ?? 'system';
+        }
       }
-      sync();
-      device.addEventListener('change', sync);
-      picker.addEventListener('change', () => {
-        preference = values.includes(picker.value) ? picker.value : undefined;
+      function choose(value) {
+        preference = values.includes(value) ? value : undefined;
         sync();
         try {
           if (preference) localStorage.setItem(key, preference);
           else localStorage.removeItem(key);
         } catch { /* Storage is optional. */ }
-      });
+      }
+      sync();
+      device.addEventListener('change', sync);
+      if (isTheme) {
+        control.addEventListener('click', () => choose(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+      } else {
+        control.addEventListener('change', () => choose(control.value));
+      }
     });
   }
-  bindPreference('appearance', 'parabolas-darbnica.theme', ['light','dark'], '(prefers-color-scheme: dark)');
+  bindPreference('theme', 'parabolas-darbnica.theme', ['light','dark'], '(prefers-color-scheme: dark)');
   bindPreference('motion', 'parabolas-darbnica.motion', ['on','off'], '(prefers-reduced-motion: reduce)');
 })();
 </script>
@@ -134,7 +144,7 @@
   --notice-border: #e1ae5a;
 }
 :root[data-motion="off"] { --feedback-duration: 0ms; }
-#motion-controls { display: flex; align-items: center; gap: .25rem; position: relative; }
+#motion-controls { display: flex; align-items: center; gap: .25rem; }
 #motion-help summary {
   display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer;
   border: 1px solid var(--control-border); border-radius: var(--radius-control);
@@ -143,18 +153,17 @@
 #motion-help summary::-webkit-details-marker { display: none; }
 #motion-help summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #motion-help p {
-  position: absolute; z-index: 4; top: 100%; right: 0; width: min(40ch, calc(100vw - 3rem));
+  position: absolute; z-index: 4; top: 100%; left: 0; width: min(40ch, calc(100vw - 3rem));
   margin: .25rem 0 0; padding: .8rem; border: 1px solid var(--control-border);
   border-radius: var(--radius-control); background: var(--surface); color: var(--text); font-weight: normal;
 }
-.appearance-settings { display:flex; flex-wrap:wrap; gap:var(--space-2) var(--space-4); }
-.header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
-.appearance { display: inline-flex; align-items: center; gap: var(--space-2); font-size: .94rem; font-weight: 650; }
-.appearance select {
+.header-top { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); width: fit-content; max-width: 100%; font-size: .94rem; font-weight: 650; }
+.header-top label { flex: 1 1 min-content; }
+#motion {
   min-height: 44px; padding: 6px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-control);
   background: var(--surface); color: var(--text); font: inherit; cursor: pointer;
 }
-.appearance select:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+#motion:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font-family:system-ui,sans-serif;line-height:1.5}main{max-width:1180px;margin:auto;padding:28px 24px}header{margin-bottom:24px}h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:9px 0}header p{margin:0;color:var(--muted)}.workspace{display:grid;grid-template-columns:310px minmax(0,1fr);gap:var(--space-4)}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:0 8px 30px var(--card-shadow);padding:var(--card-padding);min-width:0}h2{font-size:19px;margin:0 0 16px}.formula{background:var(--surface-tinted);color:var(--accent-text);padding:14px;border-radius:var(--radius-panel);font-size:21px;font-weight:700;text-align:center;margin-bottom:20px}.field{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:10px;margin:13px 0}.field label{font-size:22px;font-weight:700}input{width:100%;min-width:0;border:1px solid var(--control-border);background:var(--surface);border-radius:var(--radius-control);padding:11px;font:inherit;color:var(--text)}input:focus{outline:3px solid var(--accent);outline-offset:2px}.hint{font-size:13px;color:var(--muted)}#input-error{color:var(--error-text);font-size:14px;min-height:22px;margin:12px 0 0}.graph-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);flex-wrap:wrap}.graph-head h2{margin:0}.badge{font-size:12px;background:var(--surface-muted);border-radius:30px;padding:5px 10px;color:var(--muted)}svg{width:100%;height:auto;display:block;margin-top:12px;background:var(--surface)}.legend{font-size:13px;color:var(--muted);margin:4px 0 0}.results{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:18px}.result{padding:14px;background:var(--surface-muted);border-radius:var(--radius-panel);min-width:0}.result.wide{grid-column:1/-1}.caption{display:block;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.4px;margin-bottom:5px}.value{font-size:18px;font-weight:700;overflow-wrap:anywhere}.root-value{display:inline-block;margin-right:12px}.lesson{margin-top:22px;padding:21px 24px;border-left:4px solid var(--accent);background:var(--surface-tinted);border-radius:0 14px 14px 0}.lesson h2{margin:0 0 8px}.lesson p{margin:6px 0;font-size:14px}footer{font-size:12px;color:var(--muted);margin-top:18px}#extremum-note{margin:0;font-size:14px;overflow-wrap:anywhere}@media(max-width:720px){main{padding:20px 14px}.workspace{grid-template-columns:1fr;gap:var(--space-4)}.card{padding:var(--card-padding-small)}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.field{display:block;margin:0}.field label{display:block;font-size:17px;margin-bottom:5px}input{padding:10px 6px}.formula{margin-bottom:15px}.results{gap:9px}.value{font-size:16px}.lesson{padding:17px}}
 .precision{margin-top:18px}.precision label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}.precision select{width:100%;padding:10px;border:1px solid var(--control-border);border-radius:var(--radius-control);background:var(--surface);color:var(--text);font:inherit}.precision select:focus{outline:3px solid var(--accent);outline-offset:2px}
@@ -700,10 +709,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 /* @include lessons/linear-explorer.css */
 /* @include lessons/exercise-view.css */
 @media (max-width: 480px) {
-  .appearance-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); width: 100%; }
-  .appearance { display: grid; grid-template-rows: 1fr auto; align-items: end; gap: 2px; }
-  .appearance select { width: 100%; min-width: 0; }
-  /* Leave room for a third line of settings text above the equation input. */
+  .header-top { width: 100%; }
   #workshop-header { margin-bottom: 10px; }
   /* Three short family names share the first row; the two longer names wrap together. */
   .family-picker { gap: 6px; margin-block: 8px; }
@@ -742,7 +748,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     </select>
     <span aria-hidden="true">f(x)</span>
   </label>
-  <button type="button" id="exercise-theme" aria-label="Pārslēgt gaišo vai tumšo izskatu">
+  <button type="button" id="exercise-theme" aria-label="Pārslēgt izskatu">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path class="moon" d="M20.7 14.5A9 9 0 0 1 9.5 3.3 9 9 0 1 0 20.7 14.5Z"/>
       <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g>
@@ -756,17 +762,8 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </div>
 <header id="workshop-header">
 <div class="header-top">
-  <div class="appearance-settings">
-  <div class="appearance">
-    <label for="appearance">Izskats</label>
-    <select id="appearance">
-      <option value="light">Gaišs (dienas)</option>
-      <option value="dark">Tumšs (nakts)</option>
-    </select>
-  </div>
-  <div class="appearance">
-    <label for="motion">Punktu parādīšanās animācija</label>
-    <div id="motion-controls">
+  <label for="motion">Punktu parādīšanās animācija</label>
+  <div id="motion-controls">
     <select id="motion" aria-details="motion-help">
       <option value="system">Pēc ierīces</option>
       <option value="on">Ieslēgta</option>
@@ -776,8 +773,6 @@ summary .skill-difficulty { margin-inline-start:.6em; }
       <summary aria-label="Kā darbojas punktu parādīšanās animācija?" title="Kā darbojas punktu parādīšanās animācija?">?</summary>
       <p>Pārbaudot saknes, atzīmētie punkti grafikā parādās pakāpeniski. Spēlē “Iemet bumbu grozā” redzams bumbas lidojums. Izvēloties “Izslēgta”, rezultātu redzi uzreiz. “Pēc ierīces” izmanto ierīces kustības iestatījumu.</p>
     </details>
-    </div>
-  </div>
   </div>
 </div>
 <div class="family-picker" role="group" aria-label="Funkciju saime">
