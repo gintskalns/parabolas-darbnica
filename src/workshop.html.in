@@ -718,6 +718,8 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   .family-picker button { font-size: .875rem; gap: 2px; padding-inline: 2px; }
   .family-picker svg { width: 16px; }
   header h1 { font-size: 1.25rem; }
+  /* Stack the asymptote fields only when enlarged labels need the extra width. */
+  .shift-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.75rem), 1fr)); }
 }
 
 </style>
