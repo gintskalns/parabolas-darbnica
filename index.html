@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-2HDS+8Rz0aMaP5HDu5qGVMwxGFqN1OAMImYgLJnhQmQ='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-JDGFOx+J4NKK8syQk6qCHyU49ANW9TN5Y+DwYkjsDGU='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -1424,6 +1424,97 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 @media (max-width:35rem) {
   #linear-explorer #lines-fit {font-size:.875rem;padding:5px 7px}
 }
+:root {
+  --root-rational:#087445;
+  --root-irrational:#b74804;
+  --root-double:#155ebc;
+  --root-none:#898b84;
+  --root-other:#76608f;
+}
+:root[data-theme="dark"] {
+  --root-rational:#61dda3;
+  --root-irrational:#ffad5c;
+  --root-double:#8dbdff;
+  --root-none:#a3a99f;
+  --root-other:#c9b0ee;
+}
+[data-root-kind="rational"] { --root-ink:var(--root-rational); }
+[data-root-kind="irrational"] { --root-ink:var(--root-irrational); }
+[data-root-kind="double"] { --root-ink:var(--root-double); }
+[data-root-kind="other"] { --root-ink:var(--root-other); }
+[data-root-kind="none"] { --root-ink:var(--root-none); }
+#root-scale-key {
+  display:flex; gap:5px 15px; flex-wrap:wrap; margin:10px 0; font-size:.84rem; line-height:1.35;
+}
+#root-scale-key span, #root-readout strong { display:flex; align-items:center; gap:7px; }
+#root-scale-key span::before, #root-readout strong::before {
+  content:""; box-sizing:border-box; flex:none; width:13px; height:13px; border:3px solid var(--root-ink);
+  border-radius:50%;
+}
+#root-scale-key [data-root-kind="irrational"]::before, #root-readout[data-root-kind="irrational"] strong::before { border-style:dashed; }
+#root-scale-key [data-root-kind="double"]::before, #root-readout[data-root-kind="double"] strong::before { border-style:double; border-width:5px; }
+#root-scale-key [data-root-kind="none"]::before, #root-readout[data-root-kind="none"] strong::before { height:3px; border-radius:1px; border-width:2px; }
+#root-scale-key [data-root-kind="other"]::before, #root-readout[data-root-kind="other"] strong::before { border-radius:1px; border-width:2px; transform:scale(.8) rotate(45deg); }
+.root-track { position:relative; grid-column:1/-1; min-width:0; }
+.root-track .coefficient-slider { display:block; width:100%; margin:0; }
+.root-track .root-band {
+  position:absolute; pointer-events:none; height:13px; width:calc(100% - 19px); left:9.5px; bottom:1px;
+  overflow:visible; border-radius:2px;
+}
+.root-band path { fill:var(--root-ink); }
+.root-band :is([data-root-kind="rational"],[data-root-kind="double"],[data-root-kind="other"]) {
+  stroke:var(--root-ink); stroke-width:1px; vector-effect:non-scaling-stroke;
+}
+.root-band .current-tick { fill:var(--text); stroke:var(--surface); stroke-width:1.2; vector-effect:non-scaling-stroke; }
+#root-position-list { max-block-size:10lh; overflow:auto; }
+
+.root-track.is-mapped .coefficient-slider {
+  appearance:none; -webkit-appearance:none; box-sizing:border-box; height:46px; padding:0 0 14px;
+  border:none; background:transparent;
+}
+.root-track.is-mapped input::-webkit-slider-runnable-track { height:5px; background:var(--control-border); border-radius:8px; }
+.root-track.is-mapped input::-moz-range-track { height:5px; background:var(--control-border); border-radius:8px; }
+.root-track.is-mapped input::-webkit-slider-thumb {
+  -webkit-appearance:none; width:20px; height:20px; margin-top:-7.5px; border:3px solid var(--accent);
+  border-radius:50%; background:var(--surface); box-shadow:0 1px 3px #0003;
+}
+.root-track.is-mapped input::-moz-range-thumb {
+  box-sizing:border-box; width:20px; height:20px; border:3px solid var(--accent);
+  border-radius:50%; background:var(--surface); box-shadow:0 1px 3px #0003;
+}
+#root-options { margin-block:12px; font-size:.9rem; }
+#root-options label { display:flex; align-items:center; gap:9px; min-height:44px; cursor:pointer; }
+#root-options input { margin:0; width:19px; height:19px; flex:none; accent-color:var(--accent); }
+#root-options p { margin:0 0 6px; }
+#root-positions { margin:6px 0 12px; }
+#root-positions summary { cursor:pointer; padding:10px 0; color:var(--accent-text); font-weight:650; }
+#root-positions p { margin:6px 0; overflow-wrap:anywhere; }
+/* The figure also moves into other function families and the equation projector. */
+#root-readout { display:none; }
+main[data-family="parabola"] .workspace #root-readout {
+  container:root-readings / inline-size;
+  display:grid; gap:3px; margin:6px 0 0; padding:9px 12px; border-inline-start:4px solid var(--root-ink);
+  border-radius:var(--radius-control); background:var(--surface-muted); color:var(--text); font-size:.9rem;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere; line-height:1.5;
+}
+#root-readout .root-numbers { display:grid; min-block-size:2lh; align-content:start; }
+@container root-readings (max-width:31ch) {
+  #root-readout .root-numbers { min-block-size:4lh; }
+}
+@container root-readings (max-width:22ch) {
+  #root-readout strong { min-block-size:2lh; }
+}
+@container root-readings (min-width:68ch) {
+  #root-readout .root-numbers { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; min-block-size:1lh; }
+}
+@media (max-width:720px) {
+  .workspace .fields .root-track { grid-column:3; grid-row:1; }
+  .workspace .fields .root-track.is-mapped input { padding:0 0 14px; }
+}
+.workspace #intercept-markers[data-root-kind] circle { stroke:var(--root-ink); stroke-width:3; fill:var(--plot); fill-opacity:.55; }
+.workspace #intercept-markers[data-root-kind="irrational"] circle { stroke-dasharray:6 3; }
+.workspace #intercept-markers[data-root-kind="double"] circle { stroke-width:4; }
+.workspace #intercept-markers[data-root-kind="other"] circle { stroke-dasharray:4 4; }
 /* A short masthead, a single task card and the same controls as the full workshop. */
 #exercise-bar, #exercise-hero, .checkpoint-hero, .exercise-brand, #exercise-bar button {
   display:flex;
@@ -2086,13 +2177,33 @@ main:not([data-story]) {padding-top:0}
   <form method="dialog"><button class="coefficient-reset">Atgriezties pie savas formulas</button></form>
 </dialog>
 </section>
-<section class="card" data-parabola aria-labelledby="controls-title"><h2 id="controls-title">1. Izvēlies koeficientus</h2><div class="formula">y = ax² + bx + c</div><div class="fields"><div class="field"><label for="a">a</label><input id="a" type="number" step="any" value="1"><label class="slider-label" for="a-slider">Koeficienta a slīdnis</label><input id="a-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="1" aria-describedby="slider-help a-slider-state"><p id="a-slider-state" class="hint slider-state"></p></div><div class="field"><label for="b">b</label><input id="b" type="number" step="any" value="-3"><label class="slider-label" for="b-slider">Koeficienta b slīdnis</label><input id="b-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="-3" aria-describedby="slider-help b-slider-state"><p id="b-slider-state" class="hint slider-state"></p></div><div class="field"><label for="c">c</label><input id="c" type="number" step="any" value="2"><label class="slider-label" for="c-slider">Koeficienta c slīdnis</label><input id="c-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="2" aria-describedby="slider-help c-slider-state"><p id="c-slider-state" class="hint slider-state"></p></div></div><details id="root-kind" class="root-note" hidden>
+<section class="card" data-parabola aria-labelledby="controls-title"><h2 id="controls-title">1. Izvēlies koeficientus</h2><div class="formula">y = ax² + bx + c</div>
+<div id="root-scale-key" hidden>
+  <span data-root-kind="rational">Racionālas</span>
+  <span data-root-kind="irrational">Iracionālas</span>
+  <span data-root-kind="double">Divkārša</span>
+  <span data-root-kind="none">Nav reālu</span>
+  <span data-root-kind="other">a = 0</span>
+</div>
+<div class="fields"><div class="field"><label for="a">a</label><input id="a" type="number" step="any" value="1"><label class="slider-label" for="a-slider">Koeficienta a slīdnis</label><div class="root-track"><input id="a-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="1" aria-describedby="slider-help a-slider-state"></div><p id="a-slider-state" class="hint slider-state"></p></div><div class="field"><label for="b">b</label><input id="b" type="number" step="any" value="-3"><label class="slider-label" for="b-slider">Koeficienta b slīdnis</label><div class="root-track"><input id="b-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="-3" aria-describedby="slider-help b-slider-state"></div><p id="b-slider-state" class="hint slider-state"></p></div><div class="field"><label for="c">c</label><input id="c" type="number" step="any" value="2"><label class="slider-label" for="c-slider">Koeficienta c slīdnis</label><div class="root-track"><input id="c-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="2" aria-describedby="slider-help c-slider-state"></div><p id="c-slider-state" class="hint slider-state"></p></div></div><details id="root-kind" class="root-note" hidden>
   <summary><span class="root-kind-label"><span><span id="root-kind-title"></span> · Kāpēc?</span></span></summary>
   <p id="root-kind-values"></p>
   <p id="root-kind-reason"></p>
   <div id="root-kind-theory"></div>
   <p><strong>Izmēģini ar slīdni c.</strong> Iestati a = 1 un b = 0. Ja c = −4, tad x² = 4 un saknes ir −2 un 2. Pārbīdi c uz −5. Tagad x² = 5 un saknes ir −√5 un √5. Abos gadījumos parabola šķērso x asi divreiz.</p>
-</details><p id="slider-help" class="hint">Slīdņi: no −10 līdz 10, solis 0,1. Skaitļa laukā vari ievadīt arī citas vērtības; aprēķini izmanto tieši tās.</p><div class="coefficient-animation-controls"><label for="coefficient-choice">Animē koeficientu</label><select id="coefficient-choice" aria-describedby="coefficient-animation-help"><option value="a">a</option><option value="b">b</option><option value="c">c</option></select><button id="coefficient-animation" type="button" aria-pressed="false" aria-controls="a b c a-slider b-slider c-slider graph" aria-describedby="coefficient-animation-help coefficient-animation-status">Animēt koeficientu a</button></div><p id="coefficient-animation-help" class="hint">Izvēlētais koeficients 10 sekundēs šķērso slīdņa diapazonu un atgriežas (solis 0,1). Pārējie koeficienti un grafika mērogs nemainās. Manuāla ievade pauzē animāciju. Vienlaikus kustas tikai viens: punkts P vai koeficients.</p><p id="coefficient-animation-status" class="hint" role="status"></p><button id="coefficient-reset" class="coefficient-reset" type="button" aria-describedby="coefficient-reset-help">Atjaunot koeficientus</button><p id="coefficient-reset-help" class="hint">Atjauno a = 1, b = −3, c = 2. Punkta P x koordināta, precizitāte un grafika mērogs nemainās.</p><div class="precision"><label for="precision">Cipari aiz komata</label><select id="precision" aria-describedby="precision-help"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select><p id="precision-help" class="hint">Noapaļošana maina tikai attēlojumu; aprēķini un grafiks saglabā pilnu precizitāti. ≈ apzīmē aptuvenu vērtību. Ļoti mazus un lielus skaitļus rāda formā 1,23 × 10^−8 (1,23 reiz 10 mīnus astotajā pakāpē).</p></div><p id="input-error" role="alert"></p><div class="results" aria-live="polite"><div class="result wide"><span class="caption">FUNKCIJAS VEIDS</span><div id="function-kind" class="value"></div></div><div class="result wide"><span class="caption">DISKRIMINANTS D = b² − 4ac</span><div id="discriminant" class="value"></div></div><div class="result wide"><span class="caption">SAKNES · KUR y = 0</span><div id="roots" class="value"></div></div></div></section>
+</details>
+<div id="root-options">
+  <label><input id="show-root-kinds" type="checkbox" checked>Parādīt sakņu veidus grafikā</label>
+  <label><input id="color-coefficients" type="checkbox" checked>Iekrāsot koeficientu skalas</label>
+  <label><input id="stop-at-rational" type="checkbox" aria-describedby="root-stop-help">Apstāties pie racionālām saknēm</label>
+  <p class="hint" id="root-stop-help" hidden>Animācija apstāsies nākamajā pozīcijā ar racionālām saknēm, arī pie divkāršas saknes. Slīdni ar roku vari pārvietot brīvi.</p>
+  <details id="root-positions">
+    <summary>Kur rodas racionālas saknes?</summary>
+    <p>Katrā rindā maini tikai vienu koeficientu. Pārējie divi saglabā pašreizējās vērtības.</p>
+    <div id="root-position-list"></div>
+  </details>
+</div>
+<p id="slider-help" class="hint">Slīdņi: no −10 līdz 10, solis 0,1. Skaitļa laukā vari ievadīt arī citas vērtības; aprēķini izmanto tieši tās.</p><div class="coefficient-animation-controls"><label for="coefficient-choice">Animē koeficientu</label><select id="coefficient-choice" aria-describedby="coefficient-animation-help"><option value="a">a</option><option value="b">b</option><option value="c">c</option></select><button id="coefficient-animation" type="button" aria-pressed="false" aria-controls="a b c a-slider b-slider c-slider graph" aria-describedby="coefficient-animation-help coefficient-animation-status">Animēt koeficientu a</button></div><p id="coefficient-animation-help" class="hint">Izvēlētais koeficients 10 sekundēs šķērso slīdņa diapazonu un atgriežas (solis 0,1). Pārējie koeficienti un grafika mērogs nemainās. Manuāla ievade pauzē animāciju. Vienlaikus kustas tikai viens: punkts P vai koeficients.</p><p id="coefficient-animation-status" class="hint" role="status"></p><button id="coefficient-reset" class="coefficient-reset" type="button" aria-describedby="coefficient-reset-help">Atjaunot koeficientus</button><p id="coefficient-reset-help" class="hint">Atjauno a = 1, b = −3, c = 2. Punkta P x koordināta, precizitāte un grafika mērogs nemainās.</p><div class="precision"><label for="precision">Cipari aiz komata</label><select id="precision" aria-describedby="precision-help"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select><p id="precision-help" class="hint">Noapaļošana maina tikai attēlojumu; aprēķini un grafiks saglabā pilnu precizitāti. ≈ apzīmē aptuvenu vērtību. Ļoti mazus un lielus skaitļus rāda formā 1,23 × 10^−8 (1,23 reiz 10 mīnus astotajā pakāpē).</p></div><p id="input-error" role="alert"></p><div class="results" aria-live="polite"><div class="result wide"><span class="caption">FUNKCIJAS VEIDS</span><div id="function-kind" class="value"></div></div><div class="result wide"><span class="caption">DISKRIMINANTS D = b² − 4ac</span><div id="discriminant" class="value"></div></div><div class="result wide"><span class="caption">SAKNES · KUR y = 0</span><div id="roots" class="value"></div></div></div></section>
 <section class="card mobile-power-editor" data-power-sum aria-labelledby="power-editor-title">
   <h2 id="power-editor-title">Izvēlies koeficientu</h2>
   <div class="mobile-coefficient-row">
@@ -2314,6 +2425,9 @@ main:not([data-story]) {padding-top:0}
   </g>
   <g id="asymptote-labels" class="asymptote-label"></g>
 </g></svg>
+<div id="root-readout" data-parabola hidden>
+  <strong></strong><div class="root-numbers"></div>
+</div>
 <figcaption data-hyperbola id="hyperbola-legend" class="legend"></figcaption>
 <figcaption data-power-sum id="power-sum-status" class="legend" role="status"></figcaption>
 </figure>
@@ -4643,6 +4757,23 @@ function coefficientAnimationFrame(timestamp){
   let next;
   try{next=pointAnimationStep(coefficientAnimation.value,coefficientAnimation.direction,coefficientAnimation.range,timestamp-previous);}
   catch{pauseCoefficientAnimation();return;}
+  if (stopAtRational.checked && currentScaleAnalysis) {
+   const index = coefficientIds.indexOf(coefficientAnimation.id);
+   const kinds = mappedPositions(index,currentScaleAnalysis.coefficients);
+   const tick = firstRationalStop(kinds,coefficientAnimation.value,coefficientAnimation.direction,next);
+   if (tick !== undefined) {
+    const id = coefficientAnimation.id;
+    coefficientAnimation.direction = tick===100 ? -1 : tick===-100 ? 1 :
+      tick/10 > coefficientAnimation.value ? 1 : -1;
+    coefficientAnimation.value = tick/10;
+    document.getElementById(id).value = tenthsText(tick);
+    pauseCoefficientAnimation();
+    update();
+    coefficientAnimationStatus.textContent = 'Animācija apstājās pie '+id+' = '+scaleNumber(tick)+'. '+
+      (kinds[tick+100]==='double' ? 'Divkārša racionāla sakne.' : 'Divas racionālas saknes.');
+    return;
+   }
+  }
   coefficientAnimation.value=next.x;coefficientAnimation.direction=next.direction;
   const input=document.getElementById(coefficientAnimation.id);
   const text=String(coefficientAnimationValue(next.x,coefficientAnimation.range));
@@ -4805,6 +4936,189 @@ function showRoots(values){roots.replaceChildren();if(values.some(value=>!Number
 
 // Skaitļa lauks ir vienīgais koeficienta avots; īkšķa sinhronizācija to nemaina.
 const coefficientIds=['a','b','c'];
+// All three sliders use the same positions, −10 to 10 in tenths.
+// Scale the two fixed decimals and each candidate to integers with one
+// common power of ten. D changes by a square, so the test stays exact.
+function coefficientKinds(coefficients, index) {
+  const scale = Math.min(-1,...coefficients.filter((_,i)=>i!==index).map(d=>d.e));
+  const terms = coefficients.map((d,i)=>i===index ? 0n : d.n*decimalPower(d.e-scale));
+  const step = decimalPower(-1-scale);
+  const kinds = [];
+  for (let tick = -100; tick <= 100; tick++) {
+    terms[index] = BigInt(tick)*step;
+    const [a,b,c] = terms;
+    if (!a) { kinds.push('other'); continue; }
+    const D = b*b - 4n*a*c;
+    if (D <= 0n) { kinds.push(D ? 'none' : 'double'); continue; }
+    const radical = integerSquareRoot(D);
+    kinds.push(radical*radical === D ? 'rational' : 'irrational');
+  }
+  return kinds;
+}
+function rationalStop(kind) {
+  return kind === 'rational' || kind === 'double';
+}
+// The frame clock can cross more than one tick and reflect at ±10.
+// Visit every newly displayed position in travel order, never the starting tick.
+function firstRationalStop(kinds, from, direction, next) {
+  let tick = Math.round(from*10);
+  const end = Math.round(next.x*10);
+  const turn = direction !== next.direction;
+  const traverse = (limit,step) => {
+    while (step*(limit-tick)>0) {
+      tick += step;
+      if (rationalStop(kinds[tick+100])) return tick;
+    }
+  };
+  return (turn ? traverse(direction*100,direction) : undefined) ?? traverse(end,next.direction);
+}
+const rootOptions = document.getElementById('root-options');
+const markRootKinds = document.getElementById('show-root-kinds');
+const colorCoefficients = document.getElementById('color-coefficients');
+const stopAtRational = document.getElementById('stop-at-rational');
+const rootPositions = document.getElementById('root-positions');
+const rootPositionList = document.getElementById('root-position-list');
+const rootReadout = document.getElementById('root-readout');
+const scaleKey = document.getElementById('root-scale-key');
+const interceptMarkers = document.getElementById('intercept-markers');
+const coefficientTracks = coefficientIds.map(id=>{
+  const slider = document.getElementById(id+'-slider');
+  const band = svgElement('svg',{id:id+'-band',class:'root-band',viewBox:'-0.5 0 201 13',
+    preserveAspectRatio:'none','aria-hidden':'true'});
+  const track = slider.parentElement;
+  track.append(band);
+  const pointer = svgElement('path',{class:'current-tick',d:'M-4 -1H4L0 5Z'});
+  return {id,track,band,slider,pointer};
+});
+
+// Each band depends only on the OTHER two coefficients. Reuse it for motion
+// along that axis. Bound the cache to one row per coefficient.
+function mappedPositions(index,coefficients) {
+  const track = coefficientTracks[index];
+  const key = coefficients.map((d,i)=>i===index?'':d.n+'e'+d.e).join('/');
+  if (track.key !== key) {
+    track.kinds = coefficientKinds(coefficients,index);
+    track.key = key;
+  }
+  return track.kinds;
+}
+function drawCoefficientBand(row) {
+  // A typed value may not coincide with any tenth. Never label a rounded
+  // slider position as the actual coefficient in that case.
+  row.pointer.style.display = document.getElementById(row.id+'-slider-state').hidden ? '' : 'none';
+  row.pointer.setAttribute('transform','translate('+Math.round(row.slider.valueAsNumber*10+100)+' 0)');
+  if (row.drawn === row.kinds) return;
+  const paths = {none:'',irrational:'',other:'',rational:'',double:''};
+  // Merge runs rather than laying out 603 individual DOM elements. Rare
+  // rational and double-root positions are taller than the background.
+  for (let i=0; i<row.kinds.length;) {
+    const kind = row.kinds[i];
+    let end = i+1;
+    while (row.kinds[end] === kind) end++;
+    const left = i-0.5, width = end-i;
+    const top = {rational:1,irrational:6,double:0,none:9,other:4}[kind];
+    paths[kind] += 'M'+left+' '+top+'h'+width+'V13H'+left+'Z';
+    i = end;
+  }
+  row.band.replaceChildren(...Object.entries(paths).filter(([,d])=>d)
+    .map(([kind,d])=>svgElement('path',{'data-root-kind':kind,d})),row.pointer);
+  row.drawn = row.kinds;
+}
+function scaleNumber(tick) {
+  return tenthsText(tick).replace('-','−').replace('.',',');
+}
+function rationalPositions(kinds) {
+  const positions = [];
+  for (let i=0; i<kinds.length; i++) {
+    if (!rationalStop(kinds[i])) continue;
+    const start = i;
+    while (rationalStop(kinds[i+1])) i++;
+    if (i-start>2) positions.push('no '+scaleNumber(start-100)+' līdz '+scaleNumber(i-100));
+    else for (let j=start;j<=i;j++) positions.push(scaleNumber(j-100));
+  }
+  return positions.length ? positions.join('; ') : 'nav nevienas pozīcijas';
+}
+function showRationalPositions() {
+  if (!rootPositions.open || !currentScaleAnalysis) return;
+  rootPositionList.replaceChildren(...coefficientTracks.map(({id},index)=>{
+    const line = document.createElement('p'), label = document.createElement('strong');
+    label.textContent = id+' → ';
+    line.append(label,rationalPositions(mappedPositions(index,currentScaleAnalysis.coefficients)));
+    return line;
+  }));
+}
+function explorerRootValues(analysis,radical,rootValues) {
+  const [a,b,c] = analysis.coefficients;
+  if (!rootValues.length) return [];
+  let exact, rounded;
+  if (a.n && analysis.sign>0 && !radical) {
+    const form = irrationalForm(analysis.coefficients);
+    exact = [0,1].map(i=>exactIrrationalText(form,i));
+    const places = Number(precision.value);
+    rounded = irrationalUnits(form,places).map(n=>places ? rootDecimal(n,places) : String(n).replace('-','−'));
+  } else {
+    const ratios = !a.n ? [exactQuotient(decimalTimes(c,-1n),b)] :
+      rationalQuadraticRoots(analysis,radical ?? analysis.D);
+    if (a.n>0n) ratios.reverse();
+    exact = ratios.map(value=>practiceDecimalCommas(formatPracticeRatio(value,value.denominator)));
+    rounded = [...rootValues].sort((x,y)=>x-y).map((value,i)=>{
+      const result = roundedDecimal(value);
+      return result && !practiceNumberEquals(result.decimal,ratios[i]) ? practiceDecimalCommas(result.text) : '';
+    });
+  }
+  return exact.map((value,i)=>(exact.length===1?'x':['x₁','x₂'][i])+' = '+value+(rounded[i]?' ≈ '+rounded[i]:''));
+}
+let currentScaleAnalysis;
+function renderCoefficientScales(analysis,rootValues,radical) {
+  currentScaleAnalysis = analysis;
+  const colored = Boolean(analysis && colorCoefficients.checked);
+  const marked = Boolean(analysis && markRootKinds.checked);
+  scaleKey.hidden = !colored && !marked;
+  rootReadout.hidden = !marked;
+  rootPositions.hidden = !analysis;
+  if (!analysis) rootPositionList.replaceChildren();
+  for (const [index,row] of coefficientTracks.entries()) {
+    row.track.classList.toggle('is-mapped',colored);
+    row.band.style.display = colored ? '' : 'none';
+    if (!colored) continue;
+    mappedPositions(index,analysis.coefficients);
+    drawCoefficientBand(row);
+  }
+  showRationalPositions();
+  refreshStopHint();
+  if (!marked) {
+    delete interceptMarkers.dataset.rootKind;
+    rootReadout.querySelector('.root-numbers').replaceChildren();
+    return;
+  }
+  const {coefficients:[a],sign} = analysis;
+  const kind = !a.n ? 'other' : sign<0 ? 'none' : sign===0 ? 'double' : radical ? 'rational' : 'irrational';
+  interceptMarkers.dataset.rootKind = rootReadout.dataset.rootKind = kind;
+  const title = document.getElementById('root-kind-title').textContent;
+  rootReadout.querySelector('strong').textContent = title;
+  rootReadout.querySelector('.root-numbers').replaceChildren(...explorerRootValues(analysis,radical,rootValues).map(text=>{
+    const span = document.createElement('span');
+    span.textContent = text;
+    return span;
+  }));
+  for (const {slider} of coefficientTracks) {
+    slider.setAttribute('aria-valuetext',slider.getAttribute('aria-valuetext')+' '+title+'.');
+  }
+}
+rootPositions.addEventListener('toggle',showRationalPositions);
+const rootStopHelp = document.getElementById('root-stop-help');
+const normalStopHint = rootStopHelp.textContent;
+function refreshStopHint() {
+  rootStopHelp.hidden = !stopAtRational.checked || !currentScaleAnalysis;
+  if (rootStopHelp.hidden) return;
+  const index = coefficientIds.indexOf(coefficientChoice.value);
+  const kinds = mappedPositions(index,currentScaleAnalysis.coefficients);
+  const text = kinds.some(rationalStop) ? normalStopHint :
+    'Mainot tikai '+coefficientChoice.value+', šajā skalā nav pozīciju ar racionālām kvadrātvienādojuma saknēm. Izvēlies citu koeficientu.';
+  if (rootStopHelp.textContent !== text) rootStopHelp.textContent = text;
+}
+coefficientChoice.addEventListener('change',refreshStopHint);
+rootOptions.addEventListener('change',()=>update());
 function tenthsText(tenths){return (tenths/10).toFixed(1).replace(/\.0$/,'');}
 function syncCoefficientSliders(){
  for(const id of coefficientIds){
@@ -6718,7 +7032,7 @@ for (const card of exampleCards) {
  card.addEventListener('toggle', () => { if (!card.open) askQuestion(); });
 }
 document.getElementById('explorer-view').addEventListener('input', event => {
- if (event.target.closest('.example-picker, .lesson-guide, .life-variant, #train-labels, #capacity-model, #vessel-comparison, #determinant-lesson')) return;
+ if (event.target.closest('#root-options, .example-picker, .lesson-guide, .life-variant, #train-labels, #capacity-model, #vessel-comparison, #determinant-lesson')) return;
  if (ownMotionOpen() && (event.target === coefficientChoice || event.target === precision)) return;
  // Keep the student's open example in view while they compare coefficients.
  if (event.target.closest('.fields') && !gardenCard.querySelector('figure').hidden && !usingLibrary(gardenCard)) {
@@ -7036,13 +7350,13 @@ function update({animationFrame=false}={}){
  const values=inputs.map(input=>input.valueAsNumber);
  const valid=inputs.every((input,i)=>input.value.trim()!==''&&input.validity.valid&&Number.isFinite(values[i]));
  inputs.forEach(input=>input.setAttribute('aria-invalid',String(!valid)));
- if(!valid){renderForms(null,[],null,'Ievadi derīgus koeficientus.');renderIntercepts(null,[],'Ievadi derīgus koeficientus.');renderWorkedSteps(null,null,null,'Ievadi derīgus koeficientus, lai redzētu aprēķina soļus.');error.textContent='Lūdzu, visos trīs laukos ievadi derīgus skaitļus.';kind.textContent='Gaida derīgus koeficientus';disc.textContent='—';roots.textContent='Ievadi koeficientus, lai noteiktu saknes.';curve.setAttribute('d','');clearExtrema();updatePoint();return;}
+ if(!valid){renderCoefficientScales(null);renderForms(null,[],null,'Ievadi derīgus koeficientus.');renderIntercepts(null,[],'Ievadi derīgus koeficientus.');renderWorkedSteps(null,null,null,'Ievadi derīgus koeficientus, lai redzētu aprēķina soļus.');error.textContent='Lūdzu, visos trīs laukos ievadi derīgus skaitļus.';kind.textContent='Gaida derīgus koeficientus';disc.textContent='—';roots.textContent='Ievadi koeficientus, lai noteiktu saknes.';curve.setAttribute('d','');clearExtrema();updatePoint();return;}
  error.textContent='';const [a,b,c]=values;
  let analysis;
  try{analysis=decimalAnalysis(inputs.map(input=>input.value));}
- catch{renderForms(null,[],null,DECIMAL_LIMIT);renderIntercepts(null,[],DECIMAL_LIMIT);renderWorkedSteps(null,null,null,DECIMAL_LIMIT);error.textContent=DECIMAL_LIMIT;kind.textContent='Skaitliskā robeža';disc.textContent='Nav pieejams';roots.textContent='Sakņu skaits nav noteikts skaitliskās robežas dēļ.';curve.setAttribute('d','');clearExtrema();symmetryLegend.textContent='Simetrijas ass nav pieejama skaitlisko robežu dēļ.';updatePoint();return;}
+ catch{renderCoefficientScales(null);renderForms(null,[],null,DECIMAL_LIMIT);renderIntercepts(null,[],DECIMAL_LIMIT);renderWorkedSteps(null,null,null,DECIMAL_LIMIT);error.textContent=DECIMAL_LIMIT;kind.textContent='Skaitliskā robeža';disc.textContent='Nav pieejams';roots.textContent='Sakņu skaits nav noteikts skaitliskās robežas dēļ.';curve.setAttribute('d','');clearExtrema();symmetryLegend.textContent='Simetrijas ass nav pieejama skaitlisko robežu dēļ.';updatePoint();return;}
  plottedParabola = analysis;
- renderRootKind(analysis);
+ const radical = renderRootKind(analysis);
  refreshExampleQuestion(gardenCard);
  if (ownMotionOpen()) {
   drawGardenGraph(analysis);
@@ -7051,6 +7365,7 @@ function update({animationFrame=false}={}){
  const expression = practiceDecimalCommas(polynomialText(analysis.coefficients));
  syncFormulaEntry(expression);
  const rootValues=decimalRoots(analysis);
+ renderCoefficientScales(analysis,rootValues,radical);
  // Precīzo D klasificējam pirms pārvēršanas par peldošā komata skaitli.
  if(a===0){
   disc.textContent='Nav piemērojams';
@@ -7139,6 +7454,7 @@ function renderRootKind(analysis) {
     practiceDecimalCommas(discriminantSteps(analysis).split('\n')[1]) : 'Ja a = 0, loceklis ax² pazūd. Diskriminants nav vajadzīgs.';
   document.getElementById('root-kind-reason').textContent = reason;
   document.getElementById('root-kind').hidden = false;
+  return radical;
 }
 function irrationalReason(D) {
   const odd = Math.abs(D.e % 2);

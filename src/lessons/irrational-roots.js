@@ -42,6 +42,7 @@ function renderRootKind(analysis) {
     practiceDecimalCommas(discriminantSteps(analysis).split('\n')[1]) : 'Ja a = 0, loceklis ax² pazūd. Diskriminants nav vajadzīgs.';
   document.getElementById('root-kind-reason').textContent = reason;
   document.getElementById('root-kind').hidden = false;
+  return radical;
 }
 function irrationalReason(D) {
   const odd = Math.abs(D.e % 2);
