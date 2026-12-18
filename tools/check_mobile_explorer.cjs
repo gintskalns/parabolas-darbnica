@@ -657,6 +657,9 @@ for (const [width,theme] of [[320,'dark'],[390,'light'],[1200,'dark']]) {
     assert.notEqual(dash,'none');
     const before = await page.getAttribute('#graph','data-bounds');
     await page.click('#root-positions summary');
+    // The browser queues the details toggle event after the click. Wait for
+    // the three rendered rows before checking the actual coefficient values.
+    await page.locator('#root-positions[open] #root-position-list > p:nth-child(3)').waitFor({state:'visible'});
     assert.match(await page.innerText('#root-position-list'),/c → −9,6; −8,2; −1; 0; 4,8; 5,4; 7,8; 8/);
     const fixed = await page.locator('#c-band [data-root-kind=rational]').getAttribute('d');
     const aScale = await page.locator('#a-band [data-root-kind=rational]').getAttribute('d');
