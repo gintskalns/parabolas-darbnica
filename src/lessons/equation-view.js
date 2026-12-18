@@ -73,8 +73,8 @@ function showStudentEquation(model) {
   answerKind.value = 'roots';
   equationAnswer.disabled = false;
   renderAnswerFeedback(equationFeedback,'idle');
-  document.getElementById('equation-answer-help').textContent = model.roots.some(r=>!r.exact)
-    ? 'Divas saknes atdali ar semikolu. Tuvinātās saknes ievadi ar vismaz četrām zīmēm aiz komata.'
+  document.getElementById('equation-answer-help').textContent = model.irrational
+    ? 'Divas saknes atdali ar semikolu. Noapaļo tās līdz '+model.irrational.places+' cipariem aiz komata.'
     : 'Divas saknes atdali ar semikolu. Var ievadīt arī daļu.';
   equationSolution.open = false;
   equationPanel.hidden = false;

@@ -63,6 +63,7 @@ for (const [file, marker, section] of [
   ['lessons/parabola-games.css', '/* @include lessons/parabola-games.css */'],
   ['lessons/hyperbola-sketch.js', '// @include lessons/hyperbola-sketch.js'],
   ['lessons/parabola-games.js', '// @include lessons/parabola-games.js'],
+  ['lessons/irrational-roots.js', '// @include lessons/irrational-roots.js'],
   ['lessons/equation.js', '// @include lessons/equation.js'],
   ['skills/practice-skills.js', '// @include skills/practice-skills.js'],
   ['skills/learning-session.js', '// @include skills/learning-session.js'],

@@ -41,30 +41,28 @@ function readStudentEquation(original) {
   const vertex = a.n ? decimalVertex(analysis) : [];
   if (![...nativeRoots,...vertex].every(Number.isFinite) ||
       (roots.length===2 && roots[0].value===roots[1].value)) throw new RangeError(DECIMAL_LIMIT);
-  return {original,left,right,analysis,fieldValues,nativeRoots,roots,all,vertex,radical};
+  const irrational = roots.length === 2 && !radical ? irrationalPractice(analysis.coefficients) : null;
+  return {original,left,right,analysis,fieldValues,nativeRoots,roots,all,vertex,radical,irrational};
 }
 function assessStudentEquation(model, type, text) {
   if (type !== 'roots' || model.all) {
     const correct = model.all ? type === 'all' : type === 'none' && !model.roots.length;
     return {status:correct?'correct':'incorrect'};
   }
-  const expected = model.roots.map(root=>root.exact ?? root.value);
-  // Irrational roots can be entered to four decimal places. Keep the two matching intervals disjoint.
-  const approximateMatch = (number,expected)=>{
-    const tolerance = Math.min(0.00005,(model.roots[1].value-model.roots[0].value)/3);
-    const actual = decimalRatio(number,{n:number.denominator??1n,e:0});
-    return Math.abs(actual-decimalNumber(expected)) <= tolerance;
-  };
-  const compare = model.roots.every(root=>root.exact) ? practiceNumberEquals : approximateMatch;
-  return assessAnswer(expected,text,false,compare,'Ievieto katru savu x vērtību abās vienādojuma pusēs. Vai iegūsti vienādas vērtības?');
+  if (model.irrational) {
+    const result = assessIrrational(model.irrational,text,false);
+    if (result.status === 'incorrect' && !result.partial) {
+      result.hint += ' Ievieto katru savu x vērtību abās pusēs. Vai rezultāti ir aptuveni vienādi?';
+    }
+    return result;
+  }
+  return assessAnswer(model.roots.map(root=>root.exact),text,false,practiceNumberEquals,
+    'Ievieto katru savu x vērtību abās vienādojuma pusēs. Vai iegūsti vienādas vērtības?');
 }
 function equationRootText(root) {
   const rounded = roundedDecimal(root.value);
-  if (root.exact) {
-    if (practiceNumberEquals(rounded.decimal,root.exact)) return rounded.text;
-    return formatPracticeRatio(root.exact,root.exact.denominator);
-  }
-  return '≈ '+rounded.text;
+  if (practiceNumberEquals(rounded.decimal,root.exact)) return rounded.text;
+  return formatPracticeRatio(root.exact,root.exact.denominator);
 }
 function substitutionSide(side,root) {
   const divisor = root.denominator??1n, squared = divisor*divisor;
@@ -95,16 +93,21 @@ function studentEquationSteps(model) {
       workedDecimal(c)+' = 0 nav patiesa vienādība. Atrisinājumu nav.');
   }
   const rootStep = roots.length ? steps.length + 1 : null;
-  if (roots.length) {
+  if (model.irrational) {
+    const {form,units,places} = model.irrational;
+    const exact = ['x₁','x₂'].map((label,i)=>label+' = '+exactIrrationalText(form,i)).join(', ');
+    const rounded = ['x₁','x₂'].map((label,i)=>label+' ≈ '+rootDecimal(units[i],places)).join(', ');
+    steps.push(exact + '.\n' + rounded + '.\n' + irrationalReason(analysis.D));
+  } else if (roots.length) {
     steps.push(roots.map((root,i)=>{
       const value=equationRootText(root);
-      return (roots.length===1?'x':['x₁','x₂'][i])+(value.startsWith('≈')?' ':' = ')+value;
+      return (roots.length===1?'x':['x₁','x₂'][i])+' = '+value;
     }).join(', ')+'.');
   }
-  for (const root of roots) {
-    const x = root.exact ?? roundedDecimal(root.value).decimal;
-    const value = equationRootText(root);
-    const operand = root.exact ? value : value.slice(2);
+  for (const [i,root] of roots.entries()) {
+    const p = model.irrational;
+    const x = root.exact ?? decimalNormalize(p.units[i],-p.places);
+    const operand = root.exact ? equationRootText(root) : rootDecimal(p.units[i],p.places);
     const arg = /[−/.,]/.test(operand) ? '('+operand+')' : operand;
     const check = side=>polynomialText(side,false,arg)+' = '+substitutionSide(side,x);
     steps.push((root.exact?'Pārbaude pie x = ':'Pārbaude ar tuvināto x = ')+operand+
