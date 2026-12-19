@@ -937,7 +937,7 @@ test('Parabola K1–K3 | preserve digits and exact coefficients across precision
       await page.screenshot({fullPage:true});
       assert.deepEqual(await forms(),expected);
     }
-    const shown = await page.locator('.form-expression,#symmetry-legend,#global-extremum,#point-y,#point-coordinates,#discriminant,#roots,#root-readout,#intercept-legend,#worked-results,#vertex').allTextContents();
+    const shown = await page.locator('.form-expression,#symmetry-legend,#global-extremum,#point-y,#point-coordinates,#discriminant,#roots,#root-readout,#intercept-legend,#worked-steps-results,#vertex').allTextContents();
     assert.doesNotMatch(shown.join('\n'),/=\s*≈|≈\s*=|\d\.\d|-\d|x[₊₋]/);
     // Force the oversized branch even with a narrow font. Check intermediate and restored text.
     const reflow = await page.evaluate(()=>{
@@ -1001,6 +1001,13 @@ test('Parabola D5 | increasing scalar roots, corresponding points and correct br
   await set(0,0,0);
   assert.equal(await text('intercept-roots'),'Grafiks sakrīt ar x asi.');
   await page.selectOption('#precision','1');
+  // The graph uses 2.9499999999999997. The displayed value must round the exact 59/20.
+  for(const a of [-1,1]){
+    await set(a,-5.8,a*8.4075);
+    assert.equal(await text('roots'),a<0?'x₁ ≈ −3 x₂ ≈ −2,9':'x₁ ≈ 2,9 x₂ ≈ 3');
+    assert.ok((await text('root-readout')).includes(a<0?'−59/20 ≈ −3':'59/20 ≈ 3'));
+    assert.equal(await text('form-factored'),a<0?'y ≈ −(x + 3)(x + 2,9)':'y ≈ (x − 2,9)(x − 3)');
+  }
   await set(0,0,-2.55);
   assert.equal(await text('point-y'),'y = f(x) ≈ −2,6');
   assert.match(await text('global-extremum'),/maksimums ≈ −2,6/);

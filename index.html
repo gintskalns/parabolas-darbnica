@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-KLOEQjerdjcxJiQj6wgcU71K5X5CSQDZY1A8yAUjIMo='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-UXnJU0hOr9RBX+C85lrzSDonq5GD4VP4eqSfu7+FglI='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -4731,16 +4731,22 @@ function roundedDecimal(value){
   if(!Number.isFinite(value))return null;
   value=parseDecimal(String(value));
  }
- const digits=Number(precision.value),order=decimalOrder(value);
+ const digits=Number(precision.value),denominator=value.denominator??1n;
+ function ratioAt(exponent){
+  const shift=value.e-exponent;
+  return [value.n*decimalPower(Math.max(0,shift)),denominator*decimalPower(Math.max(0,-shift))];
+ }
  function roundTo(exponent){
-  if(value.e>=exponent)return value;
-  const divisor=decimalPower(exponent-value.e);
-  const half=value.n<0n?-divisor/2n:divisor/2n;
-  return decimalNormalize((value.n+half)/divisor,exponent);
+  if(denominator===1n&&value.e>=exponent)return value;
+  const [n,d]=ratioAt(exponent);
+  return decimalNormalize((n+(n<0n?-d:d)/2n)/d,exponent);
  }
  let decimal=roundTo(-digits),text;
  // Saglabājam nenulles zīmi arī tad, ja parasts noapaļojums dotu nulli.
- if(order>=9||(value.n!==0n&&decimal.n===0n)){
+ if(decimalOrder(decimal)>=9||(value.n!==0n&&decimal.n===0n)){
+  let order=decimalOrder(value)-String(denominator).length+1;
+  const [n,d]=ratioAt(order);
+  if((n<0n?-n:n)<d)order--;
   decimal=roundTo(order-digits);
   const power=decimalOrder(decimal);
   text=workedDecimal({n:decimal.n,e:decimal.e-power},false)+' × 10^'+power;
@@ -5158,12 +5164,12 @@ function updateExtrema(a,b,c,analysis){
  }
  return [xv,yv];
 }
-function showRoots(analysis,values){
+function showRoots(points){
  roots.replaceChildren();
- if(values.some(value=>!Number.isFinite(value))){
+ if(points.some(point=>!Number.isFinite(point.x))){
   roots.textContent='Sakņu aprēķins pārsniedz skaitliskās robežas.';numericWarning();return;
  }
- for(const {x,label,result} of rootResults(analysis,values)){
+ for(const {x,label,result} of points){
   const span=document.createElement('span');
   span.className='root-value';span.dataset.value=String(x);
   span.textContent=label+result.suffix;
@@ -5366,38 +5372,11 @@ function showRationalPositions() {
     return line;
   }));
 }
-function explorerRootValues(analysis,radical,rootValues) {
-  const [a,b,c] = analysis.coefficients;
-  if (!rootValues.length) return [];
-  let exact, rounded;
-  if (a.n && analysis.sign>0 && !radical) {
-    const form = irrationalForm(analysis.coefficients);
-    exact = [0,1].map(i=>exactIrrationalText(form,i));
-    const places = Number(precision.value);
-    const ordered = [...rootValues].sort((x,y)=>x-y);
-    const limit = 1000000000n*decimalPower(places);
-    rounded = irrationalUnits(form,places).map((n,i)=>{
-      // Ja veselu vienību nav, saglabājam saknes zīmi tāpat kā pārējos rezultātos.
-      if(!n || n>=limit || n<=-limit){
-        const shown = roundedDecimal(ordered[i]);
-        if(shown)return shown.text;
-      }
-      return places ? rootDecimal(n,places) : mathText(String(n));
-    });
-  } else {
-    const ratios = !a.n ? [exactQuotient(decimalTimes(c,-1n),b)] :
-      rationalQuadraticRoots(analysis,radical ?? analysis.D);
-    if (a.n>0n) ratios.reverse();
-    exact = ratios.map(value=>practiceDecimalCommas(formatPracticeRatio(value,value.denominator)));
-    rounded = [...rootValues].sort((x,y)=>x-y).map((value,i)=>{
-      const result = roundedDecimal(value);
-      return result && !practiceNumberEquals(result.decimal,ratios[i]) ? practiceDecimalCommas(result.text) : '';
-    });
-  }
-  return exact.map((value,i)=>(exact.length===1?'x':['x₁','x₂'][i])+' = '+value+(rounded[i]?' ≈ '+rounded[i]:''));
+function explorerRootValues(analysis,radical) {
+  return rootResults(analysis,decimalRoots(analysis),radical).map(point=>point.readout);
 }
 let currentScaleAnalysis;
-function renderCoefficientScales(analysis,rootValues,radical) {
+function renderCoefficientScales(analysis,points,radical) {
   currentScaleAnalysis = analysis;
   refreshFinder();
   const colored = Boolean(analysis && colorCoefficients.checked);
@@ -5425,9 +5404,9 @@ function renderCoefficientScales(analysis,rootValues,radical) {
   interceptMarkers.dataset.rootKind = rootReadout.dataset.rootKind = kind;
   const title = document.getElementById('root-kind-title').textContent;
   rootReadout.querySelector('strong').textContent = title;
-  rootReadout.querySelector('.root-numbers').replaceChildren(...explorerRootValues(analysis,radical,rootValues).map(text=>{
+  rootReadout.querySelector('.root-numbers').replaceChildren(...points.map(({readout})=>{
     const span = document.createElement('span');
-    span.textContent = text;
+    span.textContent = readout;
     return span;
   }));
   for (const {slider} of coefficientTracks) {
@@ -5563,7 +5542,7 @@ function applyScaleMark(index,value,kind) {
       finderResult.append(button);
     }
   } else if (kind==='rational') {
-    const roots = explorerRootValues(analysis,rationalRadical(analysis.D),decimalRoots(analysis));
+    const roots = explorerRootValues(analysis,rationalRadical(analysis.D));
     finderMessage(id+' = '+scaleText(value)+'\n'+roots.join('\n'),kind);
   }
 }
@@ -5611,7 +5590,7 @@ function inspectMark(index,value) {
   const radical = a.n && analysis.sign>0 ? rationalRadical(analysis.D) : null;
   const kind = !a.n ? 'other' : analysis.sign<0 ? 'none' : analysis.sign===0 ? 'double' : radical ? 'rational' : 'irrational';
   const title = {other:'a = 0',none:'Nav reālu sakņu',double:'Divkārša sakne',rational:'Divas racionālas saknes',irrational:'Divas iracionālas saknes'};
-  const values = !a.n && !b.n ? [c.n?'Nav sakņu':'Visi reālie skaitļi'] : explorerRootValues(analysis,radical,decimalRoots(analysis));
+  const values = !a.n && !b.n ? [c.n?'Nav sakņu':'Visi reālie skaitļi'] : explorerRootValues(analysis,radical);
   inspectedMark = {index,value,kind};
   scalePreview.dataset.rootKind = kind;
   scalePreview.hidden = false;
@@ -5904,10 +5883,11 @@ function workedValue(value,isExact){
  if(!rounded)return {suffix:' — rezultāts pārsniedz skaitliskās robežas.'};
  // Check the displayed decimal against the original equation, including rounding.
  const exact=isExact(rounded.decimal);
- return {text:rounded.text,exact,suffix:(exact?' = ':' ≈ ')+rounded.text};
+ return {...rounded,exact,suffix:(exact?' = ':' ≈ ')+rounded.text};
 }
 function workedRatio(value,numerator,denominator){
- return workedValue(value,candidate=>decimalSame(decimalMultiply(candidate,denominator),numerator));
+ const source=Number.isFinite(value)?exactQuotient(numerator,denominator):value;
+ return workedValue(source,candidate=>decimalSame(decimalMultiply(candidate,denominator),numerator));
 }
 // The stable q formula returns the minus branch first when b is nonnegative.
 function rootBranches(values,b){return b.n>=0n?[values[1],values[0]]:values;}
@@ -5920,42 +5900,57 @@ function workedRootBranch(value,{coefficients:[a,b],D},plus){
 }
 // Formulas zari ir [+, −]. Dalot ar negatīvu 2a, mazāko sakni dod + zars.
 function rootOrder(a){return a.n>0n?[1,0]:[0,1];}
-function rootResults(analysis,values){
+// Vienu un to pašu noapaļojumu lietojam kartītē, koordinātās, formās un soļos.
+// x ir grafika koordināta. Noapaļošanas robežu nosaka precīzā daļa vai radikālis.
+function rootResults(analysis,values,radical){
  const [a,b,c]=analysis.coefficients;
  if(!values.length)return [];
- if(values.length===1){
-  const [x]=values;
-  const result=a.n===0n?workedRatio(x,decimalTimes(c,-1n),b):
-   workedRatio(x,decimalTimes(b,-1n),decimalTimes(a,2n));
-  return [{x,label:'x',result}];
- }
- const branches=rootBranches(values,b);
- return rootOrder(a).map((branch,i)=>{
-  const x=branches[branch];
-  return {x,label:['x₁','x₂'][i],operation:branch===0?'+':'−',
-   result:workedRootBranch(x,analysis,branch===0)};
+ const order=values.length===1?[0]:rootOrder(a);
+ const branches=values.length===1?values:rootBranches(values,b);
+ const form=values.length===2&&!radical?irrationalForm(analysis.coefficients):null;
+ const places=Number(precision.value);
+ const units=form?irrationalUnits(form,places):null;
+ const ratios=form?null:!a.n?[exactQuotient(decimalTimes(c,-1n),b)]:
+  rationalQuadraticRoots(analysis,radical??analysis.D);
+ return order.map((branch,i)=>{
+  const x=branches[branch],label=values.length===1?'x':['x₁','x₂'][i];
+  const operation=branch===0?'+':'−';
+  let source=x,exactText;
+  if(form){
+   exactText=exactIrrationalText(form,i);
+   if(units[i]&&Number.isFinite(x))source=decimalNormalize(units[i],-places);
+  }else{
+   const ratio=ratios[branch];
+   exactText=mathText(formatPracticeRatio(ratio,ratio.denominator));
+   if(Number.isFinite(x))source=ratio;
+  }
+  const result=values.length===2?workedRootBranch(source,analysis,branch===0):
+   workedValue(source,candidate=>practiceNumberEquals(candidate,ratios[0]));
+  const approximate=form&&places&&units[i]&&result.text&&!result.text.includes(' × ')?
+   rootDecimal(units[i],places):result.text;
+  const readout=label+' = '+exactText+(result.exact||!approximate?'':' ≈ '+approximate);
+  return {x,label,operation,result,readout};
  });
 }
 function discriminantSteps(analysis) {
  const [A,B,C]=analysis.coefficients.map(workedOperand);
  return 'D = b² − 4ac\nD = '+B+'² − 4 · '+A+' · '+C+' = '+mathText(workedDecimal(analysis.D));
 }
-function quadraticRootSteps(analysis, rootValues) {
+function quadraticRootSteps(analysis, points) {
  const {coefficients:[a,b],D,sign}=analysis;
  const [A,B]=analysis.coefficients.map(workedOperand);
- const minusB=decimalTimes(b,-1n),twiceA=decimalTimes(a,2n);
  const d=workedOperand(D);
  if(sign<0)return 'x = (−b ± √D)/(2a), ja D ≥ 0.\nD = '+mathText(workedDecimal(D))+' < 0. Reālu sakņu nav.';
  else if(sign===0){
-  const result=workedRatio(rootValues[0],minusB,twiceA);
+  const {result}=points[0];
   return 'x = −b/(2a) (divkārša sakne)\nx = −'+B+'/(2 · '+A+')'+result.suffix;
  }else{
-  const lines=rootResults(analysis,rootValues).map(({label,operation,result})=>
+  const lines=points.map(({label,operation,result})=>
    label+' = (−'+B+' '+operation+' √('+d+'))/(2 · '+A+')'+result.suffix);
   return 'x = (−b ± √D)/(2a)\n'+lines.join('\n');
  }
 }
-function renderWorkedSteps(analysis,rootValues,vertexValues,message=''){
+function renderWorkedSteps(analysis,points,vertexValues,message=''){
  workedStatus.textContent=message;
  workedStatus.hidden=!message;
  workedResults.hidden=!!message;
@@ -5974,13 +5969,13 @@ function renderWorkedSteps(analysis,rootValues,vertexValues,message=''){
    workedRoots.textContent='bx + c = 0\n'+constant+'\n'+
     (c.n===0n?'Visi reālie skaitļi ir saknes.':'Reālu sakņu nav.');
   }else{
-   const result=workedRatio(rootValues[0],decimalTimes(c,-1n),b);
+   const {result}=points[0];
    workedRoots.textContent='bx + c = 0\n'+B+' · x + '+C+' = 0\nx = −c/b\nx = −'+C+'/'+B+result.suffix;
   }
   return;
  }
  workedDiscriminant.textContent=discriminantSteps(analysis);
- workedRoots.textContent=quadraticRootSteps(analysis,rootValues);
+ workedRoots.textContent=quadraticRootSteps(analysis,points);
  const d=workedOperand(D);
  const [x,y]=vertexValues;
  const xResult=workedRatio(x,minusB,twiceA);
@@ -6015,7 +6010,7 @@ function updateInterceptMarker(marker,x,y,view){
  return true;
 }
 
-function renderIntercepts(analysis,rootValues,message=''){
+function renderIntercepts(analysis,points,message=''){
  const view=bounds();
  if(!analysis){
   for(const marker of [...rootMarkers,yInterceptMarker])updateInterceptMarker(marker,NaN,NaN,view);
@@ -6028,7 +6023,6 @@ function renderIntercepts(analysis,rootValues,message=''){
  const outside=visible=>visible?'':' — ārpus skata';
  interceptY.textContent='Y '+(yText.exact?'=':'≈')+' (0; '+yText.text+')'+outside(yVisible);
 
- const points=rootResults(analysis,rootValues);
  const visible=rootMarkers.map((marker,i)=>updateInterceptMarker(marker,points[i]?.x,0,view));
  if(!points.length){
   interceptRoots.textContent=a.n===0n&&b.n===0n&&c.n===0n?'Grafiks sakrīt ar x asi.':'Grafikam nav kopīgu punktu ar x asi.';
@@ -6157,7 +6151,7 @@ function formLeading(a){
 function exactForm(coefficients,expanded){
  return expanded.every((coefficient,i)=>decimalSame(coefficient,coefficients[i]));
 }
-function renderForms(analysis,rootValues,vertexValues,message=''){
+function renderForms(analysis,points,vertexValues,message=''){
  formsStatus.textContent=message;
  formsStatus.hidden=!message;
  formsResults.hidden=!!message;
@@ -6179,8 +6173,8 @@ function renderForms(analysis,rootValues,vertexValues,message=''){
  const leading=formLeading(a);
  if(sign<0)setForm(factoredForm,factoredNote,'Sadalījums reālos lineāros reizinātājos nepastāv.');
  else{
-  const factors=[...rootValues].sort((x,y)=>x-y).map(roundedDecimal);
-  if(factors.some(value=>!value))setForm(factoredForm,factoredNote,formLimit);
+  const factors=points.map(point=>point.result);
+  if(factors.some(value=>!value.decimal))setForm(factoredForm,factoredNote,formLimit);
   else{
    const [first,second=first]=factors;
    const u=first.decimal,v=second.decimal;
@@ -7991,12 +7985,12 @@ function update({animationFrame=false}={}){
  }
  const expression = practiceDecimalCommas(polynomialText(analysis.coefficients));
  syncFormulaEntry(expression);
- const rootValues=decimalRoots(analysis);
- renderCoefficientScales(analysis,rootValues,radical);
+ const points=rootResults(analysis,decimalRoots(analysis),radical);
+ renderCoefficientScales(analysis,points,radical);
  // Precīzo D klasificējam pirms pārvēršanas par peldošā komata skaitli.
  if(a===0){
   disc.textContent='Nav piemērojams';
-  if(b!==0){kind.textContent='Lineāra funkcija';roots.dataset.count='1';showRoots(analysis,rootValues);}
+  if(b!==0){kind.textContent='Lineāra funkcija';roots.dataset.count='1';showRoots(points);}
   else if(c===0){kind.textContent='Identiski nulle';roots.dataset.count='all';roots.textContent='Visi reālie skaitļi ir saknes.';}
   else{kind.textContent='Konstanta funkcija';roots.dataset.count='0';roots.textContent='Reālu sakņu nav.';}
  }else{
@@ -8004,14 +7998,14 @@ function update({animationFrame=false}={}){
   disc.dataset.value=decimalRaw(analysis.D);disc.dataset.exact=analysis.D.n.toString()+'e'+analysis.D.e;disc.dataset.sign=String(analysis.sign);
   roots.dataset.count=analysis.sign<0?'0':analysis.sign===0?'1':'2';
   if(analysis.sign<0)roots.textContent='Reālu sakņu nav.';
-  else showRoots(analysis,rootValues);
+  else showRoots(points);
  }
  const graphKind=a!==0?'Parabola':kind.textContent;
  currentFormula.textContent=graphKind+' · y = '+expression;
  const vertexValues=updateExtrema(a,b,c,analysis);
- renderWorkedSteps(analysis,rootValues,vertexValues);
- renderForms(analysis,rootValues,vertexValues);
- renderIntercepts(analysis,rootValues);
+ renderWorkedSteps(analysis,points,vertexValues);
+ renderForms(analysis,points,vertexValues);
+ renderIntercepts(analysis,points);
  try{drawCurve(analysis);}catch{curve.setAttribute('d','');document.getElementById('view-status').textContent='Līknes attēlojums nav pieejams skaitlisko robežu dēļ.';}
  updatePoint();
 }
@@ -10448,7 +10442,7 @@ function syncPracticeSolution() {
   }
   else if (exercise.exactRoots?.length === 1) {
     practiceRoots.textContent = 'x = −b/(2a) = ' + exactRootText(exercise.exactRoots[0]);
-  } else practiceRoots.textContent = practiceDecimalCommas(quadraticRootSteps(exercise, roots));
+  } else practiceRoots.textContent = practiceDecimalCommas(quadraticRootSteps(exercise,rootResults(exercise,roots,null)));
 }
 
 // PRACTICE_ANSWERS_BEGIN
@@ -14437,7 +14431,7 @@ function studentEquationSteps(model) {
   if (a.n) {
     steps.push('a = '+workedDecimal(a)+', b = '+workedDecimal(b)+', c = '+workedDecimal(c)+'.\n'+discriminantSteps(analysis));
     if (analysis.sign < 0) {
-      steps.push(quadraticRootSteps(analysis,nativeRoots));
+      steps.push(quadraticRootSteps(analysis,rootResults(analysis,nativeRoots,model.radical)));
     } else {
       const minusB = workedDecimal(decimalTimes(b,-1n));
       const divisor = workedOperand(decimalTimes(a,2n));
@@ -15942,7 +15936,7 @@ function drawStudentEquation(model) {
   drawCurve(analysis);
   clearExtrema();
   if (vertex.length) updateVertexOverlays(...vertex,vertexAbscissa(vertex[0],analysis.coefficients));
-  renderIntercepts(analysis,nativeRoots);
+  renderIntercepts(analysis,rootResults(analysis,nativeRoots,model.radical));
   const items = studentEquationSteps(model).steps.map(step=>{
     const item = document.createElement('li');
     item.textContent = step;
