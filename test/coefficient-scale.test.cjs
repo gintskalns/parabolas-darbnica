@@ -55,3 +55,60 @@ test('Automatic stops follow both travel directions, including skipped and refle
   kinds[0]='double';
   assert.equal(stop(-9.9,-1,-9.9,1),-100);
 });
+
+function targets(values,index=2) {
+  return core.doubleRootTargets(core.decimalAnalysis(values).coefficients,index);
+}
+test('Both phone examples reach exact off-grid tangencies and the nearest green mark',()=>{
+  for (const [values,expected,root] of [
+    [['0.1','-1.1','-2.9'],'3.025',5.5],[['0.5','-0.5','-1'],'0.125',0.5]
+  ]) {
+    const {values:doubles} = targets(values);
+    const kinds = row(values,2);
+    const mark = core.nearestScaleMark(kinds,doubles,Math.round(Number(expected)*10)/10,0.25,true);
+    assert.equal(mark.kind,'double');
+    assert.equal(core.decimalNumber(mark.value),Number(expected));
+    const exact = core.decimalAnalysis([...values.slice(0,2),expected]);
+    assert.equal(exact.sign,0);
+    assert.deepEqual(Array.from(core.decimalRoots(exact)),[root]);
+    assert.equal(core.nearestScaleMark(kinds,doubles,-9,0.25,false),undefined);
+  }
+  const values = ['0.1','-1.1','-2.9'];
+  const kinds = row(values,2);
+  assert.equal(core.adjacentRationalTick(kinds,core.parseDecimal('-2.9'),1),-26);
+  assert.equal(core.decimalNumber(core.nearestScaleMark(kinds,[],-2.5,0.3,true).value),-2.6);
+});
+test('Directional navigation excludes double roots and respects exact boundaries',()=>{
+  const kinds = row(['1','-2','1'],2);
+  const next = (value,dir)=>core.adjacentRationalTick(kinds,core.parseDecimal(value),dir);
+  assert.equal(next('0.00000000000000000001',-1),0);
+  assert.equal(next('1',-1),0);
+  assert.equal(next('0',1),undefined);
+  assert.equal(next('-10',-1),undefined);
+  assert.equal(next('10',1),undefined);
+  assert.equal(next('-3.00000000000000000001',1),-30);
+});
+test('D = 0 for each coefficient, exclusions, non-decimal values and scale limits',()=>{
+  const checks=[
+    [['1','1','-2'],0,[-0.125]],[['-1','1','-2.25'],1,[-3,3]],
+    [['0','2','1'],0,[1]],[['2','0','0'],1,[0]],[['-1','-3','0'],2,[-2.25]],
+    [['0.01','4','1'],2,[400]],[['10','-2','0'],2,[0.1]]
+  ];
+  for (const [values,index,expected] of checks) {
+    const result = targets(values,index);
+    assert.deepEqual(Array.from(result.values,core.decimalNumber),expected);
+    for (const target of result.values) {
+      const updated = [...values];
+      updated[index]=String(target.n)+'e'+target.e;
+      const model = core.decimalAnalysis(updated);
+      assert.ok(model.coefficients[0].n);
+      assert.equal(model.sign,0);
+    }
+  }
+  for (const [values,index,reason] of [
+    [['0','1','1'],2,'linear'],[['1','1','0'],0,'impossible'],[['1','0','0'],0,'any'],
+    [['1','0','1'],0,'impossible'],[['1','0','-1'],1,'negative'],
+    [['1','0','2'],1,'radical'],[['3','1','2'],2,'fraction']
+  ]) assert.equal(targets(values,index).reason,reason);
+  for (const x of ['10.000000000000000001','-10.0000001','400']) assert.ok(!core.withinRootScale(core.parseDecimal(x)));
+});
