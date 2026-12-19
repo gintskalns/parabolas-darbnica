@@ -8,7 +8,10 @@
         <button type="button" aria-label="Mainīt c" aria-pressed="true">c</button>
       </div>
     </div>
-    <p id="finder-fixed" class="hint"></p>
+    <p id="finder-fixed" class="hint">
+      <span></span>
+      <span>Skalā nav zaļo atzīmju.</span>
+    </p>
     <strong class="finder-green">Divas racionālas saknes</strong>
     <div class="finder-pair" role="group" aria-label="Divas racionālas saknes">
       <button type="button" id="root-previous"><span>← Iepriekšējā</span><small></small></button>

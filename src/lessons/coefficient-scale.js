@@ -202,8 +202,9 @@ function refreshFinder() {
   const target = fields && coefficientTracks[index].double;
   const selected = fields && doubleChoice(target,fields[index]);
   const noGreen = fields && !kinds.includes('rational');
-  document.getElementById('finder-fixed').textContent = !fields ? 'Ievadi visus trīs koeficientus.' :
-    noGreen ? 'Skalā nav zaļo atzīmju.' : 'Mainīsies tikai '+id+'.';
+  const hint = document.getElementById('finder-fixed');
+  hint.classList.toggle('no-green',Boolean(noGreen));
+  hint.firstElementChild.textContent = fields ? 'Mainīsies tikai '+id+'.' : 'Ievadi visus trīs koeficientus.';
   for (const [direction,button] of [[-1,previousRoot],[1,nextRoot]]) {
     const tick = fields && adjacentRationalTick(kinds,fields[index],direction);
     button.disabled = tick==null;

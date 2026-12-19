@@ -869,3 +869,25 @@ test('Root finder | other coefficients, impossible or repeating values and inval
   await page.click('.family-picker button[value=hyperbola]');
   assert.ok(await page.isHidden('#root-finder'));
 });
+
+test('Root finder | a wrapped hint at a = 0 keeps the rest of the page still',async t=>{
+  const browser = await workshopBrowser(true);
+  const page = await browser.newPage({viewport:{width:1200,height:812},offline:true});
+  t.after(()=>page.close());
+  const url = pathToFileURL(path.resolve(__dirname,'..','index.html'));
+  url.searchParams.set('analytics','off');
+  url.hash = 'f='+encodeURIComponent('-10x^2+2');
+  await page.goto(url.href);
+  // Force the longer message to wrap even on systems with narrower fonts.
+  await page.addStyleTag({content:'#finder-fixed { max-width:9em; font-family:"DejaVu Sans",sans-serif; }'});
+  const top = ()=>page.locator('#worked-steps').evaluate(el=>el.getBoundingClientRect().top+scrollY);
+  const before = await top();
+  await page.fill('#a','0');
+  assert.ok(await page.isVisible('#finder-fixed span:last-child'));
+  assert.ok(await page.locator('#finder-fixed span:last-child').evaluate(el=>
+    el.offsetHeight>parseFloat(getComputedStyle(el).lineHeight)*1.5));
+  assert.ok(Math.abs((await top())-before)<=1);
+  await page.fill('#a','10');
+  assert.ok(await page.isVisible('#finder-fixed span:first-child'));
+  assert.ok(Math.abs((await top())-before)<=1);
+});

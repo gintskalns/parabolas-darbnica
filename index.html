@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-yXV1fgjC0fkneT49O211MuKVLD+DwYyJFofGDOuFZV8='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-bIraByW5fgfQfgD3SvMkp62KMmv/6GsuDmjWPalCTKQ='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -1574,6 +1574,11 @@ main[data-family="parabola"] .workspace #root-readout {
 #root-finder .finder-tabs button[aria-pressed=true], #scale-preview #inspect-apply {
   color:var(--surface); background:var(--accent-text); border-color:var(--accent-text);
 }
+/* At a = 0 the second message can wrap. Keep the space for both
+   messages throughout animation, including with larger browser fonts. */
+#finder-fixed { display:grid; }
+#finder-fixed span { grid-area:1 / 1; }
+#finder-fixed.no-green span:first-child, #finder-fixed:not(.no-green) span:last-child { visibility:hidden; }
 .finder-green { display:block; margin-bottom:5px; color:var(--root-rational); }
 .finder-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
 #root-finder .finder-pair button {
@@ -2321,7 +2326,10 @@ main:not([data-story]) {padding-top:0}
         <button type="button" aria-label="Mainīt c" aria-pressed="true">c</button>
       </div>
     </div>
-    <p id="finder-fixed" class="hint"></p>
+    <p id="finder-fixed" class="hint">
+      <span></span>
+      <span>Skalā nav zaļo atzīmju.</span>
+    </p>
     <strong class="finder-green">Divas racionālas saknes</strong>
     <div class="finder-pair" role="group" aria-label="Divas racionālas saknes">
       <button type="button" id="root-previous"><span>← Iepriekšējā</span><small></small></button>
@@ -5430,8 +5438,9 @@ function refreshFinder() {
   const target = fields && coefficientTracks[index].double;
   const selected = fields && doubleChoice(target,fields[index]);
   const noGreen = fields && !kinds.includes('rational');
-  document.getElementById('finder-fixed').textContent = !fields ? 'Ievadi visus trīs koeficientus.' :
-    noGreen ? 'Skalā nav zaļo atzīmju.' : 'Mainīsies tikai '+id+'.';
+  const hint = document.getElementById('finder-fixed');
+  hint.classList.toggle('no-green',Boolean(noGreen));
+  hint.firstElementChild.textContent = fields ? 'Mainīsies tikai '+id+'.' : 'Ievadi visus trīs koeficientus.';
   for (const [direction,button] of [[-1,previousRoot],[1,nextRoot]]) {
     const tick = fields && adjacentRationalTick(kinds,fields[index],direction);
     button.disabled = tick==null;

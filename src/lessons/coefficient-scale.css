@@ -105,6 +105,11 @@ main[data-family="parabola"] .workspace #root-readout {
 #root-finder .finder-tabs button[aria-pressed=true], #scale-preview #inspect-apply {
   color:var(--surface); background:var(--accent-text); border-color:var(--accent-text);
 }
+/* At a = 0 the second message can wrap. Keep the space for both
+   messages throughout animation, including with larger browser fonts. */
+#finder-fixed { display:grid; }
+#finder-fixed span { grid-area:1 / 1; }
+#finder-fixed.no-green span:first-child, #finder-fixed:not(.no-green) span:last-child { visibility:hidden; }
 .finder-green { display:block; margin-bottom:5px; color:var(--root-rational); }
 .finder-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
 #root-finder .finder-pair button {
