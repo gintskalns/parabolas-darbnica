@@ -44,6 +44,8 @@ for (const [file, marker, section] of [
   ['lessons/running-coach.js', '// @include lessons/running-coach.js'],
   ['lessons/linear-explorer.html.in', '<!-- @include lessons/linear-explorer.html.in -->'],
   ['lessons/task-art.html.in', '<!-- @include lessons/task-art.html.in -->'],
+  ['lessons/graph-controls.js', '// @include lessons/graph-controls.js'],
+  ['lessons/graph-controls.css', '/* @include lessons/graph-controls.css */'],
   ['lessons/linear-explorer.js', '// @include lessons/linear-explorer.js'],
   ['lessons/exercise-view.js', '// @include lessons/exercise-view.js'],
   ['lessons/linear-explorer.css', '/* @include lessons/linear-explorer.css */'],

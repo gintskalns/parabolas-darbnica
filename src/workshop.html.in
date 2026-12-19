@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-JDGFOx+J4NKK8syQk6qCHyU49ANW9TN5Y+DwYkjsDGU='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-HhYfDXG0L7wE88e9BSGOKb0OvUolOKZy9RxdQkcq4n4='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -719,6 +719,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 #poly-worked:empty { display: none; }
 /* @include lessons/teacher-tools.css */
 /* @include lessons/linear-explorer.css */
+/* @include lessons/graph-controls.css */
 /* @include lessons/coefficient-scale.css */
 /* @include lessons/exercise-view.css */
 @media (max-width: 480px) {
@@ -929,9 +930,13 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <div class="formula-entry-row">
     <input id="student-formula" type="text" maxlength="512" autocomplete="off" spellcheck="false" aria-describedby="formula-example formula-feedback">
     <button class="coefficient-reset" type="submit">Uzzīmēt</button>
-    <button id="solve-own" class="coefficient-reset" data-parabola type="button">Risināt pašam</button>
+    <div class="formula-actions">
+      <button id="solve-own" class="coefficient-reset" data-parabola type="button">Risināt pašam</button>
+      <button id="fit-points" class="coefficient-reset" type="button" aria-controls="graph" aria-describedby="fit-status">Ietilpināt punktus</button>
+    </div>
   </div>
   <p id="formula-feedback" role="status"></p>
+  <p id="fit-status" role="status"></p>
 </form>
 <p id="fallback-formula" class="formula" hidden></p>
 <div class="workspace">
@@ -978,7 +983,8 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 <div data-parabola>
 <div class="zoom-controls" role="group" aria-label="Funkciju salīdzināšana"><button id="save-comparison" type="button" aria-describedby="comparison-help comparison-status">Saglabāt salīdzināšanai</button><button id="toggle-comparison" type="button" aria-controls="saved-curve" aria-describedby="comparison-help saved-legend comparison-status" aria-pressed="false" hidden>Parādīt salīdzinājumu</button><button id="remove-comparison" type="button" aria-describedby="comparison-help comparison-status" hidden>Noņemt salīdzinājumu</button></div><p id="comparison-help" class="hint"></p><p id="saved-legend" class="legend" hidden style="color:var(--point-blue);overflow-wrap:anywhere"><strong>Saglabātā funkcija</strong> · zila pārtraukta līnija: <span id="saved-formula"></span></p><p id="comparison-status" class="hint" role="status"></p>
 </div>
-<div class="zoom-controls" role="group" aria-label="Grafika mērogs"><button id="zoom-in" type="button" aria-controls="graph">Tuvināt</button><button id="zoom-out" type="button" aria-controls="graph">Tālināt</button><button id="zoom-reset" type="button" aria-controls="graph">Atjaunot skatu</button><button id="fit-points" data-parabola type="button" aria-controls="graph" aria-describedby="fit-help view-status fit-status">Ietilpināt punktus</button></div><div class="zoom-controls" role="group" aria-label="Grafika pārvietošana" aria-describedby="pan-help"><button id="pan-left" type="button" aria-controls="graph">Pa kreisi</button><button id="pan-right" type="button" aria-controls="graph">Pa labi</button><button id="pan-up" type="button" aria-controls="graph">Uz augšu</button><button id="pan-down" type="button" aria-controls="graph">Uz leju</button></div><p id="pan-help" class="hint">Katrs klikšķis pārvieto redzamo intervālu par 20% no tā platuma vai augstuma, nemainot mērogu. Pa labi rāda lielākus x, uz augšu — lielākus y; pretējie virzieni rāda mazākas vērtības. Pēc pārvietošanas tuvināšana notiek ap skata centru.</p><div data-parabola><label class="fit-choice"><input id="fit-include-p" type="checkbox" checked aria-describedby="fit-help"> Iekļaut arī pārbaudāmo punktu P</label><p id="fit-help" class="hint">Sadaļā «Pārbaudi punktu» ievadi x, lai iegūtu punktu P. Nospiežot «Ietilpināt punktus», skatā ietilpst virsotne, reālās saknes un (0; c). Ja ķeksis ir atzīmēts, skatā iekļauj arī derīgu P. Visu neierobežoto līkni ietilpināt nevar.</p><p id="view-status" role="status"></p><p id="fit-status" role="status"></p></div>
+<div data-parabola><label class="fit-choice"><input id="fit-include-p" type="checkbox" checked aria-describedby="fit-help"> Iekļaut arī pārbaudāmo punktu P</label><p id="fit-help" class="hint">Sadaļā «Pārbaudi punktu» ievadi x, lai iegūtu punktu P. Nospiežot «Ietilpināt punktus», skatā ietilpst virsotne, reālās saknes un (0; c). Ja ķeksis ir atzīmēts, skatā iekļauj arī derīgu P. Visu neierobežoto līkni ietilpināt nevar.</p><p id="view-status" role="status"></p></div>
+<p id="pan-help" class="hint">Ar + un − maini mērogu. Bultiņas pārvieto skatu par 20 % tā platuma vai augstuma. → rāda lielākas x vērtības, ↑ rāda lielākas y vērtības. Ar ↺ atjauno sākotnējo skatu.</p>
 <label class="fit-choice"><input id="show-grid" type="checkbox" autocomplete="off" checked aria-controls="grid" aria-describedby="grid-help"> Rādīt režģi</label>
 <p id="grid-help" class="hint">Paslēpj tikai palīglīnijas; asis un to atzīmes paliek redzamas.</p>
 </div>
@@ -1139,6 +1145,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   </figure>
 </details>
 <figure id="graph-figure">
+<div class="graph-tools" id="graph-tools" role="group" aria-label="Grafika mērogs un pārvietošana" aria-describedby="pan-help"></div>
 <p id="current-formula" class="formula" role="status" aria-label="Pašreizējā funkcija" aria-atomic="true" style="overflow-wrap:anywhere">Parabola · y = x² − 3x + 2</p>
 <svg id="graph" viewBox="0 -12 600 412" role="img" aria-labelledby="svg-title svg-desc" aria-describedby="point-legend vertex-legend symmetry-legend intercept-legend"><title id="svg-title">Funkcijas grafiks</title><desc id="svg-desc">Horizontālā ass ir x, vertikālā ass ir y. Abām asīm ir vienāds mērogs.</desc><defs><clipPath id="plot-clip"><rect x="50" y="20" width="530" height="330"></rect></clipPath></defs><rect x="50" y="20" width="530" height="330" fill="var(--plot)" stroke="var(--grid-major)"></rect><g id="grid"></g><line id="x-axis" x1="50" y1="185" x2="580" y2="185" stroke="var(--axis)" stroke-width="1.5"></line><line id="y-axis" x1="315" y1="20" x2="315" y2="350" stroke="var(--axis)" stroke-width="1.5"></line><g id="scales" fill="var(--axis-label)" font-family="system-ui,sans-serif" font-size="17"></g><g id="parabola-overlays" data-parabola><line id="symmetry-line" stroke="var(--vertex)" stroke-width="1.8" stroke-dasharray="8 6" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></line><path id="curve" fill="none" stroke="var(--curve)" stroke-width="2px" stroke-opacity="1" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)"></path><g id="intercept-markers" clip-path="url(#plot-clip)" pointer-events="none" aria-hidden="true">
  <rect id="y-intercept-marker" width="22.48110317577854" height="22.48110317577854" fill="none" stroke="var(--intercept)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></rect>
@@ -1154,10 +1161,13 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     <path id="positive-x-branch" vector-effect="non-scaling-stroke"></path>
   </g>
   <g id="asymptote-labels" class="asymptote-label"></g>
-</g></svg>
+</g>
+<g id="fit-markers" clip-path="url(#plot-clip)" fill="var(--plot)" stroke="var(--accent)" stroke-width="2.5"></g>
+</svg>
 <div id="root-readout" data-parabola hidden>
   <strong></strong><div class="root-numbers"></div>
 </div>
+<p id="fit-result" class="legend" role="status"></p>
 <figcaption data-hyperbola id="hyperbola-legend" class="legend"></figcaption>
 <figcaption data-power-sum id="power-sum-status" class="legend" role="status"></figcaption>
 </figure>
@@ -1196,7 +1206,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
  </div>
 </details>
 </section>
-<footer data-parabola>Aprēķini vienādojumam ax² + bx + c = 0. Pogas “Tuvināt” un “Tālināt” maina mērogu ap (0; 0), bet pēc punktu ietilpināšanas — ap virsotni (ja pieejama), citādi ap skata centru. Pēc skata pārvietošanas mērogs mainās ap pārvietotā skata centru; punktu ietilpināšana aizstāj šo pārvietojumu. Koeficientu atiestatīšana saglabā skatu. “Atjaunot skatu” atgriež sākuma diapazonu, saglabājot koeficientus, x vērtību un precizitāti.</footer>
+<footer data-parabola>Aprēķini vienādojumam ax² + bx + c = 0. Pogas + un − maina mērogu ap (0; 0), bet pēc punktu ietilpināšanas — ap virsotni (ja pieejama), citādi ap skata centru. Pēc skata pārvietošanas mērogs mainās ap pārvietotā skata centru; punktu ietilpināšana aizstāj šo pārvietojumu. Koeficientu atiestatīšana saglabā skatu. “Atjaunot skatu” atgriež sākuma diapazonu, saglabājot koeficientus, x vērtību un precizitāti.</footer>
 </div>
 <!-- @include lessons/polynomial-value.html.in -->
 <section id="practice-view" class="practice" aria-labelledby="practice-title">
@@ -1695,6 +1705,7 @@ const inside=(x,y,b=bounds())=>x>=b.xMin&&x<=b.xMax&&y>=b.yMin&&y<=b.yMax;
 const safeView=b=>Object.values(b).every(v=>Number.isFinite(v)&&Math.abs(v)<=1e12)&&b.xMin<b.xMax&&b.yMin<b.yMax;
 function svgElement(tag,attrs,text){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e;}
 const grid=document.getElementById('grid'),scales=document.getElementById('scales');
+// @include lessons/graph-controls.js
 const zoomIn=document.getElementById('zoom-in'),zoomOut=document.getElementById('zoom-out'),zoomReset=document.getElementById('zoom-reset');
 const panControls=[['pan-left','x',-1],['pan-right','x',1],['pan-up','y',1],['pan-down','y',-1]];
 function panCandidate(axis,direction){
@@ -1769,15 +1780,19 @@ function drawViewport(){
  const graph=document.getElementById('graph');graph.dataset.zoomLevel=String(viewport.level);graph.dataset.bounds=JSON.stringify(b);
  for(const [id,axis,direction] of panControls){
   const button=document.getElementById(id);button.disabled=!panCandidate(axis,direction);
-  button.title=button.disabled?'Pilns 20% solis pārsniegtu skaitliskā diapazona robežu.':'';
+  button.title=button.disabled?'Pilns 20% solis pārsniegtu skaitliskā diapazona robežu.':button.getAttribute('aria-label');
  }
- for(const [button,step] of [[zoomIn,1],[zoomOut,-1]]){const level=viewport.level+step;button.disabled=Math.abs(level)>3||!safeView(bounds(level));button.title=button.disabled?'Sasniegta mēroga vai skaitliskā diapazona robeža.':'';}
+ for(const [button,step] of [[zoomIn,1],[zoomOut,-1]]){const level=viewport.level+step;button.disabled=Math.abs(level)>3||!safeView(bounds(level));button.title=button.disabled?'Sasniegta mēroga vai skaitliskā diapazona robeža.':button.getAttribute('aria-label');}
 }
 function changeZoom(level){if(Math.abs(level)>3||!safeView(bounds(level)))return;endPointDrag();viewport.level=level;drawViewport();update();}
 const inputs=['a','b','c'].map(id=>document.getElementById(id));
 const currentFormula=document.getElementById('current-formula');
 const studentFormula = document.getElementById('student-formula');
 const formulaFeedback = document.getElementById('formula-feedback');
+const fitStatus = document.getElementById('fit-status');
+const fitResult = document.getElementById('fit-result');
+const fitButton = document.getElementById('fit-points');
+const fitMarkers = document.getElementById('fit-markers');
 let lastPlottedExpression = null;
 
 // @include core/polynomial-parser.js
@@ -1836,6 +1851,7 @@ function previewNotation(field) {
 previewNotation(studentFormula);
 previewNotation(document.getElementById('student-task'));
 studentFormula.addEventListener('input', () => {
+ fitStatus.textContent=fitResult.textContent='';
  pauseAnimations();
  clearFormulaFeedback();
 });
@@ -2387,13 +2403,22 @@ document.getElementById('coefficient-reset').addEventListener('click',()=>{
 // Fit uses the already accepted numerical results, never rounded display text.
 function fitPoints(){
  pauseAnimations();endPointDrag();
- const status=document.getElementById('fit-status');status.textContent='';
+ const status=fitStatus;status.textContent=fitResult.textContent='';
+ if(lastPlottedExpression!==null && studentFormula.value!==lastPlottedExpression){
+  status.textContent='Vispirms nospied «Uzzīmēt», lai izmantotu laboto formulu.';
+  return;
+ }
+ if(workshop.dataset.family!=='parabola') return fitReferencePoints(workshop.dataset.family);
  if(inputs.some(i=>i.value===''||!i.validity.valid||!Number.isFinite(i.valueAsNumber))){status.textContent='Ievadi derīgus koeficientus.';return;}
  let analysis;try{analysis=decimalAnalysis(inputs.map(i=>i.value));}catch{status.textContent=DECIMAL_LIMIT;return;}
  const points=[[0,inputs[2].valueAsNumber]],[ad]=analysis.coefficients;let anchor=null,omitted=false;
  if(ad.n!==0n){const [x,y]=decimalVertex(analysis);if(Number.isFinite(x)&&Number.isFinite(y)){points.push([x,y]);anchor={x,y};}else omitted=true;}
  for(const x of decimalRoots(analysis)){if(Number.isFinite(x))points.push([x,0]);else omitted=true;}
  if(document.getElementById('fit-include-p').checked&&pointX.value!==''&&pointX.validity.valid&&Number.isFinite(pointX.valueAsNumber)){try{const y=decimalPoint(inputs.map(i=>i.value),pointX.value);if(Number.isFinite(y))points.push([pointX.valueAsNumber,y]);else omitted=true;}catch{omitted=true;}}
+ fitPointView(points,anchor,omitted);
+}
+function fitPointView(points,anchor,omitted=false,referenceText=''){
+ const status=fitStatus;
  const unique=[...new Map(points.map(p=>[p.join(','),p])).values()],xs=unique.map(p=>p[0]),ys=unique.map(p=>p[1]);
  const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
  const cx=xmin/2+xmax/2,cy=ymin/2+ymax/2;
@@ -2401,7 +2426,44 @@ function fitPoints(){
  const base=equalBounds(cx-width/2,cx+width/2,cy-height/2,cy+height/2,plotAspect);
  if(!safeView(base)||unique.some(([x,y])=>!inside(x,y,base))){status.textContent='Skatu nevar ietilpināt: skaitliskā diapazona robeža ir ±10¹². Iepriekšējais skats saglabāts.';return;}
  viewport={base,level:0,anchor:anchor||{x:cx,y:cy}};drawViewport();update();
- status.textContent=omitted?'Ietilpināti attēlojamie punkti; daļa nepieciešamo punktu nav pieejama skaitlisko robežu dēļ.':'Punkti ietilpināti. Tuvināšana saglabā virsotnes vietu, ja tā ir pieejama.';
+ if(referenceText){
+  viewport.references={family:workshop.dataset.family,formula:lastPlottedExpression,points};
+  drawFitMarkers();
+ }
+ fitResult.textContent=referenceText || (omitted?'Ietilpināti attēlojamie punkti; daļa nepieciešamo punktu nav pieejama skaitlisko robežu dēļ.':'Punkti ietilpināti. Tuvināšana saglabā virsotnes vietu, ja tā ir pieejama.');
+}
+// Show which points determine the view. A finite set of reference
+// points does not represent every zero or extremum of an arbitrary power sum.
+function fitReferencePoints(family){
+ if(family==='hyperbola'){
+  if(kField.getAttribute('aria-invalid')==='true'){
+   fitStatus.textContent='Ievadi derīgu k vērtību, kas nav nulle.';
+   return;
+  }
+  const k=decimalFinite(plottedK), x=Math.sqrt(Math.abs(k));
+  return fitPointView([[-x,-k/x],[x,k/x]],null,false,'Iezīmēts katra zara punkts, kas ir vistuvāk koordinātu sākumpunktam.');
+ }
+ const rational=family==='rational';
+ const coefficients=(rational?explorerRational.coefficients:explorerPolynomial).map(decimalNumber);
+ const reciprocal=rational?explorerRational.reciprocal.map(decimalNumber):null;
+ const xs=rational?[-1,1]:[-1,0,1];
+ const points=xs.map(x=>[x,polynomialValue(coefficients,x)+(rational?polynomialValue(reciprocal,1/x):0)]);
+ fitPointView(points,null,false,rational?'Iezīmēti punkti pie x = −1 un 1. Pie x = 0 funkcija nav definēta.':'Iezīmēti punkti pie x = −1, 0 un 1.');
+}
+function drawFitMarkers(){
+ const ref=viewport.references;
+ fitMarkers.replaceChildren();
+ if(!ref) return;
+ if(ref.family!==workshop.dataset.family || ref.formula!==lastPlottedExpression){
+  delete viewport.references;
+  return;
+ }
+ for(const [x,y] of ref.points){
+  if(!inside(x,y)) continue;
+  const marker=svgElement('circle',{cx:U(x),cy:V(y),r:5});
+  marker.append(svgElement('title',{},'('+tick(x)+'; '+tick(y)+')'));
+  fitMarkers.append(marker);
+ }
 }
 // Exact decimal comparisons prove absence; sample gaps never prove absence.
 function drawCurve(analysis,target=curve){
@@ -3705,6 +3767,7 @@ document.getElementById('coefficient-reset').addEventListener('click', restoreOw
 // For y = k/x with nonzero k, the sign of xy determines the two quadrants.
 function hyperbolaQuadrants(k) { return k > 0 ? 'I un III' : 'II un IV'; }
 function updateHyperbola() {
+ fitStatus.textContent=fitResult.textContent='';
  let coefficient;
  try { coefficient = parseLocalizedDecimal(kField.value); } catch { /* Nepabeigta skaitļa ievade. */ }
  const k = coefficient ? decimalFinite(coefficient) : NaN;
@@ -3721,6 +3784,7 @@ function updateHyperbola() {
  // Preserve an editable numerator even when the graph label uses scientific notation.
  const numerator = kField.value.trim().replace('-', '−').replace('.', ',');
  syncFormulaEntry(numerator + '/x');
+ drawFitMarkers();
  const status = document.getElementById('k-status');
  if (k === 0) status.textContent = zeroHyperbolaHint;
  else if (!valid) status.textContent = 'Ievadi derīgu, nenulles k vērtību.';
@@ -3785,7 +3849,10 @@ mobileGraphLayout.addEventListener('change', positionExplorerGraph);
 function revealMobileGraph() {
  if (!mobileGraphLayout.matches || liveFigure.hidden || skillPicker.open) return;
  // Scroll only the distance needed to bring the plot under the inputs into view.
- liveFigure.scrollIntoView({block:'nearest'});
+ // Do not scroll past the sliders just to expose a long result below the graph.
+ const tools=document.getElementById('graph-tools');
+ const target=!activeEquation && graph.getBoundingClientRect().bottom>innerHeight ? tools : graph;
+ target.scrollIntoView({block:'nearest'});
 }
 
 function termName(power) {
@@ -3866,11 +3933,13 @@ termValueField.addEventListener('keydown', event => { if (event.key === 'Enter')
 powerSlider.addEventListener('input', () => editPowerCoefficient(powerSlider.value));
 
 function updatePowerSum(family) {
+ fitStatus.textContent=fitResult.textContent='';
  const rational = family === 'rational';
  if (!rational) refreshExampleQuestion(capacityCard);
  const expression = rational ? explorerRational.expression : practiceDecimalCommas(polynomialText(explorerPolynomial));
  currentFormula.textContent = (rational ? 'Racionāla funkcija' : 'Polinoms') + ' · y = ' + expression + (rational ? ', x ≠ 0' : '');
  syncFormulaEntry(expression);
+ drawFitMarkers();
  const coefficients = (rational ? explorerRational.coefficients : explorerPolynomial).map(decimalNumber);
  const reciprocal = rational ? explorerRational.reciprocal.map(decimalNumber) : null;
  const view = bounds();
@@ -3915,6 +3984,16 @@ function setWorkshopFamily(family) {
  pauseAnimations();
  endPointDrag();
  workshop.dataset.family = family;
+ fitButton.setAttribute('aria-describedby',family==='parabola'?'fit-help view-status fit-status fit-result':'fit-status fit-result');
+ fitButton.title = ({
+  parabola:'Ietilpināt virsotni, saknes un krustpunktu ar y asi',
+  hyperbola:'Ietilpināt abu zaru punktus, kuri ir vistuvāk koordinātu sākumpunktam',
+  polynomial:'Ietilpināt punktus pie x = −1, 0 un 1',
+  rational:'Ietilpināt punktus pie x = −1 un 1'
+ })[family] || '';
+ fitMarkers.replaceChildren();
+ delete viewport.references;
+ fitStatus.textContent=fitResult.textContent='';
  const polynomial = family === 'polynomial';
  const note = document.getElementById('polynomial-mode-note');
  note.hidden = !polynomial;
@@ -3985,6 +4064,7 @@ function update({animationFrame=false}={}){
  }
  if (isPowerSumFamily(workshop.dataset.family)) { updatePowerSum(workshop.dataset.family); return; }
  if (workshop.dataset.family === 'hyperbola') { updateHyperbola(); return; }
+ fitStatus.textContent=fitResult.textContent='';
  // Redraw the independent snapshot with the same viewport, even for invalid inputs.
  syncComparison();
  // Clear stale expressions before validation, including unsupported decimals.
@@ -3993,7 +4073,7 @@ function update({animationFrame=false}={}){
  // Only our coefficient frame may retain its loop while rendering. Manual callers stop it.
  if(!animationFrame)pauseCoefficientAnimation();
  pausePointAnimation();endPointDrag();
- document.getElementById('view-status').textContent='';document.getElementById('fit-status').textContent='';
+ document.getElementById('view-status').textContent='';
  syncCoefficientSliders();
  document.getElementById('root-kind').hidden = true;
  for(const name of ['data-value','data-exact','data-sign'])disc.removeAttribute(name);
@@ -4044,7 +4124,7 @@ zoomIn.addEventListener('click',()=>changeZoom(viewport.level+1));
 zoomOut.addEventListener('click',()=>changeZoom(viewport.level-1));
 zoomReset.addEventListener('click',()=>{endPointDrag();viewport={base:defaultBase(),level:0,anchor:{x:0,y:0}};drawViewport();update();});
 for(const [id,axis,direction] of panControls)document.getElementById(id).addEventListener('click',()=>panView(axis,direction));
-document.getElementById('fit-points').addEventListener('click',fitPoints);
+fitButton.addEventListener('click',fitPoints);
 pointX.addEventListener('input',()=>{pauseAnimations();endPointDrag();updatePoint();});
 for(const input of [...inputs,pointX])input.addEventListener('beforeinput',()=>pauseAnimations());
 const gridToggle = document.getElementById('show-grid');
