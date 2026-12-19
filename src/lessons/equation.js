@@ -78,7 +78,7 @@ function studentEquationSteps(model) {
   if (a.n) {
     steps.push('a = '+workedDecimal(a)+', b = '+workedDecimal(b)+', c = '+workedDecimal(c)+'.\n'+discriminantSteps(analysis));
     if (analysis.sign < 0) {
-      steps.push(quadraticRootSteps(analysis,nativeRoots));
+      steps.push(quadraticRootSteps(analysis,rootResults(analysis,nativeRoots,model.radical)));
     } else {
       const minusB = workedDecimal(decimalTimes(b,-1n));
       const divisor = workedOperand(decimalTimes(a,2n));

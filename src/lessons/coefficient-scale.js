@@ -81,29 +81,11 @@ function showRationalPositions() {
     return line;
   }));
 }
-function explorerRootValues(analysis,radical,rootValues) {
-  const [a,b,c] = analysis.coefficients;
-  if (!rootValues.length) return [];
-  let exact, rounded;
-  if (a.n && analysis.sign>0 && !radical) {
-    const form = irrationalForm(analysis.coefficients);
-    exact = [0,1].map(i=>exactIrrationalText(form,i));
-    const places = Number(precision.value);
-    rounded = irrationalUnits(form,places).map(n=>places ? rootDecimal(n,places) : String(n).replace('-','−'));
-  } else {
-    const ratios = !a.n ? [exactQuotient(decimalTimes(c,-1n),b)] :
-      rationalQuadraticRoots(analysis,radical ?? analysis.D);
-    if (a.n>0n) ratios.reverse();
-    exact = ratios.map(value=>practiceDecimalCommas(formatPracticeRatio(value,value.denominator)));
-    rounded = [...rootValues].sort((x,y)=>x-y).map((value,i)=>{
-      const result = roundedDecimal(value);
-      return result && !practiceNumberEquals(result.decimal,ratios[i]) ? practiceDecimalCommas(result.text) : '';
-    });
-  }
-  return exact.map((value,i)=>(exact.length===1?'x':['x₁','x₂'][i])+' = '+value+(rounded[i]?' ≈ '+rounded[i]:''));
+function explorerRootValues(analysis,radical) {
+  return rootResults(analysis,decimalRoots(analysis),radical).map(point=>point.readout);
 }
 let currentScaleAnalysis;
-function renderCoefficientScales(analysis,rootValues,radical) {
+function renderCoefficientScales(analysis,points,radical) {
   currentScaleAnalysis = analysis;
   refreshFinder();
   const colored = Boolean(analysis && colorCoefficients.checked);
@@ -131,9 +113,9 @@ function renderCoefficientScales(analysis,rootValues,radical) {
   interceptMarkers.dataset.rootKind = rootReadout.dataset.rootKind = kind;
   const title = document.getElementById('root-kind-title').textContent;
   rootReadout.querySelector('strong').textContent = title;
-  rootReadout.querySelector('.root-numbers').replaceChildren(...explorerRootValues(analysis,radical,rootValues).map(text=>{
+  rootReadout.querySelector('.root-numbers').replaceChildren(...points.map(({readout})=>{
     const span = document.createElement('span');
-    span.textContent = text;
+    span.textContent = readout;
     return span;
   }));
   for (const {slider} of coefficientTracks) {
@@ -269,7 +251,7 @@ function applyScaleMark(index,value,kind) {
       finderResult.append(button);
     }
   } else if (kind==='rational') {
-    const roots = explorerRootValues(analysis,rationalRadical(analysis.D),decimalRoots(analysis));
+    const roots = explorerRootValues(analysis,rationalRadical(analysis.D));
     finderMessage(id+' = '+scaleText(value)+'\n'+roots.join('\n'),kind);
   }
 }
@@ -317,7 +299,7 @@ function inspectMark(index,value) {
   const radical = a.n && analysis.sign>0 ? rationalRadical(analysis.D) : null;
   const kind = !a.n ? 'other' : analysis.sign<0 ? 'none' : analysis.sign===0 ? 'double' : radical ? 'rational' : 'irrational';
   const title = {other:'a = 0',none:'Nav reālu sakņu',double:'Divkārša sakne',rational:'Divas racionālas saknes',irrational:'Divas iracionālas saknes'};
-  const values = !a.n && !b.n ? [c.n?'Nav sakņu':'Visi reālie skaitļi'] : explorerRootValues(analysis,radical,decimalRoots(analysis));
+  const values = !a.n && !b.n ? [c.n?'Nav sakņu':'Visi reālie skaitļi'] : explorerRootValues(analysis,radical);
   inspectedMark = {index,value,kind};
   scalePreview.dataset.rootKind = kind;
   scalePreview.hidden = false;
