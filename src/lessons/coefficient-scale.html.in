@@ -1,11 +1,39 @@
 <div id="root-options">
+  <div id="root-finder" role="group" aria-labelledby="finder-title">
+    <div class="finder-head">
+      <strong id="finder-title">Atrast saknes</strong>
+      <div class="finder-tabs" role="group" aria-label="Kuru koeficientu mainīt?">
+        <button type="button" aria-label="Mainīt a" aria-pressed="false">a</button>
+        <button type="button" aria-label="Mainīt b" aria-pressed="false">b</button>
+        <button type="button" aria-label="Mainīt c" aria-pressed="true">c</button>
+      </div>
+    </div>
+    <p id="finder-fixed" class="hint">
+      <span></span>
+      <span>Skalā nav zaļo atzīmju.</span>
+    </p>
+    <strong class="finder-green">Divas racionālas saknes</strong>
+    <div class="finder-pair" role="group" aria-label="Divas racionālas saknes">
+      <button type="button" id="root-previous"><span>← Iepriekšējā</span><small></small></button>
+      <button type="button" id="root-next"><span>Nākamā →</span><small></small></button>
+    </div>
+    <button type="button" id="root-double"><span>Atrast divkāršu sakni</span><small></small></button>
+    <div id="finder-result" role="status" hidden></div>
+    <div id="finder-settings">
+      <label><input id="snap-rational" type="checkbox">Pievilkt pie racionālām saknēm</label>
+      <label><input id="snap-double" type="checkbox">Pievilkt pie divkāršas saknes</label>
+      <p class="hint" id="snap-help" hidden>Atlaid slīdni pie atzīmes, lai iestatītu precīzo vērtību. Ja vienā iedaļā ir abas atzīmes, priekšroka ir divkāršajai saknei.</p>
+      <label><input id="inspect-scale" type="checkbox">Rādīt precīzās vērtības</label>
+      <p class="hint" id="inspect-help" hidden>Pieskaries krāsainajai skalai zem slīdņa. Grafiks mainīsies, kad nospiedīsi «Lietot».</p>
+    </div>
+  </div>
   <label><input id="show-root-kinds" type="checkbox" checked>Parādīt sakņu veidus grafikā</label>
   <label><input id="color-coefficients" type="checkbox" checked>Iekrāsot koeficientu skalas</label>
-  <label><input id="stop-at-rational" type="checkbox" aria-describedby="root-stop-help">Apstāties pie racionālām saknēm</label>
-  <p class="hint" id="root-stop-help" hidden>Animācija apstāsies nākamajā pozīcijā ar racionālām saknēm, arī pie divkāršas saknes. Slīdni ar roku vari pārvietot brīvi.</p>
+  <label><input id="stop-at-rational" type="checkbox" aria-describedby="root-stop-help">Apstāties pie racionālām saknēm animācijas laikā</label>
+  <p class="hint" id="root-stop-help" hidden>Animācija apstāsies nākamajā pozīcijā ar racionālām saknēm, arī pie divkāršas saknes.</p>
   <details id="root-positions">
     <summary>Kur rodas racionālas saknes?</summary>
-    <p>Katrā rindā maini tikai vienu koeficientu. Pārējie divi saglabā pašreizējās vērtības.</p>
+    <p>Sarakstā redzamas iedaļas ar soli 0,1. Zilā atzīme var atrasties arī starp tām. Katrā rindā maini tikai vienu koeficientu. Pārējie divi saglabā pašreizējās vērtības.</p>
     <div id="root-position-list"></div>
   </details>
 </div>

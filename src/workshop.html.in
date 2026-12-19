@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-HhYfDXG0L7wE88e9BSGOKb0OvUolOKZy9RxdQkcq4n4='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-bIraByW5fgfQfgD3SvMkp62KMmv/6GsuDmjWPalCTKQ='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -959,7 +959,17 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <span data-root-kind="none">Nav reālu</span>
   <span data-root-kind="other">a = 0</span>
 </div>
-<div class="fields"><div class="field"><label for="a">a</label><input id="a" type="number" step="any" value="1"><label class="slider-label" for="a-slider">Koeficienta a slīdnis</label><div class="root-track"><input id="a-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="1" aria-describedby="slider-help a-slider-state"></div><p id="a-slider-state" class="hint slider-state"></p></div><div class="field"><label for="b">b</label><input id="b" type="number" step="any" value="-3"><label class="slider-label" for="b-slider">Koeficienta b slīdnis</label><div class="root-track"><input id="b-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="-3" aria-describedby="slider-help b-slider-state"></div><p id="b-slider-state" class="hint slider-state"></p></div><div class="field"><label for="c">c</label><input id="c" type="number" step="any" value="2"><label class="slider-label" for="c-slider">Koeficienta c slīdnis</label><div class="root-track"><input id="c-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="2" aria-describedby="slider-help c-slider-state"></div><p id="c-slider-state" class="hint slider-state"></p></div></div><details id="root-kind" class="root-note" hidden>
+<div class="fields"><div class="field"><label for="a">a</label><input id="a" type="number" step="any" value="1"><label class="slider-label" for="a-slider">Koeficienta a slīdnis</label><div class="root-track"><input id="a-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="1" aria-describedby="slider-help a-slider-state"></div><p id="a-slider-state" class="hint slider-state"></p></div><div class="field"><label for="b">b</label><input id="b" type="number" step="any" value="-3"><label class="slider-label" for="b-slider">Koeficienta b slīdnis</label><div class="root-track"><input id="b-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="-3" aria-describedby="slider-help b-slider-state"></div><p id="b-slider-state" class="hint slider-state"></p></div><div class="field"><label for="c">c</label><input id="c" type="number" step="any" value="2"><label class="slider-label" for="c-slider">Koeficienta c slīdnis</label><div class="root-track"><input id="c-slider" class="coefficient-slider" type="range" min="-10" max="10" step="0.1" value="2" aria-describedby="slider-help c-slider-state"></div><p id="c-slider-state" class="hint slider-state"></p></div>
+<div id="scale-preview" hidden>
+  <div role="status"><strong></strong><div></div></div>
+  <div class="preview-actions">
+    <button type="button" id="inspect-back" aria-label="Iepriekšējā atzīme">←</button>
+    <button type="button" id="inspect-forward" aria-label="Nākamā atzīme">→</button>
+    <button type="button" id="inspect-apply">Lietot</button>
+    <button type="button" id="inspect-close" aria-label="Aizvērt priekšskatījumu">×</button>
+  </div>
+</div></div>
+<details id="root-kind" class="root-note" hidden>
   <summary><span class="root-kind-label"><span><span id="root-kind-title"></span> · Kāpēc?</span></span></summary>
   <p id="root-kind-values"></p>
   <p id="root-kind-reason"></p>
@@ -2380,7 +2390,7 @@ function syncCoefficientSliders(){
    catch{relation='unsupported';}
    if(relation==='outside')state='Ievadītais '+input.value+' ir ārpus slīdņa diapazona; aprēķinos izmanto ievadīto skaitli.';
    else if(relation==='unsupported')state='Slīdnis neatspoguļo ievadīto koeficientu skaitlisko robežu dēļ.';
-   else if(relation==='approximate')state='Slīdņa pozīcija ir aptuvena; aprēķinos izmanto ievadīto '+input.value+'.';
+   else if(relation==='approximate')state='Slīdnis rāda aptuveni. Precīzi '+id+' = '+practiceDecimalCommas(input.value).replace('-','−')+'.';
    else state='';
   }
   hint.textContent=state;
