@@ -132,11 +132,16 @@ const linearExplorer = (() => {
   });
   const sceneButtons=[...panel.querySelectorAll('[data-scene]')];
   let scene='free', selected=0, lines=[], points=[], active=null, at=0, bounds, saved, freeFrame;
+  // Store offsets as fractions of the unzoomed frame, so resizing a panel
+  // does not change the chosen zoom or trigger a fit while a slider moves.
+  const newView=()=>({level:0,x:0,y:0});
+  let freeView=newView(), view=freeView;
   let startingSlopes=[];
   const config=()=>scenes[scene];
   function choose(key,reset=false) {
     if (scene==='free' && !reset) saved={selected,at,values:rows.map(r=>[r.field.value,r.on.checked])};
     scene=key;
+    view=scene==='free'?freeView:newView();
     panel.dataset.example=key;
     const data=config(), custom=scene==='free';
     selected=custom?saved.selected:0;
@@ -170,6 +175,7 @@ const linearExplorer = (() => {
   }
   function reset() {
     freeFrame=null;
+    freeView=newView();
     selectOne(0);
     saved={selected:0,at:0,values:[[1,1],[-1,5],[0.5,-1]].map(pair=>[formula(...pair),true])};
     choose('free',true);
@@ -341,8 +347,37 @@ const linearExplorer = (() => {
   // Keep the chosen data window independent of the moving intersections.
   // Resizing the plot also uses this same window at equal x/y scale.
   function fit() {
-    freeFrame=null;
+    if (scene==='free') freeFrame=null;
+    moveView(newView());
+  }
+  function moveView(next) {
+    view=next;
+    if (scene==='free') freeView=view;
     layoutPlot();
+  }
+  // Life examples only model the displayed time and quantity intervals.
+  // Never extrapolate them, even if an arrow or zoom would pass an endpoint.
+  function candidate(level,axis,direction) {
+    const free=scene==='free';
+    if (level>3 || level<(free?-3:0)) return null;
+    const next={...view,level}, scale=2**-level;
+    if (axis) next[axis]+=direction*scale/5;
+    const limit=free?1e3:(1-scale)/2;
+    for(const key of ['x','y']) next[key]=Math.max(-limit,Math.min(limit,next[key]));
+    if (axis && next[axis]===view[axis]) return null;
+    return next;
+  }
+  function navigate(next) {
+    if (!next) return;
+    moveView(next);
+    inspect(Math.max(bounds.left, Math.min(at,bounds.right)));
+  }
+  get('zoom-reset').addEventListener('click',()=>navigate(newView()));
+  for(const [id,delta] of [['zoom-in',1],['zoom-out',-1]]){
+    get(id).addEventListener('click',()=>navigate(candidate(view.level+delta)));
+  }
+  for(const [id,axis,direction] of panControls) {
+    get(id).addEventListener('click',()=>navigate(candidate(view.level,axis,direction)));
   }
   function dataWindow() {
     const xs=[-3,3,...points.map(p=>p.x)], ys=[-3,3,...points.map(p=>p.y)];
@@ -374,11 +409,21 @@ const linearExplorer = (() => {
       left=(maxX+minX-unit*w)/2;right=left+unit*w;
       bottom=(maxY+minY-unit*h)/2;top=bottom+unit*h;
     }
+    if(view.level || view.x || view.y){
+      const spanX=right-left,spanY=top-bottom, scale=2**-view.level;
+      left+=spanX*((1-scale)/2+view.x);
+      bottom+=spanY*((1-scale)/2+view.y);
+      right=left+spanX*scale;
+      top=bottom+spanY*scale;
+    }
+    get('zoom-in').disabled=!candidate(view.level+1);
+    get('zoom-out').disabled=!candidate(view.level-1);
+    for(const [id,axis,direction] of panControls) get(id).disabled=!candidate(view.level,axis,direction);
     const X=x=>pad.left+w*(x-left)/(right-left), Y=y=>pad.top+h*(top-y)/(top-bottom);
     bounds={width,height,pad,w,h,left,right,bottom,top,X,Y};
     const slider=get('x');
-    slider.min=Math.ceil(left*10)/10;
-    slider.max=Math.floor(right*10)/10;
+    slider.min=Math.ceil(left*10-1e-9)/10;
+    slider.max=Math.floor(right*10+1e-9)/10;
     slider.step=scene==='free'?Math.max(.1,Math.floor((right-left)/2000)):.1;
   }
   function inspect(x,point=null) {
@@ -413,8 +458,8 @@ const linearExplorer = (() => {
       const outside=points.some(p=>!inView(p.x,p.y));
       const axisOutside=lines.some(l=>!inView(0,l.b) || (l.K && !inView(-l.B/l.K,0)));
       note.textContent=!lines.length?'Vispirms ievadi formulu.':active ? active.names+' · '+active.label+' — šajā punktā taisnes krustojas.':
-        outside?'Kāds no taisņu krustpunktiem ir ārpus skata. Izvēlies «Ietilpināt visu».':
-        axisOutside?'Krustpunkts ar koordinātu asi ir ārpus skata. Izvēlies «Ietilpināt visu».':
+        outside?'Kāds no taisņu krustpunktiem ir ārpus skata. Izvēlies «Ietilpināt punktus».':
+        axisOutside?'Krustpunkts ar koordinātu asi ir ārpus skata. Izvēlies «Ietilpināt punktus».':
         'Pieskaries grafikam vai pārvieto x slīdni, lai salīdzinātu vērtības.';
     }
     draw();
@@ -432,10 +477,10 @@ const linearExplorer = (() => {
     const marks=add('g',{'text-anchor':'middle'});
     const line=(parent,x1,y1,x2,y2,attrs)=>add('line',{x1,y1,x2,y2,...attrs},undefined,parent);
     function ticks(min,max,len,horizontal) {
-      const gap=(max-min)*(horizontal?(max>1000?88:41):38)/len;
+      const gap=(max-min)*(horizontal?(Math.max(Math.abs(min),Math.abs(max))>1000?88:41):38)/len;
       const scale=10**Math.floor(Math.log10(gap));
       // These short time axes have only single-digit minutes or hours.
-      const step=horizontal && scene!=='free' && max<=9 ? 1 : [1,2,5,10].find(s=>s*scale>=gap)*scale;
+      const step=horizontal && scene!=='free' && !view.level && max<=9 ? 1 : [1,2,5,10].find(s=>s*scale>=gap)*scale;
       for(let j=Math.ceil(min/step);j<=Math.floor(max/step);j++){
         const v=j*step;
         const ink={stroke:j?'var(--grid-major)':'var(--axis)',opacity:j?0.34:1,'stroke-width':j?1:1.55};
@@ -451,8 +496,8 @@ const linearExplorer = (() => {
     }
     ticks(left,right,w,true);
     ticks(bottom,top,h,false);
-    add('text',{x:width-11,y:Y(0)+4,'font-weight':700},'x',marks);
-    add('text',{x:X(0),y:16,'font-weight':700},'y',marks);
+    if (bottom<=0 && top>=0) add('text',{x:width-11,y:Y(0)+4,'font-weight':700},'x',marks);
+    if (left<=0 && right>=0) add('text',{x:X(0),y:16,'font-weight':700},'y',marks);
     if (scene!=='free') {
       add('text',{'data-axis':'x',x:pad.left+w/2,y:height-10,'font-weight':700},axisLabel('x'),marks);
       add('text',{'data-axis':'y',transform:'translate(21 '+(pad.top+h/2)+') rotate(-90)','font-weight':700},axisLabel('y'),marks);

@@ -926,3 +926,27 @@ test('file:// workshop grades offline without network requests or automatic save
   assert.equal(networkRequests,0);
   assert.deepEqual(errors,[]);
 });
+
+test('Personal irrational roots retain precision, answers and original saved verdict', async t=>{
+  const p = await pageFor(t,'#f='+encodeURIComponent('1,4x^2-6,8x+3,2'),390);
+  await p.click('#solve-own');
+  await p.selectOption('#root-places','2');
+  await p.fill('#practice-notes','NOAPAĻOJUMS');
+  await p.fill('#practice-answer','0,53; 4,33');
+  await p.click('#practice-check');
+  assert.match(await p.innerText('#practice-feedback'),/Pareizi!/);
+  await saveAndWait(p,'#save-work');
+  await p.selectOption('#root-places','5');
+  await p.click('#practice-check');
+  assert.equal(await p.getAttribute('#practice-feedback','data-state'),'incorrect');
+  const q = await p.context().newPage();
+  q.setDefaultTimeout(5000);
+  await q.goto(url);
+  await openExerciseMenu(q);
+  await q.click('#session-list');
+  const saved = q.locator('#work-list article').filter({hasText:'NOAPAĻOJUMS'});
+  await saved.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+  assert.equal(await q.inputValue('#root-places'),'2');
+  assert.equal(await q.inputValue('#practice-answer'),'0,53; 4,33');
+  assert.match(await q.innerText('#practice-feedback'),/Pareizi!/);
+});

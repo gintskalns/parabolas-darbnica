@@ -1,0 +1,11 @@
+<div id="root-options">
+  <label><input id="show-root-kinds" type="checkbox" checked>Parādīt sakņu veidus grafikā</label>
+  <label><input id="color-coefficients" type="checkbox" checked>Iekrāsot koeficientu skalas</label>
+  <label><input id="stop-at-rational" type="checkbox" aria-describedby="root-stop-help">Apstāties pie racionālām saknēm</label>
+  <p class="hint" id="root-stop-help" hidden>Animācija apstāsies nākamajā pozīcijā ar racionālām saknēm, arī pie divkāršas saknes. Slīdni ar roku vari pārvietot brīvi.</p>
+  <details id="root-positions">
+    <summary>Kur rodas racionālas saknes?</summary>
+    <p>Katrā rindā maini tikai vienu koeficientu. Pārējie divi saglabā pašreizējās vērtības.</p>
+    <div id="root-position-list"></div>
+  </details>
+</div>

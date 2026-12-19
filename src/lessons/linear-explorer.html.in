@@ -44,10 +44,11 @@
       <div class="lines-head">
         <strong id="lines-units">y = kx + b</strong>
         <div class="lines-tools">
-          <button type="button" id="lines-fit" aria-controls="lines-graph" title="Pielāgot mērogu, lai redzētu visus krustpunktus">Ietilpināt visu</button>
+          <button type="button" id="lines-fit" aria-controls="lines-graph" title="Pielāgot mērogu, lai redzētu visus krustpunktus">Ietilpināt punktus</button>
           <button type="button" id="lines-reset">Atjaunot</button>
         </div>
       </div>
+      <div class="graph-tools" id="lines-tools" role="group" aria-label="Grafika mērogs un pārvietošana"></div>
       <svg id="lines-graph" role="img" aria-label="Lineāro funkciju grafiks" aria-describedby="lines-results"></svg>
       <div id="lines-probe">
         <label for="lines-x" id="lines-x-value"></label>

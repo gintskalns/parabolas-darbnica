@@ -249,7 +249,7 @@ test('Own quadratics use exact rational roots for every supported answer form', 
     assert.equal(restored.status, status);
     assert.equal(restored.answer, answer);
   }
-  assert.throws(() => context.exerciseForWork({own:true, coefficients:['1','-2','-2']}), /iracionālu sakņu/);
+  assert.equal(context.exerciseForWork({own:true, coefficients:['1','-2','-2']}).irrational.places,4);
   assert.throws(() => context.exerciseForWork({own:true, coefficients:['0','1','2']}), /a ≠ 0/);
 });
 
@@ -408,4 +408,74 @@ test('Errors filter recognizes stored checks and never grades untouched fields',
   const symmetry = {kind:'saved',symmetry:['symmetry',1,-3,2],notes:'',answer:'1,5',signs:['+','+','+'],noRoots:false,status:'incorrect',time:1};
   assert.equal(context.hasCheckedError(context.readRecord(JSON.stringify(symmetry))),true);
   assert.equal(context.readRecord(JSON.stringify({...symmetry,signs:['+','?','+']})),null);
+});
+
+test('Personal quadratic with decimal coefficients has exact radicals and rounded answers', () => {
+  const work = {own:true,coefficients:['1.4','-6.8','3.2'],kind:'saved',notes:'',time:1,
+    answer:'0,53; 4,33',status:'correct',noRoots:false,rootPlaces:2};
+  const task = context.exerciseForWork({...work, rootPlaces:4});
+  const {form,places,units} = task.irrational;
+  assert.equal(places,4);
+  assert.equal(context.exactIrrationalText(form,0),'(17 − √177)/7');
+  assert.equal(context.exactIrrationalText(form,1),'(17 + √177)/7');
+  assert.equal(units.map(n=>context.rootDecimal(n,4)).join('; '),'0,5280; 4,3292');
+  const grade = answer => context.assessPracticeRoots(task,answer,false);
+  for (const answer of ['0,5280; 4,3292','4.3292;0.528','0.52798;4.32916','66/125; 4,3292']) {
+    assert.equal(grade(answer).status,'correct',answer);
+  }
+  for (const answer of ['0,528; 0.5280','0.528;4.3291','0.5279;4.3292','0,53;4,33','0,528']) {
+    assert.equal(grade(answer).status,'incorrect',answer);
+  }
+  assert.match(grade('0.528;0.528').hint,/divreiz/);
+  assert.match(grade('0.528;4.3291').hint,/5\. ciparu/);
+  assert.equal(grade('0,5280, 4,3292').status,'invalid');
+  assert.equal(grade('1/0;4').status,'invalid');
+  assert.equal(grade('').status,'empty');
+  assert.equal(context.assessPracticeRoots(task,'',true).status,'incorrect');
+  const saved = context.readRecord(JSON.stringify(work));
+  assert.equal(saved.rootPlaces,2);
+  assert.equal(context.assessPracticeRoots(context.exerciseForWork(saved),saved.answer,false).status,'correct');
+  assert.equal(context.readRecord(JSON.stringify({...work,rootPlaces:999})).rootPlaces,undefined);
+});
+
+test('Sign changes, tiny gaps and nearly rational roots are graded without floating point ties', () => {
+  const solve = coefficients=>context.exerciseForWork({own:true,coefficients});
+  for (const coefficients of [['-1.4','6.8','-3.2'],['7','-34','16'],['0.014','-0.068','0.032']]) {
+    const task = solve(coefficients);
+    assert.equal(context.assessPracticeRoots(task,'4,3292;0,5280',false).status,'correct');
+  }
+  const close = solve(['1','0','-2e-14']);
+  assert.equal(close.irrational.places,7);
+  assert.equal(context.assessPracticeRoots(close,'-0,0000001;0,0000001',false).status,'correct');
+  assert.equal(context.assessPracticeRoots(close,'0;0',false).status,'incorrect');
+  const nearTie = solve(['1','0','-1.00010000249999999999999']);
+  assert.equal(nearTie.irrational.units.join(','),'-10000,10000');
+  assert.equal(context.assessPracticeRoots(nearTie,'-1.0001;1.0001',false).status,'incorrect');
+  assert.equal(context.assessPracticeRoots(nearTie,'-1;1',false).status,'correct');
+  for(const coefficients of [['1','0.5','0'],['1','-2','1'],['1','0','1']]) {
+    assert.equal(solve(coefficients).irrational,undefined);
+  }
+  for (const n of [2,3,5]) {
+    const task = solve(['-1','0',String(n)]);
+    assert.equal(context.assessPracticeRoots(task,'√'+n+'; -sqrt('+n+')',false).status,'correct');
+    assert.equal(context.assessPracticeRoots(task,'√'+n+'; '+(-Math.sqrt(n)).toFixed(4),false).status,'correct');
+  }
+});
+
+test('Irrational root rounding agrees with independent solutions across both signs of a and b', () => {
+  let checked = 0;
+  for(let a=-5;a<=5;a++) for(let b=-8;b<=8;b++) for(let c=-5;c<=5;c++) {
+    const D = b*b - 4*a*c;
+    if (!a || D<=0 || Number.isInteger(Math.sqrt(D))) continue;
+    const task = context.exerciseForWork({own:true,coefficients:[a,b,c].map(String)});
+    const roots = [(-b-Math.sqrt(D))/(2*a),(-b+Math.sqrt(D))/(2*a)].sort((x,y)=>x-y);
+    for(const p of [2,3,4,5,6]) {
+      const expected = roots.map(x=>x.toFixed(p).replace('.',',').replace('-','−')).join('; ');
+      const practice = context.irrationalPractice(task.coefficients,p);
+      assert.equal(practice.units.map(n=>context.rootDecimal(n,p)).join('; '),expected);
+      assert.equal(context.assessIrrational(practice,expected,false).status,'correct');
+      checked++;
+    }
+  }
+  assert.ok(checked>3000,checked);
 });

@@ -1,0 +1,43 @@
+/* Keep the pair side by side even when “Uzzīmēt” needs its own line. */
+#formula-entry .formula-entry-row { gap:8px; }
+#formula-entry .formula-actions { display:flex; flex:1 1 auto; gap:8px; }
+#formula-entry .formula-actions button { flex:auto; }
+#formula-entry .formula-entry-row button { min-width:0; padding:8px 11px; }
+#formula-entry [role=status]:empty { margin:0; }
+#fit-result:empty { display:none; }
+#fit-status, #fit-result { font-size:.94rem; color:var(--accent-text); overflow-wrap:anywhere; }
+@media (max-width:28rem) {
+  #formula-entry .formula-entry-row button { padding:7px 6px; }
+  [data-family=parabola] #formula-entry .formula-entry-row > button { flex:auto; }
+  #formula-entry .formula-actions, #formula-entry .formula-entry-row { gap:5px; }
+}
+.graph-tools {
+  display:grid; grid-template-columns:repeat(7,minmax(0,44px)); gap:clamp(3px,1vw,7px);
+  align-items:center; justify-content:center; margin:10px 0;
+}
+.graph-tools button, #linear-explorer .graph-tools button {
+  display:grid; place-items:center; padding:0; min-height:44px; cursor:pointer;
+  background:var(--surface-tinted); color:var(--accent-text); border:1px solid var(--control-border);
+  border-radius:var(--radius-control);
+}
+.graph-tools button:last-child, #linear-explorer .graph-tools button:last-child { background:var(--surface); }
+.graph-tools svg {
+  display:block; width:21px; height:21px; margin:0; background:none; fill:none;
+  stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;
+}
+.graph-tools button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.graph-tools button:enabled:hover, #linear-explorer .graph-tools button:enabled:hover {
+  border-color:var(--accent); background:var(--action); color:var(--on-action);
+}
+.graph-tools button:disabled, #linear-explorer .graph-tools button:disabled {
+  color:var(--muted); background:var(--surface-muted); border-color:var(--border);
+  cursor:default; opacity:.62;
+}
+#graph-figure .graph-tools { margin-top:0; }
+#linear-explorer .graph-tools { margin-block:5px; }
+@media (max-width:720px) {
+  .workspace #graph-figure { display:flex; flex-direction:column; }
+  .workspace #graph-figure :is(#root-readout,figcaption,#fit-result) { order:2; }
+  .workspace #graph-figure[hidden] { display:none; }
+  .workspace #graph-figure .graph-tools { order:1; margin:7px 0 0; }
+}

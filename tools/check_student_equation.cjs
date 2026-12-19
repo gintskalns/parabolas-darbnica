@@ -831,3 +831,78 @@ for (const width of [375,1200]) for (const {skill,family,title,fields} of worksh
     }
   });
 }
+
+for (const [width,theme] of [[320,'light'],[390,'dark'],[1200,'light']]) {
+  test('Irrational roots, sliders, precision and the separated solution at '+width+' px',async t=>{
+    const browser = await workshopBrowser();
+    const page = await browser.newPage({viewport:{width,height:844},colorScheme:theme,hasTouch:width<600,offline:true});
+    const errors = [];
+    page.on('pageerror',error=>errors.push(error.message));
+    t.after(()=>page.close());
+    page.setDefaultTimeout(4500);
+    const example = '1,4x^2-6,8x+3,2';
+    const load = expression => page.goto(url.href+'#f='+encodeURIComponent(expression));
+    const fits = async () => assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await load(example);
+    await page.click('#root-kind summary');
+    assert.match(await page.innerText('#root-kind'),/53² < 2832 < 54²/);
+    assert.match(await page.innerText('#root-kind'),/bezgalīgs un neperiodisks/);
+    await fits();
+    await page.fill('#a','1');
+    await page.fill('#b','0');
+    await page.fill('#c','-4');
+    const title = () => page.innerText('#root-kind-title');
+    assert.equal(await title(),'Divas racionālas saknes');
+    await page.locator('#c-slider').press('PageDown');
+    assert.equal(await title(),'Divas iracionālas saknes');
+    await page.fill('#c','0');
+    assert.equal(await title(),'Viena divkārša sakne');
+    await page.fill('#c','1');
+    assert.equal(await title(),'Nav reālu sakņu');
+    await page.fill('#a','0');
+    assert.match(await page.innerText('#root-kind-values'),/Ja a = 0/);
+    await page.fill('#student-formula','1,4x² − 6,8x + 3,2');
+    await page.press('#student-formula','Enter');
+    await page.click('#solve-own');
+    assert.equal(await page.inputValue('#root-places'),'4');
+    assert.equal(await page.textContent('#practice-key'),'');
+    assert.equal(await page.locator('#practice-marks circle').count(),0);
+    await page.click('#root-precision summary');
+    assert.doesNotMatch(await page.innerText('#practice-form'),/√177|0,5280|4,3292/);
+    const check = async answer=>{
+      await page.fill('#practice-answer',answer);
+      await page.click('#practice-check');
+      return page.innerText('#practice-feedback');
+    };
+    assert.match(await check('0,5280;4,3291'),/Viena sakne ir pareiza/);
+    assert.match(await page.innerText('#student-comparison'),/Tuvinājums ir pareizs/);
+    assert.match(await check('4.3292;0.528'),/Pareizi!/);
+    assert.match(await page.textContent('#substitution-lines'),/pareizs tuvinājums/);
+    assert.doesNotMatch(await page.textContent('#substitution-lines'),/nav sakne/);
+    page.once('dialog',d=>d.accept());
+    await page.click('#practice-solution > summary');
+    await page.waitForSelector('#practice-marks circle');
+    assert.equal(await page.locator('#practice-marks circle').count(),2);
+    assert.equal(await page.innerText('#practice-key'),'x₁ = (17 − √177)/7 ≈ 0,5280\nx₂ = (17 + √177)/7 ≈ 4,3292');
+    assert.match(await page.innerText('#practice-roots'),/0,52798… ≈ 0,5280/);
+    await fits();
+    await page.selectOption('#root-places','2');
+    assert.equal(await page.textContent('#practice-key'),'');
+    assert.equal(await page.inputValue('#practice-answer'),'4.3292;0.528');
+    assert.equal(await page.getAttribute('#practice-feedback','data-state'),'idle');
+    assert.match(await check('0,53; 4,33'),/Pareizi!/);
+    await page.click('#show-answer-only');
+    assert.equal(await page.getAttribute('#practice-solution','open'),null);
+    assert.equal(await page.textContent('#practice-key'),'');
+    assert.ok(await page.isHidden('#root-precision summary'));
+    assert.ok(await page.isVisible('#root-places'));
+    await fits();
+    await load(example+'=0');
+    await page.waitForSelector('#equation-answer');
+    await page.fill('#equation-answer','4,3292; 0,528');
+    await page.press('#equation-answer','Enter');
+    assert.match(await page.innerText('#equation-feedback'),/Pareizi!/);
+    assert.match(await page.textContent('#equation-steps'),/√177/);
+    assert.deepEqual(errors,[]);
+  });
+}

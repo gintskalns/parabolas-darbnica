@@ -136,3 +136,100 @@ for (const width of [375,1200]) test('Three point controls at '+width+' px', asy
   for (const id of ['root-marker-1','root-marker-2','y-intercept-marker'])
     assert.ok(await page.locator('#'+id).isVisible(),id);
 });
+
+for (const [width,scheme] of [[320,'dark'],[390,'light'],[1200,'light']]) {
+  test('Graph toolbar | five explorers at '+width, async t=>{
+    const browser=await chromium.launch();
+    t.after(()=>browser.close());
+    const page=await browser.newPage({viewport:{width,height:820},colorScheme:scheme,hasTouch:width<600});
+    page.setDefaultTimeout(4500);
+    const errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    const controls=['Tuvināt','Tālināt','Pa kreisi','Pa labi','Uz augšu','Uz leju','Atjaunot skatu'];
+    async function checkBar(id,plot) {
+      const buttons=page.locator(id+' button');
+      assert.deepEqual(await buttons.evaluateAll(list=>list.map(b=>b.getAttribute('aria-label'))),controls);
+      const positions=await buttons.evaluateAll(list=>list.map(b=>{
+        const {top,left,width,height,right}=b.getBoundingClientRect();
+        return {top,left,width,height,right,to:b.getAttribute('aria-controls'),icon:!!b.querySelector('svg path'),title:b.title};
+      }));
+      for(const b of positions){
+        assert.ok(b.icon && b.to===plot && b.title);
+        assert.equal(b.top,positions[0].top);
+        assert.ok(b.left>=0 && b.right<=width && b.width>=32 && b.height>=44);
+      }
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    const bounds=()=>page.locator('#graph').evaluate(svg=>JSON.parse(svg.dataset.bounds));
+    for (const [family,expression,count] of [['parabola','1,4x^2-6,8x+3,2',0],
+        ['hyperbola','-9/x',2],['polynomial','x^3+2x+1',3],['rational','2/x^2+2x+1',2]]) {
+      await page.goto(url.href+'#f='+encodeURIComponent(expression));
+      assert.ok(await page.isVisible('main[data-family="'+family+'"] #graph'));
+      await checkBar('#graph-tools','graph');
+      const fit=page.locator('#formula-entry #fit-points');
+      assert.ok(await fit.isVisible());
+      if (family==='parabola'){
+        const solve=await page.locator('#solve-own').boundingBox(), box=await fit.boundingBox();
+        assert.equal(box.y,solve.y);
+        assert.ok(box.x>solve.x+solve.width);
+      }
+      await page.click('#zoom-reset');
+      const base=await bounds();
+      await page.click('#zoom-in');
+      const close=await bounds();
+      assert.equal(close.xMax-close.xMin,(base.xMax-base.xMin)/2);
+      await page.click('#pan-right');
+      assert.ok((await bounds()).xMin>close.xMin);
+      await page.click('#pan-left');
+      await page.click('#pan-up');
+      assert.ok((await bounds()).yMin>close.yMin);
+      await page.click('#pan-down');
+      await page.click('#zoom-out');
+      assert.ok(Math.abs((await bounds()).yMax-base.yMax)<1e-8);
+      await fit.click();
+      assert.notDeepEqual(await bounds(),base);
+      assert.equal(await page.locator('#fit-markers circle').count(),count);
+      if(family==='hyperbola'){
+        await page.fill('#k','-4');
+        assert.equal(await page.locator('#fit-markers circle').count(),0);
+      } else if (family==='rational'){
+        const initial=await bounds();
+        await page.fill('#student-formula','2/x+5');
+        await fit.click();
+        assert.match(await page.innerText('#fit-status'),/Uzzīmēt/);
+        assert.deepEqual(await bounds(),initial);
+      }
+    }
+    await page.goto(url.href+'#taisnes');
+    await checkBar('#lines-tools','lines-graph');
+    await page.fill('#line-expression-0','y = 2x + 4');
+    const range=()=>page.locator('#lines-x').evaluate(el=>[+el.min,+el.max]);
+    const base=await range();
+    await page.click('#lines-zoom-in');
+    const close=await range();
+    assert.ok(close[1]-close[0]<base[1]-base[0]);
+    await page.click('#lines-pan-left');
+    assert.ok((await range())[0]<close[0]);
+    const shifted=await range();
+    await page.press('#lines-k','ArrowRight');
+    assert.deepEqual(await range(),shifted);
+    const edited=await page.inputValue('#line-expression-0');
+    await page.click('#lines-zoom-reset');
+    assert.deepEqual(await range(),base);
+    assert.equal(await page.inputValue('#line-expression-0'),edited);
+    for(const [scene,max] of [['run',9],['water',8],['rent',8]]){
+      await page.click('[data-scene="'+scene+'"]');
+      await checkBar('#lines-tools','lines-graph');
+      assert.deepEqual(await range(),[0,max]);
+      assert.ok(await page.isDisabled('#lines-zoom-out'));
+      await page.click('#lines-zoom-in');
+      await page.click('#lines-pan-right');
+      await page.click('#lines-pan-up');
+      const [minX,maxX]=await range();
+      assert.ok(minX>0 && maxX<=max);
+      await page.click('#lines-zoom-reset');
+      assert.deepEqual(await range(),[0,max]);
+    }
+    assert.deepEqual(errors,[]);
+  });
+}

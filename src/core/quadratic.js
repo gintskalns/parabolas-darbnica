@@ -32,13 +32,18 @@ function rationalRadical(D) {
   if (D.n === 0n) return D;
   const odd = Math.abs(D.e % 2);
   const n = D.n * (odd ? 10n : 1n);
+  const root = integerSquareRoot(n);
+  return root * root === n ? decimalNormalize(root, (D.e - odd) / 2) : null;
+}
+function integerSquareRoot(n) {
+  if (n === 0n) return n;
   let root = 1n << BigInt(Math.ceil(n.toString(2).length / 2));
   for (;;) {
     const next = (root + n / root) / 2n;
     if (next >= root) break;
     root = next;
   }
-  return root * root === n ? decimalNormalize(root, (D.e - odd) / 2) : null;
+  return root;
 }
 function exactQuotient(top, bottom) {
   const scale = top.e - bottom.e;
@@ -53,4 +58,67 @@ function rationalQuadraticRoots({coefficients:[a,b], sign}, radical) {
   const roots = [exactQuotient(decimalAdd(minusB,radical),divisor)];
   if (sign > 0) roots.push(exactQuotient(decimalAdd(minusB,decimalTimes(radical,-1n)),divisor));
   return roots;
+}
+
+// Called only for D > 0 and irrational √D. Remove the common decimal
+// factor first, then halve the formula for even B. The divisor is positive.
+function irrationalForm(coefficients) {
+  const scale = Math.min(...coefficients.map(c => c.e));
+  const terms = coefficients.map(c => c.n * decimalPower(c.e - scale));
+  const gcd = terms.reduce((g,n) => decimalGcd(g,n < 0n ? -n : n),0n);
+  const [a,b,c] = terms.map(n => n / (terms[0] < 0n ? -gcd : gcd));
+  return b % 2n === 0n
+    ? {center:-b/2n, radicand:b*b/4n - a*c, divisor:a, factor:decimalNormalize(gcd*2n,scale)}
+    : {center:-b, radicand:b*b - 4n*a*c, divisor:2n*a, factor:decimalNormalize(gcd,scale)};
+}
+
+// Round (center ± √radicand) / divisor directly to units of 10^-places.
+// The radical is never integral, so floor(-√n) = -floor(√n)-1.
+// Do the subtraction before division to avoid cancellation near zero.
+function irrationalUnits(form, places, rounding = true) {
+  const scale = 2n * decimalPower(places);
+  const root = integerSquareRoot(form.radicand * scale * scale);
+  const denominator = 2n * form.divisor;
+  return [-root - 1n, root].map(offset => {
+    const n = form.center * scale + offset;
+    if (!rounding) return (n < 0n ? n + 1n : n) / denominator;
+    const shifted = n + form.divisor;
+    return (shifted < 0n ? shifted - denominator + 1n : shifted) / denominator;
+  });
+}
+function irrationalPractice(coefficients, requested = 4) {
+  const form = irrationalForm(coefficients);
+  const choices = [];
+  for (let p = 2; p <= 16; p++) {
+    // Never let one answer meet both tolerances, even across a rounding boundary.
+    if (4n * form.radicand * decimalPower(2*p) > form.divisor**2n) choices.push(p);
+    if (p >= 6 && choices.length) break;
+  }
+  if (!choices.length) throw new RangeError('Saknes ir pārāk tuvas, lai tās atšķirtu ar 16 cipariem aiz komata.');
+  const places = choices.find(p => p >= requested) ?? choices.at(-1);
+  return {form,choices,places,units:irrationalUnits(form,places)};
+}
+
+// Compare the two exact endpoints x ± ½·10^-p against a radical, without
+// converting the submitted decimal or fraction to a binary floating point.
+function matchesIrrational(value, practice, index) {
+  const {form,places} = practice;
+  const n = value.n * decimalPower(Math.max(value.e,0));
+  const d = (value.denominator ?? 1n) * decimalPower(Math.max(-value.e,0));
+  const scale = 2n * decimalPower(places);
+  const center = (n * form.divisor - d * form.center) * scale * (index ? 1n : -1n);
+  const margin = d * form.divisor;
+  const squared = form.radicand * (scale*d)**2n;
+  const low = center - margin, high = center + margin;
+  return high > 0n && high*high > squared && (low <= 0n || low*low < squared);
+}
+function rootDecimal(units, places) {
+  const digits = String(units < 0n ? -units : units).padStart(places + 1,'0');
+  return (units < 0n ? '−' : '') + digits.slice(0,-places) + ',' + digits.slice(-places);
+}
+function exactIrrationalText({center,radicand,divisor}, index) {
+  const sign = index ? '+' : '−';
+  const numerator = (center ? String(center).replace('-','−') + ' ' + sign + ' ' : index ? '' : '−') + '√' + radicand;
+  if (divisor === 1n) return numerator;
+  return (center ? '(' + numerator + ')' : numerator) + '/' + divisor;
 }

@@ -52,3 +52,10 @@ test('Root entry preserves fractions, decimal commas, partial credit and the sol
   assert.throws(()=>core.readStudentEquation('2'.repeat(513)),/512/);
   assert.throws(()=>core.readStudentEquation('1'.repeat(161)+'x²=1'),/robež/);
 });
+
+test('Equation and personal practice check decimal approximations consistently',()=>{
+  const model=core.readStudentEquation('1,4x²−6,8x+3,2=0');
+  assert.equal(core.assessStudentEquation(model,'roots','0,5280;4,3292').status,'correct');
+  assert.equal(core.assessStudentEquation(model,'roots','4.3291;0.5280').status,'incorrect');
+  assert.equal(core.assessStudentEquation(model,'roots','0.528;0.528').status,'incorrect');
+});
