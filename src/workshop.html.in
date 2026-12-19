@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-bIraByW5fgfQfgD3SvMkp62KMmv/6GsuDmjWPalCTKQ='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-KLOEQjerdjcxJiQj6wgcU71K5X5CSQDZY1A8yAUjIMo='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -1183,9 +1183,9 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </figure>
 <!-- @include lessons/rational-life.html.in -->
 <div id="explorer-graph-notes" data-parabola>
-<p class="legend">Krāsainā līkne rāda y = ax² + bx + c. Saknes ir krustpunkti ar x asi; tās var atrasties arī ārpus attēla.</p>
+<p class="legend">Krāsainā līkne rāda y = ax² + bx + c. Saknes ir tās x vērtības, kurām y = 0. Atbilstošie punkti uz x ass var būt arī ārpus attēla.</p>
 <div id="intercept-legend" class="legend">
- <p><strong class="root-symbol">○ Saknes</strong> · <strong class="y-symbol">□ Y ass krustpunkts</strong></p>
+ <p><strong class="root-symbol">○ Krustpunkti ar x asi</strong> · <strong class="y-symbol">□ Krustpunkts ar y asi</strong></p>
  <p id="intercept-roots"></p>
  <p id="intercept-y"></p>
 </div>
@@ -1731,11 +1731,13 @@ function panView(axis,direction){
  viewport.pan={base:next,level:viewport.level,anchor:{x:next.xMin/2+next.xMax/2,y:next.yMin/2+next.yMax/2}};
  drawViewport();update();
 }
+// Lokalizējam tikai redzamo pierakstu. Skaitļu laukiem un aprēķiniem saglabājam oriģinālu.
+function mathText(text){return practiceDecimalCommas(text).replace(/-(?=\d)/g,'−');}
 let tickDigits=6;
 const tick=v=>{
  const n=Number(v.toPrecision(tickDigits));
  const label=(n!==v?'≈ ':'')+String(n===0?0:n).replace('-','−');
- return activeEquation ? practiceDecimalCommas(label) : label;
+ return mathText(label);
 };
 // Tick positions use plot coordinates so the subdivisions also work in translated and zoomed views.
 function drawGrid(target, left, top, width, height, xUnits, yUnits, xParts, yParts) {
@@ -1785,7 +1787,17 @@ function drawViewport(){
  }
  scales.append(svgElement('text',{x:580,y:396,'text-anchor':'end'},'x'));scales.append(svgElement('text',{x:320,y:7},'y'));
  for(const [id,attrs] of [['x-axis',{x1:50,x2:580,y1:V(0),y2:V(0),visibility:b.yMin<=0&&b.yMax>=0?'visible':'hidden'}],['y-axis',{x1:U(0),x2:U(0),y1:20,y2:350,visibility:b.xMin<=0&&b.xMax>=0?'visible':'hidden'}]])for(const [k,v] of Object.entries(attrs))document.getElementById(id).setAttribute(k,v);
- const range='x ∈ ['+tick(b.xMin)+'; '+tick(b.xMax)+'] · y ∈ ['+tick(b.yMin)+'; '+tick(b.yMax)+']';
+ // Skata robežām parasti pietiek ar simtdaļām. Pietuvinot saglabājam atšķirīgas robežas.
+ const extent=(lo,hi)=>{
+  const digits=Math.max(2,Math.ceil(-Math.log10(hi-lo))+1);
+  const label=v=>{
+   if(digits>8||Math.abs(v)>=1e9)return tick(v);
+   const rounded=Number(v.toFixed(digits));
+   return (rounded===v?'':'≈ ')+mathText(String(rounded));
+  };
+  return '['+label(lo)+'; '+label(hi)+']';
+ };
+ const range='x ∈ '+extent(b.xMin,b.xMax)+' · y ∈ '+extent(b.yMin,b.yMax);
  document.getElementById('viewport-range').textContent=range;document.getElementById('svg-desc').textContent='Horizontālā ass x, vertikālā ass y. '+range;
  const graph=document.getElementById('graph');graph.dataset.zoomLevel=String(viewport.level);graph.dataset.bounds=JSON.stringify(b);
  for(const [id,axis,direction] of panControls){
@@ -1931,31 +1943,22 @@ function polynomialText(coefficients,scientific=false,operand='x'){
  return terms.join('')||'0';
 }
 function renderCurrentFormula(coefficients,target=currentFormula,scientific=false){
- target.textContent='y = '+polynomialText(coefficients,scientific);
+ target.textContent='y = '+mathText(polynomialText(coefficients,scientific));
 }
 const kind=document.getElementById('function-kind'),disc=document.getElementById('discriminant'),roots=document.getElementById('roots'),error=document.getElementById('input-error'),curve=document.getElementById('curve');
 const vertex=document.getElementById('vertex'),axis=document.getElementById('symmetry-axis'),extremum=document.getElementById('global-extremum'),note=document.getElementById('extremum-note');
 const precision=document.getElementById('precision');
 // Noapaļojam tikai attēlojumu. Aprēķini un data-* vērtības saglabā pilnu precizitāti.
-function displayNumber(value){
- if(!Number.isFinite(value))return 'Nav galīga rezultāta';
- if(value===0)return '0';
- const digits=Number(precision.value),fixed=value.toFixed(digits);
- const scientific=Math.abs(value)>=1e9||Number(fixed)===0;
- const encoded=scientific?value.toExponential(digits):fixed;
- const trim=text=>text.includes('.')?text.replace(/0+$/,'').replace(/\.$/,''):text;
- let shown;
- if(scientific){const [mantissa,exponent]=encoded.split('e');shown=trim(mantissa)+' × 10^'+Number(exponent);}
- else shown=trim(encoded);
- return (Number(encoded)!==value?'≈ ':'')+shown;
-}
 // EXACT_DECIMAL_BEGIN
 // @include core/decimal.js
 // @include core/quadratic.js#decimal
-function decimalPoint(texts,xText){
+function decimalPointValue(texts,xText){
  const {coefficients}=decimalAnalysis(texts),x=parseDecimal(xText);
  if(x.n!==0n&&Number(xText)===0)throw new RangeError(DECIMAL_LIMIT);
- return decimalFinite(exactPolynomialValue(coefficients,x));
+ return exactPolynomialValue(coefficients,x);
+}
+function decimalPoint(texts,xText){
+ return decimalFinite(decimalPointValue(texts,xText));
 }
 // Salīdzinām normalizētos decimālos skaitļus, nevis valueAsNumber noapaļojumu.
 function decimalSame(a,b){return a.n===b.n&&a.e===b.e;}
@@ -1965,16 +1968,34 @@ function decimalSliderRelation(text,position){
  if(decimalAdd(value,{n:10n,e:0}).n<0n||decimalAdd(value,{n:-10n,e:0}).n>0n)return 'outside';
  return decimalSame(value,parseDecimal(position))?'exact':'approximate';
 }
-function decimalInputRounded(text,value){return !decimalSame(parseDecimal(text),parseDecimal(String(value)));}
 
 // EXACT_DECIMAL_END
+// Noapaļojam decimālos ciparus, nevis bināro tuvinājumu (piemēram, 2,55 → 2,6).
+// Atgriežam arī attēloto skaitli, lai pārbaudēm nebūtu jāparsē lokalizēts teksts.
+function roundedDecimal(value){
+ if(typeof value==='number'){
+  if(!Number.isFinite(value))return null;
+  value=parseDecimal(String(value));
+ }
+ const digits=Number(precision.value),order=decimalOrder(value);
+ function roundTo(exponent){
+  if(value.e>=exponent)return value;
+  const divisor=decimalPower(exponent-value.e);
+  const half=value.n<0n?-divisor/2n:divisor/2n;
+  return decimalNormalize((value.n+half)/divisor,exponent);
+ }
+ let decimal=roundTo(-digits),text;
+ // Saglabājam nenulles zīmi arī tad, ja parasts noapaļojums dotu nulli.
+ if(order>=9||(value.n!==0n&&decimal.n===0n)){
+  decimal=roundTo(order-digits);
+  const power=decimalOrder(decimal);
+  text=workedDecimal({n:decimal.n,e:decimal.e-power},false)+' × 10^'+power;
+ }else text=workedDecimal(decimal,false);
+ return {text:mathText(text),decimal};
+}
 function displayDecimal(value){
- const number=decimalNumber(value);
- if(Number.isFinite(number)&&(number!==0||value.n===0n))return displayNumber(number);
- const digits=(value.n<0n?-value.n:value.n).toString(),order=digits.length-1+value.e;
- const mantissa=Number(digits.slice(0,16))/10**(Math.min(16,digits.length)-1)*(value.n<0n?-1:1);
- const shown=mantissa.toFixed(Number(precision.value)).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');
- return (digits.length>16||Number(shown)!==mantissa?'≈ ':'')+shown+' × 10^'+order;
+ const shown=roundedDecimal(value);
+ return (decimalSame(value,shown.decimal)?'':'≈ ')+shown.text;
 }
 
 // Punkta ievade ir neatkarīga: nederīgs x nedzēš funkcijas rezultātus.
@@ -1986,10 +2007,9 @@ function syncPointXPreview(){
  let shown='';
  if(document.activeElement!==pointX&&pointX.value.length>12&&pointX.validity.valid&&Number.isFinite(pointX.valueAsNumber)){
   try{
-   const exact=parseDecimal(pointX.value),x=pointX.valueAsNumber;
+   const exact=parseDecimal(pointX.value);
    if(Number.isFinite(decimalFinite(exact))){
-    shown=displayNumber(x);
-    if(decimalInputRounded(pointX.value,x)&&!shown.startsWith('≈'))shown='≈ '+shown;
+    shown=displayDecimal(exact);
    }
   }catch{/* Unsupported or invalid input stays visible in the original field. */}
  }
@@ -2295,15 +2315,16 @@ function updatePoint(){
   pointStatus.textContent='Punkta aprēķinam ievadi derīgus koeficientus.';return;
  }
  // Punkta vērtību rēķinām no sākotnējām decimālajām virknēm, bez patvaļīgas nulles robežas.
- let y;
- try{y=decimalPoint(inputs.map(input=>input.value),pointX.value);}
+ let y,exactY;
+ try{exactY=decimalPointValue(inputs.map(input=>input.value),pointX.value);y=decimalFinite(exactY);}
  catch{pointStatus.textContent=DECIMAL_LIMIT;return;}
  if(!Number.isFinite(y)){pointStatus.textContent='Punkta aprēķins pārsniedz skaitliskās robežas. Izvēlies mazāku x vai koeficientus.';return;}
  pointCoordinates.dataset.x=String(x);pointCoordinates.dataset.y=String(y);
- pointY.textContent='y = f(x) = '+displayNumber(y);
- // Ja Number noapaļoja x, tekstā to atklājam: precīzais y joprojām nāk no ievades.
- const shownX=displayNumber(x),pointXText=decimalInputRounded(pointX.value,x)&&!shownX.startsWith('≈')?'≈ '+shownX:shownX;
- pointCoordinates.textContent='P('+pointXText+'; '+displayNumber(y)+')';
+ const exactX=parseDecimal(pointX.value);
+ const xResult=workedValue(exactX,candidate=>decimalSame(candidate,exactX));
+ const yResult=workedValue(exactY,candidate=>decimalSame(candidate,exactY));
+ pointY.textContent='y = f(x)'+yResult.suffix;
+ pointCoordinates.textContent=pointNotation('P',xResult,yResult);
  if(!inside(x,y)){pointStatus.textContent='Punkts atrodas ārpus redzamā grafika loga.';return;}
  // Robežpunkta centrs paliek precīzs; apmali apgriež esošais plot-clip.
  for(const element of [pointMarker,pointHit]){
@@ -2319,10 +2340,17 @@ function clearVertexOverlays(){
  for(const name of ['x1','x2','y1','y2','data-x'])symmetryLine.removeAttribute(name);
  symmetryLegend.textContent='Simetrijas ass: ievadi derīgus koeficientus.';
 }
-function updateVertexOverlays(xv,yv){
+function pointNotation(name,x,y){
+ if(x.text===undefined||y.text===undefined)return name+' — koordinātas pārsniedz skaitliskās robežas.';
+ return name+(x.exact&&y.exact?'':' ≈ ')+'('+x.text+'; '+y.text+')';
+}
+function vertexAbscissa(xv,[a,b]){
+ return workedRatio(xv,decimalTimes(b,-1n),decimalTimes(a,2n));
+}
+function updateVertexOverlays(xv,yv,xResult){
  // Saņemam tos pašus nenoapaļotos skaitļus, ko izmanto teksta rezultāti.
  if(!Number.isFinite(xv)){symmetryLegend.textContent='Simetrijas ass: nav galīgas x vērtības.';return;}
- symmetryLegend.textContent='Simetrijas ass x = '+displayNumber(xv)+' — pārtraukta līnija.';
+ symmetryLegend.textContent='Simetrijas ass x'+xResult.suffix+' — pārtraukta līnija.';
  const bv=bounds();
  if(xv<bv.xMin||xv>bv.xMax)return;
  const u=U(xv);
@@ -2345,18 +2373,27 @@ function updateExtrema(a,b,c,analysis){
   vertex.textContent='Nav piemērojams';axis.textContent='Nav piemērojams';symmetryLegend.textContent='Simetrijas ass: nav piemērojama.';
   note.textContent='Šī nav kvadrātfunkcija; tai nav parabolas virsotnes vai simetrijas ass. ';
   if(b!==0){extremum.dataset.kind='none';extremum.textContent='Nav globāla minimuma vai maksimuma uz ℝ.';note.textContent+='Nekonstanta lineāra funkcija uz visas ℝ nav ierobežota ne no augšas, ne no apakšas.';}
-  else{extremum.dataset.kind='constant';extremum.dataset.value=String(c);extremum.textContent='Minimums = maksimums = '+displayNumber(c)+' pie katra x ∈ ℝ.';note.textContent+='Konstantas funkcijas vērtība visā reālajā definīcijas kopā ir '+displayNumber(c)+'.';}
+  else{
+   const result=workedValue(analysis.coefficients[2],candidate=>decimalSame(candidate,analysis.coefficients[2]));
+   extremum.dataset.kind='constant';extremum.dataset.value=String(c);
+   extremum.textContent='Minimums = maksimums'+result.suffix+' pie katra x ∈ ℝ.';
+   note.textContent+='Konstantas funkcijas vērtība ir vienāda visiem x ∈ ℝ.';
+  }
   return;
  }
  // Ekstrēmu aprēķina no koeficientiem visā ℝ, neatkarīgi no grafika loga.
  const [xv,yv]=decimalVertex(analysis);
- updateVertexOverlays(xv,yv);
+ const xResult=vertexAbscissa(xv,analysis.coefficients);
+ const yResult=workedRatio(yv,decimalTimes(analysis.D,-1n),decimalTimes(analysis.coefficients[0],4n));
+ updateVertexOverlays(xv,yv,xResult);
  if(Number.isFinite(xv)){vertex.dataset.x=String(xv);axis.dataset.x=String(xv);}
  if(Number.isFinite(yv))vertex.dataset.y=String(yv);
- vertex.textContent='V('+displayNumber(xv)+'; '+displayNumber(yv)+')';axis.textContent='x = '+displayNumber(xv);
+ vertex.textContent=pointNotation('V',xResult,yResult);axis.textContent='x'+xResult.suffix;
  extremum.dataset.kind=a>0?'minimum':'maximum';
  if(Number.isFinite(yv))extremum.dataset.value=String(yv);
- extremum.textContent='Globālais '+(a>0?'minimums':'maksimums')+': '+displayNumber(yv)+' pie x = '+displayNumber(xv)+'.';
+ extremum.textContent='Globālais '+(a>0?'minimums':'maksimums')+
+  (yResult.text===undefined||xResult.text===undefined?' pārsniedz skaitliskās robežas.':
+   yResult.suffix+' pie x'+xResult.suffix+'.');
  note.textContent='Ekstrēms attiecas uz visiem x ∈ ℝ, ne tikai uz redzamo grafika logu.';
  if(!Number.isFinite(xv)||!Number.isFinite(yv)){numericWarning();note.textContent+=' Šiem koeficientiem virsotnes aprēķins pārsniedz skaitlisko precizitāti; izvēlies mazākas koeficientu absolūtās vērtības.';}
  else {
@@ -2367,7 +2404,19 @@ function updateExtrema(a,b,c,analysis){
  }
  return [xv,yv];
 }
-function showRoots(values){roots.replaceChildren();if(values.some(value=>!Number.isFinite(value))){roots.textContent='Sakņu aprēķins pārsniedz skaitliskās robežas.';numericWarning();return;}values.sort((x,y)=>x-y).forEach(value=>{const span=document.createElement('span');span.className='root-value';span.dataset.value=String(value);span.textContent=displayNumber(value);roots.append(span);});}
+function showRoots(analysis,values){
+ roots.replaceChildren();
+ if(values.some(value=>!Number.isFinite(value))){
+  roots.textContent='Sakņu aprēķins pārsniedz skaitliskās robežas.';numericWarning();return;
+ }
+ for(const {x,label,result} of rootResults(analysis,values)){
+  const span=document.createElement('span');
+  span.className='root-value';span.dataset.value=String(x);
+  span.textContent=label+result.suffix;
+  if(roots.childElementCount)roots.append(' ');
+  roots.append(span);
+ }
+}
 
 // Skaitļa lauks ir vienīgais koeficienta avots; īkšķa sinhronizācija to nemaina.
 const coefficientIds=['a','b','c'];
@@ -2388,14 +2437,14 @@ function syncCoefficientSliders(){
    let relation;
    try{relation=decimalSliderRelation(input.value,slider.value);}
    catch{relation='unsupported';}
-   if(relation==='outside')state='Ievadītais '+input.value+' ir ārpus slīdņa diapazona; aprēķinos izmanto ievadīto skaitli.';
+   if(relation==='outside')state='Ievadītais '+mathText(input.value)+' ir ārpus slīdņa diapazona; aprēķinos izmanto ievadīto skaitli.';
    else if(relation==='unsupported')state='Slīdnis neatspoguļo ievadīto koeficientu skaitlisko robežu dēļ.';
-   else if(relation==='approximate')state='Slīdnis rāda aptuveni. Precīzi '+id+' = '+practiceDecimalCommas(input.value).replace('-','−')+'.';
+   else if(relation==='approximate')state='Slīdnis rāda aptuveni. Precīzi '+id+' = '+mathText(input.value)+'.';
    else state='';
   }
   hint.textContent=state;
   hint.hidden=!state;
-  slider.setAttribute('aria-valuetext','Slīdņa pozīcija '+slider.value+'.'+(state?' '+state:''));
+  slider.setAttribute('aria-valuetext','Slīdņa pozīcija '+mathText(slider.value)+'.'+(state?' '+state:''));
  }
 }
 for(const id of coefficientIds){
@@ -2588,13 +2637,8 @@ function workedDecimal(value,scientific=true){
  return (value.n<0n?'−':'')+magnitude;
 }
 function workedOperand(value){
- const shown=workedDecimal(value);
+ const shown=mathText(workedDecimal(value));
  return value.n<0n?'('+shown+')':shown;
-}
-function roundedDecimal(value){
- if(!Number.isFinite(value))return null;
- const number=displayNumber(value).replace(/^≈ /,'');
- return {text:number.replaceAll('-','−'),decimal:parseDecimal(number.replace(' × 10^','e'))};
 }
 function workedValue(value,isExact){
  const rounded=roundedDecimal(value);
@@ -2615,24 +2659,41 @@ function workedRootBranch(value,{coefficients:[a,b],D},plus){
   return (plus?radical.n>0n:radical.n<0n)&&decimalSame(decimalMultiply(radical,radical),D);
  });
 }
+// Formulas zari ir [+, −]. Dalot ar negatīvu 2a, mazāko sakni dod + zars.
+function rootOrder(a){return a.n>0n?[1,0]:[0,1];}
+function rootResults(analysis,values){
+ const [a,b,c]=analysis.coefficients;
+ if(!values.length)return [];
+ if(values.length===1){
+  const [x]=values;
+  const result=a.n===0n?workedRatio(x,decimalTimes(c,-1n),b):
+   workedRatio(x,decimalTimes(b,-1n),decimalTimes(a,2n));
+  return [{x,label:'x',result}];
+ }
+ const branches=rootBranches(values,b);
+ return rootOrder(a).map((branch,i)=>{
+  const x=branches[branch];
+  return {x,label:['x₁','x₂'][i],operation:branch===0?'+':'−',
+   result:workedRootBranch(x,analysis,branch===0)};
+ });
+}
 function discriminantSteps(analysis) {
  const [A,B,C]=analysis.coefficients.map(workedOperand);
- return 'D = b² − 4ac\nD = '+B+'² − 4 · '+A+' · '+C+' = '+workedDecimal(analysis.D);
+ return 'D = b² − 4ac\nD = '+B+'² − 4 · '+A+' · '+C+' = '+mathText(workedDecimal(analysis.D));
 }
 function quadraticRootSteps(analysis, rootValues) {
  const {coefficients:[a,b],D,sign}=analysis;
  const [A,B]=analysis.coefficients.map(workedOperand);
  const minusB=decimalTimes(b,-1n),twiceA=decimalTimes(a,2n);
  const d=workedOperand(D);
- if(sign<0)return 'x = (−b ± √D)/(2a), ja D ≥ 0.\nD = '+workedDecimal(D)+' < 0. Reālu sakņu nav.';
+ if(sign<0)return 'x = (−b ± √D)/(2a), ja D ≥ 0.\nD = '+mathText(workedDecimal(D))+' < 0. Reālu sakņu nav.';
  else if(sign===0){
   const result=workedRatio(rootValues[0],minusB,twiceA);
   return 'x = −b/(2a) (divkārša sakne)\nx = −'+B+'/(2 · '+A+')'+result.suffix;
  }else{
-  const [plus,minus]=rootBranches(rootValues,b);
-  const branch=(value,direction)=>'(−'+B+' '+direction+' √('+d+'))/(2 · '+A+')'+
-   workedRootBranch(value,analysis,direction==='+').suffix;
-  return 'x = (−b ± √D)/(2a)\nx₊ = '+branch(plus,'+')+'\nx₋ = '+branch(minus,'−');
+  const lines=rootResults(analysis,rootValues).map(({label,operation,result})=>
+   label+' = (−'+B+' '+operation+' √('+d+'))/(2 · '+A+')'+result.suffix);
+  return 'x = (−b ± √D)/(2a)\n'+lines.join('\n');
  }
 }
 function renderWorkedSteps(analysis,rootValues,vertexValues,message=''){
@@ -2649,7 +2710,7 @@ function renderWorkedSteps(analysis,rootValues,vertexValues,message=''){
  if(a.n===0n){
   workedDiscriminant.textContent='D = b² − 4ac\nPie a = 0 kvadrātformulas nav piemērojamas: vienādojumā nav x² locekļa.';
   workedVertex.textContent='Pie a = 0 grafiks nav parabola, tāpēc parabolas virsotnes nav.';
-  const constant=workedDecimal(c)+' = 0';
+  const constant=mathText(workedDecimal(c))+' = 0';
   if(b.n===0n){
    workedRoots.textContent='bx + c = 0\n'+constant+'\n'+
     (c.n===0n?'Visi reālie skaitļi ir saknes.':'Reālu sakņu nav.');
@@ -2702,35 +2763,23 @@ function renderIntercepts(analysis,rootValues,message=''){
   interceptRoots.textContent=message;interceptY.textContent='';
   return;
  }
- const {coefficients:[a,b,c],sign}=analysis;
+ const [a,b,c]=analysis.coefficients;
  const y=decimalNumber(c),yVisible=updateInterceptMarker(yInterceptMarker,0,y,view);
- const yText=workedValue(y,candidate=>decimalSame(candidate,c));
+ const yText=workedValue(c,candidate=>decimalSame(candidate,c));
  const outside=visible=>visible?'':' — ārpus skata';
  interceptY.textContent='Y '+(yText.exact?'=':'≈')+' (0; '+yText.text+')'+outside(yVisible);
 
- let points;
- if(a.n!==0n&&sign>0){
-  const [plus,minus]=rootBranches(rootValues,b);
-  points=[
-   {x:plus,label:'Sakne x₊',result:workedRootBranch(plus,analysis,true)},
-   {x:minus,label:'Sakne x₋',result:workedRootBranch(minus,analysis,false)}
-  ];
-  // Keep the same left-to-right order as the existing root list.
-  points.sort((p,q)=>(Number.isFinite(p.x)?p.x:Infinity)-(Number.isFinite(q.x)?q.x:Infinity));
- }else if(rootValues.length){
-  const [x]=rootValues,linear=a.n===0n;
-  const result=linear?workedRatio(x,decimalTimes(c,-1n),b):
-   workedRatio(x,decimalTimes(b,-1n),decimalTimes(a,2n));
-  points=[{x,label:linear?'Lineārā sakne':'Divkārša sakne',result}];
- }else points=[];
-
+ const points=rootResults(analysis,rootValues);
  const visible=rootMarkers.map((marker,i)=>updateInterceptMarker(marker,points[i]?.x,0,view));
  if(!points.length){
-  interceptRoots.textContent=a.n===0n&&b.n===0n&&c.n===0n?'Visi reālie x ir saknes.':'Reālu sakņu nav.';
+  interceptRoots.textContent=a.n===0n&&b.n===0n&&c.n===0n?'Grafiks sakrīt ar x asi.':'Grafikam nav kopīgu punktu ar x asi.';
   return;
  }
- const lines=points.map(({label,result},i)=>result.text===undefined?label+result.suffix:
-  label+(result.exact?' = ':' ≈ ')+'('+result.text+'; 0)'+outside(visible[i]));
+ const lines=points.map(({result},i)=>{
+  const name=points.length===2?['X₁','X₂'][i]:a.n===0n?'X':'Pieskaršanās punkts X';
+  return name+(result.text===undefined?result.suffix:
+   (result.exact?' = ':' ≈ ')+'('+result.text+'; 0)'+outside(visible[i]));
+ });
  if(visible.every(Boolean)&&Math.abs(U(points[0].x)-U(points[1].x))<rootMarkerDiameter)
   lines.push('Abu sakņu apļi grafikā pārklājas.');
  interceptRoots.textContent=lines.join('\n');
@@ -2759,7 +2808,8 @@ function appendFormNumber(fragment,operator,number,target,suffix=''){
  probe.textContent=unit+suffix;
  const suffixFits=probe.getBoundingClientRect().width<=width;
  probe.remove();
- if(oversized){
+ // Vienīgais cipars nedrīkst vienlaikus nonākt gan sākumā, gan pirms sufiksa.
+ if(oversized&&number.length>1){
   const box=document.createElement('span'),head=document.createElement('span');
   box.className='form-number form-number-wide';
   head.className='form-number-head';head.textContent=operator+number[0];
@@ -2782,9 +2832,10 @@ function appendFormNumber(fragment,operator,number,target,suffix=''){
 }
 
 // Preserve original text, adding only spans and optional operation boundaries.
-function wrapFormExpression(target){
- const text=target.textContent;
- const tokens=text.match(/(?:[−-]?\d+(?:\.\d+)?(?: × 10\^[−+-]?\d+)?)|[\s\S]/g)||[];
+const formSources=new WeakMap();
+function wrapFormExpression(target,text){
+ formSources.set(target,text);
+ const tokens=text.match(/(?:[−-]?\d+(?:[.,]\d+)?(?: × 10\^[−+-]?\d+)?)|[\s\S]/g)||[];
  const fragment=document.createDocumentFragment();
  const numericToken=/^[−-]?\d/;
  // A closing parenthesis or variable belongs with the end of its number.
@@ -2823,11 +2874,14 @@ function wrapFormExpression(target){
  target.replaceChildren(fragment);
 }
 // Resize events re-evaluate the CSS width directly, without scheduling a frame.
-window.addEventListener('resize',()=>[generalForm,factoredForm,vertexForm].forEach(wrapFormExpression));
+window.addEventListener('resize',()=>{
+ for(const target of [generalForm,factoredForm,vertexForm]){
+  if(formSources.has(target))wrapFormExpression(target,formSources.get(target));
+ }
+});
 
 function setForm(target,note,expression,message=''){
- target.textContent=expression;
- wrapFormExpression(target);
+ wrapFormExpression(target,expression);
  note.textContent=message || approximateFormNote;
  note.classList.toggle('reserve-text',!message);
 }
@@ -2838,7 +2892,7 @@ function formShift({decimal,text}){
 function formLeading(a){
  if(decimalSame(a,{n:1n,e:0}))return '';
  if(decimalSame(a,{n:-1n,e:0}))return '−';
- const number=workedDecimal(a);
+ const number=mathText(workedDecimal(a));
  return number+(number.includes(' × ')?' · ':'');
 }
 function exactForm(coefficients,expanded){
@@ -2849,14 +2903,14 @@ function renderForms(analysis,rootValues,vertexValues,message=''){
  formsStatus.hidden=!message;
  formsResults.hidden=!!message;
  if(!analysis){
-  generalForm.textContent='';
+  wrapFormExpression(generalForm,'');
   setForm(factoredForm,factoredNote,'');
   setForm(vertexForm,vertexNote,'');
   return;
  }
  const {coefficients,sign}=analysis,[a]=coefficients;
  renderCurrentFormula(coefficients,generalForm,true);
- wrapFormExpression(generalForm);
+ wrapFormExpression(generalForm,generalForm.textContent);
  if(a.n===0n){
   const unavailable='Pie a = 0 kvadrātfunkcijas forma nav piemērojama.';
   setForm(factoredForm,factoredNote,unavailable);
@@ -3258,8 +3312,8 @@ function drawBucketGraph(coefficient) {
 }
 
 function cartNumber(value) {
- const text = typeof value === 'number' ? displayNumber(value) : displayDecimal(value);
- return practiceDecimalCommas(text.replaceAll('-', '−'));
+ if(typeof value==='number'&&!Number.isFinite(value))return 'Nav galīga rezultāta';
+ return displayDecimal(typeof value==='number'?parseDecimal(String(value)):value);
 }
 function cartOperand(value) {
  const text = practiceDecimalCommas(workedDecimal(value));
@@ -3361,11 +3415,7 @@ function cartZeroVisits(analysis) {
   // Scale before taking the square root, just as in decimalRoots.
   const exponent = Math.floor(decimalOrder(D)/2);
   const sqrt = radical || decimalMultiply(parseDecimal(String(Math.sqrt(decimalNumber({n:D.n,e:D.e-2*exponent})))),{n:1n,e:exponent});
-  const shown = displayDecimal(sqrt).replace(/^≈ /,'');
-  const sqrtText = practiceDecimalCommas(shown.replaceAll('-','−'));
-  // Compare the digits the student sees with the exact square root, including scientific notation.
-  const [mantissa, exponentText = '0'] = shown.split(' × 10^');
-  const displayedRadical = decimalMultiply(parseDecimal(mantissa), {n:1n,e:Number(exponentText)});
+  const {text:sqrtText,decimal:displayedRadical}=roundedDecimal(sqrt);
   const relation = radical && decimalSame(radical, displayedRadical) ? ' = ' : ' ≈ ';
   const twiceA = cartOperand(decimalTimes(a,2n));
   sentences.push(calculation+'. √D'+relation+sqrtText+
@@ -4110,7 +4160,7 @@ function update({animationFrame=false}={}){
  // Precīzo D klasificējam pirms pārvēršanas par peldošā komata skaitli.
  if(a===0){
   disc.textContent='Nav piemērojams';
-  if(b!==0){kind.textContent='Lineāra funkcija';roots.dataset.count='1';showRoots(rootValues);}
+  if(b!==0){kind.textContent='Lineāra funkcija';roots.dataset.count='1';showRoots(analysis,rootValues);}
   else if(c===0){kind.textContent='Identiski nulle';roots.dataset.count='all';roots.textContent='Visi reālie skaitļi ir saknes.';}
   else{kind.textContent='Konstanta funkcija';roots.dataset.count='0';roots.textContent='Reālu sakņu nav.';}
  }else{
@@ -4118,7 +4168,7 @@ function update({animationFrame=false}={}){
   disc.dataset.value=decimalRaw(analysis.D);disc.dataset.exact=analysis.D.n.toString()+'e'+analysis.D.e;disc.dataset.sign=String(analysis.sign);
   roots.dataset.count=analysis.sign<0?'0':analysis.sign===0?'1':'2';
   if(analysis.sign<0)roots.textContent='Reālu sakņu nav.';
-  else showRoots([...rootValues]);
+  else showRoots(analysis,rootValues);
  }
  const graphKind=a!==0?'Parabola':kind.textContent;
  currentFormula.textContent=graphKind+' · y = '+expression;
@@ -4937,7 +4987,7 @@ function exactRootText(root) {
 }
 function writePracticeRootFractions(exercise, roots) {
   const [a, b] = exercise.coefficients;
-  const [plus, minus] = rootBranches(roots, b);
+  const branches = rootBranches(roots, b);
   const template = document.getElementById('practice-root-fraction');
   // Katrā rindā zem saknes svītras ir tikai diskriminants.
   function row(label, operation, result = '') {
@@ -4960,8 +5010,7 @@ function writePracticeRootFractions(exercise, roots) {
   }
   practiceRoots.replaceChildren(
     row('x', '±'),
-    row('x₊', '+', suffix(0,plus)),
-    row('x₋', '−', suffix(1,minus))
+    ...rootOrder(a).map((branch,i)=>row(['x₁','x₂'][i],branch===0?'+':'−',suffix(branch,branches[branch])))
   );
 }
 
@@ -5352,7 +5401,9 @@ function syncPracticeSolution() {
   if (exercise.irrational) {
     key.textContent = irrationalKey(exercise.irrational);
   } else if (exercise.exactRoots?.length) {
-    key.textContent = exercise.exactRoots.map((root,i) => (roots.length === 1 ? 'x' : ['x₊','x₋'][i]) + ' = ' + exactRootText(root)).join(', ') + '.';
+    const order = roots.length===1 ? [0] : rootOrder(exercise.coefficients[0]);
+    key.textContent = order.map((branch,i) => (roots.length===1 ? 'x' : ['x₁','x₂'][i]) +
+      ' = ' + exactRootText(exercise.exactRoots[branch])).join(', ') + '.';
   } else if (!roots.length) key.textContent='Reālu sakņu nav.';
   else if (roots.length===1) key.textContent='Divkārša sakne: x = '+workedDecimal(parseDecimal(String(roots[0])))+'.';
   else key.textContent=[...roots].sort((a,b)=>a-b).map((root,i)=>(i===0?'x₁ = ':'x₂ = ')+workedDecimal(parseDecimal(String(root)))).join(', ')+'.';

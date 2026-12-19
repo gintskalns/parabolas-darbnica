@@ -519,24 +519,24 @@ function checkAnimatedExplanation(coefficient,fixedB,frames) {
       const frame = at(value);
       assert.equal(frame.kind,'Kvadrātfunkcija');
       assert.match(frame.vertex,/xᵥ = −b/);
-      if (value<0 || fixedB===1) assert.match(frame.roots,/x₊ =/);
+      if (value<0 || fixedB===1) assert.match(frame.roots,/x₁ = .*\nx₂ = /);
       else assert.match(frame.roots,/Reālu sakņu nav/);
     }
     const zero = at(0);
     assert.equal(zero.formula,fixedB===0?'y = 2':'y = x + 2');
     assert.equal(zero.caption,zero.kind+' · '+zero.formula);
-    assert.deepEqual(zero.rootValues,fixedB===0?[]:[-2]);
+    assert.deepEqual(zero.rootValues,fixedB===0?[]:['x = −2']);
     assert.equal(zero.kind,fixedB===0?'Konstanta funkcija':'Lineāra funkcija');
     assert.match(zero.roots,fixedB===0?/2 = 0\nReālu sakņu nav/:/x = −2\/1 = −2/);
     assert.match(zero.vertex,/grafiks nav parabola/);
   } else {
     assert.deepEqual(at(-0.8).rootValues,[]);
-    assert.deepEqual(at(0).rootValues,[0]);
-    assert.deepEqual(at(0.8).rootValues,[-1,1]);
+    assert.deepEqual(at(0).rootValues,['x = 0']);
+    assert.deepEqual(at(0.8).rootValues,['x₁ = −1','x₂ = 1']);
     assert.match(at(-0.8).roots,/Reālu sakņu nav/);
     assert.match(at(0).roots,/divkārša sakne[\s\S]* = 0$/);
     const two = at(0.8);
-    assert.match(two.roots,/x₊ = .* = −1\nx₋ = .* = 1$/);
+    assert.match(two.roots,/x₁ = .* \+ √.* = −1\nx₂ = .* − √.* = 1$/);
   }
 }
 
@@ -592,7 +592,7 @@ for (const width of [375,1200]) for (const largeText of [false,true]) for (const
             frame.kind = document.querySelector('#function-kind').innerText;
             frame.caption = document.querySelector('#current-formula').innerText;
             frame.rootValues = Array.from(document.querySelectorAll('#roots .root-value'),
-              root => Number(root.innerText.replace('−','-').replace(',','.')));
+              root => root.innerText);
             frame.formula = document.querySelector('#form-general').innerText;
             frame.roots = document.querySelector('#worked-roots').innerText;
             frame.vertex = document.querySelector('#worked-vertex').innerText;
@@ -890,4 +890,148 @@ test('Root finder | a wrapped hint at a = 0 keeps the rest of the page still',as
   await page.fill('#a','10');
   assert.ok(await page.isVisible('#finder-fixed span:first-child'));
   assert.ok(Math.abs((await top())-before)<=1);
+});
+
+async function openNotation(t,formula) {
+  const page = await (await workshopBrowser()).newPage({viewport:{width:390,height:844}});
+  t.after(()=>page.close());
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  t.after(()=>assert.deepEqual(errors,[]));
+  const url = new URL(process.env.WORKSHOP_URL || pathToFileURL(path.resolve(__dirname,'..','index.html')));
+  url.searchParams.set('analytics','off');
+  url.hash = 'f='+encodeURIComponent(formula);
+  await page.goto(url.href);
+  await page.locator('#form-general').waitFor({state:'visible'});
+  return page;
+}
+
+test('Parabola K1–K3 | preserve digits and exact coefficients across precision, reflow and hidden forms',async t=>{
+  const page = await openNotation(t,'x^2+4,7x+2,5');
+  const text = id=>page.textContent('#'+id);
+  const forms = ()=>Promise.all(['form-general','form-factored','form-vertex'].map(text));
+  const geometry = ()=>page.evaluate(()=>['#curve','#graph','#vertex','#discriminant','#roots .root-value'].map(selector=>{
+    const el = document.querySelector(selector);
+    return [el.getAttribute('d'),{...el.dataset}];
+  }));
+  const initial = await geometry();
+  assert.equal(await text('discriminant'),'12,09');
+  assert.equal(await text('vertex'),'V(−2,35; −3,0225)');
+  assert.equal(await text('roots'),'x₁ ≈ −4,0885 x₂ ≈ −0,6115');
+  assert.match(await page.innerText('#root-readout'),/x₁ = \(−47 − √1209\)\/20 ≈ −4,0885\nx₂ = \(−47 \+ √1209\)\/20 ≈ −0,6115/);
+  assert.match(await text('grid-help'),/0,2\./);
+  assert.match(await text('viewport-range'),/y ∈ \[≈ −6,23; ≈ 6,23\]/);
+  for(let p=0;p<=8;p++) {
+    await page.selectOption('#precision',String(p));
+    const expected = await forms();
+    assert.equal(expected[0],'y = x² + 4,7x + 2,5');
+    assert.deepEqual(await geometry(),initial);
+    if(!p) {
+      assert.deepEqual(expected.slice(1),['y ≈ (x + 4)(x + 1)','y ≈ (x + 2)² − 3']);
+      assert.equal(await text('vertex'),'V ≈ (−2; −3)');
+      assert.equal(await text('symmetry-axis'),'x ≈ −2');
+      assert.match(await text('global-extremum'),/≈ −3 pie x ≈ −2\./);
+      assert.equal(await text('point-y'),'y = f(x) ≈ 3');
+      assert.equal(await text('point-coordinates'),'P ≈ (0; 3)');
+      assert.equal(await text('intercept-y'),'Y ≈ (0; 3)');
+      await page.screenshot({fullPage:true});
+      assert.deepEqual(await forms(),expected);
+    }
+    const shown = await page.locator('.form-expression,#symmetry-legend,#global-extremum,#point-y,#point-coordinates,#discriminant,#roots,#root-readout,#intercept-legend,#worked-results,#vertex').allTextContents();
+    assert.doesNotMatch(shown.join('\n'),/=\s*≈|≈\s*=|\d\.\d|-\d|x[₊₋]/);
+    // Force the oversized branch even with a narrow font. Check intermediate and restored text.
+    const reflow = await page.evaluate(()=>{
+      const box = document.querySelector('.function-forms');
+      return ['30px','30px','','30px',''].map(width=>{
+        box.style.width=width;
+        window.dispatchEvent(new Event('resize'));
+        return ['general','factored','vertex'].map(id=>document.getElementById('form-'+id).textContent);
+      });
+    });
+    for(const result of reflow)assert.deepEqual(result,expected);
+    for(const [width,height] of [[320,640],[844,390],[390,844]]){
+      await page.setViewportSize({width,height});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      assert.deepEqual(await forms(),expected);
+    }
+  }
+  await page.selectOption('#precision','0');
+  const before = await forms();
+  await page.click('#show-practice');
+  await page.setViewportSize({width:375,height:720});
+  await page.click('#show-explorer');
+  assert.deepEqual(await forms(),before);
+});
+
+test('Parabola D5 | increasing scalar roots, corresponding points and correct branches for either sign of a',async t=>{
+  const page = await openNotation(t,'x²−3x+2');
+  const text = id=>page.textContent('#'+id);
+  async function set(a,b,c) {
+    await page.evaluate(values=>{
+      const fields=['a','b','c'].map(id=>document.getElementById(id));
+      fields.forEach((field,i)=>field.value=values[i]);
+      fields[2].dispatchEvent(new Event('input',{bubbles:true}));
+    },[a,b,c]);
+  }
+  for(const a of [1,-1]){
+    await set(a,-3*a,2*a);
+    assert.ok(await page.isVisible('#roots'));
+    assert.equal(await text('roots'),'x₁ = 1 x₂ = 2');
+    assert.match(await page.innerText('#root-readout'),/x₁ = 1\nx₂ = 2/);
+    assert.equal(await text('intercept-roots'),'X₁ = (1; 0)\nX₂ = (2; 0)');
+    const [,first,second] = (await text('worked-roots')).split('\n');
+    assert.match(first,/^x₁ = .* = 1$/);
+    assert.match(second,/^x₂ = .* = 2$/);
+    assert.ok(first.includes(a>0?' − √':' + √'));
+    assert.ok(second.includes(a>0?' + √':' − √'));
+  }
+  await page.uncheck('#show-root-kinds');
+  assert.ok(await page.isVisible('#roots'));
+  assert.ok(await page.isHidden('#root-readout'));
+  await page.check('#show-root-kinds');
+  await set(1,-4,4);
+  assert.equal(await text('roots'),'x = 2');
+  assert.equal(await text('intercept-roots'),'Pieskaršanās punkts X = (2; 0)');
+  await set(1,0,1);
+  assert.equal(await text('roots'),'Reālu sakņu nav.');
+  assert.equal(await text('intercept-roots'),'Grafikam nav kopīgu punktu ar x asi.');
+  await set(0,2,-4);
+  assert.equal(await text('roots'),'x = 2');
+  assert.equal(await text('intercept-roots'),'X = (2; 0)');
+  await set(0,0,0);
+  assert.equal(await text('intercept-roots'),'Grafiks sakrīt ar x asi.');
+  await page.selectOption('#precision','1');
+  await set(0,0,-2.55);
+  assert.equal(await text('point-y'),'y = f(x) ≈ −2,6');
+  assert.match(await text('global-extremum'),/maksimums ≈ −2,6/);
+  await page.selectOption('#precision','0');
+  await set(1,-2,0.99);
+  assert.equal(await text('roots'),'x₁ ≈ 1 x₂ ≈ 1');
+  assert.match(await text('form-factored-note'),/Divas dažādas saknes/);
+  await set(1,0,-0.05);
+  for(const id of ['roots','root-readout','worked-roots']){
+    assert.match(await text(id),/≈ −2 × 10\^−1[\s\S]*≈ 2 × 10\^−1/);
+  }
+  await set(1,0,'');
+  assert.ok(await page.isHidden('#root-readout'));
+  assert.equal(await page.locator('#roots .root-value').count(),0);
+  await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
+  assert.equal(await text('form-general'),'');
+});
+
+test('Parabola D5 | solving a chosen formula keeps the same labels and signs',async t=>{
+  for(const a of [1,-1]){
+    const page = await openNotation(t,a>0?'x^2-3x+2':'-x^2+3x-2');
+    await page.click('#solve-own');
+    assert.equal(await page.textContent('#practice-key'),'');
+    page.once('dialog',dialog=>dialog.accept());
+    await page.click('#practice-solution > summary');
+    await page.waitForSelector('#practice-marks circle');
+    assert.equal(await page.innerText('#practice-key'),'x₁ = 1, x₂ = 2.');
+    const lines = await page.locator('#practice-roots .practice-root-line').evaluateAll(rows=>rows.map(row=>[
+      row.querySelector('[data-root-label]').textContent,
+      row.querySelector('[data-operation]').textContent,row.lastChild.textContent.trim()
+    ]));
+    assert.deepEqual(lines.slice(1),[['x₁',a>0?'−':'+','= 1'],['x₂',a>0?'+':'−','= 2']]);
+  }
 });

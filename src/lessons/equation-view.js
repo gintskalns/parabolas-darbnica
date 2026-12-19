@@ -46,7 +46,7 @@ function drawStudentEquation(model) {
   currentFormula.textContent = 'y = '+expression;
   drawCurve(analysis);
   clearExtrema();
-  if (vertex.length) updateVertexOverlays(...vertex);
+  if (vertex.length) updateVertexOverlays(...vertex,vertexAbscissa(vertex[0],analysis.coefficients));
   renderIntercepts(analysis,nativeRoots);
   const items = studentEquationSteps(model).steps.map(step=>{
     const item = document.createElement('li');

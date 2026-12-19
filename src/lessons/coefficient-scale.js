@@ -89,7 +89,16 @@ function explorerRootValues(analysis,radical,rootValues) {
     const form = irrationalForm(analysis.coefficients);
     exact = [0,1].map(i=>exactIrrationalText(form,i));
     const places = Number(precision.value);
-    rounded = irrationalUnits(form,places).map(n=>places ? rootDecimal(n,places) : String(n).replace('-','−'));
+    const ordered = [...rootValues].sort((x,y)=>x-y);
+    const limit = 1000000000n*decimalPower(places);
+    rounded = irrationalUnits(form,places).map((n,i)=>{
+      // Ja veselu vienību nav, saglabājam saknes zīmi tāpat kā pārējos rezultātos.
+      if(!n || n>=limit || n<=-limit){
+        const shown = roundedDecimal(ordered[i]);
+        if(shown)return shown.text;
+      }
+      return places ? rootDecimal(n,places) : mathText(String(n));
+    });
   } else {
     const ratios = !a.n ? [exactQuotient(decimalTimes(c,-1n),b)] :
       rationalQuadraticRoots(analysis,radical ?? analysis.D);
