@@ -130,7 +130,7 @@ test('Illustrated tasks | focus, theme, save and menu keep the same response', a
   await p.waitForSelector('#session-options[data-state=saved]');
   await p.click('#exercise-menu');
   await p.click('#session-list');
-  await p.locator('#work-list article').first().getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+  await p.locator('#work-list article').first().getByRole('button',{name:'Turpināt darbu'}).click();
   assert.equal(await p.getAttribute('#exercise-menu','aria-expanded'),'false');
   assert.equal(await input.inputValue(),'12');
   await p.click('#skill-picker > summary');

@@ -2,7 +2,10 @@ const assert = require('node:assert/strict');
 const {test,before,after} = require('node:test');
 const {once} = require('node:events');
 const {createServer} = require('node:http');
-const {chromium} = require('playwright');
+// The default CI run remains Chromium. The transition cases also run on Firefox and WebKit.
+const browserName = process.env.MATHLAB_BROWSER || 'chromium';
+assert.ok(['chromium','firefox','webkit'].includes(browserName),'Unknown test browser');
+const engine = require('playwright')[browserName];
 const {openExerciseMenu,chooseTheme} = require('./exercise_menu.cjs');
 const {resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
@@ -25,7 +28,8 @@ before(async()=>{
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
   url = 'http://127.0.0.1:'+server.address().port+endpoint;
-  browser = await chromium.launch();
+  browser = await engine.launch();
+  console.log('Learning checks',browserName,browser.version());
 });
 after(async()=>{
   try { await browser?.close(); }
@@ -65,7 +69,11 @@ async function one(page,outcome) {
   return rows[0].steps;
 }
 async function side(p,text) {
+  // The skill route schedules heading focus on its first post-load frame.
+  // In WebKit that can land between fill's focus and text insertion.
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
   await p.fill('#tile-side',text);
+  assert.equal(await p.inputValue('#tile-side'),text,'tile input before submitting');
   await p.press('#tile-side','Enter');
 }
 async function saveAndWait(p,selector='#session-save') {
@@ -76,6 +84,7 @@ async function saveAndWait(p,selector='#session-save') {
 // Use the same loopback server and real built application as the other reload checks.
 require('./save_reliability.cjs')({pageFor,side,tile,saveAndWait,historyOf});
 require('./save_coordination.cjs')({pageFor,side,tile,saveAndWait});
+require('./save_progress.cjs')({pageFor,side,tile,saveAndWait,historyOf});
 
 for (const width of [375,1200]) for (const theme of ['light','dark']) {
   const view = width+'-'+theme;
@@ -279,11 +288,27 @@ test('Explicit browser saves, tab isolation, reload, cloned storage, end and del
   assert.deepEqual(await p.evaluate(()=>privateReads),[]);
   await p.reload();
   assert.equal(await p.inputValue('#tile-side'),'0,25');
+  // Preserve the native popup test. Some engines run their init script
+  // only in about:blank. In that case also exercise a known copied session.
+  const inherited = await p.evaluate(()=>Object.entries(sessionStorage).filter(([k])=>k.startsWith(learningPrefix)));
+  assert.ok(inherited.some(([k])=>k===prefix+'progress.v1'));
   const popup = p.waitForEvent('popup');
   await p.evaluate(()=>{window.open(location.href,'_blank');});
   const clone = await popup;
-  await clone.waitForLoadState();
-  assert.ok(await clone.evaluate(()=>clonedProgress));
+  await clone.waitForURL(p.url());
+  await clone.waitForSelector('#tile-side');
+  assert.equal(await clone.inputValue('#tile-side'),'');
+  assert.equal((await historyOf(clone)).order,0);
+  if (browserName!=='chromium' && !await clone.evaluate(()=>window.clonedProgress)) {
+    t.diagnostic('Native popup did not expose a copied session at init. Also testing an explicit copy.');
+    await clone.goto('about:blank');
+    await clone.addInitScript(entries=>{
+      for (const [k,v] of entries) sessionStorage.setItem(k,v);
+      window.copiedBeforeStart = !!sessionStorage.getItem('parabolas-darbnica.learning.v1.progress.v1');
+    },inherited);
+    await clone.goto(url+tile);
+    assert.ok(await clone.evaluate(()=>copiedBeforeStart));
+  } else assert.ok(await clone.evaluate(()=>clonedProgress));
   assert.equal(await clone.inputValue('#tile-side'),'');
   assert.equal((await historyOf(clone)).order,0);
   await clone.close();
@@ -296,7 +321,7 @@ test('Explicit browser saves, tab isolation, reload, cloned storage, end and del
   assert.deepEqual(await p.evaluate(()=>privateReads),[]);
   await openExerciseMenu(p);
   await p.click('#session-list');
-  await p.click('#work-list article button');
+  await p.click('#work-list article .continue-work');
   assert.equal(await p.inputValue('#tile-side'),'0,5');
   await one(p,'immediate');
   await Promise.all([side(p,'0.50'),side(q,'0.5')]);
@@ -443,7 +468,7 @@ test('Intercept analytics before sending. Private evidence is absent from copied
     p.setDefaultTimeout(6000);
     const sent = [], sentinel = 'LV-test-816250339';
     const html = fs.readFileSync(resolve(__dirname,'../index.html'));
-    // Serve this build under the production origin. No request leaves Chromium.
+    // Serve this build under the production origin. No request leaves the browser.
     await p.route('**/*',route=>{
       const req = route.request();
       if (req.isNavigationRequest()) return route.fulfill({contentType:'text/html',body:html});
@@ -476,9 +501,11 @@ test('Intercept analytics before sending. Private evidence is absent from copied
       await p.emulateMedia({media:'print'});
       check(await p.locator('body').ariaSnapshot());
       check(await p.locator('#worksheet-preview').textContent());
-      assert.ok((await p.pdf({format:'A4'})).length>1000);
+      // Only Chromium has Playwright's PDF API. Inspect the same print media
+      // in other engines and close the preview through its accessible button.
+      if (browserName==='chromium') assert.ok((await p.pdf({format:'A4'})).length>1000);
       await p.emulateMedia({media:'screen'});
-      // Chromium dispatches afterprint for page.pdf and closes the preview.
+      if (browserName!=='chromium') await p.click('#close-worksheet');
       await p.waitForSelector('#worksheet-preview',{state:'hidden'});
     }
     assert.equal((await historyOf(p)).order,before.order);
@@ -582,6 +609,42 @@ async function endLesson(p,choice) {
   await load;
 }
 
+for (const width of [375,1200]) test('Notebook opens on the first click after switching to Explore at '+width,async t=>{
+  const p = await pageFor(t,'#practice-title',width);
+  const note = 'TESTS-123';
+  await solveAndNote(p,'1; 2',note);
+  await saveAndWait(p,'#save-work');
+  const saved = () => p.evaluate(()=>Object.entries(localStorage).filter(([key])=>key.startsWith(learningPrefix)).sort());
+  const before = await saved();
+  assert.equal(await savedCount(p),1);
+  await openExerciseMenu(p);
+  await p.click('#session-list');
+  const row = p.locator('#work-list article').filter({hasText:note});
+  await row.waitFor();
+
+  // Leave the list open before changing modes, just as a student might.
+  await p.click('#show-explorer');
+  await p.waitForSelector('#explorer-view');
+  assert.equal(await p.isHidden('#notebook'),true);
+  const state = () => p.evaluate(()=>[notebook.open,sessionList.getAttribute('aria-expanded')]);
+  const hidden = await state();
+  await p.click('#session-list');
+  assert.equal(await p.isVisible('#notebook > summary'),true,'one click must reveal the notebook');
+  assert.deepEqual(hidden,[false,'false']);
+  await row.waitFor();
+  assert.deepEqual(await state(),[true,'true']);
+  assert.equal(await p.evaluate(()=>document.activeElement===notebook.querySelector('summary')),true);
+  await p.click('#session-list');
+  await row.waitFor({state:'hidden'});
+  assert.deepEqual(await state(),[false,'false']);
+  await p.press('#session-list','Enter');
+  await row.getByRole('button',{name:'Turpināt darbu'}).click();
+  assert.equal(await p.inputValue('#practice-notes'),note);
+  assert.equal(await p.inputValue('#practice-answer'),'1; 2');
+  assert.equal(await p.innerText('#practice-feedback'),'Pareizi!');
+  assert.deepEqual(await saved(),before);
+});
+
 test('A saved parabola never switches to the earlier rational exercise',async t=>{
   const p = await pageFor(t,'#prasme=rational.roots-and-domain');
   await solveAndNote(p,'−2; 2','AGRĀKAIS_DARBS');
@@ -629,7 +692,7 @@ test('A saved parabola never switches to the earlier rational exercise',async t=
       window.checkedAnswers = [];
       assessAnswer = (...args)=>{ window.checkedAnswers.push(args[1]); return grade(...args); };
     });
-    await row.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await row.getByRole('button',{name:'Turpināt darbu'}).click();
     assert.deepEqual(await reopened.evaluate(()=>[workshop.dataset.family,notesBox.value,practiceAnswer.value,activeWork().status]),
       [family,note,answer,'correct']);
   }
@@ -642,7 +705,7 @@ test('A saved parabola never switches to the earlier rational exercise',async t=
   await reopened.click('#session-end');
   await reopened.click('#save-cancel');
   assert.equal(await reopened.inputValue('#practice-notes'),'Izlabotā versija');
-  const openEarlier = reopened.locator('#work-list article').filter({hasText:'AGRĀKAIS_DARBS'}).locator('button').first();
+  const openEarlier = reopened.locator('#work-list article').filter({hasText:'AGRĀKAIS_DARBS'}).getByRole('button',{name:'Turpināt darbu'});
   await openEarlier.click();
   await reopened.click('#save-cancel');
   assert.equal(await reopened.inputValue('#practice-notes'),'Izlabotā versija');
@@ -651,7 +714,7 @@ test('A saved parabola never switches to the earlier rational exercise',async t=
   await reopened.waitForFunction(()=>notesBox.value==='AGRĀKAIS_DARBS');
   assert.equal(await savedCount(reopened),3);
   assert.match(await reopened.innerText('#work-list'),/Izlabotā versija/);
-  await reopened.locator('#work-list article').filter({hasText:'TESTA_PIEZIME'}).locator('button').first().click();
+  await reopened.locator('#work-list article').filter({hasText:'TESTA_PIEZIME'}).getByRole('button',{name:'Turpināt darbu'}).click();
   assert.equal(await reopened.inputValue('#practice-notes'),'TESTA_PIEZIME');
   assert.equal(await reopened.inputValue('#practice-answer'),'1; 2');
 });
@@ -754,12 +817,12 @@ test('Only the chosen work and its own help history survive the lesson',async t=
   await Promise.all([p.waitForEvent('load'),p.click('#save-discard')]);
   await openExerciseMenu(p);
   await p.click('#session-list');
-  await p.click('#work-list article button');
+  await p.click('#work-list article .continue-work');
   const step = await one(p,'supported');
   assert.equal(step.side.error,'area-for-side');
   assert.equal(await p.inputValue('#tile-side'),'0,5');
   const prior = await historyOf(p);
-  await p.click('#work-list article button');
+  await p.click('#work-list article .continue-work');
   assert.deepEqual(await historyOf(p),prior);
 });
 
@@ -781,8 +844,9 @@ test('Compact strip keeps interrupted deletion visible across catalogue modes',a
   });
   const erase = async()=>{
     p.once('dialog',d=>d.accept());
-    await p.click('#clear-work');
+    await p.press('#clear-work','Enter');
     await p.waitForFunction(()=>!document.querySelector('main').inert);
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'clear-work-status');
   };
   await erase();
   assert.match(await p.innerText('#clear-work-status'),/Neizdevās/);
@@ -813,10 +877,16 @@ test('Single save action at phone and desktop widths with keyboard and touch',as
     assert.equal(await p.isDisabled('#session-save'),true);
     assert.equal(await p.getAttribute('#save-title','role'),'status');
     const top = ()=>p.locator('#practice-title').evaluate(e=>e.getBoundingClientRect().top+scrollY);
-    const original = await top();
+    const stripHeight = ()=>p.locator('#session-options').evaluate(e=>e.getBoundingClientRect().height);
+    const original = await top(), height = await stripHeight();
     assert.match(await p.innerText('#session-info'),/vispirms ievadi atbildi vai piezīmi/);
     await p.fill('#practice-answer','1');
-    assert.equal(await top(),original,'First character must not move the exercise');
+    // Firefox rounds viewport coordinates and scrollY separately after focus
+    // scrolls the page. A sub-0.001 px residual is below a layout unit.
+    const delta = Math.abs(await top()-original);
+    assert.ok(delta===0 || (browserName==='firefox' && delta<0.001),
+      'First character moved the exercise by '+delta+' CSS px');
+    assert.equal(await stripHeight(),height,'First character must not resize the save strip');
     assert.match(await p.innerText('#session-info'),/citi šī pārlūka profila lietotāji/);
     assert.ok(await p.isEnabled('#session-save'));
     if (width===1200) {
@@ -880,7 +950,7 @@ test('Only explicit saves carry the visible grade across sessions in every famil
     await openExerciseMenu(p);
     await p.click('#session-list');
     const card = p.locator('#work-list article');
-    await card.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await card.getByRole('button',{name:'Turpināt darbu'}).click();
     assert.equal(await field.inputValue(),value,hash);
     assert.match(await p.innerText(feedback),/Pareizi!/,hash);
     assert.equal(await p.isHidden('#session-save'),true);
@@ -909,7 +979,10 @@ test('A saved polynomial input can gain a grade without changing its original ve
 
 // Exercise the standalone download without the early storage probe used for clones.
 test('file:// workshop grades offline without network requests or automatic saves',async t=>{
-  const p = await browser.newPage({offline:true});
+  // Windows WebKit's offline flag also blocks file: navigation. Deny
+  // every HTTP(S) request and still require that the page attempted none.
+  const p = await browser.newPage({offline:browserName!=='webkit'});
+  if (browserName==='webkit') await p.route(/^https?:/,route=>route.abort());
   t.after(()=>p.close());
   p.setDefaultTimeout(6000);
   const errors = [];
@@ -945,7 +1018,7 @@ test('Personal irrational roots retain precision, answers and original saved ver
   await openExerciseMenu(q);
   await q.click('#session-list');
   const saved = q.locator('#work-list article').filter({hasText:'NOAPAĻOJUMS'});
-  await saved.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+  await saved.getByRole('button',{name:'Turpināt darbu'}).click();
   assert.equal(await q.inputValue('#root-places'),'2');
   assert.equal(await q.inputValue('#practice-answer'),'0,53; 4,33');
   assert.match(await q.innerText('#practice-feedback'),/Pareizi!/);

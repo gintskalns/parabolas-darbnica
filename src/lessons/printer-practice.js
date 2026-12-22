@@ -148,6 +148,7 @@ function showPrinterLimit(choice,checked,[a]=storyPools.printer[0]) {
   if (practiceMode === 'practice') feedback.append(' ', choice === 'no'
     ? 'Jebkurš otrā printera paveiktais darbs saīsina kopējo laiku. Jo lēnāks ir otrais printeris, jo tuvāk kopējais laiks ir '+a+' stundām. Taisne y = '+a+' ir horizontāla asimptota.'
     : 'Padomā, vai pirmajam printerim vēl jāizdrukā viss pasūtījums, ja daļu drukā otrs.');
+  return {status};
 }
 const printerSeries = bindRationalPractice({
   key:'printer', title:'Cik stundās darbu paveiks otrais printeris?', inputId:'printer-hours',

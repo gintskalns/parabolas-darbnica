@@ -567,5 +567,58 @@ const linearExplorer = (() => {
     if (!saved) reset();
     else {layoutPlot();inspect(Math.max(bounds.left, Math.min(at,bounds.right)));}
   }
-  return {show,activate,reset(){attempts.clear();reset();}};
+  // Capture the fixed frame, not just current intersections. Sliders deliberately
+  // leave the frame alone. Practice attempts and answer fields stay in this tab.
+  function snapshot() {
+    const state={view:[view.level,view.x,view.y],at};
+    if (scene==='free') {
+      state.rows=rows.map(({field,on})=>{
+        let value='';
+        if (field.value.trim()) {
+          try {
+            const {k,b}=parse(field.value);
+            value=formula(k,b);
+          } catch {
+            // An invalid, unchecked draft is neither plotted nor included in the URL.
+            requireGraph(!on.checked);
+          }
+        }
+        return [value,on.checked];
+      });
+      state.frame=[freeFrame.minX,freeFrame.maxX,freeFrame.minY,freeFrame.maxY];
+      state.targets=targets.value;
+      state.selected=selected;
+      state.equal=equal.checked;
+      state.intercepts=get('intercepts').open;
+    }
+    return state;
+  }
+  function restore(state) {
+    const free=scene==='free';
+    const [level,x,y]=graphNumbers(state.view,3,1000);
+    const limit=free?1000:(1-2**-level)/2;
+    requireGraph(Number.isInteger(level) && level>=(free?-3:0) && level<=3 &&
+      Math.abs(x)<=limit && Math.abs(y)<=limit && Number.isFinite(state.at));
+    if (free) {
+      const [minX,maxX,minY,maxY]=graphNumbers(state.frame,4,2e9);
+      requireGraph(minX<=-3 && maxX>=3 && minY<=-3 && maxY>=3 &&
+        Array.isArray(state.rows) && state.rows.length===3 &&
+        [...targets.options].some(o=>o.value===state.targets) &&
+        [0,1,2].includes(state.selected) && [state.equal,state.intercepts].every(v=>typeof v==='boolean'));
+      for (const pair of state.rows) {
+        requireGraph(Array.isArray(pair) && pair.length===2 && typeof pair[0]==='string' &&
+          pair[0].length<=60 && typeof pair[1]==='boolean');
+        if (pair[0]) parse(pair[0]);
+      }
+      freeFrame={minX,maxX,minY,maxY};
+      freeView={level,x,y};
+      saved={selected:state.selected,at:state.at,values:state.rows};
+      targets.value=state.targets;
+      equal.checked=state.equal;
+      choose(scene,true);
+      get('intercepts').open=state.intercepts;
+    } else moveView({level,x,y});
+    inspect(Math.max(bounds.left, Math.min(state.at,bounds.right)));
+  }
+  return {show,activate,snapshot,restore,scene:()=>scene,reset(){attempts.clear();reset();}};
 })();

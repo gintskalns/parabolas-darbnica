@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-UXnJU0hOr9RBX+C85lrzSDonq5GD4VP4eqSfu7+FglI='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-inyTPEVLJngxKpxwlf0FiY3osw+5jhjcBdPzGGdtQwk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -292,6 +292,8 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 .practice-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; }
 .practice-head h2 { margin: 0; font-size: 1.4rem; }
 .practice-picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: .94rem; }
+/* WebKit can otherwise include the full option width in the page scroll area. */
+#practice-type { white-space: normal; }
 .practice-select { position: relative; }
 .own-practice .practice-picker > :not(#return-to-set) { display:none; }
 #history-choice { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
@@ -309,9 +311,16 @@ svg [role="button"]:focus { outline:2px solid var(--axis); outline-offset:3px; }
 .about-workshop h3 + p { margin-top:0; }
 .about-workshop .fit-choice, .about-workshop .work-button { min-height:44px; }
 .about-workshop [role="status"]:empty { display:none; }
+#review-hidden, #clear-hidden { margin:0 8px 8px 0; max-width:100%; }
 .notebook summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; }
 .notebook article { border-top: 1px solid var(--border); padding-block: 14px; overflow-wrap: anywhere; }
 .notebook article h3, .notebook article p { margin: 0 0 6px; }
+.notebook article .work-button { margin: 4px 8px 4px 0; max-width: 100%; }
+.notebook .view-work[aria-expanded="false"] { background:var(--accent-text); color:var(--surface); }
+.notebook .work-preview { margin:8px 0; padding:12px; border-left:4px solid var(--accent-text); background:var(--surface-tinted); }
+.work-preview ol { margin:6px 0 0; padding-left:1.5em; }
+.notebook .continue-note { margin:8px 0 0; }
+.notebook > a { display:inline-block; margin-block:8px; }
 .work-notes, .work-answer { white-space: pre-wrap; }
 #storage-warning { color: var(--error-text); }
 .work-status:empty { display: none; }
@@ -589,6 +598,11 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
   #k { margin:0; }
   .mobile-coefficient-row select { max-width:min(100%, 7rem); min-height:44px; font:inherit; }
   .mobile-power-editor { display:block; }
+  .workspace > .card[data-hyperbola], .mobile-power-editor { container:coefficient-controls / inline-size; }
+  @container coefficient-controls (max-width:17.2em) {
+    .mobile-coefficient-row { grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr); }
+    .mobile-coefficient-row input[type="range"] { grid-row:2; grid-column:1 / -1; margin-inline:0; }
+  }
   #graph-figure { margin:8px 0; }
   #graph-figure .formula { font-size:1rem; padding:6px; max-height:5.5em; overflow:auto; }
   #graph { margin:4px auto; max-height:46svh; }
@@ -1156,7 +1170,10 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </details>
 <figure id="graph-figure">
 <div class="graph-tools" id="graph-tools" role="group" aria-label="Grafika mērogs un pārvietošana" aria-describedby="pan-help"></div>
+<div class="graph-caption">
 <p id="current-formula" class="formula" role="status" aria-label="Pašreizējā funkcija" aria-atomic="true" style="overflow-wrap:anywhere">Parabola · y = x² − 3x + 2</p>
+<button type="button" class="open-graph" id="open-graph" aria-label="Atvērt jaunā cilnē"></button>
+</div>
 <svg id="graph" viewBox="0 -12 600 412" role="img" aria-labelledby="svg-title svg-desc" aria-describedby="point-legend vertex-legend symmetry-legend intercept-legend"><title id="svg-title">Funkcijas grafiks</title><desc id="svg-desc">Horizontālā ass ir x, vertikālā ass ir y. Abām asīm ir vienāds mērogs.</desc><defs><clipPath id="plot-clip"><rect x="50" y="20" width="530" height="330"></rect></clipPath></defs><rect x="50" y="20" width="530" height="330" fill="var(--plot)" stroke="var(--grid-major)"></rect><g id="grid"></g><line id="x-axis" x1="50" y1="185" x2="580" y2="185" stroke="var(--axis)" stroke-width="1.5"></line><line id="y-axis" x1="315" y1="20" x2="315" y2="350" stroke="var(--axis)" stroke-width="1.5"></line><g id="scales" fill="var(--axis-label)" font-family="system-ui,sans-serif" font-size="17"></g><g id="parabola-overlays" data-parabola><line id="symmetry-line" stroke="var(--vertex)" stroke-width="1.8" stroke-dasharray="8 6" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)" visibility="hidden" aria-hidden="true"></line><path id="curve" fill="none" stroke="var(--curve)" stroke-width="2px" stroke-opacity="1" vector-effect="non-scaling-stroke" clip-path="url(#plot-clip)"></path><g id="intercept-markers" clip-path="url(#plot-clip)" pointer-events="none" aria-hidden="true">
  <rect id="y-intercept-marker" width="22.48110317577854" height="22.48110317577854" fill="none" stroke="var(--intercept)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></rect>
  <circle id="root-marker-1" r="8.874119674649425" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></circle>
@@ -1554,7 +1571,8 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </section>
   <details id="notebook" class="card notebook">
     <summary>Mani risinājumi</summary>
-    <p class="hint">Šīs nodarbības melnraksti pazudīs, kad beigsi nodarbību. Pārlūkā saglabātie darbi paliks pieejami arī vēlāk. Izvēlies darbu, ko atvērt.</p>
+    <p class="hint">Apskatot darbu, tava atbilde un nodarbības progress nemainās. Lai atsāktu risināt, izvēlies «Turpināt darbu».</p>
+    <p class="hint">Šīs nodarbības melnraksti pazudīs, kad beigsi nodarbību. Pārlūkā saglabātos darbus var redzēt arī citi šī profila lietotāji.</p>
     <label for="work-filter">Rādīt</label>
     <select id="work-filter"><option value="all">Visi</option><option value="errors">Ar kļūdām</option></select>
     <p id="notebook-warning" role="status"></p>
@@ -1571,9 +1589,11 @@ summary .skill-difficulty { margin-inline-start:.6em; }
   <p>Laukā «Ieraksti savu uzdevumu» ievadi <strong>x²&nbsp;=&nbsp;4</strong> un nospied «Rādīt risinājumu». Mēģini atrast abas saknes, atdali tās ar semikolu un nospied «Pārbaudīt saknes». Tad atver risinājuma soļus un salīdzini tos ar savu aprēķinu.</p>
   <h3>Tavs darbs un uzdevuma saite</h3>
   <p>Ar «Saglabāt šajā pārlūkā» saglabā tikai atvērto darbu. «Mani risinājumi» ļauj izvēlēties agrāku darbu. To var atvērt arī citi šī pārlūka profila lietotāji. «Beigt nodarbību» dzēš pagaidu darbus, bet saglabātos atstāj. Ja pēc vienādojuma atvēršanas nosūtīsi tā saiti klasesbiedram, viņš varēs atvērt to pašu vienādojumu. Tavas atbildes un pieraksti saitē nav iekļauti.</p>
-  <p id="clear-work-help" class="hint">Ja datoru lieto vairāki cilvēki, pirms dzēšanas aizver pārējās darbnīcas cilnes. Atvērtā vecās versijas cilnē var palikt iepriekšējais darbs.</p>
+  <p id="clear-work-help" class="hint">Koplietojamā datorā pēc darbnīcas atjaunināšanas aizver visas vecās darbnīcas cilnes. Pirms datora nodošanas citam skolēnam pārbaudi, vai dzēšana ir pabeigta.</p>
+  <button id="review-hidden" class="work-button" type="button" aria-describedby="clear-work-help" hidden>Pārbaudīt, vai ir slēpti ieraksti</button>
+  <button id="clear-hidden" class="work-button" type="button" aria-describedby="clear-work-help clear-work-status" hidden>Dzēst tikai slēptos ierakstus</button>
   <button id="clear-work" class="work-button" type="button" aria-describedby="clear-work-help">Dzēst šīs nodarbības un pārlūkā saglabātos mācību datus</button>
-  <p class="hint" id="clear-work-status" role="status"></p>
+  <p class="hint" id="clear-work-status" role="status" tabindex="-1"></p>
   <h3>Lietošanas statistika</h3>
   <p>Publiskajā darbnīcā Umami uzskaita lapas skatījumus un tādas darbības kā vingrinājumu ģenerēšana, atbilžu pārbaude un špikera atvēršana. Tas saņem arī ekrāna izmēru, mācību režīmu un tajā pavadīto laiku, kamēr cilne ir redzama. Vienādojumus, atbildes un pierakstus Umami nesūta.</p>
   <div id="analytics-settings" hidden>
@@ -1802,9 +1822,8 @@ function drawViewport(){
  const graph=document.getElementById('graph');graph.dataset.zoomLevel=String(viewport.level);graph.dataset.bounds=JSON.stringify(b);
  for(const [id,axis,direction] of panControls){
   const button=document.getElementById(id);button.disabled=!panCandidate(axis,direction);
-  button.title=button.disabled?'Pilns 20% solis pārsniegtu skaitliskā diapazona robežu.':button.getAttribute('aria-label');
  }
- for(const [button,step] of [[zoomIn,1],[zoomOut,-1]]){const level=viewport.level+step;button.disabled=Math.abs(level)>3||!safeView(bounds(level));button.title=button.disabled?'Sasniegta mēroga vai skaitliskā diapazona robeža.':button.getAttribute('aria-label');}
+ for(const [button,step] of [[zoomIn,1],[zoomOut,-1]]){const level=viewport.level+step;button.disabled=Math.abs(level)>3||!safeView(bounds(level));}
 }
 function changeZoom(level){if(Math.abs(level)>3||!safeView(bounds(level)))return;endPointDrag();viewport.level=level;drawViewport();update();}
 const inputs=['a','b','c'].map(id=>document.getElementById(id));
@@ -2500,20 +2519,24 @@ function fitPointView(points,anchor,omitted=false,referenceText=''){
 // Show which points determine the view. A finite set of reference
 // points does not represent every zero or extremum of an arbitrary power sum.
 function fitReferencePoints(family){
+ if(family==='hyperbola' && kField.getAttribute('aria-invalid')==='true'){
+  fitStatus.textContent='Ievadi derīgu k vērtību, kas nav nulle.';
+  return;
+ }
+ const note=family==='hyperbola'?'Iezīmēts katra zara punkts, kas ir vistuvāk koordinātu sākumpunktam.':
+  family==='rational'?'Iezīmēti punkti pie x = −1 un 1. Pie x = 0 funkcija nav definēta.':'Iezīmēti punkti pie x = −1, 0 un 1.';
+ fitPointView(referencePoints(family),null,false,note);
+}
+function referencePoints(family) {
  if(family==='hyperbola'){
-  if(kField.getAttribute('aria-invalid')==='true'){
-   fitStatus.textContent='Ievadi derīgu k vērtību, kas nav nulle.';
-   return;
-  }
   const k=decimalFinite(plottedK), x=Math.sqrt(Math.abs(k));
-  return fitPointView([[-x,-k/x],[x,k/x]],null,false,'Iezīmēts katra zara punkts, kas ir vistuvāk koordinātu sākumpunktam.');
+  return [[-x,-k/x],[x,k/x]];
  }
  const rational=family==='rational';
  const coefficients=(rational?explorerRational.coefficients:explorerPolynomial).map(decimalNumber);
  const reciprocal=rational?explorerRational.reciprocal.map(decimalNumber):null;
  const xs=rational?[-1,1]:[-1,0,1];
- const points=xs.map(x=>[x,polynomialValue(coefficients,x)+(rational?polynomialValue(reciprocal,1/x):0)]);
- fitPointView(points,null,false,rational?'Iezīmēti punkti pie x = −1 un 1. Pie x = 0 funkcija nav definēta.':'Iezīmēti punkti pie x = −1, 0 un 1.');
+ return xs.map(x=>[x,polynomialValue(coefficients,x)+(rational?polynomialValue(reciprocal,1/x):0)]);
 }
 function drawFitMarkers(){
  const ref=viewport.references;
@@ -4094,8 +4117,10 @@ function selectFamily(family) {
  if (family==='linear' || workshop.dataset.family==='linear' || practiceView.hidden || isPowerSumFamily(family)) {
   setWorkshopFamily(family);
   chooseView('explore');
+  if (!location.hash.startsWith('#f=')) showGraphAddress();
  } else {
   switchPracticeSeries(family);
+  showPracticeAddress(skillPicker.dataset.mode);
  }
 }
 // The compact shortcut opens a graph, even if a practice task was active.
@@ -4103,8 +4128,16 @@ function graphRoute(family) {
  return family==='linear' ? '#taisnes' : '#izpete='+family;
 }
 function graphFamily() {
- if (linearActivities.some(item=>item.href===location.hash)) return 'linear';
- return [...familyButtons].find(button=>graphRoute(button.value)===location.hash)?.value;
+ const route=location.hash.split(graphSuffix)[0];
+ if (linearActivities.some(item=>item.href===route)) return 'linear';
+ return [...familyButtons].find(button=>graphRoute(button.value)===route)?.value;
+}
+function showGraphAddress() {
+ if (activeEquation) return;
+ const address=graphDestination();
+ if (location.hash.split(graphSuffix)[0]===address) return;
+ if (graphFamily() || !location.hash) history.replaceState(null,'',address);
+ else history.pushState(null,'',address);
 }
 function openLinearActivity(activity) {
  skillPicker.open=false;
@@ -4835,6 +4868,7 @@ function showPracticeReference(cards, topic) {
 }
 let polynomialRunOpen = false;
 function chooseView(mode,withWeek=false) {
+ graphHelp.hide();
  queueMicrotask(refreshSave);
  const linearExplore = mode==='explore' && workshop.dataset.family==='linear';
  linearExplorer.show(linearExplore);
@@ -4855,6 +4889,10 @@ function chooseView(mode,withWeek=false) {
  polynomialExercise.show(polynomialPractice ? mode : null);
  practiceView.hidden = exploring || polynomialPractice;
  exerciseView.sync();
+ if (exploring) {
+  // Close the hidden list so the next click opens it. The toggle event runs later.
+  setNotebookOpen(false);
+ }
  notebook.hidden = exploring;
  explorerView.hidden = !exploring || linearExplore;
  explorerButton.setAttribute('aria-controls',workshop.dataset.family==='linear'?'linear-explorer week-explorer':'explorer-view');
@@ -4878,15 +4916,17 @@ function chooseView(mode,withWeek=false) {
   endPointDrag();
  }
 }
+function showPracticeAddress(mode,push=false) {
+ const selector=polynomialExercise.visible()?document.getElementById('poly-type'):practiceType;
+ const skill=practiceSkills.find(item=>item.id===selector.selectedOptions[0]?.dataset.skill);
+ if (!skill || (mode==='practice' && viewingSharedRootSet)) return;
+ const hash=practiceAddress(skill,mode);
+ if (hash!==location.hash) history[push?'pushState':'replaceState']({workshopMode:hash},'',hash);
+}
 function enterPractice(mode) {
  const fromGraph = skillPicker.dataset.mode === 'explore';
  switchPracticeMode(mode);
- if (fromGraph && graphFamily()) {
-  const selector=polynomialExercise.visible()?document.getElementById('poly-type'):practiceType;
-  const skill=practiceSkills.find(item=>item.id===selector.selectedOptions[0]?.dataset.skill);
-  if (skill) history.pushState(mode==='answer'?{answerSkill:skill.id}:null,'',skill.href);
-  else history.replaceState(null,'',location.pathname+location.search);
- }
+ showPracticeAddress(mode,fromGraph);
  if (fromGraph && workshop.dataset.story) exerciseView.enter();
 }
 practiceButton.addEventListener('click', () => enterPractice('practice'));
@@ -4894,6 +4934,7 @@ answerOnlyButton.addEventListener('click', () => enterPractice('answer'));
 explorerButton.addEventListener('click', () => {
  const week = workshop.dataset.story==='week';
  chooseView('explore', week);
+ showGraphAddress();
  if (week) document.getElementById('week-explorer').scrollIntoView({block:'start'});
  else revealMobileGraph();
 });
@@ -5273,7 +5314,8 @@ function displayWork(work) {
   practiceGuide(work);
   // An open reference follows the new problem. Only the worked example
   // changes. The learner's own answer and solution still start hidden.
-  if (work.coefficients && practiceHint.open) recordRootReference(work);
+  // Redisplaying an old snapshot with an already open sheet is not a request for help.
+  if (work.kind!=='saved' && work.coefficients && practiceHint.open) recordRootReference(work);
   const scale = document.getElementById('practice-scale');
   document.getElementById('practice-curve').setAttribute('stroke', isPoint || domain || powers ? 'var(--hyperbola)' : 'var(--curve)');
   if (domain) {
@@ -5663,7 +5705,7 @@ const notebook = document.getElementById('notebook');
 const workList = document.getElementById('work-list');
 const workFilter = document.getElementById('work-filter');
 const storageWarning = document.getElementById('storage-warning');
-const dateFormat = new Intl.DateTimeFormat('lv-LV', {dateStyle:'medium', timeStyle:'short'});
+const dateFormat = new Intl.DateTimeFormat('lv-LV', {dateStyle:'medium', timeStyle:'medium'});
 let activeId;
 let practiceMode = 'practice';
 
@@ -5996,9 +6038,17 @@ function discriminantFeedbackFor(work,exercise) {
   }
   return assessDiscriminant(exercise,work.discriminant,work.rootCount);
 }
+// The notebook only knows recorded verdicts. Missing secondary grades in
+// old records are not a reason to run today's checks while browsing.
+function savedAnswerHasError(work) {
+  return work.status==='incorrect' || work.limitStatus==='incorrect' ||
+    !!(work.vertexChecked && work.vertexResult?.hasError) ||
+    !!(work.discriminantChecked && (work.discriminantError || work.discriminantResult?.hasError));
+}
 function currentAnswerHasError(work) {
+  if (work.kind==='saved' && savedAnswerHasError(work)) return true;
   if (work.running === 'climb' && work.checkpointChecked && checkpointVerdict(runValues(work.running,work.answer).at(-1)).status === 'incorrect') return true;
-  if (work.trip && work.kind === 'saved' && work.limitChecked &&
+  if (work.trip && work.kind === 'saved' && work.limitChecked && !work.limitStatus &&
       assessTripLimit(work.limitAnswer,work.variantV1).status === 'incorrect') return true;
   if (work.printer && work.limitAnswer === 'yes') return true;
   if (work.tile && work.limitAnswer && work.limitAnswer !== tileLimitAnswer(storyData(work))) return true;
@@ -6111,6 +6161,7 @@ function readRecord(text,epoch) {
   const extras = {...emptyExtras};
   if (Number.isSafeInteger(r.savedTime) && r.savedTime>0 && r.savedTime<=8640000000000000) extras.savedTime = r.savedTime;
   if (Array.isArray(r.stepHistory)) extras.stepHistory = r.stepHistory;
+  if ((r.trip || r.tile || r.printer) && Object.hasOwn(statusLabels,r.limitStatus)) extras.limitStatus = r.limitStatus;
   if (r.savedMode==='practice' || r.savedMode==='answer') extras.savedMode = r.savedMode;
   for (const key of Object.keys(extras)) {
     if (!Object.hasOwn(r, key)) continue;
@@ -6283,7 +6334,8 @@ function switchPracticeMode(mode) {
     const work = activeWork();
     displayWorkVerdict(work);
     // Switching out of answer-only can expose a previously withheld area hint.
-    if (mode==='practice' && work.tile && work.status==='incorrect' && work.progressRef && work.progressRef!=='legacy') {
+    if (mode==='practice' && work.kind!=='saved' && work.tile && work.status==='incorrect' &&
+        work.progressRef && work.progressRef!=='legacy') {
       evidence.help('hint',work,'side');
     }
   }
@@ -6350,6 +6402,69 @@ function updateDraft(changes) {
   persistWork();
   return true;
 }
+// A preview expands the existing card. It never mounts an exercise, changes
+// the active pointer or writes a copy of the snapshot into the lesson.
+function showSavedActions(card,id,work) {
+  const offer = evidence.plan(id,work);
+  const notice = document.createElement('p');
+  notice.className = 'hint continue-note';
+  notice.id = 'continue-note-'+workList.childElementCount;
+  notice.textContent = {
+    restore:'Turpinot atjaunosi šī darba progresu.',
+    started:'Vari turpināt darbu. Iepriekšējie rezultāti netiks pievienoti šīs nodarbības progresam.',
+    missing:'Vari turpināt darbu. Šim darbam nav saglabāta atjaunojama progresa.',
+    unknown:'Progresu nevar droši pārbaudīt. Vari turpināt darbu bez progresa atjaunošanas.'
+  }[offer.reason];
+  const preview = document.createElement('div');
+  preview.id = 'work-preview-'+workList.childElementCount;
+  preview.className = 'work-preview';
+  preview.hidden = true;
+  const view = document.createElement('button');
+  view.type = 'button';
+  view.className = 'work-button view-work';
+  view.textContent = 'Apskatīt darbu';
+  view.setAttribute('aria-controls',preview.id);
+  view.setAttribute('aria-expanded','false');
+  view.addEventListener('click',()=>{
+    if (!preview.hidden) { returnToExercise(); return; }
+    if (!checkListed(id,work)) return;
+    const heading = document.createElement('strong');
+    heading.textContent = 'Darba vēsture';
+    const history = document.createElement(offer.events.length?'ol':'p');
+    if (!offer.events.length) history.textContent = 'Nav pieejama saglabāta soļu vēsture.';
+    const labels = {D:'Diskriminants',count:'Sakņu skaits',side:'Malas garums',
+      km:'Attālums',climb:'Kāpums',lapKm:'Apļu garums',lapClimb:'Apļu kāpums'};
+    const actions = {hint:'Padoms',sheet:'Špikeris',example:'Piemērs',reveal:'Risinājums',feedback:'Paskaidrojums'};
+    for (const event of offer.events) {
+      const item = document.createElement('li');
+      item.textContent = event.kind==='check' ?
+        Object.entries(event.steps).map(([field,status])=>labels[field]+' — '+statusLabels[status]).join(' · ') :
+        actions[event.kind]+(event.step?' · '+labels[event.step]:'');
+      history.append(item);
+    }
+    preview.replaceChildren(heading,history);
+    preview.hidden = false;
+    view.textContent = 'Aizvērt apskati';
+    view.setAttribute('aria-expanded','true');
+    card.scrollIntoView({block:'nearest'});
+  });
+  const resume = document.createElement('button');
+  resume.type = 'button';
+  resume.className = 'work-button continue-work';
+  resume.textContent = 'Turpināt darbu';
+  resume.setAttribute('aria-describedby',notice.id);
+  resume.addEventListener('click',()=>{
+    if (checkListed(id,work)) guardWork(()=>openFromNotebook(id,work,false,offer));
+  });
+  card.append(view,preview,notice,resume);
+}
+function checkListed(id,work) {
+  if (learningStore.stillListed(id,work)) return true;
+  renderNotebook();
+  const warning = document.getElementById('notebook-warning');
+  warning.textContent = 'Darbs vairs nav pieejams vai ir mainījies. Pārbaudi darbu sarakstu. '+warning.textContent;
+  return false;
+}
 function renderNotebook() {
   sessionList.setAttribute('aria-expanded',String(notebook.open));
   workList.replaceChildren();
@@ -6374,12 +6489,13 @@ function renderNotebook() {
       chooseView('practice');
       practiceAnswer.focus();
     });
-    warning.textContent = '';
+    showStorageReview();
   } catch (error) {
     warning.textContent = 'Neizdevās atvērt pārlūkā saglabātos darbus. '+saveError(error);
   }
   const temporary = [...records].filter(([id,r])=>!personal.has(id) && id!==activeId && r.kind==='draft' && hasInput(r));
-  const items = [...personal,...temporary].filter(([,r])=>!errorsOnly || (r.kind==='saved' && hasCheckedError(r)))
+  const items = [...personal,...temporary].filter(([,r])=>!errorsOnly ||
+    (r.kind==='saved' && (r.hadErrors || savedAnswerHasError(r))))
     .sort(([a,x],[b,y])=>Number(b===lastSavedId)-Number(a===lastSavedId) || y.time-x.time);
   if (!items.length) { workList.textContent = errorsOnly ? 'Nav saglabātu mēģinājumu ar kļūdām' : 'Šeit parādīsies melnraksti un saglabātie mēģinājumi.'; return; }
   // Tikai saglabāts pareizs mēģinājums noslēdz šī vienādojuma atkārtošanu.
@@ -6407,14 +6523,15 @@ function renderNotebook() {
     if (r.polynomial?.lesson === 'root-multiplicity-v1') answer.textContent = polynomialMultiplicity.describe(r.answer);
     if (r.polynomial?.lesson === polynomialConstruction.task.lesson) answer.textContent = polynomialConstruction.describe(r.answer);
     if (r.trip && r.limitAnswer) {
-      const grade = r.limitChecked ? statusLabels[assessTripLimit(r.limitAnswer,r.variantV1).status] : statusLabels.idle;
+      const grade = r.limitChecked ? statusLabels[r.limitStatus] ?? 'Vērtējums nav saglabāts' : statusLabels.idle;
       answer.textContent += ' · Mazākā grupa: ' + r.limitAnswer + ' · ' + grade;
     }
     if (storyKey(r)) title.append(' · '+storySummary(r));
     if ((r.printer || r.tile) && r.limitAnswer) {
-      const expected = r.tile ? tileLimitAnswer(storyData(r)) : 'no';
+      const verdict = r.limitStatus==='correct' ? 'pareizi.' :
+        r.limitStatus==='incorrect' ? 'nepareizi.' : 'vērtējums nav saglabāts.';
       answer.textContent += (r.tile ? ' · Tieši '+storyData(r)[2]+' plāksnes? ' : ' · Kopā tieši '+storyData(r)[0]+' h? ') +
-        (r.limitAnswer==='no'?'Nē':'Jā')+' — '+(r.limitAnswer===expected?'pareizi.':'nepareizi.');
+        (r.limitAnswer==='no'?'Nē':'Jā')+' — '+verdict;
     }
     if (r.running) answer.textContent = runValues(r.running,r.answer).map((v,i)=>runLessons[r.running].fields[i]+' — '+(v || '…')).join(' · ');
     if (r.running==='week') {
@@ -6427,56 +6544,48 @@ function renderNotebook() {
     if (r.domain) answer.textContent = 'Saknes: '+(r.noRoots?'Nav reālu sakņu':r.answer || '—')+
       ' · Izslēgtā x vērtība: '+(r.excluded || '—');
     card.append(title, meta);
-    if (!r.polynomial && !r.printer && !r.trip && !r.tile && !r.running) card.append(notes);
+    if (r.notes || (!r.polynomial && !r.printer && !r.trip && !r.tile && !r.running)) card.append(notes);
     card.append(answer);
-    if (r.kind!=='saved' && r.coefficients && r.status === 'incorrect') {
-      const exercise = exerciseForWork(r);
-      const {hint} = assessPracticeRoots(exercise,r.answer,r.noRoots);
-      if (hint) { const feedback = document.createElement('p'); feedback.textContent = hint; card.append(feedback); }
+    if (r.kind!=='saved' && r.checkedHint && r.status==='incorrect') {
+      const feedback = document.createElement('p');
+      feedback.textContent = r.checkedHint;
+      card.append(feedback);
     }
     if (r.symmetry) {
       const exercise = exerciseForWork(r);
       answer.textContent = ['Simetrijas ass x = '+(r.answer || '—'),
         ...intervalLabels(exercise).map((bounds,i)=>bounds+': '+(r.signs[i] || '—'))].join('\n');
-      if (r.kind!=='saved' && r.status !== 'idle') {
-        const hint = assessSymmetry(exercise,r.answer,r.signs).hint;
-        if (hint) { const feedback = document.createElement('p'); feedback.textContent = hint; card.append(feedback); }
-      }
     }
-    if (r.hadErrors && !currentAnswerHasError(r)) {
+    const currentError = savedAnswerHasError(r);
+    if (r.hadErrors && !currentError) {
       const history = document.createElement('p');
       history.textContent = 'Šajā mēģinājumā iepriekš bija pārbaudīta kļūdaina atbilde.';
       card.append(history);
     }
     const vertexStarted = hasVertexWork(r), discriminantStarted = hasDiscriminantWork(r);
     if (vertexStarted || discriminantStarted) {
-      const exercise = exerciseForWork(r);
       if (vertexStarted) {
         const vertex = document.createElement('p');
         vertex.className = 'work-answer';
-        const verdict = r.vertexChecked ? (r.vertexResult ?? assessVertex(exercise, r.vertexX, r.vertexY)).message : 'Nav pārbaudīts';
+        const verdict = !r.vertexChecked ? 'Nav pārbaudīts' : r.vertexResult?.message ?? 'Vērtējums nav saglabāts';
         vertex.textContent = 'Virsotne: x = ' + (r.vertexX || '—') + ', y = ' + (r.vertexY || '—') + ' · ' + verdict;
         card.append(vertex);
       }
       if (discriminantStarted) {
         const disc = document.createElement('p');
         disc.className = 'work-answer';
-        const verdict = r.discriminantChecked ? discriminantFeedbackFor(r,exercise).message : 'Nav pārbaudīts';
+        const verdict = !r.discriminantChecked ? 'Nav pārbaudīts' : r.discriminantResult?.message ??
+          (r.kind==='saved' && typeof r.discriminantError==='boolean' ?
+            discriminantFeedbackFor(r).message : 'Vērtējums nav saglabāts');
         disc.textContent = 'D = ' + (r.discriminant || '—') + ' · Dažādu reālo sakņu skaits: ' + (r.rootCount || '—') + ' · ' + verdict;
         card.append(disc);
       }
     }
-    const canRetry = errorsOnly || ((r.symmetry || vertexStarted || discriminantStarted) && hasCheckedError(r)) ||
-      ((hasCheckedError(r) || (r.status === 'idle' && (vertexStarted || discriminantStarted))) &&
+    const checkedError = r.hadErrors || currentError;
+    const canRetry = errorsOnly || ((r.symmetry || vertexStarted || discriminantStarted) && checkedError) ||
+      ((checkedError || (r.status === 'idle' && (vertexStarted || discriminantStarted))) &&
       !solvedEquations.has(equationKey(taskData(r))));
-    if (r.kind === 'saved') {
-      const open = document.createElement('button');
-      open.type = 'button';
-      open.className = 'work-button';
-      open.textContent = 'Atvērt mēģinājumu';
-      open.addEventListener('click',()=>guardWork(()=>openFromNotebook(id,r,false)));
-      card.append(open);
-    }
+    if (r.kind === 'saved') showSavedActions(card,id,r);
     if (r.kind === 'draft' || canRetry) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -6492,20 +6601,26 @@ function renderNotebook() {
     workList.append(card);
   }
 }
-function openFromNotebook(id,r,retry) {
-  if (learningStore.revoked) return;
+function openFromNotebook(id,r,retry,offer) {
+  // Saving the current draft or waiting for confirmation can take time.
+  if (learningStore.revoked || (r.kind==='saved' && !checkListed(id,r))) return;
+  // The chosen attempt supersedes the earlier lesson or shared set. Only
+  // the public exercise and mode belong in the address, never a record ID.
+  clearRootSetFragment();
   if (r.polynomial) {
     if (!retry) records.set(id,r);
     polynomialExercise.open(id,r,retry);
+    showPracticeAddress(skillPicker.dataset.mode);
     return;
   }
   if (!retry) {
-    if (r.kind==='saved' || r.savedMode) evidence.restore(r);
+    if (offer) evidence.restore(id,r,offer);
     practiceMode = r.savedMode ?? practiceMode;
     openWork(id,r);
   } else if (r.own) openWork(makeId(), {...blankWork(r.coefficients),own:true,...(r.rootPlaces ? {rootPlaces:r.rootPlaces} : {})});
   else startExercise(taskData(r));
   chooseView(practiceMode);
+  showPracticeAddress(practiceMode);
   exerciseView.enter();
   const target = series.input ?? (r.power ? powerFields[0] : r.domain ? excludedField :
     practiceAnswer.disabled ? noRealRoots : practiceAnswer);
@@ -6555,37 +6670,116 @@ function clearLessonView(keepLesson=false) {
   confirmedSolutions.clear();
   evidence.reset();
   resetNotebook(keepLesson);
-  storageWarning.textContent = '';
-  document.getElementById('transition-warning').textContent = '';
-  if (keepLesson) document.getElementById('clear-work-status').textContent = '';
+  // Hiding the retiring lesson must not dismiss its pending deletion warning.
+  if (!learningStore.retiring) {
+    storageWarning.textContent = '';
+    document.getElementById('transition-warning').textContent = '';
+    if (keepLesson) document.getElementById('clear-work-status').textContent = '';
+  }
   refreshSave();
 }
-async function clearLearningData() {
+const clearStatus = document.getElementById('clear-work-status');
+const clearHidden = document.getElementById('clear-hidden');
+const reviewHidden = document.getElementById('review-hidden');
+let reviewedStorage = false;
+const reviewWarning = document.getElementById('transition-warning');
+const closeTabs = 'Pirms dzēšanas aizver citas šīs darbnīcas cilnes.';
+const hiddenNotice = 'Pārlūkā ir slēpti ieraksti. Nevar droši noteikt, kuri pieder šai nodarbībai. Vecajā versijā tos var atvērt arī citi. Aizver vecās cilnes. Pirms dzēšanas pārbaudi, kurus jaunākos darbus vēlies paturēt.';
+function storageSummary({hidden,total,visible}) {
+  if (!hidden.size) return '';
+  const count = total!==visible ? 'Redzami '+visible+' no '+total+' saglabātajiem darbiem. ' : '';
+  return count+hiddenNotice+' Pārbaudi dzēšanas iespējas lapas apakšā.';
+}
+// A late #140 write may appear after a verified deletion. Report it without
+// opening, grading or automatically deleting a possible later answer.
+function showStorageReview(uncertain=false) {
+  if (uncertain) {
+    reviewWarning.textContent = 'Nevar droši apstiprināt dzēšanu. '+closeTabs+' Atver darbnīcu no jauna un pārbaudi saglabātos darbus.';
+    return;
+  }
+  if (!learningStore.current) return;
+  try {
+    reviewedStorage = true;
+    const state = learningStore.review();
+    const warning = storageSummary(state);
+    reviewWarning.textContent = warning || (state.pending ? 'Datu dzēšana nav pabeigta. Atkārto to lapas apakšā.' : '');
+    reviewHidden.hidden = true;
+    clearHidden.hidden = !state.hidden.size && !state.pending;
+    if (warning && !state.pending) clearStatus.textContent = hiddenNotice;
+    else if (!warning && clearStatus.textContent===hiddenNotice) clearStatus.textContent = '';
+    if (notebook.open) document.getElementById('notebook-warning').textContent = warning;
+  } catch {
+    reviewWarning.textContent = 'Neizdevās pārbaudīt pārlūkā saglabātos darbus.';
+  }
+}
+let reviewTimer;
+function scheduleReview() {
+  clearTimeout(reviewTimer);
+  reviewTimer = setTimeout(()=>{
+    if (!learningStore.current) return;
+    if (reviewedStorage) return showStorageReview();
+    try {
+      const {pending,possible,ambiguous} = learningStore.overview();
+      reviewHidden.hidden = !possible && !pending;
+      reviewWarning.textContent = pending ? 'Datu dzēšana nav pabeigta. Atkārto to lapas apakšā.' :
+        ambiguous && possible ? hiddenNotice : '';
+    } catch { reviewWarning.textContent = 'Neizdevās pārbaudīt pārlūka krātuvi.'; }
+  },0);
+}
+window.addEventListener('storage',event=>{
+  if (event.key===null || event.key?.startsWith(learningPrefix) ||
+      event.key==='parabolas-darbnica.deletion-confirmed') scheduleReview();
+});
+window.addEventListener('pageshow',scheduleReview);
+window.addEventListener('focus',scheduleReview);
+async function clearLearningData(onlyHidden=false) {
   const main = document.querySelector('main');
   if (main.inert) return;
-  if (!window.confirm('Dzēst visus šīs nodarbības un šajā pārlūkā saglabātos mācību datus, arī progresu un piezīmes? Šo darbību nevar atsaukt. Pirms dzēšanas aizver citas darbnīcas cilnes ar veco versiju.')) return;
-  const status = document.getElementById('clear-work-status');
-  status.textContent = 'Dzēš mācību datus…';
-  main.inert = true;
+  const fromButton = document.activeElement===document.getElementById('clear-work') ||
+    document.activeElement===clearHidden;
   let result;
   try {
-    result = await learningStore.erase();
+    const state = learningStore.review();
+    const question = onlyHidden ?
+      'Dzēst tikai slēptos ierakstus ('+state.hidden.size+')? Tajos var būt arī vēlāk saglabāti citu lietotāju darbi. Redzamie darbi paliks.' :
+      state.pending ? 'Pabeigt iepriekš sākto dzēšanu? Dzēsīsim tikai sākotnēji izvēlētos, nemainītos ierakstus.' :
+      'Dzēst visus šīs nodarbības un šajā pārlūkā saglabātos mācību datus, arī progresu un piezīmes?'+
+        (state.hidden.size ? ' Tiks dzēsti arī slēptie ieraksti, kuros var būt jaunāki darbi.' : '');
+    if (!window.confirm(closeTabs+'\n'+question+' Šo darbību nevar atsaukt.')) return;
+    clearStatus.textContent = 'Dzēš mācību datus…';
+    main.inert = true;
+    result = onlyHidden ? await learningStore.clearHidden(state) : await learningStore.erase(state);
   } catch (error) {
     const recovery = error instanceof QueueError ?
-      error.message+' Aizver citas darbnīcas cilnes, pārbaudi pārlūka krātuves pieejamību un mēģini vēlreiz.' :
+      error.message+' '+error.recovery+' Vietnes datu dzēšana pārlūka iestatījumos var izdzēst arī citu lietotāju darbus un iestatījumus.' :
+      error instanceof UnknownTargets ? 'Nevar droši noteikt iepriekšējās dzēšanas robežas. Pārbaudi slēptos ierakstus pirms atsevišķas dzēšanas.' :
       error instanceof NewerWork ? 'Ir pievienots jauns darbs. Pirms jaunas dzēšanas pārbaudi sadaļu «Mani risinājumi».' :
       'Pārbaudi pārlūka krātuvi un mēģini vēlreiz.';
-    status.textContent = 'Neizdevās dzēst visus datus pārlūkā. '+recovery;
+    showStorageReview();
+    clearStatus.textContent = 'Neizdevās dzēst visus datus pārlūkā. '+recovery;
     refreshSave();
     return;
-  } finally { main.inert = false; }
+  } finally {
+    main.inert = false;
+    // Inert content and hidden buttons can otherwise leave focus on the body.
+    if (fromButton && document.activeElement===document.body) clearStatus.focus();
+  }
   if (result.reset) clearLessonView();
-  status.textContent = result.kept ? 'Iepriekšējās nodarbības dati dzēsti. Jaunās nodarbības dati saglabāti.' : 'Mācību dati dzēsti.';
+  clearStatus.textContent = result.ambiguous ? hiddenNotice : onlyHidden ?
+    'Slēptie ieraksti dzēsti. Redzamie darbi saglabāti.' : result.kept ?
+    'Iepriekšējās nodarbības dati dzēsti. Jaunās nodarbības dati saglabāti.' : 'Mācību dati dzēsti.';
+  showStorageReview();
   refreshSave();
 }
 notebook.addEventListener('toggle', renderNotebook);
 workFilter.addEventListener('change', renderNotebook);
-document.getElementById('clear-work').addEventListener('click', clearLearningData);
+document.getElementById('clear-work').addEventListener('click',()=>clearLearningData());
+reviewHidden.addEventListener('click',()=>{
+  showStorageReview();
+  if (clearHidden.hidden && !reviewWarning.textContent) clearStatus.textContent = 'Slēptu ierakstu nav.';
+  (clearHidden.hidden ? clearStatus : clearHidden).focus();
+});
+clearHidden.addEventListener('click',()=>clearLearningData(true));
 
 function switchPracticeSeries(family) {
   if (series.family === family) return;
@@ -6628,10 +6822,7 @@ practiceType.addEventListener('change', () => {
     else openBasketLesson();
   } else {
     switchPracticeSeries(choice);
-    const skill = practiceSkills.find(item => item.id === practiceType.selectedOptions[0].dataset.skill);
-    if (skill && practiceSkills.some(item => item.href === location.hash)) {
-      history.replaceState(history.state, '', skill.href);
-    }
+    showPracticeAddress(skillPicker.dataset.mode);
   }
 });
 document.getElementById('solve-own').addEventListener('click', () => {
@@ -6652,6 +6843,7 @@ document.getElementById('solve-own').addEventListener('click', () => {
   practiceMode = 'practice';
   openWork(makeId(),work);
   chooseView('practice');
+  showPracticeAddress('practice',true);
   document.getElementById('practice-title').scrollIntoView({block:'start'});
 });
 function returnToPracticeSet() {
@@ -6774,6 +6966,7 @@ practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include lessons/running-coach-model.js
 // @include lessons/running-coach.js
 // @include lessons/linear-explorer.js
+// @include lessons/graph-links.js
 // @include lessons/exercise-view.js
 polynomialExercise.load();
 loadNotebook();

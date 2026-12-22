@@ -75,7 +75,7 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
   const part = name => document.getElementById(key+'-'+name);
   const panel = part('practice'), input = document.getElementById(inputId);
   const limit = part('limit'), numericLimit = limit instanceof HTMLInputElement;
-  const blankLimit = !limit ? {} : numericLimit ? {limitAnswer:'',limitChecked:false} : {limitAnswer:''};
+  const blankLimit = !limit ? {} : {limitAnswer:'',limitStatus:'idle',...(numericLimit ? {limitChecked:false} : {})};
 
   const adaptive = key==='tile' ? null : bindAdaptivePractice(key,panel,part(key==='trip'?'limit-feedback':'feedback'));
   const help = newStoryControls(key,panel,input.form,adaptive);
@@ -156,14 +156,15 @@ function bindRationalPractice({key, title, inputId, describe, assess, draw, show
   });
   limit?.addEventListener('input', () => {
     if (key==='trip') adaptive.edit();
-    updateDraft(numericLimit ? {limitAnswer:limit.value,limitChecked:false} : blankLimit);
+    updateDraft(numericLimit ? {...blankLimit,limitAnswer:limit.value} : blankLimit);
     editFeedback(part('limit-feedback'),()=>showLimit('',false));
   });
   limit?.form.addEventListener('submit', event => {
     event.preventDefault();
     const work = activeWork();
-    updateDraft({limitAnswer:limit.value,...(numericLimit ? {limitChecked:true} : {})});
     const result = showLimit(limit.value,true,storyData(work));
+    // Keep the original secondary verdict for read-only notebook cards.
+    updateDraft({limitAnswer:limit.value,limitStatus:result?.status ?? 'idle',...(numericLimit ? {limitChecked:true} : {})});
     if (key==='trip') adaptive.checked(work,result,limit.value);
   });
   return {key,title,panel,input,render,set:[[key]],solved:new Set()};

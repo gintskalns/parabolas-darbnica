@@ -41,10 +41,12 @@ function hasInput(work) {
 }
 function unsaved(work) { return work && (work.kind!=='saved' || !work.savedMode) && hasInput(work); }
 function saveError(error) {
-  if (error instanceof RangeError) return 'Sasniegta 200 darbu robeža.';
+  if (error instanceof RangeError) return error.message==='hidden'
+    ? 'Sasniegta 200 darbu robeža. Vietu aizņem arī slēpti ieraksti. Par tiem lasi lapas apakšā pie datu dzēšanas.'
+    : 'Sasniegta 200 darbu robeža.';
   if (error.name==='QuotaExceededError') return 'Pārlūka krātuvē nepietiek vietas.';
   if (error.name==='SecurityError') return 'Pārlūks neatļauj saglabāt datus.';
-  if (error instanceof QueueError) return error.message+' Darbs nav saglabāts. Aizver citas darbnīcas cilnes un mēģini vēlreiz.';
+  if (error instanceof QueueError) return error.message+' Darbs nav saglabāts. '+error.recovery;
   return 'Neizdevās pārbaudīt ierakstu.';
 }
 function refreshSave() {
@@ -64,18 +66,18 @@ function refreshSave() {
   let alternateTitle;
   let action = 'Saglabāt šajā pārlūkā';
   let icon = state==='error' ? 'M12 7v6M12 17h.01' : 'M12 16v-4M12 8h.01';
-  if (learningStore.revoked) {
-    title = learningStore.deletedElsewhere ? 'Dati dzēsti citā cilnē' : 'Šī nodarbība vairs nav aktīva';
-    hint = 'Sāc jaunu nodarbību.';
-  } else if (learningStore.retiring) {
+  if (learningStore.retiring) {
     title = 'Datu dzēšana nav pabeigta';
     hint = 'Atkārto dzēšanu lapas apakšā.';
+  } else if (learningStore.revoked) {
+    title = learningStore.deletedElsewhere ? 'Dati dzēsti citā cilnē' : 'Šī nodarbība vairs nav aktīva';
+    hint = 'Sāc jaunu nodarbību.';
   } else if (failed) {
     title = 'Neizdevās saglabāt';
     hint = failedSave.reason+' Ievadītais paliek šajā cilnē.';
     action = 'Mēģināt vēlreiz';
   } else if (exploring) {
-    const linear = 'Izpētes formulas un atbildes paliek šajā lapā līdz tās pārlādei.';
+    const linear = 'Atbildes paliek šajā cilnē līdz pārlādei. Grafiku vari atvērt jaunā cilnē.';
     const other = 'Izvēlētais uzdevums atvērsies režīmā «Risini pats». Izpētes piemēri atver grafiku.';
     title = workshop.dataset.family==='linear' ? linear : other;
     alternateTitle = title===linear ? other : linear;
@@ -154,7 +156,7 @@ function acceptReceipt(id,snapshot) {
   workFilter.value = 'all';
   renderNotebook();
 }
-async function saveAttempt(button) {
+async function saveAttempt(button,clicked=false) {
   const work = currentAttempt();
   if (pendingSave || !unsaved(work) || learningStore.revoked || learningStore.retiring) return false;
   const signature = saveSignature(work);
@@ -164,24 +166,24 @@ async function saveAttempt(button) {
     id:makeId(), signature, snapshot:{...work,kind:'saved',time:Date.now(),savedMode:practiceMode,
       stepHistory:evidence.forWork(work)}
   };
+  // WebKit can leave focus on the body after a tap. Do not steal it if
+  // the student moved to another control while waiting for the queue.
+  const bodyTap = clicked && document.activeElement===document.body;
   pendingSave = ticket;
   refreshSave();
-  function commit() {
-    // The learner may have changed exercises or ended the session while waiting.
-    if (pendingSave!==ticket || saveSignature(currentAttempt())!==signature) return false;
-    learningStore.writeAttempt(ticket.id,ticket.snapshot);
+  try {
+    // Never switch back to an old exercise after a queued operation.
+    const current = ()=>pendingSave===ticket && saveSignature(currentAttempt())===signature;
+    if (!await learningStore.save(ticket.id,ticket.snapshot,current)) return false;
     if (failedSave?.unverified) {
       try { learningStore.removeItem(retryKey); } catch { learningStore.warn(); }
     }
     failedSave = undefined;
-    const focusHere = document.activeElement===button;
+    const focusHere = document.activeElement===button || (bodyTap && document.activeElement===document.body);
     acceptReceipt(ticket.id,ticket.snapshot);
     refreshSave();
     if (focusHere) (button===sessionSave ? saveTitle : button.nextElementSibling).focus({preventScroll:true});
     return true;
-  }
-  try {
-    return await learningStore.exclusive(commit);
   } catch (error) {
     if (pendingSave!==ticket || learningStore.revoked) return false;
     failedSave = {...ticket,reason:saveError(error)};
@@ -196,7 +198,7 @@ async function saveAttempt(button) {
     refreshSave();
   }
 }
-for (const button of [sessionSave,...saveButtons]) button.addEventListener('click',()=>saveAttempt(button));
+for (const button of [sessionSave,...saveButtons]) button.addEventListener('click',()=>saveAttempt(button,true));
 
 function guardWork(action,{ending=false,replaceSet=false,others=false}={}) {
   const work = currentAttempt();
@@ -229,8 +231,14 @@ document.getElementById('save-continue').addEventListener('click',async()=>{
 document.getElementById('session-end').addEventListener('click',()=>{
   guardWork(()=>{ resetSaveState(); learningStore.end(); },{ending:true});
 });
+// Native details dispatches toggle later. Keep the menu button in sync
+// immediately, even when two changes are coalesced into a single event.
+function setNotebookOpen(open) {
+  notebook.open = open;
+  sessionList.setAttribute('aria-expanded',String(open));
+}
 function returnToExercise() {
-  notebook.open = false;
+  setNotebookOpen(false);
   const heading = document.getElementById(polynomialExercise.visible()?'poly-practice-title':'practice-title');
   const target = heading.getClientRects().length ? heading : sessionList;
   if (target!==sessionList) target.tabIndex = -1;
@@ -239,7 +247,7 @@ function returnToExercise() {
 sessionList.addEventListener('click',()=>{
   if (notebook.open) { returnToExercise(); return; }
   notebook.hidden = false;
-  notebook.open = true;
+  setNotebookOpen(true);
   notebook.querySelector('summary').focus();
   notebook.scrollIntoView({block:'start'});
 });

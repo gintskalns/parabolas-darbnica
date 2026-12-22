@@ -128,10 +128,8 @@ function setupSkillCatalogue() {
         if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
         event.preventDefault();
         const mode = skillPicker.dataset.mode;
-        // Keep shared links unchanged. Only this history entry remembers short mode.
-        const state = mode === 'answer' && supportsShortAnswer(skill) ? {answerSkill:skill.id} : null;
-        if (location.hash === skill.href) history.replaceState(state,'',skill.href);
-        else history.pushState(state,'',skill.href);
+        const hash=skill.scene ? skill.href : practiceAddress(skill,mode);
+        if (location.hash !== hash) history.pushState(null,'',hash);
         if (skill.scene) openLinearActivity(skill);
         else openPracticeSkill(skill,mode);
       });
