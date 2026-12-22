@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+N9cmVBRM6NvkSShL0vmk58DfVe0It/I9Vh8WTZyZGo='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Kur palika piektais? · Piektais klaips · Matemātikas laboratorija</title>
+<style>
+:root { color-scheme:light dark; background:light-dark(#f5f0e6,#171b18) }
+body { margin:0 }
+main { max-width:860px; margin:clamp(0px,2vw,24px) auto }
+.cursor-interaction:not(:disabled) { cursor:pointer }
+button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid light-dark(#155bc2,#84d9ff); outline-offset:2px }
+</style>
+</head>
+<body>
+<main>
+<noscript>Lai spēlētu, pārlūkā jāieslēdz JavaScript.</noscript>
+<div id="rausu-lieta" lang="lv">
+  <section class="mk" aria-label="Piektais klaips. Lēmums">
+    <svg height="0" width="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <radialGradient id="mkl-zeltains" cx=".45" cy=".2" r=".82">
+          <stop stop-color="#ffe394"/><stop offset=".43" stop-color="#ffbf52"/><stop offset=".84" stop-color="#e78a26"/><stop offset="1" stop-color="#ba571c"/>
+        </radialGradient>
+        <radialGradient id="mkl-bals" cx=".44" cy=".18" r=".88">
+          <stop stop-color="#fffef2"/><stop offset=".73" stop-color="#ffeac2"/><stop offset="1" stop-color="#d8bb91"/>
+        </radialGradient>
+        <linearGradient id="mkl-karsts" x2="1" y2="0">
+          <stop stop-color="#311f19"/><stop offset=".11" stop-color="#653520"/><stop offset=".24" stop-color="#bd5520"/>
+          <stop offset=".48" stop-color="#f9973d"/><stop offset=".72" stop-color="#dc682a"/><stop offset=".93" stop-color="#5a2918"/><stop offset="1" stop-color="#231c19"/>
+        </linearGradient>
+        <linearGradient id="mkl-smoke" x1="0" y1="0" x2="0" y2="1">
+          <stop stop-color="#544137" stop-opacity=".25"/><stop offset="1" stop-color="#544137" stop-opacity=".9"/>
+        </linearGradient>
+        <path id="mkl-shine" d="M0 -10Q1 -2 8 0Q1 1 0 10Q-1 1 -8 0Q-1 -1 0 -10Z"/>
+        <g id="mkl-cut">
+          <path d="M0 0Q-12 3 -13 21Q-4 20 0 0Z" fill="#ab5117" opacity=".8"/>
+          <path d="M0 0Q-9 5 -11 18Q0 14 0 0Z" fill="#fff1ba"/>
+        </g>
+        <g id="mkl-happy">
+          <ellipse cx="92" cy="115" rx="65" ry="6" fill="#743d12" opacity=".15"/>
+          <g class="mkl-roll">
+            <path d="M23 90C23 48 53 24 92 24S161 48 161 89Q161 114 126 116Q87 119 51 115Q23 113 23 90Z" fill="url(#mkl-zeltains)" stroke="#914214" stroke-width="2.6"/>
+            <path d="M34 101Q74 118 150 102Q148 110 127 112Q80 117 54 112Q40 110 34 101" fill="#ffca65" opacity=".57"/>
+            <path d="M37 62Q47 42 62 39" stroke="#fff0b0" stroke-linecap="round" stroke-width="5" opacity=".7" fill="none"/>
+            <g fill="#b66222"><circle cx="41" cy="88" r="1.7"/><circle cx="53" cy="62" r="1.4"/><circle cx="139" cy="63" r="1.6"/><circle cx="146" cy="88" r="1.5"/><circle cx="47" cy="95" r="1.5"/></g>
+            <g fill="#ed6041" opacity=".68"><ellipse cx="53" cy="86" rx="10" ry="5.6"/><ellipse cx="131" cy="86" rx="10" ry="5.6"/></g>
+            <path d="M55 77Q63 62 72 77M112 77Q121 62 129 77" stroke="#42241d" stroke-linecap="round" stroke-width="5" fill="none"/>
+            <path d="M78 80Q92 84 106 80C105 102 79 102 78 80Z" fill="#53271f" stroke="#53271f" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M82 89Q92 84 102 89Q92 101 82 89" fill="#ff8d81"/>
+          </g>
+          <g fill="#e89019"><use href="#mkl-shine" transform="translate(24 42) scale(.93)"/><use href="#mkl-shine" transform="translate(158 35) scale(.65)"/></g>
+        </g>
+        <g id="mkl-hot">
+          <ellipse cx="92" cy="115" rx="69" ry="6" fill="#763411" opacity=".19"/>
+          <g stroke="url(#mkl-smoke)" fill="none" stroke-linecap="round" stroke-width="5" class="mkl-smoke">
+            <path d="M27 67C12 47 44 45 26 18"/><path d="M159 69C176 49 145 38 165 17"/>
+          </g>
+          <path d="M18 88C18 51 52 27 91 27S166 49 166 89Q167 111 139 115Q96 120 46 115Q17 111 18 88Z" fill="url(#mkl-karsts)" stroke="#4a2618" stroke-width="3"/>
+          <path d="M33 59Q35 72 28 76Q44 85 33 90Q50 91 42 99Q57 101 52 107L76 116Q24 118 20 97Q17 78 33 59M153 56Q147 70 156 72Q141 76 150 87Q141 85 141 98Q131 94 130 102Q112 102 109 116Q159 118 164 98Q169 79 153 56" fill="#34201b" opacity=".86"/>
+          <path d="M36 58Q48 42 61 41" fill="none" stroke="#ffaf51" stroke-width="4" stroke-linecap="round"/>
+          <g stroke="#402017" stroke-width="2.6" fill="#fff9e3"><ellipse cx="64" cy="75" rx="12" ry="15"/><ellipse cx="120" cy="75" rx="12" ry="15"/></g>
+          <g fill="#34201b"><ellipse cx="68" cy="76" rx="5.5" ry="8"/><ellipse cx="116" cy="76" rx="5.5" ry="8"/></g>
+          <g fill="white"><circle cx="69" cy="73" r="2"/><circle cx="117" cy="73" r="2"/></g>
+          <path d="M50 59Q61 58 67 52M118 52Q125 58 135 59" stroke="#4a2118" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M79 94Q80 81 92 81Q104 81 105 94Q104 100 92 97Q79 100 79 94" fill="#3c2019" stroke="#3c2019" stroke-width="2"/>
+          <path d="M82 94Q93 86 102 94Q90 93 82 94" fill="#ff9184"/>
+          <g stroke="#ffb394" stroke-width="2.6" stroke-linecap="round"><path d="M51 90L47 94M57 92L54 96M129 91L126 95M135 90L132 94"/></g>
+          <path d="M147 38C149 51 155 56 149 62A7 7 0 0 1 138 54Z" fill="#8addf7" stroke="#325f77" stroke-width="1.8"/>
+          <path d="M145 48L142 55" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <g id="mkl-cold">
+          <ellipse cx="92" cy="115" rx="78" ry="6" fill="#795137" opacity=".16"/>
+          <path d="M9 99Q5 90 23 87C32 81 28 56 90 55Q144 52 153 78Q157 86 168 88C185 95 178 107 163 108Q164 119 136 114C117 123 99 114 87 116Q62 122 45 114Q16 117 20 107Q11 106 9 99Z" fill="url(#mkl-bals)" stroke="#ae8555" stroke-width="2.7"/>
+          <path d="M31 104Q41 110 52 106M117 107Q133 112 149 106M39 79Q44 69 60 66" stroke="#fffdf3" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M52 80Q61 80 67 73M117 73Q123 80 132 80" fill="none" stroke="#634632" stroke-width="3.7" stroke-linecap="round"/>
+          <g fill="#4a352a"><ellipse cx="63" cy="88" rx="5" ry="6.8"/><ellipse cx="121" cy="88" rx="5" ry="6.8"/></g>
+          <path d="M82 101Q92 91 102 101" stroke="#69412f" stroke-linecap="round" stroke-width="4" fill="none"/>
+          <g fill="#e69790" opacity=".6"><ellipse cx="48" cy="96" rx="8" ry="3.8"/><ellipse cx="135" cy="96" rx="8" ry="3.8"/></g>
+          <path d="M65 93Q73 104 65 105Q58 105 65 93" fill="#69b7e5" stroke="#3e849c" stroke-width="1.4"/>
+          <path d="M31 57L24 62L28 67L20 72M153 60L162 64L158 70L166 75" stroke="#5696bb" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <g stroke="#4087ab" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M86 17V40M76 22L96 35M76 35L96 22M120 32V47M113 36L127 44M113 44L127 36"/></g>
+        </g>
+      </defs>
+    </svg>
+    <header class="mk-top">
+      <div>
+        <div class="mk-tag">Piektais klaips / 3. līmenis</div>
+        <h2>Lēmums</h2>
+      </div>
+      <svg class="mk-logo" viewBox="0 0 124 55" aria-hidden="true">
+        <path d="M37 20Q30 15 37 10T37 1M63 16Q57 11 63 8T64 1" stroke="currentColor" fill="none" stroke-width="1.6" opacity=".58"/>
+        <path d="M81 42L116 11M88 43L121 27" stroke="#996127" stroke-width="2"/>
+        <g fill="#e1a237" stroke="#af7326" stroke-width=".8">
+          <path id="mk-wheat" d="M104 21Q99 16 104 10Q110 16 104 21M105 21Q110 14 116 18Q112 24 105 21M107 17Q109 8 116 8Q116 15 107 17Z"/>
+          <use href="#mk-wheat" transform="translate(-10 9)"/><use href="#mk-wheat" transform="translate(9 -1) rotate(20 62 18)"/>
+        </g>
+        <path d="M9 34Q8 15 27 16Q37 6 54 13Q70 7 78 17Q96 17 95 34Z" fill="#ec972c" stroke="#754020" stroke-width="1.5"/>
+        <path d="M27 17Q18 22 21 31M47 13Q35 18 39 31M70 15Q57 20 62 31" fill="none" stroke="#ffe8ab" stroke-width="4" stroke-linecap="round"/>
+        <g stroke="#225350" stroke-width="1.7"><path d="M8 33H96L88 51H16Z" fill="#75b9a2"/><path d="M78 33H96L88 51H72Z" fill="#34877b"/><rect x="4" y="30" width="96" height="6" rx="3" fill="#b3dbc8"/></g>
+      </svg>
+    </header>
+    <nav class="mk-tabs" aria-label="Lēmuma skati">
+      <button type="button" data-view="0" class="cursor-interaction">9 noskaņas</button>
+      <button type="button" data-view="1" class="cursor-interaction">Pieci reizē</button>
+      <button type="button" data-view="2" class="cursor-interaction">Plāts un grafiks</button>
+      <button type="button" data-view="3" class="cursor-interaction" aria-pressed="true">Kur palika piektais?</button>
+    </nav>
+    <div class="mk-content"></div>
+    <div class="mk-live" role="status" aria-live="polite" aria-atomic="true"></div>
+  </section>
+</div>
+<style>
+#rausu-lieta{padding:7px;container-type:inline-size}
+#rausu-lieta .mk{
+  --paper:light-dark(#fffdfa,#222720);--text:light-dark(#242722,#fff5de);--muted:light-dark(#536460,#cedad0);
+  --sea:light-dark(#0e605b,#85dfcd);--inv:light-dark(#fff,#123532);--teal-bg:light-dark(#e6f4eb,#213f39);
+  --edge:light-dark(#d5d9c9,#455e54);--soft:light-dark(#f3f6ef,#2a3732);--milk:light-dark(#fff,#2c302b);
+  --brown:light-dark(#824619,#ffca83);--butter:light-dark(#fff0cc,#543821);--error:light-dark(#9e3914,#ffbc9b);
+  --rim:light-dark(#54392c,#5c4538);--deep:light-dark(#39271f,#1e1814);--flour:light-dark(#fff3d4,#f8e1ae);
+  --ink:light-dark(#472915,#432311);--toast:light-dark(#fac47a,#e4ab58);--shadow:light-dark(#59270018,#0004);
+  --cool:light-dark(#226084,#a8dafa);--note:light-dark(#fff1bd,#574521);--light:light-dark(#fffaf0,#3f3125);
+  color:var(--text);background:var(--paper);border:1px solid var(--edge);border-radius:20px;
+  padding:clamp(12px,2.7cqi,22px);box-shadow:0 4px 12px var(--shadow);
+  font:15px/1.36 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+#rausu-lieta .mk *{box-sizing:border-box}
+#rausu-lieta .mk [hidden]{display:none}
+#rausu-lieta .mk :is(h2,h3,h4){line-height:1.16;font-family:inherit;margin:0;color:var(--text)}
+#rausu-lieta .mk h2{font-size:clamp(25px,4.7cqi,32px);letter-spacing:-.05em;margin-top:3px;font-weight:760}
+#rausu-lieta .mk h3{font-size:clamp(18px,3.2cqi,22px);letter-spacing:-.025em;font-weight:740}
+#rausu-lieta .mk h4{font-size:17px;font-weight:710}
+#rausu-lieta .mk :is(button,input){font:inherit;color:inherit;margin:0}
+#rausu-lieta .mk button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;
+  border:1px solid var(--edge);background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:680;line-height:1.24;
+  text-align:center;color:var(--sea);transition:background .18s,transform .15s,box-shadow .15s;white-space:normal}
+#rausu-lieta .mk button:hover:enabled{box-shadow:inset 0 0 0 2px var(--sea)}
+#rausu-lieta .mk button:active:enabled{transform:translateY(1px)}
+#rausu-lieta .mk button:disabled{opacity:.55}
+#rausu-lieta .mk button:is(.main,[aria-pressed=true]){background:var(--sea);color:var(--inv);border-color:var(--sea)}
+#rausu-lieta .mk svg{display:block;max-width:100%}
+#rausu-lieta .mk :is(.mk-top,.cap,.btnline,.row,.reader,.clue-head,.mc-footer){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px}
+#rausu-lieta .mk-top{margin-bottom:13px}
+#rausu-lieta .mk-logo{width:98px;color:var(--muted);margin-right:8px}
+#rausu-lieta .mk-tag,#rausu-lieta .tag{font-size:11px;letter-spacing:.08em;font-weight:780;text-transform:uppercase;color:var(--sea)}
+#rausu-lieta .mk .mk-tabs{display:grid;grid-template-columns:1fr 1fr 1.14fr 1.36fr;gap:5px;margin-bottom:16px}
+#rausu-lieta .mk .mk-tabs button{font-size:clamp(12px,2.05cqi,14px);padding:7px 4px;background:var(--teal-bg)}
+#rausu-lieta .mk .mk-tabs [aria-pressed=true]{background:var(--sea);color:var(--inv)}
+#rausu-lieta .mk .cap{align-items:center;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px}
+#rausu-lieta .mk .cap h3{margin-top:5px}
+#rausu-lieta .note{position:relative;background:var(--note);color:var(--text);font-size:14px;line-height:1.33;border-radius:4px 4px 15px 4px;
+  padding:12px 14px 9px;box-shadow:0 2px 3px var(--shadow);transform:rotate(-1deg);border-bottom:1px solid #c4974b55}
+#rausu-lieta .note:before{content:"";position:absolute;top:-5px;left:45%;width:43px;height:12px;background:#d6ad6399;transform:rotate(4deg)}
+#rausu-lieta .note b{color:var(--brown);white-space:nowrap}
+#rausu-lieta .note i{font:italic 600 15px Georgia,serif;color:var(--brown);white-space:nowrap}
+#rausu-lieta .mk .sub{font-size:13px;color:var(--muted);line-height:1.42}
+#rausu-lieta .case-instruction{color:var(--text);font-size:14px;margin:6px 0 10px}
+#rausu-lieta .pan{--tray-padding:13px;position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:var(--tray-padding);
+  background:linear-gradient(180deg,#927760,var(--rim) 10%,var(--deep) 46%,var(--rim) 96%,var(--deep));
+  box-shadow:inset 0 0 0 2px var(--deep),inset 0 4px 0 #f9d1a2,0 3px 0 var(--deep),0 6px 10px var(--shadow);
+  border-radius:21px;isolation:isolate;margin:9px 0 15px}
+#rausu-lieta .pan:before{content:"";position:absolute;inset:8px 11px 9px;border-radius:14px;z-index:-1;background-color:var(--flour);
+  background-image:radial-gradient(#b3581d29 .8px,transparent 1px),radial-gradient(#ab612525 .7px,transparent 1px),radial-gradient(ellipse at center,var(--flour) 30%,transparent 100%);
+  background-size:13px 15px,19px 23px,100% 100%;box-shadow:inset 0 0 20px #994a1d52}
+#rausu-lieta .pan:after{content:"";position:absolute;inset:37% 3px 37%;border-inline:4px solid #211711;border-radius:4px;pointer-events:none}
+#rausu-lieta .mk .pan .loaf,#rausu-lieta .absent{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;padding:6px 1px;
+  background:transparent;color:var(--ink);border:0;line-height:1.2;font-size:13px;min-width:0;position:relative}
+#rausu-lieta .pan .loaf svg,#rausu-lieta .absent svg{width:100%;height:auto;max-width:140px;filter:drop-shadow(0 3px 1px #79340023)}
+#rausu-lieta .mk .pan .loaf:hover:enabled{box-shadow:inset 0 0 0 2px #88482296;background:#fffcf044}
+#rausu-lieta .pan .loaf:focus-visible{outline-offset:0}
+#rausu-lieta .pan .loaf.found .ticket{color:#054e46;background:#ddf6e5;border-color:#509679}
+#rausu-lieta .pan .ticket{padding:2px 6px;border-radius:5px;background:#fff9e7;border:1px solid #bf8a51;box-shadow:0 1px 0 #aa631744;font-size:13px;font-weight:750}
+#rausu-lieta .mk .quote{font-size:clamp(11px,1.86cqi,13px);line-height:1.2;font-weight:600;position:relative;display:grid;place-items:center;
+  flex:1;width:100%;background:#fffaf0;color:#522e17;border:1px solid #b98658;border-radius:12px;padding:6px 4px;text-align:center;overflow-wrap:anywhere}
+#rausu-lieta .quote:after{content:"";position:absolute;width:8px;height:8px;bottom:-5px;left:calc(50% - 5px);border:solid #b98658;border-width:0 1px 1px 0;transform:rotate(45deg);background:#fffaf0}
+#rausu-lieta .absent .quote{border:1.5px dashed #aa6d33;background:transparent;font-size:14px;font-weight:700}
+#rausu-lieta .absent .quote:after{display:none}
+#rausu-lieta .pan .loaf .stamp,#rausu-lieta .pan .absent .stamp{font-size:12px;line-height:1.2;color:#65370e;font-weight:650;min-height:16px}
+#rausu-lieta .pan .loaf.found .stamp{color:#075b50}
+#rausu-lieta .pan .absent .ticket{background:#ffdc91}
+#rausu-lieta .mk .reader{font-size:14px;margin:6px 0 1px}
+#rausu-lieta .reader b{font-size:19px;color:var(--sea)}
+#rausu-lieta .mk .slider{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:start}
+#rausu-lieta .mk .slider button{font-size:22px;padding:2px}
+#rausu-lieta .mk .track{position:relative;min-width:0;padding:0 4px}
+#rausu-lieta .mk input[type=range]{appearance:none;display:block;width:100%;margin:0;height:44px;background:transparent;accent-color:var(--sea);position:relative;z-index:2;cursor:grab;min-width:0;padding:0;touch-action:pan-y}
+#rausu-lieta .mk input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;border-radius:50%;background:var(--sea);border:3px solid var(--milk);box-shadow:0 0 0 1px var(--sea),0 2px 4px var(--shadow)}
+#rausu-lieta .mk input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--sea);border:3px solid var(--milk)}
+#rausu-lieta .mk .track:before{content:"";position:absolute;top:17px;left:14px;right:14px;height:10px;border-radius:8px;background:linear-gradient(90deg,#74b7dd,#c4d6c6 50%,#ef9a3e)}
+#rausu-lieta .mk .ticks{display:flex;justify-content:space-between;margin:-4px 12px 0;line-height:1.2;font-size:12px;font-weight:600;color:var(--muted)}
+#rausu-lieta .mk .ticks span{width:0;display:grid;justify-content:center}
+#rausu-lieta .mc-feedback{font-size:14px;padding:9px 12px;color:var(--sea);background:var(--teal-bg);border-radius:11px;margin:10px 0;line-height:1.37}
+#rausu-lieta .mc-feedback.err{color:var(--brown);background:var(--butter)}
+#rausu-lieta .mc-feedback:empty{display:none}
+#rausu-lieta .mk .mc-footer{margin:12px 0 4px}
+#rausu-lieta .mk .link{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:7px 3px;font-size:13px;min-height:40px}
+#rausu-lieta .mk details{margin-top:9px;border-top:1px solid var(--edge)}
+#rausu-lieta .mk summary{color:var(--sea);padding:11px 0;font-weight:700;font-size:14px}
+#rausu-lieta .collection{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+#rausu-lieta .mk .collection button{display:grid;gap:1px;justify-items:center;align-content:center;padding:5px 1px;font-size:12px;min-width:0;color:var(--text)}
+#rausu-lieta .mk .collection button[aria-pressed=true]{background:var(--teal-bg);border-color:var(--sea)}
+#rausu-lieta .mk .collection svg{width:100%;max-width:90px}
+#rausu-lieta .mk .evidence{display:flex;align-items:center;gap:6px;font-size:14px;padding:6px 2px}
+#rausu-lieta .mk .evidence svg{width:70px;flex-shrink:0}
+#rausu-lieta .mk .ledger{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-block:12px}
+#rausu-lieta .mk .slip{text-align:center;background:var(--soft);border-radius:10px;padding:6px 2px;font-size:13px;min-width:0}
+#rausu-lieta .mk .slip.current{background:var(--butter);box-shadow:inset 0 0 0 2px var(--brown)}
+#rausu-lieta .mk .slip svg{width:100%;max-width:96px;margin:auto}
+#rausu-lieta .mk .slip span,#rausu-lieta .mk .slip b{display:block}
+#rausu-lieta .mk .slip span{font-size:12px;color:var(--muted)}
+#rausu-lieta .mk .slip strong{color:var(--sea);font-size:18px}
+#rausu-lieta .mk .math{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0;font-size:23px;font-weight:720}
+#rausu-lieta .mk .drop{color:var(--sea);border:2px dashed var(--sea);background:var(--teal-bg);border-radius:12px;display:grid;place-items:center;min-height:55px;min-width:74px;padding:6px}
+#rausu-lieta .mk .drop.over{color:var(--inv);background:var(--sea)}
+#rausu-lieta .mk .mc-answers{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#rausu-lieta .mk .tile,#rausu-lieta .mk .ghost{font-size:20px;min-width:64px;background:var(--butter);border-color:var(--toast);box-shadow:0 3px 0 var(--toast);color:var(--brown);touch-action:none;user-select:none;cursor:grab}
+#rausu-lieta .mk{position:relative}
+#rausu-lieta .mk .ghost{position:absolute;pointer-events:none;z-index:8;transform:translate(-50%,-50%) rotate(-5deg);padding:9px;border-radius:10px;font-weight:740;text-align:center}
+#rausu-lieta .mk .leveler{position:relative;margin:0 3px 4px;height:205px}
+#rausu-lieta .mk .pivot{position:absolute;bottom:40px;height:51px;left:50%;width:58px;transform:translateX(-50%);background:linear-gradient(95deg,#965020,#deb168 62%,#8d461e);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%)}
+#rausu-lieta .mk .beam{position:absolute;bottom:80px;height:27px;background:linear-gradient(#ffdc99,#dda05e);border-radius:7px;left:0;right:0;
+  box-shadow:inset 0 0 0 1px #965724,0 3px 0 #864615;transform-origin:50% 50%;transition:transform .28s ease-out;color:#522600;display:flex;align-items:center}
+#rausu-lieta .mk .beam:after{content:"";position:absolute;top:calc(100% + 15px);height:5px;background:#b78355;box-shadow:0 2px 0 #7f522a;border-radius:4px;left:0;right:0;opacity:.22}
+#rausu-lieta .mk .tick{position:absolute;top:0;width:10%;height:100%;display:grid;place-items:center;font-size:clamp(11px,2.1cqi,14px);font-weight:760;transform:translateX(-50%)}
+#rausu-lieta .mk .tick.mid{color:#154536;background:#c1e1cc}
+#rausu-lieta .mk .weights{position:absolute;bottom:27px;left:0;width:100%;display:flex;flex-direction:column-reverse;align-items:center}
+#rausu-lieta .mk .weights svg{width:min(100%,51px);flex-shrink:0;margin-top:-3px}
+#rausu-lieta .mk .basket-cross{position:absolute;bottom:40px;width:10%;height:41px;transform:translateX(-50%);pointer-events:none;display:grid;justify-items:center;align-content:end}
+#rausu-lieta .mk .basket-cross svg{width:100%;max-width:53px;filter:drop-shadow(0 2px 1px #55320233)}
+#rausu-lieta .mk .basket-cross:before{content:"";background:var(--sea);width:3px;height:12px}
+#rausu-lieta .mk .leveler input[type=range]{position:absolute;bottom:28px;left:0;width:100%;height:54px;touch-action:none}
+#rausu-lieta .mk .leveler input[type=range]::-webkit-slider-thumb{border:0;box-shadow:none;background:transparent;width:11.111%;height:48px}
+#rausu-lieta .mk .leveler input[type=range]::-moz-range-thumb{background:transparent;box-shadow:none;border:0;width:11.111%;height:48px}
+#rausu-lieta .mk .scale-label{position:absolute;bottom:2px;width:100%;font-size:13px;text-align:center;color:var(--sea);font-weight:680}
+#rausu-lieta .mk .scale-control{display:flex;align-items:center;justify-content:center;gap:12px}
+#rausu-lieta .mk .scale-control button{font-size:19px;min-width:44px}
+#rausu-lieta .mk .scale-control output{font-size:21px;font-weight:760;min-width:85px;text-align:center}
+#rausu-lieta .mk .quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#rausu-lieta .mk .quotes button{font-size:13px;text-align:left;justify-content:flex-start;background:var(--milk);padding:9px;color:var(--text)}
+#rausu-lieta .mk .quotes button.miss{background:var(--butter);border-color:var(--brown)}
+#rausu-lieta .mk .found-scene{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;margin-top:10px}
+#rausu-lieta .mk .picture{position:relative;border-radius:20px;overflow:hidden;background:var(--butter)}
+#rausu-lieta .mk .found-scene svg{width:100%}
+#rausu-lieta .mk .found-scene blockquote{margin:12px 0;font-size:18px;font-weight:700;color:var(--brown)}
+#rausu-lieta .stage-gallery{display:grid;grid-template-columns:minmax(110px,.72fr) 1fr;align-items:center;gap:15px;padding:16px;background:var(--teal-bg);border-radius:16px;margin:12px 0}
+#rausu-lieta .stage-gallery svg{width:100%;max-width:203px;margin:auto}
+#rausu-lieta .mk .g5{text-align:center;min-width:0;padding:9px 0;flex:1}
+#rausu-lieta .mk .g5 strong{display:block;color:var(--ink);font-size:16px}
+#rausu-lieta .mk .g5 svg{width:100%}
+#rausu-lieta .mk .bar{position:relative;flex:1;background:linear-gradient(90deg,var(--soft) 0% 33.3%,var(--teal-bg) 33.3% 66.7%,var(--soft) 66.7%);height:15px;border-radius:4px}
+#rausu-lieta .mk .bar i{position:absolute;top:1px;height:13px;width:13px;border-radius:50%;background:var(--sea);transform:translateX(-50%)}
+#rausu-lieta .mk .graph-row{display:flex;gap:8px;align-items:center;margin:5px 0 0}
+#rausu-lieta .mk .graph-row span{width:64px;font-weight:650;font-size:13px}
+#rausu-lieta .mk .small-face{max-width:60px;width:14%}
+#rausu-lieta .mk .small-face svg{width:100%}
+#rausu-lieta .mk-live{width:1px;height:1px;position:absolute;overflow:hidden;clip-path:inset(50%)}
+@container(max-width:600px){
+  #rausu-lieta .mk .mk-tabs{grid-template-columns:1fr 1fr;gap:4px;margin-bottom:12px}
+  #rausu-lieta .mk .mk-tabs button{font-size:13px;min-height:44px;padding:6px 3px}
+  #rausu-lieta .mk .cap{grid-template-columns:1fr;gap:9px}
+  #rausu-lieta .mk .note{padding:10px 10px 8px;transform:none;font-size:13px}
+  #rausu-lieta .mk .pan:not(.compact){grid-template-columns:1fr 1fr;gap:6px;--tray-padding:11px 14px}
+  #rausu-lieta .pan:not(.compact) .loaf{padding:4px 0;gap:1px}
+  #rausu-lieta .pan .loaf svg{max-width:100px}
+  #rausu-lieta .mk .quote{font-size:12px;padding:4px 6px}
+  #rausu-lieta .pan .absent{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:center;padding:1px;gap:9px}
+  #rausu-lieta .pan .absent svg{width:54px}
+  #rausu-lieta .pan .absent .quote{font-size:13px;max-width:112px}
+  #rausu-lieta .pan .absent .stamp{display:none}
+  #rausu-lieta .mk .collection{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #rausu-lieta .mk .collection button{font-size:11px}
+  #rausu-lieta .mk .quotes{grid-template-columns:1fr 1fr}
+  #rausu-lieta .mk .quotes button{font-size:13px;padding:8px}
+  #rausu-lieta .mk .found-scene{grid-template-columns:1fr;gap:14px}
+  #rausu-lieta .mk .found-scene .picture{max-width:300px;margin:auto;width:100%}
+  #rausu-lieta .mk .stage-gallery{padding:10px;grid-template-columns:1fr 1.3fr;gap:10px}
+  #rausu-lieta .mk .g5 strong{font-size:12px}
+  #rausu-lieta .mk .stage-gallery h3{font-size:16px}
+  #rausu-lieta .mk .leveler{height:185px}
+  #rausu-lieta .mk .weights svg{max-width:39px}
+  #rausu-lieta .mk .slip span{font-size:11px}
+  #rausu-lieta .mk .slip strong{font-size:15px}
+}
+@container(max-width:365px){
+  #rausu-lieta .mk{padding:10px 8px}
+  #rausu-lieta .mk-logo{width:67px}
+  #rausu-lieta .mk-top{margin-bottom:8px}
+  #rausu-lieta .mk .quote{font-size:11.5px}
+  #rausu-lieta .mk .pan .loaf svg{max-width:85px}
+  #rausu-lieta .mk .ticket{font-size:12px}
+  #rausu-lieta .mk .reader{font-size:13px}
+  #rausu-lieta .mk .mk-tabs button{font-size:12px}
+  #rausu-lieta .mk .ticks{font-size:11px}
+  #rausu-lieta .mk .quotes{grid-template-columns:1fr}
+  #rausu-lieta .mk .mc-answers{gap:6px}
+  #rausu-lieta .mk .tile{min-width:58px}
+  #rausu-lieta .mk .ledger{gap:3px}
+  #rausu-lieta .mk .slip{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#rausu-lieta .mk *{transition:none!important;animation:none!important}}
+#rausu-lieta .mk .quote{font-size:var(--speech,clamp(12px,1.9cqi,13px));min-height:5.7em;text-wrap:pretty;line-height:1.21}
+#rausu-lieta .mk .absent .quote{font-size:14px}
+#rausu-lieta .mk .pan button.loaf[aria-pressed=true]{background:transparent;color:var(--ink)}
+#rausu-lieta .mk .location{font-size:16px;margin-top:3px;color:var(--sea);font-weight:690}
+#rausu-lieta .mk .g5{color:var(--ink);font-size:clamp(11px,2.1cqi,14px)}
+#rausu-lieta .mk .basket-cross{bottom:auto;top:100%;display:flex;flex-direction:column;align-items:center;height:auto}
+#rausu-lieta .mk .beam:after{display:none}
+#rausu-lieta .mk .leveler input[type=range]{height:96px;top:calc(100% - 115px);bottom:auto}
+#rausu-lieta .mk .leveler{margin-bottom:6px}
+#rausu-lieta .mk .leveler .beam{bottom:100px}
+#rausu-lieta .mk .leveler .pivot{bottom:58px}
+#rausu-lieta .mk .scale-label{bottom:0}
+#rausu-lieta .mk .leveler{height:242px}
+#rausu-lieta .mk .leveler input[type=range]{top:calc(100% - 130px)}
+#rausu-lieta .mk .slip b{font-size:clamp(11.5px,2.3cqi,14px)}
+#rausu-lieta .mk button.offer{color:var(--brown);background:var(--butter);padding-inline:10px}
+#rausu-lieta .mk .pan .loaf.found.new svg{animation:mkl-pop .35s ease-out}
+#rausu-lieta .mk .mk-top{flex-wrap:nowrap}
+#rausu-lieta .mk .mk-logo{margin-right:0;max-width:23%}
+#rausu-lieta .mk .leveler{height:184px}
+#rausu-lieta .mk .leveler.stacked{height:214px}
+#rausu-lieta .mk .leveler.triple{height:244px}
+#rausu-lieta .mk .basket-cross{width:clamp(39px,10%,54px)}
+#rausu-lieta .mk .beam .basket-cross svg{background:#ffefd2;border-radius:6px;box-shadow:0 1px 3px #643c2799}
+#rausu-lieta .mk .stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:6px 0 10px}
+#rausu-lieta .mk .postcard{padding:4px;background:var(--milk);color:var(--sea);border:1px dashed var(--edge);border-radius:8px;display:grid;align-content:center;justify-items:center;min-height:44px}
+#rausu-lieta .mk .postcard svg{width:100%;border-radius:4px}
+#rausu-lieta .mk .postcard.revealed{border-color:var(--sea);box-shadow:0 2px 3px var(--shadow)}
+#rausu-lieta .mk .postcard.current{background:var(--teal-bg);border:2px solid var(--sea);transform:rotate(-3deg)}
+#rausu-lieta .mk .postcard span{font-size:clamp(11px,2.1cqi,13px);font-weight:680;line-height:1.3;text-align:center;padding:3px 0}
+#rausu-lieta .mk .postcard:not(.revealed){font-size:21px;color:var(--muted)}
+#rausu-lieta .mk .drop{font-size:22px}
+#rausu-lieta .mk .math{font-size:21px}
+#rausu-lieta .mk .picture svg{animation:mkl-pop .44s ease-out}
+@keyframes mkl-pop{0%{transform:translateY(3px) scale(.93)}50%{transform:translateY(-3px) scale(1.025)}100%{transform:none}}
+@container(max-width:600px){
+  #rausu-lieta .mk .leveler{height:156px}
+  #rausu-lieta .mk .leveler.stacked{height:182px}
+  #rausu-lieta .mk .leveler.triple{height:207px}
+  #rausu-lieta .mk .stamps{gap:4px}
+  #rausu-lieta .mk .postcard{padding:2px}
+  #rausu-lieta .mk .postcard span{display:none}
+  #rausu-lieta .mk .found-scene .picture{max-width:247px}
+  #rausu-lieta .mk .quotes button{font-size:12px}
+  #rausu-lieta .mk .stage-gallery h3{overflow-wrap:anywhere}
+  #rausu-lieta .mk .pan .quote{min-height:4.5em}
+  #rausu-lieta .mk .pan .absent .quote{min-height:36px;font-size:12px}
+  #rausu-lieta .mk .pan.compact{gap:1px}
+}
+@container(max-width:365px){
+  #rausu-lieta .mk .pan .quote{min-height:5.6em}
+  #rausu-lieta .mk .collection{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #rausu-lieta .mk .mk-tag{font-size:10px}
+  #rausu-lieta .mk .math{font-size:18px;gap:7px}
+  #rausu-lieta .mk .mk-logo{max-width:19%}
+  #rausu-lieta .mk .quotes{grid-template-columns:1fr 1fr}
+  #rausu-lieta .mk .quotes button{padding:7px 5px}
+  #rausu-lieta .mk .quotes button:last-child{grid-column:1/-1}
+  #rausu-lieta .mk .btnline button{width:100%}
+}
+</style>
+<script>
+(() => {
+  'use strict';
+  const root=document.getElementById('rausu-lieta'), q=s=>root.querySelector(s), all=s=>[...root.querySelectorAll(s)];
+  const page=q('.mk-content'), say=t=>{q('.mk-live').textContent=t};
+  const svg=art=>'<svg viewBox="0 0 184 127" aria-hidden="true">'+art+'</svg>';
+  // The expressions and silhouette vary independently of the crust colour.
+  const cuts='<use href="#mkl-cut" x="75" y="34"/><use href="#mkl-cut" x="98" y="31"/><use href="#mkl-cut" x="120" y="35"/>';
+  function face(k){
+    if(k===0)return svg('<use href="#mkl-cold"/>');
+    if(k===8)return svg('<use href="#mkl-hot"/>'+cuts);
+    if(k===4)return svg('<use href="#mkl-happy"/>'+cuts+'<g fill="#e69f25"><use href="#mkl-shine" transform="translate(40 20) scale(.5)"/><use href="#mkl-shine" transform="translate(145 19) scale(.75)"/></g>');
+    const fill=['','#f4e3ba','#f7d58d','#ffc867','','#e99030','#dd7b30','#bd5422'][k];
+    const edge=['','#ad8857','#a67234','#a15d1d','','#954617','#873810','#712b14'][k];
+    const y=[0,48,37,29,24,24,26,27][k];
+    const wide=k===1?10:k===2?5:0;
+    const yFace=Math.round((y-24)*.55);
+    const shadow='<ellipse cx="92" cy="115" rx="68" ry="6" fill="#723719" opacity=".16"/>';
+    const body='<path d="M'+(23-wide)+' 91Q'+(23-wide)+' '+y+' 92 '+y+'Q'+(161+wide)+' '+y+' '+(161+wide)+' 91Q'+(162+wide)+' 116 122 116Q92 119 57 116Q'+(22-wide)+' 115 '+(23-wide)+' 91Z" stroke="'+edge+'" fill="'+fill+'" stroke-width="2.8"/>';
+    const details='<path d="M30 93Q60 117 155 94Q149 118 92 114Q37 116 30 93" fill="'+edge+'" opacity=".22"/>'+
+      '<path d="M41 '+(y+28)+'Q49 '+(y+15)+' 59 '+(y+13)+'" stroke="#fff9db" stroke-width="5.2" stroke-linecap="round" fill="none" opacity=".55"/>'+
+      '<g fill="'+edge+'" opacity=".7"><circle cx="40" cy="85" r="1.7"/><circle cx="48" cy="77" r="1.4"/><circle cx="146" cy="84" r="1.5"/><circle cx="143" cy="92" r="2"/></g>'+
+      '<g transform="translate(0 '+(y-24)+')" opacity="'+(k<3?.56:1)+'">'+cuts+'</g>';
+    const dots='<g fill="#46271e"><ellipse cx="64" cy="74" rx="5.6" ry="7.4"/><ellipse cx="120" cy="74" rx="5.6" ry="7.4"/></g><g fill="#fffdf3"><circle cx="65" cy="72" r="1.9"/><circle cx="121" cy="72" r="1.9"/></g>';
+    const eyes=k===5?'<path d="M53 75Q64 64 73 75" stroke="#45251e" stroke-width="5.5" stroke-linecap="round" fill="none"/><ellipse cx="119" cy="74" rx="5.6" ry="7.4" fill="#45251e"/><circle cx="120" cy="72" r="2" fill="#fffef0"/>':
+      k===7?'<path d="M53 68L71 76L53 79M131 68L113 76L131 79" fill="none" stroke="#432014" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>':dots;
+    const mouths=['','M81 91Q92 79 103 91','M83 89Q92 86 101 89','M79 85Q92 97 105 85','','M77 84Q92 102 107 84','M83 89Q88 83 92 87T102 86','M78 94Q91 74 105 94Q93 100 78 94'];
+    const mouth='<path d="'+mouths[k]+'" fill="'+(k===7?'#70231c':'none')+'" stroke="#51271a" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>';
+    const brows=k===1||k===7?'M52 62Q61 63 68 56M116 56Q123 63 132 62':k===2?'M54 62L67 59M118 59L131 62':k===6?'M55 63L68 62M115 58L128 61':'';
+    const blush='<g fill="'+(k===1?'#8ebedb':k>=6?'#f33822':'#f46b4f')+'" opacity=".6"><ellipse cx="53" cy="86" rx="'+(k>=6?12:9)+'" ry="5"/><ellipse cx="131" cy="86" rx="'+(k>=6?12:9)+'" ry="5"/></g>';
+    const feature='<g transform="translate(0 '+yFace+')">'+blush+eyes+mouth+(brows?'<path d="'+brows+'" stroke="#703d26" stroke-width="3.6" stroke-linecap="round" fill="none"/>':'')+'</g>';
+    const shiver='<path d="M29 40L20 46L25 52L16 57M155 40L164 46L159 52L168 57" fill="none" stroke="#3181b3" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+    const sweat='<path d="M145 34Q146 44 151 53C157 68 133 69 137 53Z" fill="#9adcf9" stroke="#316282" stroke-width="2"/><path d="M144 46L141 55" stroke="white" stroke-width="2" stroke-linecap="round"/>';
+    return svg(shadow+body+details+feature+(k===1?shiver:k===7?sweat:''));
+  }
+  const names=['Pipars','Poga','Magone','Ūsa','Rūdis'];
+  const moods=[
+    ['≤213','Pavisam saplacis','Vai kāds pasūtīja pankūku?'],
+    ['214–215','Nosalis','Vai man pienākas vilnas zeķes?'],
+    ['216–217','Mazliet par vēsu','Vēl drusciņ siltuma, lūdzu.'],
+    ['218–219','Gaiši zeltains','Jau smaidu! Man patīk gaiša garoziņa.'],
+    ['220','Tieši mērķī','Nevienu grādu klāt. Nevienu nost!'],
+    ['221–222','Zeltaini brūns','Brūnāks degungals man piestāv!'],
+    ['223–224','Mazliet par siltu','Varam te mazliet izvēdināt?'],
+    ['225–226','Nosvīdis','Kurš ieslēdza pirti?'],
+    ['≥227','Apdeguši gali','Man kūp ausis! Paga… man taču nav ausu!']
+  ];
+  const level=t=>4+Math.sign(t-220)*Math.min(4,Math.ceil(Math.abs(t-220)/2));
+  const indices=[0,1,2,3,4], degrees=Array.from({length:9},(_,i)=>216+i);
+  const signed=n=>n<0?'−'+(-n):n>0?'+'+n:'0';
+  const clamp=(n,a,b)=>Math.max(a,Math.min(n,b)), count=mask=>mask.toString(2).split('1').length-1;
+  const btn=(act,html,cn='',i='',attrs='')=>'<button type="button" class="cursor-interaction '+cn+'" data-action="'+act+'" data-i="'+i+'" '+attrs+'>'+html+'</button>';
+  const pressed=on=>'aria-pressed="'+on+'"';
+  // One row per non-uniform card and plan. Rotate the missing place independently.
+  const tables=[[1,0,[224,216,218,220,222]],[1,1,[222,218,218,220,222]],[1,2,[222,220,218,220,220]],[2,0,[216,224,222,220,218]],[2,1,[218,222,222,220,218]],[2,2,[218,220,222,220,220]],[3,0,[220,220,222,220,218]],[3,1,[218,222,222,220,218]],[3,2,[218,220,222,224,216]],[4,0,[220,220,218,220,222]],[4,1,[222,218,218,220,222]],[4,2,[222,220,218,216,224]],[5,0,[222,218,218,220,222]],[5,1,[221,219,219,220,221]],[6,0,[218,222,222,220,218]],[6,1,[219,221,221,220,219]],[7,1,[219,221,221,220,219]],[7,2,[218,220,222,222,218]],[8,1,[221,219,219,220,221]],[8,2,[222,220,218,218,222]],[9,0,[224,216,216,220,224]],[9,1,[222,218,218,220,222]],[10,0,[216,224,224,220,216]],[10,1,[218,222,222,220,218]],[11,1,[218,222,222,220,218]],[11,2,[216,220,224,224,216]],[12,1,[222,218,218,220,222]],[12,2,[224,220,216,216,224]]];
+  const intro=[4,25,43,58,11,65,19];
+  const order=intro.concat(Array.from({length:140},(_,i)=>(i*37+21)%140).filter(n=>!intro.includes(n)));
+  const fresh={version:1,view:3,num:0,stage:'hunt',found:0,shift:0,heard:0,calc:0,basket:220,thermo:220,panShift:0,plan:0,open:false,card:-1,stamps:0};
+  let s={...fresh}, temp, missing, visible, answer, exercises, hint=0, timer, lastMiss=-1;
+  const marked=i=>Boolean(s.found&(1<<i)), known=k=>Boolean(s.heard&(1<<k));
+  function setup(){
+    const n=order[s.num];
+    temp=tables[Math.floor(n/5)][2];
+    missing=n%5;
+    visible=indices.filter(i=>i!==missing);
+    answer=1100-visible.reduce((sum,i)=>sum+temp[i],0);
+    exercises=visible.filter(i=>temp[i]!==220).slice(0,2);
+  }
+  const silhouette=svg('<path d="M17 92Q17 29 92 29Q167 29 167 92Q166 117 92 117Q18 117 17 92Z" fill="var(--muted)"/><text x="92" y="95" text-anchor="middle" fill="var(--paper)" font-weight="800" font-size="63">?</text>');
+  const crumbs=svg('<path d="M13 93Q13 24 92 24Q171 24 171 93Q170 115 92 115Q14 115 13 93Z" fill="#ffe5ab" stroke="#ad733c" stroke-dasharray="7 7" stroke-width="3"/><g stroke="#984816" stroke-width="1.8" fill="#eaaa49"><path d="M27 89l9 -12 7 11 -9 6zM61 96l6 -6 5 7 -6 4zM118 79l10 -6 6 10 -16 3zM145 103l4 -8 8 6 -4 5zM27 41l6 -5 5 7 -9 2zM128 109l7 -4 1 7z"/><circle cx="53" cy="72" r="3"/><circle cx="44" cy="110" r="4"/><circle cx="150" cy="72" r="3"/><circle cx="68" cy="47" r="2"/></g><text x="94" y="92" text-anchor="middle" font-size="63" font-weight="800" fill="#965314">?</text>');
+  const story=()=>'<div class="tag">Lieta Nr. '+(s.num+1)+'</div>';
+  function heading(title,note='Visu piecu vidējais bija tieši <b>220 °C.</b> <i>— Jānis</i>'){
+    return '<div class="cap"><div>'+story()+'<h3>'+title+'</h3></div><div class="note">'+note+'</div></div>';
+  }
+  function info(text='',error=false){
+    const el=q('.mc-feedback');
+    if(el){el.textContent=text;el.classList.toggle('err',error)}
+    if(text)say(text);
+  }
+  const feedback='<div class="mc-feedback"></div>';
+  function gallery(full=false){
+    return moods.map(([range,name,quote],k)=>full||known(k)?
+      btn(full?'thermo':'card',face(k)+'<span>'+range+'°</span>','',k,pressed(full?level(s.thermo)===k:s.card===k)+' aria-label="'+range+' °C. '+name+'. '+quote+'"'):
+      btn('locked',silhouette+'<span>?</span>','',k,'disabled aria-label="Vēl nedzirdēta noskaņa"')).join('');
+  }
+  function evidence(){
+    if(!q('.materials'))return;
+    q('.materials summary').textContent='Lietas materiāli · '+count(s.heard)+' no 9 noskaņām';
+    q('.materials .collection').innerHTML=gallery();
+    const k=s.card;
+    q('.evidence').innerHTML=k>=0&&known(k)?face(k)+'<div><b>'+moods[k][1]+' · '+moods[k][0]+' °C</b><div>«'+moods[k][2]+'»</div></div>':'Pieskaries atklātajai sejai, lai izlasītu teikumu.';
+  }
+  function materials(){
+    page.insertAdjacentHTML('beforeend','<details class="materials" '+(s.open?'open':'')+'><summary class="cursor-interaction"></summary><div class="collection"></div><div class="evidence"></div></details>');
+    evidence();
+    q('.materials').ontoggle=e=>{
+      if(!e.target.isConnected||s.open===e.target.open)return;
+      s.open=e.target.open;
+    };
+  }
+  function adjust(label,value,absolute=false){
+    const a=absolute?212:-4,b=absolute?228:4;
+    return '<div class="reader"><label for="mk-adjust">'+label+'</label><b id="readout"></b></div>'+
+      '<div class="slider">'+btn('minus','−','',-1,'aria-label="Samazināt par vienu grādu"')+
+      '<div class="track"><input type="range" min="'+a+'" max="'+b+'" value="'+value+'" step="1" id="mk-adjust" class="cursor-interaction"><div class="ticks" aria-hidden="true">'+
+      (absolute?[212,216,220,224,228]:[-4,-2,0,2,4].map(signed)).map(x=>'<span>'+x+'</span>').join('')+'</div></div>'+
+      btn('plus','+','',1,'aria-label="Palielināt par vienu grādu"')+'</div>';
+  }
+  function read(value,absolute=false){
+    const input=q('#mk-adjust');
+    if(input.valueAsNumber!==value)input.value=value;
+    q('#readout').textContent=(absolute?value:signed(value))+' °C';
+    input.setAttribute('aria-valuetext',q('#readout').textContent);
+    q('[data-action=minus]').disabled=value===+input.min;
+    q('[data-action=plus]').disabled=value===+input.max;
+  }
+  const hintButton=()=>btn('hint','Mājiens','link');
+  function hunt(){
+    page.innerHTML=heading('Ko teica piektais, pirms pazuda?')+
+      '<div class="case-instruction">Termometrs saplīsis! Maini siltumu visiem reizē. <b>Spied uz rausīša</b>, kad tā teikums liecina par tieši 220 °C.</div>'+
+      '<div class="pan">'+visible.map(i=>btn('mark','','loaf',i)).join('')+
+      '<div class="absent"><span class="quote">Ko es teicu?</span>'+crumbs+'<span class="ticket">'+names[missing]+'</span><span class="stamp">Tikai drupačas</span></div></div>'+
+      adjust('Siltuma regulators',s.shift)+feedback+'<div class="mc-footer"><b class="progress-label"></b>'+hintButton()+
+      btn('continue',s.num===0?'Atšifrēt pierakstus →':'Uz svariem →','main')+'</div>';
+    updateHunt();
+  }
+  function updateHunt(){
+    const before=s.heard;
+    all('.loaf').forEach(el=>{
+      const i=+el.dataset.i,t=temp[i]+s.shift,k=level(t);
+      s.heard|=1<<k;
+      const stamp=marked(i)?'✓ Pie '+signed(220-temp[i])+'°':'Atzīmēt';
+      el.classList.toggle('new',marked(i)&&!el.classList.contains('found'));
+      el.classList.toggle('found',marked(i));
+      el.setAttribute('aria-label',names[i]+'. '+moods[k][2]+' '+stamp);
+      el.setAttribute('aria-pressed',String(marked(i)));
+      el.innerHTML='<span class="quote">'+moods[k][2]+'</span>'+face(k)+'<span class="ticket">'+names[i]+'</span><span class="stamp">'+stamp+'</span>';
+    });
+    read(s.shift);
+    const n=count(s.found);
+    q('.progress-label').textContent='Atzīmēti '+n+' no 4';
+    q('[data-action=continue]').hidden=n!==4;
+    q('[data-action=hint]').hidden=n===4;
+    if(before!==s.heard)evidence();
+  }
+  function mark(i){
+    if(marked(i)){info(names[i]+' jau ir pierakstos. Regulatora atzīme bija '+signed(220-temp[i])+' °C.');return}
+    const delta=temp[i]+s.shift-220;
+    if(delta!==0){
+      info(names[i]+' vēl nav pie 220 °C. '+(delta<0?'Pagriez regulatoru pa labi, lai kļūtu siltāk.':'Pagriez regulatoru pa kreisi, lai kļūtu vēsāk.'),true);return;
+    }
+    s.found|=1<<i;
+    updateHunt();
+    info(count(s.found)===4?'Visi četri ir pierakstos! Tagad noskaidro, cik silts katrs bija sākumā.':
+      names[i]+' trāpīja tieši mērķī! Pierakstīts '+signed(s.shift)+' °C. '+(visible.some(j=>!marked(j)&&temp[j]===temp[i])?'Ieklausies arī pārējos.':'Atrodi vēl kādu ar šo pašu teikumu.'));
+  }
+  function ledger(done){
+    return '<div class="ledger">'+visible.map(i=>{
+      const solved=done||exercises.indexOf(i)>=0&&exercises.indexOf(i)<s.calc;
+      return '<div class="slip'+(!done&&exercises[s.calc]===i?' current':'')+'">'+face(solved?level(temp[i]):4)+'<b>'+names[i]+'</b>'+
+        '<span>Reg. '+signed(220-temp[i])+'°</span><strong>'+(solved?temp[i]+' °C':'?')+'</strong></div>';
+    }).join('')+'</div>';
+  }
+  function calculate(){
+    const i=exercises[s.calc],d=220-temp[i];
+    page.innerHTML=heading(names[i]+' · cik grādu bija sākumā?','Regulatora atzīme rāda, par cik grādiem mainīji siltumu līdz <b>220 °C.</b>')+
+      ledger(false)+'<div class="tag">Aprēķins '+(s.calc+1)+' no 2</div><div class="case-instruction">Tu '+(d<0?'samazināji':'palielināji')+' siltumu par '+Math.abs(d)+' °C. <b>Kā atgriezties sākumā?</b> Ievelc skaitli rūtiņā vai pieskaries tam.</div>'+
+      '<div class="math">220 <span class="drop" aria-label="Izmaiņa">?</span> <span>= ? °C</span></div>'+
+      '<div class="mc-answers">'+(s.calc?[0,-4,4]:[-4,4,0]).map(n=>btn('undo',signed(n),'tile',n,'aria-label="'+signed(n)+' grādi"')).join('')+'</div>'+
+      feedback+'<div class="mc-footer">'+hintButton()+'<span class="sub">Pārējos divus izrēķinās Jānis.</span></div>';
+  }
+  function undo(n){
+    const i=exercises[s.calc];
+    if(220+n!==temp[i]){
+      info(n===0?'Regulators bija pakustināts. Ar nulli nekas nemainīsies.':'Tā tu vēlreiz maini siltumu tajā pašā virzienā. Pamēģini pretējo zīmi.',true);return;
+    }
+    const result=names[i]+' · sākumā 220 '+(n>0?'+ ':'− ')+Math.abs(n)+' = '+temp[i]+' °C.';
+    s.calc++;
+    if(s.calc===2)go('balance');else go('calc');
+    info(result+(s.calc===2?' Jānis aprēķināja arī pārējās divas temperatūras.':''));
+  }
+  const basket='<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M16 20Q16 -9 32 9Q48 -9 48 20" fill="none" stroke="#98512b" stroke-width="4"/><path d="M4 16H60L53 36H11Z" fill="#e69f4c" stroke="#7b4123" stroke-width="2.4"/><path d="M7 23H57M10 30H55M16 17L21 36M48 17L43 36M32 17V36" stroke="#ae632e" fill="none" stroke-width="2.6"/><rect x="2" y="12" width="60" height="7" rx="3" fill="#ffd18a" stroke="#834018" stroke-width="2"/></svg>';
+  const position=t=>(t-215.5)*100/9+'%';
+  function board(choose){
+    const stack=Math.max(...degrees.map(t=>visible.filter(i=>temp[i]===t).length));
+    return '<div class="leveler '+['','','stacked','triple'][stack]+'"><div class="pivot"></div><div class="beam" aria-hidden="true">'+degrees.map(t=>
+      '<span class="tick'+(t===220?' mid':'')+'" style="left:'+position(t)+'"><span class="weights">'+visible.filter(i=>temp[i]===t).map(i=>face(level(temp[i]))).join('')+'</span>'+t+'</span>').join('')+
+      '<div class="basket-cross">'+basket+'</div></div>'+
+      (choose?'':'<input class="cursor-interaction" aria-label="Groziņa vieta uz svariem" type="range" min="216" max="224" step="1" value="'+s.basket+'" id="mk-basket">')+
+      '<div class="scale-label"></div></div>';
+  }
+  function scaleState(){
+    // Equal weights: the sum of the signed distances gives the direction of tilt.
+    const delta=visible.reduce((sum,i)=>sum+temp[i]-220,0)+s.basket-220;
+    const choosing=s.stage==='choose';
+    const tilt=choosing&&lastMiss>=0?Math.sign(lastMiss-level(answer))*4:clamp(delta*1.6,-4.5,4.5);
+    q('.beam').style.transform='rotate('+tilt+'deg)';
+    q('.basket-cross').style.left=position(s.basket);
+    const msg=tilt===0?'Līdzsvars!':tilt<0?'Kreisā puse zemāk':'Labā puse zemāk';
+    q('.scale-label').textContent=choosing?'Groziņš pie '+s.basket+' °C · '+msg:msg;
+    if(choosing)return;
+    const input=q('#mk-basket');
+    if(input.valueAsNumber!==s.basket)input.value=s.basket;
+    input.setAttribute('aria-valuetext',s.basket+' °C. '+msg);
+    q('.scale-control output').textContent=s.basket+' °C';
+    q('[data-action=left]').disabled=s.basket===216;
+    q('[data-action=right]').disabled=s.basket===224;
+    q('[data-action=check]').textContent=delta===0?'Izvēlēties teikumu →':'Pārbaudīt';
+  }
+  function balance(){
+    page.innerHTML=heading('Kur likt piekto rausīti?')+ledger(true)+
+      '<div class="case-instruction">Visi pieci sver vienādi. <b>Velc groziņu</b> zem atzīmes, kur piektais līdzsvarotu dēli.</div>'+
+      board(false)+'<div class="scale-control">'+btn('left','−','',-1,'aria-label="Groziņu pa kreisi"')+
+      '<output for="mk-basket"></output>'+btn('right','+','',1,'aria-label="Groziņu pa labi"')+'</div>'+
+      feedback+'<div class="mc-footer">'+hintButton()+btn('check','Pārbaudīt','main')+'</div>';
+    scaleState();
+  }
+  function choose(){
+    page.innerHTML=heading('Ko teica '+names[missing]+'?','Svari rāda, ka piektajam bija <b>'+s.basket+' °C.</b>')+
+      board(true)+feedback+'<div class="quotes">'+moods.map((m,k)=>btn('pick','«'+m[2]+'»','',k)).join('')+'</div>'+
+      '<div class="mc-footer">'+hintButton()+btn('review','← Atpakaļ pie svariem','link')+'</div>';
+    scaleState();
+  }
+  function pick(k){
+    if(k===level(answer)){
+      s.heard|=1<<k;s.stamps|=1<<(k-2);go('won');return;
+    }
+    lastMiss=k;
+    all('.quotes button').forEach(b=>b.classList.toggle('miss',+b.dataset.i===k));
+    scaleState();
+    info('Šādi runātu '+(k<level(answer)?'vēsāks':'siltāks')+' rausītis. Kurš teikums atbilst '+answer+' °C?',true);
+  }
+  const clues={
+    hunt:['Kurš teikums der tikai vienam skaitlim? Pamaini siltumu par vienu grādu un salīdzini.','Meklē teikumu «Nevienu grādu klāt. Nevienu nost!»','Spied uz katra rausīša brīdī, kad tas saka «Nevienu grādu klāt. Nevienu nost!» Izmēģini visas deviņas regulatora atzīmes.'],
+    calc:['Iedomājies soļus uz skaitļu ass. Lai atgrieztos, ej tikpat soļu pretējā virzienā.','Ja siltumu samazināji, tagad pieskaiti. Ja palielināji, atņem.'],
+    balance:['Cik tālu no 220 ir katrs? Vienāds attālums pa kreisi un pa labi izlīdzinās.','Pabīdi groziņu uz to pusi, kas ir augstāk.','Piecu temperatūru summa ir 5 × 220 = 1100. Atņem visu četru zināmo temperatūru summu.'],
+    choose:['Atver «Lietas materiālus» un atrodi vajadzīgo temperatūru.','Pieskaries sejai, kuras grādu intervālā ir groziņa skaitlis. Izlasi tās teikumu.']
+  };
+  function offer(){
+    clearTimeout(timer);
+    if(s.view!==3||!q('[data-action=hint]'))return;
+    const el=q('[data-action=hint]');
+    timer=setTimeout(()=>{if(el.isConnected&&!el.hidden){el.textContent='Vajag mājienu?';el.classList.add('offer')}},60000);
+  }
+  function help(){
+    const tips=clues[s.stage], el=q('[data-action=hint]');
+    info(tips[hint%tips.length]);hint++;
+    el.textContent='Vēl viens mājiens';el.classList.remove('offer');
+    if(s.stage==='choose'){
+      s.open=true;q('.materials').open=true;
+      if(!known(level(answer)))info('Šī noskaņa vēl nav tavā kolekcijā. Cilnē «9 noskaņas» noregulē '+answer+' °C un atgriezies pie mīklas.');
+    }
+  }
+  // The missing bun appears in a different part of the bakery for each mood.
+  const places=[
+    ['Zem dvieļa pie krāsns','No rūtainā dvieļa apakšas spraucas laukā degungals. Kāds te iekārtojies uz snaudu!'],
+    ['Ceptuves skatlogā','Pircēji māj ar roku. Mūsu modelis pozē starp kruasāniem!'],
+    ['Uz letes','Pie letes jau gaida rinda pēc autogrāfa. Kāds sev piešķīris goda nosaukumu!'],
+    ['Pie spoguļa','Pēdas ved pie spoguļa. Izrādās, perfektu piemiegšanu vajag kārtīgi izmēģināt!'],
+    ['Uz palodzes','Vējš šķirsta recepšu grāmatu. Pie atvērtā loga kāds ķer vēju aiz ausīm!']
+  ];
+  function scene(k){
+    const loaf=(x,y,w,flip=false)=>'<g transform="translate('+(flip?x+w:x)+' '+y+') scale('+(flip?-w/184:w/184)+' '+w/184+')">'+face(k).split('aria-hidden="true">')[1].slice(0,-6)+'</g>';
+    const sky='<rect x="20" y="12" width="280" height="141" rx="8" fill="#b9e5e6" stroke="#97512c" stroke-width="8"/><circle cx="221" cy="51" r="25" fill="#ffe59a"/><path d="M22 89L56 61L102 104L131 77L173 124L212 96L258 119L296 74V152H22Z" fill="#8db7aa"/><path d="M160 12V151M22 80H298" stroke="#fff1d2" stroke-width="8"/>';
+    const board='<path d="M0 148H320V210H0Z" fill="#d98944"/><path d="M0 155H320M0 182H320M75 155V182M271 180V210" stroke="#ba6c36" stroke-width="2"/><ellipse cx="153" cy="166" rx="109" ry="15" fill="#a7522a" opacity=".3"/>';
+    const spark='<path d="M47 22Q47 37 34 39Q47 40 47 55Q50 40 63 39Q50 37 47 22M266 68Q266 80 255 81Q266 82 266 94Q269 82 278 81Q269 80 266 68" fill="#fffdf3"/>';
+    const art=[
+      '<rect x="6" y="12" width="150" height="133" rx="20" fill="#7e4032"/><path d="M23 144V84A58 58 0 0 1 139 84V144Z" fill="#4a2720"/><path d="M43 137Q22 122 67 71Q61 112 88 99Q109 78 100 59Q157 119 111 137" fill="#ef702a"/><path d="M56 133Q44 111 76 90Q70 115 102 105Q112 124 98 133" fill="#ffc756"/>'+board+loaf(95,42,197)+'<path d="M52 157Q68 145 94 63Q116 18 204 45Q229 53 239 70Q143 40 145 163Z" fill="#fff3c9" stroke="#b58343" stroke-width="3"/><path d="M74 152Q112 38 138 43M98 157Q124 61 151 44M91 96L149 105M85 114L143 124" stroke="#da6543" stroke-width="7" opacity=".9"/>',
+      sky+board+'<path d="M0 0H320V37Q297 67 274 37Q250 67 228 37Q206 67 183 37Q160 67 137 37Q115 67 91 37Q69 67 46 37Q22 67 0 37" fill="#fff1ce"/><path d="M0 0H46V37Q22 67 0 37M91 0H137V37Q115 67 91 37M183 0H228V37Q206 67 183 37M274 0H320V37Q297 67 274 37" fill="#bb5035"/><g fill="#e69f46" stroke="#9e552d" stroke-width="3"><path d="M5 163Q10 89 73 113Q94 128 83 165Q65 123 5 163M235 163Q242 89 297 113Q322 128 315 165Q285 126 235 163"/></g><path d="M27 117L38 141M56 110L53 138M260 115L270 139M294 115L283 139" stroke="#ab5f28" stroke-width="5"/>'+loaf(64,46,192)+'<path d="M42 70L13 116M53 75L30 110M305 48L270 103" stroke="#fff" stroke-width="7" opacity=".65"/>',
+      '<path d="M0 21Q160 78 320 21" stroke="#885531" stroke-width="3" fill="none"/><path d="M13 26L49 36L24 69ZM70 40L103 46L81 72ZM213 47L246 40L237 74ZM267 36L304 26L295 69Z" fill="#16766a"/>'+board+loaf(55,20,210)+'<path d="M130 42L123 14L145 26L160 6L177 26L196 14L189 42Z" stroke="#b37223" stroke-width="3" fill="#ffc737"/><rect x="74" y="153" width="172" height="42" rx="6" fill="#16564d" stroke="#ffdc90" stroke-width="4"/><text x="160" y="180" text-anchor="middle" fill="#fff2d6" font-size="19" font-weight="700">Dienas rausis</text>',
+      '<rect x="136" y="10" width="166" height="169" rx="81" fill="#b8dbdb" stroke="#985220" stroke-width="12"/><rect x="136" y="10" width="166" height="169" rx="81" fill="none" stroke="#ffd574" stroke-width="5"/><g opacity=".82">'+loaf(139,37,158,true)+'</g><path d="M204 31L167 77M217 33L184 74M281 90L243 139" stroke="white" opacity=".4" stroke-width="7"/>'+board+loaf(-3,50,195)+'<g transform="translate(255 179) rotate(-17)"><rect x="-47" y="-10" width="94" height="10" rx="5" fill="#964936"/><path d="M-39 0V10M-30 0V10M-21 0V10M-12 0V10M-3 0V10M6 0V10M15 0V10M24 0V10M33 0V10" stroke="#964936" stroke-width="5"/></g>',
+      sky+'<path d="M19 11L109 45V165L19 152ZM302 11L251 44V156L302 152Z" fill="#b5d3c8" stroke="#a65c31" stroke-width="7"/><path d="M0 149H320V182H0Z" fill="#fffaf0" stroke="#ae784c" stroke-width="3"/><path d="M2 183H320V210H2" fill="#efae6e"/>'+loaf(58,35,194)+'<path d="M6 98Q73 104 73 83Q73 70 60 75M-4 114H89M296 57H243Q221 56 231 42Q237 34 245 42" stroke="#fffdf5" fill="none" stroke-width="5" stroke-linecap="round"/><path d="M208 157Q241 145 266 168Q291 145 318 155L308 194Q286 185 260 195Q241 184 201 189Z" fill="#fff8d4" stroke="#986334" stroke-width="3"/><path d="M266 168L260 195M223 166L249 170M220 174L246 178M279 172L300 165" stroke="#c18954" stroke-width="3"/>'
+    ];
+    return '<svg viewBox="0 0 320 210" role="img" aria-label="'+places[k-2][0]+'"><rect width="320" height="210" fill="#f3c987"/>'+art[k-2]+spark+'</svg>';
+  }
+  function won(){
+    const k=level(answer),[where,line]=places[k-2];
+    page.innerHTML='<div class="tag">Lieta Nr. '+(s.num+1)+' atrisināta · '+answer+' °C</div>'+
+      '<div class="found-scene"><div class="picture">'+scene(k)+'</div><div><h3>Te ir '+names[missing]+'!</h3><div class="location">'+where+'</div><blockquote>«'+moods[k][2]+'»</blockquote><div>'+line+'</div></div></div>'+
+      '<div class="mc-feedback">'+visible.map(i=>temp[i]).join(' + ')+' + <b>'+answer+'</b> = 1100. Visu piecu vidējais tiešām bija 220 °C!</div>'+
+      '<div class="tag">Ceptuves albums · '+count(s.stamps)+' no 5 vietām</div><div class="stamps">'+
+      ['Dvielis','Skatlogs','Lete','Spogulis','Palodze'].map((name,i)=>s.stamps&(1<<i)?
+        '<div class="postcard revealed'+(i===k-2?' current':'')+'">'+scene(i+2)+'<span>'+name+'</span></div>':
+        '<div class="postcard" aria-label="Neatklāta vieta">?</div>').join('')+'</div>'+
+      '<div class="mc-footer">'+btn('repair',s.num===0?'Termometrs salabots! Izmēģini':'Apskatīt termometru','link')+
+      btn('next',s.num===139?'Izspēlēt vēlreiz →':'Nākamā lieta →','main')+'</div>';
+  }
+  function thermo(){
+    page.innerHTML='<div class="tag">Rausīšu termometrs</div><div class="stage-gallery"></div><div class="collection"></div>'+adjust('Vidējā temperatūra',s.thermo,true);
+    updateThermo();
+  }
+  function updateThermo(){
+    const k=level(s.thermo),m=moods[k],d=Math.abs(220-s.thermo);
+    q('.stage-gallery').innerHTML=face(k)+'<div><div class="tag">'+s.thermo+' °C · '+m[1]+'</div><h3>«'+m[2]+'»</h3><div class="case-instruction">Novirze no 220 °C ir '+d+' °C. '+(d<=2?'Iekļaujas':'Neiekļaujas')+' joslā 218–222 °C.</div></div>';
+    q('.collection').innerHTML=gallery(true);read(s.thermo,true);
+  }
+  function five(){
+    page.innerHTML='<h3>Vai visi pieci var smaidīt reizē?</h3><div class="case-instruction">Smaida tie, kuriem ir 218–222 °C. Pamēģini pagriezt plāti!</div>'+
+      '<div class="pan compact"></div>'+adjust('Siltuma regulators',s.panShift)+feedback+'<div class="btnline">'+
+      ['A bez pagrieziena','A ar pagriezienu','B bez pagrieziena'].map((l,i)=>btn('plan',l,'',i,pressed(s.plan===i))).join('')+'</div>';
+    updateFive();
+  }
+  function updateFive(){
+    const values=tables[s.plan][2].map(n=>n+s.panShift),n=values.filter(t=>Math.abs(t-220)<=2).length;
+    q('.compact').innerHTML=values.map((t,i)=>'<div class="g5">'+face(level(t))+'<b>'+names[i]+'</b><strong>'+t+'°</strong></div>').join('');
+    read(s.panShift);
+    info(n===5?'Visi pieci smaida!':'Smaida '+n+' no 5.');
+  }
+  function graph(){
+    page.innerHTML='<h3>Kā pagrieziens maina vidējo?</h3><div class="case-instruction">Salīdzini vienas plāts raušus. Zaļā josla rāda 218–222 °C.</div>'+
+      '<div class="btnline">'+['A bez pagrieziena','A ar pagriezienu','B bez pagrieziena'].map((l,i)=>btn('plan',l,'',i,pressed(s.plan===i))).join('')+'</div>'+
+      tables[s.plan][2].map((t,i)=>'<div class="graph-row"><div class="small-face">'+face(level(t))+'</div><span>'+names[i]+'</span><div class="bar"><i style="left:'+((t-214)*100/12)+'%"></i></div><b>'+t+' °C</b></div>').join('');
+  }
+  function draw(){
+    all('[data-view]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.view===s.view)));
+    if(s.view===3){
+      ({hunt,calc:calculate,balance,choose,won})[s.stage]();materials();
+    }else [thermo,five,graph][s.view]();
+    offer();
+  }
+  function focus(selector){
+    const target=q(selector);if(target&&!target.disabled)target.focus({preventScroll:true});
+  }
+  function go(stage){
+    s.stage=stage;hint=0;lastMiss=-1;draw();
+    say(q('.mk-content h3').textContent);
+    focus(({hunt:'.loaf',calc:'.tile',balance:'#mk-basket',choose:'.quotes button',won:'[data-action=next]'})[stage]);
+  }
+  function adjustTo(value){
+    const input=q('#mk-adjust')||q('#mk-basket');
+    if(!input)return;
+    const n=clamp(value,+input.min,+input.max);
+    if(s.view===0){
+      s.thermo=n; updateThermo();say(moods[level(n)][2]);
+    }else if(s.view===1){
+      s.panShift=n;updateFive();
+    }else if(s.stage==='hunt'){
+      s.shift=n;updateHunt();info();
+      say(signed(n)+' °C. '+visible.map(i=>names[i]+'. '+moods[level(temp[i]+n)][2]).join(' '));
+    }else if(s.stage==='balance'){
+      s.basket=n;scaleState();info();say(n+' °C. '+q('.scale-label').textContent);
+    }
+    offer();
+  }
+  root.addEventListener('input',e=>{if(e.target.type==='range')adjustTo(e.target.valueAsNumber)});
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(!b||!root.contains(b)||b.disabled)return;
+    const a=b.dataset.action,i=+b.dataset.i;
+    if(b.hasAttribute('data-view')){
+      s.view=+b.dataset.view;draw();say(b.textContent);
+    }else if(['minus','plus','left','right'].includes(a)){
+      const range=q('input[type=range]');
+      adjustTo(range.valueAsNumber+i);
+      if(b.disabled)focus('input[type=range]');
+      return;
+    }else if(a==='card'){
+      s.card=i;evidence();say(q('.evidence').textContent);focus('[data-action=card][data-i="'+i+'"]');
+    }else if(a==='thermo'){
+      adjustTo([213,214,216,218,220,222,224,226,227][i]);focus('[data-action=thermo][data-i="'+i+'"]');return;
+    }else if(a==='plan'){
+      s.plan=i;draw();focus('[data-action=plan][data-i="'+i+'"]');
+    }else if(a==='mark'){
+      mark(i);
+    }else if(a==='continue'&&count(s.found)===4){
+      if(s.calc<2&&s.num===0)go('calc');else go('balance');
+    }else if(a==='undo'){
+      if(e.detail&&suppress){suppress=false;return}
+      undo(i);
+    }else if(a==='check'){
+      if(s.basket===answer)go('choose');
+      else info('Vēl nav līdzsvara. Virzi groziņu pa '+(s.basket<answer?'labi.':'kreisi.'),true);
+    }else if(a==='review'){
+      go('balance');
+    }else if(a==='pick'){
+      pick(i);
+    }else if(a==='repair'){
+      s.thermo=answer;s.view=0;draw();focus('#mk-adjust');
+    }else if(a==='next'){
+      s.num=(s.num+1)%order.length;
+      s.shift=s.found=s.calc=0;s.card=-1;s.open=false;setup();
+      s.basket=s.num===0?220:(s.num%2?217:223);
+      go('hunt');
+    }else if(a==='hint'){
+      help();
+    }
+    offer();
+  });
+  // A tap, Enter, and a drop all use the same arithmetic check.
+  let drag=null,suppress=false;
+  root.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('.tile');
+    if(!b||e.button!==0||!e.isPrimary||drag)return;
+    suppress=false;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,b,n:+b.dataset.i};
+    b.setPointerCapture(e.pointerId);
+  });
+  function inside(e){
+    const box=q('.drop')?.getBoundingClientRect();
+    return box&&e.clientX>=box.left-6&&e.clientX<=box.right+6&&e.clientY>=box.top-6&&e.clientY<=box.bottom+6;
+  }
+  root.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    if(!drag.ghost&&Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<5)return;
+    if(!drag.ghost){
+      drag.ghost=document.createElement('span');
+      drag.ghost.className='ghost';drag.ghost.textContent=signed(drag.n);drag.ghost.setAttribute('aria-hidden','true');
+      q('.mk').appendChild(drag.ghost);
+    }
+    const box=q('.mk').getBoundingClientRect();
+    drag.ghost.style.left=clamp(e.clientX-box.left,37,box.width-37)+'px';
+    drag.ghost.style.top=clamp(e.clientY-box.top,35,box.height-35)+'px';
+    q('.drop')?.classList.toggle('over',Boolean(inside(e)));
+  });
+  function endDrag(e){
+    if(!drag||drag.id!==e.pointerId)return;
+    const d=drag;drag=null;
+    if(!d.ghost)return;
+    d.ghost.remove();q('.drop')?.classList.remove('over');
+    suppress=true;
+    if(e.type==='pointerup'&&inside(e)){undo(d.n);offer();}
+  }
+  root.addEventListener('pointerup',endDrag);
+  root.addEventListener('pointercancel',endDrag);
+  root.addEventListener('lostpointercapture',endDrag);
+  // Each review starts with a fresh case. Reload the page to start over.
+  setup();
+  draw();
+})();
+</script>
+</main>
+</body>
+</html>
