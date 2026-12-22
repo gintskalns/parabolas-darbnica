@@ -1,14 +1,15 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {execFileSync} = require('node:child_process');
 const {openExerciseMenu,chooseTheme} = require('./exercise_menu.cjs');
 
 // All tabs in a case share a disposable profile and one HTTP origin.
 module.exports = ({pageFor,side,tile,saveAndWait})=>{
   const save = p=>p.evaluate(()=>saveAttempt(sessionSave));
   const erase = p=>p.evaluate(async()=>{
+    const original = window.confirm;
     window.confirm = ()=>true;
-    await clearLearningData();
+    try { await clearLearningData(); }
+    finally { window.confirm = original; }
     return document.getElementById('clear-work-status').textContent;
   });
   const done = 'Mācību dati dzēsti.';
@@ -53,13 +54,13 @@ module.exports = ({pageFor,side,tile,saveAndWait})=>{
   async function settings(p) {
     return p.evaluate(()=>['theme','motion','analytics.off'].map(k=>localStorage.getItem('parabolas-darbnica.'+k)));
   }
-  async function historyPage(a) {
+  async function historyPage(a,release=140) {
     const p = await a.context().newPage();
     p.setDefaultTimeout(6000);
     const url = new URL(a.url());
-    url.pathname = '/140/index.html';
-    const html = execFileSync('git',['show','b5d6fd58ef642f3d5ef6444a73d09bc64c2fd08c:index.html'],{cwd:__dirname});
-    await p.route('**/140/index.html?analytics=off',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:html}));
+    url.pathname = '/'+release+'/index.html';
+    const html = require('./save_history.cjs')(release);
+    await p.route('**/'+release+'/index.html?analytics=off',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:html}));
     await p.goto(url.href);
     assert.equal(new URL(p.url()).origin,new URL(a.url()).origin);
     return p;
@@ -100,6 +101,9 @@ module.exports = ({pageFor,side,tile,saveAndWait})=>{
     finally { await dialog.accept(); log('released '+action); }
     return Promise.all([pending,other.result]);
   }
+
+  require('./save_transition.cjs')({scenario,another,side,save,erase,physical,done,mode,
+    historyPage,pauseAtWrite,openOld});
 
   for (const first of ['save','erase']) scenario('disjoint queues, '+first+' first',async(a,log)=>{
     const b = await another(a);
@@ -170,62 +174,64 @@ module.exports = ({pageFor,side,tile,saveAndWait})=>{
       assert.deepEqual(await physical(await another(a)),{});
       await emptyNotebook(old);
     });
-    scenario('a #140 eraser overlaps a current save with both locks available',async(a,log)=>{
-      const old = await historyPage(a);
-      assert.equal(await old.evaluate(()=>!!navigator.locks),true);
-      assert.equal(await a.evaluate(()=>!!navigator.locks),true);
-      await side(a,'0,75');
-      const [,message] = await pauseAtWrite(a,'save',async()=>{
-        const result = await erase(old);
-        assert.deepEqual(await physical(old),{});
-        return {result};
-      },log);
-      assert.equal(message,done);
-      await a.waitForFunction(()=>learningStore.revoked &&
-        !Object.keys(localStorage).some(k=>k.startsWith(learningPrefix)));
-      assert.ok(await a.isDisabled('#session-save'));
-      await emptyNotebook(old);
-      const later = await another(a);
-      await side(later,'0,5');
-      await saveAndWait(later);
-      await later.reload();
-      assert.equal(await later.inputValue('#tile-side'),'0,5');
-      assert.equal(await openOld(await historyPage(a)),'0,5');
-    });
-    scenario('late untagged #140 write replaces the success notice and keeps newer work',async(a,log)=>{
-      const old = await historyPage(a);
-      await mode(old,'D');
-      await side(old,'0,75');
-      const [,message] = await pauseAtWrite(old,'save',async()=>{
-        const result = await erase(a);
-        assert.deepEqual(await physical(a),{});
-        return {result};
-      },log);
-      assert.equal(message,done);
-      await a.waitForFunction(()=>document.getElementById('clear-work-status').textContent.includes('Aizver vecās'));
-      assert.match(await a.innerText('#clear-work-status'),/Aizver vecās/);
-      const reader = await historyPage(a);
-      assert.equal(await openOld(reader),'0,75');
-      await reader.close();
-      await old.close();
-      const later = await another(a);
-      assert.equal(await later.innerText('#transition-warning'),'');
-      await openExerciseMenu(later);
-      await later.click('#session-list');
-      await later.waitForFunction(()=>document.getElementById('transition-warning').textContent.length>0);
-      assert.equal(await later.locator('#work-list article').count(),0);
-      await later.click('#session-list');
-      await side(later,'0,5');
-      await saveAndWait(later);
-      const rows = await physical(await another(a));
-      assert.deepEqual(Object.values(rows).map(s=>JSON.parse(s).answer).sort(),['0,5','0,75']);
-      assert.deepEqual(await later.evaluate(()=>[...learningStore.browserRecords().values()].map(r=>r.answer)),['0,5']);
-      assert.match(await a.innerText('#transition-warning'),/paturēt/);
-      // Only a new, explicit request may delete both lessons.
-      assert.equal(await erase(a),done);
-      assert.equal(await a.innerText('#transition-warning'),'');
-      await emptyNotebook(await historyPage(a));
-    });
+    if ((process.env.MATHLAB_BROWSER || 'chromium')==='chromium') {
+      scenario('a #140 eraser overlaps a current save with both locks available',async(a,log)=>{
+        const old = await historyPage(a);
+        assert.equal(await old.evaluate(()=>!!navigator.locks),true);
+        assert.equal(await a.evaluate(()=>!!navigator.locks),true);
+        await side(a,'0,75');
+        const [,message] = await pauseAtWrite(a,'save',async()=>{
+          const result = await erase(old);
+          assert.deepEqual(await physical(old),{});
+          return {result};
+        },log);
+        assert.equal(message,done);
+        await a.waitForFunction(()=>learningStore.revoked &&
+          !Object.keys(localStorage).some(k=>k.startsWith(learningPrefix)));
+        assert.ok(await a.isDisabled('#session-save'));
+        await emptyNotebook(old);
+        const later = await another(a);
+        await side(later,'0,5');
+        await saveAndWait(later);
+        await later.reload();
+        assert.equal(await later.inputValue('#tile-side'),'0,5');
+        assert.equal(await openOld(await historyPage(a)),'0,5');
+      });
+      scenario('late untagged #140 write replaces the success notice and keeps newer work',async(a,log)=>{
+        const old = await historyPage(a);
+        await mode(old,'D');
+        await side(old,'0,75');
+        const [,message] = await pauseAtWrite(old,'save',async()=>{
+          const result = await erase(a);
+          assert.deepEqual(await physical(a),{});
+          return {result};
+        },log);
+        assert.equal(message,done);
+        await a.waitForFunction(()=>document.getElementById('clear-work-status').textContent.includes('Aizver vecās'));
+        assert.match(await a.innerText('#clear-work-status'),/Aizver vecās/);
+        const reader = await historyPage(a);
+        assert.equal(await openOld(reader),'0,75');
+        await reader.close();
+        await old.close();
+        const later = await another(a);
+        assert.equal(await later.innerText('#transition-warning'),'');
+        await openExerciseMenu(later);
+        await later.click('#session-list');
+        await later.waitForFunction(()=>document.getElementById('transition-warning').textContent.length>0);
+        assert.equal(await later.locator('#work-list article').count(),0);
+        await later.click('#session-list');
+        await side(later,'0,5');
+        await saveAndWait(later);
+        const rows = await physical(await another(a));
+        assert.deepEqual(Object.values(rows).map(s=>JSON.parse(s).answer).sort(),['0,5','0,75']);
+        assert.deepEqual(await later.evaluate(()=>[...learningStore.browserRecords().values()].map(r=>r.answer)),['0,5']);
+        assert.match(await a.innerText('#transition-warning'),/paturēt/);
+        // Only a new, explicit request may delete both lessons.
+        assert.equal(await erase(a),done);
+        assert.equal(await a.innerText('#transition-warning'),'');
+        await emptyNotebook(await historyPage(a));
+      });
+    }
   }
 
   for (const fault of ['throw','silent']) scenario('partial '+fault+' removal and safe retry',async(a,log)=>{

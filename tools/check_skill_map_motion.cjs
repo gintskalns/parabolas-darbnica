@@ -632,7 +632,7 @@ for (const width of [375,1200]) test('Choose a skill across families at '+width+
   }
   async function verifyRoute(view, [fragment,family,type,title],mode="practice") {
     await view.waitForFunction(text=>document.activeElement?.firstChild.textContent.trim()===text,title);
-    assert.equal(new URL(view.url()).hash,fragment);
+    assert.equal(new URL(view.url()).hash,fragment+(mode==='answer-only'?'&rezims=atbilde':''));
     assert.equal(await view.locator('.family-picker button[value="'+family+'"]').getAttribute('aria-pressed'),'true');
     assert.equal(await view.locator('#show-'+mode).getAttribute('aria-pressed'),'true',fragment);
     const selector = view.locator(family==='polynomial' && type!=='reserve'?'#poly-type':'#practice-type');

@@ -104,6 +104,10 @@ function supportsShortAnswer(skill) {
   return skill.target === 'practice-title' || skill.target === 'poly-practice-title';
 }
 
+function practiceAddress(skill,mode) {
+  return skill.href + (mode==='answer' && supportsShortAnswer(skill) ? '&rezims=atbilde' : '');
+}
+
 function openPracticeSkill(skill, requested = 'practice') {
   const mode = requested === 'answer' && supportsShortAnswer(skill) ? 'answer' : 'practice';
   skillPicker.open = false;
@@ -132,7 +136,7 @@ function openPracticeSkill(skill, requested = 'practice') {
   finishSkillVisit(skill, target);
   if (skill.target !== 'intersection-card') crossingCard.open = false;
   if (target instanceof HTMLDetailsElement) target.open = true;
-  focusSkillHeading(target, skill.href);
+  focusSkillHeading(target, practiceAddress(skill,mode));
 }
 
 function focusSkillHeading(target, hash) {

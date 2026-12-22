@@ -138,7 +138,8 @@ const polynomialExercise = (() => {
    state = sets[kind];
   } catch { /* The lesson also works when browser storage is unavailable. */ }
  }
- function resume() {
+ function resume(exercise,requestedMode) {
+  if (exercise && (kind!==exercise || state.view!==requestedMode)) return false;
   if (state.view !== 'answer' && state.view !== 'practice') return;
   if (Array.isArray(state.explorer) && state.explorer.length <= maxPolynomialDegree + 1 && state.explorer.length) {
    try {
@@ -148,6 +149,7 @@ const polynomialExercise = (() => {
   }
   setWorkshopFamily('polynomial');
   chooseView(state.view);
+  return true;
  }
  function title(task) {
   if (task.lesson === polynomialConstruction.task.lesson) return 'Izveido polinomu pēc saknēm un punkta · '+polynomialConstruction.prompt;
@@ -609,6 +611,7 @@ const polynomialExercise = (() => {
  returnButton.addEventListener('click', () => guardWork(()=>{
   historyAttempt = null;
   chooseView(state.view || mode);
+  showPracticeAddress(mode);
   (selector.hidden ? type : selector).focus();
  }));
  // Capture what was already graded on screen. Saving must not call grade().
@@ -663,10 +666,7 @@ const polynomialExercise = (() => {
   }
   selectExercise(type.value);
   // Keep a copied skill URL in sync when the learner uses the exercise selector.
-  if (practiceSkills.some(skill => skill.href === location.hash)) {
-   const skill = polynomialSkills.find(item => item.exercise === kind);
-   history.replaceState(history.state, '', skill.href);
-  }
+  showPracticeAddress(mode);
  });
  answer.addEventListener('input', () => edit(answer.value));
  choices.addEventListener('input', () => {

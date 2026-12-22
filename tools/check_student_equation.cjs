@@ -127,7 +127,7 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
       await page.reload();assert.equal(await entry.inputValue(),'0.5x^2=2');
       assert.ok(await panel.isVisible());assert.equal(await grade('roots','2;-2'),'Pareizi!');
       await page.getByRole('button',{name:'Izpētīt koeficientus'}).click();
-      await page.locator('#c').fill('7');assert.ok(await panel.isHidden());assert.equal(new URL(page.url()).hash,'');
+      await page.locator('#c').fill('7');assert.ok(await panel.isHidden());assert.equal(new URL(page.url()).hash,'#izpete=parabola');
       assert.match(await page.locator('#current-formula').innerText(),/7/);
       const formula=page.getByLabel('Sava formula',{exact:true});
       await formula.fill('x2=4');await formula.press('Enter');assert.ok(await panel.isVisible());

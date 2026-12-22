@@ -42,7 +42,10 @@
     </div>
     <div class="lines-plot">
       <div class="lines-head">
-        <strong id="lines-units">y = kx + b</strong>
+        <div class="lines-caption">
+          <strong id="lines-units">y = kx + b</strong>
+          <button type="button" class="open-graph" id="lines-open-graph" aria-label="Atvērt jaunā cilnē"></button>
+        </div>
         <div class="lines-tools">
           <button type="button" id="lines-fit" aria-controls="lines-graph" title="Pielāgot mērogu, lai redzētu visus krustpunktus">Ietilpināt punktus</button>
           <button type="button" id="lines-reset">Atjaunot</button>

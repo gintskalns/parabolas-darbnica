@@ -125,7 +125,7 @@ for (const width of [375,1200]) {
     assert.match(await cards.last().innerText(),/Nepareizi[\s\S]*Atbilde: 12/);
     await page.locator('#work-filter').selectOption('errors');
     assert.equal(await cards.count(),1);
-    await cards.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await cards.getByRole('button',{name:'Turpināt darbu'}).click();
     assert.equal(await size.inputValue(),'12');
     assert.match(await main.innerText(),/^Nepareizi/);
     assert.deepEqual(errors,[]);

@@ -85,6 +85,7 @@ function showTileLimit(choice,checked,row) {
     'Pamēģini rindā '+r+' plāksnes. Pamēģini arī ar '+(r+1)+'.' : r*r===count ?
     r+' × '+r+' = '+count+'. Mala ir '+L+' ÷ '+r+' m.' :
     'Starp '+r*r+' un '+(r+1)**2+' nav cita vesela skaitļa kvadrāta, tāpēc tieši '+count+' plāksnes šādi izvietot nevar.');
+  return {status:correct?'correct':'incorrect'};
 }
 const tileSeries = bindRationalPractice({
   key:'tile', title:'Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?', inputId:'tile-side',

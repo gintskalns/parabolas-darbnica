@@ -103,7 +103,7 @@ for (const width of [375,1200]) {
     await page.locator('#work-filter').selectOption('errors');
     assert.equal(await cards.count(),2);
     assert.match(await cards.first().innerText(),/Tieši 72 plāksnes\? Jā — nepareizi/);
-    await cards.last().getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await cards.last().getByRole('button',{name:'Turpināt darbu'}).click();
     await page.click('#save-discard'); // Leave the unsaved decimal-point version.
     assert.equal(await side.inputValue(),'0,25');
     assert.match(await feedback.innerText(),/^Nepareizi/);

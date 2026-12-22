@@ -113,12 +113,12 @@ test('Predict how a cubic meets the axis and retain both checked attempts', asyn
     assert.match(await correct.innerText(),/Pareizi!/);
     await filter.selectOption('errors');
     assert.equal(await cards.count(),1);
-    await wrong.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await wrong.getByRole('button',{name:'Turpināt darbu'}).click();
     await page.click('#save-discard'); // The last slot still has a temporary answer.
     assert.ok(await first.isChecked() && await second.isChecked());
     await page.locator('#poly-return').click();
     await filter.selectOption('all');
-    await cards.filter({hasText:'Atzīmē saknes'}).getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await cards.filter({hasText:'Atzīmē saknes'}).getByRole('button',{name:'Turpināt darbu'}).click();
     await page.click('#save-discard');
     assert.equal(await type.inputValue(),'roots');
     assert.deepEqual(await oldChoices.evaluateAll(inputs => inputs.filter(i=>i.checked).map(i=>i.value)),['−1','0','1']);
@@ -212,11 +212,11 @@ test('Compare multiplicities, correct only B and reopen both attempts', async t 
     assert.match(await rightCard.innerText(),/Pareizi!/);
     await filter.selectOption('errors');
     assert.equal(await cards.count(),1);
-    await wrongCard.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await wrongCard.getByRole('button',{name:'Turpināt darbu'}).click();
     assert.deepEqual(await answers(),wrong);
     await page.locator('#poly-return').click();
     await filter.selectOption('all');
-    await cards.filter({hasText:'Šķērso vai pieskaras?'}).getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await cards.filter({hasText:'Šķērso vai pieskaras?'}).getByRole('button',{name:'Turpināt darbu'}).click();
     assert.equal(await type.inputValue(),'behavior');
     assert.ok(await oldCross.isChecked() && await oldTouch.isChecked());
     assert.equal(await feedback.innerText(),'Pareizi!');
@@ -305,13 +305,13 @@ test('Build a cubic from roots and a point, correct its scale and preserve both 
     assert.match(await corrected.innerText(),/Pareizi!/);
     await filter.selectOption('errors');
     assert.equal(await cards.count(),1);
-    await wrong.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await wrong.getByRole('button',{name:'Turpināt darbu'}).click();
     assert.equal(await scale.inputValue(),'2');
     assert.ok(await scale.isDisabled());
     assert.match(await feedback.innerText(),/vajag −4/);
     await page.locator('#poly-return').click();
     await filter.selectOption('all');
-    await cards.filter({hasText:'Nosaki saknes daudzkārtību'}).getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await cards.filter({hasText:'Nosaki saknes daudzkārtību'}).getByRole('button',{name:'Turpināt darbu'}).click();
     assert.equal(await type.inputValue(),'multiplicity');
     assert.deepEqual(await previous.evaluateAll(items=>items.map(item=>item.value)),correctPair);
     assert.equal(await feedback.innerText(),'Pareizi!');

@@ -235,7 +235,7 @@ test('Legacy saved work and its edits cannot change the active stream or first v
   const before=await read(p,'printer');
   await openExerciseMenu(p);
   await p.click('#session-list');
-  await p.getByText('Atvērt mēģinājumu',{exact:true}).first().click();
+  await p.getByText('Turpināt darbu',{exact:true}).first().click();
   assert.equal(await p.inputValue('#printer-hours'),'2');
   assert.match(await p.innerText('#printer-feedback'),/Nepareizi/);
   assert.deepEqual(await read(p,'printer'),before);

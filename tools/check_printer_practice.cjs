@@ -120,7 +120,7 @@ for (const width of [375,1200]) test('Find the second printer time at '+width+' 
   assert.match(await cards.last().innerText(),/Nepareizi[\s\S]*Atbilde: 2/);
   await page.locator('#work-filter').selectOption('errors');
   assert.equal(await cards.count(),1);
-  await cards.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+  await cards.getByRole('button',{name:'Turpināt darbu'}).click();
   assert.equal(await hours.inputValue(),'2');
   await openExerciseMenu(page);
   await page.getByRole('button',{name:'Tikai atbilde',exact:true}).click();

@@ -127,21 +127,68 @@ function bindEvidence() {
     const identity = pilotIdentity(work);
     if (!identity || work.progressRef==='legacy') return [];
     const ref = problemRef(identity);
-    try { state = read(); } catch { learningStore.warn(); }
+    try {
+      const saved = read();
+      if (saved.order>=state.order) state = saved;
+    } catch { learningStore.warn(); }
     return state.events.filter(event=>problemRef(event)===ref);
   }
-  function restore(work) {
+  // Only replay a complete history belonging to this variant. Never fill
+  // gaps in a snapshot with other attempts from the same browser profile.
+  function savedHistory(id,work) {
     const identity = pilotIdentity(work);
-    if (!identity || work.progressRef==='legacy') return;
+    if (!identity || work.progressRef!==problemRef(identity)) return [];
+    let events = work.stepHistory;
+    if (events===undefined && learningStore.legacySet()?.id===id) {
+      // The original device format linked its active record to a separate journal.
+      const old = JSON.parse(learningStore.legacyHistory());
+      events = old?.events?.filter(e=>e && problemRef(e)===work.progressRef);
+    }
+    if (!Array.isArray(events) || !events.length) return [];
+    const steps = work.tile ? ['side'] : work.running ? ['km','climb','lapKm','lapClimb'] : ['D','count'];
+    const ids = new Set(), fields = new Set([...Object.keys(identity),'id','order','mode','day','kind','step','steps','errors']);
+    const today = progressDay();
+    let last = 0;
+    for (const e of events) {
+      if (!e || !Object.keys(identity).every(k=>e[k]===identity[k]) || Object.keys(e).some(k=>!fields.has(k)) ||
+          typeof e.id!=='string' || !/^[a-f0-9]{32}$/.test(e.id) || ids.has(e.id) ||
+          !Number.isSafeInteger(e.order) || e.order<=last ||
+          !['practice','answer'].includes(e.mode) || !['check','feedback','hint','sheet','example','reveal'].includes(e.kind) ||
+          (e.step!==undefined && !steps.includes(e.step)) ||
+          typeof e.day!=='string' || !/^\d{4}-\d\d-\d\d$/.test(e.day) || e.day>today ||
+          new Date(e.day+'T00:00:00Z').toISOString().slice(0,10)!==e.day) return [];
+      if (e.kind!=='check' && (e.steps!==undefined || e.errors!==undefined)) return [];
+      if (e.kind==='check' && (!e.steps || Object.keys(e.steps).length!==steps.length ||
+          !steps.every(k=>['correct','incorrect','empty','invalid'].includes(e.steps[k])))) return [];
+      if (e.errors!==undefined && (!e.errors || typeof e.errors!=='object' || Array.isArray(e.errors) ||
+          !Object.entries(e.errors).every(([k,v])=>steps.includes(k) && typeof v==='string' && /^[a-zA-Z0-9-]+$/.test(v)))) return [];
+      last = e.order;
+      ids.add(e.id);
+    }
+    return events;
+  }
+  const empty = journal=>journal.order===0 && !journal.events.length && !journal.reviews.length;
+  // Both the notice and the action use this gate. A failed read can look
+  // like null, so check storage health again after reading the journal.
+  function plan(id,work) {
     try {
-      const events = work.stepHistory ?? JSON.parse(learningStore.legacyHistory())?.events;
-      if (!Array.isArray(events)) return;
-      const current = read(), known = new Set(current.events.map(e=>e.id));
-      const extra = events.filter(e=>e && typeof e.id==='string' && !known.has(e.id) &&
-        problemRef(e)===problemRef(identity));
-      if (!extra.length) return;
-      addEvidence(current,extra,progressDay());
-      state = current;
+      const events = savedHistory(id,work);
+      const current = read();
+      if (!empty(state) || !empty(current)) return {events,reason:'started'};
+      if (!learningStore.available || !learningStore.current ||
+          Object.keys(current).some(k=>!['order','events','reviews'].includes(k))) return {events,reason:'unknown'};
+      return {events,reason:events.length?'restore':'missing'};
+    } catch { return {events:[],reason:'unknown'}; }
+  }
+  function restore(id,work,offer) {
+    if (offer?.reason!=='restore') return;
+    const now = plan(id,work);
+    if (now.reason!=='restore' || JSON.stringify(now.events)!==JSON.stringify(offer.events) ||
+        !learningStore.stillListed(id,work)) return;
+    try {
+      const restored = newEvidence();
+      addEvidence(restored,now.events,progressDay());
+      state = restored;
       learningStore.setItem(key,JSON.stringify(state));
     } catch { learningStore.warn(); }
   }
@@ -153,7 +200,7 @@ function bindEvidence() {
     return problemRef(identity);
   }
   return {
-    check, forWork, restore,
+    check, forWork, plan, restore,
     help(kind,work=activeWork(),step) { record(pilotIdentity(work),[{kind,step}]); },
     reset() { revision++; state = newEvidence(); }
   };

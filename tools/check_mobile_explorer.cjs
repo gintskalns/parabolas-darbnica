@@ -313,7 +313,7 @@ test('A successful polynomial retry keeps the original checked answer in the not
     assert.match(await cards.first().innerText(),/f\(x\) = x³ − x · x = −2/);
     assert.match(await cards.first().innerText(),/Nepareizi/);
     assert.match(await cards.first().innerText(),/Atbilde: −10/);
-    await cards.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await cards.getByRole('button',{name:'Turpināt darbu'}).click();
     assert.equal(await formula.innerText(),'f(x) = x³ − x');
     assert.equal(await answer.inputValue(),'−10');
     assert.ok(await answer.evaluate(input => input.readOnly));
@@ -388,7 +388,7 @@ test('PR #85 polynomial progress resumes in answer-only mode and preserves decim
     await page.locator('#notebook summary').click();
     const card = page.locator('#work-list article');
     assert.match(await card.innerText(),/Atbilde: 0\.625/);
-    await card.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await card.getByRole('button',{name:'Turpināt darbu'}).click();
     await page.locator('#show-practice').click();
     assert.equal(await answer.inputValue(),'0.625');
     assert.match(await page.locator('#poly-worked').innerText(),/= 0,625\.$/);
@@ -453,7 +453,7 @@ test('Polynomial root choices, tangent and notebook retry survive mode switches 
     const right = cards.filter({hasText:'Atbilde: −1; 0; 1'});
     assert.match(await wrong.innerText(),/Nepareizi/);
     assert.match(await right.innerText(),/Pareizi!/);
-    await cards.filter({hasText:'Atbilde: −6'}).getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await cards.filter({hasText:'Atbilde: −6'}).getByRole('button',{name:'Turpināt darbu'}).click();
     assert.equal(await page.locator('#poly-type').inputValue(),'value');
     assert.equal(await page.locator('#poly-answer').inputValue(),'−6');
     assert.equal(await page.locator('label[for=poly-answer]').innerText(),'Cik ir f(−2)?');

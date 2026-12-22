@@ -491,7 +491,7 @@ test('Inspect candidate points and compare the two simple and two double roots',
   await l('#notebook > summary').click();
   await l('#notebook select').selectOption('all');
   for (const formula of checked) {
-    await l('#notebook article').filter({hasText:formula}).getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await l('#notebook article').filter({hasText:formula}).getByRole('button',{name:'Turpināt darbu'}).click();
     assert.equal(await l('#poly-practice-formula').innerText(),formula);
     assert.equal(await l('#poly-feedback').innerText(),'Pareizi!');
     await l('#poly-return').click();

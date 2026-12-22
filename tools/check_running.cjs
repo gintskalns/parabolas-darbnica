@@ -243,7 +243,7 @@ for (const width of [375,1200]) test('Matīsa skrējiena laboratorija at '+width
   assert.match(await cards.first().innerText(),/Pareizi!.*D\+ \(m\) — 80/s);
   await page.locator('#work-filter').selectOption('errors');
   assert.equal(await cards.count(),1);
-  await cards.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+  await cards.getByRole('button',{name:'Turpināt darbu'}).click();
   assert.equal(await inputs.nth(2).inputValue(),'0');
   assert.deepEqual(errors,[]);
 });
@@ -337,7 +337,7 @@ for (const width of [375,1200]) test('Matīss compares his plan and the required
   await page.locator('#work-filter').selectOption('errors');
   assert.equal(await saved.count(),1);
   assert.match(await saved.innerText(),/Nepareizi.*4 km \(min\) — 23/s);
-  await saved.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+  await saved.getByRole('button',{name:'Turpināt darbu'}).click();
   assert.equal(await times.nth(1).inputValue(),'23');
   const climb = await open('rational','climb');
   await climb.locator('#climb-preview > summary').click();
@@ -556,7 +556,7 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   assert.match(await saved.last().innerText(),/Nepareizi.*A apļi — 0.*B apļi — 3.*450 m D\+/s);
   await page.locator('#work-filter').selectOption('errors');
   assert.equal(await saved.count(),1);
-  await saved.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+  await saved.getByRole('button',{name:'Turpināt darbu'}).click();
   assert.equal(await fields.nth(3).inputValue(),'3');
   assert.match(await feedback.innerText(),/90 m vairāk/);
   assert.ok(await page.locator('#spartathlon-facts').isHidden());
@@ -638,12 +638,12 @@ for (const width of [375,1200]) test('Matīss builds a training week at '+width+
   assert.equal((await activeWeek()).id,lastWeek.id);
   if (await page.locator('#notebook').getAttribute('open')===null) await page.locator('#notebook summary').first().click();
   const updated = page.locator('#work-list article').filter({hasText:'54 km un 1000 m D+'});
-  await updated.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+  await updated.getByRole('button',{name:'Turpināt darbu'}).click();
   assert.deepEqual(await readFields(),['12','320','2','2']);
   assert.equal(await visibleGoal.innerText(),'54 km un 1000 m D+');
   assert.match(await feedback.innerText(),/^Pareizi!/);
   const old = page.locator('#work-list article').filter({hasText:'60 km un 1200 m D+'}).filter({hasText:'450 m D+'});
-  await old.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+  await old.getByRole('button',{name:'Turpināt darbu'}).click();
   assert.deepEqual(await readFields(),['12','360','0','3']);
   assert.equal(await visibleGoal.innerText(),'60 km un 1200 m D+');
   assert.match(await feedback.innerText(),/90 m vairāk/);

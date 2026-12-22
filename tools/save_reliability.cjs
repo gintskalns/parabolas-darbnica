@@ -181,7 +181,7 @@ module.exports = ({pageFor,side,tile,saveAndWait,historyOf})=>{
       assert.match(await p.innerText('#session-warning'),/Mani risinājumi/);
       await openExerciseMenu(p);
       await p.click('#session-list');
-      await p.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+      await p.getByRole('button',{name:'Turpināt darbu'}).click();
       assert.equal(await p.inputValue('#tile-side'),'0,5');
       assert.equal(await save(p),false);
       assert.equal((await keys(p)).length,1);
@@ -341,14 +341,17 @@ module.exports = ({pageFor,side,tile,saveAndWait,historyOf})=>{
       window.graded = [];
       assessAnswer = (...args)=>{window.graded.push(args[1]);return check(...args);};
     });
+    const originalProgress = await p.evaluate(()=>learningStore.getItem(learningPrefix+'progress.v1'));
     await openExerciseMenu(p);
     await p.click('#session-list');
     const item = p.locator('#work-list article').filter({hasText:'LEGACY_01'});
-    await item.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+    await item.getByRole('button',{name:'Turpināt darbu'}).click();
     assert.deepEqual(await p.evaluate(()=>[activeWork().answer,activeWork().notes,activeWork().status]),
       ['1; 2','LEGACY_01','incorrect']);
     assert.match(await p.innerText('#practice-feedback'),/Nepareizi/);
     assert.ok(!(await p.evaluate(()=>window.graded)).includes('1; 2'));
+    assert.equal(await p.inputValue('#practice-notes'),'LEGACY_01');
+    assert.equal(await p.evaluate(()=>learningStore.getItem(learningPrefix+'progress.v1')),originalProgress);
     assert.equal(await p.evaluate(k=>localStorage.getItem(k),original[0]),original[1]);
     // A new attempt with the same roots uses today's grader, independently
     // of the immutable legacy verdict.
@@ -360,19 +363,19 @@ module.exports = ({pageFor,side,tile,saveAndWait,historyOf})=>{
     assert.match(await next.innerText('#practice-feedback'),/Pareizi!/);
     await saveAndWait(next);
     assert.equal(await next.evaluate(()=>activeWork().status),'correct');
+    assert.notEqual(await next.evaluate(()=>learningPrefix+activeId),original[0]);
+    assert.equal(await p.evaluate(()=>learningStore.getItem(learningPrefix+'progress.v1')),originalProgress);
+    assert.equal(await p.inputValue('#practice-notes'),'LEGACY_01');
+    assert.match(await p.innerText('#practice-feedback'),/Nepareizi/);
     assert.equal(await p.evaluate(k=>localStorage.getItem(k),original[0]),original[1]);
   });
 
   // The standard CI checkout is shallow. Opt in from a clone with both old
   // commits to create the fixtures using the previous release's own UI.
   if (process.env.MATHLAB_CHECK_UPGRADE==='1') {
-    const {execFileSync} = require('node:child_process');
-    for (const [release,sha] of [
-      [138,'4cbdd89054a4b4b60e5a2b4e5e35dbcc24f2d40a'],
-      [139,'4212be59dd73e871855f4fffda1f83a92986bd8b']
-    ]) for (const exercise of ['tile','roots']) {
+    for (const release of [138,139]) for (const exercise of ['tile','roots']) {
       test('Same-origin upgrade from #'+release+' with '+exercise,async t=>{
-        const old = execFileSync('git',['show',sha+':index.html'],{cwd:__dirname});
+        const old = require('./save_history.cjs')(release);
         const p = await pageFor(t,exercise==='tile'?tile:'#practice-title');
         const url = p.url();
         const serveOld = route=>route.fulfill({contentType:'text/html; charset=utf-8',body:old});
@@ -406,8 +409,9 @@ module.exports = ({pageFor,side,tile,saveAndWait,historyOf})=>{
         await p.goto(url.split('#')[0]);
         assert.equal(await p.inputValue('#practice-notes'),'');
         assert.equal((await historyOf(p)).order,0);
+        await openExerciseMenu(p);
         await p.click('#session-list');
-        await p.getByRole('button',{name:'Atvērt mēģinājumu'}).click();
+        await p.getByRole('button',{name:'Turpināt darbu'}).click();
         assert.deepEqual(await p.evaluate(()=>[activeWork().answer,activeWork().status,activeWork().notes]),
           [prior.answer,prior.grade,prior.notes]);
         if (exercise==='tile') {

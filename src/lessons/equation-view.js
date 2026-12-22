@@ -121,13 +121,25 @@ function submitStudentTask(text, field = taskInput, errorBox = taskError) {
   }
 }
 function restoreStudentTask() {
-  const skill = practiceSkills.find(item => item.href === location.hash);
+  const skill = practiceSkills.find(item => item.href === location.hash || practiceAddress(item,'answer')===location.hash);
   // A hash change can leave a modal through its next link or the browser Back button.
   for (const dialog of document.querySelectorAll('#sketch-lesson[open], #shift-lesson[open], .parabola-game[open]')) {
     if (skill?.target !== dialog.getAttribute('aria-labelledby')) dialog.close();
   }
   if (skill) {
-    openPracticeSkill(skill,history.state?.answerSkill === skill.id ? 'answer' : 'practice');
+    const mode=location.hash.endsWith('&rezims=atbilde') || history.state?.answerSkill === skill.id ? 'answer' : 'practice';
+    // On a reload of the mode buttons, keep the current notebook attempt and
+    // the expanded menu. A copied address still opens the named lesson.
+    if (document.readyState==='loading' && history.state?.workshopMode===location.hash) {
+      if (skill.target==='poly-practice-title' && polynomialExercise.resume(skill.exercise,mode)) return;
+      if (skill.id===practiceType.selectedOptions[0]?.dataset.skill && practiceMode===mode) {
+        // The notebook already restored this exercise. Restore the reading
+        // target too, without reopening the lesson or collapsing its menu.
+        document.getElementById(skill.target).focus({preventScroll:true});
+        return;
+      }
+    }
+    openPracticeSkill(skill,mode);
     return;
   }
   if (location.hash==='#katalogs') {
@@ -143,6 +155,7 @@ function restoreStudentTask() {
     showCatalogue();
     return;
   }
+  if (restoreGraphLink()) return;
   const activity=linearActivities.find(item=>item.href===location.hash);
   if (activity) {
     openLinearActivity(activity);
@@ -188,6 +201,7 @@ taskInput.addEventListener('input',()=>{
 document.getElementById('explore-difference').addEventListener('click',()=>{
   closeStudentEquation();
   chooseView('explore');
+  showGraphAddress();
   studentFormula.focus();
 });
 equationSolution.addEventListener('toggle',()=>{
@@ -208,5 +222,8 @@ equationAnswer.addEventListener('input',()=>editFeedback(equationFeedback));
 window.addEventListener('hashchange',restoreStudentTask);
 explorerView.addEventListener('input',event=>{
   if (linkedStudentTask && !activeEquation && (event.target===studentFormula ||
-      event.target.closest('.fields,.mobile-coefficient-row,.mobile-power-editor'))) writeTaskFragment('');
+      event.target.closest('.fields,.mobile-coefficient-row,.mobile-power-editor'))) {
+    writeTaskFragment('');
+    showGraphAddress();
+  }
 });
