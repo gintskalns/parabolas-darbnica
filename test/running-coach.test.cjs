@@ -1,7 +1,9 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { model, solutions, initial, plain } = require('../tools/running_coach_cases.cjs');
+const {
+  model, solutions, initial, plain, hillHeight, hillResults, hillHeightAtTick
+} = require('../tools/running_coach_cases.cjs');
 
 test('All 160 Matīss variants match independently calculated answers for all 674 steps', () => {
   assert.deepEqual(
@@ -26,6 +28,41 @@ test('All 160 Matīss variants match independently calculated answers for all 67
   assert.equal(steps, 674);
   assert.ok(solutions[0].some((a) => a[2][0] === 0) && solutions[0].some((a) => a[2][1] === 0));
   assert.deepEqual([...new Set(solutions[4].map((a) => a[2]))].sort(), [0, 1, 2]);
+});
+
+test('All 40 hill graphs agree with independent elevations at 1,640 slider positions', t => {
+  const rows = model.pools[5];
+  const changeCounts = [0, 0, 0];
+  const label = n => String(n).replace('.', ',');
+  let maxDeviation = 0;
+
+  assert.equal(rows.length, 40);
+  for (const [i, row] of rows.entries()) {
+    const [q] = row;
+    const graph = model.graphModel(5, i);
+    const answers = solutions[5][i];
+    assert.deepEqual(plain(hillResults(row)), answers);
+    assert.deepEqual(
+      [0, q, 4].map(x => hillHeight(row, x)),
+      [300, answers[1], 300 + answers[4]]
+    );
+    changeCounts[1 + Math.sign(answers[4])]++;
+
+    for (let tick = 0; tick <= 40; tick++) {
+      const x = tick / 10;
+      const expected = hillHeightAtTick(row, tick);
+      const actual = hillHeight(row, x);
+      const training = graph.y(x);
+      assert.ok(Number.isFinite(actual) && Number.isFinite(training));
+      assert.equal(training, actual, 'Shared height for ' + row + ' at ' + x + ' km');
+      const deviation = Math.abs(actual - expected);
+      assert.ok(deviation <= 1e-10, 'Height for ' + row + ' at ' + x + ' km');
+      maxDeviation = Math.max(maxDeviation, deviation);
+      assert.equal(graph.show(x), label(x) + ' km no starta · augstums ' + label(expected) + ' m');
+    }
+  }
+  assert.deepEqual(changeCounts, [8, 8, 24]);
+  t.diagnostic('Maximum height deviation from the independent reference: ' + maxDeviation + ' m');
 });
 
 test('Matīss | 1,000 cycles per skill, including skips, hints, corrections and cycle transitions', () => {

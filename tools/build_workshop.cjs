@@ -38,6 +38,7 @@ for (const [file, marker, section] of [
   ['lessons/trip-practice.js', '// @include lessons/trip-practice.js'],
   ['lessons/training-week.html.in', '<!-- @include lessons/training-week.html.in -->'],
   ['lessons/training-week.js', '// @include lessons/training-week.js'],
+  ['lessons/hill-height.js', '// @include lessons/hill-height.js'],
   ['lessons/running.js', '// @include lessons/running.js'],
   ['lessons/running-coach.css', '/* @include lessons/running-coach.css */'],
   ['lessons/running-coach.html.in', '<!-- @include lessons/running-coach.html.in -->'],

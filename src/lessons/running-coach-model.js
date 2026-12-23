@@ -781,8 +781,7 @@ function createRunningCoachModel(weeks, hills) {
           ' Slīdņa galā ir KP22.'
       };
     }
-    const [q, c] = row,
-      y = (x) => 300 + 2 * q * c * x - c * x * x;
+    const y = (x) => hillHeight(row, x);
     return {
       targets: [0, 4],
       title: 'Paugura augstuma profils',

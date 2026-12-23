@@ -209,13 +209,15 @@ function showHillChecks(panel,row) {
     number(f.q)+' km = '+number(f.q)+' × 1000 m = '+f.q*1000+' m. Vidējais slīpums ir '+slope(f)+'.';
 }
 
-function drawRunHill(panel,[q,c],distance,solution,comparison,showChange=false) {
-  const [,peak,up,down,net,slope] = hillResults([q,c]);
+function drawRunHill(panel,row,distance,solution,comparison,showChange=false) {
+  const [q,c] = row;
+  const [,peak,up,down,net,slope] = hillResults(row);
   const finish = 300+net;
   // Both curves share one scale. Reserve room for the entire comparison
   // slider range so changing its value never moves the target on screen.
-  const [targetQ,targetC] = comparison || [q,c];
-  const [,targetPeak,,,targetNet] = hillResults([targetQ,targetC]);
+  const targetRow = comparison || row;
+  const [targetQ,targetC] = targetRow;
+  const [,targetPeak,,,targetNet] = hillResults(targetRow);
   const low = Math.min(300,300+targetNet);
   const high = comparison ? Math.max(400,targetPeak) : peak;
   const span = high-low, yStep = span<=25 ? 5 : span<=55 ? 10 : 20;
@@ -242,13 +244,13 @@ function drawRunHill(panel,[q,c],distance,solution,comparison,showChange=false) 
     }
   }
   const group = panel.querySelector('[data-curve]');
-  const height = x=>300+c*x*(2*q-x);
+  const height = x=>hillHeight(row,x);
   const path = quadraticStoryPath(axes,0,4,height,2*q*c);
   const target = panel.querySelector('[data-target]');
   target.replaceChildren();
   panel.querySelector('.hill-key span').hidden = !comparison;
   if (comparison) {
-    const profile = x=>300+targetC*x*(2*targetQ-x);
+    const profile = x=>hillHeight(targetRow,x);
     target.append(svgElement('path',{d:quadraticStoryPath(axes,0,4,profile,2*targetQ*targetC),
       fill:'none',stroke:'var(--accent)','stroke-width':4}));
   }

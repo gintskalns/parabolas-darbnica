@@ -211,6 +211,8 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       await l('#hill-preview > summary').tap();
       await route.press('End');
       assert.match(await l('#hill-reading').innerText(),/284 m/);
+      await route.fill('1');
+      assert.match(await reading.innerText(),/Pie 1 km augstums ir 308 m\./);
       const svg=l('svg');
       const position=await svg.evaluate(node=>{
         const pt=new DOMPoint(156,120).matrixTransform(node.getScreenCTM());
@@ -288,11 +290,20 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       assert.deepEqual(await fields.evaluateAll(nodes=>nodes.map(el=>el.value)),['1,5','309','25','25','-16','0,6']);
       assert.equal(await status.innerText(),'');
       await fields.nth(2).fill('9');
-      await fields.nth(4).fill('+16');
+      await fields.nth(4).fill('16');
       await submit();
+      assert.equal(await l('[aria-invalid=true]').count(),1);
+      assert.equal(await fields.nth(4).getAttribute('aria-invalid'),'true');
       assert.equal(await fields.nth(4).getAttribute('aria-describedby'),'hill-feedback hill-net-help');
+      assert.deepEqual(await values(),['1,5','309','9','25','16','0,6']);
       await fields.nth(4).fill('-16');
       assert.equal(await fields.nth(4).getAttribute('aria-describedby'),'hill-net-help');
+      await submit();
+      assert.equal(await status.innerText(),'Pareizi!');
+      await fields.nth(5).fill('0.6');
+      await submit();
+      assert.equal(await status.innerText(),'Pareizi!');
+      await fields.nth(5).fill('0,6');
       await submit();
       assert.equal(await status.innerText(),'Pareizi!');
       assert.equal(await l('#hill-why').innerText(),'Matīss uzkāpa 9 m un pēc tam noskrēja 25 m lejup. 9 − 25 = −16 m. Tāpēc finišs ir 16 m zemāk par startu.');
@@ -376,7 +387,12 @@ test('Hill profiles, comparison and answer independence in six views',async t=>{
       assert.equal(await l('#hill-why').textContent(),'');
       assert.equal(await l('#hill-directions tbody tr').count(),0);
       assert.ok(await change.isHidden());
-      assert.notEqual(await l('#hill-formula').innerText(),'h(x) = 300 + 80x − 20x²');
+      const nextRow=await page.evaluate(()=>storyData(activeWork()));
+      assert.notDeepEqual(nextRow,[2,20]);
+      const [nextQ,nextC]=nextRow;
+      const nextFormula='h(x) = 300 + '+2*nextQ*nextC+'x − '+nextC+'x²';
+      assert.equal(await l('#hill-formula').innerText(),nextFormula);
+      assert.ok((await l('.lesson-prompt').innerText()).includes(nextFormula));
       await start(1.5,8);
       await l('#hill-preview > summary').click();
       await route.press('End');
