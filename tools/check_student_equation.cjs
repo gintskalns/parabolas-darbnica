@@ -750,6 +750,58 @@ async function displayedQuestion(page, family) {
   return {prompt:formula+', ja x = '+arg, result:' = '+worksheetNumber(y)+'.'};
 }
 
+// Run the same fixed grading cases against the script the browser actually loads.
+test('Assembled workshop preserves representative grading and the fixed hyperbola worksheet', async t => {
+  const browser = await workshopBrowser();
+  const page = await browser.newPage({offline:true});
+  t.after(() => page.close());
+  await page.goto(url.href+'#prasme=hyperbola.coefficient');
+  const actual = await page.evaluate(() => {
+    const exercise = practiceExercise(['1','-3','2']);
+    const single = practiceExercise(['1','-2.4','1.44']);
+    const point = [-2,3];
+    // Use the real worksheet while forcing the specified point into its first row.
+    const original = pointSeries.set;
+    let worksheet;
+    try {
+      pointSeries.set = [point, ...original.slice(1)];
+      worksheet = practiceWorksheet().rows[0].answer;
+    } finally {
+      pointSeries.set = original;
+    }
+    const duplicate = assessAnswer(exercise.roots,'1;1',false);
+    const comma = assessAnswer(exercise.roots,'1,2',false);
+    return {
+      point: ['−6','-6','-12/2','6','','x'].map(input => assessPoint(point,input).status),
+      roots: [
+        assessAnswer(exercise.roots,'2,0;1',false).status,
+        duplicate.status,
+        duplicate.hint,
+        assessAnswer(exercise.roots,'',false).status,
+        comma.status,
+        comma.hint,
+        assessAnswer(single.roots,'1,2',false).status
+      ],
+      vertex: assessVertex(exercise,'1,5','-0.25').message,
+      discriminant: assessDiscriminant(exercise,'1,0','2').message,
+      worksheet
+    };
+  });
+
+  // Independent expectations: xy = −6, roots 1 and 2, vertex (1.5, −0.25), D = 1.
+  assert.deepEqual(actual, {
+    point: ['correct','correct','correct','incorrect','empty','invalid'],
+    roots: [
+      'correct','incorrect','Viena sakne ir pareiza. Pārbaudi otru.','empty','invalid',
+      'Šķiet, ka ievadīji divas saknes. Atdali tās ar semikolu, piemēram: x₁; x₂.',
+      'correct'
+    ],
+    vertex: 'Pareizi!',
+    discriminant: 'Pareizi!',
+    worksheet: 'k = (−2) · 3 = −6. Zari atrodas II un IV kvadrantā.'
+  });
+});
+
 for (const width of [375,1200]) for (const {skill,family,title,fields} of worksheetSkills) {
   test('Family worksheet '+skill+' at '+width+' px', async t => {
     const browser = await workshopBrowser();
@@ -805,6 +857,7 @@ for (const width of [375,1200]) for (const {skill,family,title,fields} of worksh
         if (variant!=='tasks') await key.check();
         if (variant==='back') await tasks.check();
         const withAnswers = variant==='answers';
+        assert.equal(await preview.locator('#worksheet-answer-page').isVisible(),withAnswers);
         const rows = preview.locator('#worksheet-tasks li');
         assert.deepEqual(await rows.evaluateAll(items=>items.map(el=>el.firstChild.textContent)), questions.map(q=>q.prompt));
         assert.deepEqual(await rows.first().locator('.worksheet-field').allInnerTexts(),fields);

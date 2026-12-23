@@ -60,6 +60,10 @@ function rootsWorksheet() {
   });
   return {info, title:'Atrodi parabolas saknes', instructions:'Katram vienādojumam atrodi visas reālās saknes. Pieraksti aprēķinu.', rows};
 }
+function pointProduct(point) {
+  const factors = point.map(n => n < 0 ? '(' + exampleNumber(n) + ')' : exampleNumber(n));
+  return factors.join(' · ') + ' = ' + exampleNumber(pointK(point));
+}
 function practiceWorksheet() {
   const title = document.getElementById('practice-title').textContent;
   if (series === pointSeries) {

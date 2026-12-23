@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-inyTPEVLJngxKpxwlf0FiY3osw+5jhjcBdPzGGdtQwk='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-yMtoZulAqNm95y3smiuGadWa8RHUxAl4iQmjni8RHmE='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -4864,6 +4864,8 @@ const precision=document.getElementById('precision');
 const DECIMAL_LIMIT='Precīzais aprēķins pārsniedz skaitliskās robežas (līdz 160 ciparu rakstzīmēm, eksponents no −400 līdz 400 un attēlojamas nenulles vērtības).';
 function decimalPower(n){if(!Number.isInteger(n)||n<0||n>4096)throw new RangeError(DECIMAL_LIMIT);return 10n**BigInt(n);}
 function decimalNormalize(n,e){if(n===0n)return {n:0n,e:0};while(n%10n===0n){n/=10n;e++;}return {n,e};}
+// Salīdzinām normalizētos decimālos skaitļus, nevis valueAsNumber noapaļojumu.
+function decimalSame(a,b){return a.n===b.n&&a.e===b.e;}
 function parseDecimal(text){
  if(text.length>256)throw new RangeError(DECIMAL_LIMIT);
  const m=/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/.exec(text);
@@ -4931,8 +4933,6 @@ function decimalPointValue(texts,xText){
 function decimalPoint(texts,xText){
  return decimalFinite(decimalPointValue(texts,xText));
 }
-// Salīdzinām normalizētos decimālos skaitļus, nevis valueAsNumber noapaļojumu.
-function decimalSame(a,b){return a.n===b.n&&a.e===b.e;}
 function decimalSliderRelation(text,position){
  const value=parseDecimal(text);
  if(!Number.isFinite(decimalFinite(value)))return 'unsupported';
@@ -10686,6 +10686,7 @@ function syncPracticeSolution() {
 }
 
 // PRACTICE_ANSWERS_BEGIN
+// Grading and hints use the exact decimal and quadratic helpers.
 function symmetrySigns(exercise) {
   return exercise.coefficients[0].n > 0n ? ['+','−','+'] : ['−','+','−'];
 }
@@ -10705,10 +10706,6 @@ function assessSymmetry(exercise, answer, signs) {
   const axisHint = axisOK ? 'Simetrijas ass ir pareiza.' : !answer.trim() ? 'Ievadi simetrijas asi.' : !numeric ? 'Ievadi asi kā skaitli.' : 'Pārbaudi abu sakņu vidējo vērtību.';
   const signHint = wrongSign >= 0 ? hints[wrongSign] : signs.includes('') ? 'Izvēlies zīmi katrā intervālā.' : '';
   return {status,axisOK,signsOK,hint:status === 'correct' ? undefined : [axisHint,signHint].filter(Boolean).join(' ')};
-}
-function pointProduct(point) {
-  const factors = point.map(n => n < 0 ? '(' + exampleNumber(n) + ')' : exampleNumber(n));
-  return factors.join(' · ') + ' = ' + exampleNumber(pointK(point));
 }
 function pointK([x,y]) { return x * y; }
 function assessDiscriminant(exercise, input, rootCount) {
@@ -16881,6 +16878,10 @@ function rootsWorksheet() {
     return {prompt:practiceDecimalCommas(polynomialText(exercise.coefficients)) + ' = 0', answer};
   });
   return {info, title:'Atrodi parabolas saknes', instructions:'Katram vienādojumam atrodi visas reālās saknes. Pieraksti aprēķinu.', rows};
+}
+function pointProduct(point) {
+  const factors = point.map(n => n < 0 ? '(' + exampleNumber(n) + ')' : exampleNumber(n));
+  return factors.join(' · ') + ' = ' + exampleNumber(pointK(point));
 }
 function practiceWorksheet() {
   const title = document.getElementById('practice-title').textContent;

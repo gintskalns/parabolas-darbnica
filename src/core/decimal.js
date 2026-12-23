@@ -3,6 +3,8 @@
 const DECIMAL_LIMIT='Precīzais aprēķins pārsniedz skaitliskās robežas (līdz 160 ciparu rakstzīmēm, eksponents no −400 līdz 400 un attēlojamas nenulles vērtības).';
 function decimalPower(n){if(!Number.isInteger(n)||n<0||n>4096)throw new RangeError(DECIMAL_LIMIT);return 10n**BigInt(n);}
 function decimalNormalize(n,e){if(n===0n)return {n:0n,e:0};while(n%10n===0n){n/=10n;e++;}return {n,e};}
+// Salīdzinām normalizētos decimālos skaitļus, nevis valueAsNumber noapaļojumu.
+function decimalSame(a,b){return a.n===b.n&&a.e===b.e;}
 function parseDecimal(text){
  if(text.length>256)throw new RangeError(DECIMAL_LIMIT);
  const m=/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/.exec(text);

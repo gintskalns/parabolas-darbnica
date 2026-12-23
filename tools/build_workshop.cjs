@@ -22,6 +22,7 @@ for (const [file, marker, section] of [
   ['lessons/practice-variants.js', '// @include lessons/practice-variants.js'],
   ['core/quadratic.js', '// @include core/quadratic.js#decimal', quadratic[0]],
   ['core/quadratic.js', '// @include core/quadratic.js#rational-roots', quadratic[1]],
+  ['lessons/practice-answers.js', '// @include lessons/practice-answers.js'],
   ['core/polynomial-parser.js', '// @include core/polynomial-parser.js'],
   ['lessons/hyperbola-determinant.html.in', '<!-- @include lessons/hyperbola-determinant.html.in -->'],
   ['lessons/hyperbola-determinant.css', '/* @include lessons/hyperbola-determinant.css */'],
