@@ -11,12 +11,6 @@ const runLessons = {
     fields:['Virsotne (km)','Augstums (m)','D+ (m)','D− (m)','Augstuma izmaiņa no starta līdz finišam (m)','Slīpums (%)']}
 };
 const paceAt = speed => 60/speed;
-// h(x) = 300 + 2qc x − c x². Distance q is in km, elevation in metres.
-function hillResults([q,c]) {
-  const up = c*q*q, down = c*(4-q)**2;
-  return [q,300+up,up,down,up-down,up/(10*q)];
-}
-
 // Keep the six graded answers unchanged. The optional questions use the same
 // heights, with a different origin when the runner starts at the other end.
 function hillDirections(row) {

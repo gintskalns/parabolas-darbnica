@@ -35,7 +35,7 @@ for (const [from,to] of [
   ['function printerTime(','function drawPrinterPractice('],
   ['function assessTileSide(','function drawTilePractice('],
   ['function tileLimitAnswer(','function showTileLimit('],
-  ['const runLessons =','function bindPaceGraph('],
+  ['function hillResults(','function bindPaceGraph('],
   [' const catalogue = [',' const reflect ='],
   [' function fresh(set)',' function save()'],
   [' function rootsOf(task)',' function describePredictions('],

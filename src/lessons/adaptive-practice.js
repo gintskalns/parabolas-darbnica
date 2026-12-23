@@ -13,7 +13,7 @@ function adaptiveOutcome(key,row,result,answer) {
     ? 'alternative' : 'incorrect';
 }
 
-function adaptiveRank(key,row,outcome,opening=false) {
+function adaptiveRank(key,row,outcome,opening,hillResults) {
   if (key==='printer') {
     const [a,T] = row, x = printerTime(row);
     const simple = (a,x)=>2*x===a || x===a || x===2*a;
@@ -87,7 +87,7 @@ function nextAdaptiveRow(stream,key,state,enabled,random=Math.random) {
   const paired = enabled && state.step==='counted' && state.latest && state.phase!=='followup' &&
     state.current===JSON.stringify(row);
   const opening = state.phase==='opening';
-  const result = stream.next(random,paired ? adaptiveRank(key,row,state.latest,opening) : undefined);
+  const result = stream.next(random,paired ? adaptiveRank(key,row,state.latest,opening,hillResults) : undefined);
   // One follow-up, except for the initial symmetric, lower, higher hill sequence.
   state.phase = !paired ? 'ordinary' : opening && key==='hill' && hillResults(result)[4]<0 ? 'lower' : 'followup';
   state.current = JSON.stringify(result);

@@ -4,28 +4,32 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const html = readFileSync(join(__dirname, '..', 'index.html'), 'utf8');
-function section(from, to) {
-  const start = html.indexOf(from),
-    end = html.indexOf(to, start + 1);
-  assert.ok(start >= 0 && end > start, from);
-  return html.slice(start, end);
+function loadSources(...files) {
+  const context = vm.createContext({});
+  for (const file of files) {
+    const filename = join(__dirname, '..', 'src', 'lessons', file);
+    vm.runInContext(readFileSync(filename, 'utf8'), context, { filename });
+  }
+  return context;
 }
-const context = vm.createContext({});
-const heightSource = join(__dirname, '..', 'src', 'lessons', 'hill-height.js');
-vm.runInContext(readFileSync(heightSource, 'utf8'), context, { filename: heightSource });
-const model = vm.runInContext(
-  [
-    section('const trainingDayNames =', 'function submittedLaps('),
-    section('const storyPools =', 'function storyKey('),
-    section('function hillResults(', 'function hillDirections('),
-    section('function adaptiveRank(', 'function nextAdaptiveRow('),
-    section('function createRunningCoachModel(', 'const runningCoach ='),
-    'createRunningCoachModel(trainingWeeks,storyPools.hill)'
-  ].join('\n'),
-  context
+
+const data = loadSources('training-week.js', 'rational-practice.js', 'hill-height.js');
+const { weeks, hills, hillResults, hillHeight } = vm.runInContext(
+  '({ weeks: trainingWeeks, hills: storyPools.hill, hillResults, hillHeight })', data
 );
-const { hillHeight, hillResults } = context;
+const adaptive = loadSources('adaptive-practice.js');
+const coach = loadSources('running-coach-model.js');
+const dependencies = {
+  hillResults, hillHeight,
+  newAdaptiveSession: adaptive.newAdaptiveSession,
+  adaptiveRank: adaptive.adaptiveRank,
+  observeAdaptiveStep: adaptive.observeAdaptiveStep
+};
+
+// Neither the model nor hill ranking can reach the shared rules through globals.
+assert.ok(Object.keys(dependencies).every(name => !(name in coach)));
+assert.ok(!('hillResults' in adaptive));
+const model = coach.createRunningCoachModel(weeks, hills, dependencies);
 const initial = [
   [12, 360, [1, 2]],
   [360, 5.5, 10.91],

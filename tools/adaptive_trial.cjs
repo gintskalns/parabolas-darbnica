@@ -105,7 +105,7 @@ function experiment(key) {
       if (arm==='A') stream.next(random);
       else {
         const pref=state.phase!=='followup' && state.latest;
-        const rank=pref && api.adaptiveRank(key,row,state.latest,state.phase==='opening');
+        const rank=pref && api.adaptiveRank(key,row,state.latest,state.phase==='opening',api.hillResults);
         const next=api.nextAdaptiveRow(stream,key,state,true,random);
         if (rank) {preferences++;misses+=Number(rank(next)===0);}
       }

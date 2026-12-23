@@ -468,7 +468,9 @@ const runningCoach = (() => {
       return;
     }
     if (!model) {
-      model = createRunningCoachModel(trainingWeeks, storyPools.hill);
+      model = createRunningCoachModel(trainingWeeks, storyPools.hill, {
+        hillResults, hillHeight, newAdaptiveSession, adaptiveRank, observeAdaptiveStep
+      });
       model.names.forEach((name, j) => {
         const b = textNode($('switcher'), 'button', '');
         b.type = 'button';
