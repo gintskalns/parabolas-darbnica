@@ -11,7 +11,10 @@ function section(from, to) {
   assert.ok(start >= 0 && end > start, from);
   return html.slice(start, end);
 }
-const model = vm.runInNewContext(
+const context = vm.createContext({});
+const heightSource = join(__dirname, '..', 'src', 'lessons', 'hill-height.js');
+vm.runInContext(readFileSync(heightSource, 'utf8'), context, { filename: heightSource });
+const model = vm.runInContext(
   [
     section('const trainingDayNames =', 'function submittedLaps('),
     section('const storyPools =', 'function storyKey('),
@@ -19,8 +22,10 @@ const model = vm.runInNewContext(
     section('function adaptiveRank(', 'function nextAdaptiveRow('),
     section('function createRunningCoachModel(', 'const runningCoach ='),
     'createRunningCoachModel(trainingWeeks,storyPools.hill)'
-  ].join('\n')
+  ].join('\n'),
+  context
 );
+const { hillHeight, hillResults } = context;
 const initial = [
   [12, 360, [1, 2]],
   [360, 5.5, 10.91],
@@ -29,6 +34,11 @@ const initial = [
   [38304, 63504, 2],
   [2, 380, 80, 80, 0, 4]
 ];
+// Reference height in metres at an integer tenth of a kilometre.
+function hillHeightAtTick([q, c], tick) {
+  return (30000 + 20 * q * c * tick - c * tick * tick) / 100;
+}
+
 function independent(k, r, rendered) {
   if (k === 0) {
     const { table, formula, prompt } = rendered;
@@ -86,10 +96,9 @@ function independent(k, r, rendered) {
     assert.ok(Number.isInteger(at) && at < 86400);
     return [sec, at, at === limit ? 1 : at < limit ? 0 : 2];
   }
-  const [q, c] = r;
   let peak = -Infinity,
     x = 0;
-  const f = (u) => (30000 + 2 * q * c * u * 10 - c * u * u) / 100;
+  const f = (u) => hillHeightAtTick(r, u);
   for (let j = 0; j <= 40; j++)
     if (f(j) > peak) {
       peak = f(j);
@@ -100,4 +109,4 @@ function independent(k, r, rendered) {
 
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const solutions = model.pools.map((pool, k) => pool.map((row, i) => independent(k, row, model.lessonFor(k, i))));
-module.exports = { model, initial, plain, solutions: plain(solutions) };
+module.exports = { model, initial, plain, solutions: plain(solutions), hillHeight, hillResults, hillHeightAtTick };
