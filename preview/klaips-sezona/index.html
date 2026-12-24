@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-4xAlVKLJG9BMF2gmaSLhGGtSVbkHYoERicc8VK4qsBM='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-j1oiS0aiujKJZJjABpQsEoij4Hrs9BIEBtqfX0uFzpQ='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -3184,6 +3184,8 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
 }
 
 #gradi-rausi .rd details:not([open])>:not(summary){display:none}
+#gradi-rausi .merit-help,#bread-book .merit-help,#rausu-lieta .merit-help{display:inline-block;margin:4px 6px;padding:4px 9px;background:var(--mint);color:var(--sea);border:1px solid currentColor;border-radius:8px;font-size:.88rem;font-weight:720}
+#gradi-rausi .lv-note .rd-badge{display:inline-block;margin:5px}
 .rc-launch {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:0 0 16px}
 .rc-launch strong{margin-inline-end:auto}
 .rc-launch .rc-open{margin:0;min-height:44px}
@@ -22556,8 +22558,8 @@ const breadFormulas=(()=>{
   function newDraft(){
     return {step:0,passed:false,plan:{speed:null,shift:null,vent:null,steam:null},values:['','','','']};
   }
-  function create(host,{order,names,pic,number,back,graph,apply,exit,draft=newDraft(),practice=''}){
-    if(order.timed)return timed(host,{order,names,pic,number,back,graph,apply,exit,draft,practice});
+  function create(host,{order,badge,names,pic,number,back,graph,apply,exit,draft=newDraft(),practice=''}){
+    if(order.timed)return timed(host,{order,badge,names,pic,number,back,graph,apply,exit,draft,practice});
     const {plan,values}=draft;
     let step=draft.step,change=null;
     const keys=['speed','shift','vent','steam'];
@@ -22734,7 +22736,7 @@ const breadFormulas=(()=>{
     return ()=>{render(true);if(draft.passed)verify(false);};
   }
   // Keep the original four-step solver intact. Each of the two new paths has its own draft.
-  function timed(host,{order,names,pic,number,back,graph,apply,exit,draft=newDraft(),practice=''}){
+  function timed(host,{order,badge,names,pic,number,back,graph,apply,exit,draft=newDraft(),practice=''}){
     const one=q=>host.querySelector(q),avg=average(order.temps);
     const cards=['400','÷ (Tvid − 200)','−','D','÷ (1 + v)'];
     const paths=[['Starpība','Siltums','Laiks','Lūka','Tvaiks'],['Saliec','Ievieto','Pārbaudi']];
@@ -22825,7 +22827,7 @@ const breadFormulas=(()=>{
       const temps=preview?tray({...p,shift:!combined&&d.step===1?0:p.shift}).temps:order.temps;
       const summary=()=>{
         const r=evaluate(order,p);
-        return '<div class="bp-paper">'+(combined&&!d.help?'<div class="bh-gold">★ Meistara formula</div>':'')+
+        return '<div class="bp-paper">'+(combined&&d.earned?'<div class="bh-gold">★ Meistara formula</div>':'')+
           '<h4>Plāns gatavs · '+r.total+' / 100</h4><p>Vējš '+p.speed*25+' % · siltums '+sign(p.shift)+' °C · vidēji '+r.mean+' °C</p>'+
           '<div class="bh-rule">B = '+p.B+' min · L = '+p.vent+' min · P = '+p.steam+' min</div>'+
           '<p>Q = '+r.Q+' · D = '+fmt(r.dry)+' · M = '+r.wet+' min</p>'+
@@ -22846,7 +22848,9 @@ const breadFormulas=(()=>{
         'Tas ir spēles likums, nevis maizes recepte. '+(practice?'Treniņš nemaina cepienus.':'Plāns mainās tikai pēc pārnešanas.')+'</div>';
       if(!done){
         for(const el of host.querySelectorAll('input'))el.value=d.entries[el.dataset.number]??'';
-        one('details').ontoggle=e=>{if(e.target.open)d.help=true;};
+        one('details summary').onclick=()=>{
+          if(!one('details').open){d.help=true;badge('miss');}
+        };
         buttons();
         if(d.ok)one('#bp-message').textContent='✓ Pareizi! Vari turpināt.';
       }
@@ -22862,6 +22866,7 @@ const breadFormulas=(()=>{
     }
     function verify(){
       const issue=check();
+      if(issue&&!issue[1])badge('miss');
       d.ok=!issue;buttons();
       const msg=one('#bp-message');
       msg.dataset.correct=d.ok||issue[1];
@@ -22890,10 +22895,14 @@ const breadFormulas=(()=>{
         d.ok=false;return render(d.parts.length===5?'[data-bp=check]':'[data-bh]');
       }
       if(bp==='check')return verify();
-      if(bp==='next'&&d.ok){d.step++;d.ok=false;return render(true);}
+      if(bp==='next'&&d.ok){
+        d.step++;d.ok=false;
+        if(book.mode===1&&d.step===paths[book.mode].length)d.earned=badge('solve');
+        return render(true);
+      }
       if(d.step!==paths[book.mode].length)return;
       const result=plan();
-      if(book.mode===1&&!d.help)result.master=true;
+      if(book.mode===1&&d.earned)result.master=true;
       if(bp==='plot')graph(result);
       if(bp==='use'&&!practice)apply(result);
       if(bp==='exit')exit();
@@ -23147,7 +23156,7 @@ const breadLab=(()=>{
       ${bars.map((g,j)=>`<div class="bl-gap"><b>${25*j} %</b><meter min="0" max="${Math.max(...bars,4)}" value="${g}" data-fits="${g<=4}" aria-label="Starpība grādos"></meter>
       <span>${fmt(g)} °C · ${g>4?'par platu':'der pēc pielāgošanas'}</span></div>`).join('')}`;
   }
-  function mount(root,{order,start,ref,names,pic,quote,chosen,number,referenceNumber=number-1,pending,back,apply,say,formulas=false,draft,practice=''}){
+  function mount(root,{order,badge,start,ref,names,pic,quote,chosen,number,referenceNumber=number-1,pending,back,apply,say,formulas=false,draft,practice=''}){
     const p=settings(start),prev=evaluate(order,ref),review=Boolean(practice);
     let i=chosen??lead(prev),k=topic(prev),guess=readGuess(pending),kind=guess?.kind??Math.max(0,k-1);
     let drawing,drag=null,openPlan=null,fromOven=false;
@@ -23181,6 +23190,9 @@ const breadLab=(()=>{
       </section><section class="bp" aria-label="Cepiena plāns ar formulām" hidden></section>`;
     // A pupil can explore the chart and return without spending a bake.
     const lab=one('.bl'),sheet=one('.bp');
+    one('.bl-tools summary').addEventListener('click',e=>{
+      if(!e.currentTarget.parentElement.open)badge?.('miss');
+    });
     function showGraph(draft){
       if(draft)Object.assign(p,draft);
       fromOven=false;sheet.hidden=true;lab.hidden=false;
@@ -23191,7 +23203,7 @@ const breadLab=(()=>{
     function showPlan(direct=false){
       fromOven=direct;lab.hidden=true;sheet.hidden=false;
       openPlan??=breadFormulas.create(sheet,{
-        order,names,pic,number,draft,practice,exit:back,start:p,back:()=>fromOven?back():showGraph(),
+        order,badge,names,pic,number,draft,practice,exit:back,start:p,back:()=>fromOven?back():showGraph(),
         graph:showGraph,apply:plan=>apply(plan,guess&&same(guess.plan,plan)?guess:null)
       });
       openPlan();
@@ -23475,7 +23487,8 @@ const breadTrio=(()=>{
         focus.focus({preventScroll:true});
         focus.scrollIntoView({block:'nearest'});
       }
-      closeLab=breadLab.mount(root,{order,start:p,ref:history===null?round.bakes.at(-1)??p:p,
+      const badge=event=>order.timed&&!practice&&breadSeason.merit(state.moods.mystery,'master'+game.order,event);
+      closeLab=breadLab.mount(root,{order,badge,start:p,ref:history===null?round.bakes.at(-1)??p:p,
         referenceNumber:history===null?n:history+1,names,pic,quote,chosen,
         number:n+1,pending:round.pending,say,formulas,practice,draft:drafts.get(key),back,
         apply:(plan,guess)=>{
@@ -23810,6 +23823,12 @@ const breadFive=(()=>{
     root.replaceChildren(defs);
     const panel=document.createElement('section');
     panel.className='bf';
+    const usedHelp=()=>{breadSeason.helpCard(journal,g.index);onHelp()};
+    // A worked steam or fan example counts even if immediately closed.
+    panel.addEventListener('click',e=>{
+      const summary=e.target.closest('summary');
+      if(summary&&!summary.parentElement.open&&summary.textContent.includes('Špikeris'))usedHelp();
+    },true);
     root.append(panel);
     const live=document.createElement('div');
     live.className='rg-sr';live.setAttribute('role','status');live.setAttribute('aria-atomic','true');
@@ -24015,6 +24034,13 @@ const breadFive=(()=>{
         one('.rg-ticks').innerHTML=['−4','−2','0','+2','+4'].map(n=>'<span>'+n+'</span>').join('');
         updateShift(g.shift);
       }
+      const completed=g.step==='lever'&&g.lv.won?7:g.step==='compare'&&g.answered?8:0;
+      if(completed){
+        const feedback=breadSeason.note(journal,completed);
+        const here=one(completed===7?'.lv-note':'.bf-finish');
+        if(feedback)here.insertAdjacentHTML('beforeend','<span class="merit-help" role="status">'+feedback+'</span>');
+        if(completed===7&&g.lv.gold)here.insertAdjacentHTML('beforeend','<span class="rd-badge">★ Atrisināts ar pirmo mēģinājumu</span>');
+      }
       const guide=one('.lv-guide');
       if(guide)guide.ontoggle=()=>{if(guide.isConnected)g.lv.guide=guide.open;};
       if(focus){
@@ -24068,13 +24094,17 @@ const breadFive=(()=>{
           render('[data-five="'+cmd+'"]');say(one('.lv-note').textContent);return;
         }
         if(cmd==='lvhint'){
-          onHelp();l.hints++;render(l.hints<5?'[data-five=lvhint]':'h3');
+          usedHelp();l.hints++;render(l.hints<5?'[data-five=lvhint]':'h3');
           const line=one('.lv-tips p:last-of-type');say(line.textContent);
           line.scrollIntoView({block:'nearest'});return;
         }
         if(cmd==='bake'){
           breadLevers.bake(l);
-          if(l.won)breadSeason.award(s.moods.mystery,7,g.index);
+          if(l.won){
+            l.gold=breadSeason.cardMark(journal,g.index,'lever','solve');
+            if(l.gold)journal.leverGold=true;
+            breadSeason.award(journal,7,g.index);
+          }else if(l.i>=0)breadSeason.cardMark(journal,g.index,'lever','miss');
           render(l.won?'[data-five=zero]':'[data-five=bake]');
           say(one('.lv-note').textContent);return;
         }
@@ -24085,7 +24115,7 @@ const breadFive=(()=>{
       }
       if(cmd==='hint'){
         g.tip=!g.tip;
-        if(g.tip)onHelp();
+        if(g.tip)usedHelp();
         one('.bf-help').outerHTML=offerHint();
         one('[data-five=hint]').focus({preventScroll:true});
         say(one('#bf-tip').textContent);activity();return;
@@ -24238,7 +24268,7 @@ const breadSeason=(()=>{
   // Rows specify type, card, plan index, missing bun, optional second bun and liar.
   const season=[
     [1,1,0,4], [2,2,2,0], [3,5,1,0], [4,2,0,4,null,2], [5,1,0,4,1],
-    [3,9,0,4], [4,4,2,3,null,2], [2,10,0,3], [5,3,2,3,4], [6,12,2,0,2,3]
+    [3,9,0,4], [4,4,2,3,null,2], [2,10,0,3], [5,3,2,3,0], [6,12,2,0,1,3]
   ];
   const initial=t=>t.kind===3?'probe':t.liar!==null?'liar':t.kind===1?'hunt':'balance';
   function make(kind,temp,first,second=null,liar=null){
@@ -24261,7 +24291,7 @@ const breadSeason=(()=>{
     const distinct=[...new Map(rows.map(r=>[r[2].join(),r[2]])).values()];
     const seen=new Set(deck.map(signature)),queues=[[],[],[],[]];
     function put(t){
-      const sig=signature(t);if(seen.has(sig))return;
+      const sig=signature(t);if(seen.has(sig)||t.gap===8)return;
       seen.add(sig);queues[t.kind-2].push(t);
     }
     for(let n=0;n<distinct.length*5;n++){
@@ -24354,22 +24384,46 @@ const breadSeason=(()=>{
     const complete=s.pages===255;
     const rows=secrets.map(([cue,lesson],i)=>{
       const open=!!(s.pages&(1<<i));
-      return '<li '+(i===5&&open&&s.halfProof?'class="rd-master" ':'')+'data-page="'+(i+1)+'" data-open="'+open+'"><span class="seal">'+(i+1)+'</span><div>'+
-        (open?'<strong>'+lesson+'</strong><p>'+example(s,i+1)+'</p>'+(i===5&&s.halfProof?'<b>★ Der jebkuram skaitlim: (224 + s) − (216 + s) = 8</b>':''):'<small>Aizzīmogots</small><br>'+cue)+'</div></li>';
+      return '<li '+(open&&(i===5&&s.halfProof||i===6&&s.leverGold)?'class="rd-master" ':'')+'data-page="'+(i+1)+'" data-open="'+open+'"><span class="seal">'+(i+1)+'</span><div>'+
+        (open?'<strong>'+lesson+'</strong>'+((s.helpPages&(1<<i))?'<span class="merit-help">Ar palīdzību</span>':'')+'<p>'+example(s,i+1)+'</p>'+(i===5&&(s.halfProof||s.halfSolved)?'<b>'+(s.halfProof?'★ ':'')+'Der jebkuram skaitlim: (224 + s) − (216 + s) = 8</b>':''):'<small>Aizzīmogots</small><br>'+cue)+'</div></li>';
     });
     return '<details id="bread-book"><summary><span>Florences noslēpumu burtnīca · '+tally(s.pages)+'/8'+
       (complete?'<strong class="detective-medal">★ Ceptuves detektīva zīme</strong>':'')+
       '</span></summary><ol>'+rows.join('')+'</ol>'+album(s)+'</details>';
   }
+  // Assistance belongs to the whole case or card. A mistake only affects its own award.
+  // A solved task cannot be submitted again for a first-try reward.
+  const cardId=index=>index%breadFive.deck.length;
+  const assisted=(s,index)=>!!(s.helpCards&(1<<cardId(index)));
+  function helpCard(s,index){s.helpCards|=1<<cardId(index);save(s);}
+  function merit(s,key,event,helped=false){
+    const previous=s.work[key];
+    if(previous==='gold'||previous==='done')return false;
+    const earned=event==='solve'&&!previous&&!helped;
+    s.work[key]=event==='solve'?(earned?'gold':'done'):'miss';
+    save(s);
+    return earned;
+  }
+  function cardMark(s,index,task,event){
+    return merit(s,task+cardId(index),event,assisted(s,index));
+  }
+  const note=(s,n)=>s.upgraded===n?'Tagad jau patstāvīgi!':s.helpPages&(1<<(n-1))?'Ar palīdzību':'';
   function award(s,n,index=0,bun=0){
-    // Retain the first solved card even when a later challenge is replayed.
-    const bit=1<<(n-1),first=n>0&&!(s.pages&bit);
+    // Retain original examples and never downgrade an earned page.
+    if(!n){save(s);return;}
+    const bit=1<<(n-1),first=!(s.pages&bit),helped=n<=5?s.caseHelp:assisted(s,index);
+    const previous=n===6?s.ropeCard:n===7?s.leverCard:s.sliceCard;
+    const eligible=n===1||n<=5&&s.num>4||n>5&&cardId(previous)!==cardId(index);
+    s.upgraded=0;
     if(first){
       if(n===3)s.probeStep=s.turn;
       if(n===6)s.ropeCard=index;
       if(n===7)s.leverCard=index;
       if(n===8){s.sliceCard=index;s.sliceBun=bun;}
       s.pages|=bit;
+      if(helped)s.helpPages|=bit;
+    }else if(!helped&&eligible&&(s.helpPages&bit)){
+      s.helpPages&=~bit;s.upgraded=n;
     }
     save(s);
     const el=document.getElementById('bread-book');
@@ -24378,11 +24432,11 @@ const breadSeason=(()=>{
     el.outerHTML=book(s);
     document.getElementById('bread-book').open=open;
     const live=document.getElementById('bread-unlocked');
-    if(live&&first)live.textContent='Burtnīcā atvērta '+n+'. lapa.'+(s.pages===255?' Saņemta Ceptuves detektīva zīme!':'');
+    if(live&&(first||s.upgraded))live.textContent=(first?'Burtnīcā atvērta '+n+'. lapa. ':'')+note(s,n)+(first&&s.pages===255?' Saņemta Ceptuves detektīva zīme!':'');
   }
   // The graph is another way to solve the first case. Both routes use the same album.
   const trail=()=>({rdChart:false,rdNormal:false,rdLedger:false,rdTries:0,rdErrors:0,rdFirst:false,rdFormula:false,rdGuess:0,rdStep:0,rdProof:0,rdHeat:0,rdFan:0,rdJump:false,rdRoute:0,rdKnots:0,rdSpan:-1,rdBand:-1,rdChange:0,rdEnough:0,rdPlan:false,rdTested:false,rdGilt:false,rdChoice:0,rdChecked:-1});
-  const defaults=()=>({...trail(),halfProof:false,soloIndex:-1,soloKnots:0,soloHeat:0,soloRoute:0,soloSpan:-1,soloBand:-1,soloChange:0,soloEnough:0,soloTrials:0,pages:0,seenPlaces:0,probeStep:0,ropeCard:0,leverCard:0,sliceCard:0,sliceBun:0,second:223,turn:0,active:0,solved:0,liarGuess:-1,tries:0,released:false,gold:0,guideSeen:false,guideTarget:-1,lastMark:-1,savedHint:0,num:0,stage:'hunt',found:0,shift:0,heard:0,calc:0,basket:220,open:false,card:-1,stamps:0});
+  const defaults=()=>({...trail(),work:{},caseHelp:false,caseFirst:false,helpCards:0,helpPages:0,upgraded:0,halfSolved:false,leverGold:false,halfProof:false,soloIndex:-1,soloKnots:0,soloHeat:0,soloRoute:0,soloSpan:-1,soloBand:-1,soloChange:0,soloEnough:0,soloTrials:0,pages:0,seenPlaces:0,probeStep:0,ropeCard:0,leverCard:0,sliceCard:0,sliceBun:0,second:223,turn:0,active:0,solved:0,liarGuess:-1,tries:0,released:false,gold:0,guideSeen:false,guideTarget:-1,lastMark:-1,savedHint:0,num:0,stage:'hunt',found:0,shift:0,heard:0,calc:0,basket:220,open:false,card:-1,stamps:0});
   // Use only this tab. The learning journal never consumes mystery state.
   const key='bread.detective.session.v1';
   function save(s){
@@ -24392,7 +24446,11 @@ const breadSeason=(()=>{
     const s=defaults();
     try{
       const data=JSON.parse(sessionStorage.getItem(key));
-      if(!data||!Number.isInteger(data.num)||data.num<0||data.num>=cases().length)return s;
+      if(!data||!Number.isInteger(data.num)||data.num<0)return s;
+      const legacy=!data.work;
+      if(!legacy)for(const [id,value] of Object.entries(data.work)){
+        if(/^(case|lever|half|wind|master)\d+$/.test(id)&&['done','miss','gold'].includes(value))s.work[id]=value;
+      }
       for(const field of Object.keys(s)){
         const value=data[field];
         if(typeof s[field]==='boolean'&&typeof value==='boolean'||typeof s[field]==='number'&&Number.isSafeInteger(value))s[field]=value;
@@ -24400,6 +24458,22 @@ const breadSeason=(()=>{
       if(['hunt','calc','balance','choose','won','probe','liar','truth'].includes(data.stage))s.stage=data.stage;
       if(s.pages<0||s.pages>255||s.seenPlaces<0||s.seenPlaces>=1<<25||Math.abs(s.probeStep)>4||
         Math.min(s.ropeCard,s.leverCard,s.sliceCard,s.sliceBun)<0||s.sliceBun>4)return defaults();
+      s.helpPages&=s.pages;
+      if(legacy){
+        // Keep historical awards. A historic page alone does not establish help.
+        if(s.stage==='won'||s.pages&1||s.rdGuess===222)s.work['case'+(s.stage==='won'?s.num:0)]='done';
+        if(s.pages&1)s.work.case0='done';
+        if(s.stage!=='won'&&s.savedHint>0)s.caseHelp=true;
+        s.caseFirst=s.num===0?s.rdFirst:s.stage==='won'&&s.tries===1;
+        if(s.halfProof)s.halfSolved=true;
+      }
+      // A removed pair or a re-ordered follow-up needs a fresh clue, never a blank album.
+      if(s.num>=cases().length||legacy&&s.num>=8){
+        s.num=Math.min(s.num,cases().length-1);
+        const t=cases()[s.num];
+        Object.assign(s,{stage:initial(t),tries:0,shift:0,turn:0,active:0,solved:0,released:false,savedHint:0,caseHelp:false});
+        [s.basket,s.second]=startBaskets(t,s.num);
+      }
       // A damaged optional worksheet must not invalidate the detective journal.
       if(s.soloIndex<0||s.soloIndex>10000||s.soloKnots<0||s.soloKnots>3||Math.abs(s.soloHeat)>4)s.soloIndex=-1;
       if(!s.num&&data.rdTries===undefined&&s.rdGuess){
@@ -24421,17 +24495,19 @@ const breadSeason=(()=>{
     return s;
   }
   function record(s,task){
-    if(!s.num){s.rdFirst=s.rdErrors===0;s.rdJump=true;}
+    if(!s.num&&s.rdErrors||s.tries>1)merit(s,'case'+s.num,'miss');
+    s.caseFirst=merit(s,'case'+s.num,'solve',s.caseHelp);
+    if(!s.num){s.rdFirst=s.caseFirst;s.rdJump=true;}
     for(const t of task.second===null?[task.answer]:[task.answer,task.other]){
       const k=breadMoods.level(t);
       s.heard|=1<<k;s.stamps|=1<<(k-2);
-      if(!s.num?s.rdFirst:s.tries===1)s.gold|=1<<(k-2);
+      if(s.caseFirst)s.gold|=1<<(k-2);
     }
     s.seenPlaces|=placeBit(task.first,task.answer);
     if(task.second!==null)s.seenPlaces|=placeBit(task.second,task.other);
     s.stage='won';s.savedHint=0;
     const investigated=task.visible.every(i=>s.found&(1<<i));
-    award(s,!s.num&&!investigated?0:s.num<5?s.num+1:0);
+    award(s,!s.num&&!investigated?0:task.kind<=5?task.kind:0);
   }
   function guessRudis(s,n){
     if(s.num!==0||!s.rdChart||s.stage==='won'||!Number.isInteger(n)||n<216||n>224)return;
@@ -24440,10 +24516,10 @@ const breadSeason=(()=>{
     if(matches(task,n,0)){
       s.basket=n;
       record(s,task);
-    }else {s.rdErrors++;save(s);}
+    }else {s.rdErrors++;merit(s,'case0','miss');}
   }
   function reopen(s,next=false){
-    Object.assign(s,trail(),{num:next?1:0,stage:next?'balance':'hunt',found:0,calc:0,tries:0,
+    Object.assign(s,trail(),{caseHelp:false,caseFirst:false,upgraded:0,num:next?1:0,stage:next?'balance':'hunt',found:0,calc:0,tries:0,
       released:false,shift:0,lastMark:-1,guideTarget:-1,savedHint:0,active:0,card:-1,turn:0,solved:0,open:false,rdNormal:true});
     [s.basket,s.second]=startBaskets(cases()[s.num],s.num);
     save(s);
@@ -24635,7 +24711,7 @@ const breadSeason=(()=>{
     if(marked(i)){info(names[i]+' jau ir pierakstos. Regulatora atzīme bija '+signed(220-temp[i])+' °C.');return}
     const delta=temp[i]+s.shift-220;
     if(delta!==0){
-      s.rdErrors++;
+      mistake();
       info(names[i]+' vēl nav pie 220 °C. '+(delta<0?'Pagriez regulatoru pa labi, lai kļūtu siltāk.':'Pagriez regulatoru pa kreisi, lai kļūtu vēsāk.'),true);return;
     }
     s.found|=1<<i;s.lastMark=i;
@@ -24666,7 +24742,7 @@ const breadSeason=(()=>{
   function undo(n){
     const i=exercises[s.calc];
     if(220+n!==temp[i]){
-      s.rdErrors++;
+      mistake();
       info(n===0?'Regulators bija pakustināts. Ar nulli nekas nemainīsies.':'Tā tu vēlreiz maini siltumu tajā pašā virzienā. Pamēģini pretējo zīmi.',true);return;
     }
     const result=names[i]+' · sākumā 220 '+(n>0?'+ ':'− ')+Math.abs(n)+' = '+temp[i]+' °C.';
@@ -24764,6 +24840,7 @@ const breadSeason=(()=>{
       }
       go('truth');return;
     }
+    mistake();
     const a=heard(i,0),b=heard(i,s.shift);
     info(names[i]+' runā godīgi. «'+moods[a][2]+'» → «'+moods[b][2]+'» '+
       (a===b?'Abas temperatūras ir vienā intervālā.':s.shift>0?'Kļuva siltāk, un arī teikums liecina par lielāku siltumu.':'Kļuva vēsāk, un arī teikums liecina par mazāku siltumu.'),true);
@@ -24806,10 +24883,14 @@ const breadSeason=(()=>{
     record(s,task);
     go('won');
   }
+  function mistake(){
+    if(!s.num)s.rdErrors++;
+    merit(s,'case'+s.num,'miss');
+  }
   function pick(k){
     clearTimeout(rebound);
     if(k===level(answer)){finish();return;}
-    if(!s.num)s.rdErrors++;
+    mistake();
     lastMiss=k;
     rebound=setTimeout(()=>{if(s.stage==='choose'){lastMiss=-1;scaleState();}},1550);
     all('.quotes button').forEach(b=>b.classList.toggle('miss',+b.dataset.i===k));
@@ -24885,12 +24966,13 @@ const breadSeason=(()=>{
       '<div class="mc-feedback"><b>Līdzsvars!</b> '+visible.map(i=>temp[i]).join(' + ')+' + <b>'+answer+(double?' + '+task.other:'')+'</b> = 1100. Visu piecu vidējais tiešām bija 220 °C!</div>'+
       (s.num===0?'<div class="rd-entry"><span>Poga · «Vidēji ir 220 °C. Kāpēc es vēl salstu?»</span>'+
         btn('rd-transfer','Palīdzi Pogai →','main')+btn('rd-restart','Izmeklēt no sākuma','link')+'</div>':'')+
+      (task.kind<=5&&note(s,task.kind)?'<div class="merit-help" role="status">'+note(s,task.kind)+'</div>':'')+
       '<div class="tag">Ceptuves albums · '+count(s.stamps)+' no 5 vietām</div><div class="stamps">'+
       places.map((name,i)=>s.stamps&(1<<i)?
         '<div class="postcard revealed'+(s.gold&(1<<i)?' golden':'')+(i===k-2?' current':'')+'">'+scene(i+2)+'<span>'+(s.gold&(1<<i)?'★ ':'')+name[0]+'</span></div>':
         '<div class="postcard" aria-label="Neatklāta vieta">?</div>').join('')+'</div>'+
       '<details class="album-fold"><summary>Kurš kur slēpās · '+tally(s.seenPlaces)+'/24</summary>'+album(s)+'</details>'+
-      '<div class="sub">'+(s.num?'Atlaišanas reizes · '+s.tries+(s.tries===1?' · Zelta maliņa!':''):breadRudis.receipt(s))+'</div><div class="mc-footer">'+btn('repair',s.num===0?'Termometrs salabots! Izmēģini':'Apskatīt termometru','link')+
+      '<div class="sub">'+(s.num?'Atlaišanas reizes · '+s.tries+(s.caseFirst?' · Zelta maliņa!':''):breadRudis.receipt(s))+'</div><div class="mc-footer">'+btn('repair',s.num===0?'Termometrs salabots! Izmēģini':'Apskatīt termometru','link')+
       btn('next',s.num===order.length-1?'Izspēlēt vēlreiz →':s.num===9?'Turpināt pēc sezonas →':'Nākamā lieta →','main')+'</div>';
     if(!s.num){
       const picture=q('.picture');
@@ -24981,17 +25063,17 @@ const breadSeason=(()=>{
       if(temp[id]===i%1000){
         s.solved|=1<<id;draw();say(names[id]+' · pareizi!');
         focus(q('[data-case=guess]')?'[data-case=guess]':'[data-case=weigh]');
-      }else info(names[id]+' pie '+signed(s.turn)+'° teiktu «'+moods[voice(i%1000,s.turn)][2]+'» Pārbaudi abus teikumus.',true);
+      }else {mistake();info(names[id]+' pie '+signed(s.turn)+'° teiktu «'+moods[voice(i%1000,s.turn)][2]+'» Pārbaudi abus teikumus.',true);}
     }else if(a==='suspect'){
       suspect(i);
     }else if(a==='truth'){
-      if(i)go('balance');else info('Padomā par spoguļa vidu. Kas ir pretī pašam viduspunktam?',true);
+      if(i)go('balance');else {mistake();info('Padomā par spoguļa vidu. Kas ir pretī pašam viduspunktam?',true);}
     }else if(a==='weigh'){
       go('balance');
     }else if(a==='basket'){
       s.active=i;scaleState();focus('#mk-basket');
     }else if(a==='check'){
-      if(!s.num&&!matches(task,s.basket,s.second))s.rdErrors++;
+      if(!matches(task,s.basket,s.second))mistake();
       s.tries++;s.released=true;scaleState();
       if(matches(task,s.basket,s.second)){if(s.num<2)go('choose');else finish();}
       else if(double&&s.basket+s.second===task.sum)info('Dēlis ir līdzsvarā, bet starpība nav pareiza. '+names[missing]+' jābūt par '+task.gap+' °C siltākam.',true);
@@ -25004,13 +25086,14 @@ const breadSeason=(()=>{
       if(!b.closest('.materials'))state.t=answer;
     }else if(a==='next'){
       if(s.num===0){state.rudisFive=null;Object.assign(s,trail());}
+      s.caseHelp=s.caseFirst=false;s.upgraded=0;
       s.num=(s.num+1)%order.length;s.guideTarget=s.lastMark=-1;
       s.shift=s.found=s.calc=s.tries=0;s.released=false;s.card=-1;s.open=false;setup();
       s.active=s.turn=s.solved=0;
       [s.basket,s.second]=startBaskets(task,s.num);
       go(initial(task));
     }else if(a==='hint'){
-      if(s.stage!=='hunt'||hint!==2)onHelp();
+      if(s.stage!=='hunt'||hint!==2){s.caseHelp=true;onHelp();}
       help();
     }
     offer();
@@ -25055,7 +25138,7 @@ const breadSeason=(()=>{
   setup();draw();
   return ()=>{clearTimeout(timer);clearTimeout(rebound);};
   }
-  return {fresh,mount,plans,save,reopen,award,book,guessRudis,placeBit,make,cases,voice,possible,matches,startBaskets,signature};
+  return {fresh,mount,plans,save,reopen,award,book,merit,helpCard,cardMark,note,guessRudis,placeBit,make,cases,voice,possible,matches,startBaskets,signature};
 })();
 // A guided route through the first detective case and the matching five-bun tray.
 // The detective owns the result and the album. The wind challenge owns grading.
@@ -25217,7 +25300,7 @@ const breadRudis=(()=>{
     box.querySelector('[data-rd=restore]').onclick=reset;
     reset();
   }
-  function decimalProof(box,s){
+  function decimalProof(box,s,index){
     const inputs=[...box.querySelectorAll('input')],msg=box.querySelector('[role=status]');
     const check=()=>{
       const [shift,cold,hot,length]=inputs.map(el=>number(el.value));
@@ -25227,9 +25310,13 @@ const breadRudis=(()=>{
       else if(!equal(cold,216+shift)||!equal(hot,224+shift))text='Pieskaiti s abiem galiem. Pārbaudi arī zīmi.';
       else if(!equal(length,hot-cold))text='Atņem vēsāko temperatūru no karstākās.';
       else{
-        s.halfProof=true;breadSeason.award(s,6);
-        text='✓ '+fmt(hot)+' − '+fmt(cold)+' = 8. Abiem pieskaitītais s atceļas. Zelta maliņa ir burtnīcas 6. lapā!';
+        s.halfSolved=true;
+        const earned=breadSeason.cardMark(s,index,'half','solve');
+        if(earned)s.halfProof=true;
+        breadSeason.award(s,6,index);
+        text='✓ '+fmt(hot)+' − '+fmt(cold)+' = 8. Abiem pieskaitītais s atceļas.'+(earned?' Zelta maliņa ir burtnīcas 6. lapā!':'');
       }
+      if(!text.startsWith('✓'))breadSeason.cardMark(s,index,'half','miss');
       msg.textContent=text;msg.scrollIntoView({block:'nearest'});
     };
     box.querySelector('button').onclick=check;
@@ -25287,7 +25374,7 @@ const breadRudis=(()=>{
         bars.insertAdjacentHTML('beforebegin','<div class="rd-mirror"><div class="rd-reflection">'+art.mirror+'</div><strong>Poga · «Vidēji ir 220 °C. Kāpēc es vēl salstu?»</strong></div>');
       }
       let recap=one('.rd-recap');
-      if(found&&!recap)one('.rd-actions').insertAdjacentHTML('beforebegin','<div class="rd-recap">'+receipt(s)+'</div>');
+      if(found&&!recap)one('.rd-actions').insertAdjacentHTML('beforebegin','<div class="rd-recap">'+receipt(s)+(s.pages&1&&breadSeason.note(s,1)?' · '+breadSeason.note(s,1):'')+'</div>');
       classic.textContent=found?'Lietas iznākums un albums':'← Meklēt ar regulatoru';
       one('.rd-tiles').hidden=found;
       one('.rd-prompt').hidden=found;
@@ -25447,7 +25534,7 @@ const breadRudis=(()=>{
     if(!linked)one('.rd-kicker').textContent='1 / 5 · Pierādi · Karte '+(g.index+1);
     const next=one('[data-rd=continue]');
     one('.rd-actions').insertAdjacentHTML('afterend',extra());
-    decimalProof(one('.rd-extra'),s);
+    decimalProof(one('.rd-extra'),s,g.index);
     const shadow=document.createElement('i');shadow.className='rd-shadow';
     shadow.style.left=(min-212)*6.25+'%';shadow.style.width=size*6.25+'%';
     one('.rd-track').prepend(shadow);
@@ -25488,9 +25575,15 @@ const breadRudis=(()=>{
       }
       for(const [field,k] of Object.entries(fields))s[key+k]=p[field];
       if(!linked){s.soloIndex=g.index;s.soloTrials=[...g.attempts].reduce((mask,n)=>mask|1<<(n+4),0)}
-      if(yes&&!(s.pages&32))breadSeason.award(s,6,g.index);else save(s);
+      if(yes&&(!(s.pages&32)||s.helpPages&32))breadSeason.award(s,6,g.index);else save(s);
+      if(yes&&breadSeason.note(s,6))message+=' '+breadSeason.note(s,6);
       one('.rd-extra').hidden=!(s.pages&32)||!yes;
       feedback(yes,message);
+      if(numbers&&evidence&&!yes){
+        // Keep both the sentence and its feedback in the visible area after typing 8 and 4.
+        const end=one('.rd-reply').getBoundingClientRect().bottom;
+        if(end>innerHeight-8)window.scrollBy({top:end-innerHeight+12,behavior:'instant'});
+      }
       if(show)next.scrollIntoView({block:'nearest'});
     }
     for(const id of ['length','band','change','enough']){
@@ -25602,7 +25695,7 @@ const breadRudis=(()=>{
     one('.rd-actions').insertAdjacentHTML('afterend','<details class="rd-lines"></details>');
     const plot=windGraph(one('.rd-lines'),w,names,i=>{
       s.rdPlan=false;
-      if(i===2)s.rdTested=true;
+      if(i===2){s.rdTested=true;breadSeason.cardMark(s,g.index,'wind','miss');}
       w.speed=i;paint();
     });
     function paint(error=''){
@@ -25646,14 +25739,15 @@ const breadRudis=(()=>{
     one('[data-rd=try]').onclick=()=>{s.rdPlan=false;paint()};
     fans.forEach((b,i)=>b.onclick=()=>{
       if(s.rdPlan)return cover(i);
-      if(i===2)s.rdTested=true;
+      if(i===2){s.rdTested=true;breadSeason.cardMark(s,g.index,'wind','miss');}
       w.speed=i;paint();
     });
+    const wrongWind=text=>{breadSeason.cardMark(s,g.index,'wind','miss');paint(text)};
     const check=()=>{
       const i=s.rdChoice;
-      if(factor(one('#rd-factor').value)!==i/4)return paint('Pārvērt izvēlētos procentus daļā no viena veselā.');
-      if(number(one('#rd-gap').value)!==size*(1-i/4))return paint('Vispirms atņem vēja daļu no 1, tad reizini ar sākuma garumu.');
-      if(i===2&&!s.rdTested)s.rdGilt=true;
+      if(factor(one('#rd-factor').value)!==i/4)return wrongWind('Pārvērt izvēlētos procentus daļā no viena veselā.');
+      if(number(one('#rd-gap').value)!==size*(1-i/4))return wrongWind('Vispirms atņem vēja daļu no 1, tad reizini ar sākuma garumu.');
+      if(i===2&&!s.rdTested&&breadSeason.cardMark(s,g.index,'wind','solve'))s.rdGilt=true;
       w.speed=i;s.rdChecked=i;paint();fans[i].focus({preventScroll:true});
     };
     one('[data-rd=check]').onclick=check;
