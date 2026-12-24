@@ -36,6 +36,11 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
         run: node --test tools/check_learning_evidence.cjs
+
+      - name: Check adaptive practice in Chromium
+        env:
+          NODE_PATH: ${{ runner.temp }}/label-check/node_modules
+        run: node --test tools/check_adaptive_practice.cjs
       - name: Check graph labels in Chromium
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
