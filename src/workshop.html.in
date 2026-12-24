@@ -3169,6 +3169,8 @@ function hyperbolaBranch(k, xSign, view, plotX = U, plotY = V, anchor = 1) {
 }
 
 // Each example has its own axes. Zoom and grid settings belong to the student's graph.
+// @include lessons/lesson-stream.js
+
 // @include lessons/practice-variants.js
 
 function drawExampleAxes(id, {xMin=0, xMax, yMin=0, yMax, xStep, yStep, xLabel, yLabel, equalScale=false, separateUnits=false, unitGrid=false, right=326, bottom=224}) {
@@ -4684,9 +4686,7 @@ function equationKey(coefficients) {
   return coefficients.join(',');
 }
 
-function drawItem(items, random = Math.random) {
-  return items.splice(Math.floor(random() * items.length), 1)[0];
-}
+// @include core/draw-item.js
 
 function newParabolas(random) {
   const centers = Array.from({length:21}, (_,i) => i - 10);
@@ -5853,10 +5853,7 @@ function currentAnswerHasError(work) {
   return !!((work.vertexChecked && (work.vertexResult ?? assessVertex(exercise,work.vertexX,work.vertexY)).hasError) ||
     (work.discriminantChecked && (work.discriminantError ?? assessDiscriminant(exercise,work.discriminant,work.rootCount).hasError)));
 }
-function parseStored(text, limit) {
-  if (typeof text !== 'string' || text.length > limit) return null;
-  try { return JSON.parse(text); } catch { return null; }
-}
+// @include core/parse-stored.js
 function validEquation(c) {
   if (!Array.isArray(c) || c.length !== 3 || !leadingCoefficients.includes(c[0]) ||
       !c.every(Number.isFinite)) return false;
@@ -6592,11 +6589,20 @@ function switchPracticeSeries(family) {
 // @include lessons/adaptive-practice.js
 // @include lessons/rational-practice.js
 // @include lessons/printer-practice.js
+const printerSeries = bindRationalPractice({
+  key:'printer', title:'Cik stundās darbu paveiks otrais printeris?', inputId:'printer-hours',
+  describe:describePrinter, assess:assessPrinterTime, draw:drawPrinterPractice, showLimit:showPrinterLimit
+});
 // @include lessons/trip-practice.js
+const tripSeries = bindRationalPractice({
+  key:'trip', title:'Cik skolēniem jābrauc ekskursijā?', inputId:'trip-size',
+  describe:describeTrip, assess:assessTripSize, draw:drawTripPractice, showLimit:showTripLimit
+});
 // @include lessons/tile-practice.js
 // @include lessons/training-week.js
 // @include lessons/hill-height.js
 // @include lessons/running.js
+const runningSeries = {week:bindTrainingWeek(),pace:bindRun('pace'),hill:bindRun('hill'),reserve:bindRunningPlan('reserve'),climb:bindRunningPlan('climb')};
 // @include lessons/hyperbola-shift.js
 // @include lessons/hyperbola-sketch.js
 // @include lessons/parabola-games.js
