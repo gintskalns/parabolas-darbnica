@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-atXaovDL3xSUlx01UCDDvutIXdB3TbRt1X9+9IvLOdA='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-+0hyIMmEceQC8+a8RN/dTCA3O17nlc4NnlDJHlG2a2U='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -12537,7 +12537,7 @@ function adaptiveOutcome(key,row,result,answer) {
     ? 'alternative' : 'incorrect';
 }
 
-function adaptiveRank(key,row,outcome,opening=false) {
+function adaptiveRank(key,row,outcome,opening,hillResults) {
   if (key==='printer') {
     const [a,T] = row, x = printerTime(row);
     const simple = (a,x)=>2*x===a || x===a || x===2*a;
@@ -12611,7 +12611,7 @@ function nextAdaptiveRow(stream,key,state,enabled,random=Math.random) {
   const paired = enabled && state.step==='counted' && state.latest && state.phase!=='followup' &&
     state.current===JSON.stringify(row);
   const opening = state.phase==='opening';
-  const result = stream.next(random,paired ? adaptiveRank(key,row,state.latest,opening) : undefined);
+  const result = stream.next(random,paired ? adaptiveRank(key,row,state.latest,opening,hillResults) : undefined);
   // One follow-up, except for the initial symmetric, lower, higher hill sequence.
   state.phase = !paired ? 'ordinary' : opening && key==='hill' && hillResults(result)[4]<0 ? 'lower' : 'followup';
   state.current = JSON.stringify(result);
@@ -13579,6 +13579,12 @@ function bindTrainingWeek() {
 function hillHeight([q,c], x) {
   return 300 + c*x*(2*q-x);
 }
+
+// h(x) = 300 + 2qc x − c x². Distance q is in km, elevation in metres.
+function hillResults([q,c]) {
+  const up = c*q*q, down = c*(4-q)**2;
+  return [q,300+up,up,down,up-down,up/(10*q)];
+}
 const runLessons = {
   week:{family:'linear',title:'Saliec Matīsa treniņu nedēļu',
     fields:['Trūkstošā distance (km)','Trūkstošais D+ (m)','A apļi','B apļi']},
@@ -13592,12 +13598,6 @@ const runLessons = {
     fields:['Virsotne (km)','Augstums (m)','D+ (m)','D− (m)','Augstuma izmaiņa no starta līdz finišam (m)','Slīpums (%)']}
 };
 const paceAt = speed => 60/speed;
-// h(x) = 300 + 2qc x − c x². Distance q is in km, elevation in metres.
-function hillResults([q,c]) {
-  const up = c*q*q, down = c*(4-q)**2;
-  return [q,300+up,up,down,up-down,up/(10*q)];
-}
-
 // Keep the six graded answers unchanged. The optional questions use the same
 // heights, with a different origin when the runner starts at the other end.
 function hillDirections(row) {
@@ -16966,7 +16966,9 @@ window.addEventListener('afterprint', closeWorksheet);
 window.addEventListener('hashchange', closeWorksheet);
 // One in-memory practice track per skill. Never add indices from this pool
 // to the legacy notebook. The shared rows keep their original order and IDs.
-function createRunningCoachModel(weeks, hills) {
+function createRunningCoachModel(weeks, hills, {
+  hillResults, hillHeight, newAdaptiveSession, adaptiveRank, observeAdaptiveStep
+}) {
   const pools = [
     [
       ...weeks.map(({ id, days, lapKm, climbA, climbB, a, b }) => [id, days, lapKm, climbA, climbB, a, b]),
@@ -17816,7 +17818,7 @@ function createRunningCoachModel(weeks, hills) {
     }
     prefer((x) => x.goalKey !== last.goalKey);
     if (k === 5) {
-      const rank = adaptiveRank('hill', pools[k][prev], adaptive.latest, adaptive.phase === 'opening');
+      const rank = adaptiveRank('hill', pools[k][prev], adaptive.latest, adaptive.phase === 'opening', hillResults);
       const best = Math.max(...options.map((i) => rank(pools[k][i])));
       options = options.filter((i) => rank(pools[k][i]) === best);
     } else if (adaptive.latest) {
@@ -18340,7 +18342,9 @@ const runningCoach = (() => {
       return;
     }
     if (!model) {
-      model = createRunningCoachModel(trainingWeeks, storyPools.hill);
+      model = createRunningCoachModel(trainingWeeks, storyPools.hill, {
+        hillResults, hillHeight, newAdaptiveSession, adaptiveRank, observeAdaptiveStep
+      });
       model.names.forEach((name, j) => {
         const b = textNode($('switcher'), 'button', '');
         b.type = 'button';

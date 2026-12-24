@@ -98,18 +98,31 @@ test('Matīss | first unaided evidence, optional offer once per skill and target
   for (let k = 0; k < 6; k++) {
     const state = model.session(k),
       other = model.session((k + 1) % 6);
+    if (k === 5) {
+      assert.deepEqual(plain(model.pools[k][state.tail[0]]), [2, 20]);
+      assert.equal(model.lessonFor(k, state.tail[0]).steps[4].goal, 0);
+    }
     for (let j = 0; j < 7; j++) {
       const e = { first: null, helped: false, offer: false };
       model.observe(state, e, j === 1);
       assert.equal(e.offer, j === 3);
+      const firstHistory = plain(state.adaptive.history);
       if (j !== 1) {
         model.observe(state, e, false);
         model.observe(state, e, true);
         assert.equal(e.first, false);
       }
       assert.equal(state.stats[0], j + 1);
+      assert.deepEqual(plain(state.adaptive.history), firstHistory);
+      if (j === 3) {
+        assert.deepEqual(plain(state.stats), [4, 4, 1]);
+        assert.deepEqual(plain(other.stats), [0, 0, 0]);
+      }
       const id = model.draw(state, () => 0);
-      if (k === 5 && j < 2) assert.equal(model.lessonFor(k, id).group, j === 0 ? -1 : 1);
+      if (k === 5 && j < 2) {
+        assert.deepEqual(plain(model.pools[k][id]), j === 0 ? [1.5, 4] : [3, 10]);
+        assert.equal(model.lessonFor(k, id).steps[4].goal, j === 0 ? -16 : 80);
+      }
     }
     assert.deepEqual(plain(state.stats), [7, 7, 1]);
     assert.deepEqual(plain(other.stats), [0, 0, 0]);
@@ -144,5 +157,7 @@ test('Matīss | incomplete pairs, signs, timestamps and decimal minutes use diff
   assert.equal(grade(3, 2, '5:60'), null);
   assert.equal(grade(4, 1, '16:30:00'), 59400);
   for (const v of ['24:00:00', '16:75:00', '10:38:60', '11:08']) assert.equal(grade(4, 1, v), null);
+  assert.equal(grade(5, 4, ''), null);
+  assert.equal(grade(5, 4, 'x'), null);
   assert.equal(grade(5, 4, '−16'), -16);
 });

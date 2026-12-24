@@ -1,6 +1,8 @@
 // One in-memory practice track per skill. Never add indices from this pool
 // to the legacy notebook. The shared rows keep their original order and IDs.
-function createRunningCoachModel(weeks, hills) {
+function createRunningCoachModel(weeks, hills, {
+  hillResults, hillHeight, newAdaptiveSession, adaptiveRank, observeAdaptiveStep
+}) {
   const pools = [
     [
       ...weeks.map(({ id, days, lapKm, climbA, climbB, a, b }) => [id, days, lapKm, climbA, climbB, a, b]),
@@ -850,7 +852,7 @@ function createRunningCoachModel(weeks, hills) {
     }
     prefer((x) => x.goalKey !== last.goalKey);
     if (k === 5) {
-      const rank = adaptiveRank('hill', pools[k][prev], adaptive.latest, adaptive.phase === 'opening');
+      const rank = adaptiveRank('hill', pools[k][prev], adaptive.latest, adaptive.phase === 'opening', hillResults);
       const best = Math.max(...options.map((i) => rank(pools[k][i])));
       options = options.filter((i) => rank(pools[k][i]) === best);
     } else if (adaptive.latest) {

@@ -23,7 +23,7 @@ function models() {
   section('const storyPools =','function newStoryControls(');
   section('function printerTime(','function drawPrinterPractice(');
   section('function tripGroups(','function drawTripPractice(');
-  section('const runLessons =','function bindPaceGraph(');
+  section('function hillResults(','function bindPaceGraph(');
   const api=vm.runInContext('({storyPools,lessonStreams,lessonStream,adaptiveOutcome,adaptiveRank,'+
     'observeAdaptiveStep,newAdaptiveSession,validAdaptiveSession,nextAdaptiveRow,'+
     'assessPrinterTime,assessTripLimit,assessRun,hillResults})',context);

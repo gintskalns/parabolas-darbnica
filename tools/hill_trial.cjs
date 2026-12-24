@@ -19,7 +19,7 @@ for (const name of ['EXACT_DECIMAL','PRACTICE_EXERCISE','PRACTICE_GENERATOR','PR
 load('function parseStored(','function validEquation(');
 load('const lessonStreams =','function lessonHelp(');
 load('const storyPools =','function newStoryControls(');
-load('const runLessons =','function bindPaceGraph(');
+load('function hillResults(','function bindPaceGraph(');
 
 // Independent oracle. Walk the route in half-kilometre intervals, summing
 // positive and negative changes. Every tested summit lies on this grid.
