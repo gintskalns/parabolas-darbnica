@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-one908s/JClsE72gpcN9BT79hxHXrsMTIBIXJOH4eOQ='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-4xAlVKLJG9BMF2gmaSLhGGtSVbkHYoERicc8VK4qsBM='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -2513,6 +2513,37 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
  #gradi-rausi .bp-options button{padding-inline:1px}
  #gradi-rausi .bp-rail button{font-size:min(.8rem,5cqi)}
 }
+
+/* Two timed orders. Keep the two paths equally reachable, even on a narrow phone. */
+#gradi-rausi .bh-modes,#gradi-rausi .bh-steps,#gradi-rausi .bh-cards,#gradi-rausi .bh-fields,#gradi-rausi .bh-clock,#gradi-rausi .bh-time,#gradi-rausi .bh-plot{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-block:9px}
+#gradi-rausi .bh-cards button,#gradi-rausi .bh-steps button,#gradi-rausi .bh-modes button{min-height:44px;flex:1 1 auto;padding:7px 10px;font-weight:720}
+#gradi-rausi .bh-modes button{flex:1 1 120px;font-size:1rem}
+#gradi-rausi .bh-steps button{font-size:.87rem}
+#gradi-rausi .bh-modes [aria-pressed=true],#gradi-rausi .bh-steps [aria-current=step]{background:var(--sea);color:var(--inv)}
+#gradi-rausi .bh-rule,#gradi-rausi .bh-gold{padding:10px 12px;color:#114638;background:#dcf6e8;border:1px solid #6fae90;border-radius:10px;text-align:center;font-size:1.04rem;font-weight:750;line-height:1.55}
+#gradi-rausi .bh-gold{background:#ffefbd;color:#653500;box-shadow:0 0 0 2px #845121 inset;border:3px solid #fabe44;margin-block:8px}
+#gradi-rausi .bh-fields{gap:8px 18px}
+#gradi-rausi .bh-fields label{margin:0;display:flex;flex:1 1 255px;align-items:center;justify-content:space-between;font-weight:680;min-width:0;gap:5px}
+#gradi-rausi .bh-fields select{width:94px;min-height:48px;color:#114638;border:1px solid #347267;background:white;font-size:1rem}
+#gradi-rausi .bh-fields input{max-width:42%}
+#gradi-rausi .bh-clock,#gradi-rausi .bh-time,#gradi-rausi .bh-secret{border:1px solid var(--edge);background:var(--sheet);border-radius:12px;padding:8px 12px;font-size:.92rem}
+#gradi-rausi .bh-clock>*,#gradi-rausi .bh-plot>*{flex:1 1 250px;min-width:0}
+#gradi-rausi .bh-clock b,#gradi-rausi .bh-time b{color:var(--sea)}
+#gradi-rausi .bh-read small{display:block;color:var(--quiet);margin-top:4px}
+#gradi-rausi .bh-time input{min-width:100px;flex:1 1 130px}
+#gradi-rausi .bh-timed .bt-goal{flex-wrap:wrap}
+#gradi-rausi .bh-timed .bt-marks{grid-template-columns:repeat(4,minmax(0,1fr))}
+#gradi-rausi .bh-plot label{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:5px 0}
+#gradi-rausi .bh-plot input{width:4em;min-height:44px;margin-left:auto}
+#gradi-rausi .bh-chart svg{width:100%;display:block;background:#fffcf4;fill:#113431;color:#113431;font-size:13px;border-radius:9px}
+#gradi-rausi .bh-chart text{fill:#113431}
+#gradi-rausi .bh-timed [hidden]{display:none}
+@container(max-width:690px){
+ #gradi-rausi .bh-timed .bt-marks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gradi-rausi .bh-modes button,#gradi-rausi .bh-steps button{padding:5px;font-size:.85rem}
+ #gradi-rausi .bh-timed .bp-receipt{flex-wrap:wrap;gap:2px}
+ #gradi-rausi .bh-timed .bt-goal{justify-content:center}
+}
 /* Compact two-hand controls. Preserve the same enamel tray and faces. */
 #gradi-rausi .lv-guide,#gradi-rausi .lv-why{padding:5px 9px;background:var(--pool);border-radius:10px;font-size:.9rem}
 #gradi-rausi .bf summary{cursor:pointer;color:var(--sea);font-weight:700;line-height:1.35;padding:5px 0}
@@ -3085,6 +3116,74 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
   #gradi-rausi .rd-tools button,#gradi-rausi .rd-actions button{width:100%}
   #gradi-rausi #rd-rule span{margin-inline:0}
 }
+
+#gradi-rausi .rd-bun .rd-slot{white-space:nowrap;min-width:3em;overflow-wrap:normal}
+#gradi-rausi .rd .rd-tiles{display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
+#gradi-rausi .rd [hidden],#gradi-rausi #rd-ledger[hidden]{display:none!important}
+#gradi-rausi .rd .rd-tiles button{font-size:.92rem;white-space:nowrap;min-height:44px}
+#gradi-rausi #rd-ledger,.rd-finish,.rd-recap{font-weight:700;color:#094b35;background:#dcf4e3;border-radius:10px;padding:10px;margin-block:8px;text-align:center}
+#gradi-rausi .rd-badge{display:inline-block;border:2px solid #d39227;background:#fff2c8;color:#633008;border-radius:9px;padding:4px 8px}
+#gradi-rausi .rd-reply{scroll-margin:12px}
+#gradi-rausi .rd-names{display:grid;grid-template-columns:repeat(5,1fr);background:#ffe5b8;color:#402315;text-align:center;font-size:min(.92rem,3.8cqi);padding:5px 0;border-radius:8px}
+#gradi-rausi .rd-batch{margin:5px auto;text-align:center}
+@container(max-width:680px){
+ #gradi-rausi .rd .rd-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #gradi-rausi .rd-bun .rd-slot{min-width:2.85em}
+}
+
+/* The mirror, rope and folded cloth share the oven's parchment and ink. */
+#gradi-rausi .rd-mirror{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:8px 12px;color:#522809;background:#ffe9bb;border-radius:12px}
+#gradi-rausi .rd-reflection{width:min(27%,145px)}
+#gradi-rausi .rd-reflection svg{display:block;width:100%}
+#gradi-rausi .rd-mirror strong{flex:1 1 165px}
+#gradi-rausi .rd-bun svg{position:relative}
+#gradi-rausi .rd .rd-pair button[aria-pressed=true],#gradi-rausi .rd .rd-speeds button[aria-pressed=true]{background:var(--sea);color:var(--inv);border-color:var(--sea)}
+#gradi-rausi .rd-shadow{position:absolute;height:34px;top:34px;border:2px dashed var(--quiet);opacity:.7;border-radius:9px}
+#gradi-rausi .rd-pins{display:flex;text-align:center;gap:6px;margin:6px 0}
+#gradi-rausi .rd-pins span{flex:1;background:var(--pool);font-size:.87rem;font-weight:700;border-radius:8px;padding:6px 2px}
+#gradi-rausi .rd-pins .bf-ok{background:#ffdf94;color:#482208;box-shadow:inset 0 0 0 1px #cd873c}
+#gradi-rausi .rd-equations{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 12px;margin:10px 0}
+#gradi-rausi .rd-equations label{font-weight:740;font-size:1.04rem;white-space:nowrap;margin:0}
+#gradi-rausi .rd-sentence{padding:9px 12px;line-height:1.7;background:var(--pool);border-left:4px solid var(--sea);font-weight:670}
+#gradi-rausi .rd-sentence select,#gradi-rausi .rd input.rd-field{display:inline-block;width:auto;max-width:100%;margin:3px;padding:5px 8px;min-height:44px;background:var(--sheet);color:var(--ink);font-weight:700;font-size:1rem;border:2px solid var(--sea);border-radius:8px}
+#gradi-rausi .rd input.rd-field{width:4em;text-align:center;border-style:dashed}
+#gradi-rausi .rd input#rd-factor{width:5.25em}
+#gradi-rausi .rd-towel{margin-top:12px;border:2px solid #c68d5a;border-radius:10px;background-color:#fff3dc;background-image:repeating-linear-gradient(90deg,#af400d13 0 10px,transparent 10px 20px),repeating-linear-gradient(#af400d13 0 10px,transparent 10px 20px);color:#542409;text-align:center;padding:11px 3px;font-weight:750}
+#gradi-rausi .rd-towel div{margin-block:6px}
+#gradi-rausi .rd-live{margin-top:9px}
+#gradi-rausi .rd-cord.rd-crown{outline:3px solid #e6a013;outline-offset:3px}
+@container(max-width:405px){
+ #gradi-rausi .rd-equations{grid-template-columns:1fr;gap:1px;text-align:center}
+ #gradi-rausi .rd-pair button{overflow-wrap:normal}
+ #gradi-rausi .rd-tiles button{padding-inline:1px}
+}
+
+/* The optional investigations sit below the main answer and never block progress. */
+#gradi-rausi .rd-zero{position:absolute;left:1%;top:50%;transform:translateY(-50%);background:var(--sheet);color:var(--sea);font-size:.77rem;line-height:1.35;font-weight:750;border-radius:4px;padding-inline:3px}
+#gradi-rausi .rd details{background:var(--sheet);border:1px solid var(--edge);border-radius:11px;padding:2px 12px;margin:9px auto}
+#gradi-rausi .rd details p{margin:5px 0 9px}
+#gradi-rausi .rd details[open]{padding-bottom:10px}
+#gradi-rausi .rd-block-row,#gradi-rausi .rd-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;text-align:center;align-items:center}
+#gradi-rausi .rd-block-row button{touch-action:none;position:relative;min-width:0;padding:7px 1px;color:#0b4572;background:#d9eefc;border-color:#427fb1;font-size:clamp(.71rem,2.7cqi,1rem)}
+#gradi-rausi .rd-block-row [data-side=plus]{background:#ffdfae;color:#80350d;border-color:#b15e28}
+#gradi-rausi .rd-block-row [aria-pressed=true]{outline:3px solid var(--sea)}
+#gradi-rausi .rd-block-row strong{display:block;font-size:1.15rem}
+#gradi-rausi .rd-block-row i{display:inline-block;width:min(17%,20px);aspect-ratio:1;border-radius:2px;margin:1%;background:currentColor}
+#gradi-rausi .rd-extra>div,#gradi-rausi .rd-predict{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px auto}
+#gradi-rausi .rd details label{display:grid;gap:4px;font-weight:670;flex:1 1 124px}
+#gradi-rausi .rd details :is(input.rd-field,select){width:100%;margin:0;min-height:44px}
+#gradi-rausi .rd-graph svg{display:block;width:100%}
+#gradi-rausi .rd-graph circle{cursor:pointer}
+#gradi-rausi .rd-chart{background:#fffcf4;color:#113431;padding:8px;border-radius:10px}
+#gradi-rausi .rd-legend{grid-template-columns:repeat(auto-fit,minmax(min(99px,100%),1fr))}
+#gradi-rausi .rd-legend button{color:var(--line);border:2px solid currentColor;background:#fff;padding-inline:4px}
+#gradi-rausi .rd-legend [aria-pressed=true]{background:var(--line);color:white}
+#bread-book [data-page].rd-master{box-shadow:inset 0 0 0 3px #d5982e;border-radius:8px}
+@container(max-width:500px){
+ #gradi-rausi .rd-zero{font-size:.68rem;top:calc(50% + 13px);padding:0 2px}
+}
+
+#gradi-rausi .rd details:not([open])>:not(summary){display:none}
 .rc-launch {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:0 0 16px}
 .rc-launch strong{margin-inline-end:auto}
 .rc-launch .rc-open{margin:0;min-height:44px}
@@ -21044,6 +21143,16 @@ const breadTiles = (() => {
   const draft=()=>({slots:Array(6).fill(null),solved:false,hint:'',miss:null,method:'near',showDivision:false});
   // A task is one submitted mean, not a reading, a hint or an aborted drag.
   // Keep the submitted values so a pupil can retrace a correction.
+  // Assistance belongs to one tin, including all of its measurements.
+  function remember(s) {
+    if(!s?.tiles && !s?.turn)return;
+    const label=s.tiles?(s.tiles.step<10?form(s,s.tiles.step).label:null):s.series+(s.index+1);
+    if(label&&!((s.tiles||s.turn).rows.some(r=>r.label===label&&(r.done||r.auto))))s.helped.add(label);
+  }
+  function credit(s,row){
+    row.helped=!!s.helped?.has(row.label);
+    row.known=!!s.seen||!!s.known?.has(row.label);
+  }
   function fresh(previous){
     const history=previous?.tiles?.history.slice()||[];
     if(previous?.tiles?.rows.length){
@@ -21056,19 +21165,20 @@ const breadTiles = (() => {
     for(const row of rows){
       if(row.auto){auto++;continue;}
       errors+=row.guesses.length-Number(row.done);
-      if(row.done&&row.guesses.length===1){clean++;streak++;}
+      if(row.done&&!row.helped&&!row.known&&row.guesses.length===1){clean++;streak++;}
       else {streak=0;if(row.done)corrected++;}
     }
     return {clean,streak,corrected,errors,auto};
   }
-  function record(t,i,f,n){
+  function record(s,t,i,f,n){
     const row=t.rows[i]??={label:f.label,guesses:[],done:false};
+    credit(s,row);
     row.guesses.push(n);
     row.done=n===f.mean;
   }
   function unlock(s){
     const t=s.tiles,{clean,streak}=progress(t.rows);
-    if(t.step===9 || (clean<5&&streak<3))return;
+    if(s.seen||t.step===9 || (clean<5&&streak<3))return;
     // Earned automation counts neither as a hint nor as additional pupil work.
     t.manual=t.step+1;
     for(let i=t.manual;i<10;i++){
@@ -21084,23 +21194,23 @@ const breadTiles = (() => {
   function unlocked(s,p){
     const last=form(s,s.tiles.manual-1);
     const reason=p.streak>=3?'3 pēc kārtas':'5 kopā';
-    return '<b>Izdevās! '+reason+' bez kļūdām.</b> '+last.label+' · '+total(last.values)+' ÷ 6 = '+last.mean+
+    return '<b>Izdevās! '+reason+' bez kļūdām un mājieniem.</b> '+last.label+' · '+total(last.values)+' ÷ 6 = '+last.mean+
       ' °C. Pārējās vidējās temperatūras atklāja spēle.';
   }
   function goal(s,p){
     if(p.auto)return '<div class="mean-award"><span aria-hidden="true">★</span><div>'+unlocked(s,p)+'</div></div>';
-    if(s.tiles.step>=10)return '<div class="mean-award"><b>Visas 10 vidējās temperatūras aprēķināji pats!</b></div>';
+    if(s.tiles.step>=10)return '<div class="mean-award"><b>'+(p.clean===10?'Visas 10 vidējās temperatūras aprēķināji pats!':'Pabeigtas visas 10 formas.')+'</b></div>';
     return goalMeter(p);
   }
   // The turning tray counts a complete tin, including both halves and their mean.
   function goalMeter(p,turn=false){
     return '<section class="mean-goal" aria-label="Kā atklāt pārējās temperatūras">'+
       '<div class="goal-rules"><strong>Kā atklāt pārējās temperatūras?</strong> '+
-      (turn?'Bez kļūdām aprēķini vidējo <b>5 formām kopā</b> vai <b>3 pēc kārtas</b>. Pārējās atklāsies pašas. A formai ieskaita visus 3 aprēķinus kopā, B formai ir viens.':
-        'Aprēķini vidējo bez kļūdām <b>5 reizes kopā</b> vai <b>3 reizes pēc kārtas</b>. Pārējās temperatūras atklāsies pašas.')+'</div>'+
+      'Aprēķini pats, bez kļūdām un mājieniem, 5 formas kopā vai 3 pēc kārtas. Pārējās atklāsies pašas.'+
+      (turn?' A formai ieskaita visus 3 aprēķinus kopā, B formai ir viens.':'')+'</div>'+
       '<div class="goal-bars">'+meter('Kopā',p.clean,5)+'<span>vai</span>'+meter('Pēc kārtas',p.streak,3)+'</div></section>';
   }
-  const statusOf=row=>!row?'':row.auto?'Atklāja spēle':!row.done?'Vēl risini':row.guesses.length===1?'Ar pirmo reizi':'Pēc labojuma';
+  const statusOf=row=>!row?'':row.auto?'Atklāja spēle':!row.done?'Vēl risini':row.helped?'Ar mājienu':row.known?'Iepriekš parādīts':row.guesses.length===1?'Ar pirmo reizi':'Pēc labojuma';
   function historyRows(rows){
     if(!rows.length)return '<p>Te redzēsi savas atbildes, tiklīdz aprēķināsi pirmo vidējo temperatūru.</p>';
     return '<ol class="mean-log">'+rows.map(row=>{
@@ -21110,11 +21220,11 @@ const breadTiles = (() => {
   }
   function historyView(s,p,t=s.tiles,renderRows=historyRows){
     return '<details class="mean-history" data-detail="mean-history" '+(s.open.has('mean-history')?'open':'')+'>'+
-      '<summary>Mani aprēķini <span>✓ Uzreiz '+p.clean+'　↻ Pēc labojuma '+p.corrected+'　◆ Spēle '+p.auto+'</span></summary>'+
+      '<summary>Mani aprēķini <span>✓ Uzreiz '+p.clean+'　↻ Pēc labojuma '+t.rows.filter(r=>r.done&&!r.auto&&!r.helped&&!r.known&&(r.errors||r.guesses?.length>1)).length+'　Ar mājienu '+t.rows.filter(r=>r.done&&r.helped).length+'　◆ Spēle '+p.auto+'</span></summary>'+
       '<div class="mean-log-body"><strong>Šajā kārtā kļūdainu atbilžu skaits · '+p.errors+'</strong>'+
       renderRows(t.rows)+t.history.map((item,i)=>'<details><summary>'+item.round+'. kārta · '+(i===0?'iepriekšējais mēģinājums':'agrāks mēģinājums')+
       '</summary>'+renderRows(item.rows)+'</details>').join('')+
-      '<p>Kļūda pārtrauc tikai virkni. Bez kļūdām atrisināto uzdevumu skaits nesamazinās. Sākot kārtu no jauna, abi skaitītāji sākas no nulles.</p></div></details>';
+      '<p>Kļūda, mājiens vai jau parādīta atbilde pārtrauc virkni. Patstāvīgi atrisināto uzdevumu skaits nesamazinās. Sākot kārtu no jauna, abi skaitītāji sākas no nulles.</p></div></details>';
   }
   const total=values=>values.reduce((sum,n)=>sum+n,0);
   const filled=t=>t.slots.filter(index=>index!==null);
@@ -21323,7 +21433,7 @@ const breadTiles = (() => {
     }else if(i<10 && !t.solved){
       if(!Number.isFinite(n))return;
       const f=form(s,i);
-      record(t,i,f,n);
+      record(s,t,i,f,n);
       if(n!==f.mean){
         t.miss=n;
         t.hint=n+' × 6 = '+(n*6)+'. '+(n<f.mean?'Pamēģini lielāku skaitli.':'Pamēģini mazāku skaitli.')+
@@ -21434,7 +21544,7 @@ const breadTiles = (() => {
     window.addEventListener('blur',cancel);
     return cancel;
   }
-  return {fresh,view,selectTask,bind,play,message,progress,goalMeter,historyView,draft,collect,landing,sumBar,title,arrow,
+  return {remember,credit,fresh,view,selectTask,bind,play,message,progress,goalMeter,historyView,draft,collect,landing,sumBar,title,arrow,
     choices,hint,target,divisionToggle,divisionPanel};
 })();
 // Each physical tin keeps its own unfinished calculation when the pupil looks elsewhere.
@@ -21461,7 +21571,7 @@ const breadTurn=(()=>{
   }
   function reveal(s){
     const t=s.turn;
-    if(t.clean<5 && t.streak<3)return;
+    if(s.seen||t.clean<5 && t.streak<3)return;
     for(const key of ['A','B'])t[key].forEach((tin,i)=>{
       if(finished(tin))return;
       const row=rowFor(t,key+(i+1)), f=s.result[key].forms[i];
@@ -21479,6 +21589,7 @@ const breadTurn=(()=>{
   // Record submissions in the phase where they happened, even when a pupil switches tins.
   function submit(s,p,n,correct){
     const t=s.turn,row=rowFor(t,p.id);
+    breadTiles.credit(s,row);
     row.steps[p.step==='combine'?2:p.h].push({n});
     if(n!==correct){
       row.errors++;t.errors++;t.streak=0;
@@ -21486,7 +21597,7 @@ const breadTurn=(()=>{
     }
     if(!finished(tinFor(s)))return;
     row.done=true;
-    if(row.errors){t.corrected++;t.streak=0;}
+    if(row.errors||row.helped||row.known){t.corrected++;t.streak=0;}
     else {t.clean++;t.streak++;}
     reveal(s);
   }
@@ -21499,7 +21610,7 @@ const breadTurn=(()=>{
         if(!list.length)return '';
         return '<span>'+title+' · '+list.map(g=>(g.auto?'◆ ':'')+fmt(g.n)).join(' → ')+' °C</span>';
       }).join('');
-      const status=row.auto?'Atklāja spēle':!row.done?'Vēl risini':row.errors?'Pēc labojuma':'Ar pirmo reizi';
+      const status=row.auto?'Atklāja spēle':!row.done?'Vēl risini':row.helped?'Ar mājienu':row.known?'Iepriekš parādīts':row.errors?'Pēc labojuma':'Ar pirmo reizi';
       return '<li><b>'+row.label+'</b><div class="turn-guesses">'+values+'</div><span>'+status+'</span></li>';
     }).join('')+'</ol>';
   }
@@ -21508,9 +21619,9 @@ const breadTurn=(()=>{
     const t=s.turn;
     if(t.auto){
       const reason=t.streak>=3?'3 formas pēc kārtas':'5 formas kopā';
-      return '<div class="mean-award"><span aria-hidden="true">★</span><div><b>'+reason+' bez kļūdām!</b> Spēle atklāja pārējo formu vidējās temperatūras. Salīdzini A un B un izlem, vai plāti pagriezt.</div></div>';
+      return '<div class="mean-award"><span aria-hidden="true">★</span><div><b>'+reason+' bez kļūdām un mājieniem!</b> Spēle atklāja pārējo formu vidējās temperatūras. Salīdzini A un B un izlem, vai plāti pagriezt.</div></div>';
     }
-    if(t.clean+t.corrected===10)return '<div class="mean-award"><b>Visas 10 formas aprēķināji pats!</b></div>';
+    if(t.clean+t.corrected===10)return '<div class="mean-award"><b>'+(t.clean===10?'Visas 10 formas aprēķināji pats!':'Pabeigtas visas 10 formas.')+'</b></div>';
     return breadTiles.goalMeter(t,true);
   }
   function summary(s){
@@ -22004,7 +22115,7 @@ const breadSteam=(()=>{
   }
   const won=s=>s.mode==='done'&&evaluate(s).matched;
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
-  function bounds(s,key){return key==='steam'?[0,s.vent-4]:[s.steam+4,limit];}
+  function bounds(s,key){return key==='steam'?[0,s.vent-4]:[s.steam+4,s.B??limit];}
   function stage(s){
     const t=s.time;
     if(s.mode==='ready')return 'ready';
@@ -22132,12 +22243,12 @@ const breadSteam=(()=>{
     function clean(){cleared=true;show(0);report();}
     reset();show(0);return {show,reset,clean};
   }
-  function timeline(){
+  function timeline(end=limit){
     return '<div class="bs-axis"><div class="bs-track">'+
       '<div class="bs-wet"></div><div class="bs-dry"></div><div class="bs-needle"></div>'+
       ['steam','vent'].map((key,i)=>'<button type="button" class="bs-pin" data-pin="'+key+'" role="slider" aria-label="'+
         (i?'Lūkas atvēršanas minūte':'Tvaika padeves minūte')+'">'+icon(i?hatch:droplet)+'</button>').join('')+
-      '</div><div class="bs-ticks" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<span>'+i*2+'</span>').join('')+'</div></div>'+
+      '</div><div class="bs-ticks" aria-hidden="true">'+Array.from({length:end/2+1},(_,i)=>'<span>'+i*2+'</span>').join('')+'</div></div>'+
       '<div class="bs-times">'+['steam','vent'].map((key,i)=>{
         const title=i?'Atver lūku':'Dod tvaiku';
         const control=step=>'<button type="button" data-time="'+key+'" data-delta="'+step+'" aria-label="'+title+
@@ -22157,13 +22268,14 @@ const breadSteam=(()=>{
       '<canvas aria-hidden="true" class="bs-glass"></canvas></div>'+shelf+'</div>';
   }
   function bindTimeline(root,s,change){
+    const end=s.B===undefined?limit:24,unit=100/end;
     const one=q=>root.querySelector(q),all=q=>[...root.querySelectorAll(q)];
     const track=one('.bs-track'),pins=all('[data-pin]');
     let drag=null;
     all('[data-time]').forEach(b=>b.onclick=()=>change(b.dataset.time,s[b.dataset.time]+Number(b.dataset.delta)));
     function at(e){
       const r=track.getBoundingClientRect();
-      return (e.clientX-r.left)*limit/r.width;
+      return (e.clientX-r.left)*end/r.width;
     }
     track.onpointerdown=e=>{
       if(!e.isPrimary||e.button!==0)return;
@@ -22177,13 +22289,13 @@ const breadSteam=(()=>{
     track.onpointerup=track.onpointercancel=track.onlostpointercapture=()=>{drag=null;};
     for(const pin of pins)pin.onkeydown=e=>{
       const key=pin.dataset.pin,value=s[key];
-      const n={ArrowLeft:value-1,ArrowRight:value+1,ArrowDown:value-1,ArrowUp:value+1,Home:0,End:limit}[e.key];
+      const n={ArrowLeft:value-1,ArrowRight:value+1,ArrowDown:value-1,ArrowUp:value+1,Home:0,End:end}[e.key];
       if(typeof n==='number'){e.preventDefault();change(key,n);}
     };
     return function paintMarkers(){
       for(const pin of pins){
         const key=pin.dataset.pin,[min,max]=bounds(s,key);
-        pin.style.left=(s[key]*5)+'%';
+        pin.style.left=(s[key]*unit)+'%';
         pin.setAttribute('aria-valuemin',min);
         pin.setAttribute('aria-valuemax',max);
         pin.setAttribute('aria-valuenow',s[key]);
@@ -22194,9 +22306,10 @@ const breadSteam=(()=>{
         const key=b.dataset.time,[min,max]=bounds(s,key),n=s[key]+Number(b.dataset.delta);
         b.setAttribute('aria-disabled',String(n<min||n>max));
       }
-      one('.bs-wet').style.left=s.steam*5+'%';
-      one('.bs-wet').style.width=(s.vent-s.steam)*5+'%';
-      one('.bs-dry').style.left=s.vent*5+'%';
+      one('.bs-wet').style.left=s.steam*unit+'%';
+      one('.bs-wet').style.width=(s.vent-s.steam)*unit+'%';
+      one('.bs-dry').style.left=s.vent*unit+'%';
+      if(s.B!==undefined)one('.bs-dry').style.right=(end-s.B)*unit+'%';
     };
   }
   function mount(panel,s,{heading,btn,pic,names,still,say}){
@@ -22308,50 +22421,62 @@ const breadSteam=(()=>{
   }
   return {create,evaluate,won,sample,stage,bounds,mount,ovenView,timeline,bindTimeline,glass,dough};
 })();
-// The classroom model has four independent controls. All temperatures refer
+// The classroom model adds a clock only to the last two orders. All temperatures refer
 // to the oven near each roll. No food-safety or actual doneness inference.
 const breadBatches=(()=>{
   const recipes=[
     {name:'Brokastu rausīši',temps:[226,218,220,222,224],wet:12,dry:12},
     {name:'Piena maizītes',temps:[217,220,217,221,220],wet:14,dry:8},
     {name:'Lauku kukulīši',temps:[215,225,221,219,210],wet:9,dry:17},
-    {name:'Zelta radziņi',temps:[230,214,222,226,218],wet:11,dry:14}
+    {name:'Zelta radziņi',temps:[230,214,222,226,218],wet:11,dry:14},
+    {name:'Vilciena maizītes',temps:[223,209,220,221,222],wet:10,dry:12,timed:'train'},
+    {name:'Svētku kliņģeri',temps:[226,218,222,225,219],wet:13,dry:12,timed:'feast'}
   ];
   // Use one notation in the graph and on the baker's worksheet. T₀ is the original reading.
   const temperatureRule='T = vidējā + (T₀ − vidējā) × (1 − v) + s';
-  const initial=()=>({shift:0,speed:0,steam:0,vent:16});
-  // Admit only the four numeric settings. Recompute every score on readback.
+  const initial=order=>({shift:0,speed:0,steam:0,vent:16,...(order?.timed?{B:20}:{})});
+  // Older plans have no B. Keep their 20-minute duration and their serialized shape.
   function valid(p){
     return !!p&&['shift','speed','steam','vent'].every(k=>Number.isInteger(p[k]))&&
-      p.shift>=-4&&p.shift<=4&&p.speed>=0&&p.speed<=3&&p.steam>=0&&p.vent<=20&&p.vent-p.steam>=4;
+      p.shift>=-4&&p.shift<=4&&p.speed>=0&&p.speed<=3&&p.steam>=0&&(p.B===undefined||Number.isInteger(p.B)&&p.B>=16&&p.B<=24)&&p.vent<=(p.B??20)&&p.vent-p.steam>=4;
   }
-  const settings=({shift,speed,steam,vent})=>({shift,speed,steam,vent});
+  const settings=({shift,speed,steam,vent,B,master})=>({shift,speed,steam,vent,
+    ...(B===undefined?{}:{B,...(master===true?{master:true}:{})})});
+  function fitClock(p){
+    // A shorter bake may close the time window. Keep four minutes of steam possible.
+    p.vent=Math.min(p.vent,p.B);
+    p.steam=Math.min(p.steam,p.vent-4);
+  }
+  const dose=(mean,B)=>(mean-200)*B;
   const gap=(n,lo,hi)=>Math.max(0,lo-n,n-hi);
   function evaluate(recipe,p){
-    if(!valid(p))throw new RangeError('Invalid oven plan');
+    if(!valid(p)||(!recipe.timed&&p.B!==undefined&&p.B!==20))throw new RangeError('Invalid oven plan');
     const v=p.speed/4,mean=recipe.temps.reduce((a,b)=>a+b)/5;
     const temps=recipe.temps.map(t=>mean+p.shift+(t-mean)*(1-v));
-    const wet=p.vent-p.steam,dry=(20-p.vent)*(1+v);
+    const B=p.B??20,limit=recipe.timed?8:10,weight=recipe.timed?20:25;
+    const wet=p.vent-p.steam,dry=(B-p.vent)*(1+v);
     // Quarter-unit steps and a four-point rate give exact integer scores.
-    const rolls=temps.map(t=>Math.max(0,10-4*gap(t,218,222)));
-    const heat=rolls.reduce((sum,n)=>sum+n,0),smiles=rolls.filter(n=>n===10).length;
+    const rolls=temps.map(t=>Math.max(0,limit-4*gap(t,218,222)));
+    const heat=rolls.reduce((sum,n)=>sum+n,0),smiles=rolls.filter(n=>n===limit).length;
     const late=Math.max(0,p.steam-2);
-    const rise=Math.max(0,25-5*(late+gap(wet,recipe.wet-1,recipe.wet+1)));
-    const crust=Math.max(0,25-4*gap(dry,recipe.dry-1,recipe.dry+1));
-    return {temps,rolls,mean:mean+p.shift,smiles,wet,dry,heat,rise,crust,total:heat+rise+crust};
+    const rise=Math.max(0,weight-5*(late+gap(wet,recipe.wet-1,recipe.wet+1)));
+    const crust=Math.max(0,weight-4*gap(dry,recipe.dry-1,recipe.dry+1));
+    const Q=dose(mean+p.shift,B),bake=recipe.timed?Math.max(0,20-gap(Q,390,410)):0;
+    return {...(recipe.timed?{B,Q,bake}:{}),temps,rolls,mean:mean+p.shift,smiles,wet,dry,heat,rise,crust,total:heat+rise+crust+bake};
   }
   function analyse(recipe){
     let trials=0,perfect=0,top=0,low=100;
     const fans=new Set();
     for(let shift=-4;shift<=4;shift++)for(let speed=0;speed<4;speed++)
-      for(let steam=0;steam<=16;steam++)for(let vent=steam+4;vent<=20;vent++){
-        const r=evaluate(recipe,{shift,speed,steam,vent});
+      for(let B=recipe.timed?16:20;B<=(recipe.timed?24:20);B++)
+      for(let steam=0;steam<=B-4;steam++)for(let vent=steam+4;vent<=B;vent++){
+        const r=evaluate(recipe,{shift,speed,steam,vent,B});
         trials++;low=Math.min(low,r.total);top=Math.max(top,r.total);
         if(r.total===100){perfect++;fans.add(speed*25);}
       }
     return {name:recipe.name,trials,perfect,low,top,fans:[...fans].sort()};
   }
-  return {recipes,initial,valid,settings,evaluate,analyse,temperatureRule};
+  return {recipes,initial,valid,settings,evaluate,analyse,fitClock,dose,temperatureRule};
 })();
 // A private draft for one order. The oven receives only a fully checked plan.
 const breadFormulas=(()=>{
@@ -22432,6 +22557,7 @@ const breadFormulas=(()=>{
     return {step:0,passed:false,plan:{speed:null,shift:null,vent:null,steam:null},values:['','','','']};
   }
   function create(host,{order,names,pic,number,back,graph,apply,exit,draft=newDraft(),practice=''}){
+    if(order.timed)return timed(host,{order,names,pic,number,back,graph,apply,exit,draft,practice});
     const {plan,values}=draft;
     let step=draft.step,change=null;
     const keys=['speed','shift','vent','steam'];
@@ -22607,7 +22733,205 @@ const breadFormulas=(()=>{
     // Returning from a chart must retain a confirmed calculation and its Next button.
     return ()=>{render(true);if(draft.passed)verify(false);};
   }
-  return {create,check,read,newDraft};
+  // Keep the original four-step solver intact. Each of the two new paths has its own draft.
+  function timed(host,{order,names,pic,number,back,graph,apply,exit,draft=newDraft(),practice=''}){
+    const one=q=>host.querySelector(q),avg=average(order.temps);
+    const cards=['400','÷ (Tvid − 200)','−','D','÷ (1 + v)'];
+    const paths=[['Starpība','Siltums','Laiks','Lūka','Tvaiks'],['Saliec','Ievieto','Pārbaudi']];
+    const book=draft.clock??={mode:0,plans:paths.map(()=>({step:0,entries:{},parts:[],help:false,ok:false}))};
+    let d;
+    const value=k=>read(d.entries[k]);
+    const pick=(key,label,list)=>'<label>'+label+'<select data-number="'+key+'">'+list.map(([n,s])=>
+      '<option value="'+n+'"'+(String(n)===d.entries[key]?' selected':'')+'>'+s+'</option>').join('')+'</select></label>';
+    const wind=()=>pick('speed','Vējš',[[0,'0 %'],[1,'25 %'],[2,'50 %'],[3,'75 %']]);
+    const shift=()=>pick('s','Siltums s',Array.from({length:9},(_,i)=>[i-4,sign(i-4)+' °C']));
+    const field=(k,label)=>'<label class="bp-field"><span>'+label+'</span><input data-number="'+k+'" inputmode="decimal" maxlength="9" autocomplete="off"></label>';
+    const plan=()=>({speed:+(d.entries.speed??0),shift:+(d.entries.s??-4),B:value('B')??20,vent:value('L')??16,steam:value('P')??0});
+    const tray=p=>evaluate(order,{speed:p.speed,shift:p.shift,steam:0,vent:16,B:20});
+    const button=(key,title)=>'<button type="button" data-bh="'+key+'">'+title+'</button>';
+    const rule='L = 400 ÷ (Tvid − 200) − D ÷ (1 + v)';
+    const target='M = '+band(order.wet)+' min · D = '+band(order.dry)+' · Q = 390–410';
+    const checkFields=()=>field('Q','Izcepšana Q')+field('dry','Apžūšana D')+field('wet','Tvaikā M (min)');
+    function content(){
+      const p=plan(),r=tray(p),v=p.speed/4;
+      const eq=t=>'<div class="bh-rule">'+t+'</div>';
+      if(book.mode===1){
+        if(!d.step)return ['Saliec lūkas formulu','Pieskaries kartītēm pēc kārtas. No visa cepšanas laika atņem apžūšanai vajadzīgās minūtes.',
+          eq('L = '+cards.map((_,j)=>cards[d.parts[j]]??'▢').join(' '))+
+          '<div class="bh-cards">'+[3,1,0,4,2].filter(j=>!d.parts.includes(j)).map(j=>button(j,cards[j])).join('')+
+          (d.parts.length?button('undo','↶ Atcelt pēdējo'):'')+'</div>',rule];
+        if(d.step===1)return ['Ievieto savus skaitļus','Izvēlies vēju un siltumu, lai visiem būtu 218–222 °C. Ievadi v kā decimāldaļu un izvēlies apžūšanas mērķi D no 11 līdz 13. B un L noapaļo katru atsevišķi līdz veselai minūtei. Tvaiku sāc 0.–2. minūtē.',
+          eq(rule)+'<div class="bh-fields">'+wind()+shift()+field('v','Vējš v')+field('T','Tvid (°C)')+field('aim','Mērķis D')+
+          field('B','Laiks B (min)')+field('L','Lūka L (min)')+field('P','Tvaika sākums P (min)')+'</div>',
+          'Sākuma vidējā ir '+avg+' °C. Pieskaiti s. Pirmais dalījums dod B. No nenoapaļotā rezultāta atņem otro dalījumu. Piemēram, 75 % ir 0,75.'];
+        return ['Pārbaudi noapaļoto plānu','Izmanto veselās minūtes. Pēc noapaļošanas īstā apžūšana var atšķirties no izvēlētā mērķa.',
+          eq('B = '+p.B+' · L = '+p.vent+' · P = '+p.steam+' · Tvid = '+r.mean+' · v = '+fmt(v))+
+          '<div class="bh-fields">'+checkFields()+'</div>','Q = (Tvid − 200) × B. D = (B − L) × (1 + v). M = L − P.'];
+      }
+      switch(d.step){
+        case 0:return ['1. Cik tuvu būs temperatūras?','Izvēlies vēju, lai starpība nepārsniegtu 4 °C. Aprēķini to.',
+          eq('ΔT = ('+Math.max(...order.temps)+' − '+Math.min(...order.temps)+') × (1 − v)')+
+          '<div class="bh-fields">'+wind()+field('span','Starpība ΔT (°C)')+'</div>','Dalot procentus ar 100, iegūsti v. Piemēram, 50 % ir 0,5.'];
+        case 1:return ['2. Atrodi siltumu','Vējš saglabā vidējo. Izvēlies siltumu, lai visi pieci smaidītu, un aprēķini jauno vidējo.',
+          eq('Tvid = '+avg+' + s')+'<div class="bh-fields">'+shift()+field('T','Tvid (°C)')+'</div>','Pieskaiti s gan vēsākajam, gan karstākajam. Abiem jābūt joslā.'];
+        case 2:return ['3. Cik minūtes cept?','Aprēķini laiku B un noapaļo līdz veselai minūtei. Pārbaudi izcepšanu Q.',
+          eq('B = 400 ÷ ('+r.mean+' − 200) · Q = ('+r.mean+' − 200) × B')+'<div class="bh-fields">'+field('B','Laiks B (16–24 min)')+field('Q','Izcepšana Q')+'</div>','Vispirms aprēķini iekavas. Karstākā krāsnī cep īsāk. Q jāiekļaujas 390–410.'];
+        case 3:return ['4. Kad atvērt lūku?','Izvēlies veselu minūti L un aprēķini D. Atstāj vietu arī tvaikam.',
+          eq('D = ('+p.B+' − L) × '+fmt(1+v))+'<div class="bh-fields">'+field('L','Lūka L (min)')+field('dry','Apžūšana D')+'</div>','Izmēģini L = '+p.B+' − 12 ÷ '+fmt(1+v)+'. Pārbaudi tuvāko veselo minūti.'];
+        case 4:return ['5. Kad pūķim sākt pūst?','Izvēlies sākumu P no 0 līdz 2 un aprēķini ilgumu M.',
+          eq('M = '+p.vent+' − P')+'<div class="bh-fields">'+field('P','Sākums P (min)')+field('wet','Tvaikā M (min)')+'</div>','No lūkas minūtes atņem vajadzīgo tvaika ilgumu. Nulle nozīmē uzreiz.'];
+      }
+    }
+    function check(){
+      const p=plan(),r=tray(p),v=p.speed/4,raw=400/(r.mean-200),combined=book.mode===1;
+      const error=(message,right=false)=>[message,right];
+      if(combined&&d.step===0)return d.parts.length===5&&d.parts.every((n,i)=>n===i)?null:error('Sāc ar cepšanas laiku. Tad atņem apžūšanas laiku.');
+      if([...host.querySelectorAll('input')].some(el=>value(el.dataset.number)===null))return error('Aizpildi katru rūtiņu ar skaitli.');
+      if(!combined&&d.step===0){
+        if(value('span')!==spread(r.temps))return error('Pārbaudi, par kādu daļu vējš samazina starpību.');
+        return spread(r.temps)<=4?null:error('Aprēķins pareizs. Josla ir tikai 4 °C plata. Izvēlies stiprāku vēju.',true);
+      }
+      if(combined&&d.step===1&&value('v')!==v)return error('Izsaki izvēlēto vēju kā decimāldaļu.');
+      if(value('T')!==r.mean)return error('Pieskaiti s sākuma vidējai temperatūrai '+avg+' °C.');
+      if(r.smiles!==5)return error('Vidējā aprēķināta pareizi. Pārbaudi abus galus, visiem vajag 218–222 °C.',true);
+      if(!combined&&d.step===1)return null;
+      if(p.B!==Math.round(raw))return error('Dali 400 ar temperatūras pārsniegumu virs 200 °C un noapaļo.');
+      if(!combined||d.step===2){
+        if(value('Q')!==breadBatches.dose(r.mean,p.B))return error('Pārbaudi Q ar veselo cepšanas minūšu skaitu.');
+        if(!combined&&d.step===2)return null;
+      }
+      if(combined&&d.step===1){
+        const aim=value('aim');
+        if(Math.abs(aim-order.dry)>1)return error('Izvēlies D no 11 līdz 13.');
+        if(p.vent!==Math.round(raw-aim/(1+v)))return error('Atņem abus dalījumus. Noapaļo L tikai beigās.');
+      }
+      if(!Number.isInteger(p.vent)||p.vent>p.B||p.vent<4)return error('Lūkai vajag veselu minūti no 4 līdz B.');
+      const dry=(p.B-p.vent)*(1+v);
+      if((!combined||d.step===2)&&value('dry')!==dry)return error('Pārbaudi D ar veselo lūkas minūti un savu vēju.');
+      if(Math.abs(dry-order.dry)>1)return error('Pēc noapaļošanas D ir ārpus joslas. Maini lūkas laiku vai apžūšanas mērķi.');
+      if(p.vent<order.wet-1||p.vent>order.wet+3)return error('Ar šo lūkas laiku tvaika ilgums nederēs. Maini siltumu vai vēju un pārrēķini.');
+      if(!combined&&d.step===3)return null;
+      if(!valid(p)||p.steam>2)return error('Izvēlies 0, 1 vai 2 veselas minūtes tvaika sākumam.');
+      if(combined&&d.step===1)return null;
+      if(value('wet')!==p.vent-p.steam)return error('Pārbaudi, cik minūtes pagāja no P līdz L.');
+      if(evaluate(order,p).total!==100)return error('Tvaika ilgums ir ārpus joslas. Maini P un pārbaudi vēlreiz.');
+      return null;
+    }
+    function render(focus){
+      const combined=book.mode===1,steps=paths[book.mode];
+      d=book.plans[book.mode];
+      const p=plan(),done=d.step===steps.length;
+      const preview=d.step>0;
+      const temps=preview?tray({...p,shift:!combined&&d.step===1?0:p.shift}).temps:order.temps;
+      const summary=()=>{
+        const r=evaluate(order,p);
+        return '<div class="bp-paper">'+(combined&&!d.help?'<div class="bh-gold">★ Meistara formula</div>':'')+
+          '<h4>Plāns gatavs · '+r.total+' / 100</h4><p>Vējš '+p.speed*25+' % · siltums '+sign(p.shift)+' °C · vidēji '+r.mean+' °C</p>'+
+          '<div class="bh-rule">B = '+p.B+' min · L = '+p.vent+' min · P = '+p.steam+' min</div>'+
+          '<p>Q = '+r.Q+' · D = '+fmt(r.dry)+' · M = '+r.wet+' min</p>'+
+          '<div class="bp-end">'+action('plot','Pētīt grafikus')+(practice?action('exit','Atpakaļ pie cepiena',true):action('use','Pārnest uz krāsni →',true))+'</div></div>';
+      };
+      const paper=()=>{
+        const [title,how,work,hint]=content();
+        return '<div class="bp-paper"><h4>'+title+'</h4><p>'+how+'</p>'+work+
+          '<div class="bp-end"><div id="bp-message" role="status"></div>'+action('check','Pārbaudīt',true)+action('next','Tālāk →',true)+'</div></div>'+
+          '<details class="bp-hint"><summary>Špikeris · kā rēķināt?'+(combined?' · ar palīdzību':'')+'</summary><p>'+hint+'</p></details>';
+      };
+      host.innerHTML='<div class="bp-head"><div><small>'+order.name+' · '+(practice?'Treniņš':number+'. cepiens')+'</small><h3 tabindex="-1">Risini ar formulām</h3></div>'+action('back','← Atpakaļ')+'</div>'+
+        '<div class="bh-modes">'+['Soli pa solim','Viena formula'].map((t,j)=>'<button data-method="'+j+'" type="button" aria-pressed="'+(book.mode===j)+'">'+t+'</button>').join('')+'</div>'+
+        '<div class="bh-steps">'+steps.map((s,i)=>'<button type="button" data-part="'+i+'"'+(i>d.step?' disabled':i===d.step?' aria-current="step"':'')+'>'+(i<d.step?'✓ ':i+1+'. ')+s+'</button>').join('')+'</div>'+
+        '<div class="bp-tray"><div class="bp-receipt"><strong>'+(preview?'Pēc izmaiņām':'Sākumā')+' · 218–222 °C</strong><span>'+target+'</span></div>'+
+        '<div class="bp-buns">'+temps.map((t,i)=>'<div><span>'+pic(t)+'</span><b>'+names[i]+'</b><strong>'+fmt(t)+'°</strong></div>').join('')+'</div></div>'+
+        (done?summary():paper())+'<div class="bp-foot">'+(combined?(d.help?'Šajā plānā izmantots špikeris. ':'Saliec un aprēķini bez špikera, lai iegūtu «Meistara formulu». '):'')+
+        'Tas ir spēles likums, nevis maizes recepte. '+(practice?'Treniņš nemaina cepienus.':'Plāns mainās tikai pēc pārnešanas.')+'</div>';
+      if(!done){
+        for(const el of host.querySelectorAll('input'))el.value=d.entries[el.dataset.number]??'';
+        one('details').ontoggle=e=>{if(e.target.open)d.help=true;};
+        buttons();
+        if(d.ok)one('#bp-message').textContent='✓ Pareizi! Vari turpināt.';
+      }
+      if(focus){
+        const el=one(focus===true?'h3':focus)||one('h3');
+        el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});
+      }
+    }
+    function buttons(){
+      one('[data-bp=next]').hidden=!d.ok;
+      one('[data-bp=check]').hidden=d.ok;
+      one('#bp-message').dataset.correct=d.ok;
+    }
+    function verify(){
+      const issue=check();
+      d.ok=!issue;buttons();
+      const msg=one('#bp-message');
+      msg.dataset.correct=d.ok||issue[1];
+      msg.textContent=d.ok?'✓ Pareizi! Vari turpināt.':issue[0];
+      if(d.ok)one('[data-bp=next]').focus({preventScroll:true});
+      one('.bp-end').scrollIntoView({block:'nearest'});
+    }
+    host.oninput=e=>{
+      const el=e.target,k=el.dataset.number;
+      if(!k)return;
+      d.entries[k]=el.value;d.ok=false;buttons();one('#bp-message').textContent='';
+      if(el.tagName==='SELECT')render('[data-number="'+k+'"]');
+    };
+    host.onkeydown=e=>{
+      if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.repeat){e.preventDefault();verify();}
+    };
+    host.onclick=e=>{
+      const b=e.target.closest('button');
+      if(!b||b.disabled)return;
+      const {bp,method,part,bh}=b.dataset;
+      if(bp==='back')return back();
+      if(method!=null){book.mode=+method;return render('[data-method="'+method+'"]');}
+      if(part!=null){d.step=+part;d.ok=false;return render('[data-part="'+part+'"]');}
+      if(bh!=null){
+        if(bh==='undo')d.parts.pop();else d.parts.push(+bh);
+        d.ok=false;return render(d.parts.length===5?'[data-bp=check]':'[data-bh]');
+      }
+      if(bp==='check')return verify();
+      if(bp==='next'&&d.ok){d.step++;d.ok=false;return render(true);}
+      if(d.step!==paths[book.mode].length)return;
+      const result=plan();
+      if(book.mode===1&&!d.help)result.master=true;
+      if(bp==='plot')graph(result);
+      if(bp==='use'&&!practice)apply(result);
+      if(bp==='exit')exit();
+    };
+    return ()=>render(true);
+  }
+  // Each solved pair places its own point. Draw the curve only after all five checks.
+  function secret(host){
+    const solved=new Set();
+    host.innerHTML='<p>Ja temperatūra pieaug par vienu grādu, cepienu saīsina par minūti. Aprēķini Q = (Tvid − 200) × B un atliec punktus.</p>'+
+      '<div class="bh-plot"><div>'+Array.from({length:5},(_,i)=>
+        '<label>'+ (218+i)+'° · '+(22-i)+' min<input inputmode="numeric" maxlength="3" aria-label="Q, ja '+(218+i)+' °C un '+(22-i)+' minūtes">'+
+        '<button type="button" data-qpoint="'+i+'">Atlikt</button></label>').join('')+'</div><div class="bh-chart"></div></div><div role="status"></div>';
+    const msg=host.querySelector('[role=status]');
+    function draw(){
+      const x=i=>44+53*i,y=q=>166-(q-395)*27;
+      const path=Array.from({length:41},(_,j)=>(j?'L':'M')+x(j/10)+' '+y(400-(j/10-2)**2)).join('');
+      host.querySelector('.bh-chart').innerHTML='<svg viewBox="0 0 285 200" role="img" aria-label="Izcepšana Q atkarībā no temperatūras. Atlikti '+solved.size+' punkti no 5.">'+
+        '<text x="12" y="16">Q</text>'+Array.from({length:5},(_,i)=>'<path d="M37 '+y(396+i)+'H270" stroke="#b1cdc4"/><text x="4" y="'+(y(396+i)+4)+'">'+(396+i)+'</text><text x="'+x(i)+'" y="182" text-anchor="middle">'+(218+i)+'°</text>').join('')+
+        '<path d="M36 19V166H269" fill="none" stroke="#194c49"/>'+
+        (solved.size===5?'<path d="'+path+'" fill="none" stroke="#087e6b" stroke-width="3"/>':'')+
+        [...solved].map(i=>'<circle cx="'+x(i)+'" cy="'+y(breadBatches.dose(218+i,22-i))+'" r="5" fill="#af4607"/>').join('')+'</svg>';
+    }
+    function place(i){
+      const el=host.querySelectorAll('input')[i],q=breadBatches.dose(218+i,22-i);
+      if(read(el.value)!==q){msg.textContent='Pārbaudi reizinājumu '+(18+i)+' × '+(22-i)+'.';return;}
+      el.disabled=true;el.nextElementSibling.disabled=true;el.nextElementSibling.textContent='✓';
+      solved.add(i);draw();
+      msg.innerHTML=solved.size<5?'Pareizi! Atlikti '+solved.size+' no 5.':'<b>Florence · «Kāpēc nekad nesanāk vairāk par 400?»</b><details><summary>Atklāt noslēpumu</summary><p>k ir novirze no 220 °C. (20 − k) × (20 + k) = 400 − k². Kvadrāts nevar būt negatīvs. Visvairāk iegūst pie k = 0.</p></details>';
+      host.querySelector('input:not(:disabled),[role=status] summary')?.focus();
+    }
+    host.querySelectorAll('button').forEach((b,i)=>{
+      b.onclick=()=>place(i);
+      b.previousElementSibling.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();place(i);}};
+    });
+    draw();
+  }
+  return {create,check,read,newDraft,secret};
 })();
 // A lab experiment is a disposable copy. Only "Pārnest uz krāsni" commits a plan.
 // Curves and bakes always use the same classroom model.
@@ -22617,14 +22941,14 @@ const breadLab=(()=>{
   const sign=n=>(n>0?'+':'')+fmt(n);
   const band=n=>fmt(n-1)+'–'+fmt(n+1);
   const span=r=>Math.max(...r.temps)-Math.min(...r.temps);
-  const same=(a,b)=>Object.keys(settings(a)).every(k=>a[k]===b[k]);
+  const same=(a,b)=>['shift','speed','steam','vent'].every(k=>a[k]===b[k])&&(a.B??20)===(b.B??20);
   const topics=[
     ['Ventilators','speed','shift'],['Siltums','shift','speed'],
     ['Tvaiks','steam','vent'],['Lūka un garoziņa','vent','speed']
   ];
   const labels={speed:'Ventilators',shift:'Siltums',steam:'Tvaika sākums',vent:'Lūkas atvēršana'};
   const values=(k,v)=>k==='speed'?v*25+' %':k==='shift'?sign(v)+' °C':v===0?'Uzreiz':'Pēc '+v+' min';
-  const limits=(p,k)=>({speed:[0,3],shift:[-4,4],steam:[0,p.vent-4],vent:[p.steam+4,20]})[k];
+  const limits=(p,k)=>({speed:[0,3],shift:[-4,4],steam:[0,p.vent-4],vent:[p.steam+4,p.B??20],B:[16,24]})[k];
   const colors=['#aa3a15','#1168ae','#77449c','#0c7461','#945906'];
   const guesses=[
     ['Cik rausīšu smaidīs?', ['0','1','2','3','4','5']],
@@ -22641,7 +22965,7 @@ const breadLab=(()=>{
     return g.kind===0?'Smaidīs '+val+' no 5':(g.kind===1?'Uzbriešana · ':'Garoziņa · ')+val.toLowerCase();
   }
   function actual(g,order,r){
-    return g.kind===0?r.smiles:g.kind===1?Number(r.rise===25):r.dry<order.dry-1?0:r.dry>order.dry+1?2:1;
+    return g.kind===0?r.smiles:g.kind===1?Number(r.rise===(order.timed?20:25)):r.dry<order.dry-1?0:r.dry>order.dry+1?2:1;
   }
   function feedback(g,order,p,r){
     if(!g)return '';
@@ -22656,7 +22980,7 @@ const breadLab=(()=>{
     return distance.indexOf(Math.max(...distance));
   }
   function topic(r){
-    return span(r)>4?0:r.heat<50?1:r.rise<25?2:r.crust<25?3:0;
+    return span(r)>4?0:r.smiles<5?1:r.rise<(r.B?20:25)?2:r.crust<(r.B?20:25)?3:0;
   }
   function ask(r,i,k,order,names,baked=false){
     const t=r.temps[i],other=t>=r.mean?Math.min(...r.temps):Math.max(...r.temps);
@@ -22677,6 +23001,7 @@ const breadLab=(()=>{
       ['Vēsākais',i=>fmt(Math.min(...rows[i].temps))+'°'],['Karstākais',i=>fmt(Math.max(...rows[i].temps))+'°'],
       ['Starpība',i=>fmt(span(rows[i]))+'°'],['Smaida',i=>rows[i].smiles+'/5'],
       ['Tvaika sākums',i=>bakes[i].steam+' min'],['Lūka vaļā no',i=>bakes[i].vent+' min'],
+      ...(order.timed?[['Cepšanas laiks',i=>rows[i].B+' min'],['Izcepšana Q',i=>rows[i].Q]]:[]),
       ['Tvaikā',i=>rows[i].wet+' min'],['Apžūšana',i=>fmt(rows[i].dry)],['Punkti',i=>rows[i].total]
     ];
     const top=Math.max(...rows.map(r=>r.total));
@@ -22753,7 +23078,7 @@ const breadLab=(()=>{
     const term=n=>(n<0?' − ':' + ')+fmt(Math.abs(n));
     if(k<2)return 'T = '+fmt(mu)+term(delta)+' × (1 − '+fmt(v)+')'+term(p.shift)+' = '+fmt(r.temps[i])+' °C';
     if(k===2)return 'M = '+p.vent+' − '+p.steam+' = '+r.wet+' min';
-    return 'D = (20 − '+p.vent+') × (1 + '+fmt(v)+') = '+fmt(r.dry);
+    return 'D = ('+(p.B??20)+' − '+p.vent+') × (1 + '+fmt(v)+') = '+fmt(r.dry);
   }
   function chartCue(order,p,r,i,k){
     if(k===2){
@@ -22762,7 +23087,7 @@ const breadLab=(()=>{
         (p.vent>6?'Svītrots laukums · tvaiks sākas pēc 2. minūtes.':'Sākums drīkst būt 0., 1. vai 2. minūtē.');
     }
     const v='v = '+p.speed*25+' % = '+fmt(p.speed/4);
-    if(k===3)return v+' · laiks pēc lūkas atvēršanas '+(20-p.vent)+' min.';
+    if(k===3)return v+' · laiks pēc lūkas atvēršanas '+((p.B??20)-p.vent)+' min.';
     const sameStart=order.temps.filter(t=>t===order.temps[i]).length;
     return v+' · sākuma vidējā '+fmt(r.mean-p.shift)+' °C.'+
       (sameStart>1?' Šeit sakrīt '+sameStart+' līnijas.':'');
@@ -22783,8 +23108,8 @@ const breadLab=(()=>{
     if(k===2)return `<b>M = L − P = ${p.vent} − ${p.steam} = ${r.wet} min</b>
       <p>P ir tvaika sākums un L ir lūkas atvēršanas laiks kopš cepiena sākuma. 0 nozīmē uzreiz. Tvaikam vajag vismaz 4 minūtes.</p>
       <p>Pilnam vērtējumam P ir 0, 1 vai 2 un M ir ${band(order.wet)} min. Ja zini vajadzīgo ilgumu, izmanto P = L − M.</p>`;
-    return `<b>D = (20 − L) × (1 + v) = ${20-p.vent} × (1 + ${fmt(v)}) = ${fmt(r.dry)}</b>
-      <p>L ir minūte, kad atver lūku. Līdz cepiena beigām paliek ${20-p.vent} min. Vējš v pastiprina apžūšanu. D ir spēles rādītājs bez mērvienības. Lūkas atvēršanas laiku vari iegūt arī šādi — L = 20 − D ÷ (1 + v).</p>`;
+    return `<b>D = (${p.B??20} − L) × (1 + v) = ${(p.B??20)-p.vent} × (1 + ${fmt(v)}) = ${fmt(r.dry)}</b>
+      <p>L ir minūte, kad atver lūku. Līdz cepiena beigām paliek ${(p.B??20)-p.vent} min. Vējš v pastiprina apžūšanu. D ir spēles rādītājs bez mērvienības. Lūkas atvēršanas laiku vari iegūt arī šādi — L = 20 − D ÷ (1 + v).</p>`;
   }
   // Interpret this recipe's ranges. Fan speed alone is never a failure condition.
   function notes(order,p,r,key){
@@ -22800,7 +23125,7 @@ const breadLab=(()=>{
       steam:['Tvaiks',`${r.wet} min · ${wet}${p.steam>2?' · sākums par vēlu':''}`,
         'Par maz tvaika','Ja tvaiks darbojas pārāk īsu laiku, rausīši nepaspēj uzbriest. Sāc pirmajās 2 minūtēs.',
         'Par daudz tvaika',`Ja tvaiks darbojas ilgāk par ${order.wet+1} minūtēm, spēlē rausīši uzbriest mazāk. Pārbaudi lūkas atvēršanas laiku.`],
-      vent:['Lūka',`${20-p.vent} min vaļā · ${dry}`,
+      vent:['Lūka',`${(p.B??20)-p.vent} min vaļā · ${dry}`,
         'Par agru','Tvaiks izplūst ātrāk. Rausīši var nepaspēt uzbriest, bet garoziņai paliek vairāk laika apžūt.',
         'Par vēlu','Rausīši ilgāk paliek tvaikā. Garoziņai atliek maz laika apžūt, tāpēc tā var palikt mīksta.']
     };
@@ -22814,7 +23139,7 @@ const breadLab=(()=>{
     if(k===0)return `Karstāko un vēsāko šķir ${fmt(gap)} °C. ${gap>4?'Zaļā josla ir tikai 4 °C plata. Kā satuvināt līnijas?':'Pārbaudi, vai abas galējās temperatūras ir zaļajā joslā.'}`;
     if(k===1)return `Starpība ir ${fmt(gap)} °C. ${gap>4?'Ar siltumu vien nepietiks. Izpēti ventilatoru.':'Pabīdi siltumu par vienu soli. Vai starpība mainījās?'}`;
     if(k===2)return steamHint(order,p,r);
-    return `Apžūšanai paliek ${20-p.vent} min. Pēc lūkas maiņas pārbaudi arī tvaika ilgumu (${r.wet} min).`;
+    return `Apžūšanai paliek ${(p.B??20)-p.vent} min. Pēc lūkas maiņas pārbaudi arī tvaika ilgumu (${r.wet} min).`;
   }
   function map(order,p){
     const bars=Array.from({length:4},(_,speed)=>span(evaluate(order,{...p,speed})));
@@ -22835,6 +23160,7 @@ const breadLab=(()=>{
       <div class="bl-top"><div><small>${order.name} · ${review?'Treniņš · '+practice:number+'. cepiena plāns'}</small>
       <h3 tabindex="-1">Matemātikas laboratorija</h3></div>
       <div class="bl-mode"><button type="button" data-bl="formulas">Risināt ar formulām</button><button type="button" data-bl="back">← Atpakaļ</button></div></div>
+      ${order.timed?'<div class="bh-time"><label for="bl-B">Cepšanas laiks B</label><input id="bl-B" type="range" min="16" max="24"><b></b></div>':''}
       <div class="bl-guide">Izvēlies rausīti. Velc pa grafiku vai maini slīdņus un vēro sejiņas.</div>
       <div class="bl-shelf" role="group" aria-label="Izvēlies, kuram rausītim jautāt">${names.map((name,j)=>`<button type="button" data-roll="${j}"><span></span><b>${name}</b><strong></strong><em class="bl-quote"></em></button>`).join('')}</div>
       <div class="bl-speech"><div></div><span></span></div>
@@ -22865,7 +23191,7 @@ const breadLab=(()=>{
     function showPlan(direct=false){
       fromOven=direct;lab.hidden=true;sheet.hidden=false;
       openPlan??=breadFormulas.create(sheet,{
-        order,names,pic,number,draft,practice,exit:back,back:()=>fromOven?back():showGraph(),
+        order,names,pic,number,draft,practice,exit:back,start:p,back:()=>fromOven?back():showGraph(),
         graph:showGraph,apply:plan=>apply(plan,guess&&same(guess.plan,plan)?guess:null)
       });
       openPlan();
@@ -22908,6 +23234,13 @@ const breadLab=(()=>{
       one('.bl-equation').textContent=pointEquation(order,p,r,i,k);
       one('.bl-cue').innerHTML=chartCue(order,p,r,i,k);
       one('.bl-readout').innerHTML=`<b>${t?names[i]:k===2?'Tvaikā':'Apžūšana'}</b> · ${reference} ${value(prev)} → <b>${value(r)}</b>`;
+      if(order.timed){
+        const clock=one('#bl-B');
+        clock.value=p.B;
+        clock.oninput=()=>change('B',clock.valueAsNumber);
+        clock.setAttribute('aria-valuetext',p.B+' min');
+        one('.bh-time b').textContent=p.B+' min · Q = ('+r.mean+' − 200) × '+p.B+' = '+r.Q+' · mērķis 390–410';
+      }
       controls.forEach((box,j)=>{
         const key=topics[k][j+1],range=box.querySelector('input'),[lo,hi]=limits(p,key);
         range.dataset.key=key;range.min=lo;range.max=hi;range.value=p[key];
@@ -22928,7 +23261,10 @@ const breadLab=(()=>{
     function change(key,n){
       const [lo,hi]=limits(p,key),v=Math.min(hi,Math.max(lo,Math.round(n)));
       if(!Number.isFinite(v)||v===p[key])return;
-      p[key]=v;update();
+      delete p.master;
+      p[key]=v;
+      if(key==='B')breadBatches.fitClock(p);
+      update();
       say(one('.bl-readout').textContent+' '+one('.bl-hint').textContent);
     }
     for(const box of controls){
@@ -22980,13 +23316,13 @@ const breadLab=(()=>{
     }
     return ()=>observer.disconnect();
   }
-  return {mount,graph,pointEquation,steamHint,notes,invite,readGuess,feedback,guessText,same,lead,comparison,reflect,samples,actual};
+  return {mount,graph,colors,pointEquation,steamHint,notes,invite,readGuess,feedback,guessText,same,lead,comparison,reflect,samples,actual};
 })();
 // The fourth level-3 tab keeps one three-bake journal per recipe in this browser tab.
 const breadTrio=(()=>{
   const {recipes,initial,valid,settings,evaluate}=breadBatches;
   const storeKey='mathlab.klaips.tris.v1';
-  const empty=()=>({plan:initial(),bakes:[],forecasts:[],pending:null,phase:'plan',time:0});
+  const empty=order=>({plan:initial(order),bakes:[],forecasts:[],pending:null,phase:'plan',time:0});
   const fresh=()=>({order:0,rounds:recipes.map(empty)});
   // Worksheet drafts follow the current order across views, never the saved journal.
   const drafts=new WeakMap();
@@ -23002,14 +23338,16 @@ const breadTrio=(()=>{
       const data=JSON.parse(sessionStorage.getItem(storeKey));
       if(!data||!Array.isArray(data.rounds))return state;
       if(Number.isInteger(data.order)&&recipes[data.order])state.order=data.order;
-      recipes.forEach((_,i)=>{
+      recipes.forEach((order,i)=>{
         const v=data.rounds[i];
-        if(!v||!valid(v.plan)||!Array.isArray(v.bakes)||v.bakes.length>3||!v.bakes.every(valid))return;
-        const bakes=v.bakes.map(settings);
+        const safe=p=>valid(p)&&(order.timed||p.vent<=20);
+        const restore=p=>order.timed?{B:20,...settings(p)}:settings({...p,B:undefined});
+        if(!v||!safe(v.plan)||!Array.isArray(v.bakes)||v.bakes.length>3||!v.bakes.every(safe))return;
+        const bakes=v.bakes.map(restore);
         const phase=bakes.length===3||(v.phase==='result'&&bakes.length)?'result':
           ['running','paused'].includes(v.phase)&&bakes.length<3?'paused':'plan';
         const forecasts=bakes.map((_,j)=>breadLab.readGuess(v.forecasts?.[j]));
-        state.rounds[i]={bakes,forecasts,pending:phase==='result'?null:breadLab.readGuess(v.pending),plan:settings(v.plan),phase,time:phase==='paused'&&Number.isFinite(v.time)?clamp(v.time,0,19.99):0};
+        state.rounds[i]={bakes,forecasts,pending:phase==='result'?null:breadLab.readGuess(v.pending),plan:restore(v.plan),phase,time:phase==='paused'&&Number.isFinite(v.time)?clamp(v.time,0,(restore(v.plan).B??20)-.01):0};
       });
     }catch{ /* Storage may be disabled for local files. Keep the in-memory journal. */ }
     return state;
@@ -23019,12 +23357,14 @@ const breadTrio=(()=>{
   }
   function tip(order,p,r,names){
     if(r.total===100)return 'Pasūtījums izpildīts! Visi pieci smaida, un garoziņa ir tieši tāda, kādu vēlējos.';
+    if(order.timed==='train'&&r.B===20)return 'Cik tuvu! Kuru regulatoru tu vēl neesi pakustinājis?';
     const low=Math.min(...r.temps),high=Math.max(...r.temps);
     if(high-low>4)return 'Starpība starp karstāko un vēsāko ir '+fmt(high-low)+' °C. Mērķa josla ir 4 °C plata. Pamēģini stiprāku vēju.';
-    if(r.heat<50)return high>222?names[r.temps.indexOf(high)]+' ir virs 222 °C. Samazini siltumu un vēro arī vēsāko vietu.':
+    if(r.smiles<5)return high>222?names[r.temps.indexOf(high)]+' ir virs 222 °C. Samazini siltumu un vēro arī vēsāko vietu.':
       names[r.temps.indexOf(low)]+' ir zem 218 °C. Palielini siltumu, nezaudējot no acīm karstāko vietu.';
+    if(order.timed&&r.bake<20)return 'Q = '+r.Q+'. '+(r.Q>410?'Saīsini cepienu.':'Pagarini cepienu.')+' Pārbaudi arī apžūšanu.';
     if(p.steam>2)return 'Tvaiks jau sākumā ļauj mīklai izplesties. Palūdz pūķēnam sākt agrāk.';
-    if(r.rise<25)return r.wet<order.wet-1?'Tvaika pietrūka. Palielini laiku starp abām atzīmēm.':
+    if(r.rise<(order.timed?20:25))return r.wet<order.wet-1?'Tvaika pietrūka. Palielini laiku starp abām atzīmēm.':
       'Tvaika posms ir par garu. Pārvieto atzīmes tuvāk vienu otrai.';
     return r.dry>order.dry+1?'Garoziņa pārāk apžuva. Atver lūku vēlāk vai pamēģini lēnāku ventilatoru.':
       'Garoziņa vēl mīksta. Atver lūku agrāk vai pastiprini vēju.';
@@ -23059,15 +23399,16 @@ const breadTrio=(()=>{
       return '<div class="bt-order"><label>Florences pasūtījums<select aria-label="Florences pasūtījums"'+(baking()?' disabled':'')+'>'+
         recipes.map((rec,i)=>'<option value="'+i+'"'+(game.order===i?' selected':'')+'>'+rec.name+'</option>').join('')+
         '</select></label><div class="bt-slots" role="group" aria-label="Mani cepieni">'+slots+'</div></div>'+
-        '<div class="bt-goal"><b>Visi pieci 218–222 °C</b><span>Tvaikā '+band(order.wet)+' min</span><span>Apžūšana '+band(order.dry)+'</span></div>';
+        '<div class="bt-goal"><b>Visi pieci 218–222 °C</b><span>Tvaikā '+band(order.wet)+' min</span><span>Apžūšana '+band(order.dry)+'</span>'+(order.timed?'<span>Izcepšana 390–410</span>':'')+'</div>';
     }
     function controls(){
       const adjust=(key,title,max)=>'<div class="bt-dial"><label for="bt-'+key+'">'+title+' <b data-reading="'+key+'"></b></label>'+
         '<div class="bw-slide"><button type="button" data-adjust="'+key+'" data-by="-1" aria-label="'+
-        (max===3?'Samazināt vēju':'Samazināt siltumu')+'">−</button>'+
-        '<input type="range" min="'+(max===3?0:-4)+'" max="'+max+'" step="1" id="bt-'+key+'" value="'+p[key]+'">'+
-        '<button type="button" data-adjust="'+key+'" data-by="1" aria-label="'+(max===3?'Pastiprināt vēju':'Palielināt siltumu')+'">+</button></div></div>';
-      return '<div class="bt-dials">'+adjust('shift','Siltums',4)+adjust('speed','Ventilators',3)+'</div>';
+        (max===24?'Saīsināt cepienu':max===3?'Samazināt vēju':'Samazināt siltumu')+'">−</button>'+
+        '<input type="range" min="'+(max===24?16:max===3?0:-4)+'" max="'+max+'" step="1" id="bt-'+key+'" value="'+p[key]+'">'+
+        '<button type="button" data-adjust="'+key+'" data-by="1" aria-label="'+(max===24?'Pagarināt cepienu':max===3?'Pastiprināt vēju':'Palielināt siltumu')+'">+</button></div></div>';
+      return '<div class="bt-dials">'+adjust('shift','Siltums',4)+adjust('speed','Ventilators',3)+'</div>'+
+        (order.timed?'<div class="bh-clock">'+adjust('B','Cepšanas laiks B',24)+'<div class="bh-read" role="status"></div></div>':'');
     }
     function results(){
       const index=history??round.bakes.length-1,done=round.bakes.length===3;
@@ -23079,8 +23420,12 @@ const breadTrio=(()=>{
         '<span>'+(r.total===100?'Visas prasības izpildītas!':'Līdz 100 pietrūkst '+(100-r.total)+' p.')+
         (done?' Labākais rezultāts '+best+' p.':'')+'</span></div>'+
         '</div>'+
-        '<div class="bt-marks" aria-label="Pasūtījuma prasību izpilde">'+stat('Temperatūra',r.heat,50,'Smaida '+r.smiles+' no 5')+
-        stat('Uzbriešana',r.rise,25,r.wet+' min tvaikā'+(p.steam>2?' · vēls sākums':''))+stat('Garoziņa',r.crust,25,dryText+' · '+fmt(r.dry))+'</div>'+
+        '<div class="bt-marks" aria-label="Pasūtījuma prasību izpilde">'+stat('Temperatūra',r.heat,order.timed?40:50,'Smaida '+r.smiles+' no 5')+
+        (order.timed?stat('Izcepšana',r.bake,20,'Q = '+r.Q+' · '+r.B+' min'):'')+
+        stat('Uzbriešana',r.rise,order.timed?20:25,r.wet+' min tvaikā'+(p.steam>2?' · vēls sākums':''))+stat('Garoziņa',r.crust,order.timed?20:25,dryText+' · '+fmt(r.dry))+'</div>'+
+        (order.timed&&r.total===100?
+          (order.timed==='feast'?'<div class="bh-time"><b>Īsākais cepiens</b> '+(p.B===19?'✓ 19 minūtēs!':'Vai vari saglabāt 100 punktus un cept īsāk par '+r.B+' minūtēm?')+'</div>':'')+
+          '<details class="bh-secret"><summary>Parabolas noslēpums · pēc izvēles</summary><div></div></details>':'')+
         breadLab.feedback(round.forecasts[index],order,p,r)+
         (history===null?breadLab.invite(order,r,names,pic)+
           '<div class="bl-actions">'+
@@ -23088,13 +23433,18 @@ const breadTrio=(()=>{
           cmd('return',round.phase==='plan'?'Atpakaļ pie plāna':'Atpakaļ pie rezultāta',true))+
         (done&&history===null?breadLab.comparison(order,round.bakes):'')+
         '<div class="bt-feedback"><b>Florence</b> '+tip(order,p,r,names)+'</div>'+
-        '<div class="bt-recap">Siltums '+sign(p.shift)+' °C · vējš '+p.speed*25+' % · tvaiks '+minute(p.steam)+' · lūka '+minute(p.vent)+'</div>';
+        '<div class="bt-recap">Siltums '+sign(p.shift)+' °C · vējš '+p.speed*25+' % · tvaiks '+minute(p.steam)+' · lūka '+minute(p.vent)+(order.timed?' · B = '+p.B+' min · Q = ('+r.mean+' − 200) × '+p.B+' = '+r.Q:'')+'</div>';
     }
     function guide(){
       return '<div class="bt-foot"><details><summary>Kā iegūt 100 punktus?</summary>'+
+        (order.timed?
+        '<p><b>Temperatūra · 40 p.</b> Katram ir 8 punkti. Katrs grāds ārpus 218–222 °C joslas atņem 4 punktus.</p>'+
+        '<p><b>Izcepšana · 20 p.</b> Q = (Tvid − 200) × B. Katra vienība ārpus 390–410 atņem 1 punktu. Karstākā krāsnī cep īsāk, vēsākā ilgāk. Tas ir spēles likums, nevis maizes recepte.</p>'+
+        '<p><b>Uzbriešana · 20 p.</b> M = L − P. Katra minūte ārpus joslas un katra tvaika sākuma minūte pēc 2. minūtes atņem 5 punktus.</p>'+
+        '<p><b>Garoziņa · 20 p.</b> D = (B − L) × (1 + v). Katra vienība ārpus joslas atņem 4 punktus. Saīsinot cepienu, lūka un tvaiks vajadzības gadījumā pārvietojas agrāk.</p>':
         '<p><b>Temperatūra · 50 p.</b> Par katru vietu 218–222 °C joslā saņem 10 punktus. Katrs grāds ārpus joslas atņem 4 punktus, pusgrāds atņem 2. Regulators maina siltumu visai plātij. Ventilators samazina atšķirības.</p>'+
         '<p><b>Uzbriešana · 25 p.</b> Sāc dot tvaiku 0.–2. minūtē. 0 nozīmē uzreiz. Tvaika ilgums ir laiks starp abām atzīmēm. Katru minūti ārpus vajadzīgā ilguma un katru nokavēto sākuma minūti zaudē 5 punktus.</p>'+
-        '<p><b>Garoziņa · 25 p.</b> Apžūšana ir spēles rādītājs. Reizini minūtes pēc lūkas atvēršanas ar 1, 1,25, 1,5 vai 1,75 atbilstoši vējam (0, 25, 50 vai 75 %). Katra vienība ārpus mērķa maksā 4 punktus.</p>'+
+        '<p><b>Garoziņa · 25 p.</b> Apžūšana ir spēles rādītājs. Reizini minūtes pēc lūkas atvēršanas ar 1, 1,25, 1,5 vai 1,75 atbilstoši vējam (0, 25, 50 vai 75 %). Katra vienība ārpus mērķa maksā 4 punktus.</p>')+
         '<p>Katrs vērtējums apstājas pie nulles. Laika skalā atzīmes šķir vismaz 4 minūtes. Pēc cepiena pieskaries tā numuram, lai apskatītu rezultātu. Visi trīs cepieni sākas ar vienu un to pašu krāsni.</p>'+
         '<p>Temperatūra raksturo vietu krāsnī pie rausīša. Spēles laiki un punkti ir mācību piemērs.</p></details>'+
         cmd('reset','Sākt no jauna')+'</div><div class="bt-confirm" hidden>Dzēst šī pasūtījuma mēģinājumus? '+cmd('cancel','Saglabāt')+
@@ -23147,10 +23497,11 @@ const breadTrio=(()=>{
       root.dataset.won=reporting()&&r.total===100;
       const shelf='<div class="bt-labels">'+names.map((n,j)=>'<div><span class="bt-reading"><span>'+n+'</span><b></b></span><em class="bl-quote"><span></span><button type="button" data-bubble="'+j+'"></button></em></div>').join('')+
         '<p class="bt-selected"></p></div>';
-      root.innerHTML=bar()+breadSteam.ovenView(names,shelf)+tools()+
+      root.classList.toggle('bh-timed',!!order.timed);
+      root.innerHTML=bar()+(order.timed?'<div class="bh-gold" '+(p.master?'':'hidden')+'>★ Meistara formula</div>':'')+breadSteam.ovenView(names,shelf)+tools()+
         (reporting()?results():
           (baking()?'<div class="bt-transport">'+cmd('pause','Pauze',true)+cmd('wipe','Noslaucīt stiklu')+cmd('finish','Līdz beigām')+'</div>':controls())+
-          '<div class="bt-clock">'+breadSteam.timeline()+'</div>'+
+          '<div class="bt-clock">'+breadSteam.timeline(order.timed?24:20)+'</div>'+
           '<div class="bt-active"><div><b>Pūķēns</b> <span></span></div>'+
           (baking()?'':cmd('bake','Sākt '+(round.bakes.length+1)+'. cepienu',true))+'</div>')+
         (baking()?'':'<details class="bt-notes"><summary>Krāsns piezīmes · ventilators, tvaiks un lūka</summary><div></div></details>'+guide());
@@ -23173,8 +23524,9 @@ const breadTrio=(()=>{
             if(e.key===' '||e.key==='Enter'){e.preventDefault();bun.click();}
           };
         });
-        for(const key of ['shift','speed'])one('#bt-'+key).oninput=e=>change(key,e.target.valueAsNumber);
+        for(const key of (order.timed?['shift','speed','B']:['shift','speed']))one('#bt-'+key).oninput=e=>change(key,e.target.valueAsNumber);
       }
+      if(one('.bh-secret'))breadFormulas.secret(one('.bh-secret div'));
       one('select').onchange=e=>{if(!baking()){game.order=Number(e.target.value);history=null;view('select');}};
       update();paint(true);persist();
       if(focus){
@@ -23196,7 +23548,7 @@ const breadTrio=(()=>{
         const bubble=item.querySelector('[data-bubble]');
         bubble.textContent=brief(t);
         bubble.setAttribute('aria-label',names[i]+' · '+quote(t));
-        item.title=names[i]+' · '+fmt(t)+' °C'+(reporting()?' · '+r.rolls[i]+' / 10 p.':'');
+        item.title=names[i]+' · '+fmt(t)+' °C'+(reporting()?' · '+r.rolls[i]+' / '+(order.timed?8:10)+' p.':'');
       });
       voice();
       if(!baking())one('.bt-notes>div').innerHTML=['speed','steam','vent'].map(key=>breadLab.notes(order,p,r,key)).join('');
@@ -23207,8 +23559,8 @@ const breadTrio=(()=>{
       note.hidden=!round.pending;
       if(round.pending)note.textContent='Mans minējums · '+breadLab.guessText(round.pending)+
         (breadLab.same(round.pending.plan,p)?'.':' · Iestatījumi mainījās. Vari atjaunot minējumu laboratorijā.');
-      for(const key of ['shift','speed']){
-        const field=one('#bt-'+key),text=key==='shift'?sign(p.shift)+' °C':speedNames[p.speed]+' · '+p.speed*25+' %';
+      for(const key of (order.timed?['shift','speed','B']:['shift','speed'])){
+        const field=one('#bt-'+key),text=key==='B'?p.B+' min':key==='shift'?sign(p.shift)+' °C':speedNames[p.speed]+' · '+p.speed*25+' %';
         field.value=p[key];field.setAttribute('aria-valuetext',text);
         one('[data-reading="'+key+'"]').textContent=text;
         for(const node of all('[data-adjust="'+key+'"]')){
@@ -23216,7 +23568,13 @@ const breadTrio=(()=>{
           node.setAttribute('aria-disabled',String(next<+field.min||next>+field.max));
         }
       }
-      one('.bt-active span').textContent='Dod tvaiku pirmajās 2 minūtēs. Velc atzīmes vai spied − un +. Tvaikā '+r.wet+' min, pēc lūkas atvēršanas '+(20-p.vent)+' min.';
+      if(order.timed){
+        one('.bh-gold').hidden=!p.master;
+        one('.bh-read').innerHTML='<b>Q = ('+r.mean+' − 200) × '+p.B+' = '+r.Q+'</b> · '+
+          (r.bake===20?'✓ 390–410':r.Q>410?'Vajag mazāk par '+r.Q+'. Saīsini laiku.':'Vajag vairāk par '+r.Q+'. Pagarini laiku.')+
+          '<small>Tvid ir piecu rausīšu vidējā temperatūra. Tas ir spēles likums, nevis maizes recepte.</small>';
+      }
+      one('.bt-active span').textContent='Dod tvaiku pirmajās 2 minūtēs. Velc atzīmes vai spied − un +. Tvaikā '+r.wet+' min, pēc lūkas atvēršanas '+((p.B??20)-p.vent)+' min.';
     }
     function voice(){
       const i=chosen??breadLab.lead(r);
@@ -23236,7 +23594,7 @@ const breadTrio=(()=>{
       }
       const draft=drafts.get(round);
       const resume=draft&&(draft.step>0||draft.plan.speed!==null);
-      const hint=resume?(draft.step===4?'Pārskati aprēķināto plānu.':'Turpini aprēķinu no '+(draft.step+1)+'. soļa.'):
+      const hint=order.timed?'Izpēti grafikus vai izvēlies vienu no diviem formulu ceļiem.':resume?(draft.step===4?'Pārskati aprēķināto plānu.':'Turpini aprēķinu no '+(draft.step+1)+'. soļa.'):
         reporting()?'Izpēti rezultātu vai aprēķini nākamo plānu.':'Izvēlies rausīti vai aprēķini visu plānu.';
       prompt.innerHTML='<b>'+(reporting()?(round.bakes.length+1)+'. cepiena plāns':names[i])+'</b><small>'+hint+'</small>';
       if(reporting())return;
@@ -23247,15 +23605,17 @@ const breadTrio=(()=>{
     }
     function change(key,n){
       if(round.phase!=='plan'||history!==null)return;
-      const limits=key==='shift'?[-4,4]:key==='speed'?[0,3]:breadSteam.bounds(p,key);
+      const limits=key==='B'?[16,24]:key==='shift'?[-4,4]:key==='speed'?[0,3]:breadSteam.bounds(p,key);
       const next=clamp(Math.round(n),...limits);
       if(next===p[key])return;
       if(key==='speed')dir=next===3?-1:next===0?1:Math.sign(next-p.speed);
-      p[key]=next;update();paint(true);persist();
+      delete p.master;
+      p[key]=next;if(key==='B')breadBatches.fitClock(p);
+      update();paint(true);persist();
       say('Siltums '+sign(p.shift)+' °C. Vējš '+p.speed*25+' %. Tvaikā '+r.wet+' min. Temperatūras '+r.temps.map(fmt).join(', ')+' °C.');
     }
     function paint(force=false){
-      const ended=reporting(),t=ended?20:round.time,active=baking();
+      const ended=reporting(),t=ended?(p.B??20):round.time,active=baking();
       const stage=ended?'done':!active?'ready':t<p.steam?'warm':t<p.vent?'wet':'dry';
       const changed=stage!==phase;
       const mark=Math.floor(t*(reduced()?1:9));
@@ -23263,9 +23623,9 @@ const breadTrio=(()=>{
       lastFrame=mark;phase=stage;root.dataset.phase=stage;root.dataset.mode=round.phase;
       root.dataset.still=reduced()||ended||round.phase==='paused';
       const shownTime=reduced()?Math.floor(t):t;
-      one('.bs-display strong').textContent=Math.floor(t)+' / 20 min';
+      one('.bs-display strong').textContent=Math.floor(t)+' / '+(p.B??20)+' min';
       one('.bs-display span').textContent={ready:'Pirms cepiena',warm:'Silst',wet:'Tvaiks',dry:'Lūka vaļā',done:'Izcepts!'}[stage];
-      if(!ended)one('.bs-needle').style.left=shownTime*5+'%';
+      if(!ended)one('.bs-needle').style.left=shownTime*100/(order.timed?24:20)+'%';
       if(active){
         const mist=clamp((shownTime-p.steam)*1.3,0,1)*clamp(1-(shownTime-p.vent)/3,0,1);
         pane.show(mist);
@@ -23282,17 +23642,17 @@ const breadTrio=(()=>{
         all('.bs-roll').forEach((bun,i)=>{if(bun.dataset.temp!==String(r.temps[i])){bun.dataset.temp=r.temps[i];bun.innerHTML=pic(r.temps[i]);}});
         return;
       }
-      const lift=(.46+.54*r.rise/25)*(1-Math.pow(1-Math.min(shownTime,12)/12,2));
+      const lift=(.46+.54*r.rise/(order.timed?20:25))*(1-Math.pow(1-Math.min(shownTime,12)/12,2));
       const drying=Math.max(0,shownTime-p.vent)*(1+p.speed/4);
       all('.bs-roll').forEach((bun,i)=>{
         if(ended){
           // Keep the nine temperature faces. Steam and drying affect the size and crust separately.
           bun.innerHTML=pic(r.temps[i]);
-          bun.style.transform='scaleY('+(.76+.24*r.rise/25)+')';
+          bun.style.transform='scaleY('+(.76+.24*r.rise/(order.timed?20:25))+')';
           bun.style.filter='brightness('+clamp(1+(order.dry-r.dry)*.018,.83,1.12)+') drop-shadow(0 3px 2px #87381640)';
-          bun.setAttribute('aria-label',names[i]+', '+fmt(r.temps[i])+' °C, '+r.rolls[i]+' punkti no 10');
+          bun.setAttribute('aria-label',names[i]+', '+fmt(r.temps[i])+' °C, '+r.rolls[i]+' punkti no '+(order.timed?8:10));
         }else{
-          const color=clamp(shownTime*.025+drying*.044+(r.temps[i]-220)*.018*(shownTime/20),0,1.4);
+          const color=clamp(shownTime*.025+drying*.044+(r.temps[i]-220)*.018*(shownTime/(p.B??20)),0,1.4);
           bun.innerHTML=breadSteam.dough(i,lift,color);
         }
       });
@@ -23311,7 +23671,7 @@ const breadTrio=(()=>{
       if(!root.isConnected||round.phase!=='running')return;
       const old=Math.floor(round.time);
       round.time+=Math.max(0,now-clock)/800;clock=now;
-      if(round.time>=20){finish();return;}
+      if(round.time>=(p.B??20)){finish();return;}
       if(old!==Math.floor(round.time))persist();
       paint();frame=requestAnimationFrame(run);
     }
@@ -23359,10 +23719,10 @@ const breadTrio=(()=>{
         game.order=unfinished>=0?unfinished:(game.order+1)%recipes.length;
         history=null;view('select');
       }else if(k==='reset'){
-        if(!round.bakes.length){game.rounds[game.order]=empty();view('#bt-shift');}
+        if(!round.bakes.length){game.rounds[game.order]=empty(order);view('#bt-shift');}
         else{one('.bt-confirm').hidden=false;one('[data-bt=cancel]').focus();}
       }else if(k==='cancel'){one('.bt-confirm').hidden=true;one('[data-bt=reset]').focus();}
-      else if(k==='confirm'){game.rounds[game.order]=empty();history=null;view('select');}
+      else if(k==='confirm'){game.rounds[game.order]=empty(order);history=null;view('select');}
     };
     document.addEventListener('visibilitychange',visibility);
     view();
@@ -23413,7 +23773,7 @@ const breadFive=(()=>{
   const deck=breadMath.maps.map(card).filter(Boolean);
   function fresh(previous,advance){
     const index=(previous?.index??0)+Number(!!advance);
-    return {index,card:deck[index%deck.length],step:['wind','steam'].includes(previous?.step)?previous.step:'try',shift:0,attempts:new Set(),ends:new Set(),
+    return {restoreProof:!previous,index,card:deck[index%deck.length],step:['wind','steam'].includes(previous?.step)?previous.step:'try',shift:0,attempts:new Set(),ends:new Set(),
       feedback:'',wrong:0,cut:new Set(),selected:null,bite:false,question:null,answered:false,tip:false};
   }
   const cutting=g=>['offer','cut','compare'].includes(g.step);
@@ -23429,7 +23789,18 @@ const breadFive=(()=>{
   }
   function mount(root,s,onHelp,{names,drawings,level,zone}){
     // The transferred tray has its own cursor. The independent challenge stays intact.
-    const g=s.moods.rudisFive||s.moods.five, {start,lazy,hidden,map}=g.card;
+    const g=s.moods.rudisFive||s.moods.five;
+    const journal=s.moods.mystery;
+    // Keep an unfinished standalone proof separate from the detective's tray.
+    if(g!==s.moods.rudisFive&&!g.started){
+      if(g.restoreProof&&g.step==='try'&&journal.soloIndex>=0){
+        g.index=journal.soloIndex;g.card=deck[g.index%deck.length];
+        g.step='rope';g.resuming=true;g.route=journal.soloRoute;
+        for(let i=-4;i<=4;i++)if(journal.soloTrials&(1<<(i+4)))g.attempts.add(i);
+      }else if(journal.soloIndex>=0){journal.soloIndex=-1;breadSeason.save(journal)}
+      g.started=true;
+    }
+    const {start,lazy,hidden,map}=g.card;
     const one=q=>root.querySelector(q);
     const all=q=>[...root.querySelectorAll(q)];
     const pic=t=>drawings[level(t)];
@@ -23446,7 +23817,7 @@ const breadFive=(()=>{
     let settle,idle,drag=null,sliding=false;
     const say=text=>{live.textContent=text;};
     const btn=(cmd,caption,primary=false)=>'<button type="button" data-five="'+cmd+'"'+(primary?' class="bf-primary"':'')+'>'+caption+'</button>';
-    const heading=(title,desc)=>'<div class="bf-kicker"><span>'+(cutting(g)?'5 / 5 · Pārgriez':levers(g)?'4 / 5 · Sviras':g.step==='steam'?'3 / 5 · Pieci reizē':g.step==='wind'?'2 / 5 · Pieci reizē':'1 / 5 · Pierādi')+
+    const heading=(title,desc)=>'<div class="bf-kicker"><span>'+(cutting(g)?'5 / 5 · Pārgriez':levers(g)?'4 / 5 · Sviras':g.step==='steam'?(g===s.moods.rudisFive?'Turpinājums':'3 / 5 · Pieci reizē'):g.step==='wind'?'2 / 5 · Pieci reizē':'1 / 5 · Pierādi')+
       '</span><span>Karte '+(g.index+1)+'</span></div><h3 tabindex="-1">'+title+'</h3><div class="bf-intro">'+desc+'</div>';
     const found=()=>hidden.filter(i=>g.cut.has(i));
     const values=()=>start.tins.map(t=>t.before.avg+g.shift);
@@ -23481,7 +23852,7 @@ const breadFive=(()=>{
     }
     function activity(){
       clearTimeout(idle);
-      if(g===s.moods.rudisFive||g.step==='steam'||g.step==='wind'||g.tip||g.answered||g.lv?.won&&g.step==='lever')return;
+      if(g===s.moods.rudisFive||g.step==='steam'||g.step==='wind'||g.step==='rope'||g.tip||g.answered||g.lv?.won&&g.step==='lever')return;
       idle=setTimeout(()=>{
         if(!panel.isConnected)return;
         const tip=one('#bf-tip');if(!tip)return;
@@ -23515,29 +23886,6 @@ const breadFive=(()=>{
         say(g.attempts.size===2?'Tagad vari izvēlēties «Tas nav iespējams!»':'Pirmais iestatījums pārbaudīts.');
       },1000);
     }
-    function rope(){
-      return '<div class="bf-track"><div class="rg-spread" id="bf-rope" role="slider" tabindex="0" aria-label="Virve starp zemāko un augstāko temperatūru" aria-valuemin="-4" aria-valuemax="4">'+
-        '<div class="rg-fixed"><span>218°</span><span>222°</span></div><div class="rg-extent"><span></span><span></span></div></div></div>'+
-        '<div class="bf-checks"><span id="bf-left">Kreisais gals pie 218°</span><span id="bf-right">Labais gals pie 222°</span></div>'+
-        '<div id="bf-edge"></div><div class="bf-actions">'+btn('measure','Izmērīt virvi →',true)+'</div>';
-    }
-    function moveRope(){
-      const v=values(),lo=Math.min(...v),hi=Math.max(...v),bar=one('#bf-rope');
-      const left=lo===218,right=hi===222;
-      if(left)g.ends.add('left');
-      if(right)g.ends.add('right');
-      bar.style.setProperty('--from',(lo-212)*6.25+'%');
-      bar.style.setProperty('--span',(hi-lo)*6.25+'%');
-      bar.setAttribute('aria-valuenow',g.shift);
-      bar.setAttribute('aria-valuetext','No '+deg(lo)+' līdz '+deg(hi));
-      one('.rg-extent span:first-child').textContent=lo+'°';
-      one('.rg-extent span:last-child').textContent=hi+'°';
-      for(const end of ['left','right'])one('#bf-'+end).classList.toggle('bf-ok',g.ends.has(end));
-      one('#bf-edge').textContent=left?'Labais gals ir par '+deg(hi-222)+' virs robežas.':
-        right?'Kreisais gals ir par '+deg(218-lo)+' zem robežas.':
-        'Pabīdi virvi, lai viens mezgls sakristu ar zaļās joslas malu.';
-      one('[data-five=measure]').hidden=g.ends.size!==2;
-    }
     function updateShift(n){
       const old=values();
       const changed=g.shift!==n;
@@ -23554,34 +23902,16 @@ const breadFive=(()=>{
       one('#bf-move').textContent=g.feedback || 'Vēro sejiņas. Kuriem vajag vairāk siltuma, kuriem mazāk?';
       const count=list.filter(v=>zone(v)==='in').length;
       one('.bf-score').textContent='Smaida '+count+' no 5';
-      if(g.step==='rope')moveRope();else updateAttempts();
+      updateAttempts();
       if(changed){
         say(g.feedback+' '+one('.bf-score').textContent+' '+(one('#bf-edge')?.textContent||''));
         activity();
       }
     }
     function tryView(){
-      const proving=g.step==='rope';
-      return (proving?heading('Pierādi! Vai virve ielien zaļajā spraugā?','Velc virvi vai izmanto regulatoru. Pieliec katru mezglu pie savas joslas malas.'):
-        heading('Vai ar vienu regulatoru pietiek visiem?','Panāc, lai visiem pieciem vidējā temperatūra būtu no 218 līdz 222 °C.'))+
-        '<div class="bf-faces"></div><div class="bf-balance"><b class="bf-score"></b><span id="bf-move"></span></div>'+
-        (proving?rope():'')+controls+
-        (proving?'':'<div class="bf-actions"><span id="bf-attempt"></span>'+btn('prove','Tas nav iespējams!',true)+'</div>');
-    }
-    function measureView(){
-      const ask=g.step==='length';
-      const v=values(),size=span(v);
-      const line=(label,n,kind)=>'<div class="bf-line '+kind+'"><span>'+label+'</span><i style="width:'+n/size*100+'%"></i></div>';
-      return (ask?heading('Cik gara ir virve?','Abi mezgli ir pie '+deg(Math.min(...v))+' un '+deg(Math.max(...v))+'. Kāda ir starpība?'):
-        heading('Ar regulatoru vien nepietiek','8 ir vairāk nekā 4. Regulators visus pārbīda vienādi, bet virvi neīsina.'))+
-        '<div class="bf-ruler">'+line('Virve'+(ask?'':' · '+deg(size)),size,'')+
-        line('Zaļā josla · 4 °C',4,'green')+(g.wrong?line('Tava izvēle · '+deg(g.wrong),g.wrong,'guess'):'')+'</div>'+
-        (ask?'<div class="bf-actions">'+[4,6,8].map(n=>btn('size'+n,deg(n))).join('')+'</div>'+
-          (g.wrong?'<p class="bf-note">Tava virve ir īsāka. Salīdzini ar augšējo virvi un mēģini vēlreiz.</p>':''):'');
-    }
-    function proof(){
-      return measureView()+'<p class="bf-note">Florence · «Tu pierādīji, ka ar regulatoru vien nepietiek! Vai ventilators palīdzēs izlīdzināt siltumu?»</p>'+
-        '<div class="bf-actions">'+btn('showWind','Vēja burvestība →',true)+'</div>';
+      return heading('Vai ar vienu regulatoru pietiek visiem?','Panāc, lai visiem pieciem vidējā temperatūra būtu no 218 līdz 222 °C.')+
+        '<div class="bf-faces"></div><div class="bf-balance"><b class="bf-score"></b><span id="bf-move"></span></div>'+controls+
+        '<div class="bf-actions"><span id="bf-attempt"></span>'+btn('numbers','Parādīt ar skaitļiem')+btn('prove','Parādīt ar virvi',true)+'</div>';
     }
     function oven(plan,turned){
       const spots=map.map(t=>'<span style="--heat:'+Math.abs(t-220)/12+'" class="'+(t>220?'hot':'cool')+'">'+t+'</span>').join('');
@@ -23659,9 +23989,9 @@ const breadFive=(()=>{
       panel.dataset.phase=g.step;
       const nextOrder=root.closest('.b-tasting')?.querySelector('[data-action="new"]');
       if(nextOrder)nextOrder.textContent=['wind','steam'].includes(g.step)?'Cits pasūtījums':'Jauna kārta';
-      const adjusting=g.step==='try'||g.step==='rope';
-      if(g===s.moods.rudisFive&&['rope','wind'].includes(g.step)){
-        breadRudis.mountFive(panel,s.moods.mystery,g,{pic,names,advance});
+      const adjusting=g.step==='try';
+      if(g.step==='rope'||g===s.moods.rudisFive&&g.step==='wind'){
+        breadRudis.mountFive(panel,s.moods.mystery,g,{pic,names,advance,linked:g===s.moods.rudisFive});
         if(focus){
           one('h3').focus({preventScroll:true});
           if(panel.getBoundingClientRect().top<0)panel.scrollIntoView({block:'start'});
@@ -23672,11 +24002,13 @@ const breadFive=(()=>{
       if(g.step==='steam'){
         g.steam??=breadSteam.create(g.index);
         stopSteam=breadSteam.mount(panel,g.steam,{heading,btn,pic,names,still,say});
+        if(g===s.moods.rudisFive)one('.bs-oven').insertAdjacentHTML('afterend',
+          '<div class="rd-names">'+names.map(n=>'<b>'+n+'</b>').join('')+'</div><p class="rd-batch">Jauna partija. Tie paši pieci, tikai vēl mīkla.</p>');
       }else if(g.step==='wind'){
         g.wind??=breadWind.create(g.index,start);
         breadWind.mount(panel,g.wind,{heading,btn,pic,names,still,say});
-      }else panel.innerHTML=g.step==='lever'?breadLevers.view(g,heading,btn,pic):(adjusting?tryView():g.step==='length'?measureView():g.step==='proof'?proof():cutting(g)?cutView():turnView())+
-        (g.answered||g.step==='proof'?'':offerHint())+'<div class="bf-caption">Sejiņas rāda spēles temperatūras. Tās nenosaka maizes gatavību.</div>';
+      }else panel.innerHTML=g.step==='lever'?breadLevers.view(g,heading,btn,pic):(adjusting?tryView():cutting(g)?cutView():turnView())+
+        (g.answered?'':offerHint())+'<div class="bf-caption">Sejiņas rāda spēles temperatūras. Tās nenosaka maizes gatavību.</div>';
       if(adjusting){
         one('#rg-control-title').textContent='Regulators · visiem reizē';
         one('.rg-track').dataset.shift='true';
@@ -23696,7 +24028,6 @@ const breadFive=(()=>{
       activity();
     }
     function advance(step,focus='h3'){
-      if(step==='proof')breadSeason.award(s.moods.mystery,6,g.index);
       g.tip=false;g.wrong=0;g.step=step;g.feedback='';
       render(focus);
     }
@@ -23718,9 +24049,8 @@ const breadFive=(()=>{
         rest();return;
       }
       if(loaf!==undefined){reveal(+loaf);return;}
-      if(cmd==='showWind'&&g.step==='proof'){advance('wind');return;}
       if(g.step==='wind'&&cmd==='windBack'){
-        Object.assign(g,fresh({index:g.index},false),{wind:undefined,steam:undefined});
+        Object.assign(g,fresh({index:g.index},false),{wind:undefined,steam:undefined,savedProof:null});
         advance('try');return;
       }
       if(cmd==='showSteam'&&g.step==='wind'&&breadWind.evaluate(g.wind).won){advance('steam');return;}
@@ -23760,14 +24090,9 @@ const breadFive=(()=>{
         one('[data-five=hint]').focus({preventScroll:true});
         say(one('#bf-tip').textContent);activity();return;
       }
-      if(cmd==='prove'&&g.attempts.size>=2){g.shift=0;advance('rope','#bf-rope');}
-      if(cmd==='measure'&&g.ends.size===2){
-        if(g.index<2)advance('length');else{g.shift=0;advance('proof');}
-      }
-      if(cmd?.startsWith('size')){
-        const n=Number(cmd.slice(4));
-        if(n===start.spread){g.shift=0;advance('proof');}
-        else {g.wrong=n;render('[data-five="'+cmd+'"]');}
+      if(cmd==='numbers'||cmd==='prove'&&g.attempts.size>=2){
+        g.route=cmd==='numbers'?2:1;
+        advance('rope');
       }
       if(cmd==='rotate'){advance('smiles');turnAnimation();}
       if(cmd==='offer')advance('offer');
@@ -23802,29 +24127,11 @@ const breadFive=(()=>{
     panel.addEventListener('pointerdown',e=>{
       if(!e.isPrimary||e.button!==0)return;
       if(e.target.id==='rg-knob'){sliding=true;clearTimeout(settle);return;}
-      const bar=e.target.closest('#bf-rope');
-      if(!bar)return;
-      const width=bar.getBoundingClientRect().width;
-      drag={x:e.clientX,from:g.shift,id:e.pointerId,width};
-      bar.setPointerCapture(e.pointerId);
-      bar.focus({preventScroll:true});
     });
-    panel.addEventListener('pointermove',e=>{
-      if(drag?.id!==e.pointerId)return;
-      const d=Math.round((e.clientX-drag.x)*16/drag.width);
-      updateShift(Math.max(-4,Math.min(4,drag.from+d)));
-    });
-    function release(e){
+    function release(){
       if(sliding){sliding=false;rest();}
-      if(drag?.id===e.pointerId)drag=null;
     }
     for(const key of ['pointerup','pointercancel','lostpointercapture'])panel.addEventListener(key,release);
-    panel.addEventListener('keydown',e=>{
-      if(e.target.id!=='bf-rope')return;
-      const d={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,Home:-8,End:8}[e.key];
-      if(!d)return;
-      e.preventDefault();updateShift(Math.min(4,Math.max(-4,g.shift+d)));
-    });
     render();
     return ()=>{stopSteam?.();clearTimeout(settle);clearTimeout(idle);drag=null;};
   }
@@ -24047,8 +24354,8 @@ const breadSeason=(()=>{
     const complete=s.pages===255;
     const rows=secrets.map(([cue,lesson],i)=>{
       const open=!!(s.pages&(1<<i));
-      return '<li data-page="'+(i+1)+'" data-open="'+open+'"><span class="seal">'+(i+1)+'</span><div>'+
-        (open?'<strong>'+lesson+'</strong><p>'+example(s,i+1)+'</p>':'<small>Aizzīmogots</small><br>'+cue)+'</div></li>';
+      return '<li '+(i===5&&open&&s.halfProof?'class="rd-master" ':'')+'data-page="'+(i+1)+'" data-open="'+open+'"><span class="seal">'+(i+1)+'</span><div>'+
+        (open?'<strong>'+lesson+'</strong><p>'+example(s,i+1)+'</p>'+(i===5&&s.halfProof?'<b>★ Der jebkuram skaitlim: (224 + s) − (216 + s) = 8</b>':''):'<small>Aizzīmogots</small><br>'+cue)+'</div></li>';
     });
     return '<details id="bread-book"><summary><span>Florences noslēpumu burtnīca · '+tally(s.pages)+'/8'+
       (complete?'<strong class="detective-medal">★ Ceptuves detektīva zīme</strong>':'')+
@@ -24074,8 +24381,8 @@ const breadSeason=(()=>{
     if(live&&first)live.textContent='Burtnīcā atvērta '+n+'. lapa.'+(s.pages===255?' Saņemta Ceptuves detektīva zīme!':'');
   }
   // The graph is another way to solve the first case. Both routes use the same album.
-  const trail=()=>({rdChart:false,rdFormula:false,rdGuess:0,rdStep:0,rdProof:0,rdHeat:0,rdFan:0});
-  const defaults=()=>({...trail(),pages:0,seenPlaces:0,probeStep:0,ropeCard:0,leverCard:0,sliceCard:0,sliceBun:0,second:223,turn:0,active:0,solved:0,liarGuess:-1,tries:0,released:false,gold:0,guideSeen:false,guideTarget:-1,lastMark:-1,savedHint:0,num:0,stage:'hunt',found:0,shift:0,heard:0,calc:0,basket:220,open:false,card:-1,stamps:0});
+  const trail=()=>({rdChart:false,rdNormal:false,rdLedger:false,rdTries:0,rdErrors:0,rdFirst:false,rdFormula:false,rdGuess:0,rdStep:0,rdProof:0,rdHeat:0,rdFan:0,rdJump:false,rdRoute:0,rdKnots:0,rdSpan:-1,rdBand:-1,rdChange:0,rdEnough:0,rdPlan:false,rdTested:false,rdGilt:false,rdChoice:0,rdChecked:-1});
+  const defaults=()=>({...trail(),halfProof:false,soloIndex:-1,soloKnots:0,soloHeat:0,soloRoute:0,soloSpan:-1,soloBand:-1,soloChange:0,soloEnough:0,soloTrials:0,pages:0,seenPlaces:0,probeStep:0,ropeCard:0,leverCard:0,sliceCard:0,sliceBun:0,second:223,turn:0,active:0,solved:0,liarGuess:-1,tries:0,released:false,gold:0,guideSeen:false,guideTarget:-1,lastMark:-1,savedHint:0,num:0,stage:'hunt',found:0,shift:0,heard:0,calc:0,basket:220,open:false,card:-1,stamps:0});
   // Use only this tab. The learning journal never consumes mystery state.
   const key='bread.detective.session.v1';
   function save(s){
@@ -24094,9 +24401,18 @@ const breadSeason=(()=>{
       if(s.pages<0||s.pages>255||s.seenPlaces<0||s.seenPlaces>=1<<25||Math.abs(s.probeStep)>4||
         Math.min(s.ropeCard,s.leverCard,s.sliceCard,s.sliceBun)<0||s.sliceBun>4)return defaults();
       // A damaged optional worksheet must not invalidate the detective journal.
-      if(s.num!==0||![0,218,220,222].includes(s.rdGuess)||![0,1,2].includes(s.rdStep)||
+      if(s.soloIndex<0||s.soloIndex>10000||s.soloKnots<0||s.soloKnots>3||Math.abs(s.soloHeat)>4)s.soloIndex=-1;
+      if(!s.num&&data.rdTries===undefined&&s.rdGuess){
+        // Earlier sessions counted chart answers as scale checks.
+        s.rdTries=Math.max(1,s.tries);s.tries=0;
+        s.rdErrors=Math.max(0,s.rdTries-Number(s.stage==='won'));
+        s.rdFirst=s.stage==='won'&&!s.rdErrors;
+      }
+      if(s.num!==0||s.rdGuess!==0&&(s.rdGuess<216||s.rdGuess>224)||![0,1,2].includes(s.rdStep)||
         ![0,1,2].includes(s.rdProof)||Math.abs(s.rdHeat)>4||s.rdFan<0||s.rdFan>3||
-        (s.rdStep&&s.stage!=='won')||(s.rdStep===2&&s.rdProof!==2))Object.assign(s,trail());
+        (s.rdStep&&s.stage!=='won')||(s.rdChoice<0||s.rdChoice>3||s.rdChecked< -1||s.rdChecked>3||s.rdKnots<0||s.rdKnots>3))Object.assign(s,trail());
+      // Old page stamps stay open. Old guesses alone are not new proof.
+      if(s.rdStep===2&&(!s.rdProof||!breadRudis.proven({knots:s.rdKnots,length:s.rdSpan,band:s.rdBand,change:s.rdChange,enough:s.rdEnough},8)))s.rdStep=1;
       const start=initial(cases()[s.num]);
       if(![start,'balance','won',...(s.num<2?['choose']:[]),...(s.num===0?['calc']:[]),...(start==='liar'?['truth']:[])].includes(s.stage))return defaults();
       if(Math.abs(s.second-220)>4||Math.abs(s.turn)>4||s.active<0||s.active>1||s.solved<0||s.solved>31)return defaults();
@@ -24105,33 +24421,39 @@ const breadSeason=(()=>{
     return s;
   }
   function record(s,task){
+    if(!s.num){s.rdFirst=s.rdErrors===0;s.rdJump=true;}
     for(const t of task.second===null?[task.answer]:[task.answer,task.other]){
       const k=breadMoods.level(t);
       s.heard|=1<<k;s.stamps|=1<<(k-2);
-      if(s.tries===1)s.gold|=1<<(k-2);
+      if(!s.num?s.rdFirst:s.tries===1)s.gold|=1<<(k-2);
     }
     s.seenPlaces|=placeBit(task.first,task.answer);
     if(task.second!==null)s.seenPlaces|=placeBit(task.second,task.other);
     s.stage='won';s.savedHint=0;
-    award(s,s.num<5?s.num+1:0);
+    const investigated=task.visible.every(i=>s.found&(1<<i));
+    award(s,!s.num&&!investigated?0:s.num<5?s.num+1:0);
   }
   function guessRudis(s,n){
-    if(s.num!==0||!s.rdChart||s.stage==='won'||![218,220,222].includes(n))return;
+    if(s.num!==0||!s.rdChart||s.stage==='won'||!Number.isInteger(n)||n<216||n>224)return;
     const task=cases()[0];
-    s.tries++;s.rdGuess=n;
+    s.rdTries++;s.rdGuess=n;
     if(matches(task,n,0)){
       s.basket=n;
       record(s,task);
-    }else save(s);
+    }else {s.rdErrors++;save(s);}
+  }
+  function reopen(s,next=false){
+    Object.assign(s,trail(),{num:next?1:0,stage:next?'balance':'hunt',found:0,calc:0,tries:0,
+      released:false,shift:0,lastMark:-1,guideTarget:-1,savedHint:0,active:0,card:-1,turn:0,solved:0,open:false,rdNormal:true});
+    [s.basket,s.second]=startBaskets(cases()[s.num],s.num);
+    save(s);
   }
   function mount(container,state,onHelp,{names,states:moods,level,face,svg}){
   const order=cases(),s=state.mystery;
   container.replaceChildren(container.querySelector('.b-defs'));
   container.setAttribute('aria-label','Kur palika piektais?');
   const crumbs=svg('<path d="M13 93Q13 24 92 24Q171 24 171 93Q170 115 92 115Q14 115 13 93Z" fill="#ffe5ab" stroke="#ad733c" stroke-dasharray="7 7" stroke-width="3"/><g stroke="#984816" stroke-width="1.8" fill="#eaaa49"><path d="M27 89l9 -12 7 11 -9 6zM61 96l6 -6 5 7 -6 4zM118 79l10 -6 6 10 -16 3zM145 103l4 -8 8 6 -4 5zM27 41l6 -5 5 7 -9 2zM128 109l7 -4 1 7z"/><circle cx="53" cy="72" r="3"/><circle cx="44" cy="110" r="4"/><circle cx="150" cy="72" r="3"/><circle cx="68" cy="47" r="2"/></g><text x="94" y="92" text-anchor="middle" font-size="63" font-weight="800" fill="#965314">?</text>');
-  if(!s.num&&s.rdChart)return breadRudis.mountCase(container,s,order[0],{
-    names,crumbs,pic:t=>face(level(t)),quote:t=>moods[level(t)][2]
-  });
+
   const root=document.createElement('div');
   root.id='rausu-lieta';
   root.innerHTML='<section class="mk"><div class="mk-content"></div><div class="mk-live" role="status" aria-atomic="true"></div></section>';
@@ -24176,8 +24498,10 @@ const breadSeason=(()=>{
     if(text)say(text);
   }
   const feedback='<div class="mc-feedback"></div>';
+  const incomplete=()=>!s.num&&s.calc<2&&s.stage!=='won';
   function gallery(full=false){
     return moods.map(([range,name,quote],k)=>full||known(k)?
+      incomplete()?btn('card',face(k)+'<span>'+name+'</span>','',k,pressed(s.card===k)+' aria-label="'+name+'. '+quote+'"'):
       btn(full?'thermo':'card',face(k)+'<span>'+range+'°</span>','',k,pressed(full?level(s.thermo)===k:s.card===k)+' aria-label="'+range+' °C. '+name+'. '+quote+'"'):
       btn('locked',silhouette+'<span>?</span>','',k,'disabled aria-label="Vēl nedzirdēta noskaņa"')).join('');
   }
@@ -24186,7 +24510,7 @@ const breadSeason=(()=>{
     q('.materials summary').textContent='Lietas materiāli · '+count(s.heard)+' no 9 noskaņām';
     q('.materials .collection').innerHTML=gallery();
     const k=s.card;
-    q('.evidence').innerHTML=k>=0&&known(k)?face(k)+'<div><b>'+moods[k][1]+' · '+moods[k][0]+' °C</b><div>«'+moods[k][2]+'»</div></div>':'Šeit vari pārlasīt teikumus. '+(s.stage==='choose'?'Atbildi izvēlies virs materiāliem.':s.num<2&&s.stage!=='won'?'Atbildēt varēsi pēc svēršanas.':'Pieskaries atklātajai sejai.');
+    q('.evidence').innerHTML=k>=0&&known(k)?face(k)+'<div><b>'+moods[k][1]+(incomplete()?'':' · '+moods[k][0]+' °C')+'</b><div>«'+moods[k][2]+'»</div></div>':'Šeit vari pārlasīt teikumus. '+(s.stage==='choose'?'Atbildi izvēlies virs materiāliem.':s.num<2&&s.stage!=='won'?'Atbildēt varēsi pēc svēršanas.':'Pieskaries atklātajai sejai.');
   }
   function materials(){
     page.insertAdjacentHTML('beforeend','<details class="materials" '+(s.open?'open':'')+'><summary class="cursor-interaction"></summary>'+((s.num||s.stage==='won')?btn('repair','Atvērt termometru · 9 noskaņas','link'):'')+'<div class="collection"></div><div class="evidence"></div></details>');
@@ -24287,8 +24611,6 @@ const breadSeason=(()=>{
       '<div class="absent"><span class="quote">Manu teikumu izvēlēsies pēc svēršanas.</span>'+crumbs+'<span class="ticket">'+names[missing]+'</span><span class="stamp">4. solis</span></div></div>'+
       adjust('Siltuma regulators',s.shift)+feedback+'<div class="mc-footer"><div class="progress-label" role="status" aria-atomic="true"></div>'+
       btn('continue','Uz aprēķiniem →','main')+'</div>';
-    page.insertAdjacentHTML('beforeend','<div class="rd-entry">'+btn('rd-chart','Atrodi Rūdi grafikā →','link')+
-      btn('rd-formulas','Risināt ar formulām','rd-gold')+'</div>');
     hint=clamp(hint,0,2);
     updateHunt();
   }
@@ -24313,6 +24635,7 @@ const breadSeason=(()=>{
     if(marked(i)){info(names[i]+' jau ir pierakstos. Regulatora atzīme bija '+signed(220-temp[i])+' °C.');return}
     const delta=temp[i]+s.shift-220;
     if(delta!==0){
+      s.rdErrors++;
       info(names[i]+' vēl nav pie 220 °C. '+(delta<0?'Pagriez regulatoru pa labi, lai kļūtu siltāk.':'Pagriez regulatoru pa kreisi, lai kļūtu vēsāk.'),true);return;
     }
     s.found|=1<<i;s.lastMark=i;
@@ -24343,6 +24666,7 @@ const breadSeason=(()=>{
   function undo(n){
     const i=exercises[s.calc];
     if(220+n!==temp[i]){
+      s.rdErrors++;
       info(n===0?'Regulators bija pakustināts. Ar nulli nekas nemainīsies.':'Tā tu vēlreiz maini siltumu tajā pašā virzienā. Pamēģini pretējo zīmi.',true);return;
     }
     const result=names[i]+' · sākumā 220 '+(n>0?'+ ':'− ')+Math.abs(n)+' = '+temp[i]+' °C.';
@@ -24387,7 +24711,7 @@ const breadSeason=(()=>{
     const msg=locked?'Dēlis noķīlēts':tilt===0?'Līdzsvars!':tilt<0?'Kreisā puse zemāk':'Labā puse zemāk';
     q('.scale-label').textContent=choosing?(candidate!==placed?'Aiz malas':'Groziņš pie '+placed+' °C')+' · '+msg:msg;
     if(choosing)return;
-    q('.attempts').textContent='Atlaišanas reizes · '+s.tries;
+    q('.attempts').textContent=(s.num?'Atlaišanas reizes · ':'Svaru pārbaudes · ')+s.tries;
     const input=q('#mk-basket');
     const x=double&&s.active?s.second:s.basket;
     input.setAttribute('aria-label',names[s.active&&double?task.second:missing]+' · groziņa vieta uz svariem');
@@ -24485,6 +24809,7 @@ const breadSeason=(()=>{
   function pick(k){
     clearTimeout(rebound);
     if(k===level(answer)){finish();return;}
+    if(!s.num)s.rdErrors++;
     lastMiss=k;
     rebound=setTimeout(()=>{if(s.stage==='choose'){lastMiss=-1;scaleState();}},1550);
     all('.quotes button').forEach(b=>b.classList.toggle('miss',+b.dataset.i===k));
@@ -24546,6 +24871,12 @@ const breadSeason=(()=>{
     ];
     return '<svg viewBox="0 0 320 210" role="img" aria-label="'+places[k-2][0]+'"><rect width="320" height="210" fill="#f3c987"/>'+art[k-2]+spark+'</svg>';
   }
+  if(!s.num&&s.rdChart){
+    root.remove();
+    return breadRudis.mountCase(container,s,order[0],{
+      names,crumbs,pic:t=>face(level(t)),quote:t=>moods[level(t)][2],mirror:scene(level(order[0].answer))
+    });
+  }
   function won(){
     const k=level(answer),[where,line]=places[k-2];
     page.innerHTML='<div class="tag">Lieta Nr. '+(s.num+1)+' atrisināta · '+answer+(double?' un '+task.other:'')+' °C</div>'+
@@ -24553,19 +24884,34 @@ const breadSeason=(()=>{
       (double?'<div class="found-scene"><div class="picture">'+scene(level(task.other))+'</div><div><h3>Te ir '+names[task.second]+'!</h3><div class="location">'+places[level(task.other)-2][0]+'</div><blockquote>«'+moods[level(task.other)][2]+'»</blockquote></div></div>':'')+
       '<div class="mc-feedback"><b>Līdzsvars!</b> '+visible.map(i=>temp[i]).join(' + ')+' + <b>'+answer+(double?' + '+task.other:'')+'</b> = 1100. Visu piecu vidējais tiešām bija 220 °C!</div>'+
       (s.num===0?'<div class="rd-entry"><span>Poga · «Vidēji ir 220 °C. Kāpēc es vēl salstu?»</span>'+
-        btn('rd-transfer','Pārnest uz «Pieci reizē» →','main')+'</div>':'')+
+        btn('rd-transfer','Palīdzi Pogai →','main')+btn('rd-restart','Izmeklēt no sākuma','link')+'</div>':'')+
       '<div class="tag">Ceptuves albums · '+count(s.stamps)+' no 5 vietām</div><div class="stamps">'+
       places.map((name,i)=>s.stamps&(1<<i)?
-        '<div class="postcard revealed'+(s.gold&(1<<i)?' golden':'')+(i===k-2?' current':'')+'">'+scene(i+2)+'<span>'+(s.gold&(1<<i)?'★ ':'')+name+'</span></div>':
+        '<div class="postcard revealed'+(s.gold&(1<<i)?' golden':'')+(i===k-2?' current':'')+'">'+scene(i+2)+'<span>'+(s.gold&(1<<i)?'★ ':'')+name[0]+'</span></div>':
         '<div class="postcard" aria-label="Neatklāta vieta">?</div>').join('')+'</div>'+
       '<details class="album-fold"><summary>Kurš kur slēpās · '+tally(s.seenPlaces)+'/24</summary>'+album(s)+'</details>'+
-      '<div class="sub">Atlaišanas reizes · '+s.tries+(s.tries===1?' · Zelta maliņa!':'')+'</div><div class="mc-footer">'+btn('repair',s.num===0?'Termometrs salabots! Izmēģini':'Apskatīt termometru','link')+
+      '<div class="sub">'+(s.num?'Atlaišanas reizes · '+s.tries+(s.tries===1?' · Zelta maliņa!':''):breadRudis.receipt(s))+'</div><div class="mc-footer">'+btn('repair',s.num===0?'Termometrs salabots! Izmēģini':'Apskatīt termometru','link')+
       btn('next',s.num===order.length-1?'Izspēlēt vēlreiz →':s.num===9?'Turpināt pēc sezonas →':'Nākamā lieta →','main')+'</div>';
+    if(!s.num){
+      const picture=q('.picture');
+      const shelf=document.createElement('div');shelf.className='rd-shelf';
+      shelf.innerHTML=names.map((name,i)=>'<div class="rd-bun">'+face(level(temp[i]))+'<span>'+name+'</span></div>').join('');
+      q('.found-scene').after(shelf);
+      breadRudis.jump(s,picture,shelf);
+    }
   }
   function draw(){
     root.dataset.stage=s.stage;
     ({hunt,calc:calculate,balance,choose,won,probe,liar,truth})[s.stage]();
     if(s.stage!=='won'){
+      if(s.num===0){
+        // Only values already written on a completed ledger slip may fill the formula.
+        const cells=visible.map(i=>s.calc===2||exercises.slice(0,s.calc).includes(i)?temp[i]:'▢');
+        const panel='<div class="rd-entry">'+btn('ledger','Risināt ar formulām','rd-gold','','aria-expanded="'+s.rdLedger+'" aria-controls="rd-ledger"')+
+          (s.calc===2?btn('rd-chart','Atrodi Rūdi grafikā →','link'):'')+
+          '</div><div id="rd-ledger" '+(s.rdLedger?'':'hidden')+'>5 × 220 − ('+cells.join(' + ')+') = ▢</div>';
+        q('.cap').insertAdjacentHTML('afterend',panel);
+      }
       const intro=s.stage===initial(task)?'<div class="case-new"><b>Kas jauns?</b> '+news[task.kind]+'</div>':'';
       q('.cap').insertAdjacentHTML('afterend',steps()+intro);
       if(s.stage!=='hunt'){
@@ -24606,6 +24952,11 @@ const breadSeason=(()=>{
     const b=e.target.closest('button');
     if(!b||!root.contains(b)||b.disabled)return;
     const a=b.dataset.case,i=+b.dataset.i;
+    if(a==='ledger'){
+      s.rdLedger=!s.rdLedger;
+      b.setAttribute('aria-expanded',s.rdLedger);q('#rd-ledger').hidden=!s.rdLedger;
+      save(s);return;
+    }
     if(['minus','plus','left','right'].includes(a)){
       const range=q('input[type=range]');
       adjustTo(range.valueAsNumber+i);
@@ -24640,6 +24991,7 @@ const breadSeason=(()=>{
     }else if(a==='basket'){
       s.active=i;scaleState();focus('#mk-basket');
     }else if(a==='check'){
+      if(!s.num&&!matches(task,s.basket,s.second))s.rdErrors++;
       s.tries++;s.released=true;scaleState();
       if(matches(task,s.basket,s.second)){if(s.num<2)go('choose');else finish();}
       else if(double&&s.basket+s.second===task.sum)info('Dēlis ir līdzsvarā, bet starpība nav pareiza. '+names[missing]+' jābūt par '+task.gap+' °C siltākam.',true);
@@ -24703,7 +25055,7 @@ const breadSeason=(()=>{
   setup();draw();
   return ()=>{clearTimeout(timer);clearTimeout(rebound);};
   }
-  return {fresh,mount,plans,save,award,book,guessRudis,placeBit,make,cases,voice,possible,matches,startBaskets,signature};
+  return {fresh,mount,plans,save,reopen,award,book,guessRudis,placeBit,make,cases,voice,possible,matches,startBaskets,signature};
 })();
 // A guided route through the first detective case and the matching five-bun tray.
 // The detective owns the result and the album. The wind challenge owns grading.
@@ -24739,9 +25091,12 @@ const breadRudis=(()=>{
       m.mode=1;
     }else if(action==='rd-exit'){
       m.rudisFive=null;s.rdStep=0;m.mode=1;
-    }else if(['rd-chart','rd-classic','rd-formulas'].includes(action)){
+    }else if(action==='rd-restart'||action==='rd-next'){
+      if(s.stage!=='won')return false;
+      m.mode=0;m.rudisFive=null;breadSeason.reopen(s,action==='rd-next');
+    }else if(['rd-chart','rd-classic'].includes(action)){
       m.mode=0;s.rdChart=action!=='rd-classic';s.rdStep=0;
-      if(action==='rd-formulas')s.rdFormula=true;
+      s.rdNormal=!s.rdChart;
     }else return false;
     m.thermometer=false;
     save(s);
@@ -24773,6 +25128,7 @@ const breadRudis=(()=>{
     function feedback(ok,text){
       reply.dataset.ok=ok;
       if(reply.textContent!==text)reply.textContent=text;
+      if(view.contains(document.activeElement)&&!document.activeElement.matches('input,.rd-scale'))reply.scrollIntoView({block:'nearest'});
     }
     function shelf(values,{names,pic,crumbs},missing=-1){
       one('.rd-shelf').innerHTML=values.map((t,i)=>{
@@ -24785,16 +25141,121 @@ const breadRudis=(()=>{
     }
     return {view,one,feedback,rule,shelf};
   }
+  // Move the existing bun from its reflection to its own seat. No timer gates play.
+  function jump(s,picture,shelf){
+    if(!s.rdJump)return;
+    s.rdJump=false;save(s);
+    if(document.documentElement.dataset.motion!=='on'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const bun=shelf.lastElementChild.querySelector('svg');
+    const a=picture.getBoundingClientRect(),b=bun.getBoundingClientRect();
+    const x=a.x+a.width/2-b.x-b.width/2,y=a.y+a.height/2-b.y-b.height/2;
+    const anim=bun.animate([{transform:'translate('+x+'px,'+y+'px) scale(.5)',opacity:0},
+      {transform:'translate('+x+'px,'+y+'px) scale(.72)',opacity:1,offset:.36},
+      {transform:'translate('+x/2+'px,'+(y/2-35)+'px) scale(.92)',offset:.68},
+      {transform:'translateY(3px) scaleY(.95)',offset:.93},{transform:'none'}],{duration:1950,easing:'ease-in-out'});
+    const skip=document.createElement('button');skip.type='button';skip.textContent='Izlaist ainu';
+    skip.onclick=()=>anim.finish();picture.after(skip);anim.onfinish=()=>skip.remove();
+  }
+  function receipt(s){
+    return (s.rdFirst?'<strong class="rd-badge">★ Atrasts ar pirmo mēģinājumu</strong> ':'')+
+      'Svaru pārbaudes · '+s.tries+'　Grafika minējumi · '+s.rdTries;
+  }
+  // A group is made of one-degree blocks. Select two opposite groups or drag one onto another.
+  function blocks(box,temps,names){
+    let values,selected=-1,drag,ignore=false;
+    const row=box.querySelector('.rd-block-row'),msg=box.querySelector('[role=status]');
+    function render(message,focus){
+      const net=sum(values.filter(Number.isFinite));
+      row.innerHTML=values.map((v,i)=>v===null?'':v===0?'<span>'+names[i]+'<br>0°</span>':
+        '<button type="button" data-block="'+i+'" data-side="'+(v<0?'minus':'plus')+'" aria-pressed="'+(i===selected)+'">'+
+        names[i]+'<strong>'+sign(v)+'°</strong><span aria-hidden="true">'+'<i></i>'.repeat(Math.abs(v))+'</span></button>').join('');
+      msg.textContent=message+' Kopā '+sign(net)+' °C.';
+      if(focus)(row.querySelector('[aria-pressed=true]')||row.querySelector('button')||box.querySelector('[data-rd=restore]')).focus({preventScroll:true});
+    }
+    function reset(){
+      values=temps.map(t=>t===null?null:t-center);selected=-1;
+      render('Katrs klucītis ir 1 °C.');
+    }
+    function join(i,j){
+      if(i<0||i===j||!values[i]||!values[j]||values[i]*values[j]>0){
+        selected=selected===j?-1:j;return render(selected<0?'Atcelts.':'Izvēlies pretējo zīmi.',true);
+      }
+      const n=Math.min(Math.abs(values[i]),Math.abs(values[j]));
+      values[i]-=Math.sign(values[i])*n;values[j]-=Math.sign(values[j])*n;selected=-1;
+      render('Pazuda '+n+' pretēju klucīšu '+(n===1?'pāris.':'pāri.'),true);
+    }
+    row.onclick=e=>{
+      const b=e.target.closest('button');
+      if(b&&(!ignore||!e.detail))join(selected,+b.dataset.block);
+      ignore=false;
+    };
+    row.onpointerdown=e=>{
+      const b=e.target.closest('button');
+      if(!b||e.button!==0||!e.isPrimary)return;
+      ignore=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY,b};
+      row.setPointerCapture(e.pointerId);
+    };
+    row.onpointermove=e=>{
+      if(!drag||e.pointerId!==drag.id)return;
+      const x=e.clientX-drag.x,y=e.clientY-drag.y;
+      if(Math.hypot(x,y)>6){
+        ignore=true;
+        drag.b.style.cssText='z-index:2;pointer-events:none;transform:translate('+x+'px,'+y+'px)';
+      }
+    };
+    row.onpointercancel=row.onpointerup=row.onlostpointercapture=e=>{
+      if(!drag||e.pointerId!==drag.id)return;
+      const b=drag.b,i=+b.dataset.block;
+      const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-block]');
+      b.style.cssText='';drag=null;
+      if(e.type==='pointerup'){
+        if(!ignore)join(selected,i);
+        else if(target&&row.contains(target))join(i,+target.dataset.block);
+        ignore=true;
+      }
+    };
+    box.querySelector('[data-rd=restore]').onclick=reset;
+    reset();
+  }
+  function decimalProof(box,s){
+    const inputs=[...box.querySelectorAll('input')],msg=box.querySelector('[role=status]');
+    const check=()=>{
+      const [shift,cold,hot,length]=inputs.map(el=>number(el.value));
+      const equal=(a,b)=>a!==null&&Math.abs(a-b)<1e-10;
+      let text;
+      if(shift===null||Math.abs(shift)>4)text='Izvēlies skaitli no −4 līdz +4. Drīkst lietot komatu.';
+      else if(!equal(cold,216+shift)||!equal(hot,224+shift))text='Pieskaiti s abiem galiem. Pārbaudi arī zīmi.';
+      else if(!equal(length,hot-cold))text='Atņem vēsāko temperatūru no karstākās.';
+      else{
+        s.halfProof=true;breadSeason.award(s,6);
+        text='✓ '+fmt(hot)+' − '+fmt(cold)+' = 8. Abiem pieskaitītais s atceļas. Zelta maliņa ir burtnīcas 6. lapā!';
+      }
+      msg.textContent=text;msg.scrollIntoView({block:'nearest'});
+    };
+    box.querySelector('button').onclick=check;
+    box.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input'))check()};
+  }
+  function extra(){
+    return '<details class="rd-extra" hidden><summary>Pipara pusgrāds · pēc izvēles</summary>'+
+      '<p>Pipars · «Regulators lec pa veselam grādam. Bet ja nu +1,5 izglābtu mūs abus?»</p>'+
+      '<div>'+['Izvēlies s (−4 līdz +4)','Poga · 216 + s','Pipars · 224 + s','Virves garums'].map((name,i)=>
+        '<label>'+name+'<input class="rd-field" inputmode="'+(i?'decimal':'text')+'" autocomplete="off"></label>').join('')+'</div>'+
+      control('half-check','Pārbaudīt pusgrādu')+'<p role="status"></p></details>';
+  }
   function mountCase(container,s,task,art){
     const parent=document.createElement('div');container.append(parent);
     const {view,one,feedback,rule,shelf}=frame(parent,s,1,'Cik grādu bija Rūdim?',
       '<div class="rd-bars" role="img"></div>'+
       '<div class="rd-prompt">Ievelc skaitli rūtiņā ar «?» vai pieskaries tam.</div>'+
       '<div class="rd-tiles" role="group" aria-label="Temperatūra piektajā vietā">'+
-      [218,222,220].map(n=>control('tile',n+' °C','data-deg="'+n+'"')).join('')+'</div>',
-      link('classic','← Pie detektīviem')+link('transfer','Pārnest uz «Pieci reizē» →',true));
+      Array.from({length:9},(_,i)=>216+i).map(n=>control('tile',n+' °C','data-deg="'+n+'"')).join('')+'</div>',
+      link('classic','← Pie detektīviem')+link('restart','Izmeklēt no sākuma')+link('transfer','Palīdzi Pogai →',true));
     const {first,visible,temp}=task;
     const known=visible.map(i=>temp[i]);
+    one('.rd-reply').insertAdjacentHTML('afterend','<details class="rd-blocks"><summary>Saliec novirzes · klucīši</summary>'+
+      '<p>Uzvelc pozitīvos klucīšus uz negatīvajiem vai izvēlies abas grupas pēc kārtas. Viena pretēju zīmju pāra summa ir nulle.</p>'+
+      '<div class="rd-block-row"></div><p role="status"></p>'+control('restore','Atlikt klucīšus vietā')+'</details>');
+    blocks(one('.rd-blocks'),temp.map((t,i)=>i===first?null:t),art.names);
     const bars=one('.rd-bars'),next=one('[data-case=rd-transfer]');
     const classic=one('[data-case=rd-classic]');
     const tiles=[...view.querySelectorAll('[data-deg]')];
@@ -24817,19 +25278,30 @@ const breadRudis=(()=>{
           '<b style="'+side+':calc(50% + '+(height+2)+'px)">'+sign(d)+'</b>';
         return '<div data-side="'+(d<0?'cold':d>0?'hot':'zero')+'" '+(i===first&&!found?'data-rd-slot':'')+'>'+bar+'</div>';
       }).join('');
+      bars.insertAdjacentHTML('beforeend','<span class="rd-zero">220°</span>');
+      one('.rd-blocks').hidden=found;
       next.hidden=!found;
+      one('[data-case=rd-restart]').hidden=!found;
+      if(found){
+        bars.hidden=true;
+        bars.insertAdjacentHTML('beforebegin','<div class="rd-mirror"><div class="rd-reflection">'+art.mirror+'</div><strong>Poga · «Vidēji ir 220 °C. Kāpēc es vēl salstu?»</strong></div>');
+      }
+      let recap=one('.rd-recap');
+      if(found&&!recap)one('.rd-actions').insertAdjacentHTML('beforebegin','<div class="rd-recap">'+receipt(s)+'</div>');
       classic.textContent=found?'Lietas iznākums un albums':'← Meklēt ar regulatoru';
       one('.rd-tiles').hidden=found;
       one('.rd-prompt').hidden=found;
       tiles.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.deg)===guess)));
+      if(found)jump(s,one('.rd-reflection'),one('.rd-shelf'));
       feedback(found,found?'✓ Pareizi! Rūdis pie spoguļa · «'+art.quote(task.answer)+'»':
-        guess===null?'Četru noviržu summa ir '+sign(difference)+' °C. Visu piecu noviržu summai jābūt 0 °C.':
-        'Noviržu summa ir '+sign(difference)+' °C. '+(difference<0?'Pietrūkst '+fmt(-difference)+' °C. Izvēlies lielāku skaitli.':'Par '+fmt(difference)+' °C vairāk. Izvēlies mazāku skaitli.'));
+        guess===null?'Ko stabiņi rāda kopā?':
+        'Noviržu summa ir '+sign(difference)+' °C. '+(s.rdTries<2?'':difference<0?'Pietrūkst '+fmt(-difference)+' °C. Izvēlies lielāku skaitli.':'Par '+fmt(difference)+' °C vairāk. Izvēlies mazāku skaitli.'));
     }
     function choose(n){
       if(s.stage==='won')return;
       breadSeason.guessRudis(s,n);
       paint();
+      if(s.stage!=='won')one('.rd-reply').scrollIntoView({block:'nearest'});
       if(s.stage==='won'){
         next.focus({preventScroll:true});
         one('.rd-actions').scrollIntoView({block:'nearest'});
@@ -24889,18 +25361,26 @@ const breadRudis=(()=>{
       control('minus','−','aria-label="Samazināt siltumu"')+'<input id="rd-heat" type="range" min="-4" max="4" step="1">'+
       control('plus','+','aria-label="Palielināt siltumu"')+'</div>';
   }
-  function bindScale(one,w,paint){
+  function bindScale(one,w,paint,settle=()=>{}){
     const rope=one('.rd-scale'),slider=one('#rd-heat');
-    let drag=null;
+    let drag=null,wait;
+    const stop=()=>{clearTimeout(wait);if(rope.isConnected&&rope.offsetWidth)settle()};
+    const pause=()=>{clearTimeout(wait);wait=setTimeout(stop,460)};
     function set(n){
       const adjusted=clamp(n);
       if(w.shift===adjusted)return;
-      w.shift=adjusted;paint();
+      w.shift=adjusted;paint();pause();
     }
     slider.oninput=()=>set(slider.valueAsNumber);
+    // A slow continuous drag can stay within a single rounded degree. Measure
+    // inactivity from the latest physical movement, even when the value is unchanged.
+    slider.onpointermove=e=>{if(e.buttons&1)pause()};
+    slider.onpointerup=stop;
+    slider.onkeyup=stop;
+    slider.onpointercancel=()=>clearTimeout(wait);
     for(const by of [-1,1]){
       const button=one(by<0?'[data-rd=minus]':'[data-rd=plus]');
-      button.onclick=()=>{set(w.shift+by);if(button.disabled)slider.focus({preventScroll:true});};
+      button.onclick=()=>{set(w.shift+by);stop();if(button.disabled)slider.focus({preventScroll:true});};
     }
     rope.onpointerdown=e=>{
       if(!e.isPrimary||e.button!==0)return;
@@ -24909,94 +25389,280 @@ const breadRudis=(()=>{
       rope.focus({preventScroll:true});
     };
     rope.onpointermove=e=>{
-      if(drag?.id===e.pointerId)set(drag.from+Math.round(16*(e.clientX-drag.x)/drag.width));
+      if(drag?.id!==e.pointerId)return;
+      set(drag.from+Math.round(16*(e.clientX-drag.x)/drag.width));
+      pause();
     };
-    rope.onlostpointercapture=rope.onpointercancel=rope.onpointerup=()=>{drag=null;};
+    rope.onpointerup=()=>{if(drag)stop();drag=null};
+    rope.onpointercancel=()=>{drag=null;clearTimeout(wait)};
+    rope.onkeyup=()=>stop();
     rope.onkeydown=e=>{
       const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:1,ArrowDown:-1,Home:-8,End:8};
       if(!Object.hasOwn(delta,e.key))return;
       e.preventDefault();set(w.shift+delta[e.key]);
     };
   }
-  function mountFive(panel,s,g,{pic,names,advance}){
-    const wind=g.step==='wind',w=g.wind;
-    // Keep the pupil's heat setting between steps, but prove the claim with no wind.
-    w.speed=wind?s.rdFan:0;
-    s.rdStep=wind?2:1;
-    const spread=span(w.base);
-    const controls=wind?
-      '<div class="rd-speeds" role="group" aria-label="Ventilatora stiprums">'+[0,1,2,3].map(i=>
-        control('fan','<span>'+i*25+' %</span>','data-speed="'+i+'"')).join('')+'</div>':
-      '<div class="rd-pair" role="group" aria-label="Vai pietiek ar regulatoru?">'+control('yes','Jā, pietiek')+control('no','Nē, nepietiek')+'</div>';
-    const {view,one,feedback,rule,shelf}=frame(panel,s,wind?3:2,
-      wind?'Kāds ir vājākais vējš, lai visi pieci smaidītu?':'Vai ar siltuma regulatoru vien pietiek?',
-      '<div class="rd-prompt">'+(wind?'Panāc piecus smaidus un plānu garoziņu. Siltumu joprojām vari mainīt.':
-        'Velc virvi vai maini siltumu. Vai abus mezglus var ievietot zaļajā joslā reizē?')+'</div>'+
-      scale()+controls,(wind?control('back','← Pie virves'):link('chart','← Pie Rūda'))+
-        control('continue',wind?'Tvaika pūķis →':'Izmēģināt ventilatoru →','class="rd-next"'));
-    const track=one('.rd-track'),slider=one('#rd-heat'),rope=one('.rd-scale');
+  function setScale(one,w,values){
+    const low=Math.min(...values),high=Math.max(...values);
+    const track=one('.rd-track'),rope=one('.rd-scale'),slider=one('#rd-heat');
+    track.style.setProperty('--from',(low-212)*6.25+'%');
+    track.style.setProperty('--to',(high-212)*6.25+'%');
+    one('.rd-low').textContent=fmt(low)+'°';
+    one('.rd-high').textContent=fmt(high)+'°';
+    rope.setAttribute('aria-valuenow',String(w.shift));
+    rope.setAttribute('aria-valuetext','Siltums '+sign(w.shift)+' °C. Virve no '+fmt(low)+' līdz '+fmt(high)+' °C.');
+    slider.value=w.shift;slider.setAttribute('aria-valuetext',sign(w.shift)+' °C');
+    one('output').textContent=sign(w.shift)+' °C';
+    one('[data-rd=minus]').disabled=w.shift===-4;
+    one('[data-rd=plus]').disabled=w.shift===4;
+  }
+  // One condition for page 6 and for continuing, in both entrances.
+  const proven=(p,size)=> (p.knots===3||p.length===size&&p.band===hi-lo)&&
+    p.change===2&&p.enough===2&&size>hi-lo;
+  const fields={knots:'Knots',length:'Span',band:'Band',change:'Change',enough:'Enough',route:'Route',shift:'Heat'};
+  function mountProof(panel,s,g,{pic,names,advance,linked}){
+    const key=linked?'rd':'solo';
+    const base=g.card.start.tins.map(t=>t.before.avg),size=span(base);
+    const min=Math.min(...base),max=Math.max(...base);
+    const p=Object.fromEntries(Object.entries(fields).map(([field,k])=>[field,s[key+k]]));
+    const tried=linked||g.attempts.size>=2;
+    if(!linked){
+      if(!g.resuming)Object.assign(p,g.savedProof||{knots:0,length:-1,band:-1,change:0,enough:0,shift:0});
+      p.route=g.route||2;g.savedProof=p;g.resuming=false;
+    }
+    const field=(id,label)=>'<input class="rd-field" aria-label="'+label+'" id="rd-'+id+'" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="?">';
+    const select=(id,label,items)=>'<select aria-label="'+label+'" id="rd-'+id+'"><option value="0">Izvēlies</option>'+
+      items.map((n,i)=>'<option value="'+(i+1)+'">'+n+'</option>').join('')+'</select>';
+    const {view,one,feedback,rule,shelf}=frame(panel,s,2,'Vai ar siltuma regulatoru vien pietiek?',
+      '<div class="rd-pair rd-guess">'+control('yes','Jā, pietiek')+control('no','Nē, nepietiek')+'</div>'+
+      '<div class="rd-proof"><div class="rd-pair">'+control('rope','Parādīt ar virvi')+control('numbers','Parādīt ar skaitļiem')+'</div>'+
+      '<div class="rd-demo"><div class="rd-prompt">Pieliec abus mezglus pie joslas malām pa vienam. Atlaid vai uz brīdi apstājies.</div>'+
+      scale()+'<div class="rd-pins"><span></span><span></span></div></div>'+
+      '<div class="rd-equations"><b>Cik gara ir virve?</b> <label>'+max+' − '+min+' = '+field('length','Virves garums')+' °C</label>'+
+      '<b>Cik plata ir josla?</b> <label>222 − 218 = '+field('band','Joslas platums')+' °C</label></div>'+
+      '<div class="rd-sentence">Kad mainu siltumu, virves garums '+select('change','Virves garums',['samazinās','nemainās','palielinās'])+
+      ', tāpēc ar regulatoru vien '+select('enough','Ar regulatoru vien',['pietiek','nepietiek'])+'.</div></div>',
+      (linked?link('chart','← Pie Rūda'):control('trials','← Pie izmēģinājumiem'))+
+      control('continue',linked?'Izmēģināt ventilatoru →':'Vēja burvestība →','class="rd-next"'));
+    if(!linked)one('.rd-kicker').textContent='1 / 5 · Pierādi · Karte '+(g.index+1);
     const next=one('[data-rd=continue]');
-    const fans=[...view.querySelectorAll('button[data-speed]')];
-    const canProceed=()=>wind?breadWind.evaluate(w).won:s.rdProof===2&&spread>hi-lo;
+    one('.rd-actions').insertAdjacentHTML('afterend',extra());
+    decimalProof(one('.rd-extra'),s);
+    const shadow=document.createElement('i');shadow.className='rd-shadow';
+    shadow.style.left=(min-212)*6.25+'%';shadow.style.width=size*6.25+'%';
+    one('.rd-track').prepend(shadow);
+    const request=(v,by)=>names.filter((_,i)=>base[i]===v).join(' un ')+' lūdz '+sign(by);
     function paint(){
-      const r=breadWind.evaluate(w),low=Math.min(...r.temps),high=Math.max(...r.temps);
-      shelf(r.temps,{names,pic});
-      one('.rd-goal').textContent='Josla 218–222 °C · Smaida '+r.smiles+' no 5';
-      track.style.setProperty('--from',(low-212)*6.25+'%');
-      track.style.setProperty('--to',(high-212)*6.25+'%');
-      one('.rd-low').textContent=fmt(low)+'°';
-      one('.rd-high').textContent=fmt(high)+'°';
-      rope.setAttribute('aria-valuenow',String(w.shift));
-      rope.setAttribute('aria-valuetext','Siltums '+sign(w.shift)+' °C. Virve no '+fmt(low)+' līdz '+fmt(high)+' °C.');
-      slider.value=w.shift;slider.setAttribute('aria-valuetext',sign(w.shift)+' °C');
-      one('output').textContent=sign(w.shift)+' °C';
-      one('[data-rd=minus]').disabled=w.shift===-4;
-      one('[data-rd=plus]').disabled=w.shift===4;
-      const ok=canProceed(),unlocked=ok&&next.hidden;
-      next.hidden=!ok;
-      if(wind){
-        rule.innerHTML='<span>ΔT = '+spread+' × (1 − '+fmt(w.speed/4)+') = '+fmt(r.spread)+' °C</span>'+
-          '<span>Vējš · '+w.speed*25+' % = '+fmt(w.speed/4)+'</span>';
-        fans.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===w.speed)));
-        feedback(ok,ok?'✓ Pieci smaidi un plāna garoziņa! Visi pieci ir no 218 līdz 222 °C.':
-          r.spread>hi-lo?'Virve ir '+fmt(r.spread)+' °C gara. Josla ir '+(hi-lo)+' °C plata. Pamēģini stiprāku vēju.':
-          r.smiles<5?'Virve ir pietiekami īsa. '+(high>hi?'Samazini siltumu, lai labais gals būtu joslā.':'Palielini siltumu, lai kreisais gals būtu joslā.'):
-          'Visi pieci smaida, bet garoziņa ir bieza. Vai der arī vājāks vējš?');
-        s.rdFan=w.speed;
-      }else{
-        rule.innerHTML='<span>Virve · '+fmt(high)+' − '+fmt(low)+' = '+fmt(r.spread)+' °C</span>'+
-          '<span>Josla · '+hi+' − '+lo+' = '+(hi-lo)+' °C</span>';
-        one('[data-rd=yes]').setAttribute('aria-pressed',String(s.rdProof===1));
-        one('[data-rd=no]').setAttribute('aria-pressed',String(s.rdProof===2));
-        feedback(ok,ok?'✓ Virve ir '+r.spread+' °C gara, bet josla ir tikai '+(hi-lo)+' °C plata. Regulators virvi pārbīda, bet neīsina.':
-          s.rdProof===1?'Pie '+sign(w.shift)+' °C '+(high>hi?'Piparam ir par karstu.':'Pogai ir par vēsu.')+' Vai virve kļūst īsāka?':
-          !w.shift?'Poga · «Vidēji ir 220 °C. Kāpēc es vēl salstu?»':
-          'Poga un Pipars ir virves galos. '+(low<lo?'Pogai pietrūkst '+(lo-low)+' °C. ':'')+(high>hi?'Piparam ir '+(high-hi)+' °C par karstu.':''));
+      const guess=linked&&!s.rdProof,numbers=p.route===2;
+      const list=base.map(t=>t+(numbers?0:p.shift));
+      shelf(list,{names,pic});
+      one('.rd-goal').textContent='Josla 218–222 °C · Ventilators 0 %';
+      one('.rd-guess').hidden=!guess;one('.rd-proof').hidden=guess;
+      one('.rd-demo').hidden=numbers||!p.route;one('.rd-equations').hidden=!numbers;
+      for(const [id,n] of [['rope',1],['numbers',2]])one('[data-rd='+id+']').setAttribute('aria-pressed',String(p.route===n));
+      setScale(one,p,list);
+      const pins=one('.rd-pins').children;
+      [request(min,lo-min),request(max,hi-max)].forEach((label,i)=>{
+        const earned=!!(p.knots&(1<<i));
+        pins[i].classList.toggle('bf-ok',earned);
+        pins[i].textContent=earned?label:(i?'Labais gals pie 222°':'Kreisais gals pie 218°');
+      });
+      const evidence=p.knots===3||p.length===size&&p.band===hi-lo;
+      const yes=proven(p,size);
+      one('.rd-sentence').hidden=guess||!evidence;
+      rule.innerHTML='<span>Virve · '+Math.max(...list)+' − '+Math.min(...list)+' = '+(p.length<0?'▢':p.length)+' °C</span>'+
+        '<span>Josla · 222 − 218 = '+(p.band<0?'▢':p.band)+' °C</span>';
+      const show=next.hidden&&yes;next.hidden=!yes;
+      let message='Florence · «Varbūt! Pierādi.»';
+      if(guess)message='Poga · «Vidēji ir 220 °C. Kāpēc es vēl salstu?» Izsaki minējumu.';
+      else if(yes)message='✓ Pierādīts! Virve ir '+size+' °C gara, bet josla tikai 4 °C plata. Burtnīcas 6. lapa ir vaļā.';
+      else if(evidence){
+        message=p.change&&p.change!==2?(numbers?'Pieskaiti +2 abiem galiem. Kāda ir starpība?':'Salīdzini virvi ar tās ēnu.'):
+          p.enough===1?'Virve ir '+size+' °C, josla 4 °C. Vai tā ietilps?':(numbers?'':min+p.shift===lo?'Labais gals ir par 4 °C virs joslas. ':max+p.shift===hi?'Kreisais gals ir par 4 °C zem joslas. ':'')+'Pabeidz secinājumu. Ko siltums maina?';
+      }else if(numbers){
+        message=p.length>=0&&p.length!==size?'Pārbaudi virves garumu. Atņem vēsāko no karstākā.':
+          p.band>=0&&p.band!==hi-lo?'Pārbaudi joslas platumu.':'Ieraksti abas starpības.';
+      }else if(p.route===1){
+        message=min+p.shift===lo?'Labais gals ir par '+(max+p.shift-hi)+' °C virs joslas.':
+          max+p.shift===hi?'Kreisais gals ir par '+(lo-min-p.shift)+' °C zem joslas.':'Virves ēna rāda, kur tā bija sākumā.';
       }
-      s.rdHeat=w.shift;save(s);
-      // A new button can appear below the phone viewport. Keep the controls focused.
-      if(unlocked&&next.getBoundingClientRect().bottom>innerHeight)
-        next.scrollIntoView({block:'nearest'});
+      for(const [field,k] of Object.entries(fields))s[key+k]=p[field];
+      if(!linked){s.soloIndex=g.index;s.soloTrials=[...g.attempts].reduce((mask,n)=>mask|1<<(n+4),0)}
+      if(yes&&!(s.pages&32))breadSeason.award(s,6,g.index);else save(s);
+      one('.rd-extra').hidden=!(s.pages&32)||!yes;
+      feedback(yes,message);
+      if(show)next.scrollIntoView({block:'nearest'});
     }
-    bindScale(one,w,paint);
-    fans.forEach((b,i)=>b.onclick=()=>{w.speed=i;paint();});
-    if(wind)one('[data-rd=back]').onclick=()=>advance('rope');
-    else{
-      one('[data-rd=yes]').onclick=()=>{s.rdProof=1;paint();};
-      one('[data-rd=no]').onclick=()=>{
-        s.rdProof=2;
-        if(canProceed())breadSeason.award(s,6,g.index);
-        paint();
-      };
+    for(const id of ['length','band','change','enough']){
+      const el=one('#rd-'+id);
+      el.value=p[id]===-1?'':String(p[id]);
+      el.oninput=()=>{p[id]=/^\d{1,2}$/.test(el.value)?Number(el.value):-1;paint()};
     }
-    next.onclick=()=>{
-      if(!canProceed())return;
-      if(wind){s.rdStep=0;save(s);}
-      advance(wind?'steam':'wind');
+    for(const [i,name] of ['yes','no'].entries())one('[data-rd='+name+']').onclick=()=>{
+      s.rdProof=i+1;paint();one('[data-rd=rope]').focus({preventScroll:true});
     };
+    one('[data-rd=numbers]').onclick=()=>{p.route=2;paint();one('#rd-length').focus({preventScroll:true})};
+    one('[data-rd=rope]').onclick=()=>{if(!tried){advance('try');return}p.route=1;paint();one('.rd-scale').focus({preventScroll:true})};
+    if(!linked)one('[data-rd=trials]').onclick=()=>advance('try');
+    bindScale(one,p,paint,()=>{
+      if(p.route!==1||!tried)return;
+      const old=p.knots;
+      if(min+p.shift===lo)p.knots|=1;
+      if(max+p.shift===hi)p.knots|=2;
+      if(p.knots!==old)paint();
+    });
+    next.onclick=()=>{
+      if(!proven(p,size))return;
+      if(linked)g.wind.shift=p.shift;
+      else{s.soloIndex=-1;save(s);g.shift=0}
+      advance('wind');
+    };
+    if(linked)s.rdStep=1;
     paint();
   }
-  return {cardFor,navigate,mountCase,mountFive};
+  // Magnitudes are deliberately strict: 50 alone is not the fraction 0.5.
+  function number(raw){
+    const t=raw.trim().replace(',','.').replace('−','-');
+    return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(t)&&Number.isFinite(+t)?+t:null;
+  }
+  function factor(raw){
+    const t=raw.trim();
+    if(t.endsWith('%')){const n=number(t.slice(0,-1));return n===null?null:n/100}
+    if(!t.includes('/'))return number(t);
+    const parts=t.split('/').map(number);
+    return parts.length===2&&parts[0]!==null&&parts[1]>0?parts[0]/parts[1]:null;
+  }
+  // Draw only the four reachable fan settings using the same sampler as the laboratory.
+  function windGraph(box,w,names,pick){
+    let series=0,shown=false,forecast=null;
+    const one=q=>box.querySelector(q);
+    box.innerHTML='<summary>Piecas līnijas · prognozē virves galus</summary>'+
+      '<p>Izvēlies vēju. Ja vēlies, pirms grafika atklāšanas prognozē abus galus pie pašreizējā siltuma.</p>'+
+      '<div class="rd-predict"><label>Vējš <select>'+[0,1,2,3].map(i=>'<option value="'+i+'">'+i*25+' %</option>').join('')+
+      '</select></label><label>Vēsākais (°C)<input class="rd-field" inputmode="decimal"></label>'+
+      '<label>Karstākais (°C)<input class="rd-field" inputmode="decimal"></label>'+control('plot','Atklāt grafiku')+'</div>'+
+      '<p class="rd-compare" role="status"></p><div class="rd-chart" hidden><b>Temperatūra (°C)</b><div class="rd-graph"></div>'+
+      '<div class="rd-legend">'+names.map((n,j)=>'<button type="button" data-rdline="'+j+'" style="--line:'+breadLab.colors[j]+'">'+n+'</button>').join('')+'</div></div>';
+    const graph=one('.rd-graph'),select=one('select'),reply=one('.rd-compare');
+    const order={temps:w.base,wet:12,dry:12};
+    function draw(){
+      if(!box.open||box.hidden||!shown)return;
+      const p={...breadBatches.initial(),speed:w.speed,shift:w.shift};
+      const temps=breadBatches.evaluate(order,p).temps;
+      const plot=breadLab.graph(order,p,0,series,graph.clientWidth);
+      graph.innerHTML=plot.html;
+      graph.onclick=e=>{
+        const dot=e.target.closest('circle');
+        if(!dot)return;
+        const i=Math.round((Number(dot.getAttribute('cx'))-plot.left)*3/(plot.end-plot.left));
+        series=+dot.dataset.series;pick(i);draw();
+      };
+      box.querySelectorAll('[data-rdline]').forEach((el,j)=>{
+        el.setAttribute('aria-pressed',String(j===series));
+        el.textContent=names[j]+' '+fmt(temps[j])+'°';
+        el.onclick=()=>{series=j;draw()};
+      });
+      const ends=[Math.min(...temps),Math.max(...temps)];
+      const compare=forecast&&forecast.speed===w.speed&&forecast.shift===w.shift;
+      reply.textContent='Vējš '+w.speed*25+' % · siltums '+sign(w.shift)+' °C · gali '+ends.map(fmt).join(' un ')+' °C.'+
+        (compare?(ends.every((v,i)=>v===forecast.ends[i])?' ✓ Abi gali prognozēti pareizi!':' Tava prognoze bija '+forecast.ends.map(fmt).join(' un ')+' °C.'):'');
+    }
+    function hide(){shown=false;one('.rd-chart').hidden=true;reply.textContent='';}
+    select.onchange=hide;
+    one('[data-rd=plot]').onclick=()=>{
+      const ends=[...box.querySelectorAll('input')].map(el=>el.value.trim());
+      const speed=Number(select.value);
+      if(ends.some(Boolean)&&ends.some(v=>number(v)===null)){reply.textContent='Ievadi abus galus vai atstāj abas rūtiņas tukšas.';return;}
+      forecast=ends.some(Boolean)?{ends:ends.map(number),speed,shift:w.shift}:null;
+      shown=true;one('.rd-chart').hidden=false;
+      pick(speed);draw();
+      reply.scrollIntoView({block:'nearest'});
+    };
+    box.ontoggle=draw;
+    return covered=>{
+      box.hidden=covered;
+      if(covered)hide();
+      else if(shown){select.value=String(w.speed);draw();}
+    };
+  }
+  function mountFive(panel,s,g,ui){
+    if(g.step==='rope')return mountProof(panel,s,g,ui);
+    const {pic,names,advance}=ui,w=g.wind,size=span(w.base);
+    s.rdStep=2;w.speed=s.rdFan;
+    const {view,one,feedback,rule,shelf}=frame(panel,s,3,'Kāds ir vājākais vējš, lai visi pieci smaidītu?',
+      '<div class="rd-pair">'+control('try','Izmēģināt')+control('plan','Vispirms aprēķināt')+'</div>'+
+      '<div class="rd-prompt">ΔT ir virves garums. Florence lūdz piecus smaidus un plānu garoziņu.</div>'+
+      '<div class="rd-speeds" role="group" aria-label="Ventilatora stiprums">'+[0,1,2,3].map(i=>control('fan',i*25+' %','data-speed="'+i+'"')).join('')+'</div>'+
+      '<div class="rd-towel"><strong>Ventilators zem dvieļa</strong><div>'+size+' × (1 − <input class="rd-field" aria-label="Vēja daļa" id="rd-factor" maxlength="16" placeholder="v">) = '+
+      '<input class="rd-field" inputmode="decimal" aria-label="Jaunais virves garums" id="rd-gap" maxlength="8" placeholder="?"> °C</div>'+
+      control('check','Pārbaudīt aprēķinu')+'</div><div class="rd-live">'+scale()+'</div>',
+      control('back','← Pie virves')+link('next','Nākamā lieta')+control('continue','Nākamais stāsts: Tvaika pūķis','class="rd-next"'));
+    const fans=[...view.querySelectorAll('button[data-speed]')],next=one('[data-rd=continue]');
+    one('.rd-actions').insertAdjacentHTML('beforebegin','<div class="rd-finish" hidden></div>');
+    one('.rd-actions').insertAdjacentHTML('afterend','<details class="rd-lines"></details>');
+    const plot=windGraph(one('.rd-lines'),w,names,i=>{
+      s.rdPlan=false;
+      if(i===2)s.rdTested=true;
+      w.speed=i;paint();
+    });
+    function paint(error=''){
+      const covered=s.rdPlan&&s.rdChecked!==s.rdChoice;
+      const r=breadWind.evaluate(w),ok=!covered&&r.won;
+      const chosen=s.rdPlan?s.rdChoice:w.speed;
+      shelf(covered?w.base.map(t=>t+w.shift):r.temps,{names,pic});
+      one('.rd-goal').textContent=covered?'Pirms vēja · siltums '+sign(w.shift)+' °C':'Josla 218–222 °C · Smaida '+r.smiles+' no 5';
+      one('.rd-towel').hidden=!covered;one('.rd-live').hidden=covered;
+      if(!covered)setScale(one,w,r.temps);
+      rule.textContent='ΔT = '+size+' × (1 − '+(covered?'▢':fmt(w.speed/4))+') = '+(covered?'▢':fmt(r.spread))+' °C';
+      fans.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chosen)));
+      one('[data-rd=try]').setAttribute('aria-pressed',String(!s.rdPlan));
+      one('[data-rd=plan]').setAttribute('aria-pressed',String(s.rdPlan));
+      next.hidden=!ok;one('[data-case=rd-next]').hidden=!ok;
+      const finish=one('.rd-finish');finish.hidden=!ok;
+      one('.rd-cord').classList.toggle('rd-crown',ok&&s.rdGilt);
+      if(ok)finish.innerHTML=(s.rdGilt?'<strong class="rd-badge">★ Aprēķināts pirms vēja</strong> ':'')+
+        '✓ Pieci smaidi un plāna garoziņa!<br>Burtnīca · 6. lapa · Regulators pārbīda virvi, vējš to saīsina.';
+      let msg;
+      if(covered)msg=error||'Izvēlies vēju un aprēķini jauno virves garumu.';
+      else if(s.rdPlan)msg=[
+        'Aprēķins pareizs. Bez vēja virve paliek 8 °C gara.',
+        'Aprēķins pareizs. 6 °C virve joslā vēl neietilpst.',
+        ok?'Aprēķins pareizs, un pasūtījums izpildīts!':'Aprēķins pareizs. Virve ir pietiekami īsa, tagad pārbīdi to joslā.',
+        w.shift?'Aprēķins pareizs, bet garoziņa ir bieza.':'Aprēķins pareizs, un visi pieci smaida. Bet garoziņa ir bieza, un Florence lūdza plānu.'
+      ][w.speed];
+      else msg=ok?'Pasūtījums izpildīts!':!r.crustOK?'Garoziņa ir bieza. Vai der arī vājāks vējš?':
+        r.spread>hi-lo?'Virve ir '+fmt(r.spread)+' °C gara. Pamēģini stiprāku vēju.':
+        w.shift>0?'Samazini siltumu, lai labais gals būtu joslā.':'Palielini siltumu, lai kreisais gals būtu joslā.';
+      feedback(ok||s.rdPlan&&!covered,msg);
+      plot(covered);
+      s.rdHeat=w.shift;s.rdFan=w.speed;save(s);
+      if(ok&&view.contains(document.activeElement))next.scrollIntoView({block:'nearest'});
+    }
+    function cover(i){
+      s.rdChoice=i;s.rdChecked=-1;one('#rd-factor').value=one('#rd-gap').value='';paint();
+    }
+    bindScale(one,w,()=>paint());
+    one('[data-rd=plan]').onclick=()=>{s.rdPlan=true;cover(w.speed)};
+    one('[data-rd=try]').onclick=()=>{s.rdPlan=false;paint()};
+    fans.forEach((b,i)=>b.onclick=()=>{
+      if(s.rdPlan)return cover(i);
+      if(i===2)s.rdTested=true;
+      w.speed=i;paint();
+    });
+    const check=()=>{
+      const i=s.rdChoice;
+      if(factor(one('#rd-factor').value)!==i/4)return paint('Pārvērt izvēlētos procentus daļā no viena veselā.');
+      if(number(one('#rd-gap').value)!==size*(1-i/4))return paint('Vispirms atņem vēja daļu no 1, tad reizini ar sākuma garumu.');
+      if(i===2&&!s.rdTested)s.rdGilt=true;
+      w.speed=i;s.rdChecked=i;paint();fans[i].focus({preventScroll:true});
+    };
+    one('[data-rd=check]').onclick=check;
+    one('.rd-towel').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input'))check()};
+    one('[data-rd=back]').onclick=()=>advance('rope');
+    next.onclick=()=>{if(next.hidden||!breadWind.evaluate(w).won)return;s.rdStep=0;save(s);advance('steam')};
+    paint();
+  }
+  return {receipt,cardFor,navigate,mountCase,mountFive,jump,proven,number,factor};
 })();
 // Spēle dzīvo tikai šīs lapas atmiņā. Darbnīcas lauki paliek savā DOM vietā.
 const breadGame = (() => {
@@ -25016,6 +25682,7 @@ const breadGame = (() => {
     const options=old?.options || {numbers:true,color:true,steps:false,plot:true,band:true,animate:true,
       mainGrid:true,mainFine:false,ownGrid:true,ownFine:false,exampleGrid:true,exampleFine:false};
     return {
+      helped:new Set(),known:retry&&level>1?new Set([...old.known,...(old.tiles||old.turn).rows.filter(r=>r.auto||r.done).map(r=>r.label)]):new Set(),
       level,round,history,map,options,result:map && breadMath.compare(map,level),
       guided:level===2 && (old?.guided??true),tiles:level===2?breadTiles.fresh(old):null,
       moods:level===3?breadMoods.fresh(old?.moods,!!old && !retry):null,
@@ -25223,6 +25890,7 @@ const breadGame = (() => {
     cancelTileDrag();
     cursor=drag=null;
     const selector=focus || focusKey(document.activeElement);
+    if(s && (s.guided||turnGuided()) && [...s.open].some(isHint))breadTiles.remember(s);
     host.innerHTML=s?levelView():catalogue();
     // Only requesting a hint counts as help in the new rounds.
     if(tasting())stopExperiment=breadMoods.mount(host,s,()=>{if(!shown(s))s.assisted=true;});
@@ -25390,12 +26058,14 @@ const breadGame = (() => {
     if (key==='plot') s.tab=s.options.plot?'plot':'tray';
     render();
   });
+  const isHint=key=>['hint','symbols','formula','example','math'].includes(key);
   host.addEventListener('toggle',event=>{
     const el=event.target, key=el.dataset.detail;
     if (!s || !key || !el.isConnected) return;
     if (el.open) {
       s.open.add(key);
-      if (['hint','symbols','formula','example','math'].includes(key) && !shown(s)) {
+      if(isHint(key)&&(s.guided||turnGuided()))breadTiles.remember(s);
+      if (isHint(key) && !shown(s)) {
         s.assisted=true;
         const label=host.querySelector('#bread-status');
         label.textContent=label.textContent.replace('Iesākts','Izmantots mājiens');
@@ -25465,6 +26135,7 @@ const breadGame = (() => {
     division:()=>{
       const t=turnGuided()?breadTurn.active(s):s.tiles;
       t.showDivision=!t.showDivision;
+      if(t.showDivision)breadTiles.remember(s);
       if(t.showDivision && !shown(s))s.assisted=true;
       render('[data-action="division"]');
       if(t.showDivision)host.querySelector('#bread-mental').scrollIntoView({block:'nearest'});
@@ -25625,7 +26296,7 @@ const breadGame = (() => {
     if(location.search==='?skats=rudis'&&!preview.moods.mystery.num){
       const journal=preview.moods.mystery;
       if(journal.rdStep&&journal.stage==='won')breadRudis.navigate(preview.moods,'rd-transfer');
-      else breadRudis.navigate(preview.moods,'rd-chart');
+      else if(!journal.rdNormal||journal.rdChart)breadRudis.navigate(preview.moods,'rd-chart');
     }
     if(showTray)preview.moods.mode=2;
     if(showTrio)preview.moods.mode=3;
@@ -25654,6 +26325,13 @@ const breadGame = (() => {
         const scroll=action.getBoundingClientRect().bottom-innerHeight+10;
         window.scrollBy(0,scroll>nav.getBoundingClientRect().top?base.getBoundingClientRect().top-6:scroll);
       }
+    }
+    // On small local previews keep the first tray and its heat dial together.
+    const dial=host.querySelector('#rausu-lieta[data-stage="hunt"] .slider');
+    if(dial&&host.querySelector('[data-case=ledger]')){
+      const top=host.querySelector('.b-mood-tabs').getBoundingClientRect().top;
+      const delta=dial.getBoundingClientRect().bottom-innerHeight+10;
+      if(delta>0)window.scrollBy(0,Math.min(delta,Math.max(0,top-4)));
     }
     if(!showTray)return;
     // On short screens keep the time selector and the drop targets in view together.
