@@ -4,6 +4,7 @@
 // from index.html to src/workshop.html.in before checking the build.
 const fs = require('node:fs');
 const path = require('node:path');
+const checkWorkshopScript = require('./check_workshop_script.cjs');
 
 const root = path.join(__dirname, '..');
 const template = fs.readFileSync(path.join(root, 'src', 'workshop.html.in'), 'utf8');
@@ -138,6 +139,7 @@ for (const [file, marker, section] of [
   const source = section ?? fs.readFileSync(path.join(root, 'src', file), 'utf8');
   assembled = parts.join(source.replace(/\r\n/g, '\n'));
 }
+checkWorkshopScript(assembled);
 const html = Buffer.from(assembled, 'utf8');
 
 const args = process.argv.slice(2);
