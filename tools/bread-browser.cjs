@@ -50,16 +50,16 @@ const failures=[];
     await action('table');assert.equal((await board()).length,3);await action('undo');assert.deepEqual(await board(),first);
     for(const i of [2,3]){await piece(i);await action('table')}
     for (const i of [2,3,4]){await piece(i);await action('turn');await place(2*(i-2),2)}
-    assert.match(await status(),/patstāvīgi.*1\/2/);
+    assert.match(await status(),/patstāvīgi.*Atrasts 1 no 2/);
     assert.equal(await count('[data-detail=solution] svg'),1);
     assert.doesNotMatch(await l('[data-detail=solution]').textContent(),/2 \+ 2 \+ 2/);
-    await start(2);assert.match(await p.innerText('#bread-warning'),/abi/);await click('#bread-cancel');
+    await start(2);await p.waitForSelector('#klaips-lab');assert.ok(await p.isHidden('#bread-accept'));await p.goBack();await p.waitForSelector('[data-action=bonus]');
     await action('bonus');assert.deepEqual(await board(),first);
     for(const i of [0,1,2,3]){await piece(i);await action('table')}
     for (const i of [0,1,2]){await piece(i);await action('turn');await place(2*i,0)}
     for (const i of [3,4]){await piece(i);await place(3*(i-3),3)}
-    assert.match(await status(),/2\/2/);assert.equal(await count('[data-detail=solution] svg'),2);
-    await action('new');assert.match(await status(),/2\/2/);assert.notDeepEqual(await board(),first);
+    assert.match(await status(),/Abi izkārtojumi atrasti!/);assert.equal(await count('[data-detail=solution] svg'),2);
+    await action('new');assert.match(await status(),/Abi izkārtojumi atrasti!/);assert.notDeepEqual(await board(),first);
     const next=await board();await action('retry');assert.deepEqual(await board(),next);
   });
   await run('Keyboard only from the workshop to a complete packing solution',0,async({p,key,status})=>{
@@ -252,10 +252,10 @@ const failures=[];
     await p.tap('[data-piece="2"]');await p.fill('#bread-mean','219');
     await p.tap('[data-tab=plot]');assert.ok(await p.isVisible('[data-dot=A2p]'));
     await p.tap('#exercise-theme');await p.tap('[data-tab=tray]');assert.equal(await p.inputValue('#bread-mean'),'219');
-    await action('games');assert.equal(await p.evaluate(()=>document.activeElement.dataset.start),'3');
+    await action('games');await p.waitForSelector('[data-start="3"]');assert.equal(await p.evaluate(()=>document.activeElement.dataset.start),'3');
     await action('back');await p.waitForSelector('#open-games');assert.equal(await p.evaluate(()=>document.activeElement.id),'open-games');
     await p.tap('#open-games');await p.tap('[data-start="3"]');assert.equal(await p.inputValue('#bread-mean'),'219');
-    await p.reload();await p.waitForSelector('#bread-game:not([hidden])');await p.tap('[data-start="3"]');await p.tap('[data-mood="2"]');
+    await p.reload();await p.waitForSelector('[data-mood="2"][aria-pressed=true]');
     assert.equal(await p.inputValue('#bread-mean'),'219'); // P4 restores the worksheet and the selected tin.
   },{viewport:{width:375,height:812},hasTouch:true,reducedMotion:'reduce'});
   await run('Help history after winning, frozen oven, animation & comparison protections',3,async({p,l,panel,action,click,choice,status,count})=>{
@@ -275,7 +275,7 @@ const failures=[];
     for(const i of [2,3]){await piece(i);await action('table')}
     for(const i of [2,3,4]){await piece(i);await action('turn');await place(2*(i-2),2)}
     assert.match(await status(),/ar mājienu/);
-    await reveal();assert.match(await status(),/ar mājienu.*1\/2/);
+    await reveal();assert.match(await status(),/ar mājienu.*Atrasts 1 no 2/);
     assert.equal(await count('[data-detail=solution] svg'),2);
     await action('new');assert.equal(await count('[data-detail=solution]'),0);
   });
@@ -292,7 +292,7 @@ const failures=[];
     await click('#open-games');await start(3);await click('[data-mood="2"]');await action('turnView');await click('#exercise-menu');
     await p.selectOption('#motion','off');await click('[data-half="1"]');
     assert.equal(await p.evaluate(()=>document.querySelector('.b-pans').getAnimations().length),0);
-    await action('back');await p.waitForSelector('#open-games');assert.equal(await p.getAttribute('#exercise-menu','aria-expanded'),'false');
+    await action('games');await action('back');await p.waitForSelector('#open-games');assert.equal(await p.getAttribute('#exercise-menu','aria-expanded'),'false');
     p.once('dialog',d=>d.accept());await p.evaluate(()=>clearLearningData());
     await click('#open-games');assert.equal(await p.innerText('[data-start="3"]'),'Sākt');
   });

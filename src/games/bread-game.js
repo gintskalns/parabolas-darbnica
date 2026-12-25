@@ -23,7 +23,7 @@ const breadGame = (() => {
       moods:level===3?breadMoods.fresh(old?.moods,!!old && !retry):null,
       turn:level===3?breadTurn.fresh(old?.turn,old?.round):null,
       ...breadMath.board(round),index:level===1?4:0,
-      found:old?.found || new Set(),series:'A',active:'A',half:0,tab:'tray',example:0,
+      first:old?.first,found:old?.found || new Set(),series:'A',active:'A',half:0,tab:'tray',example:0,
       pred:{A:Array(5).fill(''),B:Array(5).fill('')},notes:'',answer:{A:'',B:'',best:'',plan:''},
       open:new Set(),bounds:{},checked:{},message:'',invalid:'',attempts:retry?old.attempts:0,
       assisted:retry && old.assisted,seen:retry && old.seen,solved:false,revealed:false,
@@ -35,7 +35,7 @@ const breadGame = (() => {
   }
   function progress(g) {
     if (!g) return 'Vēl nav sākts';
-    return status(g)+' · '+(g.level===1?g.found.size+'/2 izkārtojumi':'Uzvaras '+g.wins);
+    return status(g)+' · '+(g.level===1?g.found.size===2?'Abi izkārtojumi atrasti!':g.found.size?'Atrasts 1 no 2 izkārtojumiem':'Atrodi pirmo izkārtojumu':'Uzvaras '+g.wins);
   }
   function action(name,label,attr='') {
     return button(label,`data-action="${name}" ${attr}`);
@@ -71,22 +71,29 @@ const breadGame = (() => {
   }
   function packing() {
     const n=s.pieces.filter(p=>p.x>=0).length, selected=s.pieces[s.index];
+    const complete=n===5, again=s.found.size===1&&!complete;
     const table=s.pieces.map((p,i)=>p.x<0?button(`<svg viewBox="0 0 ${p.v?'200 300':'300 200'}" aria-hidden="true">${loaf({...p,x:0},i,i===s.index,s.options.numbers)}</svg>`,
-      `data-piece="${i}" aria-label="Forma ${i+1} uz galda, ${p.v?'vertikāli':'horizontāli'}"`,i===s.index):'').join('');
-    return `<div class="b-pair b-pack">
-      <section><div class="b-row b-between"><strong>Uz plāts ${n} no 5</strong><span>Brīvas rūtiņas · ${30-n*6}</span></div>
-        ${tray(s)}<p class="b-sub">Plāts 48 × 40 cm · rūtiņa 8 × 8 cm</p></section>
-      <section>
-        <div class="lesson-prompt"><strong>Tavs uzdevums · 1. līmenis</strong>Saliec visas piecas formas uz plāts. Vari tās pārvietot, nolikt uz galda un pagriezt par 90°.</div>
-        <div id="bread-table"><strong>Uz galda</strong><div class="b-row">${table || 'Visas formas ir uz plāts.'}</div></div>
+      `data-piece="${i}" class="${p.v?'upright':'flat'}" aria-label="Forma ${i+1} uz galda, ${p.v?'vertikāli':'horizontāli'}"`,i===s.index):'').join('');
+    const prompt=complete?'<strong>Visi pieci klaipi ietilpst!</strong> 30 rūtiņas ÷ 6 = 5 formas':
+      again?'Saliec piecus klaipus citādi nekā pirmajā reizē.':'Saliec visas piecas formas uz plāts.';
+    const next=button('Tālāk · Vienmērība','data-start="2"');
+    return `<div class="b-pack" data-count="${n}">
+      <div class="pack-goal">${prompt}${again?'<div class="pack-first" aria-label="Pirmais izkārtojums">'+tray(s,s.first,false)+'</div>':''}</div>
+      <div class="pack-board">${tray(s)}</div>
+      <div class="pack-tools">
+        <p id="bread-feedback" role="status" class="${s.invalid?'b-error':'b-good'}">${s.invalid||s.same?s.message:''}</p>
+        ${complete&&!s.same?`<div class="pack-next">${next}${s.found.size<2?action('bonus','Atrodi otru izkārtojumu')+'<small>2. līmenī redzēsi abus</small>':''}</div>`:
+        `<div class="pack-shelf"><div id="bread-table"><strong>Uz galda</strong><div class="b-row">${table||'Visas formas ir uz plāts.'}</div></div>
+        <div class="pack-buttons">${action('turn','↻ Pagriezt')}${action('undo','↶ Atsaukt',s.undo.length?'':'disabled')}${action('table','Uz galda',selected.x<0?'disabled':'')}</div></div>
+        ${s.same||s.revealed?next:''}`}
+      </div>
+      <div class="pack-notes">
+        <p><strong>Uz plāts ${n} no 5</strong> · Brīvas rūtiņas · ${30-n*6}</p>
         <p><strong>Forma ${s.index+1}</strong> · ${selected.v?'2 × 3':'3 × 2'} rūtiņas · ${selected.x<0?'uz galda':pos(selected)}</p>
-        <div class="b-row">${action('turn','↻ Pagriezt')}${action('table','Uz galda',selected.x<0?'disabled':'')}${action('undo','↶ Atsaukt',s.undo.length?'':'disabled')}</div>
-        ${feedback()}
         <p>Velc formu vai izvēlies to un pieskaries kreisajai augšējai rūtiņai.</p>
-        <p class="b-sub">Forma ir 20 × 12 cm. Apkārt tai ir 2 cm brīva josla. Joslu malas drīkst saskarties.</p>
+        <p class="b-sub">Plāts 48 × 40 cm · rūtiņa 8 × 8 cm. Forma ir 20 × 12 cm. Apkārt tai ir 2 cm brīva josla. Joslu malas drīkst saskarties.</p>
         ${panel(s,'keys','Kā spēlēt ar tastatūru?', '<p>Ar Tab atrodi formu. Ar Enter izvēlies. Bultas maina vietas kontūru, Enter novieto un Esc atceļ. R pagriež, Delete noliek uz galda.</p>')}
-        ${s.solved?`<p>30 rūtiņas / 6 = 5 formas. Sestajai vietas nepietiek.</p>${s.found.size<2?action('bonus','Atrodi vēl vienu izkārtojumu'):''}`:''}
-      </section></div>`;
+      </div></div>`;
   }
   function numberInput(key) {
     const id=key==='A'?'bread-da':'bread-db';
@@ -324,8 +331,8 @@ const breadGame = (() => {
     const statusLine=trio?'Trīs mēģinājumi. Vai izcepsi 100 punktu vērtus rausīšus?':experiment?(s.moods.mode===1?'Pieci izaicinājumi vienā ceptuvē':s.moods.thermometer?'Rausīšu termometrs':'Florences detektīvu sezona'):
       s.level===3?status(s)+' · Uzvaras '+s.wins:
       progress(s)+' · '+round+(s.guided?(s.attempts?' · Gala izvēles mēģinājumi '+s.attempts:''):s.level>1?' · mēģinājumi '+s.attempts:'');
-    return `<nav class="b-row b-between">${action('games','← Atpakaļ uz spēlēm')}${action('back','Atpakaļ uz darbnīcu')}</nav>
-      <section class="card b-card${s.guided?' b-assisted':experiment?' b-tasting':turnGuided()?' b-assisted turn-card':''}">
+    return `<nav class="b-row b-between">${navigation()}</nav>
+      <section class="card b-card${s.level===1?' pack-card':''}${s.guided?' b-assisted':experiment?' b-tasting':turnGuided()?' b-assisted turn-card':''}">
         <div class="b-hero"><div><div class="exercise-kicker">Piektais klaips / ${s.level}. līmenis</div>
           <h1 id="bread-title" tabindex="-1">${levels[s.level]}</h1>
           <small id="bread-status">${statusLine}</small></div>${art()}</div>
@@ -337,7 +344,7 @@ const breadGame = (() => {
         <div class="${s.level===2?'b-modes':'b-row b-end'}">
           ${s.level===2?action('switchView',s.guided?'Plāts un grafiks':'Spēlēt ar rūtiņām'):''}
           ${s.level===3?'<details data-detail="more"><summary>Vairāk</summary><div class="b-row">'+action('retry','Mēģināt vēlreiz')+action('new','Cita krāsns')+'</div></details>':`<div class="b-row">${action('retry','Mēģināt vēlreiz')}${action('new','Jauna kārta')}
-          ${shown(s) && s.level<3?button('Tālāk · '+levels[s.level+1],`data-start="${s.level+1}"`):''}</div>`}
+          </div>`}
         </div>
         ${options()}${help(s)}
         <p class="b-sub">Plāts izmēri un temperatūras ir mācību piemērs. Sešu mērījumu vidējais ir vienkāršots rādītājs. Ar to vien nevar noteikt maizes gatavību vai garozas krāsu.</p>`}
@@ -362,6 +369,10 @@ const breadGame = (() => {
     host.innerHTML=s?levelView():catalogue();
     // Only requesting a hint counts as help in the new rounds.
     if(tasting())stopExperiment=breadMoods.mount(host,s,()=>{});
+    if(s?.level===2&&shown(s)){
+      const result=host.querySelector('#bread-feedback')||host.querySelector('.b-modes');
+      result.insertAdjacentHTML(result.id?'afterend':'beforebegin',button('Tālāk · Lēmums','data-start="3"'));
+    }
     markTabs();
     live.textContent=!s?'Spēles':tasting()?breadMoods.message(s):turnGuided()?breadTurn.message(s):s.guided?breadTiles.message(s):s.message || (s.level===1?'Izvēlēta forma '+(s.index+1):
       host.querySelector('#bread-selection').textContent+'. '+s.result[s.series].forms[s.index].halves[s.half].values.join(', ')+' °C');
@@ -410,7 +421,7 @@ const breadGame = (() => {
     displayMenu(previous.open);
     entry.focus({preventScroll:true});
     window.scrollTo(0,previous.y);
-    previous=null;
+    previous=null;current=null;
     s=null;
   }
   const progressKeys=[ovenKey,'bread.detective.session.v1','klaips.five.steps.v1','mathlab.klaips.tris.v1'];
@@ -418,6 +429,7 @@ const breadGame = (() => {
     if (dialog.open) dialog.close();
     leave();
     try{for(const key of progressKeys)sessionStorage.removeItem(key)}catch{}
+    offsets.clear();casePages.clear();prompts.clear();
     stages.length=0;
     pending=drag=cursor=null;
     lastLevel=1;
@@ -425,25 +437,170 @@ const breadGame = (() => {
   function hasProgress(){
     try{return progressKeys.some(key=>sessionStorage.getItem(key)!==null)}catch{return false}
   }
+  // Store the route only. Answers, scores and drafts belong to the game, not to the URL.
+  const routes={
+    home:'Sākums',pack:'Ietilpība',tiles:'Vienmērība',plot:'Plāts un grafiks',
+    cases:'Kur palika piektais?',archive:'Lietu arhīvs',thermometer:'Termometrs',
+    rudis:'Rūda grafiks',five:'Pieci reizē',linked:'Palīdzi Pogai',
+    tray:'Plāts un grafiks',answers:'Grafiks un atbildes',oven:'Trīs cepieni',
+    lab:'Grafiki',formulas:'Formulas'
+  };
+  const views3=['cases','five','tray','oven'];
+  const offsets=new Map(),prompts=new Map(),casePages=new Map();
+  let current=null,serial=0,restoring=false,paused=false;
+  const gameEntry=()=>location.hash==='#speles'?history.state?.bread:null;
+  function view(){
+    if(!s)return 'home';
+    if(s.level===1)return 'pack';
+    if(s.level===2)return s.guided?'tiles':'plot';
+    const m=s.moods;
+    if(m.mode===3&&host.querySelector('.bt[data-view="lab"]'))
+      return host.querySelector('.bt .bp:not([hidden])')?'formulas':'lab';
+    if(m.mode===2&&!s.turn.enabled)return 'answers';
+    if(m.mode===1&&m.rudisFive)return 'linked';
+    if(m.mode===0){
+      if(m.thermometer)return 'thermometer';
+      if(m.mystery.stage==='archive')return 'archive';
+      if(!m.mystery.num&&m.mystery.rdChart)return 'rudis';
+    }
+    return views3[m.mode];
+  }
+  function navigation(){
+    const prev=current?.prev;
+    return prev&&prev!=='home'?
+      action('previous','← '+routes[prev])+action('games','⌂ Sākums'):
+      action('games','← Sākums');
+  }
+  function record(id,replace=false,modal=false){
+    const from=current;
+    current={id,prev:from?.id,depth:from?from.depth+1:0,key:Date.now()+'-'+(++serial),modal};
+    const data={...history.state,bread:current};
+    if(replace)history.replaceState(data,'');
+    else history.pushState(data,'');
+    history.scrollRestoration='manual';
+    offsets.set(current.key,scrollY);
+    if(modal===true)prompts.set(current.key,{fn:pending,underneath});
+    if(s&&!modal)host.querySelector('nav').innerHTML=navigation();
+  }
+  function remember(){
+    if(current&&!restoring)offsets.set(current.key,scrollY);
+  }
+  window.addEventListener('scroll',remember,{passive:true});
+  // Remember the outgoing position before a nested game replaces its controls.
+  host.addEventListener('click',event=>{
+    if(!current)return;
+    remember();
+    const b=event.target.closest('button');
+    if(!b)return;
+    const d=b.dataset;
+    if(current.id==='cases'&&d.case==='next'&&s?.moods)
+      casePages.set(current.key,breadSeason.ticket(s.moods.mystery));
+    if(current.id==='linked'&&s?.moods)s.moods.lastLinked=s.moods.rudisFive;
+    if(current.modal==='reset'&&d.bt!=='confirm'&&d.bt!=='cancel'){
+      event.preventDefault();event.stopImmediatePropagation();history.back();return;
+    }
+    if(d.bl==='back'||d.bp==='back'||d.case==='back'||
+        (d.case==='rd-classic'&&current.prev==='cases')||
+        (d.case==='rd-chart'&&current.prev==='rudis')||
+        (d.action==='turnView'&&current.id==='answers'&&current.prev==='tray')){
+      event.stopImmediatePropagation();event.preventDefault();history.back();
+    }
+  },true);
   function openGames(){
     if(previous)return;
-    previous={open:menu.getAttribute('aria-expanded')==='true',y:scrollY};
+    previous={open:menu.getAttribute('aria-expanded')==='true',y:history.state?.gamesY??scrollY};
     workshop.classList.add('bread-mode');
     displayMenu(false);
     host.hidden=false;
-    render('#bread-title',true);
+    current=gameEntry()||null;
+    if(location.hash==='#speles'&&!current)record('home',true);
+    if(current&&current.id!=='home'){
+      if(['pack','tiles','plot'].includes(current.id)&&!stages[current.id==='pack'?1:2]){
+        // These drafts deliberately expire on reload. Reuse the original home entry.
+        render('#bread-title',true);
+        history.go(-current.depth);
+      }else restore(current);
+    }else render('#bread-title',true);
   }
   entry.addEventListener('click',()=>{
-    history.pushState({gamesFrom:location.href},'','#speles');
+    history.pushState({gamesFrom:location.href,gamesY:scrollY},'','#speles');
     openGames();
   });
   function returnToWorkshop(){
     if(location.hash==='#speles'){
-      if(history.state?.gamesFrom){history.back();return}
+      if(history.state?.gamesFrom){history.go(-1-(current?.depth||0));return}
       history.replaceState(null,'',location.pathname+location.search);
+      history.scrollRestoration='auto';
     }
     leave();
   }
+  function home(){
+    if(current?.depth){history.go(-current.depth);return}
+    s=null;render('[data-start="'+lastLevel+'"]',true);
+    pauseNotice();
+  }
+  function pauseNotice(){
+    if(paused)host.querySelector('#bread-title').insertAdjacentHTML('afterend','<p role="status">Vieta saglabāsies, kamēr šī cilne ir atvērta.</p>');
+    paused=false;
+  }
+  function restore(target){
+    restoring=true;
+    const old=current;
+    current=target;
+    if(dialog.open){dialog.close();pending=null;}
+    const id=target.id;
+    if(old?.modal==='reset'){
+      const box=host.querySelector('.bt-confirm');
+      if(box)box.hidden=true;
+    }
+    if(target.modal==='reset'&&host.querySelector('.bt-confirm')){
+      host.querySelector('.bt-confirm').hidden=false;
+    }else if(target.modal&&prompts.has(target.key)){
+      ({fn:pending,underneath}=prompts.get(target.key));
+      dialog.showModal();
+    }else if(!old?.modal||old.id!==id){
+      if(id==='home'){
+        s=null;render('[data-start="'+lastLevel+'"]',true);
+        pauseNotice();
+      }else{
+        lastLevel=id==='pack'?1:['tiles','plot'].includes(id)?2:3;
+        s=stages[lastLevel]??=(lastLevel===3?resumeTray():fresh(lastLevel));
+        if(lastLevel===2)s.guided=id==='tiles';
+        if(lastLevel===3){
+          const m=s.moods;
+          m.mode=['oven','lab','formulas'].includes(id)?3:['tray','answers'].includes(id)?2:['five','linked'].includes(id)?1:0;
+          m.thermometer=id==='thermometer';
+          if(m.mode===2)s.turn.enabled=id==='tray';
+          if(id==='linked')m.rudisFive=m.rudisFive||m.lastLinked;
+          if(id==='five')m.rudisFive=null;
+          if(m.mode===0){
+            // Restore only the investigation. Never rewind medals or earned stars.
+            if(id==='archive'){
+              if(old?.id==='cases')casePages.set(old.key,breadSeason.ticket(m.mystery));
+              m.mystery.stage='archive';
+            }
+            else if(m.mystery.stage==='archive'){
+              const snapshot=casePages.get(target.key);
+              if(snapshot)Object.assign(m.mystery,snapshot);
+              else m.mystery.stage='won';
+            }
+            if(!m.mystery.num&&!m.thermometer)m.mystery.rdChart=id==='rudis';
+          }
+        }
+        render('#bread-title');
+        if(id==='lab'||id==='formulas')s.moods.openLab(id==='formulas');
+      }
+    }
+    const y=offsets.get(target.key)??0;
+    window.scrollTo(0,y);
+    restoring=false;
+    requestAnimationFrame(()=>{if(current===target)window.scrollTo(0,y)});
+  }
+  window.addEventListener('popstate',()=>{
+    if(location.hash!=='#speles')return;
+    if(!previous)openGames();
+    else if(gameEntry())restore(gameEntry());
+  });
   menu.addEventListener('click',event=>{
     if (!previous) return;
     event.stopImmediatePropagation();
@@ -459,10 +616,11 @@ const breadGame = (() => {
     dialog.querySelector('h2').textContent=question;
     dialog.querySelector('p').textContent=text;
     dialog.querySelector('#bread-accept').textContent=label;
+    if(current){underneath=current;record(current.id,false,true)}
     dialog.showModal();
     dialog.querySelector('#bread-cancel').focus();
   }
-  dialog.addEventListener('cancel',()=>{pending=null;});
+
   // Tab arī pēdējā pogā paliek šajā dialogā, nevis pāriet uz pārlūka adreses joslu.
   dialog.addEventListener('keydown',event=>{
     if (event.key!=='Tab') return;
@@ -470,13 +628,22 @@ const breadGame = (() => {
     const cancel=dialog.querySelector('#bread-cancel'), accept=dialog.querySelector('#bread-accept');
     (document.activeElement===cancel?accept:cancel).focus();
   });
-  dialog.querySelector('#bread-cancel').onclick=()=>dialog.close();
-  dialog.querySelector('#bread-accept').onclick=()=>{
+  // Dialog entries let a system Back dismiss only the confirmation.
+  let underneath;
+  function dismiss(accept=false){
     const fn=pending;
-    pending=null;
-    dialog.close();
-    if (fn) fn();
-  };
+    pending=null;dialog.close();
+    if(accept&&fn)fn();
+    if(!current?.modal)return;
+    if(view()===current.id)history.back();
+    else{
+      current=underneath;
+      record(view(),true);
+    }
+  }
+  dialog.querySelector('#bread-cancel').onclick=()=>dismiss();
+  dialog.querySelector('#bread-accept').onclick=()=>dismiss(true);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
   function start(level) {
     const open=()=>{
       lastLevel=level;
@@ -484,7 +651,7 @@ const breadGame = (() => {
       render('#bread-title',true);
     };
     const puzzle=stages[1];
-    if (level>1 && puzzle && !puzzle.seen && puzzle.found.size<2)
+    if (level>1 && puzzle && !puzzle.seen && !puzzle.found.size)
       confirmAction('Vai apskatīt abus izkārtojumus?','Nākamajā līmenī būs redzami abi plāts izkārtojumi. Apskate nedod otru atradumu.','Turpināt',open);
     else open();
   }
@@ -507,15 +674,18 @@ const breadGame = (() => {
     s.invalid=s.message?'move':'';
     const n=s.pieces.filter(p=>p.x>=0).length;
     if (!s.invalid) {
+      s.solved=false;s.same=false;
       s.message=`Uz plāts ${n} no 5. Brīvas rūtiņas · ${30-n*6}.`;
       if (n===5) {
         const id=breadMath.signature(s.pieces),known=s.found.has(id);
+        s.first??=s.pieces.map(p=>({...p}));
+        s.same=known&&s.found.size===1;
         s.found.add(id);
         win();
-        s.message=(known?'Šo izkārtojumu jau atradi.':'Visi pieci klaipi ietilpst!')+' '+s.found.size+'/2 · '+status(s);
+        s.message=s.same?'Šis ir tas pats izkārtojums. Kuras formas var mainīt vietām?':'Visi pieci klaipi ietilpst! '+progress(s);
       }
     }
-    render('[data-piece="'+s.index+'"]');
+    render(s.solved&&!s.same?'[data-start="2"]':'[data-piece="'+s.index+'"]',s.solved);
   }
   function check() {
     const grade=breadMath.grade(s.level,s.result,s.answer,s.active);
@@ -527,6 +697,7 @@ const breadGame = (() => {
     s.message=grade.error || 'Pareizi! '+status(s)+'.';
     render(grade.error?'[data-field="'+grade.key+'"] :is(input,button)':'[data-action="check"]');
     if(s.solved)centerResult();
+    if(s.level===2&&s.solved)host.querySelector('[data-start]').scrollIntoView({block:'nearest'});
   }
   function refreshGraphs() {
     for (const fig of host.querySelectorAll('[data-graph]:not([data-graph="example"])'))
@@ -589,7 +760,7 @@ const breadGame = (() => {
   },true);
   function select(index,series=s.series,forecast=false) {
     if (s.guided) s.tiles.inspected=true;
-    if (s.level===1) s.invalid=s.message='';
+    if (s.level===1&&!s.same) s.invalid=s.message='';
     s.index=index;
     s.series=series;
     if(forecast&&s.level===3&&shown(s))s.open.add('mywork');
@@ -616,6 +787,7 @@ const breadGame = (() => {
     const selector=turnGuided()?breadTurn.play(s,node,slot):breadTiles.play(s,node,slot,win);
     if(!selector)return;
     render(selector);
+    if(s.level===2&&s.solved){host.querySelector('[data-start]').scrollIntoView({block:'nearest'});return}
     const control=host.querySelector(selector);
     if(control){
       const box=control.getBoundingClientRect();
@@ -665,7 +837,7 @@ const breadGame = (() => {
       }
       render('#bread-title',true);
     },
-    back:returnToWorkshop,
+    back:returnToWorkshop,previous:()=>history.back(),
     answer:()=>host.querySelector('#bread-task input[data-answer="'+s.active+'"]').focus(),
     return:()=>{
       s.open.delete('solution');
@@ -673,10 +845,9 @@ const breadGame = (() => {
       host.querySelector('.b-card').scrollIntoView({block:'start'});
     },
     pauseCases:()=>{
-      actions.games();
-      host.querySelector('#bread-title').insertAdjacentHTML('afterend','<p role="status">Vieta saglabāsies, kamēr šī cilne ir atvērta.</p>');
+      paused=true;home();
     },
-    games:()=>{s=null;render('[data-start="'+lastLevel+'"]',true);},
+    games:home,
     nextOven:()=>beginOven('next'),improve:()=>beginOven('improve'),extraOven:()=>beginOven('extra'),
     toFive:()=>{s.moods.rudisFive=null;s.moods.mode=1;render('[data-mood="1"]',true)},
     toTray:()=>{s.moods.mode=2;render('[data-mood="2"]',true);centerResult()},
@@ -750,6 +921,14 @@ const breadGame = (() => {
     else if (d.cell && s.level===1 && el.closest('#bread-tray')) move('place',+d.cell%6,Math.floor(+d.cell/6));
   });
 
+  // Level renderers and nested panels have now finished processing the click.
+  host.addEventListener('click',()=>{
+    if(!current||restoring||dialog.open)return;
+    if(current.modal==='reset'){history.back();return}
+    if(host.querySelector('.bt-confirm:not([hidden])')){record('oven',false,'reset');return}
+    const id=view();
+    if(id!==current.id)record(id);
+  });
   // Uz plāts rādām kandidātu. Pašas formas mainām tikai pēc derīga gājiena.
   function preview(x,y,index) {
     const ghost=host.querySelector('#bread-ghost'), p=s.pieces[index];

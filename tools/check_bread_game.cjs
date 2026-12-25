@@ -100,6 +100,7 @@ test('Games | direct links, history, levels, one case and one oven', {timeout: 1
             await solveOven(page);
           }
           await page.click('[data-action=games]');
+          await catalogue();
         }
         await page.reload();
         await catalogue();

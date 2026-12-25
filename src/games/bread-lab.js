@@ -215,6 +215,12 @@ const breadLab=(()=>{
   function mount(root,{order,badge,start,ref,names,pic,quote,chosen,number,referenceNumber=number-1,pending,back,apply,say,formulas=false,draft,practice=''}){
     const p=settings(start),prev=evaluate(order,ref),review=Boolean(practice);
     let i=chosen??lead(prev),k=topic(prev),guess=readGuess(pending),kind=guess?.kind??Math.max(0,k-1);
+    // Retain an unfinished graph when navigating between workshop views.
+    if(draft?.graph&&draft.graph.base===JSON.stringify(start)){
+      const saved=draft.graph;
+      Object.assign(p,saved.p);
+      ({i,k,guess,kind}=saved);
+    }
     let drawing,drag=null,openPlan=null,fromOven=false;
     const one=q=>root.querySelector(q),all=q=>[...root.querySelectorAll(q)];
     const dial=j=>`<div class="bl-dial"><label for="bl-range-${j}"><span></span><b></b></label>
@@ -382,7 +388,10 @@ const breadLab=(()=>{
       one('.bl h3').focus({preventScroll:true});
       one('.bl-top').scrollIntoView({block:'start'});
     }
-    return ()=>observer.disconnect();
+    return ()=>{
+      if(draft)draft.graph={base:JSON.stringify(start),p:settings(p),i,k,guess,kind};
+      observer.disconnect();
+    };
   }
   return {mount,graph,colors,pointEquation,steamHint,notes,invite,readGuess,feedback,guessText,same,lead,comparison,reflect,samples,actual};
 })();
