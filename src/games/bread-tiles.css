@@ -1,0 +1,232 @@
+/* Shared number tiles. The lab owns the theme, focus rings and reduced-motion preference. */
+
+  #bread-game #klaips-lab{
+    --mint:light-dark(#dff4e9,#25473f);
+    --tin:light-dark(#74bbaa,#458f81);
+    --flour:light-dark(#ffefc3,#ffe6a9);
+    --crust:light-dark(#f4ad40,#e89f39);--bark:light-dark(#87480b,#ffcb7c);
+    --warm:light-dark(#ffedce,#49351d);--dough:light-dark(#ede5d7,#384748);
+    --metal:light-dark(#31555a,#091c20);--cold:light-dark(#dceef6,#264659);
+
+    --lift:light-dark(#193c3520,#061b2255);
+    --dash:light-dark(#649993,#83b8b2);
+    --paper:var(--surface);--ink:var(--text);--sea:var(--action);--sea-fg:var(--on-action);
+    --faint:var(--muted);--line:var(--border);--tile:var(--surface);--under:var(--surface-tinted);
+    position:relative;isolation:isolate;line-height:1.38;color:var(--ink);
+    font-variant-numeric:tabular-nums;container-type:inline-size
+  }
+  #bread-game #klaips-lab *{box-sizing:border-box}
+  #bread-game #klaips-lab .row,#bread-game #klaips-lab .question,#bread-game #klaips-lab .choice,#bread-game #klaips-lab .sum,#bread-game #klaips-lab .finish{display:flex;align-items:center;gap:10px}
+
+  #bread-game #klaips-lab h3{margin:0;color:var(--ink);line-height:1.2;font-family:inherit;font-weight:750;letter-spacing:-.02em}
+
+  #bread-game #klaips-lab h3{font-size:clamp(1.09rem,3.5cqi,1.42rem)}
+  #bread-game #klaips-lab .question{margin-bottom:5px}
+  #bread-game #klaips-lab .tag{font-weight:750;background:var(--sea);color:var(--sea-fg);font-size:15px;min-width:40px;text-align:center;padding:5px 9px;border-radius:9px}
+  #bread-game #klaips-lab .helper{color:var(--faint);font-size:14px;min-height:21px}
+  #bread-game #klaips-lab .split{display:grid;grid-template-columns:1fr 30px 1fr;align-items:center;gap:7px;margin:15px 0 10px}
+  #bread-game #klaips-lab .arrow{color:var(--sea);width:29px;height:29px;margin:24px 0 0;background:none}
+  #bread-game #klaips-lab .half{min-width:0;text-align:center}
+  #bread-game #klaips-lab .caption{font-size:13px;font-weight:650;color:var(--faint);margin:0 0 8px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+  #bread-game #klaips-lab .rack{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));margin:auto;width:min(100%,258px);padding:11px;border-radius:17px}
+  #bread-game #klaips-lab .rack.oven{background:var(--metal);box-shadow:inset 0 0 0 4px var(--faint),0 3px 0 var(--lift)}
+  #bread-game #klaips-lab .rack.tall{grid-template-columns:repeat(2,minmax(0,1fr));max-width:177px}
+  #bread-game #klaips-lab button{margin:0;width:auto;border-radius:10px;font:inherit;color:inherit;line-height:1.2;touch-action:manipulation;cursor:pointer}
+  #bread-game #klaips-lab .piece,#bread-game #klaips-lab .square,#bread-game #klaips-lab #kl-ghost{
+    display:flex;align-items:center;justify-content:center;position:relative;
+    border-radius:11px;font-size:clamp(18px,3.6cqi,25px);font-weight:720;
+    border:0;padding:0;min-width:0;aspect-ratio:1;line-height:1;user-select:none;
+    -webkit-user-select:none;-webkit-touch-callout:none;letter-spacing:-.02em
+  }
+  #bread-game #klaips-lab .piece{background:var(--tile);color:var(--ink);height:auto}
+  #bread-game #klaips-lab .hot{background:var(--warm)}
+  #bread-game #klaips-lab .just{background:var(--mint)}
+  #bread-game #klaips-lab .chill{background:var(--cold)}
+  #bread-game #klaips-lab button.piece{cursor:grab;touch-action:none;box-shadow:inset 0 -3px 0 var(--lift),0 2px 3px var(--lift);}
+  #bread-game #klaips-lab button.piece:after{content:"";position:absolute;bottom:7px;width:15px;height:3px;color:var(--faint);background:radial-gradient(circle,currentColor 1.15px,transparent 1.5px) 0 0/5px 3px}
+  #bread-game #klaips-lab .used{background:color-mix(in srgb,var(--metal) 78%,var(--mint));color:var(--mint);font-size:23px}
+  #bread-game #klaips-lab .rack.landing{background:var(--under)}
+  #bread-game #klaips-lab .square{border:2px dashed var(--dash);background:var(--paper);color:var(--sea)}
+  #bread-game #klaips-lab .filled{background:var(--mint);border:1px solid var(--tin);color:var(--ink)}
+  #bread-game #klaips-lab .lit{background:var(--mint);border:2px solid var(--sea);transform:scale(1.05)}
+  #bread-game #klaips-lab .flying{opacity:.42}
+  #bread-game #klaips-lab #kl-ghost{position:absolute;z-index:5;pointer-events:none;color:var(--ink);background:var(--warm);box-shadow:0 4px 10px var(--lift);transform:translate(-50%,-55%) rotate(-4deg);border:2px solid var(--sea)}
+  #bread-game #klaips-lab [hidden]{display:none!important}
+  #bread-game #klaips-lab .row{justify-content:space-between;flex-wrap:wrap}
+  #bread-game #klaips-lab .bar{background:var(--mint);color:var(--ink);border-radius:12px;padding:9px 13px;gap:7px;min-height:61px}
+  #bread-game #klaips-lab .bar b{color:var(--sea);font-size:18px}
+  #bread-game #klaips-lab .action,#bread-game #klaips-lab .small{border:1px solid var(--sea);color:var(--sea);background:var(--paper);font-weight:650;padding:10px 13px;min-height:44px;border-radius:10px}
+  #bread-game #klaips-lab .action{background:var(--sea);color:var(--sea-fg)}
+  #bread-game #klaips-lab .small{font-size:14px}
+  #bread-game #klaips-lab .note{text-align:center;font-size:13px;color:var(--faint);margin:8px 0 0}
+  #bread-game #klaips-lab .sum{font-size:clamp(19px,4cqi,25px);font-weight:680;justify-content:center;gap:8px}
+  #bread-game #klaips-lab .sum .square{width:clamp(55px,10cqi,65px);font-size:22px}
+  #bread-game #klaips-lab .choice{justify-content:center;gap:12px;margin:14px auto 0;flex-wrap:wrap}
+  #bread-game #klaips-lab .choice .piece{width:clamp(54px,9cqi,62px);background:var(--warm);border:1px solid var(--crust)}
+  #bread-game #klaips-lab .choice .piece.miss{background:var(--dough);border-color:var(--faint)}
+  #bread-game #klaips-lab .help{margin-top:11px;min-height:22px;color:var(--bark);font-size:14px;font-weight:600;text-align:center}
+  #bread-game #klaips-lab .result{color:var(--sea);font-size:18px;font-weight:700;text-align:center}
+  #bread-game #klaips-lab .bakes{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+  #bread-game #klaips-lab .shelf{display:grid;grid-template-columns:18px repeat(5,minmax(0,1fr));align-items:center;gap:3px;font-size:13px;text-align:center;color:var(--faint)}
+  #bread-game #klaips-lab .shelf strong{font-size:16px;color:var(--sea)}
+  #bread-game #klaips-lab .bun{display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:600}
+  #bread-game #klaips-lab .bun svg{width:100%;max-width:42px;height:auto;margin:0;background:none;aspect-ratio:2}
+  #bread-game #klaips-lab .bun.current{color:var(--sea);font-weight:750}
+  #bread-game #klaips-lab .scale{margin:14px auto 5px;width:min(93%,340px);position:relative;height:61px}
+  #bread-game #klaips-lab .track{position:absolute;top:24px;height:14px;left:0;right:0;border-radius:7px;background:linear-gradient(to right,var(--cold) 0 33.333%,var(--mint) 33.333% 66.667%,var(--warm) 66.667%)}
+  #bread-game #klaips-lab .tick{position:absolute;top:39px;font-size:12px;transform:translateX(-50%);color:var(--faint)}
+  #bread-game #klaips-lab .tick:before{content:"";position:absolute;left:50%;bottom:100%;height:15px;width:1px;background:var(--dash)}
+  #bread-game #klaips-lab .tick.mid:before{width:2px;background:var(--sea)}
+  #bread-game #klaips-lab .marker{position:absolute;top:0;transform:translateX(-50%);font-size:14px;color:var(--sea);font-weight:750}
+  #bread-game #klaips-lab .marker:after{content:"";position:absolute;top:24px;left:50%;transform:translateX(-50%);width:14px;height:14px;background:var(--sea);border-radius:50%}
+  #bread-game #klaips-lab .marker.rhom:after{transform:translateX(-50%) rotate(45deg);border-radius:2px;width:12px;height:12px;top:25px}
+  #bread-game #klaips-lab .finish{justify-content:center;flex-wrap:wrap;margin:15px 0;gap:15px}
+  #bread-game #klaips-lab .finish .action,#bread-game #klaips-lab .finish .small{min-width:88px;font-size:17px}
+  #bread-game #klaips-lab .large{width:112px;margin:20px auto 8px}
+
+  #bread-game #klaips-lab .compact{margin-top:10px;justify-content:center}
+  #bread-game #klaips-lab .compact .piece{width:clamp(44px,9cqi,53px);font-size:18px}
+  #bread-game #klaips-lab .compact .piece:after{bottom:5px}
+  #bread-game #klaips-lab .summary{display:flex;gap:20px;justify-content:center;font-weight:650;margin-top:14px;flex-wrap:wrap}
+  @media (hover:hover){#bread-game #klaips-lab button.piece:hover{transform:translateY(-3px)}#bread-game #klaips-lab .action:hover,#bread-game #klaips-lab .small:hover{filter:brightness(.93)}}
+  @media(prefers-reduced-motion:no-preference){
+    :root[data-motion="on"] #bread-game #klaips-lab .fresh{animation:klpop .28s ease-out}
+    @keyframes klpop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+  }
+  @container(max-width:540px){
+    #bread-game #klaips-lab .split{grid-template-columns:1fr;gap:13px}
+    #bread-game #klaips-lab .arrow{display:none}
+    #bread-game #klaips-lab .rack{padding:9px;max-width:211px}
+    #bread-game #klaips-lab .rack.landing{width:100%;max-width:340px;grid-template-columns:repeat(6,minmax(0,1fr));padding:5px;gap:4px}
+    #bread-game #klaips-lab .landing .square{min-height:44px;font-size:clamp(14px,4.6cqi,17px);border-radius:8px}
+    #bread-game #klaips-lab .caption{margin-bottom:5px}
+    #bread-game #klaips-lab .bakes{grid-template-columns:1fr;gap:7px}
+    #bread-game #klaips-lab .bar{font-size:14px;padding:8px 10px}
+    #bread-game #klaips-lab .bar b{font-size:16px}
+    #bread-game #klaips-lab .small,#bread-game #klaips-lab .action{font-size:14px;padding:9px}
+
+    #bread-game #klaips-lab .compact{gap:7px}
+  }
+
+
+#bread-game .b-card.b-assisted {max-width:800px;margin-inline:auto}
+#bread-game .b-assisted .b-hero{margin-bottom:18px}
+#bread-game .b-assisted .b-art{max-width:142px}
+#bread-game .b-assisted #bread-title{font-size:clamp(1.6rem,4vw,2.1rem)}
+#bread-game #klaips-lab .piece{white-space:nowrap;overflow-wrap:normal}
+#bread-game #klaips-lab .piece.used{color:#efffff}
+#bread-game #klaips-lab .piece:focus-visible{outline-color:var(--curve);outline-offset:1px}
+#bread-game #klaips-lab .action,#bread-game #klaips-lab .small{max-width:100%}
+#bread-game #klaips-lab .result{line-height:1.35}
+#bread-game #klaips-lab .help{margin-top:7px;min-height:1.5em}
+#bread-game #klaips-lab .half .help:empty{display:none}
+/* Keep the tip outside the two columns so opening it does not shift any drop targets. */
+#bread-game #klaips-lab .mental-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:8px;
+  padding:7px 10px;background:transparent;color:var(--accent-text);border:0;
+  font-size:.94rem;font-weight:650;line-height:1.3
+}
+#bread-game #klaips-lab .mental-toggle[aria-expanded=true]{background:var(--mint)}
+#bread-game #klaips-lab .mental-toggle svg{width:21px;height:21px;margin:0;flex:none;color:var(--bark);background:none}
+#bread-game #klaips-lab .mental-toggle::after{
+  content:"";width:7px;height:7px;flex:none;border:solid currentColor;
+  border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 4px 3px
+}
+#bread-game #klaips-lab .mental-toggle[aria-expanded=true]::after{transform:rotate(225deg);margin-block:4px 0}
+#bread-game #bread-mental{
+  margin:12px 0;padding:10px 12px 12px;border:1px solid var(--hint-border);
+  border-radius:14px;background:var(--hint-surface);text-align:center;scroll-margin-block:12px
+}
+#bread-game #bread-mental :is(.mental-options,.mental-steps){
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px
+}
+#bread-game #bread-mental .mental-options button{
+  color:var(--accent-text);background:var(--surface);border:1px solid var(--control-border);
+  padding:7px 13px;font-size:.92rem;font-weight:650
+}
+#bread-game #bread-mental .mental-options button[aria-pressed=true]{
+  background:var(--action);color:var(--on-action);border-color:var(--action)
+}
+#bread-game #bread-mental .mental-example p{font-size:.96rem;margin:10px 0;line-height:1.45}
+#bread-game #bread-mental .mental-steps span{
+  background:var(--surface);padding:6px 10px;border-radius:8px;
+  font-size:1rem;font-weight:600;max-width:100%;text-wrap:balance
+}
+#bread-game #bread-mental .mental-steps span:last-child{color:var(--accent-text);background:var(--mint);font-weight:750}
+@container(max-width:410px){
+  #bread-game #bread-mental{padding:9px 6px}
+  #bread-game #bread-mental .mental-options button{padding-inline:7px}
+  #bread-game #bread-mental .mental-steps span{padding:5px 8px}
+}
+#bread-game #klaips-lab .mini-view{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:center;margin-top:14px}
+#bread-game #klaips-lab .mini-view .b-plot{max-width:380px}
+#bread-game #klaips-lab .mini-view .question-side{text-align:center;min-width:0}
+#bread-game #klaips-lab .b-plot .b-axis{font-size:.84rem}
+#bread-game #klaips-lab .mini-view .compact{gap:7px}
+#bread-game #klaips-lab .plot-note{text-align:center;color:var(--muted);font-size:.9rem}
+#bread-game #klaips-lab .muted-point{opacity:.34}
+#bread-game #klaips-lab .bun button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px;background:none;border:0;color:var(--text);width:100%;font-size:min(.92rem,16px)}
+#bread-game #klaips-lab .bun button[aria-pressed=true]{background:var(--surface-tinted);box-shadow:inset 0 0 0 2px var(--accent)}
+#bread-game #klaips-lab .bakes{margin-top:12px}
+#bread-game #klaips-lab .question{margin-top:6px}
+#bread-game #klaips-lab .step-math{text-align:center;margin:10px 0}
+#bread-game #klaips-lab .no-band .track{background:var(--under)}
+#bread-game .b-modes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0;justify-content:space-between}
+#bread-game .b-modes .b-row{gap:6px}
+#bread-game .b-modes button{font-size:.9rem}
+#bread-game .b-modes [data-action=switchView]{color:var(--accent-text);background:none;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+@container(max-width:640px){
+  #bread-game #klaips-lab .mini-view{grid-template-columns:minmax(0,1fr);gap:8px}
+  #bread-game #klaips-lab .mini-view .b-plot{max-width:310px}
+  #bread-game #klaips-lab .bakes{grid-template-columns:minmax(0,1fr)}
+}
+@container(max-width:325px){
+  #bread-game #klaips-lab .landing.rack{max-width:186px;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:7px}
+  #bread-game #klaips-lab .landing .square{font-size:16px}
+  #bread-game #klaips-lab .mini-view .compact{gap:5px}
+  #bread-game #klaips-lab .mini-view .compact .piece{width:44px}
+  #bread-game #klaips-lab .sum{font-size:18px;gap:5px}
+}
+
+/* The two goals are alternatives. Show progress with numbers and segments. */
+#bread-game #klaips-lab .mean-goal,#bread-game #klaips-lab .mean-award{
+  display:flex;align-items:center;gap:12px 20px;margin:0 0 16px;padding:12px 15px;
+  background:var(--under);border:1px solid var(--line);border-radius:14px;font-size:14px
+}
+#bread-game #klaips-lab .goal-rules{flex:1}
+#bread-game #klaips-lab .goal-rules strong{display:block;color:var(--sea);font-size:16px;margin-bottom:3px}
+#bread-game #klaips-lab .goal-bars{display:grid;grid-template-columns:1fr auto 1fr;gap:11px;align-items:center;min-width:290px}
+#bread-game #klaips-lab .goal-bars>span{font-size:13px;color:var(--faint)}
+#bread-game #klaips-lab .goal-count>span{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:13px}
+#bread-game #klaips-lab .goal-count b{font-size:16px;color:var(--sea);white-space:nowrap}
+#bread-game #klaips-lab .goal-count>div{display:flex;gap:4px;margin-top:5px}
+#bread-game #klaips-lab .goal-count i{height:10px;flex:1;border:1px solid var(--dash);border-radius:6px;background:var(--paper)}
+#bread-game #klaips-lab .goal-count i.filled{background:var(--sea);border-color:var(--sea)}
+#bread-game #klaips-lab .mean-award{background:var(--warm);color:var(--ink);border-color:var(--crust);gap:10px}
+#bread-game #klaips-lab .mean-award>span{font-size:26px;line-height:1;color:var(--bark)}
+#bread-game #klaips-lab .mean-award b{color:var(--bark)}
+#bread-game #klaips-lab .bun-top{position:relative;display:grid;justify-items:center;width:100%;max-width:42px}
+#bread-game #klaips-lab .bun-mark{position:absolute;top:-6px;right:0;border-radius:50%;font-weight:800;
+  background:var(--paper);color:var(--sea);font-size:12px;width:16px;line-height:16px}
+#bread-game #klaips-lab .mean-history{margin-top:8px;color:var(--ink);font-size:14px;border-top:1px solid var(--line)}
+#bread-game #klaips-lab .mean-history summary{display:flex;flex-wrap:wrap;min-height:44px;align-items:center;gap:4px 16px;cursor:pointer;color:var(--sea);padding:8px 0}
+#bread-game #klaips-lab .mean-history summary span{flex:1 1 270px;color:var(--faint);font-size:13px;font-weight:550}
+#bread-game #klaips-lab .mean-log-body{background:var(--under);border-radius:12px;padding:12px;font-size:14px}
+#bread-game #klaips-lab .mean-log-body p{margin:8px 0}
+#bread-game #klaips-lab .mean-log{padding:0;list-style:none;margin:6px 0}
+#bread-game #klaips-lab .mean-log li{display:grid;grid-template-columns:28px 1fr auto;align-items:center;padding:6px 1px;gap:6px;
+  border-top:1px solid var(--line);overflow-wrap:anywhere}
+#bread-game #klaips-lab .mean-log li>span:last-child{font-weight:600;color:var(--sea)}
+@container(max-width:640px){
+  #bread-game #klaips-lab .mean-goal{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 12px;gap:8px;font-size:13px;margin-bottom:12px}
+  #bread-game #klaips-lab .goal-bars{min-width:0;gap:8px}
+  #bread-game #klaips-lab .goal-count>span{font-size:12px}
+  #bread-game #klaips-lab .goal-count b{font-size:14px}
+  #bread-game #klaips-lab .mean-history>summary{display:grid;grid-template-columns:1fr auto}
+  #bread-game #klaips-lab .mean-history>summary span{grid-row:2;grid-column:1/-1;font-size:12px}
+}
+@container(max-width:355px){
+  #bread-game #klaips-lab .mean-log li{grid-template-columns:26px 1fr}
+  #bread-game #klaips-lab .mean-log li>span:last-child{grid-column:2}
+  #bread-game #klaips-lab .goal-bars{gap:6px}
+}

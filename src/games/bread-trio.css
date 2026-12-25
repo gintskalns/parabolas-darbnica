@@ -1,0 +1,186 @@
+/* Three bakes shares the bakery palette, dragon and glass with the training tabs. */
+#bread-game .b-mood-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:670px){
+  #bread-game .b-mood-tabs{grid-template-columns:1.26fr .85fr 1fr .88fr;gap:4px}
+  #bread-game .b-mood-tabs button{font-size:.79rem;min-width:0;padding:5px 2px;line-height:1.22}
+}
+@media(max-width:348px){#bread-game .b-mood-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#gradi-rausi .bt{margin-top:5px;color:var(--ink);font-size:.94rem}
+#gradi-rausi .bt-order{display:grid;grid-template-columns:minmax(205px,.9fr) 1.4fr;align-items:end;gap:16px}
+#gradi-rausi .bt-order label{font-size:.8rem;color:var(--quiet);font-weight:680;line-height:1.15;display:grid;gap:3px}
+#gradi-rausi .bt-order select{margin:0;width:100%;height:44px;min-width:0;border:1px solid var(--edge);background:var(--sheet);color:var(--ink);padding:4px 10px;border-radius:10px;font:inherit;font-size:1.06rem}
+#gradi-rausi .bt-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#gradi-rausi .bt-slots button{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px 5px;padding:5px 3px;line-height:1.18;font-size:.81rem}
+#gradi-rausi .bt-slots button:disabled{opacity:1;color:var(--quiet);background:var(--pool)}
+#gradi-rausi .bt-slots button[aria-current]{background:var(--warm);color:var(--bark);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+#gradi-rausi .bt-slots strong{color:inherit}
+#gradi-rausi .bt-goal{display:flex;align-items:center;justify-content:space-between;gap:5px 10px;font-size:.91rem;flex-wrap:wrap;color:var(--sea);font-weight:680;margin:9px 0 7px}
+#gradi-rausi .bt-goal span:before{content:'◆';color:var(--gold);font-size:.77em;margin-right:6px}
+#gradi-rausi .bt .bs-window{height:clamp(182px,30cqi,242px)}
+#gradi-rausi .bt .bs-nook{width:32%;left:3%;height:57%}
+#gradi-rausi .bt .bs-cloud{left:29%;top:22%;width:30%;height:39%;z-index:2}
+#gradi-rausi .bt .bs-vent{left:34%;top:7%;width:13%;height:22%}
+#gradi-rausi .bt .bs-oven{border-radius:20px;padding:7px 9px 10px}
+#gradi-rausi .bt .bs-window{border-bottom:0;border-radius:13px 13px 0 0;box-shadow:none}
+#gradi-rausi .bt .bs-glow:after{bottom:-3px}
+#gradi-rausi .bt .bs-rack{bottom:4%}
+#gradi-rausi .bt .bs-display{right:4%;top:9%;font-size:.88rem;min-width:126px}
+#gradi-rausi .bt .bs-display strong{font-size:clamp(.94rem,3cqi,1.35rem)}
+#gradi-rausi .bt .bt-fan{position:absolute;top:7%;left:56%;transform:translateX(-50%);width:clamp(54px,11cqi,86px);background:#231814;border:0;border-radius:50%;box-shadow:0 3px 6px #3513099c;padding:0;opacity:1}
+#gradi-rausi .bt .bt-fan:focus-visible{outline:3px solid #fff6bd}
+#gradi-rausi .bt-breeze{position:absolute;top:5%;left:33%;width:46%;height:42%;pointer-events:none}
+#gradi-rausi .bt .bs-glass{z-index:3;pointer-events:none}
+#gradi-rausi .bt .bs-display{z-index:4}
+#gradi-rausi .bt .bs-roll{transform-origin:50% 94%}
+#gradi-rausi .bt[data-view=result] .bt-breeze{display:none}
+@container(min-width:671px){#gradi-rausi .bt-slots strong:before{content:'· ';font-weight:500}}
+/* A warm lower shelf is part of the oven. Its columns align with the rack above. */
+#gradi-rausi .bt-labels{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:10px 1.7% 11px;
+  border:3px solid #291710;border-top:0;border-radius:0 0 13px 13px;
+  background:linear-gradient(#7e381b,#a95928 4px,#71331a 5px,#ffe1a0 6px,transparent 11px),
+    radial-gradient(ellipse at 50% 25%,#ffeaaf,#ffcc85 72%,#ee9d4c);
+  box-shadow:inset 0 -4px 10px #67220070,0 1px 1px #e1a261
+}
+#gradi-rausi .bt .bt-labels div{color:#44220c;font-weight:780}
+#gradi-rausi .bt .bt-labels b{color:#0a4b33;font-weight:800;white-space:nowrap;line-height:1.15}
+#gradi-rausi .bt .bt-labels [data-zone=hot] b{color:#802609}
+#gradi-rausi .bt .bt-labels [data-zone=cold] b{color:#10456f}
+#gradi-rausi .bt[data-view=plan] .bt-chosen .bt-reading>span{
+  text-decoration:underline 2px #78360b;text-underline-offset:2px
+}
+#gradi-rausi .bt .bt-labels [data-bubble]{display:none}
+#gradi-rausi .bt .bt-selected{grid-column:1/-1;color:#4b210c;padding:2px 4px 0;font-size:.85rem;font-weight:750;text-align:center;margin:0}
+#bread-game #gradi-rausi :is(.bt,.rd,.rd-entry) button:is([data-bt=formulas],[data-bl=formulas],.rd-gold):enabled{
+  /* Frame all formula entry points in gold without changing the button's size on small screens. */
+  background:var(--formula-ink,#09573f);color:var(--formula-light,#f5fff5);border-color:var(--gold);font-weight:750;
+  box-shadow:inset 0 0 0 1px #ffe293,0 0 0 1px light-dark(#995810,#e39c30)
+}
+#bread-game #gradi-rausi :is(.bt,.rd,.rd-entry) button:is([data-bt=formulas],[data-bl=formulas],.rd-gold):hover{background:#076749;border-color:#ffe293}
+#bread-game #gradi-rausi :is(.bt,.rd,.rd-entry) button:is([data-bt=formulas],[data-bl=formulas],.rd-gold):focus-visible{outline:2px solid var(--sea);outline-offset:3px}
+#bread-game #gradi-rausi :is(.bt,.rd,.rd-entry) button:is([data-bt=formulas],[data-bl=formulas],.rd-gold):before{content:'ƒ';font:italic 700 1.1em Georgia,serif;margin-right:6px}
+#gradi-rausi .bt .bt-marks [data-met=false] b{color:var(--bark)}
+#gradi-rausi .bt .bt-marks [data-met=false] meter::-webkit-meter-optimum-value{background:var(--gold)}
+#gradi-rausi .bt .bt-marks [data-met=false] meter::-moz-meter-bar{background:var(--gold)}
+#gradi-rausi .bt-labels div{font-size:.95rem;line-height:1.23}
+#gradi-rausi .bt-labels b{font-size:1.14rem}
+#gradi-rausi .bt-dials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-top:7px;border-top:1px solid var(--edge)}
+#gradi-rausi .bt-dial label{display:flex;justify-content:space-between;align-items:baseline;color:var(--ink);font-size:.9rem;font-weight:650;line-height:1.35;margin-bottom:3px}
+#gradi-rausi .bt-dial label b{color:var(--sea)}
+#gradi-rausi .bt .bw-slide button[aria-disabled=true]{opacity:.5}
+#gradi-rausi .bt #bt-speed::-webkit-slider-runnable-track{background:linear-gradient(90deg,#bdcdd0,#58b9c9,#0d736e)}
+#gradi-rausi .bt .bs-axis{margin:3px 0 4px}
+#gradi-rausi .bt .bs-ticks{font-size:.78rem}
+#gradi-rausi .bt .bs-times{gap:16px}
+#gradi-rausi .bt .bs-step{font-size:.87rem}
+#gradi-rausi .bt-active,#gradi-rausi .bt-feedback,#gradi-rausi .bt-confirm{display:flex;align-items:center;gap:7px 12px;color:var(--ink);background:var(--pool);border-left:4px solid var(--sea);padding:9px 12px;border-radius:4px 12px 12px 4px;margin:9px 0 2px;font-size:.9rem}
+#gradi-rausi .bt-active>div{flex:1}
+#gradi-rausi .bt-active b,#gradi-rausi .bt-feedback b{color:var(--sea);margin-right:4px}
+#gradi-rausi .bt .bt-active button.bf-primary{font-size:1rem;padding:11px 20px}
+#gradi-rausi .bt .bl-actions button:only-child{grid-column:1/-1}
+#gradi-rausi .bt-transport{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+#gradi-rausi .bt-transport button{font-size:.9rem}
+#gradi-rausi .bt-transport [data-bt=wipe]{background:var(--foam);color:#144253}
+#gradi-rausi .bt[data-view=bake] .bs-times{display:flex;justify-content:space-between}
+#gradi-rausi .bt[data-view=bake] .bs-step{padding:7px 12px;flex:1;justify-content:center}
+#gradi-rausi .bt[data-view=bake] .bs-step button{display:none}
+#gradi-rausi .bt[data-view=bake] .bs-pin{opacity:1;cursor:default}
+#gradi-rausi .bt-score{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin:9px 0}
+#gradi-rausi .bt-score h3{margin:0;color:var(--sea);font-size:clamp(1.13rem,3.3cqi,1.45rem)}
+#gradi-rausi .bt-score span,#gradi-rausi .bt-recap{font-size:.87rem;color:var(--quiet)}
+#gradi-rausi .bt-recap{text-align:center;margin:8px 0 4px}
+#gradi-rausi .bt-marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;border-block:1px solid var(--edge);padding:10px 0}
+#gradi-rausi .bt-marks div{display:grid;grid-template-columns:1fr auto;align-items:baseline;font-size:.92rem;gap:3px;font-weight:650}
+#gradi-rausi .bt-marks b{color:var(--sea)}
+#gradi-rausi .bt-marks meter{width:100%;height:13px;grid-column:1/-1}
+#gradi-rausi .bt-marks meter::-webkit-meter-bar{border:0;background:var(--edge)}
+#gradi-rausi .bt-marks meter::-webkit-meter-optimum-value{background:var(--sea)}
+#gradi-rausi .bt-marks small{font-size:.8rem;grid-column:1/-1;color:var(--quiet);font-weight:500}
+#gradi-rausi .bt-feedback{display:block}
+#gradi-rausi .bt[data-won=true] .bt-feedback{background:var(--mint)}
+#gradi-rausi .bt-confirm{flex-wrap:wrap}
+#gradi-rausi .bt-foot{display:flex;align-items:start;gap:6px;justify-content:space-between;font-size:.86rem}
+#gradi-rausi .bt-foot details{flex:1}
+#gradi-rausi .bt-foot summary{cursor:pointer;color:var(--sea);font-weight:700;padding:11px 0;min-height:44px}
+#gradi-rausi .bt-foot button{white-space:nowrap;padding:4px 1px;border:none;background:none;text-decoration:underline;text-underline-offset:3px}
+#gradi-rausi .bt-foot:has(details[open]){flex-direction:column}
+#gradi-rausi .bt-storage{font-size:.78rem;color:var(--quiet)}
+@container(max-width:670px){
+  #gradi-rausi .bt-order{grid-template-columns:1fr;gap:5px}
+  #gradi-rausi .bt-slots button{flex-direction:column}
+  #gradi-rausi .bt-goal{font-size:.81rem;gap:3px 5px}
+  #gradi-rausi .bt-labels{padding:10px 2px 7px}
+  #gradi-rausi .bt .bl-voice{display:grid;grid-template-columns:1fr 1.25fr;gap:6px;padding:7px}
+  #gradi-rausi .bt .bl-voice div{grid-column:1/-1;font-size:.81rem}
+  #gradi-rausi .bt .bl-voice small{display:inline;font-size:inherit}
+  #gradi-rausi .bt .bl-voice button{font-size:.84rem;padding:4px 2px}
+  #gradi-rausi .bt .bt-labels [data-bubble]{display:block;padding:0;color:#532f14;background:none;border:0;min-height:40px;width:100%;font-size:clamp(.68rem,3.65cqi,.88rem);font-weight:760}
+  #gradi-rausi .bt .bt-labels [data-bubble]:focus-visible{outline:2px solid #412b19;outline-offset:-1px}
+  #gradi-rausi .bt .bt-labels [data-bubble][aria-pressed=true]{text-decoration:underline 2px;text-underline-offset:3px}
+  #gradi-rausi .bt .bt-labels [data-bubble]:enabled:hover{background:#edb55945;box-shadow:none}
+  #gradi-rausi .bt-labels div{flex-direction:column;gap:1px;font-size:.8rem}
+  #gradi-rausi .bt-labels b{padding:2px 0;font-size:clamp(.75rem,3.5cqi,.94rem)}
+  #gradi-rausi .bt .bs-oven{padding:5px 6px 8px}
+  #gradi-rausi .bt .bs-nook{left:0;width:42%;height:58%}
+  #gradi-rausi .bt .bs-cloud{left:36%;width:24%}
+  #gradi-rausi .bt .bs-display{min-width:0;right:2%;padding:5px 6px;font-size:.75rem}
+  #gradi-rausi .bt .bt-fan{left:54%;width:clamp(48px,14cqi,66px);top:11%}
+  #gradi-rausi .bt .bs-vent{left:44%;top:42%;height:17%;width:20%}
+  #gradi-rausi .bt-dials{gap:8px}
+  #gradi-rausi .bt-dial label{align-items:center;font-size:.82rem;flex-direction:column}
+  #gradi-rausi .bt .bw-slide{gap:5px}
+  #gradi-rausi .bt .bs-times{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #gradi-rausi .bt .bs-step{font-size:.78rem}
+  #gradi-rausi .bt .bs-step b{display:block;margin-left:0}
+  #gradi-rausi .bt-active,#gradi-rausi .bt-score{flex-direction:column;align-items:stretch}
+  #gradi-rausi .bt-active,#gradi-rausi .bt-feedback{font-size:.84rem;padding:8px}
+  #gradi-rausi .bt-marks{gap:6px}
+  #gradi-rausi .bt-marks div{grid-template-columns:1fr;justify-items:center;font-size:clamp(.68rem,3.1cqi,.87rem)}
+  #gradi-rausi .bt-marks small{font-size:.72rem;text-align:center}
+  #gradi-rausi .bt-transport{flex-wrap:nowrap;gap:4px}
+  #gradi-rausi .bt .bt-transport button{font-size:.8rem;flex:1;padding:5px 2px}
+  #gradi-rausi .bt-foot{font-size:.8rem}
+}
+@container(max-width:365px){
+  #gradi-rausi .bt-goal{justify-content:center}
+  #gradi-rausi .bt-goal b{width:100%;text-align:center}
+  #gradi-rausi .bt .bs-nook{height:51%}
+  #gradi-rausi .bt .bs-window{height:157px}
+  #gradi-rausi .bt .bs-display{right:1%;font-size:.64rem;top:9%;padding:4px 3px}
+  #gradi-rausi .bt .bs-display strong{font-size:.78rem}
+  #gradi-rausi .bt .bs-vent{top:46%}
+  #gradi-rausi .bt .bs-step{font-size:.72rem;padding-block:2px;line-height:1.1}
+  #gradi-rausi .bt .bw-slide{grid-template-columns:38px minmax(0,1fr) 38px}
+  #gradi-rausi .bt .bs-step button{min-width:36px}
+  #gradi-rausi .bt-labels{gap:1px}
+  #gradi-rausi .bt-labels div{font-size:.72rem}
+  #gradi-rausi .bt-labels b{font-size:clamp(.62rem,3.55cqi,.71rem);letter-spacing:-.03em;padding:3px 0}
+  #gradi-rausi .bt .bs-step button{height:44px}
+}
+/* Narrow windows with enlarged text: separate the dial, clock and timeline ticks. */
+@container(max-width:17rem){
+  #gradi-rausi .bt .bs-display{right:1%;font-size:min(.75rem,3.8cqi);padding:4px 3px}
+  #gradi-rausi .bt .bs-display strong{font-size:min(.86rem,4.35cqi)}
+  #gradi-rausi .bt .bt-labels .bt-reading>span{font-size:min(.8rem,4.18cqi)}
+  #gradi-rausi .bt .bt-labels .bt-reading b{font-size:min(.8rem,3.48cqi);letter-spacing:-.03em;padding-inline:0}
+  #gradi-rausi .bt .bt-labels [data-bubble]{font-size:min(.8rem,4.17cqi)}
+  #gradi-rausi .bt .bt-marks div{font-size:min(.82rem,4cqi)}
+  #gradi-rausi .bt .bt-marks small{font-size:min(.76rem,4cqi)}
+  #gradi-rausi .bt .bs-ticks span:nth-child(even){visibility:hidden}
+  #gradi-rausi .bt .bs-times{grid-template-columns:1fr}
+  #gradi-rausi .bt .bs-step b{display:inline;margin-left:4px}
+  #gradi-rausi .bt .bt-transport{flex-wrap:wrap}
+}
+
+#gradi-rausi .bt .bt-marks div{align-content:start}
+#gradi-rausi .bt .bt-marks small{font-size:.87rem;line-height:1.35;color:var(--ink)}
+#gradi-rausi .bt .bt-marks [data-met=true] small{font-weight:800;color:var(--sea)}
+#gradi-rausi .bt .bl-letter button{flex:none}
+@container(max-width:570px){
+ #gradi-rausi .bt .bt-marks{grid-template-columns:1fr;gap:6px}
+ #gradi-rausi .bt .bt-marks div{grid-template-columns:auto auto 1fr;align-items:center;gap:2px 6px;justify-items:start;font-size:.85rem}
+ #gradi-rausi .bt .bt-marks meter{grid-column:3;width:100%}
+ #gradi-rausi .bt .bt-marks small{text-align:left;font-size:.82rem}
+ #gradi-rausi .bt .bl-letter{display:grid;grid-template-columns:48px minmax(0,1fr)}
+ #gradi-rausi .bt .bl-letter button{grid-column:1/-1;width:100%}
+}

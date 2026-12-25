@@ -1,0 +1,457 @@
+// The fourth level-3 tab keeps one three-bake journal per recipe in this browser tab.
+const breadTrio=(()=>{
+  const {recipes,initial,valid,settings,evaluate}=breadBatches;
+  const storeKey='mathlab.klaips.tris.v1';
+  const empty=order=>({plan:initial(order),bakes:[],forecasts:[],pending:null,phase:'plan',time:0});
+  const fresh=()=>({order:0,rounds:recipes.map(empty),records:recipes.map(()=>({best:null,done:false}))});
+  // Replaying clears only these three attempts. A completed order stays completed.
+  function record(game,i){
+    const row=game.records[i],round=game.rounds[i];
+    for(const plan of round.bakes)row.best=Math.max(row.best??0,evaluate(recipes[i],plan).total);
+    if(round.bakes.length===3)row.done=true;
+  }
+  const completed=m=>(m.trio??=load()).records.some(r=>r.done);
+  // Worksheet drafts follow the current order across views, never the saved journal.
+  const drafts=new WeakMap();
+  const fmt=n=>String(n).replace('.',',');
+  const sign=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
+  const minute=n=>n===0?'uzreiz':n+'. minūtē';
+  const band=n=>(n-1)+'–'+(n+1);
+  const speedNames=['Izslēgts','Vājš','Vidējs','Stiprs'];
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  function load(){
+    const state=fresh();
+    try{
+      const data=JSON.parse(sessionStorage.getItem(storeKey));
+      if(!data||!Array.isArray(data.rounds))return state;
+      if(Number.isInteger(data.order)&&recipes[data.order])state.order=data.order;
+      recipes.forEach((order,i)=>{
+        const v=data.rounds[i],saved=data.records?.[i];
+        if(Number.isInteger(saved?.best)&&saved.best>=0&&saved.best<=100)
+          state.records[i]={best:saved.best,done:saved.done===true};
+        const safe=p=>valid(p)&&(order.timed||p.vent<=20);
+        const restore=p=>order.timed?{B:20,...settings(p)}:settings({...p,B:undefined});
+        if(!v||!safe(v.plan)||!Array.isArray(v.bakes)||v.bakes.length>3||!v.bakes.every(safe))return;
+        const bakes=v.bakes.map(restore);
+        const phase=bakes.length===3||(v.phase==='result'&&bakes.length)?'result':
+          ['running','paused'].includes(v.phase)&&bakes.length<3?'paused':'plan';
+        const forecasts=bakes.map((_,j)=>breadLab.readGuess(v.forecasts?.[j]));
+        state.rounds[i]={bakes,forecasts,pending:phase==='result'?null:breadLab.readGuess(v.pending),plan:restore(v.plan),phase,time:phase==='paused'&&Number.isFinite(v.time)?clamp(v.time,0,(restore(v.plan).B??20)-.01):0};
+        record(state,i);
+      });
+    }catch{ /* Storage may be disabled for local files. Keep the in-memory journal. */ }
+    return state;
+  }
+  function save(state){
+    try{sessionStorage.setItem(storeKey,JSON.stringify(state));return true;}catch{return false;}
+  }
+  // Explain each missed target independently, using exactly the values that earned the score.
+  function advice(order,p,r){
+    const low=Math.min(...r.temps),high=Math.max(...r.temps),gap=high-low;
+    const heat=gap>4?'Starpība '+fmt(gap)+' °C, vajag ne vairāk kā 4 °C. Pamēģini stiprāku vēju.':
+      'Temperatūra '+fmt(low)+'–'+fmt(high)+' °C, vajag 218–222 °C. '+
+      (high>222?'Samazini siltumu par '+fmt(high-222):'Palielini siltumu par '+fmt(218-low))+' °C.';
+    const wet='Tvaikā '+r.wet+' min, vajag '+band(order.wet)+' min. '+
+      (p.steam>2?'Sākums pēc '+p.steam+' min. Sāc pirmajās 2 minūtēs.':
+        r.wet<order.wet-1?'Attālini atzīmes.':'Pārvieto atzīmes tuvāk.');
+    const dry='Apžūšana '+fmt(r.dry)+', vajag '+band(order.dry)+'. '+
+      (r.dry>order.dry+1?'Atver lūku vēlāk.':'Atver lūku agrāk.');
+    const time='Q = '+r.Q+', vajag 390–410. '+(r.Q>410?'Saīsini cepienu.':'Pagarini cepienu.');
+    return {heat,wet,dry,time};
+  }
+  function mount(host,state,{names,pic,quote,brief}){
+    const game=state.moods.trio??=load();
+    host.replaceChildren(host.querySelector('.b-defs'));
+    const root=document.createElement('section');
+    root.className='bt bs bw bf';root.setAttribute('aria-label','Trīs cepieni');host.append(root);
+    const live=document.createElement('div');live.className='rg-sr';live.setAttribute('role','status');
+    live.setAttribute('aria-atomic','true');host.append(live);
+    const say=message=>{live.textContent=message;};
+    const one=q=>root.querySelector(q),all=q=>[...root.querySelectorAll(q)];
+    const reduced=()=>!state.options.animate||document.documentElement.dataset.motion!=='on'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cmd=(key,label,primary=false)=>'<button type="button" data-bt="'+key+'"'+(primary?' class="bf-primary"':'')+'>'+label+'</button>';
+    let order,round,p,r,history=null,frame,clock,lastFrame=-1,phase='',pane,markers,clean=false,dir=1,cacheOK=true;
+    let closeLab=null,chosen=null;
+    const baking=()=>['running','paused'].includes(round.phase);
+    const reporting=()=>history!==null||round.phase==='result';
+    function persist(){
+      cacheOK=save(game);
+      const n=one('.bt-storage');
+      if(n)n.textContent=cacheOK?'Rezultāti saglabājas šajā pārlūka cilnē.':'Pārlūks neļauj saglabāt. Rezultāti paliek līdz pārlādei.';
+    }
+    function bar(){
+      const slots=[0,1,2].map(i=>{
+        const plan=round.bakes[i],active=history!==null?history:round.bakes.length-Number(round.phase==='result');
+        return '<button type="button" data-bake="'+i+'"'+(i===active?' aria-current="step"':'')+
+          (baking()||!plan?' disabled':'')+'><span>'+(i+1)+'. cepiens</span><strong>'+
+          (plan?evaluate(order,plan).total+' p.':i===active?(baking()?'Krāsnī':'Tagad'):'—')+'</strong></button>';
+      }).join('');
+      return '<div class="bt-order"><label>Florences pasūtījums<select aria-label="Florences pasūtījums"'+(baking()?' disabled':'')+'>'+
+        recipes.map((rec,i)=>'<option value="'+i+'"'+(game.order===i?' selected':'')+'>'+rec.name+(game.records[i].best==null?'':' · '+game.records[i].best+' p.')+(game.records[i].done?' ✓':'')+'</option>').join('')+
+        '</select></label><div class="bt-slots" role="group" aria-label="Mani cepieni">'+slots+'</div></div>'+
+        '<div class="bt-goal"><b>Visi pieci 218–222 °C</b><span>Tvaikā '+band(order.wet)+' min</span><span>Apžūšana '+band(order.dry)+'</span>'+(order.timed?'<span>Izcepšana 390–410</span>':'')+'</div>';
+    }
+    function controls(){
+      const adjust=(key,title,max)=>'<div class="bt-dial"><label for="bt-'+key+'">'+title+' <b data-reading="'+key+'"></b></label>'+
+        '<div class="bw-slide"><button type="button" data-adjust="'+key+'" data-by="-1" aria-label="'+
+        (max===24?'Saīsināt cepienu':max===3?'Samazināt vēju':'Samazināt siltumu')+'">−</button>'+
+        '<input type="range" min="'+(max===24?16:max===3?0:-4)+'" max="'+max+'" step="1" id="bt-'+key+'" value="'+p[key]+'">'+
+        '<button type="button" data-adjust="'+key+'" data-by="1" aria-label="'+(max===24?'Pagarināt cepienu':max===3?'Pastiprināt vēju':'Palielināt siltumu')+'">+</button></div></div>';
+      return '<div class="bt-dials">'+adjust('shift','Siltums',4)+adjust('speed','Ventilators',3)+'</div>'+
+        (order.timed?'<div class="bh-clock">'+adjust('B','Cepšanas laiks B',24)+'<div class="bh-read" role="status"></div></div>':'');
+    }
+    function following(){
+      for(let j=1;j<recipes.length;j++){
+        const i=(game.order+j)%recipes.length;
+        if(!game.records[i].done)return i;
+      }
+      return (game.order+1)%recipes.length;
+    }
+    function orderResult(best){
+      const count=game.records.filter(x=>x.done).length;
+      return '<section class="ov-result" tabindex="-1" aria-label="Pasūtījuma rezultāts"><h3>'+order.name+' · '+best+' p.</h3>'+
+        '<strong>Izcepti '+count+' no '+recipes.length+' pasūtījumiem</strong>'+
+        '<div class="b-row"><button type="button" class="bf-primary" data-primary data-bt="other">Tālāk: '+recipes[following()].name+' →</button>'+
+        (best<100?cmd('again','Cept vēlreiz'):'')+'</div></section>';
+    }
+    function results(){
+      const index=history??round.bakes.length-1,done=round.bakes.length===3;
+      const best=game.records[game.order].best;
+      const tips=advice(order,p,r);
+      const stat=(label,value,max,summary)=>'<div data-met="'+(value===max)+'"><span>'+label+'</span><b>'+value+' / '+max+'</b><meter min="0" max="'+max+
+        '" value="'+value+'" aria-label="'+label+'"></meter><small>'+(value===max?'✓':summary)+'</small></div>';
+      return '<div class="bt-score"><div><h3 tabindex="-1">'+(index+1)+'. cepiens · '+r.total+' / 100</h3>'+
+        '<span>'+(r.total===100?'Visas prasības izpildītas!':'Līdz 100 pietrūkst '+(100-r.total)+' p.')+
+        (done?' Labākais rezultāts '+best+' p.':'')+'</span></div>'+
+        '</div>'+(done&&history===null?orderResult(best):'')+
+        '<div class="bt-marks" aria-label="Pasūtījuma prasību izpilde">'+stat('Temperatūra',r.heat,order.timed?40:50,tips.heat)+
+        (order.timed?stat('Izcepšana',r.bake,20,tips.time):'')+
+        stat('Uzbriešana',r.rise,order.timed?20:25,tips.wet)+stat('Garoziņa',r.crust,order.timed?20:25,tips.dry)+'</div>'+
+        (order.timed&&r.total===100?
+          (order.timed==='feast'?'<div class="bh-time"><b>Īsākais cepiens</b> '+(p.B===19?'✓ 19 minūtēs!':'Vai vari saglabāt 100 punktus un cept īsāk par '+r.B+' minūtēm?')+'</div>':'')+
+          '<details class="bh-secret"><summary>Parabolas noslēpums · pēc izvēles</summary><div></div></details>':'')+
+        breadLab.feedback(round.forecasts[index],order,p,r)+
+        (history===null?breadLab.invite(order,r,names,pic)+
+          (done?'':'<div class="bl-actions">'+cmd('next','Gatavot '+(index+2)+'. cepienu →',true)+'</div>'):
+          cmd('return',round.phase==='plan'?'Atpakaļ pie plāna':'Atpakaļ pie rezultāta',true))+
+        (done&&history===null?breadLab.comparison(order,round.bakes):'')+
+        (r.total===100?'<div class="bt-feedback"><b>Florence</b> Pasūtījums izpildīts! Visi pieci smaida, un garoziņa ir tieši tāda, kādu vēlējos.</div>':'')+
+        '<div class="bt-recap">Siltums '+sign(p.shift)+' °C · vējš '+p.speed*25+' % · tvaiks '+minute(p.steam)+' · lūka '+minute(p.vent)+(order.timed?' · B = '+p.B+' min · Q = ('+r.mean+' − 200) × '+p.B+' = '+r.Q:'')+'</div>';
+    }
+    function guide(){
+      return '<div class="bt-foot"><details><summary>Kā iegūt 100 punktus?</summary>'+
+        (order.timed?
+        '<p><b>Temperatūra · 40 p.</b> Katram ir 8 punkti. Katrs grāds ārpus 218–222 °C joslas atņem 4 punktus.</p>'+
+        '<p><b>Izcepšana · 20 p.</b> Q = (Tvid − 200) × B. Katra vienība ārpus 390–410 atņem 1 punktu. Karstākā krāsnī cep īsāk, vēsākā ilgāk. Tas ir spēles likums, nevis maizes recepte.</p>'+
+        '<p><b>Uzbriešana · 20 p.</b> M = L − P. Katra minūte ārpus joslas un katra tvaika sākuma minūte pēc 2. minūtes atņem 5 punktus.</p>'+
+        '<p><b>Garoziņa · 20 p.</b> D = (B − L) × (1 + v). Katra vienība ārpus joslas atņem 4 punktus. Saīsinot cepienu, lūka un tvaiks vajadzības gadījumā pārvietojas agrāk.</p>':
+        '<p><b>Temperatūra · 50 p.</b> Par katru vietu 218–222 °C joslā saņem 10 punktus. Katrs grāds ārpus joslas atņem 4 punktus, pusgrāds atņem 2. Regulators maina siltumu visai plātij. Ventilators samazina atšķirības.</p>'+
+        '<p><b>Uzbriešana · 25 p.</b> Sāc dot tvaiku 0.–2. minūtē. 0 nozīmē uzreiz. Tvaika ilgums ir laiks starp abām atzīmēm. Katru minūti ārpus vajadzīgā ilguma un katru nokavēto sākuma minūti zaudē 5 punktus.</p>'+
+        '<p><b>Garoziņa · 25 p.</b> Apžūšana ir spēles rādītājs. Reizini minūtes pēc lūkas atvēršanas ar 1, 1,25, 1,5 vai 1,75 atbilstoši vējam (0, 25, 50 vai 75 %). Katra vienība ārpus mērķa maksā 4 punktus.</p>')+
+        '<p>Katrs vērtējums apstājas pie nulles. Laika skalā atzīmes šķir vismaz 4 minūtes. Pēc cepiena pieskaries tā numuram, lai apskatītu rezultātu. Visi trīs cepieni sākas ar vienu un to pašu krāsni.</p>'+
+        '<p>Temperatūra raksturo vietu krāsnī pie rausīša. Spēles laiki un punkti ir mācību piemērs.</p></details>'+
+        cmd('reset','Sākt no jauna')+'</div><div class="bt-confirm" hidden>Dzēst šī pasūtījuma mēģinājumus? '+cmd('cancel','Saglabāt')+
+        cmd('confirm','Sākt no jauna')+'</div><div class="bt-storage"></div>';
+    }
+    // The same tools stay in the same place before, during and after a bake.
+    function tools(){
+      return '<div class="bl-voice"><div></div>'+cmd('lab','Pētīt grafikus')+
+        cmd('formulas','Risināt ar formulām')+'</div>'+(!reporting()&&!baking()?'<div class="bl-note"></div>':'');
+    }
+    function openLab(formulas=false,invited=false){
+      if(closeLab)return;
+      const n=round.bakes.length;
+      const practice=baking()?'cepiens apturēts':history!==null?(history+1)+'. cepiena rezultāts':
+        n>=3?'visi trīs cepieni pabeigti':'';
+      // Pausing preserves the clock, the wiped glass and the settings of the actual bake.
+      if(baking())pause();
+      const oven=Array.from(root.childNodes),{view:previous,won}=root.dataset;
+      // A practice run has its own worksheet, even if a finished plan was already sent to the oven.
+      const key=baking()?round.plan:history===null?round:round.bakes[history];
+      if(!drafts.has(key))drafts.set(key,breadFormulas.newDraft());
+      function back(){
+        closeLab();closeLab=null;
+        root.replaceChildren(...oven);
+        root.dataset.view=previous;root.dataset.won=won;
+        voice();
+        const focus=one(invited?'[data-bt=investigate]':baking()?'[data-bt=pause]':formulas?'[data-bt=formulas]':'[data-bt=lab]');
+        focus.focus({preventScroll:true});
+        focus.scrollIntoView({block:'nearest'});
+      }
+      const badge=event=>order.timed&&!practice&&breadSeason.merit(state.moods.mystery,'master'+game.order,event);
+      closeLab=breadLab.mount(root,{order,badge,start:p,ref:history===null?round.bakes.at(-1)??p:p,
+        referenceNumber:history===null?n:history+1,names,pic,quote,chosen:invited?breadLab.lead(r):chosen,
+        number:n+1,pending:round.pending,say,formulas,practice,draft:drafts.get(key),back,
+        apply:(plan,guess)=>{
+          if(practice||baking()||history!==null||round.bakes.length>=3)return;
+          round.plan=plan;round.pending=guess;round.phase='plan';round.time=0;
+          view('[data-bt=bake]');
+          say('Iestatījumi pārnesti. Sāc cepienu, kad esi gatavs.');
+        }});
+    }
+    function view(focus=false){
+      closeLab?.();closeLab=null;chosen=null;
+      cancelAnimationFrame(frame);
+      order=recipes[game.order];round=game.rounds[game.order];
+      p=reporting()?round.bakes[history??round.bakes.length-1]:round.plan;
+      r=evaluate(order,p);
+      phase='';lastFrame=-1;clean=false;dir=p.speed===3?-1:1;
+      root.dataset.motion=!reduced();root.dataset.still=reduced()||reporting();root.dataset.speed=p.speed;
+      root.dataset.view=reporting()?'result':baking()?'bake':'plan';
+      root.dataset.won=reporting()&&r.total===100;
+      const shelf='<div class="bt-labels">'+names.map((n,j)=>'<div><span class="bt-reading"><span>'+n+'</span><b></b></span><em class="bl-quote"><span></span><button type="button" data-bubble="'+j+'"></button></em></div>').join('')+
+        '<p class="bt-selected"></p></div>';
+      root.classList.toggle('bh-timed',!!order.timed);
+      root.innerHTML=bar()+(order.timed?'<div class="bh-gold" '+(p.master?'':'hidden')+'>★ Meistara formula</div>':'')+breadSteam.ovenView(names,shelf)+tools()+
+        (reporting()?results():
+          (baking()?'<div class="bt-transport">'+cmd('pause','Pauze',true)+cmd('wipe','Noslaucīt stiklu')+cmd('finish','Līdz beigām')+'</div>':controls())+
+          '<div class="bt-clock">'+breadSteam.timeline(order.timed?24:20)+'</div>'+
+          '<div class="bt-active"><div><b>Pūķēns</b> <span></span></div>'+
+          (baking()?'':cmd('bake','Sākt '+(round.bakes.length+1)+'. cepienu',true))+'</div>')+
+        (baking()?'':'<details class="bt-notes"><summary>Krāsns piezīmes · ventilators, tvaiks un lūka</summary><div></div></details>'+guide());
+      one('.bs-window').insertAdjacentHTML('beforeend','<div class="bt-breeze">'+breadWind.streams()+'</div>'+
+        '<button type="button" class="bt-fan" aria-label="Mainīt ventilatora stiprumu"'+(root.dataset.view!=='plan'?' disabled':'')+'>'+breadWind.fan()+'</button>');
+      if(!reporting()){
+        markers=breadSteam.bindTimeline(root,p,change);
+        if(baking()){
+          for(const node of all('.bt-clock button'))node.disabled=true;
+          one('.bt-clock').inert=true;
+          pane=breadSteam.glass(one('.bs-glass'),()=>{
+            one('.bt-active span').textContent='Tagad redzi plāti! Stikla slaucīšana nemaina mitrumu krāsnī.';
+          });
+        }
+      }
+      if(root.dataset.view==='plan'){
+        all('.bs-roll').forEach((bun,i)=>{
+          bun.setAttribute('role','button');bun.tabIndex=0;bun.dataset.talk=i;
+          bun.onkeydown=e=>{
+            if(e.key===' '||e.key==='Enter'){e.preventDefault();bun.click();}
+          };
+        });
+        for(const key of (order.timed?['shift','speed','B']:['shift','speed']))one('#bt-'+key).oninput=e=>change(key,e.target.valueAsNumber);
+      }
+      if(one('.bh-secret'))breadFormulas.secret(one('.bh-secret div'));
+      one('select').onchange=e=>{if(!baking()){game.order=Number(e.target.value);history=null;view('select');}};
+      update();paint(true);persist();
+      if(focus){
+        const el=one(focus);
+        if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});}
+      }
+      if(reporting()){
+        say(one('.bt-score').innerText+' '+one('.bt-marks').innerText);
+        if(one('.ov-result')){
+          const box=one('.ov-result');
+          if(focus)box.focus({preventScroll:true});
+          box.scrollIntoView({block:'center',behavior:'instant'});
+        }else if(focus)(one('.bl-letter')||one('.bt-marks')).scrollIntoView({block:'nearest',behavior:'instant'});
+      }
+      if(round.phase==='running'&&!reporting()){clock=performance.now();frame=requestAnimationFrame(run);}
+    }
+    function update(){
+      r=evaluate(order,p);
+      root.dataset.speed=p.speed;
+      one('.bt-fan').setAttribute('aria-label','Ventilators '+(p.speed*25)+' %. Mainīt stiprumu.');
+      all('.bt-labels div').forEach((item,i)=>{
+        const t=r.temps[i];
+        item.dataset.zone=t>222?'hot':t<218?'cold':'ok';
+        item.querySelector('b').textContent=(t>222?'↑ ':t<218?'↓ ':'✓ ')+fmt(t)+'°';
+        item.querySelector('.bl-quote span').textContent=quote(t);
+        const bubble=item.querySelector('[data-bubble]');
+        bubble.textContent=brief(t);
+        bubble.setAttribute('aria-label',names[i]+' · '+quote(t));
+        item.title=names[i]+' · '+fmt(t)+' °C'+(reporting()?' · '+r.rolls[i]+' / '+(order.timed?8:10)+' p.':'');
+      });
+      voice();
+      if(!baking())one('.bt-notes>div').innerHTML=['speed','steam','vent'].map(key=>breadLab.notes(order,p,r,key)).join('');
+      if(reporting())return;
+      markers();
+      if(baking())return;
+      const note=one('.bl-note');
+      note.hidden=!round.pending;
+      if(round.pending)note.textContent='Mans minējums · '+breadLab.guessText(round.pending)+
+        (breadLab.same(round.pending.plan,p)?'.':' · Iestatījumi mainījās. Vari atjaunot minējumu laboratorijā.');
+      for(const key of (order.timed?['shift','speed','B']:['shift','speed'])){
+        const field=one('#bt-'+key),text=key==='B'?p.B+' min':key==='shift'?sign(p.shift)+' °C':speedNames[p.speed]+' · '+p.speed*25+' %';
+        field.value=p[key];field.setAttribute('aria-valuetext',text);
+        one('[data-reading="'+key+'"]').textContent=text;
+        for(const node of all('[data-adjust="'+key+'"]')){
+          const next=p[key]+Number(node.dataset.by);
+          node.setAttribute('aria-disabled',String(next<+field.min||next>+field.max));
+        }
+      }
+      if(order.timed){
+        one('.bh-gold').hidden=!p.master;
+        one('.bh-read').innerHTML='<b>Q = ('+r.mean+' − 200) × '+p.B+' = '+r.Q+'</b> · '+
+          (r.bake===20?'✓ 390–410':r.Q>410?'Vajag mazāk par '+r.Q+'. Saīsini laiku.':'Vajag vairāk par '+r.Q+'. Pagarini laiku.')+
+          '<small>Tvid ir piecu rausīšu vidējā temperatūra. Tas ir spēles likums, nevis maizes recepte.</small>';
+      }
+      const minutes=(p.B??20)-p.vent;
+      one('.bt-active span').textContent='Dod tvaiku pirmajās 2 minūtēs. Tvaikā '+r.wet+' min. Apžūšana '+minutes+' × '+fmt(1+p.speed/4)+' = '+fmt(r.dry)+'.';
+    }
+    function voice(){
+      const i=chosen??breadLab.lead(r);
+      one('.bt-selected').textContent=names[i]+' · «'+quote(r.temps[i])+'»';
+      all('.bt-labels div').forEach((el,j)=>{
+        el.classList.toggle('bt-chosen',i===j);
+        el.querySelector('button').setAttribute('aria-pressed',String(i===j));
+      });
+      const prompt=one('.bl-voice div');
+      if(baking()){
+        prompt.innerHTML='<b>Treniņš</b><small>Treniņa laikā cepiena laiks apstājas.</small>';
+        return;
+      }
+      if(history!==null||round.bakes.length>=3){
+        prompt.innerHTML='<b>Treniņš</b><small>Cepieni un punkti nemainīsies.</small>';
+        return;
+      }
+      const draft=drafts.get(round);
+      const resume=draft&&(draft.step>0||draft.plan.speed!==null);
+      const hint=order.timed?'Izpēti grafikus vai izvēlies vienu no diviem formulu ceļiem.':resume?(draft.step===4?'Pārskati aprēķināto plānu.':'Turpini aprēķinu no '+(draft.step+1)+'. soļa.'):
+        reporting()?'Izpēti rezultātu vai aprēķini nākamo plānu.':'Izvēlies rausīti vai aprēķini visu plānu.';
+      prompt.innerHTML='<b>'+(reporting()?(round.bakes.length+1)+'. cepiena plāns':names[i])+'</b><small>'+hint+'</small>';
+      if(reporting())return;
+      all('.bs-roll').forEach((bun,j)=>{
+        bun.setAttribute('aria-pressed',String(i===j));
+        bun.setAttribute('aria-label',names[j]+', '+fmt(r.temps[j])+' °C. '+quote(r.temps[j]));
+      });
+    }
+    function change(key,n){
+      if(round.phase!=='plan'||history!==null)return;
+      const limits=key==='B'?[16,24]:key==='shift'?[-4,4]:key==='speed'?[0,3]:breadSteam.bounds(p,key);
+      const next=clamp(Math.round(n),...limits);
+      if(next===p[key])return;
+      if(key==='speed')dir=next===3?-1:next===0?1:Math.sign(next-p.speed);
+      delete p.master;
+      p[key]=next;if(key==='B')breadBatches.fitClock(p);
+      update();paint(true);persist();
+      say('Siltums '+sign(p.shift)+' °C. Vējš '+p.speed*25+' %. Tvaikā '+r.wet+' min. Temperatūras '+r.temps.map(fmt).join(', ')+' °C.');
+    }
+    function paint(force=false){
+      const ended=reporting(),t=ended?(p.B??20):round.time,active=baking();
+      const stage=ended?'done':!active?'ready':t<p.steam?'warm':t<p.vent?'wet':'dry';
+      const changed=stage!==phase;
+      const mark=Math.floor(t*(reduced()?1:9));
+      if(!force&&!changed&&mark===lastFrame)return;
+      lastFrame=mark;phase=stage;root.dataset.phase=stage;root.dataset.mode=round.phase;
+      root.dataset.still=reduced()||ended||round.phase==='paused';
+      const shownTime=reduced()?Math.floor(t):t;
+      one('.bs-display strong').textContent=Math.floor(t)+' / '+(p.B??20)+' min';
+      one('.bs-display span').textContent={ready:'Pirms cepiena',warm:'Silst',wet:'Tvaiks',dry:'Lūka vaļā',done:'Izcepts!'}[stage];
+      if(!ended)one('.bs-needle').style.left=shownTime*100/(order.timed?24:20)+'%';
+      if(active){
+        const mist=clamp((shownTime-p.steam)*1.3,0,1)*clamp(1-(shownTime-p.vent)/3,0,1);
+        pane.show(mist);
+        one('[data-bt=pause]').textContent=round.phase==='paused'?'Turpināt':'Pauze';
+        one('[data-bt=wipe]').hidden=clean||stage!=='wet';
+        if(changed){
+          const msg={warm:'Krāsns sasilst. Pūķēns gaida tvaika padeves brīdi.',
+            wet:'Stikls aizsvīst! Pārvelc tam ar pirkstu vai peli un vēro, kā aug rausīši.',
+            dry:'Lūka ir vaļā. Vējš palīdz garoziņai apžūt.'}[stage];
+          one('.bt-active span').textContent=msg;say(msg);
+        }
+      }
+      if(!active&&!ended){
+        all('.bs-roll').forEach((bun,i)=>{if(bun.dataset.temp!==String(r.temps[i])){bun.dataset.temp=r.temps[i];bun.innerHTML=pic(r.temps[i]);}});
+        return;
+      }
+      const lift=(.46+.54*r.rise/(order.timed?20:25))*(1-Math.pow(1-Math.min(shownTime,12)/12,2));
+      const drying=Math.max(0,shownTime-p.vent)*(1+p.speed/4);
+      all('.bs-roll').forEach((bun,i)=>{
+        if(ended){
+          // Keep the nine temperature faces. Steam and drying affect the size and crust separately.
+          bun.innerHTML=pic(r.temps[i]);
+          bun.style.transform='scaleY('+(.76+.24*r.rise/(order.timed?20:25))+')';
+          bun.style.filter='brightness('+clamp(1+(order.dry-r.dry)*.018,.83,1.12)+') drop-shadow(0 3px 2px #87381640)';
+          bun.setAttribute('aria-label',names[i]+', '+fmt(r.temps[i])+' °C, '+r.rolls[i]+' punkti no '+(order.timed?8:10));
+        }else{
+          const color=clamp(shownTime*.025+drying*.044+(r.temps[i]-220)*.018*(shownTime/(p.B??20)),0,1.4);
+          bun.innerHTML=breadSteam.dough(i,lift,color);
+        }
+      });
+    }
+    function finish(){
+      if(!baking()||round.bakes.length>=3)return;
+      cancelAnimationFrame(frame);
+      round.forecasts.push(round.pending);round.pending=null;
+      round.bakes.push(settings(round.plan));
+      record(game,game.order);
+      if(round.bakes.length===3)root.dispatchEvent(new CustomEvent('breadcompleted',{bubbles:true}));
+      drafts.delete(round.plan);
+      drafts.delete(round);
+      round.phase='result';round.time=0;history=null;
+      view('.bt-score h3');
+    }
+    function run(now){
+      if(!root.isConnected||round.phase!=='running')return;
+      const old=Math.floor(round.time);
+      round.time+=Math.max(0,now-clock)/800;clock=now;
+      if(round.time>=(p.B??20)){finish();return;}
+      if(old!==Math.floor(round.time))persist();
+      paint();frame=requestAnimationFrame(run);
+    }
+    function pause(){
+      if(round.phase!=='running')return;
+      cancelAnimationFrame(frame);round.phase='paused';paint(true);persist();
+    }
+    function visibility(){if(document.hidden)pause();}
+    root.onclick=e=>{
+      const talk=e.target.closest('[data-talk],[data-bubble]');
+      if(talk){chosen=Number(talk.dataset.talk??talk.dataset.bubble);voice();say(names[chosen]+' · '+quote(r.temps[chosen]));return;}
+      const b=e.target.closest('button');
+      if(!b||b.disabled)return;
+      const k=b.dataset.bt;
+      if(k==='investigate'){openLab(false,true);one('.bl-speech').scrollIntoView({block:'start',behavior:'instant'});return}
+      if(k==='lab'||k==='formulas'){openLab(k==='formulas');return;}
+      if(b.dataset.rank!=null){
+        one('.bl-explain').textContent=breadLab.reflect(order,round.bakes,Number(b.dataset.rank));return;
+      }
+      if(b.dataset.adjust){const key=b.dataset.adjust;change(key,p[key]+Number(b.dataset.by));return;}
+      if(b.classList.contains('bt-fan')){change('speed',p.speed+dir);return;}
+      if(b.dataset.bake!=null&&!baking()){
+        const i=Number(b.dataset.bake);
+        if(round.bakes[i]){
+          history=round.phase==='result'&&i===round.bakes.length-1?null:i;
+          view('.bt-score h3');
+        }
+        return;
+      }
+      if(k==='bake'&&round.phase==='plan'&&history===null&&round.bakes.length<3){
+        round.phase='running';round.time=0;view('[data-bt=pause]');
+        if(one('.bs-oven').getBoundingClientRect().top<0)one('.bs-oven').scrollIntoView({block:'start'});
+      }else if(k==='pause'&&baking()){
+        if(round.phase==='running')pause();
+        else{
+          round.phase='running';clock=performance.now();paint(true);persist();frame=requestAnimationFrame(run);
+        }
+      }else if(k==='wipe'&&baking()){
+        clean=true;pane.clean();b.hidden=true;one('[data-bt=pause]').focus({preventScroll:true});
+      }else if(k==='finish')finish();
+      else if(k==='return'){history=null;view(round.phase==='result'?'.bt-score h3':'#bt-shift');}
+      else if(k==='next'&&round.phase==='result'&&round.bakes.length<3){
+        round.phase='plan';round.time=0;history=null;view('#bt-shift');
+      }else if(k==='other'){
+        game.order=following();
+        history=null;view('select');
+      }else if(k==='again'&&round.bakes.length===3){
+        game.rounds[game.order]=empty(order);history=null;view('#bt-shift');
+      }else if(k==='reset'){
+        if(!round.bakes.length){game.rounds[game.order]=empty(order);view('#bt-shift');}
+        else{one('.bt-confirm').hidden=false;one('[data-bt=cancel]').focus();}
+      }else if(k==='cancel'){one('.bt-confirm').hidden=true;one('[data-bt=reset]').focus();}
+      else if(k==='confirm'){game.rounds[game.order]=empty(order);history=null;view('select');}
+    };
+    document.addEventListener('visibilitychange',visibility);
+    view();
+    if(['?skats=lab','?skats=formulas'].includes(location.search)&&!state.moods.labSeen){
+      state.moods.labSeen=true;
+      openLab(location.search==='?skats=formulas');
+    }
+    return ()=>{
+      closeLab?.();
+      cancelAnimationFrame(frame);
+      if(round.phase==='running')round.phase='paused';
+      persist();document.removeEventListener('visibilitychange',visibility);
+    };
+  }
+  return {mount,completed};
+})();

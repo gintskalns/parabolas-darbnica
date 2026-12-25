@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-+0hyIMmEceQC8+a8RN/dTCA3O17nlc4NnlDJHlG2a2U='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-ltaQoJFSvEv/uduUHJuTRFwucmKC5fpqWmJrPTiPK28='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -698,6 +698,19 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 @media print { #session-options,#save-confirm,.save-message { display:none !important; } }
 
 /* @include skills/catalogue.css */
+/* @include games/bread.css */
+/* @include games/bread-tiles.css */
+/* @include games/bread-turn.css */
+/* @include games/bread-moods.css */
+/* @include games/bread-five.css */
+/* @include games/bread-wind.css */
+/* @include games/bread-steam.css */
+/* @include games/bread-trio.css */
+/* @include games/bread-lab.css */
+/* @include games/bread-formulas.css */
+/* @include games/bread-levers.css */
+/* @include games/bread-season.css */
+/* @include games/bread-rudis.css */
 /* @include lessons/running-coach.css */
 .skill-difficulty { display:inline-block; font-size:1rem; font-weight:600; color:var(--accent-text); }
 summary .skill-difficulty { margin-inline-start:.6em; }
@@ -776,6 +789,10 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     </select>
     <span aria-hidden="true">f(x)</span>
   </label>
+  <button type="button" id="open-games" aria-controls="bread-game">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1" stroke-width="3"/></svg>
+    Spēles
+  </button>
   <button type="button" id="exercise-theme" aria-label="Pārslēgt izskatu">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path class="moon" d="M20.7 14.5A9 9 0 0 1 9.5 3.3 9 9 0 1 0 20.7 14.5Z"/>
@@ -786,9 +803,9 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M3 5h18M3 12h18M3 19h18"/><path class="collapse" d="m5 15 7-7 7 7" stroke-linejoin="round"/></svg>
     <span>Izvēlne</span>
   </button>
-  <p id="exercise-menu-help" hidden>Paslēpsies tikai lapas augšdaļa. Uzdevums paliks atvērts.</p>
 </div>
 <header id="workshop-header">
+  <p id="exercise-menu-help" hidden>Paslēpsies tikai lapas augšdaļa. Uzdevums paliks atvērts.</p>
 <div class="header-top">
   <label for="motion">Punktu parādīšanās animācija</label>
   <div id="motion-controls">
@@ -1601,6 +1618,17 @@ summary .skill-difficulty { margin-inline-start:.6em; }
     <p id="analytics-status" class="hint" role="status"></p>
   </div>
 </section>
+<section id="bread-game" hidden aria-labelledby="bread-title"></section>
+<!-- @include games/bread-moods.html.in -->
+<div id="bread-live" role="status" aria-live="polite" aria-atomic="true"></div>
+<dialog id="bread-dialog" aria-labelledby="bread-question" aria-describedby="bread-warning">
+  <h2 id="bread-question"></h2>
+  <p id="bread-warning"></p>
+  <div>
+    <button class="work-button" type="button" id="bread-cancel" autofocus>Atcelt</button>
+    <button class="work-button" type="button" id="bread-accept">Parādīt risinājumu</button>
+  </div>
+</dialog>
 </main>
 <!-- @include lessons/worksheet.html.in -->
 <!-- @include lessons/running-coach.html.in -->
@@ -6453,6 +6481,7 @@ function resetNotebook(keepLesson=false) {
   renderNotebook();
 }
 function clearLessonView(keepLesson=false) {
+  breadGame.reset();
   linearExplorer.reset();
   runningCoach.reset();
   if (savePrompt.open) savePrompt.close();
@@ -6759,6 +6788,23 @@ practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include lessons/linear-explorer.js
 // @include lessons/graph-links.js
 // @include lessons/exercise-view.js
+// @include games/bread-math.js
+// @include games/bread-views.js
+// @include games/bread-lessons.js
+// @include games/bread-tiles.js
+// @include games/bread-turn.js
+// @include games/bread-moods.js
+// @include games/bread-wind.js
+// @include games/bread-steam.js
+// @include games/bread-batches.js
+// @include games/bread-formulas.js
+// @include games/bread-lab.js
+// @include games/bread-trio.js
+// @include games/bread-five.js
+// @include games/bread-levers.js
+// @include games/bread-season.js
+// @include games/bread-rudis.js
+// @include games/bread-game.js
 polynomialExercise.load();
 loadNotebook();
 checkButton.disabled = false;
@@ -6768,6 +6814,12 @@ drawViewport();update();
 restoreStudentTask();
 if (!location.hash) polynomialExercise.resume();
 refreshSave();
+// Only explicit local preview links skip the workshop.
+if(location.hash==='#speles')breadGame.openGames();
+if ((location.protocol==='file:' || (location.protocol==='http:' && location.hostname==='127.0.0.1')) &&
+    !location.hash && ['?skats=klaips', '?skats=rudis', '?skats=vienmeriba', '?skats=plats', '?skats=vejs', '?skats=tvaiks', '?skats=tris', '?skats=lab', '?skats=formulas'].includes(location.search)) {
+  breadGame.openLocalPreview(location.search==='?skats=plats',location.search==='?skats=vejs',location.search==='?skats=tvaiks',['?skats=tris','?skats=lab','?skats=formulas'].includes(location.search));
+}
 </script>
 </body>
 </html>

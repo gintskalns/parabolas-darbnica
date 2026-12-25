@@ -1,0 +1,543 @@
+
+#bread-game #rausu-lieta{container-type:inline-size}
+#bread-game #rausu-lieta .mk{
+  --paper:light-dark(#fffdfa,#222720);--text:light-dark(#242722,#fff5de);--muted:light-dark(#536460,#cedad0);
+  --sea:light-dark(#0e605b,#85dfcd);--inv:light-dark(#fff,#123532);--teal-bg:light-dark(#e6f4eb,#213f39);
+  --edge:light-dark(#d5d9c9,#455e54);--soft:light-dark(#f3f6ef,#2a3732);--milk:light-dark(#fff,#2c302b);
+  --brown:light-dark(#824619,#ffca83);--butter:light-dark(#fff0cc,#543821);--error:light-dark(#9e3914,#ffbc9b);
+  --rim:light-dark(#54392c,#5c4538);--deep:light-dark(#39271f,#1e1814);--flour:light-dark(#fff3d4,#f8e1ae);
+  --ink:light-dark(#472915,#432311);--toast:light-dark(#fac47a,#e4ab58);--shadow:light-dark(#59270018,#0004);
+  --cool:light-dark(#226084,#a8dafa);--note:light-dark(#fff1bd,#574521);--light:light-dark(#fffaf0,#3f3125);
+  color:var(--text);font:15px/1.36 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+#bread-game #rausu-lieta .mk *{box-sizing:border-box}
+#bread-game #rausu-lieta .mk [hidden]{display:none}
+#bread-game #rausu-lieta .mk :is(h2,h3,h4){line-height:1.16;font-family:inherit;margin:0;color:var(--text)}
+#bread-game #rausu-lieta .mk h2{font-size:clamp(25px,4.7cqi,32px);letter-spacing:-.05em;margin-top:3px;font-weight:760}
+#bread-game #rausu-lieta .mk h3{font-size:clamp(18px,3.2cqi,22px);letter-spacing:-.025em;font-weight:740}
+#bread-game #rausu-lieta .mk h4{font-size:17px;font-weight:710}
+#bread-game #rausu-lieta .mk :is(button,input){font:inherit;color:inherit;margin:0}
+#bread-game #rausu-lieta .mk button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;
+  border:1px solid var(--edge);background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:680;line-height:1.24;
+  text-align:center;color:var(--sea);transition:background .18s,transform .15s,box-shadow .15s;white-space:normal}
+#bread-game #rausu-lieta .mk button:hover:enabled{box-shadow:inset 0 0 0 2px var(--sea)}
+#bread-game #rausu-lieta .mk button:active:enabled{transform:translateY(1px)}
+#bread-game #rausu-lieta .mk button:disabled{opacity:.55}
+#bread-game #rausu-lieta .mk button:is(.main,[aria-pressed=true]){background:var(--sea);color:var(--inv);border-color:var(--sea)}
+#bread-game #rausu-lieta .mk svg{display:block;max-width:100%}
+#bread-game #rausu-lieta .mk :is(.mk-top,.cap,.btnline,.row,.reader,.clue-head,.mc-footer){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px}
+#bread-game #rausu-lieta .tag{font-size:11px;letter-spacing:.08em;font-weight:780;text-transform:uppercase;color:var(--sea)}
+#bread-game #rausu-lieta .mk .cap{align-items:center;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px}
+#bread-game #rausu-lieta .mk .cap h3{margin-top:5px}
+#bread-game #rausu-lieta .note{position:relative;background:var(--note);color:var(--text);font-size:14px;line-height:1.33;border-radius:4px 4px 15px 4px;
+  padding:12px 14px 9px;box-shadow:0 2px 3px var(--shadow);transform:rotate(-1deg);border-bottom:1px solid #c4974b55}
+#bread-game #rausu-lieta .note:before{content:"";position:absolute;top:-5px;left:45%;width:43px;height:12px;background:#d6ad6399;transform:rotate(4deg)}
+#bread-game #rausu-lieta .note b{color:var(--brown);white-space:nowrap}
+#bread-game #rausu-lieta .note i{font:italic 600 15px Georgia,serif;color:var(--brown);white-space:nowrap}
+#bread-game #rausu-lieta .mk .sub{font-size:13px;color:var(--muted);line-height:1.42}
+#bread-game #rausu-lieta .case-instruction{color:var(--text);font-size:14px;margin:6px 0 10px}
+#bread-game #rausu-lieta .pan{--tray-padding:13px;position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:var(--tray-padding);
+  background:linear-gradient(180deg,#927760,var(--rim) 10%,var(--deep) 46%,var(--rim) 96%,var(--deep));
+  box-shadow:inset 0 0 0 2px var(--deep),inset 0 4px 0 #f9d1a2,0 3px 0 var(--deep),0 6px 10px var(--shadow);
+  border-radius:21px;isolation:isolate;margin:9px 0 15px}
+#bread-game #rausu-lieta .pan:before{content:"";position:absolute;inset:8px 11px 9px;border-radius:14px;z-index:-1;background-color:var(--flour);
+  background-image:radial-gradient(#b3581d29 .8px,transparent 1px),radial-gradient(#ab612525 .7px,transparent 1px),radial-gradient(ellipse at center,var(--flour) 30%,transparent 100%);
+  background-size:13px 15px,19px 23px,100% 100%;box-shadow:inset 0 0 20px #994a1d52}
+#bread-game #rausu-lieta .pan:after{content:"";position:absolute;inset:37% 3px 37%;border-inline:4px solid #211711;border-radius:4px;pointer-events:none}
+#bread-game #rausu-lieta .mk .pan .loaf,#bread-game #rausu-lieta .absent{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;padding:6px 1px;
+  background:transparent;color:var(--ink);border:0;line-height:1.2;font-size:13px;min-width:0;position:relative}
+#bread-game #rausu-lieta .pan .loaf svg,#bread-game #rausu-lieta .absent svg{width:100%;height:auto;max-width:140px;filter:drop-shadow(0 3px 1px #79340023)}
+#bread-game #rausu-lieta .mk .pan .loaf:hover:enabled{box-shadow:inset 0 0 0 2px #88482296;background:#fffcf044}
+#bread-game #rausu-lieta .pan .loaf:focus-visible{outline-offset:0}
+#bread-game #rausu-lieta .pan .loaf.found .ticket{color:#054e46;background:#ddf6e5;border-color:#509679}
+#bread-game #rausu-lieta .pan .ticket{padding:2px 6px;border-radius:5px;background:#fff9e7;border:1px solid #bf8a51;box-shadow:0 1px 0 #aa631744;font-size:13px;font-weight:750}
+#bread-game #rausu-lieta .mk .quote{font-size:clamp(11px,1.86cqi,13px);line-height:1.2;font-weight:600;position:relative;display:grid;place-items:center;
+  flex:1;width:100%;background:#fffaf0;color:#522e17;border:1px solid #b98658;border-radius:12px;padding:6px 4px;text-align:center;overflow-wrap:anywhere}
+#bread-game #rausu-lieta .quote:after{content:"";position:absolute;width:8px;height:8px;bottom:-5px;left:calc(50% - 5px);border:solid #b98658;border-width:0 1px 1px 0;transform:rotate(45deg);background:#fffaf0}
+#bread-game #rausu-lieta .absent .quote{border:1.5px dashed #aa6d33;background:transparent;font-size:14px;font-weight:700}
+#bread-game #rausu-lieta .absent .quote:after{display:none}
+#bread-game #rausu-lieta .pan .loaf .stamp,#bread-game #rausu-lieta .pan .absent .stamp{font-size:12px;line-height:1.2;color:#65370e;font-weight:650;min-height:16px}
+#bread-game #rausu-lieta .pan .loaf.found .stamp{color:#075b50}
+#bread-game #rausu-lieta .pan .absent .ticket{background:#ffdc91}
+#bread-game #rausu-lieta .mk .reader{font-size:14px;margin:6px 0 1px}
+#bread-game #rausu-lieta .reader b{font-size:19px;color:var(--sea)}
+#bread-game #rausu-lieta .mk .slider{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:start}
+#bread-game #rausu-lieta .mk .slider button{font-size:22px;padding:2px}
+#bread-game #rausu-lieta .mk .track{position:relative;min-width:0;padding:0 4px}
+#bread-game #rausu-lieta .mk input[type=range]{appearance:none;display:block;width:100%;margin:0;height:44px;background:transparent;accent-color:var(--sea);position:relative;z-index:2;cursor:grab;min-width:0;padding:0;touch-action:pan-y}
+#bread-game #rausu-lieta .mk input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;border-radius:50%;background:var(--sea);border:3px solid var(--milk);box-shadow:0 0 0 1px var(--sea),0 2px 4px var(--shadow)}
+#bread-game #rausu-lieta .mk input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--sea);border:3px solid var(--milk)}
+#bread-game #rausu-lieta .mk .track:before{content:"";position:absolute;top:17px;left:14px;right:14px;height:10px;border-radius:8px;background:linear-gradient(90deg,#74b7dd,#c4d6c6 50%,#ef9a3e)}
+#bread-game #rausu-lieta .mk .ticks{display:flex;justify-content:space-between;margin:-4px 12px 0;line-height:1.2;font-size:12px;font-weight:600;color:var(--muted)}
+#bread-game #rausu-lieta .mk .ticks span{width:0;display:grid;justify-content:center}
+#bread-game #rausu-lieta .mc-feedback{font-size:14px;padding:9px 12px;color:var(--sea);background:var(--teal-bg);border-radius:11px;margin:10px 0;line-height:1.37}
+#bread-game #rausu-lieta .mc-feedback.err{color:var(--brown);background:var(--butter)}
+#bread-game #rausu-lieta .mc-feedback:empty{display:none}
+#bread-game #rausu-lieta .mk .mc-footer{margin:12px 0 4px}
+#bread-game #rausu-lieta .mk .link{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:7px 3px;font-size:13px;min-height:40px}
+#bread-game #rausu-lieta .mk details{margin-top:9px;border-top:1px solid var(--edge)}
+#bread-game #rausu-lieta .mk summary{color:var(--sea);padding:11px 0;font-weight:700;font-size:14px}
+#bread-game #rausu-lieta .collection{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+#bread-game #rausu-lieta .mk .collection button{display:grid;gap:1px;justify-items:center;align-content:center;padding:5px 1px;font-size:12px;min-width:0;color:var(--text)}
+#bread-game #rausu-lieta .mk .collection button[aria-pressed=true]{background:var(--teal-bg);border-color:var(--sea)}
+#bread-game #rausu-lieta .mk .collection svg{width:100%;max-width:90px}
+#bread-game #rausu-lieta .mk .evidence{display:flex;align-items:center;gap:6px;font-size:14px;padding:6px 2px}
+#bread-game #rausu-lieta .mk .evidence svg{width:70px;flex-shrink:0}
+#bread-game #rausu-lieta .mk .ledger{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-block:12px}
+#bread-game #rausu-lieta .mk .slip{text-align:center;background:var(--soft);border-radius:10px;padding:6px 2px;font-size:13px;min-width:0}
+#bread-game #rausu-lieta .mk .slip.current{background:var(--butter);box-shadow:inset 0 0 0 2px var(--brown)}
+#bread-game #rausu-lieta .mk .slip svg{width:100%;max-width:96px;margin:auto}
+#bread-game #rausu-lieta .mk .slip span,#bread-game #rausu-lieta .mk .slip b{display:block}
+#bread-game #rausu-lieta .mk .slip span{font-size:12px;color:var(--muted)}
+#bread-game #rausu-lieta .mk .slip strong{color:var(--sea);font-size:18px}
+#bread-game #rausu-lieta .mk .math{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0;font-size:23px;font-weight:720}
+#bread-game #rausu-lieta .mk .drop{color:var(--sea);border:2px dashed var(--sea);background:var(--teal-bg);border-radius:12px;display:grid;place-items:center;min-height:55px;min-width:74px;padding:6px}
+#bread-game #rausu-lieta .mk .drop.over{color:var(--inv);background:var(--sea)}
+#bread-game #rausu-lieta .mk .mc-answers{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#bread-game #rausu-lieta .mk .tile,#bread-game #rausu-lieta .mk .ghost{font-size:20px;min-width:64px;background:var(--butter);border-color:var(--toast);box-shadow:0 3px 0 var(--toast);color:var(--brown);touch-action:none;user-select:none;cursor:grab}
+#bread-game #rausu-lieta .mk{position:relative}
+#bread-game #rausu-lieta .mk .ghost{position:absolute;pointer-events:none;z-index:8;transform:translate(-50%,-50%) rotate(-5deg);padding:9px;border-radius:10px;font-weight:740;text-align:center}
+#bread-game #rausu-lieta .mk .leveler{position:relative;margin:0 3px 4px;height:205px}
+#bread-game #rausu-lieta .mk .pivot{position:absolute;bottom:40px;height:51px;left:50%;width:58px;transform:translateX(-50%);background:linear-gradient(95deg,#965020,#deb168 62%,#8d461e);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%)}
+#bread-game #rausu-lieta .mk .beam{position:absolute;bottom:80px;height:27px;background:linear-gradient(#ffdc99,#dda05e);border-radius:7px;left:0;right:0;
+  box-shadow:inset 0 0 0 1px #965724,0 3px 0 #864615;transform-origin:50% 50%;transition:transform .28s ease-out;color:#522600;display:flex;align-items:center}
+#bread-game #rausu-lieta .mk .beam:after{content:"";position:absolute;top:calc(100% + 15px);height:5px;background:#b78355;box-shadow:0 2px 0 #7f522a;border-radius:4px;left:0;right:0;opacity:.22}
+#bread-game #rausu-lieta .mk .tick{position:absolute;top:0;width:10%;height:100%;display:grid;place-items:center;font-size:clamp(11px,2.1cqi,14px);font-weight:760;transform:translateX(-50%)}
+#bread-game #rausu-lieta .mk .tick.mid{color:#154536;background:#c1e1cc}
+#bread-game #rausu-lieta .mk .weights{position:absolute;bottom:27px;left:0;width:100%;display:flex;flex-direction:column-reverse;align-items:center}
+#bread-game #rausu-lieta .mk .weights svg{width:min(100%,51px);flex-shrink:0;margin-top:-3px}
+#bread-game #rausu-lieta .mk .basket-cross{position:absolute;bottom:40px;width:10%;height:41px;transform:translateX(-50%);pointer-events:none;display:grid;justify-items:center;align-content:end}
+#bread-game #rausu-lieta .mk .basket-cross svg{width:100%;max-width:53px;filter:drop-shadow(0 2px 1px #55320233)}
+#bread-game #rausu-lieta .mk .basket-cross:before{content:"";background:var(--sea);width:3px;height:12px}
+#bread-game #rausu-lieta .mk .leveler input[type=range]{position:absolute;bottom:28px;left:0;width:100%;height:54px;touch-action:none}
+#bread-game #rausu-lieta .mk .leveler input[type=range]::-webkit-slider-thumb{border:0;box-shadow:none;background:transparent;width:11.111%;height:48px}
+#bread-game #rausu-lieta .mk .leveler input[type=range]::-moz-range-thumb{background:transparent;box-shadow:none;border:0;width:11.111%;height:48px}
+#bread-game #rausu-lieta .mk .scale-label{position:absolute;bottom:2px;width:100%;font-size:13px;text-align:center;color:var(--sea);font-weight:680}
+#bread-game #rausu-lieta .mk .scale-control{display:flex;align-items:center;justify-content:center;gap:12px}
+#bread-game #rausu-lieta .mk .scale-control button{font-size:19px;min-width:44px}
+#bread-game #rausu-lieta .mk .scale-control output{font-size:21px;font-weight:760;min-width:85px;text-align:center}
+#bread-game #rausu-lieta .mk .quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#bread-game #rausu-lieta .mk .quotes button{font-size:13px;text-align:left;justify-content:flex-start;background:var(--milk);padding:9px;color:var(--text)}
+#bread-game #rausu-lieta .mk .quotes button.miss{background:var(--butter);border-color:var(--brown)}
+#bread-game #rausu-lieta .mk .found-scene{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;margin-top:10px}
+#bread-game #rausu-lieta .mk .picture{position:relative;border-radius:20px;overflow:hidden;background:var(--butter)}
+#bread-game #rausu-lieta .mk .found-scene svg{width:100%}
+#bread-game #rausu-lieta .mk .found-scene blockquote{margin:12px 0;font-size:18px;font-weight:700;color:var(--brown)}
+#bread-game #rausu-lieta .mk-live{width:1px;height:1px;position:absolute;overflow:hidden;clip-path:inset(50%)}
+@container(max-width:600px){
+  #bread-game #rausu-lieta .mk .cap{grid-template-columns:1fr;gap:9px}
+  #bread-game #rausu-lieta .mk .note{padding:10px 10px 8px;transform:none;font-size:13px}
+  #bread-game #rausu-lieta .mk .pan:not(.compact){grid-template-columns:1fr 1fr;gap:6px;--tray-padding:11px 14px}
+  #bread-game #rausu-lieta .pan:not(.compact) .loaf{padding:4px 0;gap:1px}
+  #bread-game #rausu-lieta .pan .loaf svg{max-width:100px}
+  #bread-game #rausu-lieta .mk .quote{font-size:12px;padding:4px 6px}
+  #bread-game #rausu-lieta .pan .absent{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:center;padding:1px;gap:9px}
+  #bread-game #rausu-lieta .pan .absent svg{width:54px}
+  #bread-game #rausu-lieta .pan .absent .quote{font-size:13px;max-width:112px}
+  #bread-game #rausu-lieta .pan .absent .stamp{display:none}
+  #bread-game #rausu-lieta .mk .collection{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #bread-game #rausu-lieta .mk .collection button{font-size:11px}
+  #bread-game #rausu-lieta .mk .quotes{grid-template-columns:1fr 1fr}
+  #bread-game #rausu-lieta .mk .quotes button{font-size:13px;padding:8px}
+  #bread-game #rausu-lieta .mk .found-scene{grid-template-columns:1fr;gap:14px}
+  #bread-game #rausu-lieta .mk .found-scene .picture{max-width:300px;margin:auto;width:100%}
+  #bread-game #rausu-lieta .mk .leveler{height:185px}
+  #bread-game #rausu-lieta .mk .weights svg{max-width:39px}
+  #bread-game #rausu-lieta .mk .slip span{font-size:11px}
+  #bread-game #rausu-lieta .mk .slip strong{font-size:15px}
+}
+@container(max-width:365px){
+  #bread-game #rausu-lieta .mk{padding:0}
+  #bread-game #rausu-lieta .mk .quote{font-size:11.5px}
+  #bread-game #rausu-lieta .mk .pan .loaf svg{max-width:85px}
+  #bread-game #rausu-lieta .mk .ticket{font-size:12px}
+  #bread-game #rausu-lieta .mk .reader{font-size:13px}
+  #bread-game #rausu-lieta .mk .ticks{font-size:11px}
+  #bread-game #rausu-lieta .mk .quotes{grid-template-columns:1fr}
+  #bread-game #rausu-lieta .mk .mc-answers{gap:6px}
+  #bread-game #rausu-lieta .mk .tile{min-width:58px}
+  #bread-game #rausu-lieta .mk .ledger{gap:3px}
+  #bread-game #rausu-lieta .mk .slip{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#bread-game #rausu-lieta .mk *{transition:none!important;animation:none!important}}
+#bread-game #rausu-lieta .mk .quote{font-size:var(--speech,clamp(12px,1.9cqi,13px));min-height:5.7em;text-wrap:pretty;line-height:1.21}
+#bread-game #rausu-lieta .mk .absent .quote{font-size:14px}
+#bread-game #rausu-lieta .mk .pan button.loaf[aria-pressed=true]{background:transparent;color:var(--ink)}
+#bread-game #rausu-lieta .mk .location{font-size:16px;margin-top:3px;color:var(--sea);font-weight:690}
+#bread-game #rausu-lieta .mk .basket-cross{bottom:auto;top:100%;display:flex;flex-direction:column;align-items:center;height:auto}
+#bread-game #rausu-lieta .mk .beam:after{display:none}
+#bread-game #rausu-lieta .mk .leveler input[type=range]{height:96px;top:calc(100% - 115px);bottom:auto}
+#bread-game #rausu-lieta .mk .leveler{margin-bottom:6px}
+#bread-game #rausu-lieta .mk .leveler .beam{bottom:100px}
+#bread-game #rausu-lieta .mk .leveler .pivot{bottom:58px}
+#bread-game #rausu-lieta .mk .scale-label{bottom:0}
+#bread-game #rausu-lieta .mk .leveler{height:242px}
+#bread-game #rausu-lieta .mk .leveler input[type=range]{top:calc(100% - 130px)}
+#bread-game #rausu-lieta .mk .slip b{font-size:clamp(11.5px,2.3cqi,14px)}
+#bread-game #rausu-lieta .mk button.offer{color:var(--brown);background:var(--butter);padding-inline:10px}
+#bread-game #rausu-lieta .mk .pan .loaf.found.new svg{animation:mkl-pop .35s ease-out}
+#bread-game #rausu-lieta .mk .leveler{height:184px}
+#bread-game #rausu-lieta .mk .leveler.stacked{height:214px}
+#bread-game #rausu-lieta .mk .leveler.triple{height:244px}
+#bread-game #rausu-lieta .mk .basket-cross{width:clamp(39px,10%,54px)}
+#bread-game #rausu-lieta .mk .beam .basket-cross svg{background:#ffefd2;border-radius:6px;box-shadow:0 1px 3px #643c2799}
+#bread-game #rausu-lieta .mk .stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:6px 0 10px}
+#bread-game #rausu-lieta .mk .postcard{padding:4px;background:var(--milk);color:var(--sea);border:1px dashed var(--edge);border-radius:8px;display:grid;align-content:center;justify-items:center;min-height:44px}
+#bread-game #rausu-lieta .mk .postcard svg{width:100%;border-radius:4px}
+#bread-game #rausu-lieta .mk .postcard.revealed{border-color:var(--sea);box-shadow:0 2px 3px var(--shadow)}
+#bread-game #rausu-lieta .mk .postcard.current{background:var(--teal-bg);border:2px solid var(--sea);transform:rotate(-3deg)}
+#bread-game #rausu-lieta .mk .postcard span{font-size:clamp(11px,2.1cqi,13px);font-weight:680;line-height:1.3;text-align:center;padding:3px 0}
+#bread-game #rausu-lieta .mk .postcard:not(.revealed){font-size:21px;color:var(--muted)}
+#bread-game #rausu-lieta .mk .drop{font-size:22px}
+#bread-game #rausu-lieta .mk .math{font-size:21px}
+#bread-game #rausu-lieta .mk .picture svg{animation:mkl-pop .44s ease-out}
+@keyframes mkl-pop{0%{transform:translateY(3px) scale(.93)}50%{transform:translateY(-3px) scale(1.025)}100%{transform:none}}
+@container(max-width:600px){
+  #bread-game #rausu-lieta .mk .leveler{height:156px}
+  #bread-game #rausu-lieta .mk .leveler.stacked{height:182px}
+  #bread-game #rausu-lieta .mk .leveler.triple{height:207px}
+  #bread-game #rausu-lieta .mk .stamps{gap:4px}
+  #bread-game #rausu-lieta .mk .postcard{padding:2px}
+  #bread-game #rausu-lieta .mk .postcard span{display:none}
+  #bread-game #rausu-lieta .mk .found-scene .picture{max-width:247px}
+  #bread-game #rausu-lieta .mk .quotes button{font-size:12px}
+  #bread-game #rausu-lieta .mk .pan .quote{min-height:4.5em}
+  #bread-game #rausu-lieta .mk .pan .absent .quote{min-height:36px;font-size:12px}
+  #bread-game #rausu-lieta .mk .pan.compact{gap:1px}
+}
+@container(max-width:365px){
+  #bread-game #rausu-lieta .mk .pan .quote{min-height:5.6em}
+  #bread-game #rausu-lieta .mk .collection{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #bread-game #rausu-lieta .mk .math{font-size:18px;gap:7px}
+  #bread-game #rausu-lieta .mk .quotes{grid-template-columns:1fr 1fr}
+  #bread-game #rausu-lieta .mk .quotes button{padding:7px 5px}
+  #bread-game #rausu-lieta .mk .quotes button:last-child{grid-column:1/-1}
+  #bread-game #rausu-lieta .mk .btnline button{width:100%}
+}
+
+#bread-game #rausu-lieta .mk button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#bread-game #rausu-lieta .mk input[type=range]{border:0;box-shadow:none}
+#bread-game #rausu-lieta .mk .pan .loaf{color:var(--ink);background:transparent}
+#bread-game #rausu-lieta .mk .quote{line-height:1.24}
+#bread-game #rausu-lieta .mk .materials summary{cursor:pointer}
+#bread-game #rausu-lieta .mk .link{min-height:44px}
+#bread-game #rausu-lieta .mk .mk-live{width:1px;height:1px;position:absolute;overflow:hidden;clip-path:inset(50%)}
+#bread-game .b-tasting:has(#rausu-lieta) .b-hero{margin-bottom:6px}
+#bread-game .b-tasting:has(#rausu-lieta) .b-mood-tabs{margin:6px auto 16px}
+
+#bread-game #rausu-lieta .mk .mc-reply{min-height:77px;display:grid;align-content:center}
+#bread-game #rausu-lieta .mk .mc-reply .mc-feedback{margin:0;font-size:13px;padding:7px 10px}
+#bread-game #rausu-lieta .mk .golden{border:3px solid #c6800a;box-shadow:0 0 0 2px var(--butter),inset 0 0 0 1px #ffcd54}
+#bread-game #rausu-lieta .mk .latched .pivot{background:linear-gradient(90deg,#76462d,#d99442,#8c5322)}
+#bread-game #rausu-lieta .mk .latched .beam{transition:none}
+#bread-game #rausu-lieta .mk .latched .beam:after{display:block;position:absolute;top:-3px;bottom:-4px;left:-1px;right:auto;height:auto;width:7px;opacity:1;background:#855334;border:1px solid #542907;border-radius:4px;box-shadow:0 0 0 2px #fbc972}
+#bread-game #rausu-lieta .mk .basket-cross{transition:left .2s ease-out}
+#bread-game #rausu-lieta .mk .leveler:has(input) .basket-cross{transition:none}
+#bread-game .b-tasting:has(#rausu-lieta) .b-hero{margin:0 auto}
+#bread-game .b-tasting:has(#rausu-lieta) .b-mood-tabs{margin:5px auto 10px}
+#bread-game .b-tasting .b-mood-tabs button{overflow-wrap:anywhere}
+#bread-game .b-tasting .game-reader-title{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:620px){
+  #bread-game .b-tasting:has(#rausu-lieta){padding-block:5px}
+  #bread-game .b-tasting:has(#rausu-lieta) .b-hero{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  #bread-game #rausu-lieta .mk .pan:not(.compact){gap:2px 6px;padding:10px 14px}
+  #bread-game #rausu-lieta .mk .pan .loaf svg{max-width:76px}
+  #bread-game #rausu-lieta .mk .pan .loaf{padding:1px 0;gap:0}
+  #bread-game #rausu-lieta .mk .pan .loaf .quote{min-height:4.46em;padding:3px;font-size:12px}
+  #bread-game #rausu-lieta .mk .pan .loaf .ticket{border:none;background:none;box-shadow:none;padding:1px 2px}
+  #bread-game #rausu-lieta .mk .pan .loaf .stamp{font-size:11px}
+  #bread-game #rausu-lieta .mk .pan .absent{min-height:26px}
+  #bread-game #rausu-lieta .mk .pan .absent .quote{min-height:26px}
+  #bread-game #rausu-lieta .mk .pan .absent svg{width:42px}
+  #bread-game #rausu-lieta .mk .cap{gap:7px;margin-bottom:6px}
+  #bread-game #rausu-lieta .mk .cap h3{margin:2px 0}
+  #bread-game #rausu-lieta .mk .note{padding:7px 8px 5px}
+  #bread-game #rausu-lieta .mk .case-instruction{line-height:1.28;margin:5px 0;font-size:13px}
+  #bread-game #rausu-lieta .mk .pan{margin:5px 0 8px}
+  #bread-game #rausu-lieta .mk .reader{margin:2px 0}
+  #bread-game #rausu-lieta .mk .mc-footer{margin:5px 0 0}
+}
+@media(max-width:355px){
+  #bread-game #rausu-lieta .mk .mc-reply{min-height:94px}
+  #bread-game #rausu-lieta .mk .pan .loaf .quote{min-height:5.6em}
+}
+#bread-game #rausu-lieta .mk .ticks span{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+#bread-game #rausu-lieta .mk .leveler input[type=range]:focus-visible{outline-offset:6px;outline-width:2px}
+#bread-game #rausu-lieta .mk .lv-note{line-height:1.2}
+#bread-game #rausu-lieta .mk .weights svg{margin-top:-2px}
+#bread-game #rausu-lieta .mk .case-new{color:var(--sea);font-size:13px;margin:6px 0}
+#bread-game #rausu-lieta .mk .mc-clue:not(:empty){border-left:4px solid var(--sea);padding:10px 12px;background:var(--teal-bg);font-size:14px;margin:8px 0}
+#bread-game #rausu-lieta .mk .case-talk{display:grid;grid-template-columns:78px 1fr 1fr;gap:9px;align-items:center;width:100%;text-align:left;line-height:1.26;font-weight:550;font-size:14px;color:var(--text)}
+#bread-game #rausu-lieta .mk .case-talk>div:first-child{font-size:13px;text-align:center}
+#bread-game #rausu-lieta .mk .case-talk>div:nth-child(3){border-left:1px solid var(--edge);padding-left:9px}
+#bread-game #rausu-lieta .mk .case-talk small{display:block;color:var(--sea);font-weight:750;margin-bottom:3px}
+#bread-game #rausu-lieta .mk .case-talk svg{width:72px;margin:auto}
+#bread-game #rausu-lieta .mk .case-talk .unsaid{font-size:26px;text-align:center;color:var(--brown)}
+#bread-game #rausu-lieta .mk :is(.case-person,.case-suspect){background:var(--light);border:1px solid var(--edge);display:flex;align-items:center;gap:6px;border-radius:12px;padding:6px;width:100%;margin:5px 0;white-space:normal}
+#bread-game #rausu-lieta .mk .case-suspect:after{content:"?";font-size:20px;align-self:center;padding:4px 8px;border-radius:9px;color:var(--brown);background:var(--butter)}
+#bread-game #rausu-lieta .mk .pair-answers{display:flex;gap:5px;justify-content:center;align-items:center;min-width:132px;color:var(--sea)}
+#bread-game #rausu-lieta .mk .pair-answers button{background:var(--butter);color:var(--brown);font-size:16px}
+#bread-game #rausu-lieta .mk .two .basket-cross b{font-size:12px;background:var(--milk);color:var(--text);border-radius:4px;padding:0 2px}
+#bread-game #rausu-lieta .mk .two .basket-cross.current svg{box-shadow:0 0 0 3px var(--sea)}
+#bread-game #rausu-lieta .mk .leveler.two{height:211px}
+#bread-game #rausu-lieta .mk .two .beam{bottom:134px}
+#bread-game #rausu-lieta .mk .two .pivot{bottom:92px}
+#bread-game #rausu-lieta .mk .leveler.two input[type=range]{top:calc(100% - 161px);height:141px}
+#bread-game #rausu-lieta .mk .near .second{margin-top:42px}
+#bread-game #rausu-lieta .mk .near .second:before{height:5px}
+#bread-game #rausu-lieta .mk .near .basket-cross svg{width:34px}
+#bread-game #rausu-lieta .mk .two .basket-cross{min-width:33px;width:7.7%}
+#bread-game #rausu-lieta .mk .b-switch button{min-width:105px}
+@media(max-width:620px){
+#bread-game #rausu-lieta .mk .case-person{flex-wrap:wrap;padding:4px 6px}
+#bread-game #rausu-lieta .mk .case-talk{font-size:12px;gap:4px;grid-template-columns:56px 1fr 1fr}
+#bread-game #rausu-lieta .mk .case-talk>div:first-child{font-size:11px}
+#bread-game #rausu-lieta .mk .case-talk>div:nth-child(3){padding-left:5px}
+#bread-game #rausu-lieta .mk .case-suspect{padding:5px 4px;gap:3px}
+#bread-game #rausu-lieta .mk .case-suspect:after{padding:2px 4px;font-size:16px}
+#bread-game #rausu-lieta .mk .pair-answers{width:100%;min-height:27px}
+#bread-game #rausu-lieta .mk .pair-answers button{min-width:33%;padding:5px}
+#bread-game #rausu-lieta .mk .case-new{font-size:12px}
+#bread-game #rausu-lieta .mk .b-switch button{padding-inline:6px}
+#bread-game #rausu-lieta .mk .leveler.two{height:195px}
+#bread-game #rausu-lieta .mk .two .basket-cross b{font-size:11px}
+}
+#bread-game #rausu-lieta .mk .latched .beam:after{top:-10px;left:8px;right:auto;bottom:auto;width:24px;height:7px;box-shadow:0 0 0 1px #fbc972}
+/* Keep the focus ring inside the track for pointer and keyboard focus alike. */
+#bread-game #rausu-lieta .mk .slider input[type=range]:focus{outline-offset:-3px}
+#bread-game #rausu-lieta .mk .slider .ticks{margin-top:5px}
+#bread-game #rausu-lieta .mk .leveler.two input[type=range]:focus-visible{outline-offset:0}
+#bread-game #rausu-lieta .mk .leveler.two .scale-label{bottom:-2px}
+#bread-game #rausu-lieta .mk .leveler.two{margin-bottom:11px}
+#bread-game #rausu-lieta .mk .leveler.two.near .basket-cross b{font-size:11px}
+#bread-game #rausu-lieta .mk .leveler.two.near .second{margin-top:35px}
+
+#bread-game #rausu-lieta .mk .two .basket-cross b{white-space:nowrap;word-break:normal;overflow-wrap:normal;line-height:1.35;font-size:11px;width:max-content;padding:0 1px}
+#bread-game #rausu-lieta .mk .leveler.two .second{z-index:1}
+#bread-game #rausu-lieta .mk .leveler.two.near .second{margin-top:42px}
+#bread-game #rausu-lieta .mk .leveler.two.near .basket-cross svg{width:28px}
+#bread-game #rausu-lieta .mk .leveler.two.near .basket-cross:before{height:7px}
+#bread-game #rausu-lieta .mk .leveler .beam{overflow:visible}
+#bread-game #rausu-lieta .mk .leveler:has(.basket-cross) .basket-cross{min-width:0}
+#bread-game #rausu-lieta .mk .leveler.two .basket-cross{width:clamp(29px,9%,42px)}
+#bread-game #rausu-lieta .mk .latched .beam:after{top:-10px;height:7px;bottom:auto;left:8px;width:24px}
+
+/* Keep the label and background in sync when changing baskets. */
+#bread-game #rausu-lieta .mk button[data-case="basket"]{transition:none}
+
+/* Florence's notebook. Keep the seal count visible when the book is closed. */
+#bread-game #bread-book,#bread-game .album-fold{
+  --leather:light-dark(#783a1b,#ffe0af);--parchment:light-dark(#fff6df,#393125);
+  --ribbon:light-dark(#136159,#9be3d3);--stitch:light-dark(#cba470,#8a775a);
+  margin:12px 0 6px;padding:0 12px;border:1px solid var(--stitch);border-left:6px solid var(--leather);
+  border-radius:6px 13px 13px 6px;background:var(--parchment);color:var(--leather);
+  font-size:15px;line-height:1.35;container-type:inline-size
+}
+#bread-game #bread-book summary,#bread-game .album-fold summary{
+  color:var(--leather);cursor:pointer;padding:12px 0;min-height:44px;font-weight:700
+}
+#bread-game #bread-book ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:10px;margin:6px 0 14px}
+#bread-game #bread-book li{
+  display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:12px;
+  background:light-dark(#fffdf6,#27241e);color:light-dark(#573013,#ffe2bb);
+  border:1px dashed var(--stitch);font-size:15px
+}
+#bread-game #bread-book li[data-open=true]{border-style:solid}
+#bread-game #bread-book li[data-open=true] strong{color:var(--ribbon)}
+#bread-game #bread-book li p{margin:6px 0 0;color:inherit;font-size:14px}
+#bread-game #bread-book li small{font-weight:600;letter-spacing:.055em;text-transform:uppercase;font-size:11px}
+#bread-game #bread-book .seal{
+  background:#944027;color:#fff4d8;box-shadow:0 2px 0 #692814;flex:none;
+  width:29px;height:29px;border:3px double #f4c893;border-radius:50%;text-align:center;line-height:23px;font-weight:800
+}
+#bread-game #bread-book [data-open=true] .seal{background:#17665b;box-shadow:0 2px 0 #08362c}
+#bread-game #bread-book .detective-medal{
+  display:inline-block;padding:3px 9px;margin:3px 6px;border-radius:15px;background:#ffdb81;
+  color:#643311;border:3px double #95501a;font-size:14px
+}
+#bread-game .detective-album{padding:0 0 12px;max-width:620px;margin:auto}
+#bread-game .detective-album table{width:100%;border-collapse:collapse;line-height:1.3;color:var(--leather);font-size:14px}
+#bread-game .detective-album caption{font-size:16px;text-align:left;padding-bottom:7px;font-weight:700}
+#bread-game .detective-album :is(th,td){padding:6px 1px;text-align:center;border:0;border-bottom:1px solid var(--stitch);background:transparent;color:inherit}
+#bread-game .detective-album tr th:first-child{text-align:left}
+#bread-game .detective-album td.hit{color:#fff;background:#166355;font-weight:800}
+#bread-game .detective-album td.na{background:light-dark(#e3daca,#53483b)}
+#bread-game .detective-album small{display:block;color:inherit;margin-top:8px;font-size:13px}
+@container(max-width:355px){
+  #bread-game .detective-album table{font-size:clamp(10px,4.2cqi,13px)}
+  #bread-game #bread-book li{padding:9px 7px;gap:7px}
+}
+
+/* This is a progress indicator, not a row of links to unsolved stages. */
+#bread-game #rausu-lieta .mk .case-steps{
+  display:flex;list-style:none;align-items:stretch;gap:4px;padding:0;margin:6px 0 9px;
+  color:var(--muted);font-size:14px;font-weight:650
+}
+#bread-game #rausu-lieta .mk .case-steps li{
+  flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:5px 1px;border-bottom:3px solid var(--edge)
+}
+#bread-game #rausu-lieta .mk .case-steps li span{
+  display:grid;place-items:center;min-width:21px;height:21px;border-radius:50%;
+  font-size:12px;line-height:1;border:1px solid currentColor
+}
+#bread-game #rausu-lieta .mk .case-steps :is(.done,[aria-current]){color:var(--sea);border-bottom-color:currentColor}
+#bread-game #rausu-lieta .mk .case-steps [aria-current]{background:var(--teal-bg);font-weight:750;border-radius:8px 8px 0 0}
+#bread-game #rausu-lieta .mk .case-steps [aria-current] span{background:var(--sea);color:var(--inv);border:0}
+#bread-game #rausu-lieta .mk .progress-label{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+#bread-game #rausu-lieta .mk .progress-label span{color:var(--sea);font-weight:600;font-size:14px}
+#bread-game #rausu-lieta .mk .pan .absent .quote{font-size:13px;border:0;background:transparent}
+#bread-game #rausu-lieta .mk .hunt-guide b{color:var(--sea)}
+@container(max-width:600px){
+  #bread-game #rausu-lieta .mk .case-steps{font-size:12px;margin:4px 0;gap:2px}
+  #bread-game #rausu-lieta .mk .case-steps li{gap:3px;padding:4px 0}
+  #bread-game #rausu-lieta .mk .case-steps li span{min-width:15px;height:15px;font-size:10px}
+  #bread-game #rausu-lieta .mk .pan .absent .quote{max-width:160px;font-size:12px;line-height:1.16;padding:1px}
+  #bread-game #rausu-lieta .mk .progress-label{flex:1 1 130px;flex-direction:column;gap:1px;font-size:14px}
+  #bread-game #rausu-lieta .mk .progress-label span{font-size:13px}
+}
+@container(max-width:355px){
+  #bread-game #rausu-lieta .mk .case-steps li{padding:3px 0}
+  #bread-game #rausu-lieta .mk .case-steps li:not(.done) span{display:none}
+  #bread-game #rausu-lieta .mk .case-steps li.done span{border:none;min-width:0;font-size:11px}
+  #bread-game #rausu-lieta .mk .case-steps{font-size:clamp(11px,3.8cqi,12px)}
+  #bread-game #rausu-lieta .mk .case-new{margin:4px 0}
+  #bread-game #rausu-lieta .mk .cap h3{font-size:18px}
+  #bread-game #rausu-lieta .mk .pan .absent .quote{font-size:12px}
+  #bread-game #rausu-lieta .mk .pan .loaf svg{max-width:72px}
+}
+#bread-game #rausu-lieta .mk .mc-reply .case-instruction{margin:0;font-size:13px;line-height:1.32}
+#bread-game #rausu-lieta .mk .mc-reply .mc-feedback:not(:empty)+.case-instruction{display:none}
+
+/* Florence stays next to the tray. Highlight the suggested bun without changing its size. */
+#bread-game #rausu-lieta .mk .florence{
+  display:grid;grid-template-columns:58px minmax(0,1fr) 118px;align-items:center;
+  gap:12px;padding:7px 12px 7px 8px;border-radius:14px;background:var(--teal-bg)
+}
+#bread-game #rausu-lieta .mk .florence .guide-name{font-weight:750;color:var(--sea);font-size:15px;line-height:1.25}
+#bread-game #rausu-lieta .mk .florence .last-mark:not(:empty){
+  display:inline-block;padding:1px 7px;margin-left:4px;background:var(--milk);
+  font-size:12px;font-weight:650;border-radius:12px;white-space:nowrap
+}
+#bread-game #rausu-lieta .mk .florence .hunt-guide{margin:2px 0 0;line-height:1.3}
+#bread-game #rausu-lieta .mk .florence .guide-help{background:var(--sea);color:var(--inv);border:0;padding:5px 7px}
+#bread-game #rausu-lieta .mk .pan button.loaf.guided{
+  background:#ffdf86;box-shadow:inset 0 0 0 3px #a35812,0 0 9px #df972c80
+}
+#bread-game #rausu-lieta .mk .pan button.loaf.guided.ready{background:#c9f3d9;box-shadow:inset 0 0 0 3px #087464}
+#bread-game #rausu-lieta .mk .pan button.loaf.guided .quote{border-color:transparent;background:transparent}
+#bread-game #rausu-lieta .mk .pan button.loaf.guided .quote:after{display:none}
+#bread-game #rausu-lieta .mk .pan button.loaf.guided .stamp{color:#65330c;font-weight:800}
+#bread-game #rausu-lieta .mk .pan button.loaf.guided.ready .stamp{color:#064b44}
+#bread-game #rausu-lieta .mk .ticks .aim{position:relative;isolation:isolate;color:#472915;font-weight:800}
+#bread-game #rausu-lieta .mk .ticks .aim:before{
+  content:"";position:absolute;z-index:-1;background:#ffdd85;border:1px solid #a15c19;
+  inset:-2px -14px;border-radius:6px
+}
+@container(max-width:600px){
+  #bread-game #rausu-lieta .mk .florence{grid-template-columns:minmax(0,1fr) 82px;padding:5px 6px;gap:4px}
+  #bread-game #rausu-lieta .mk .florence .baker{display:none}
+  #bread-game #rausu-lieta .mk .florence .guide-name{font-size:13px}
+  #bread-game #rausu-lieta .mk .florence .hunt-guide{font-size:13px;line-height:1.24}
+  #bread-game #rausu-lieta .mk .florence .guide-help{font-size:13px;padding:4px}
+  #bread-game #rausu-lieta[data-stage=hunt] .mk .case-new{display:none}
+  #bread-game #rausu-lieta .mk .pan button.loaf.guided .stamp{padding-inline:3px}
+}
+/* Short season. Keep the bakery palette, and separate the two clues. */
+#bread-game #rausu-lieta .mk .door-row{display:flex;align-items:center;gap:clamp(10px,4vw,36px);padding:16px;background:linear-gradient(120deg,#ffdfab,#fff4d8);border:2px solid #995022;border-radius:20px;box-shadow:inset 0 2px 15px #8f4b1840;color:#422511}
+#bread-game #rausu-lieta .mk .bakery-door{position:relative;display:grid;place-items:center;flex:0 0 28%;height:182px;border:6px solid #68321d;border-radius:100px 100px 4px 4px;background:repeating-linear-gradient(90deg,#9a4820,#b46531 17px,#703c21 18px);box-shadow:inset 0 0 0 4px #eda354,0 6px 0 #7f441e}
+#bread-game #rausu-lieta .mk .bakery-door span{width:62%;max-width:85px;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(#ffe49c,#f6a935);color:#542409;border:4px solid #623318;border-radius:50%;font:bold clamp(24px,6vw,48px) Georgia}
+#bread-game #rausu-lieta .mk .bakery-door:after{content:'';position:absolute;right:9%;bottom:21%;background:#ffcb62;width:11px;height:11px;border:2px solid #543017;border-radius:50%}
+#bread-game #rausu-lieta .mk .spoken{display:grid;gap:10px;flex:auto}
+#bread-game #rausu-lieta .mk .spoken div{position:relative;padding:11px;background:#fffdf6;border:1px solid #ac6532;border-radius:12px;font-weight:650}
+#bread-game #rausu-lieta .mk .spoken div:before{content:'';position:absolute;top:44%;left:-6px;background:#fffdf6;width:10px;height:10px;transform:rotate(45deg);border:solid #ac6532;border-width:0 0 1px 1px}
+#bread-game #rausu-lieta .mk .spoken b{display:block;color:#126059;font-size:13px;margin-bottom:3px}
+#bread-game #rausu-lieta .mk .looking-glass{text-align:center;background:linear-gradient(145deg,#aadada,#fafff7 42%,#c5e8ed 47%,#fff5dc);padding:12px 6px;border:5px solid #82421c;box-shadow:inset 0 0 0 3px #efa951;border-radius:42px 42px 14px 14px;color:#143d40}
+#bread-game #rausu-lieta .mk .glass-face{display:flex;justify-content:center;align-items:center;gap:12px;font-size:19px}
+#bread-game #rausu-lieta .mk .glass-face svg{width:108px;transform:scaleX(-1)}
+#bread-game #rausu-lieta .mk .ticks-real{display:grid;grid-template-columns:repeat(9,1fr);margin:4px 0;font-weight:700}
+#bread-game #rausu-lieta .mk .ticks-real span{padding:9px 0;border-radius:6px}
+#bread-game #rausu-lieta .mk .axis{color:white;background:#09605c}
+#bread-game #rausu-lieta .mk .reflected{background:#ffca66;color:#592605;box-shadow:inset 0 0 0 2px #8a451b}
+#bread-game #rausu-lieta .mk .glass-edge{height:3px;background:#356e67}
+#bread-game #rausu-lieta .mk .real-choices{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+#bread-game #rausu-lieta .mk .real-choices button{padding:4px}
+#bread-game #rausu-lieta .mk .two-goals{display:grid;gap:6px;grid-template-columns:3fr 2fr}
+#bread-game #rausu-lieta .mk .two-goals b{display:flex;align-items:center;color:var(--brown);background:var(--butter);border-radius:8px;font-size:14px;padding:8px}
+#bread-game #rausu-lieta .mk .two-goals [data-met=true]{color:var(--sea);background:var(--teal-bg)}
+#bread-game #rausu-lieta .mk .twine{position:absolute;top:calc(100% + 24px);height:9px;border-radius:5px;background:repeating-linear-gradient(55deg,#d28d25,#ffd076 4px,#a25b1d 5px,#a25b1d 7px);border:1px solid #693716}
+#bread-game #rausu-lieta .mk .twine:not([hidden])~.basket-cross{margin-top:0}
+#bread-game #rausu-lieta .mk .leveler.two.stacked{height:247px}
+#bread-game #rausu-lieta .mk .leveler.two.triple{height:276px}
+#bread-game #rausu-lieta .mk .detect-eq{background:var(--teal-bg);border-radius:10px;padding:12px;margin:6px 0;color:var(--sea)}
+#bread-game #rausu-lieta .mk .detect-eq>div{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+#bread-game #rausu-lieta .mk .detect-eq input{width:64px;min-height:44px;background:var(--milk);color:var(--text);border:2px dashed var(--sea);border-radius:8px;font-weight:bold;text-align:center}
+@media(max-width:620px){
+ #bread-game #rausu-lieta .mk .door-row{padding:8px;gap:12px;font-size:14px}
+ #bread-game #rausu-lieta .mk .spoken div{padding:7px}
+ #bread-game #rausu-lieta .mk .ticks-real{font-size:clamp(11px,3.55vw,15px)}
+ #bread-game #rausu-lieta .mk .real-choices{grid-template-columns:repeat(3,1fr)}
+ #bread-game #rausu-lieta .mk .two-goals b{font-size:12px;padding:5px}
+ #bread-game #rausu-lieta .mk .leveler.two.stacked{height:217px}
+ #bread-game #rausu-lieta .mk .leveler.two.triple{height:238px}
+}
+#bread-game #rausu-lieta .mk .case-instruction:not(.hunt-guide){font-weight:750;color:var(--sea);background:var(--teal-bg);border-radius:8px;padding:8px 11px;border-left:4px solid var(--sea)}
+#bread-game #rausu-lieta .mk .case-instruction + :is(.witnesses,.suspects,.mc-answers,.math){box-shadow:0 0 0 2px var(--edge);border-radius:12px;padding:5px}
+#bread-game #rausu-lieta .mk .witnesses .case-person:has(.pair-answers button){border-color:var(--sea)}
+#bread-game #rausu-lieta .mk .mc-feedback:empty,#bread-game #rausu-lieta .mk .mc-clue:empty{display:none}
+#bread-game #rausu-lieta .mk .case-person:has(.pair-answers b){background:var(--teal-bg)}
+#bread-game #rausu-lieta .mk .leveler.two:not(.near):not(.stacked):not(.triple){height:187px}
+#bread-game #rausu-lieta .mk .leveler.two:not(.near) .beam{bottom:111px}
+#bread-game #rausu-lieta .mk .leveler.two:not(.near) input[type=range]{top:calc(100% - 139px);height:117px}
+#bread-game #rausu-lieta .mk .leveler.two .weights svg{max-width:45px}
+#bread-game #rausu-lieta .mk .leveler.two .pivot{bottom:69px}
+#bread-game #rausu-lieta .mk .leveler.two.near .pivot{bottom:92px}
+#bread-game #rausu-lieta .mk .leveler.two .scale-label{bottom:0}
+#bread-game #rausu-lieta .mk .mk-content .mc-footer{flex-wrap:wrap}
+#bread-game #rausu-lieta .mk .rd-entry:has([data-case=equation]){flex-wrap:wrap}
+#bread-game #rausu-lieta .mk .detect-eq:focus-within{box-shadow:0 0 0 2px var(--sea)}
+#bread-game #rausu-lieta .mk .mk-content .looking-glass+.case-instruction{margin-top:10px}
+@media(max-width:620px){
+ #bread-game #rausu-lieta .mk .mk-content .case-instruction:not(.hunt-guide){font-size:13px;padding:6px 8px;line-height:1.26}
+ #bread-game #rausu-lieta .mk .mk-content .mc-feedback,#bread-game #rausu-lieta .mk .mk-content .mc-clue:not(:empty){font-size:13px;padding:6px 9px;margin:5px 0}
+ #bread-game #rausu-lieta .mk .case-instruction + :is(.witnesses,.suspects,.mc-answers,.math){box-shadow:none;padding:0}
+ #bread-game #rausu-lieta .mk .case-person .pair-answers button{font-size:14px;min-height:40px}
+ #bread-game #rausu-lieta .mk .case-person .pair-answers{min-height:20px}
+ #bread-game #rausu-lieta .mk .case-person .case-talk svg,#bread-game #rausu-lieta .mk .suspects .case-talk svg{width:44px}
+ #bread-game #rausu-lieta .mk .case-person .case-talk,#bread-game #rausu-lieta .mk .suspects .case-talk{grid-template-columns:48px 1fr 1fr;line-height:1.19}
+ #bread-game #rausu-lieta .mk .case-person .case-talk small,#bread-game #rausu-lieta .mk .suspects .case-talk small{margin:0}
+ #bread-game #rausu-lieta .mk .witnesses .case-person{gap:2px;margin:3px 0;padding:4px}
+ #bread-game #rausu-lieta .mk .mk-content .suspects .case-suspect{font-size:13px;margin:3px 0;padding:5px}
+ #bread-game #rausu-lieta .mk .mk-content .two-goals{grid-template-columns:1.3fr 1fr}
+ #bread-game #rausu-lieta .mk .mc-footer button{font-size:13px;padding:6px 8px}
+ #bread-game #rausu-lieta .mk .leveler.two:not(.near):not(.stacked):not(.triple){height:169px}
+ #bread-game #rausu-lieta .mk .mk-content .leveler.two .weights svg{max-width:32px}
+ #bread-game #rausu-lieta .mk .mk-content .leveler.two .beam{left:3px;right:3px}
+ #bread-game #rausu-lieta .mk .mk-content .leveler.two .basket-cross b{font-size:10px}
+ #bread-game #rausu-lieta .mk .mk-content .leveler.two input[type=range]{touch-action:pan-y}
+ #bread-game #rausu-lieta .mk .mk-content .pan .loaf svg{max-width:60px}
+ #bread-game #rausu-lieta .mk .mk-content .pan .loaf .quote{min-height:4.1em;line-height:1.15}
+ #bread-game #rausu-lieta .mk .mk-content .pan .absent{min-height:20px}
+ #bread-game #rausu-lieta .mk .mk-content .pan .absent .quote{display:none}
+ #bread-game #rausu-lieta .mk .mk-content .pan:not(.compact){padding:6px 10px}
+ #bread-game #rausu-lieta .mk .mk-content .progress-label span{font-size:12px}
+ #bread-game #rausu-lieta .mk .mk-content .florence{margin:4px 0}
+}
+/* The archive opens only after the four investigations. */
+#bread-game #rausu-lieta .mk .file-title{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:5px 0 10px;gap:6px}
+#bread-game #rausu-lieta .mk .file-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#bread-game #rausu-lieta .mk .file-list button{display:grid;grid-template-columns:auto 1fr auto;gap:12px;text-align:left;background:linear-gradient(105deg,#ffdfa4,#fff6e2);border:1px solid #ba7536;box-shadow:0 3px 0 #915127;padding:15px;color:#522805}
+#bread-game #rausu-lieta .mk .file-list button:last-child{grid-column:1/-1;background:linear-gradient(110deg,#124541,#176b5d);color:#fff7d9;border-color:#f3be6c;box-shadow:0 3px 0 #193b37}
+#bread-game #rausu-lieta .mk .file-list button:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+#bread-game #rausu-lieta .mk .file-list b{font-size:18px}
+#bread-game #rausu-lieta .mk .file-list small{color:inherit;display:block;font-size:14px;font-weight:500;line-height:1.35;margin-top:3px}
+#bread-game #rausu-lieta .mk .file-list .file-seal{width:46px;height:46px;display:grid;place-items:center;border:4px double #ffe496;border-radius:50%;background:#913819;color:#fff4d2;font-size:20px;box-shadow:0 2px 3px #6b411e33}
+#bread-game #bread-book .page-retry{display:block;min-height:44px;background:var(--ribbon);color:light-dark(#fff,#112e29);border-radius:8px;margin:5px 0;padding:7px 10px;font-weight:bold}
+#bread-game #rausu-lieta .mk .detective-medal{display:inline-block;background:#ffdd82;color:#462806;border:2px solid #ac650a;border-radius:22px;padding:7px 14px;font-weight:750;margin:4px 0}
+@media(max-width:620px){
+ #bread-game #rausu-lieta .mk .file-list{grid-template-columns:1fr;gap:8px}
+ #bread-game #rausu-lieta .mk .file-list button{padding:9px;gap:9px}
+ #bread-game #rausu-lieta .mk .file-list small{font-size:13px;margin:2px 0 0}
+ #bread-game #rausu-lieta .mk .file-list b{font-size:16px}
+ #bread-game #rausu-lieta .mk .file-list .file-seal{width:38px;height:38px;font-size:17px}
+}

@@ -1,0 +1,133 @@
+/* The baker's worksheet uses the existing theme outside the light paper and bread shelf. */
+#gradi-rausi .bp{--pen:#173e37;--rule:#dacaa8;--bp-brown:#673215;--bp-cream:#fffcf2;line-height:1.38}
+#gradi-rausi .bp-head,#gradi-rausi .bp-end,#gradi-rausi .bp-receipt,#gradi-rausi .bp-line{
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap
+}
+#gradi-rausi .bp-head{margin:0 0 10px;scroll-margin:10px}
+#gradi-rausi .bp-head small{color:var(--sea);font-weight:680}
+#gradi-rausi .bp-head h3{margin:2px 0}
+#gradi-rausi .bp-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:10px}
+#gradi-rausi .bp-rail button{display:grid;gap:4px;padding:8px 3px;font-size:.84rem;min-width:0}
+#gradi-rausi .bp-rail button:disabled{opacity:1;background:var(--sheet);color:var(--quiet)}
+#gradi-rausi .bp-rail button strong{font-size:.96em}
+#gradi-rausi .bp-rail button[data-ready]{background:var(--mint);color:var(--sea);border-color:var(--sea)}
+#gradi-rausi .bp-rail button[aria-current]{background:var(--sea);color:var(--inv);border-color:var(--sea)}
+#gradi-rausi .bp-rail button[data-forward]{border:2px solid var(--sea);background:var(--mint);color:var(--sea)}
+#gradi-rausi .bp-tray{
+  color:#55270c;border:4px solid #6f391c;border-radius:17px;margin-top:8px;
+  background:linear-gradient(#ffc978,#ffe2a8 72%,#f1ac58);
+  box-shadow:inset 0 0 0 2px #ffc686,inset 0px 0px 19px #8f3d16a1;
+  padding:7px 12px 10px
+}
+#gradi-rausi .bp-receipt{border-bottom:1px solid #b47534;padding-bottom:4px;font-size:.88rem}
+#gradi-rausi .bp-buns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#gradi-rausi .bp-buns>div{display:flex;flex-direction:column;align-items:center;justify-content:start;gap:3px;line-height:1.22;font-weight:760}
+#gradi-rausi .bp-buns span{display:flex;justify-content:center;width:100%}
+#gradi-rausi .bp-buns span svg:not(.b-defs){width:min(105px,95%)}
+#gradi-rausi .bp-buns strong{font-size:1.16rem;font-weight:800;color:#44220c}
+#gradi-rausi .bp-paper{
+  color:var(--pen);background:var(--bp-cream);border-radius:13px;border:1px solid #dec799;
+  padding:clamp(12px,2.4cqi,20px);position:relative;margin:12px 0 6px;box-shadow:0 3px 0 #86581c36
+}
+#gradi-rausi .bp-paper:before{content:'';position:absolute;top:-7px;left:45%;width:10%;height:13px;background:#d7ad5aa1;transform:rotate(-2deg)}
+#gradi-rausi .bp-paper h4{font-size:clamp(1.05rem,3cqi,1.35rem);font-weight:750;line-height:1.2;color:#632c09;margin:0}
+#gradi-rausi .bp-paper p{margin:5px 0 14px}
+#gradi-rausi .bp-grid{display:grid;grid-template-columns:1.04fr 1fr;gap:18px;align-items:center}
+#gradi-rausi .bp-grid>div{min-width:0}
+#gradi-rausi .bp-math{background:#e5f5e9;border-radius:9px;overflow:hidden;padding:0 12px 5px;--rule:#91c7a6}
+#gradi-rausi .bp-math>strong{
+  display:block;background:var(--formula-ink);color:var(--formula-light);font-size:1.03rem;
+  font-weight:760;line-height:1.3;padding:10px 12px;margin:0 -12px 3px
+}
+#gradi-rausi .bp-math>strong+.bp-line{border:0}
+#gradi-rausi .bp-line{padding:7px 0;gap:2px 6px;font-size:.91rem;border-top:1px dashed var(--rule)}
+#gradi-rausi .bp-line b{color:#075b50;font-size:1.04em}
+#gradi-rausi .bp-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#gradi-rausi .bp-options:has(button:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
+#gradi-rausi .bp-options:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+#gradi-rausi .bp-paper button{background:#fff;color:#0b5b51;border:1px solid #76a8a0;border-radius:9px;min-height:44px}
+#gradi-rausi .bp-paper button[aria-pressed=true],#gradi-rausi .bp-paper button.bf-primary{background:#09635d;color:white;border:1px solid #064b45}
+#gradi-rausi .bp-paper button:focus-visible,#gradi-rausi .bp-paper input:focus-visible{outline:3px solid #a3490b;outline-offset:2px}
+#gradi-rausi .bp-options button{padding:6px 2px;font-size:.95rem;min-width:0}
+#gradi-rausi .bp-options button:disabled{opacity:1}
+#gradi-rausi .bp-options button:disabled[aria-pressed=false]{background:#f8f6ec;color:#5a645f;border-color:#cdd5cd}
+#gradi-rausi .bp-field{display:flex;align-items:center;gap:6px 9px;flex-wrap:wrap;color:var(--pen);font-weight:650;font-size:.94rem;margin:10px 0 0}
+#gradi-rausi .bp-field span{flex:1}
+#gradi-rausi .bp-field input{color:#114c43;background:#fff;box-shadow:none;border:2px dashed #337d71;padding:5px;border-radius:10px;width:94px;min-height:50px;text-align:center;font-size:1.35rem;font-weight:720;margin:0}
+#gradi-rausi .bp-field input:disabled{background:#e2f5e9;border-style:solid;opacity:1}
+#gradi-rausi .bp-end{border-top:1px dashed var(--rule);padding-top:12px;margin-top:14px}
+#gradi-rausi .bp-end button{font-weight:720;padding:9px 16px}
+#bp-message{flex:1 1 270px;font-size:.92rem;font-weight:650;color:#973608}
+/* A green tick confirms the maths. The second line explains the proposed setting. */
+#bp-message[data-correct=true]{color:#075b31;background:#ddf6e5;border-left:4px solid #14834a;border-radius:4px 9px 9px 4px;padding:9px 11px;font-weight:760}
+#bp-message[data-correct=true] span{display:block;color:#193e37;font-weight:540;margin-top:3px}
+#gradi-rausi .bp-end [data-bp=next]{background:#086440;border-color:#06482f;color:white;max-width:100%}
+#gradi-rausi .bp-end [data-bp=next]:hover{background:#08492c}
+#gradi-rausi .bp-hint{margin:11px 0}
+#gradi-rausi .bp-hint p{margin:0;max-width:74ch;padding:11px 14px 0;line-height:1.48}
+#gradi-rausi .bp-foot{border-top:1px solid var(--edge);padding:9px 0;font-size:.83rem;color:var(--quiet)}
+@container(max-width:670px){
+ #gradi-rausi .bp-rail{gap:4px}
+ #gradi-rausi .bp-rail button{font-size:clamp(.65rem,3.55cqi,.86rem);overflow-wrap:anywhere;letter-spacing:-.02em}
+ #gradi-rausi .bp-grid{grid-template-columns:1fr;gap:10px}
+ #gradi-rausi .bp-head{gap:5px}
+ #gradi-rausi .bp-head h3{font-size:1.05rem}
+ #gradi-rausi .bp-head button{font-size:.82rem;padding-inline:6px}
+ #gradi-rausi .bp-receipt{font-size:.77rem;gap:4px}
+ #gradi-rausi .bp-tray{padding:7px 3px 8px}
+ #gradi-rausi .bp-buns{gap:1px}
+ #gradi-rausi .bp-buns>div{flex-direction:column;justify-content:start;font-size:clamp(.65rem,3.42cqi,.88rem)}
+ #gradi-rausi .bp-buns strong{font-size:1.09em;padding:0}
+ #gradi-rausi .bp-paper p{font-size:.89rem;margin-bottom:8px}
+ #gradi-rausi .bp-math>strong{font-size:.94rem;padding-block:9px}
+ #gradi-rausi .bp-line{font-size:.83rem;padding:5px 0}
+ #gradi-rausi .bp-field span{flex:1 1 6em}
+ #gradi-rausi .bp-options button{font-size:.85rem}
+ #gradi-rausi .bp-end{margin-top:11px;padding-top:9px}
+ #gradi-rausi .bp-end button{width:100%}
+ #bp-message:empty{display:none}
+}
+@container(max-width:348px){
+ #gradi-rausi .bp-rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gradi-rausi .bp-rail button{display:flex;align-items:center;justify-content:space-around;font-size:.74rem;flex-wrap:wrap}
+}
+@container(max-width:17rem){
+ #gradi-rausi .bp-buns>div{font-size:min(.8rem,4.12cqi);white-space:nowrap;gap:3px}
+ #gradi-rausi .bp-buns strong{font-size:min(.83rem,3.9cqi)}
+ #gradi-rausi .bp-field span{flex-basis:100%}
+ #gradi-rausi .bp-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gradi-rausi .bp-options:has(button:nth-child(3):last-child){grid-template-columns:1fr}
+ #gradi-rausi .bp-options button{padding-inline:1px}
+ #gradi-rausi .bp-rail button{font-size:min(.8rem,5cqi)}
+}
+
+/* Two timed orders. Keep the two paths equally reachable, even on a narrow phone. */
+#gradi-rausi .bh-modes,#gradi-rausi .bh-steps,#gradi-rausi .bh-cards,#gradi-rausi .bh-fields,#gradi-rausi .bh-clock,#gradi-rausi .bh-time,#gradi-rausi .bh-plot{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-block:9px}
+#gradi-rausi .bh-cards button,#gradi-rausi .bh-steps button,#gradi-rausi .bh-modes button{min-height:44px;flex:1 1 auto;padding:7px 10px;font-weight:720}
+#gradi-rausi .bh-modes button{flex:1 1 120px;font-size:1rem}
+#gradi-rausi .bh-steps button{font-size:.87rem}
+#gradi-rausi .bh-modes [aria-pressed=true],#gradi-rausi .bh-steps [aria-current=step]{background:var(--sea);color:var(--inv)}
+#gradi-rausi .bh-rule,#gradi-rausi .bh-gold{padding:10px 12px;color:#114638;background:#dcf6e8;border:1px solid #6fae90;border-radius:10px;text-align:center;font-size:1.04rem;font-weight:750;line-height:1.55}
+#gradi-rausi .bh-gold{background:#ffefbd;color:#653500;box-shadow:0 0 0 2px #845121 inset;border:3px solid #fabe44;margin-block:8px}
+#gradi-rausi .bh-fields{gap:8px 18px}
+#gradi-rausi .bh-fields label{margin:0;display:flex;flex:1 1 255px;align-items:center;justify-content:space-between;font-weight:680;min-width:0;gap:5px}
+#gradi-rausi .bh-fields select{width:94px;min-height:48px;color:#114638;border:1px solid #347267;background:white;font-size:1rem}
+#gradi-rausi .bh-fields input{max-width:42%}
+#gradi-rausi .bh-clock,#gradi-rausi .bh-time,#gradi-rausi .bh-secret{border:1px solid var(--edge);background:var(--sheet);border-radius:12px;padding:8px 12px;font-size:.92rem}
+#gradi-rausi .bh-clock>*,#gradi-rausi .bh-plot>*{flex:1 1 250px;min-width:0}
+#gradi-rausi .bh-clock b,#gradi-rausi .bh-time b{color:var(--sea)}
+#gradi-rausi .bh-read small{display:block;color:var(--quiet);margin-top:4px}
+#gradi-rausi .bh-time input{min-width:100px;flex:1 1 130px}
+#gradi-rausi .bh-timed .bt-goal{flex-wrap:wrap}
+#gradi-rausi .bh-timed .bt-marks{grid-template-columns:repeat(4,minmax(0,1fr))}
+#gradi-rausi .bh-plot label{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:5px 0}
+#gradi-rausi .bh-plot input{width:4em;min-height:44px;margin-left:auto}
+#gradi-rausi .bh-chart svg{width:100%;display:block;background:#fffcf4;fill:#113431;color:#113431;font-size:13px;border-radius:9px}
+#gradi-rausi .bh-chart text{fill:#113431}
+#gradi-rausi .bh-timed [hidden]{display:none}
+@container(max-width:690px){
+ #gradi-rausi .bh-timed .bt-marks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gradi-rausi .bh-modes button,#gradi-rausi .bh-steps button{padding:5px;font-size:.85rem}
+ #gradi-rausi .bh-timed .bp-receipt{flex-wrap:wrap;gap:2px}
+ #gradi-rausi .bh-timed .bt-goal{justify-content:center}
+}
