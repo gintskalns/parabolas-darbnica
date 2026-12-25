@@ -1,5 +1,5 @@
 // The same six facts light the bakery and mark the four tabs.
-// Only flags are persisted here. Each game retains its own validated draft.
+// Keep the existing six flags compatible with pre-collection sessions.
 const breadBakery=(()=>{
   const key='klaips.parts.v1';
   const empty=()=>Array(6).fill(false);
@@ -10,26 +10,31 @@ const breadBakery=(()=>{
     }catch{} // A blocked tab still keeps its earned lights while the page is open.
     return empty();
   }
-  let earned=load();
-  function update(g){
+  function persist(){
+    try{sessionStorage.setItem(key,JSON.stringify(earned))}catch{}
+  }
+  let earned=breadTools.load(load());
+  if(earned.some(Boolean))persist();
+  function update(g,silent=false){
     if(!g)return earned;
     const m=g.moods;
     const now=m?[false,false,breadSeason.completed(m.mystery),
       !!(m.five.answered||m.five.best||m.bestFive),
       g.oven.best.every(stars=>stars>0),breadTrio.completed(m)]:
       [g.level===1&&g.solved&&!g.seen,g.level===2&&g.solved&&!g.seen];
-    if(now.some((value,i)=>value&&!earned[i])){
-      earned=earned.map((value,i)=>value||!!now[i]);
-      try{sessionStorage.setItem(key,JSON.stringify(earned))}catch{}
+    const next=breadTools.award(g,now,silent);
+    if(next.some((value,i)=>value!==earned[i])){
+      earned=next;
+      persist();
     }
     return earned;
   }
   function clear(){
-    earned=empty();
+    earned=empty();breadTools.clear();
     try{sessionStorage.removeItem(key)}catch{}
   }
   function next(g){
-    const done=update(g).slice(2);
+    const done=update(g,true).slice(2);
     const last=g.moods.mystery.lastPart;
     const start=[0,1,2,3].includes(last)?last:g.moods.mode;
     for(let i=0;i<4;i++){
@@ -63,7 +68,7 @@ const breadBakery=(()=>{
         ${document.getElementById('bread-house-art').innerHTML}
         ${floors}
       </div>
-      ${evening?'<p class="vakara">Vakars. Viss izcepts!</p>':''}`;
+      ${breadTools.wall()}`;
   }
   // Measure without the jump button so it cannot push its own target off screen.
   function fit(host){

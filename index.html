@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-T349HDsJly0+zrKJCknhiLwmt5Fn4Pr6JNSUSsnQd0U='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-Q7lkSaK5TaZZtFBFO4P8n3iRndjSYBsnvQCKs81ZDCI='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -1369,6 +1369,74 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
 #bread-game .ov-total button {display:block;padding:4px 8px}
 @media(min-width:900px){#bread-game .sakums .maja {border-radius:0 0 16px 16px;padding-bottom:12px}}
 @media(max-width:360px){#bread-game .sakums .augsa {padding:0 7px;gap:4px}#bread-game .sakums .augsa button {font-size:13px}}
+#bread-game .sakums,#bread-tool-card{--zeme:#e6dcc4;--zemes-teksts:#2b1505;--lapa:#f3eee3;--lapas-teksts:#292820;--saite:#115e59;--delis:#a8703a;--kontura:#f7d9a8;--kartite:#fffdf7;--kartites-teksts:#292820;--virsr:#0f766e;--loma:#7d4a1c}
+[data-theme=dark] #bread-game .sakums,[data-theme=dark] #bread-tool-card{--zeme:#1b2338;--zemes-teksts:#fbe9c6;--lapa:#171c1b;--lapas-teksts:#eef1ec;--saite:#8fd6c4;--delis:#6b431d;--kartite:#232a28;--kartites-teksts:#eef1ec;--virsr:#7fd3c2;--loma:#f0c188}
+#bread-game .sakums .siena{background:var(--zeme);color:var(--zemes-teksts);padding:12px 14px 16px;border-top:8px solid #0002}
+#bread-game .sakums .siena .rinda{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#bread-game .sakums .siena h2{margin:0;font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.03em}
+#bread-game .sakums .siena p{margin:2px 0 8px;font-size:14px}
+#bread-game .sakums .siena .visi{border:0;background:none;color:inherit;text-decoration:underline;font-weight:700;font-size:14px;min-height:44px;padding:0 2px;white-space:nowrap}
+#bread-game .sakums .delis{border:2.5px solid #2b1505;border-radius:10px;background:var(--delis);box-shadow:inset 0 0 0 7px #c98b4e;padding:9px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#bread-game .sakums .siena .delis button{border:0;background:none;padding:0;min-height:62px;color:var(--kontura)}
+#bread-game .sakums .siena svg{margin:0}
+#bread-game .sakums .delis svg{display:block;width:100%;height:60px}
+#bread-game .sakums .devini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#bread-game .sakums .devini h3{grid-column:1/-1;margin:6px 0 0;font-size:16px;font-weight:800}
+#bread-game .sakums .devini button{border:2px solid #8a5226;border-radius:14px;overflow:hidden;padding:0;background:#fff4e0;color:#2b1505;font-weight:700;font-size:14px;display:flex;flex-direction:column;min-width:0}
+#bread-game .sakums .devini span{display:flex;align-items:center;justify-content:center;height:92px;width:100%;background:#226a61;color:#f7d9a8}
+#bread-game .sakums .devini .slegts span{background:#8f5b2b}
+#bread-tool-card{border:0;padding:0;background:var(--kartite);color:var(--kartites-teksts);width:min(100%,430px);max-width:none;max-height:calc(100dvh - 24px);margin:auto auto 0;border-radius:22px 22px 0 0;overflow:hidden}
+#bread-tool-card[open]{display:flex;flex-direction:column}#bread-tool-card::backdrop{background:#1c140ab0}
+#bread-tool-card .attels{position:relative;flex:none;height:clamp(72px,min(34dvh,100dvh - 398px),280px);overflow:hidden;color:#f7d9a8}
+#bread-tool-card .attels>svg{margin:0;background:transparent;position:absolute;inset:0;width:100%;height:100%}#bread-tool-card .attels>svg+svg{inset:3% 0 5%;height:92%}
+#bread-tool-card .saturs{overflow:auto;padding:14px 18px 6px;display:flex;flex-direction:column;gap:9px}
+#bread-tool-card .saturs h2{margin:0;outline:0;font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.04em}#bread-tool-card .saturs h2 small{font-size:17px;font-weight:600;letter-spacing:0;opacity:.8}
+#bread-tool-card .saturs h3{margin:0;font-size:13px;font-weight:800;color:var(--virsr)}#bread-tool-card .saturs p{margin:0;font-size:15px}#bread-tool-card .saturs .loma{font-size:13px;font-weight:700;color:var(--loma)}#bread-tool-card .saturs .mikla{font-size:19px}
+#bread-tool-card .apaksa{flex:none;display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;padding:10px 18px 18px}
+#bread-tool-card .apaksa button{min-height:48px;border-radius:14px;border:1.5px solid #a9a395;background:#fff;color:#115e59;font-weight:700;font-size:16px}#bread-tool-card .apaksa .aizvert{border:0;background:#115e59;color:#fff}
+#bread-game .jauns{display:flex;align-items:center;gap:10px;border:1.5px solid #c9a673;background:#fff4e0;color:#2b1505;border-radius:12px;padding:6px 10px;margin:10px 0}#bread-game .jauns svg{width:38px;height:42px;flex:none}#bread-game .jauns span{flex:1}#bread-game .jauns button{min-height:44px;border:0;background:none;color:#115e59;text-decoration:underline;font-weight:700}
+#bread-tool-art {position:absolute;width:0;height:0;margin:0;pointer-events:none}
+#bread-game .sakums .devini svg {height:84px;width:100%}
+#bread-game .sakums .devini b {padding:8px 2px;width:100%}
+@media (max-width:340px){
+  #bread-game .sakums .devini b {padding-inline:0;letter-spacing:-.02em}
+}
+#bread-game .sakums .siena .vakara {padding:0}
+#bread-game .sakums .siena button:focus-visible {outline:3px solid var(--zemes-teksts);outline-offset:2px}
+#bread-game .sakums .siena .delis button:focus-visible {outline-color:#fff;outline-offset:-3px}
+#bread-game .sakums .mz-foot label {display:flex;align-items:center;gap:8px;min-height:44px;font-weight:650;cursor:pointer}
+#bread-game .sakums .mz-foot input {width:20px;height:20px;flex:none;accent-color:var(--accent)}
+#bread-game .sakums .mz-foot p {margin:0 0 8px;font-size:14px}
+#bread-game .sakums .mz-foot [data-action=restartGame] {border:0;background:none;color:var(--accent-text);text-decoration:underline;padding:0}
+#bread-game .jauns {font:600 15px/1.35 system-ui,sans-serif;text-align:left;clear:both;grid-column:1/-1}
+#bread-game .jauns > svg {flex:0 0 38px;max-width:38px;max-height:42px;min-width:0;border:0;padding:0;background:none;margin:0}
+#bread-game :is(#klaips-lab,#gradi-rausi,.b-card) .jauns > button {padding:4px;white-space:nowrap;min-width:0;width:auto;color:#115e59;background:none;border:0;text-decoration:underline;font-weight:700}
+#bread-game .jauns > span {min-width:0;overflow-wrap:anywhere}
+#bread-game .jauns button:focus-visible {outline:3px solid #115e59}
+#bread-tool-card {font:400 15px/1.4 system-ui,sans-serif;overscroll-behavior:contain}
+#bread-tool-card .saturs {min-height:0;overscroll-behavior:contain;overflow-wrap:anywhere}
+#bread-tool-card .saturs>* {flex:none}
+#bread-tool-card .apaksa {padding-bottom:max(18px,env(safe-area-inset-bottom))}
+#bread-tool-card button:focus-visible {outline:3px solid var(--virsr);outline-offset:3px}
+html:has(#bread-tool-card[open]) {overflow:hidden}
+@media (max-width:899px){
+  #bread-game .siena:not(.expanded) .devini,#bread-game .siena.expanded .delis {display:none}
+}
+@media (min-width:900px){
+  #bread-game .sakums {width:min(100vw - 32px,1080px);max-width:1080px;display:grid;grid-template-columns:480px minmax(0,1fr);gap:0 28px;align-items:start}
+  #bread-game .sakums .augsa,#bread-game .sakums .nakamais {grid-column:1/-1}
+  #bread-game .sakums .maja {grid-column:1;grid-row:span 2}
+  #bread-game .sakums .siena,#bread-game .sakums .mz-foot {grid-column:2}
+  #bread-game .sakums .siena {border-radius:16px;border-top:0}
+  #bread-game .sakums .siena .delis,#bread-game .sakums .siena .visi {display:none}
+  #bread-game .sakums .devini span {height:112px}
+  #bread-game .sakums .devini svg {height:104px}
+  #bread-tool-card {margin:auto;border-radius:22px}
+}
+@media (prefers-reduced-motion:no-preference){
+  #bread-tool-card[open] {animation:bread-card-up .22s ease-out}
+  @keyframes bread-card-up {from{transform:translateY(24px);opacity:.4}}
+}
 /* Shared number tiles. The lab owns the theme, focus rings and reduced-motion preference. */
 
   #bread-game #klaips-lab{
@@ -6651,6 +6719,31 @@ main:not([data-story]) {padding-top:0}
   </div>
 </dialog>
 </main>
+<svg aria-hidden="true" width="0" height="0" id="bread-tool-art"><defs>
+<symbol id="tool-0" viewBox="0 0 240 200"><g transform="translate(6 24) rotate(-9) scale(1)"><rect x="130" y="91" width="84" height="17" rx="8" fill="#c98b4e" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><path d="M142 97H200" fill="none" stroke="#e9bd84" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="204" cy="99.5" r="3" fill="#8a5226" ></circle><path d="M12 66Q12 54 26 53L108 56Q132 62 138 91V108Q132 137 108 143L26 146Q12 145 12 133Z" fill="#e6b778" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M12 66Q12 54 26 53L30 53V146H26Q12 145 12 133Z" fill="#f7d9a8" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M38 64H104M36 134H102M40 74H60M112 78Q122 88 124 98" fill="none" stroke="#cf9a5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ></path><g transform="translate(48 72) rotate(-30) scale(1)"><path d="M0 -28L6 -15L15 -20L13 -8L27 -7L17 3L21 13L7 10L2 26H-2L-7 10L-21 13L-17 3L-27 -7L-13 -8L-15 -20L-6 -15Z" fill="#7ba04f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M0 24V-18M0 6L14 -3M0 6L-14 -3M0 -4L8 -12M0 -4L-8 -12" fill="none" stroke="#4f7030" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path></g><g transform="translate(104 76) rotate(35) scale(0.9)"><path d="M0 -28L6 -15L15 -20L13 -8L27 -7L17 3L21 13L7 10L2 26H-2L-7 10L-21 13L-17 3L-27 -7L-13 -8L-15 -20L-6 -15Z" fill="#8fb05a" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M0 24V-18M0 6L14 -3M0 6L-14 -3M0 -4L8 -12M0 -4L-8 -12" fill="none" stroke="#4f7030" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path></g><g transform="translate(56 128) rotate(200) scale(0.9)"><path d="M0 -28L6 -15L15 -20L13 -8L27 -7L17 3L21 13L7 10L2 26H-2L-7 10L-21 13L-17 3L-27 -7L-13 -8L-15 -20L-6 -15Z" fill="#8fb05a" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M0 24V-18M0 6L14 -3M0 6L-14 -3M0 -4L8 -12M0 -4L-8 -12" fill="none" stroke="#4f7030" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path></g><g transform="translate(102 122) rotate(150) scale(0.95)"><path d="M0 -28L6 -15L15 -20L13 -8L27 -7L17 3L21 13L7 10L2 26H-2L-7 10L-21 13L-17 3L-27 -7L-13 -8L-15 -20L-6 -15Z" fill="#7ba04f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M0 24V-18M0 6L14 -3M0 6L-14 -3M0 -4L8 -12M0 -4L-8 -12" fill="none" stroke="#4f7030" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path></g><path d="M34 100Q34 70 76 69Q118 70 118 100Q118 129 76 130Q34 129 34 100Z" fill="#8f5226" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M39 97Q40 74 76 73Q112 74 113 97Q110 117 76 118Q42 117 39 97Z" fill="#b06d33" ></path><path d="M48 90Q54 80 70 78" fill="none" stroke="#d99a5b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M62 88L92 108M92 88L62 108" fill="none" stroke="#f3dcb4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="52" cy="102" r="2" fill="#f3dcb4" ></circle><circle cx="100" cy="94" r="2" fill="#f3dcb4" ></circle><circle cx="78" cy="82" r="1.6" fill="#f3dcb4" ></circle><circle cx="84" cy="114" r="2" fill="#f3dcb4" ></circle><circle cx="106" cy="104" r="1.5" fill="#f3dcb4" ></circle></g></symbol>
+<symbol id="tool-1" viewBox="0 0 240 200"><rect x="4" y="86" width="46" height="28" rx="12" fill="#c98b4e" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="190" y="86" width="46" height="28" rx="12" fill="#c98b4e" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><path d="M14 94H34M206 94H226" fill="none" stroke="#e9bd84" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="120" cy="100" r="86" fill="#93aaa2" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="120" cy="100" r="79" fill="#cddcd6" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M42.5 71.8A82.5 82.5 0 0 1 148.2 22.5" fill="none" stroke="#f1f7f4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="120" cy="100" r="70" fill="#5d766f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M126.4 79L125.4 38.2A62 62 0 0 1 170.8 64.4L135 83.9Q128.5 85.3 126.4 79Z" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M133.1 47.6A54 54 0 0 1 149.4 54.7" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="144.1" cy="65.6" r="1.8" fill="#e8c88e" ></circle><path d="M141.4 95.1L176.2 73.8A62 62 0 0 1 176.2 126.2L141.4 104.9Q137 100 141.4 95.1Z" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M171.9 85.1A54 54 0 0 1 173.9 102.8" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="161.8" cy="103.7" r="1.8" fill="#e8c88e" ></circle><path d="M135 116.1L170.8 135.6A62 62 0 0 1 125.4 161.8L126.4 121Q128.5 114.7 135 116.1Z" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M158.8 137.5A54 54 0 0 1 144.5 148.1" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="137.7" cy="138.1" r="1.8" fill="#e8c88e" ></circle><path d="M113.6 121L114.6 161.8A62 62 0 0 1 69.2 135.6L105 116.1Q111.5 114.7 113.6 121Z" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M106.9 152.4A54 54 0 0 1 90.6 145.3" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="95.9" cy="134.4" r="1.8" fill="#e8c88e" ></circle><path d="M98.6 104.9L63.8 126.2A62 62 0 0 1 63.8 73.8L98.6 95.1Q103 100 98.6 104.9Z" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M68.1 114.9A54 54 0 0 1 66.1 97.2" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="78.2" cy="96.3" r="1.8" fill="#e8c88e" ></circle><path d="M105 83.9L69.2 64.4A62 62 0 0 1 114.6 38.2L113.6 79Q111.5 85.3 105 83.9Z" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M81.2 62.5A54 54 0 0 1 95.5 51.9" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="102.3" cy="61.9" r="1.8" fill="#e8c88e" ></circle><path d="M120 84L120 28" fill="none" stroke="#2b1505" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M120 84L120 28" fill="none" stroke="#f1f7f4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="157.5" cy="35" r="2.6" fill="#5d766f" ></circle><path d="M133.9 92L182.4 64" fill="none" stroke="#2b1505" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M133.9 92L182.4 64" fill="none" stroke="#f1f7f4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="195" cy="100" r="2.6" fill="#5d766f" ></circle><path d="M133.9 108L182.4 136" fill="none" stroke="#2b1505" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M133.9 108L182.4 136" fill="none" stroke="#f1f7f4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="157.5" cy="165" r="2.6" fill="#5d766f" ></circle><path d="M120 116L120 172" fill="none" stroke="#2b1505" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M120 116L120 172" fill="none" stroke="#f1f7f4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="82.5" cy="165" r="2.6" fill="#5d766f" ></circle><path d="M106.1 108L57.6 136" fill="none" stroke="#2b1505" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M106.1 108L57.6 136" fill="none" stroke="#f1f7f4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="45" cy="100" r="2.6" fill="#5d766f" ></circle><path d="M106.1 92L57.6 64" fill="none" stroke="#2b1505" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M106.1 92L57.6 64" fill="none" stroke="#f1f7f4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="82.5" cy="35" r="2.6" fill="#5d766f" ></circle><circle cx="120" cy="100" r="17" fill="#c98b4e" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="120" cy="100" r="11" fill="#e6b778" ></circle><path d="M113 96Q116 91 122 91" fill="none" stroke="#f7d9a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path></symbol>
+<symbol id="tool-2" viewBox="0 0 240 200"><path d="M16 122Q22 84 78 92Q150 72 208 100Q236 126 206 158Q132 184 58 166Q8 156 16 122Z" fill="#e8c88e" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M18 117Q24 82 78 88Q150 68 206 96Q232 121 204 152Q132 177 60 160Q12 150 18 117Z" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M44 110Q60 100 84 102M150 150Q176 148 190 138" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="58" cy="138" r="15" fill="none" stroke="#d2a95f" stroke-width="2.4" stroke-dasharray="5 5"></circle><circle cx="178" cy="116" r="13" fill="none" stroke="#d2a95f" stroke-width="2.4" stroke-dasharray="5 5"></circle><circle cx="30" cy="176" r="2.4" fill="#fff" ></circle><circle cx="44" cy="186" r="1.8" fill="#fff" ></circle><circle cx="210" cy="176" r="2.6" fill="#fff" ></circle><circle cx="226" cy="166" r="1.8" fill="#fff" ></circle><circle cx="22" cy="92" r="2" fill="#fff" ></circle><circle cx="216" cy="84" r="2.2" fill="#fff" ></circle><circle cx="96" cy="176" r="1.8" fill="#fff" ></circle><circle cx="150" cy="184" r="2" fill="#fff" ></circle><g transform="translate(120 98) rotate(-24) scale(1)"><rect x="-112" y="-9" width="38" height="18" rx="9" fill="#8a5226" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="74" y="-9" width="38" height="18" rx="9" fill="#8a5226" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><circle cx="-108" cy="0" r="9" fill="#a5672f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="108" cy="0" r="9" fill="#a5672f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><rect x="-80" y="-15" width="10" height="30" rx="4" fill="#b9763a" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="70" y="-15" width="10" height="30" rx="4" fill="#b9763a" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="-72" y="-25" width="144" height="50" rx="10" fill="#e6b778" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="-70.5" y="8" width="141" height="15.5" rx="7" fill="#d39d5b" ></rect><path d="M-58 -16H50" fill="none" stroke="#fbe6c2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-60 -4H-20M-8 -6H44M-46 6H8M22 4H60M-52 15H-10M10 16H54" fill="none" stroke="#b97f3e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ></path><ellipse cx="-30" cy="-3" rx="7" ry="3" fill="none" stroke="#b97f3e" stroke-width="1.8"></ellipse></g></symbol>
+<symbol id="tool-3" viewBox="0 0 240 200"><path d="M34 188Q82 140 120 138Q158 140 206 188Z" fill="#fff" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M62 176Q92 154 116 150" fill="none" stroke="#e4e9e6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="84" cy="122" r="2.4" fill="#fff" ></circle><circle cx="96" cy="134" r="2" fill="#fff" ></circle><circle cx="110" cy="120" r="2.6" fill="#fff" ></circle><circle cx="122" cy="130" r="2" fill="#fff" ></circle><circle cx="134" cy="120" r="2.4" fill="#fff" ></circle><circle cx="146" cy="132" r="2.2" fill="#fff" ></circle><circle cx="158" cy="122" r="2" fill="#fff" ></circle><circle cx="104" cy="110" r="1.8" fill="#fff" ></circle><circle cx="128" cy="110" r="2" fill="#fff" ></circle><circle cx="150" cy="112" r="1.8" fill="#fff" ></circle><circle cx="74" cy="134" r="1.6" fill="#fff" ></circle><circle cx="168" cy="136" r="1.6" fill="#fff" ></circle><path d="M30 52V84Q34 112 120 112Q206 112 210 84V52Z" fill="#c98b4e" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M30 72V84Q34 112 120 112Q206 112 210 84V72Q206 98 120 98Q34 98 30 72Z" fill="#b0743a" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M44 74V90M66 82V98M92 87V104M150 87V104M176 82V97M196 74V90" fill="none" stroke="#e2ae6f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ></path><ellipse cx="120" cy="52" rx="90" ry="28" fill="#e6b778" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></ellipse><ellipse cx="120" cy="53" rx="80" ry="22" fill="#f1f7f4" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></ellipse><path d="M48 43.4V62.6" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M60 38.4V67.6" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M72 35.4V70.6" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M84 33.4V72.6" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M96 32V74" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M108 31.2V74.8" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M120 31V75" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M132 31.2V74.8" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M144 32V74" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M156 33.4V72.6" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M168 35.4V70.6" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M180 38.4V67.6" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M192 43.4V62.6" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M65.1 37H174.9" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M45.5 45H194.5" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M40 53H200" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M45.5 61H194.5" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M65.1 69H174.9" fill="none" stroke="#93aaa2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M74 50Q88 30 118 32Q150 28 166 50Q150 62 120 62Q90 62 74 50Z" fill="#fff" ></path><circle cx="96" cy="46" r="6" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="118" cy="42" r="7.5" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="140" cy="47" r="5.5" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="128" cy="53" r="4.5" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle></symbol>
+<symbol id="tool-4" viewBox="0 0 240 200"><rect x="74" y="174" width="92" height="14" rx="6" fill="#8a5226" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="86" y="162" width="68" height="14" rx="6" fill="#c98b4e" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><path d="M94 167H140" fill="none" stroke="#e9bd84" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M114 40H126L130 162H110Z" fill="#d9a441" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M118 50L116 150" fill="none" stroke="#f6d584" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M34 52Q120 28 206 52L204 61Q120 40 36 61Z" fill="#e0ab4a" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="120" cy="42" r="9" fill="#f3c65f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="120" cy="42" r="3" fill="#2b1505" ></circle><path d="M120 52L125 78H115Z" fill="#b9472f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M38 60L16 118M38 60L60 118M202 60L180 118M202 60L224 118" fill="none" stroke="#7a5a1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="38" cy="57" r="4" fill="#f3c65f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="202" cy="57" r="4" fill="#f3c65f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M8 118H68Q64 138 38 138Q12 138 8 118Z" fill="#f3c65f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M16 124Q24 132 36 133" fill="none" stroke="#fdeab4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M172 118H232Q228 138 202 138Q176 138 172 118Z" fill="#f3c65f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M180 124Q188 132 200 133" fill="none" stroke="#fdeab4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M14 117Q12 94 38 93Q64 94 62 117Z" fill="#dd9143" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M28 99l-5 11M39 98l-5 12M50 99l-5 11" fill="none" stroke="#ffe7ba" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><rect x="180" y="95" width="22" height="22" rx="3" fill="#cddcd6" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="186" y="87" width="10" height="9" rx="3" fill="#cddcd6" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="206" y="103" width="16" height="14" rx="3" fill="#cddcd6" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="210" y="97" width="8" height="7" rx="2.5" fill="#cddcd6" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><path d="M185 101V111M210 107V112" fill="none" stroke="#f1f7f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path></symbol>
+<symbol id="tool-5" viewBox="0 0 240 200"><path d="M112 12Q112 2 120 2Q128 2 128 12V22H112Z" fill="#93aaa2" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M70 176H170L178 192H62Z" fill="#93aaa2" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M100 160H140L146 178H94Z" fill="#cddcd6" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="120" cy="96" r="78" fill="#93aaa2" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="120" cy="96" r="71" fill="#cddcd6" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M48 76.7A74.5 74.5 0 0 1 139.3 24" fill="none" stroke="#f1f7f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="120" cy="96" r="62" fill="#fffdf7" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M73.2 123A54 54 0 0 1 79.9 59.9" fill="none" stroke="#7fb4c0" stroke-width="7" stroke-linecap="butt" stroke-linejoin="round" ></path><path d="M79.9 59.9A54 54 0 0 1 120 42" fill="none" stroke="#f3c65f" stroke-width="7" stroke-linecap="butt" stroke-linejoin="round" ></path><path d="M120 42A54 54 0 0 1 160.1 59.9" fill="none" stroke="#4fa07a" stroke-width="7" stroke-linecap="butt" stroke-linejoin="round" ></path><path d="M160.1 59.9A54 54 0 0 1 173.7 90.4" fill="none" stroke="#f0a04b" stroke-width="7" stroke-linecap="butt" stroke-linejoin="round" ></path><path d="M173.7 90.4A54 54 0 0 1 166.8 123" fill="none" stroke="#c9472f" stroke-width="7" stroke-linecap="butt" stroke-linejoin="round" ></path><path d="M83.6 117L76.7 121" fill="none" stroke="#2b1505" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M76.3 110.2L72.4 111.5" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M74.3 100.8L70.3 101.2" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M74.3 91.2L70.3 90.8" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M76.3 81.8L72.4 80.5" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M83.6 75L76.7 71" fill="none" stroke="#2b1505" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M85.8 65.2L82.8 62.5" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M93 58.8L90.6 55.5" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M101.3 54L99.7 50.3" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M110.4 51L109.6 47.1" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M120 54L120 46" fill="none" stroke="#2b1505" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M129.6 51L130.4 47.1" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M138.7 54L140.3 50.3" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M147 58.8L149.4 55.5" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M154.2 65.2L157.2 62.5" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M156.4 75L163.3 71" fill="none" stroke="#2b1505" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M163.7 81.8L167.6 80.5" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M165.7 91.2L169.7 90.8" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M165.7 100.8L169.7 101.2" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M163.7 110.2L167.6 111.5" fill="none" stroke="#2b1505" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M156.4 117L163.3 121" fill="none" stroke="#2b1505" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><text x="92.3" y="115.5" text-anchor="middle" font-family="Inter" font-size="10" font-weight="700" fill="#2b1505">100</text><text x="92.3" y="83.5" text-anchor="middle" font-family="Inter" font-size="10" font-weight="700" fill="#2b1505">150</text><text x="120" y="67.5" text-anchor="middle" font-family="Inter" font-size="10" font-weight="700" fill="#2b1505">200</text><text x="147.7" y="83.5" text-anchor="middle" font-family="Inter" font-size="10" font-weight="700" fill="#2b1505">250</text><text x="147.7" y="115.5" text-anchor="middle" font-family="Inter" font-size="10" font-weight="700" fill="#2b1505">300</text><path d="M138.7 54L125.5 98.4L115.1 107L114.5 93.6Z" fill="#b9472f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="120" cy="96" r="7" fill="#5d766f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="118" cy="94" r="2" fill="#f1f7f4" ></circle></symbol>
+<symbol id="tool-6" viewBox="0 0 240 200"><ellipse cx="120" cy="186" rx="72" ry="8" fill="#000" fill-opacity=".14"></ellipse><g transform="translate(150 96) rotate(32) scale(1)"><path d="M-4 -10C-40 22 -34 74 0 76C34 74 40 22 4 -10M-3 -10C-22 24 -18 74 0 76C18 74 22 24 3 -10M0 -10V76" fill="none" stroke="#2b1505" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-4 -10C-40 22 -34 74 0 76C34 74 40 22 4 -10M-3 -10C-22 24 -18 74 0 76C18 74 22 24 3 -10M0 -10V76" fill="none" stroke="#f1f7f4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ></path><rect x="-8" y="-22" width="16" height="14" rx="4" fill="#93aaa2" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="-9" y="-94" width="18" height="74" rx="9" fill="#c98b4e" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><path d="M-3 -82V-32" fill="none" stroke="#e9bd84" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M4 -76V-58M4 -48V-34" fill="none" stroke="#8a5226" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="0" cy="-86" r="2.6" fill="#2b1505" ></circle></g><path d="M36 108H204Q202 182 120 184Q38 182 36 108Z" fill="#65b7a4" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M78 175Q120 184 164 172Q200 154 203 112H190Q184 154 138 165Q108 171 78 175Z" fill="#479483" ></path><path d="M52 124Q58 150 78 162" fill="none" stroke="#a5e1ce" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M44 108Q38 88 62 88Q68 70 92 78Q104 62 124 76Q146 66 156 82Q184 78 184 96Q202 98 196 108Q120 124 44 108Z" fill="#fffaf0" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M66 98Q74 90 86 94M104 90Q114 82 126 90M150 96Q160 90 170 96" fill="none" stroke="#ead9b8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ></path><rect x="30" y="102" width="180" height="13" rx="6.5" fill="#a5e1ce" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><path d="M42 107H150" fill="none" stroke="#dff5ec" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path></symbol>
+<symbol id="tool-7" viewBox="0 0 240 200"><ellipse cx="120" cy="188" rx="104" ry="8" fill="#000" fill-opacity=".14"></ellipse><path d="M10 104H230L212 160Q120 180 28 160Z" fill="#c98b4e" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M24 148Q120 168 216 148L212 160Q120 180 28 160Z" fill="#8a5226" ></path><ellipse cx="120" cy="104" rx="110" ry="24" fill="#e6b778" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></ellipse><ellipse cx="120" cy="106" rx="96" ry="17" fill="#7a4722" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></ellipse><path d="M44 108Q70 96 110 110Q150 118 190 104Q198 112 182 117Q120 126 62 118Q42 114 44 108Z" fill="#e8c88e" ></path><path d="M34 128Q60 140 92 144M150 146Q184 142 204 130" fill="none" stroke="#e2ae6f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><g transform="translate(112 96) rotate(-24) scale(1)"><rect x="-7" y="-92" width="14" height="72" rx="7" fill="#8a5226" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><path d="M-2 -82V-36" fill="none" stroke="#b9763a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-6 -22H6L8 -8H-8Z" fill="#5d766f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M-30 -8H30L34 16Q0 24 -34 16Z" fill="#93aaa2" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M-32 8L-34 16Q0 24 34 16L32 8Q0 15 -32 8Z" fill="#f1f7f4" ></path><path d="M-22 -2H14" fill="none" stroke="#f1f7f4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-20 14Q-10 26 2 17Q14 24 22 14Q10 20 0 14Q-10 20 -20 14Z" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path></g><path d="M160 176Q158 146 188 145Q220 146 218 176Q188 186 160 176Z" fill="#a8642c" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M170 158Q174 151 184 150" fill="none" stroke="#d99a5b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M180 156L198 170M198 156L180 170" fill="none" stroke="#f3dcb4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" ></path></symbol>
+<symbol id="tool-8" viewBox="0 0 240 200"><path d="M20 48Q70 26 120 48Q170 26 220 48V168Q170 148 120 170Q70 148 20 168Z" fill="#8a5226" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M26 42Q74 22 120 44V162Q74 142 26 160Z" fill="#fffaf0" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M214 42Q166 22 120 44V162Q166 142 214 160Z" fill="#fdf0d6" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M120 44V162Q112 157 104 154V38Q113 41 120 44Z" fill="#ecdcb8" ></path><path d="M40 56Q68 46 100 54M40 68Q68 58 96 65M40 128Q66 118 98 124M40 140Q64 131 88 135" fill="none" stroke="#b8a98a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M44 86l5 5l9 -10M44 106l5 5l9 -10" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M66 88Q84 83 98 87M66 108Q82 103 98 107" fill="none" stroke="#b8a98a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ></path><g transform="translate(166 82) rotate(0) scale(1.05)"><path d="M-19 17C2 12 25 -2 20 -14C15 -26 2 -20 0 -7C-2 -20 -15 -26 -20 -14C-25 -2 -2 12 19 17" fill="none" stroke="#2b1505" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-19 17C2 12 25 -2 20 -14C15 -26 2 -20 0 -7C-2 -20 -15 -26 -20 -14C-25 -2 -2 12 19 17" fill="none" stroke="#d98a34" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-15 -14l2 2M14 -15l2 2M-17 -3l2 2M3 6l2 1" fill="none" stroke="#fff3dc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ></path></g><path d="M136 122Q166 112 200 120M136 134Q160 126 188 130" fill="none" stroke="#b8a98a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M184 32V74L190 67L196 74V34Z" fill="#b9472f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><g transform="translate(196 166) rotate(-8) scale(1)"><path d="M-30 -20Q-32 -28 -22 -28H24Q32 -28 30 -18L28 18Q26 26 18 25L-22 24Q-31 23 -30 14Z" fill="#c98f62" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M-26 -18Q-24 -23 -16 -23H8" fill="none" stroke="#e5b68c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-20 -14l8 -3l-3 7Z" fill="#6b3f22" ></path><path d="M-18 -14l3 2" fill="none" stroke="#6b3f22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-8 -14l8 -3l-3 7Z" fill="#6b3f22" ></path><path d="M-6 -14l6 5" fill="none" stroke="#6b3f22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M4 -14l8 -3l-3 7Z" fill="#6b3f22" ></path><path d="M6 -14l3 5" fill="none" stroke="#6b3f22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M16 -14l8 -3l-3 7Z" fill="#6b3f22" ></path><path d="M18 -14l6 2" fill="none" stroke="#6b3f22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-20 -2l8 -3l-3 7Z" fill="#6b3f22" ></path><path d="M-18 -2l3 5" fill="none" stroke="#6b3f22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-8 -2l8 -3l-3 7Z" fill="#6b3f22" ></path><path d="M-6 -2l6 5" fill="none" stroke="#6b3f22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M4 -2l8 -3l-3 7Z" fill="#6b3f22" ></path><path d="M6 -2l3 2" fill="none" stroke="#6b3f22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M16 -2l8 -3l-3 7Z" fill="#6b3f22" ></path><path d="M18 -2l6 5" fill="none" stroke="#6b3f22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-20 10l8 -3l-3 7Z" fill="#6b3f22" ></path><path d="M-18 10l3 5" fill="none" stroke="#6b3f22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-8 10l8 -3l-3 7Z" fill="#6b3f22" ></path><path d="M-6 10l6 2" fill="none" stroke="#6b3f22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M4 10l8 -3l-3 7Z" fill="#6b3f22" ></path><path d="M6 10l3 5" fill="none" stroke="#6b3f22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M16 10l8 -3l-3 7Z" fill="#6b3f22" ></path><path d="M18 10l6 5" fill="none" stroke="#6b3f22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path></g></symbol>
+<symbol id="tool-0-ikona" viewBox="-32 -4 64 68"><path d="M0 1Q14 1 14 18V27Q14 35 5 37V58Q5 61 0 61Q-5 61 -5 58V37Q-14 35 -14 27V18Q-14 1 0 1Z" fill="#e6b778" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M3 1.500Q14 3 14 18V27Q14 35 5 37V58Q5 60 2.5 60.500L2 37Q9 34 9 27V17Q9 5 3 1.500Z" fill="#c98b4e" ></path><path d="M-8 11Q-6 6 -1 5" fill="none" stroke="#f7d9a8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-7 18V28M-2 14V31M-1 42V52" fill="none" stroke="#b97f3e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="0" cy="56" r="1.6" fill="#2b1505" ></circle></symbol>
+<symbol id="tool-1-ikona" viewBox="-32 -4 64 68"><circle cx="0" cy="29" r="26" fill="#93aaa2" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="0" cy="29" r="22.5" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M3.1 11.3A18 18 0 0 1 10.1 14.1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 29L19.1 18" fill="none" stroke="#2b1505" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 29L19.1 18" fill="none" stroke="#f1f7f4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M16.9 22.8A18 18 0 0 1 18 30.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 29L19.1 40" fill="none" stroke="#2b1505" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 29L19.1 40" fill="none" stroke="#f1f7f4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M13.8 40.6A18 18 0 0 1 7.9 45.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 29L0 51" fill="none" stroke="#2b1505" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 29L0 51" fill="none" stroke="#f1f7f4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-3.1 46.7A18 18 0 0 1 -10.1 43.9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 29L-19.1 40" fill="none" stroke="#2b1505" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 29L-19.1 40" fill="none" stroke="#f1f7f4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-16.9 35.2A18 18 0 0 1 -18 27.7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 29L-19.1 18" fill="none" stroke="#2b1505" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 29L-19.1 18" fill="none" stroke="#f1f7f4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-13.8 17.4A18 18 0 0 1 -7.9 12.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 29L0 7" fill="none" stroke="#2b1505" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 29L0 7" fill="none" stroke="#f1f7f4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="0" cy="29" r="6.5" fill="#c98b4e" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="-1.5" cy="27.5" r="1.8" fill="#f7d9a8" ></circle><path d="M-23.5 22.7A24.3 24.3 0 0 1 -2.1 4.8" fill="none" stroke="#f1f7f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ></path></symbol>
+<symbol id="tool-2-ikona" viewBox="-32 -4 64 68"><circle cx="0" cy="5" r="4" fill="#8a5226" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="0" cy="56" r="4" fill="#8a5226" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><rect x="-3.5" y="5" width="7" height="10" rx="2" fill="#8a5226" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="-3.5" y="46" width="7" height="10" rx="2" fill="#8a5226" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="-11" y="11" width="22" height="39" rx="6" fill="#e6b778" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="4" y="13" width="5.5" height="35" rx="3" fill="#c98b4e" ></rect><path d="M-6 17V40" fill="none" stroke="#f7d9a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 18V28M1 33V44M-3 44V46" fill="none" stroke="#b97f3e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-10 15.500H10M-10 45.500H10" fill="none" stroke="#b9763a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ></path></symbol>
+<symbol id="tool-3-ikona" viewBox="-32 -4 64 68"><path d="M-3 -1H3V5H-3Z" fill="#93aaa2" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><rect x="-4" y="40" width="8" height="21" rx="4" fill="#c98b4e" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><path d="M-1 46V55" fill="none" stroke="#e9bd84" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="0" cy="23" r="20" fill="#c98b4e" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="0" cy="23" r="16" fill="#f1f7f4" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M-12.9 14.4V31.6M-8.6 10.1H8.6" fill="none" stroke="#93aaa2" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-8.6 10.1V35.9M-12.9 14.4H12.9" fill="none" stroke="#93aaa2" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-4.3 8.1V37.9M-14.9 18.7H14.9" fill="none" stroke="#93aaa2" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 7.5V38.5M-15.5 23H15.5" fill="none" stroke="#93aaa2" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M4.3 8.1V37.9M-14.9 27.3H14.9" fill="none" stroke="#93aaa2" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M8.6 10.1V35.9M-12.9 31.6H12.9" fill="none" stroke="#93aaa2" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M12.9 14.4V31.6M-8.6 35.9H8.6" fill="none" stroke="#93aaa2" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-17.7 19.9A18 18 0 0 1 1.6 5.1" fill="none" stroke="#e9bd84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="-4" cy="20" r="3.2" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="5" cy="27" r="2.4" fill="#f7e3bb" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle></symbol>
+<symbol id="tool-4-ikona" viewBox="-32 -4 64 68"><rect x="-14" y="55" width="28" height="6" rx="2.5" fill="#8a5226" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect><path d="M-2.5 10H2.500L4 55H-4Z" fill="#e0ab4a" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M-23 14Q0 5 23 14L22.5 17.500Q0 9 -22.5 17.500Z" fill="#e0ab4a" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="0" cy="9.5" r="4" fill="#f3c65f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M-22 17L-28 35M-22 17L-15 35M22 17L15 35M22 17L28 35" fill="none" stroke="#7a5a1e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-30 35H-13Q-14 43 -21.5 43Q-29 43 -30 35Z" fill="#f3c65f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M30 35H13Q14 43 21.5 43Q29 43 30 35Z" fill="#f3c65f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M-28 34.500Q-28 27 -21.5 27Q-15 27 -15 34.500Z" fill="#dd9143" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><rect x="17" y="27" width="9" height="8" rx="1.5" fill="#cddcd6" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></rect></symbol>
+<symbol id="tool-5-ikona" viewBox="-32 -4 64 68"><path d="M-4 6V2Q-4 -2 0 -2Q4 -2 4 2V6Z" fill="#93aaa2" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><path d="M-12 54H12L16 61H-16Z" fill="#93aaa2" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="0" cy="30" r="25" fill="#93aaa2" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="0" cy="30" r="20" fill="#fffdf7" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M-14 36.6A15.5 15.5 0 0 1 -10.8 18.9" fill="none" stroke="#7fb4c0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M-9.5 17.8A15.5 15.5 0 0 1 8.2 16.9" fill="none" stroke="#4fa07a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M9.5 17.8A15.5 15.5 0 0 1 14 36.6" fill="none" stroke="#c9472f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 30L5.2 17" fill="none" stroke="#b9472f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="0" cy="30" r="3.2" fill="#5d766f" stroke="#2b1505" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M-21.9 24.1A22.7 22.7 0 0 1 -2 7.4" fill="none" stroke="#f1f7f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ></path></symbol>
+<symbol id="tool-0-kontura" viewBox="-32 -4 64 68"><path d="M0 1Q14 1 14 18V27Q14 35 5 37V58Q5 61 0 61Q-5 61 -5 58V37Q-14 35 -14 27V18Q-14 1 0 1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="tool-1-kontura" viewBox="-32 -4 64 68"><path d="M0 3A26 26 0 1 1 0 55A26 26 0 1 1 0 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="tool-2-kontura" viewBox="-32 -4 64 68"><path d="M-4 1H4V11H11V50H4V60H-4V50H-11V11H-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="tool-3-kontura" viewBox="-32 -4 64 68"><path d="M0 3A20 20 0 0 1 4 42.500V61H-4V42.500A20 20 0 0 1 0 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="tool-4-kontura" viewBox="-32 -4 64 68"><path d="M0 6Q18 8 23 14L30 35Q29 43 21.5 43Q14 43 13 35L19 18L3 13L4 55H14V61H-14V55H-4L-3 13L-19 18L-13 35Q-14 43 -21.5 43Q-29 43 -30 35L-23 14Q-18 8 0 6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="tool-5-kontura" viewBox="-32 -4 64 68"><path d="M0 5A25 25 0 0 1 12 52L16 61H-16L-12 52A25 25 0 0 1 0 5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="mz-podini" viewBox="0 0 390 292"><rect width="390" height="292" fill="#226a61"></rect><path d="M39 0V292M78 0V292M117 0V292M156 0V292M195 0V292M234 0V292M273 0V292M312 0V292M351 0V292M390 0V292M0 39H390M0 78H390M0 117H390M0 156H390M0 195H390M0 234H390M0 273H390" stroke="#174f49" stroke-width="2.4" fill="none"></path><path d="M5 35V5H35M44 35V5H74M83 35V5H113M122 35V5H152M161 35V5H191M200 35V5H230M239 35V5H269M278 35V5H308M317 35V5H347M356 35V5H386M5 74V44H35M44 74V44H74M83 74V44H113M122 74V44H152M161 74V44H191M200 74V44H230M239 74V44H269M278 74V44H308M317 74V44H347M356 74V44H386M5 113V83H35M44 113V83H74M83 113V83H113M122 113V83H152M161 113V83H191M200 113V83H230M239 113V83H269M278 113V83H308M317 113V83H347M356 113V83H386M5 152V122H35M44 152V122H74M83 152V122H113M122 152V122H152M161 152V122H191M200 152V122H230M239 152V122H269M278 152V122H308M317 152V122H347M356 152V122H386M5 191V161H35M44 191V161H74M83 191V161H113M122 191V161H152M161 191V161H191M200 191V161H230M239 191V161H269M278 191V161H308M317 191V161H347M356 191V161H386M5 230V200H35M44 230V200H74M83 230V200H113M122 230V200H152M161 230V200H191M200 230V200H230M239 230V200H269M278 230V200H308M317 230V200H347M356 230V200H386M5 269V239H35M44 269V239H74M83 269V239H113M122 269V239H152M161 269V239H191M200 269V239H230M239 269V239H269M278 269V239H308M317 269V239H347M356 269V239H386" stroke="#3d8a7e" stroke-width="1.5" fill="none" stroke-linecap="round"></path></symbol>
+</defs></svg>
+<dialog id="bread-tool-card" aria-labelledby="tool-heading"><div class="attels"></div><div class="saturs"></div><div class="apaksa"><button type="button" data-k="-1" aria-label="Iepriekšējais darbarīks">←</button><button type="button" class="aizvert" data-k="x">Aizvērt</button><button type="button" data-k="1" aria-label="Nākamais darbarīks">→</button></div></dialog>
 <section id="worksheet-preview" aria-labelledby="worksheet-preview-title" hidden>
   <div class="worksheet-toolbar">
     <h2 id="worksheet-preview-title" tabindex="-1">Drukas priekšskatījums</h2>
@@ -27258,8 +27351,342 @@ const breadRudis=(()=>{
   }
   return {receipt,cardFor,navigate,mountCase,mountFive,jump,proven,number,factor};
 })();
+// The reference supplies the copy and drawings. Only numeric indices appear in locked SVG links.
+const breadTools=(()=>{
+const DARBARIKI=[
+ {
+  "id": "lize",
+  "nosaukums": "Lize",
+  "paskaidrojums": "maizes lāpsta",
+  "loma": "balva",
+  "dala": "Ietilpība",
+  "poga": null,
+  "kamLieto": "Ar garo kātu klaipus iebīda karstā krāsnī un izņem ārā, neapdedzinot rokas.",
+  "noVestures": "Latvijā rupjmaizes kukuļus veidoja tieši uz lizes. Apakšā lika kļavu lapas un tad kukuli ātri iešāva krāsnī.",
+  "sadala": "Matemātikā",
+  "saikne": "Cik klaipu ietilpst krāsnī vienā reizē? To pašu tu rēķini ar plāti un rūtiņām.",
+  "mikla": "Garš kāts, bet tā nav slota. Sniedzas karstā krāsnī, bet rokas neapdedzina.",
+  "kaIegut": "1. līmenis, «Ietilpība». Atrodi pirmo derīgo izkārtojumu."
+ },
+ {
+  "id": "dalitajs",
+  "nosaukums": "Mīklas dalītājs",
+  "paskaidrojums": null,
+  "loma": "balva",
+  "dala": "Vienmērība",
+  "poga": null,
+  "kamLieto": "Ar vienu spiedienu sadala mīklu vienādos gabalos, lai visi klaipi izceptos reizē.",
+  "noVestures": "1895. gadā Džeimss Makejs no Čikāgas saņēma ASV patentu mīklas dalīšanas mašīnai.",
+  "sadala": "Matemātikā",
+  "saikne": "Vidējais aritmētiskais: sešus mērījumus saskaita un sadala sešās vienādās daļās. Piemēram, 1344 ÷ 6 = 224 °C.",
+  "mikla": "Viens spiediens, un no viena lielā kļūst seši vienādi.",
+  "kaIegut": "2. līmenis, «Vienmērība». Pareizi izlem, kurā izkārtojumā siltums ir vienmērīgāks."
+ },
+ {
+  "id": "veltnis",
+  "nosaukums": "Veltnis",
+  "paskaidrojums": null,
+  "loma": "balva",
+  "dala": "Kur palika piektais?",
+  "poga": null,
+  "kamLieto": "Izrullē mīklu plānu un visur vienādi biezu.",
+  "noVestures": "Pie Romas, Červeteri, ir etrusku kapenes no 4. gadsimta pirms mūsu ēras. Uz to sienām starp mājas lietām saskata arī mīklas dēli un veltni.",
+  "sadala": "Matemātikā",
+  "saikne": "Vienā apgriezienā veltnis noripo π · d. Ja tā diametrs ir 6 cm, tie ir aptuveni 19 cm.",
+  "mikla": "Ripo, bet tas nav ritenis. Kur pārripo, tur viss kļūst plāns.",
+  "kaIegut": "3. līmenis, «Kur palika piektais?». Atrisini visas četras lietas."
+ },
+ {
+  "id": "siets",
+  "nosaukums": "Siets",
+  "paskaidrojums": null,
+  "loma": "balva",
+  "dala": "Pieci reizē",
+  "poga": null,
+  "kamLieto": "Izsijā miltus: kunkuļi paliek sietā, un milti kļūst gaisīgi.",
+  "noVestures": "Romiešu rakstnieks Plīnijs Vecākais stāstīja, ka pirmie sietus no zirgu astriem lietoja galli.",
+  "sadala": "Matemātikā",
+  "saikne": "Eratostena siets: sāc ar 2 un izsvītro katra pirmskaitļa lielākos daudzkārtņus. Paliek tikai pirmskaitļi: 2, 3, 5, 7, 11, 13…",
+  "mikla": "Pilns ar caurumiem, tomēr kunkuļus noķer.",
+  "kaIegut": "3. līmenis, «Pieci reizē». Tiec līdz solim «Pārgriez» un atbildi uz pēdējo jautājumu."
+ },
+ {
+  "id": "svari",
+  "nosaukums": "Svari",
+  "paskaidrojums": null,
+  "loma": "balva",
+  "dala": "Plāts un grafiks",
+  "poga": null,
+  "kamLieto": "Nosver miltus un mīklu, lai visi klaipi būtu vienādi smagi.",
+  "noVestures": "Svērt prata jau pirms aptuveni 5000 gadiem Ēģiptē un Mezopotāmijā, senā zemē tagadējās Irākas teritorijā.",
+  "sadala": "Matemātikā",
+  "saikne": "Svari ir kā vienādojums: abās pusēs dari vienu un to pašu. Ja x + 2 = 5, no abām pusēm atņem 2, un x = 3.",
+  "mikla": "Divi šķīvji, bet neviens neēd. Nomierinās tikai tad, kad abiem ir vienādi.",
+  "kaIegut": "3. līmenis, «Plāts un grafiks». Pareizi izlem par visām trim krāsnīm."
+ },
+ {
+  "id": "termometrs",
+  "nosaukums": "Krāsns termometrs",
+  "paskaidrojums": null,
+  "loma": "balva",
+  "dala": "Trīs cepieni",
+  "poga": null,
+  "kamLieto": "Rāda, cik karsta ir krāsns. Mūsu mērķis ir 220 °C, bet der viss no 218 līdz 222 °C.",
+  "noVestures": "1742. gadā Anderss Celsijs skalu izdomāja otrādi: ūdens vārījās pie 0 grādiem un sasala pie 100. Vēlāk skalu apgrieza.",
+  "sadala": "Matemātikā",
+  "saikne": "Celsija grādus Fārenheita grādos pārvērš lineāra funkcija F = 1,8 · C + 32. 220 °C ir 428 °F.",
+  "mikla": "Stāv pašā karstumā, bet pats necepas. Par grādiem zina vairāk nekā tu.",
+  "kaIegut": "3. līmenis, «Trīs cepieni». Iegūsti 100 punktus vai izcep visus trīs cepienus."
+ },
+ {
+  "id": "putotajs",
+  "nosaukums": "Putotājs",
+  "paskaidrojums": null,
+  "loma": "paligs",
+  "dala": null,
+  "poga": "Mājiens",
+  "kamLieto": "Sakuļ olas vai krējumu un ieputo tajā gaisu.",
+  "noVestures": "Līdz pat 19. gadsimtam daudzi pavāri putoja ar bērza vai kārkla zariņiem.",
+  "sadala": "Spēlē",
+  "saikne": "Iekustina domu: parāda nākamo soli, bet ne gatavu atbildi.",
+  "mikla": null
+ },
+ {
+  "id": "abrkasis",
+  "nosaukums": "Abrkasis",
+  "paskaidrojums": "mīklas skrāpis",
+  "loma": "paligs",
+  "dala": null,
+  "poga": "Atsaukt",
+  "kamLieto": "Nokasa mīklas paliekas no abras. Abra ir garens koka trauks mīklas iejaukšanai.",
+  "noVestures": "Par abrkasi dažviet sauca arī mazo kukulīti no šīm paliekām. Krāsnī to ielika pēdējo, izņēma pirmo un deva bērniem.",
+  "sadala": "Spēlē",
+  "saikne": "Pēdējais iekšā, pirmais ārā. Tieši tā strādā «Atsaukt»: vispirms atceļ pašu pēdējo gājienu.",
+  "mikla": null
+ },
+ {
+  "id": "receptes",
+  "nosaukums": "Recepšu grāmata",
+  "paskaidrojums": null,
+  "loma": "paligs",
+  "dala": null,
+  "poga": "Špikeris",
+  "kamLieto": "Glabā pārbaudītas receptes: sastāvdaļas, daudzumus un darbu secību.",
+  "noVestures": "Senākās zināmās receptes ierakstītas māla plāksnēs Babilonijā 18. gadsimtā pirms mūsu ēras. Daudzumu tajās gandrīz nav.",
+  "sadala": "Matemātikā",
+  "saikne": "Recepte ir proporcija: ja divkāršo miltus, divkāršo arī ūdeni un visu pārējo.",
+  "mikla": null
+ }
+];
+  // A missing entry is locked. The empty label is for old progress and the thermometer.
+  const key='klaips.tools.v1', labels=['','ar palīdzību','patstāvīgi'];
+  const names=DARBARIKI.slice(0,6).map(d=>d.nosaukums);
+  const card=document.getElementById('bread-tool-card');
+  let badges={},device=null,blocked=false,expanded=false,notice=null;
+  function read(area){
+    let raw;
+    try{raw=window[area].getItem(key)}
+    catch{if(area==='localStorage')blocked=true;return null}
+    if(raw===null)return null;
+    try{
+      const data=JSON.parse(raw);
+      if(!data||typeof data!=='object'||Array.isArray(data))return null;
+      for(const [name,value] of Object.entries(data)){
+        if(!names.includes(name)||!labels.includes(value)||name===names[5]&&value)return null;
+      }
+      return data;
+    }catch{return null}
+  }
+  function merge(other){
+    for(const [name,label] of Object.entries(other||{})){
+      if(labels.indexOf(label)>labels.indexOf(badges[name]))badges[name]=label;
+    }
+  }
+  function saveTab(){
+    try{sessionStorage.setItem(key,JSON.stringify(badges))}catch{}
+  }
+  // Explicit opt-in is the only path allowed to create the device key.
+  function saveDevice(optIn=false){
+    device=read('localStorage');
+    if(blocked||(!device&&!optIn))return;
+    merge(device);
+    try{
+      localStorage.setItem(key,JSON.stringify(badges));
+      device={...badges};
+    }catch{blocked=true;device=null}
+  }
+  function forgetDevice(){
+    try{localStorage.removeItem(key)}catch{blocked=true}
+    device=null;
+  }
+  function clear(){
+    badges={};notice=null;expanded=false;
+    try{sessionStorage.removeItem(key)}catch{}
+    forgetDevice();
+  }
+  const lights=()=>names.map(n=>Object.hasOwn(badges,n));
+  function load(flags){
+    merge(read('sessionStorage'));
+    flags.forEach((on,i)=>{if(on)badges[names[i]]??=''});
+    device=read('localStorage');
+    merge(device);
+    if(Object.keys(badges).length)saveTab();
+    return lights();
+  }
+  function merit(g,i){
+    if(i<2)return g.assisted?1:2;
+    const book=g.moods.mystery;
+    // Main cases use notebook pages 1, 3, 4 and 5. Page 2 is an archive case.
+    if(i===2){
+      const mainPages=0b11101;
+      if(!(book.pages&1))return 0;
+      return book.helpPages&mainPages?1:2;
+    }
+    if(i===3){
+      const cutPage=1<<7;
+      if(!(book.pages&cutPage))return 0;
+      return book.helpPages&cutPage?1:2;
+    }
+    if(i===4)return g.oven.best.every(n=>n>=2)?2:1;
+    return 0;
+  }
+  function award(g,completed,silent){
+    let changed=false;
+    completed.forEach((done,i)=>{
+      if(!done)return;
+      const name=names[i],old=labels.indexOf(badges[name]),rank=merit(g,i);
+      if(rank<=old)return;
+      badges[name]=labels[rank];
+      if(old<0&&!silent)notice=i;
+      changed=true;
+    });
+    if(changed){
+      saveDevice();
+      saveTab();
+    }
+    return lights();
+  }
+  const unlocked=i=>i>=6||Object.hasOwn(badges,names[i]);
+  function svg(id,box,attr=''){
+    const [x,y,w,h]=box.split(' ');
+    return `<svg viewBox="${box}" aria-hidden="true" ${attr}><use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}"></use></svg>`;
+  }
+  function drawing(i,small=false){
+    if(unlocked(i)&&!small)return svg('tool-'+i,'0 0 240 200');
+    return svg('tool-'+i+(unlocked(i)?'-ikona':'-kontura'),'-32 -4 64 68');
+  }
+  function tile(i,small){
+    const name=unlocked(i)?DARBARIKI[i].nosaukums:'Vēl nenopelnīts darbarīks '+(i+1);
+    const short=unlocked(i)?({1:'Dalītājs',5:'Termometrs',8:'Receptes'}[i]||name):'Kas tas ir?';
+    return `<button type="button" data-tool="${i}" aria-label="${name}" class="${unlocked(i)?'':'slegts'}">${small?drawing(i,true):'<span>'+drawing(i)+'</span><b>'+short+'</b>'}</button>`;
+  }
+  function intro(){
+    const n=Object.keys(badges).length,count=Object.keys(device||{}).length;
+    if(count)return 'Šajā ierīcē saglabāti darbarīki: '+count+'. Ja tie nav tavi, sāc spēli no jauna.';
+    if(n===6)return 'Visi seši darbarīki ir tavi. Pieskaries un izlasi to stāstus.';
+    return n?'Pieskaries darbarīkam un izlasi tā stāstu. Pieskaries kontūrai un uzzini, kā to iegūt.':
+      'Katra pabeigta daļa dod vienu darbarīku. Pieskaries kontūrai un uzzini, kā to iegūt.';
+  }
+  function wall(){
+    const n=Object.keys(badges).length;
+    return `<section class="siena${n===6?' vakars':''}${expanded?' expanded':''}" aria-labelledby="skaits">
+      <div class="rinda"><h2 id="skaits" class="${n===6?'vakara':''}" tabindex="-1">${n===6?'Vakars. Viss izcepts!':'Darbarīku siena · '+n+' no 6'}</h2>
+      <button type="button" class="visi" aria-expanded="${expanded}" aria-controls="tool-grid">${expanded?'Rādīt mazāk':'Visi deviņi'}</button></div>
+      <p id="tool-intro">${intro()}</p>
+      <div class="delis">${names.map((_,i)=>tile(i,true)).join('')}</div>
+      <div class="devini" id="tool-grid">${names.map((_,i)=>tile(i,false)).join('')}
+        <h3>Trīs palīgi, kas vienmēr ir pa rokai</h3>${[6,7,8].map(i=>tile(i,false)).join('')}</div></section>`;
+  }
+  function toggleWall(button){
+    expanded=button.closest('.siena').classList.toggle('expanded');
+    button.setAttribute('aria-expanded',expanded);
+    button.textContent=expanded?'Rādīt mazāk':'Visi deviņi';
+  }
+  function settings(){
+    return `<label><input id="tool-save" type="checkbox" autocomplete="off" aria-describedby="tool-storage">Saglabāt darbarīkus šajā ierīcē</label>
+      <p id="tool-storage" role="status"></p>`;
+  }
+  function refresh(){
+    device=read('localStorage');
+    const toggle=document.getElementById('tool-save');
+    if(!toggle)return;
+    toggle.checked=!!device&&!blocked;
+    toggle.disabled=blocked;
+    document.getElementById('tool-intro').textContent=intro();
+    document.getElementById('tool-storage').textContent=blocked?'Šis pārlūks neļauj saglabāt.':
+      'Skolas datorā atstāj izslēgtu. Saglabājas tikai darbarīki, nevis iesāktā kārta.';
+  }
+  function optIn(on){
+    if(on){saveDevice(true);saveTab()}
+    else forgetDevice();
+    refresh();
+  }
+  window.addEventListener('storage',e=>{if(e.key===key||e.key===null)refresh()});
+  // Insert after the result controls, so even a short phone keeps the next action in place.
+  function announce(host){
+    if(notice===null)return;
+    const i=notice;
+    notice=null;
+    const anchor=host.querySelector(['.pack-next','[data-start="3"]','.detective-medal + .mc-footer',
+      '.bf-finish','.ov-result','.ov-result, .bl-actions'][i])||host.querySelector('.b-card');
+    if(!anchor)return;
+    host.querySelector('.jauns')?.remove();
+    anchor.insertAdjacentHTML('afterend',`<div class="jauns" role="status">${drawing(i,true)}<span>Jauns darbarīks: ${names[i]}</span><button type="button" data-tool="${i}">Apskatīt</button></div>`);
+  }
+
+  let index=0,opener=null;
+  function show(i,source){
+    if(source)opener=source;
+    index=i;
+    const d=DARBARIKI[i],label=badges[d.nosaukums];
+    const role=i>5?'Palīgs · spēlē meklē pogu «'+d.poga+'»':'Balva par «'+d.dala+'»'+(label?' · '+label:'');
+    const tip=i===2||i===3?'Burtnīcā pie lapas nospied “Atrisināt patstāvīgi”.':
+      'Atrisini šo daļu vēlreiz bez mājiena, un te būs “patstāvīgi”.';
+    card.querySelector('.attels').innerHTML=svg('mz-podini','0 0 390 292','preserveAspectRatio="xMidYMid slice"')+drawing(i);
+    const content=card.querySelector('.saturs');
+    if(unlocked(i)){
+      content.innerHTML=`<div><div class="loma">${role}</div><h2 id="tool-heading" tabindex="-1">${d.nosaukums}${d.paskaidrojums?' <small>'+d.paskaidrojums+'</small>':''}</h2></div>`+
+        [['Kam lieto',d.kamLieto],['No vēstures',d.noVestures],[d.sadala,d.saikne]]
+          .map(([title,text])=>'<div><h3>'+title+'</h3><p>'+text+'</p></div>').join('')+
+        (label===labels[1]?'<p>'+tip+'</p>':'');
+    }else{
+      content.innerHTML=`<h2 id="tool-heading" tabindex="-1">Kas tas varētu būt?</h2><p class="mikla">${d.mikla}</p><div><h3>Kā to iegūt</h3><p>${d.kaIegut}</p></div>`;
+    }
+    if(!card.open)card.showModal();
+    content.scrollTop=0;
+    content.querySelector('h2').focus({preventScroll:true});
+  }
+  function hide(){
+    if(!card.open)return;
+    card.close();
+    card.querySelector('.saturs').replaceChildren();
+    card.querySelector('.attels').replaceChildren();
+    const target=opener?.isConnected&&opener.getClientRects().length?opener:
+      document.getElementById('skaits')||document.getElementById('bread-title');
+    target?.focus({preventScroll:true});
+    opener=null;
+  }
+  function connect(turn,close){
+    card.addEventListener('cancel',e=>{e.preventDefault();close()});
+    card.addEventListener('click',e=>{
+      const dir=e.target.closest('button')?.dataset.k;
+      if(dir==='x')close();
+      else if(dir)turn((index+Number(dir)+9)%9);
+    });
+    card.addEventListener('keydown',e=>{
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        e.preventDefault();turn((index+(e.key==='ArrowRight'?1:8))%9);
+      }
+      const buttons=card.querySelectorAll('button');
+      if(e.key==='Tab'&&(e.shiftKey?e.target===buttons[0]||e.target.id==='tool-heading':e.target===buttons[2])){
+        e.preventDefault();buttons[e.shiftKey?2:0].focus();
+      }
+    });
+  }
+  return {load,award,wall,toggleWall,settings,optIn,refresh,clear,announce,show,hide,connect};
+})();
 // The same six facts light the bakery and mark the four tabs.
-// Only flags are persisted here. Each game retains its own validated draft.
+// Keep the existing six flags compatible with pre-collection sessions.
 const breadBakery=(()=>{
   const key='klaips.parts.v1';
   const empty=()=>Array(6).fill(false);
@@ -27270,26 +27697,31 @@ const breadBakery=(()=>{
     }catch{} // A blocked tab still keeps its earned lights while the page is open.
     return empty();
   }
-  let earned=load();
-  function update(g){
+  function persist(){
+    try{sessionStorage.setItem(key,JSON.stringify(earned))}catch{}
+  }
+  let earned=breadTools.load(load());
+  if(earned.some(Boolean))persist();
+  function update(g,silent=false){
     if(!g)return earned;
     const m=g.moods;
     const now=m?[false,false,breadSeason.completed(m.mystery),
       !!(m.five.answered||m.five.best||m.bestFive),
       g.oven.best.every(stars=>stars>0),breadTrio.completed(m)]:
       [g.level===1&&g.solved&&!g.seen,g.level===2&&g.solved&&!g.seen];
-    if(now.some((value,i)=>value&&!earned[i])){
-      earned=earned.map((value,i)=>value||!!now[i]);
-      try{sessionStorage.setItem(key,JSON.stringify(earned))}catch{}
+    const next=breadTools.award(g,now,silent);
+    if(next.some((value,i)=>value!==earned[i])){
+      earned=next;
+      persist();
     }
     return earned;
   }
   function clear(){
-    earned=empty();
+    earned=empty();breadTools.clear();
     try{sessionStorage.removeItem(key)}catch{}
   }
   function next(g){
-    const done=update(g).slice(2);
+    const done=update(g,true).slice(2);
     const last=g.moods.mystery.lastPart;
     const start=[0,1,2,3].includes(last)?last:g.moods.mode;
     for(let i=0;i<4;i++){
@@ -27323,7 +27755,7 @@ const breadBakery=(()=>{
         ${document.getElementById('bread-house-art').innerHTML}
         ${floors}
       </div>
-      ${evening?'<p class="vakara">Vakars. Viss izcepts!</p>':''}`;
+      ${breadTools.wall()}`;
   }
   // Measure without the jump button so it cannot push its own target off screen.
   function fit(host){
@@ -27382,7 +27814,7 @@ const breadGame = (() => {
     if(!third&&hasProgress()){
       const candidate=resumeTray();
       const m=candidate.moods;
-      const parts=breadBakery.update(candidate);
+      const parts=breadBakery.update(candidate,true);
       if(candidate.restored||m.mystery.lastPart>=0||m.mystery.resumed||m.five.resumed||
           m.trio.resumed||parts.slice(2).some(Boolean)){
         third=stages[3]=candidate;
@@ -27393,7 +27825,7 @@ const breadGame = (() => {
     return `<div class="sakums">
       ${breadBakery.house(levels,started)}
       <div class="mz-foot">
-        <p>Pabeigtās daļas glabājas šajā pārlūka cilnē. Ja tālāk spēlēs cits, sāc no jauna.</p>
+        ${breadTools.settings()}
         ${action('restartGame','Sākt spēli no jauna')}
         <details><summary>Par spēli</summary>
         <p><strong>Jāni, kur liksi piekto klaipu?</strong> Maiznīcā «Raganas Florence» uz plāts jau ir četras baltmaizes formas. Piektā vēl stāv uz galda. Palīdzi Jānim izcept visus piecus klaipus vienā cepienā.</p>
@@ -27742,7 +28174,7 @@ const breadGame = (() => {
     const target=selector && host.querySelector(selector);
     if (target) target.focus({preventScroll:true});
     if (scroll) window.scrollTo(0,0);
-    if(!s)breadBakery.fit(host);
+    if(!s){breadBakery.fit(host);breadTools.refresh()}
     // Keep the prompt and all six readings together when entering a small tray.
     if(turnGuided()&&innerWidth<=600&&host.querySelector('.turn-sources button')&&
        (scroll||!focus||focus.startsWith('[data-mood=')||focus.startsWith('[data-series=')||focus.startsWith('[data-half='))){
@@ -27755,6 +28187,7 @@ const breadGame = (() => {
   // The season and the baking game render locally inside the level.
   function markTabs(){
     const done=breadBakery.update(s).slice(2);
+    breadTools.announce(host);
     if(!s?.oven)return;
     host.querySelectorAll('.b-mood-tabs [data-mood]').forEach((el,i)=>{
       if(done[i]&&!el.hasAttribute('data-done')){
@@ -27764,7 +28197,11 @@ const breadGame = (() => {
   }
   host.addEventListener('click',()=>queueMicrotask(markTabs));
   host.addEventListener('change',()=>queueMicrotask(markTabs));
-  host.addEventListener('breadcompleted',markTabs);
+  // The last bake signals completion just before its result replaces the oven.
+  host.addEventListener('breadcompleted',()=>queueMicrotask(markTabs));
+  host.addEventListener('change',e=>{
+    if(e.target.id==='tool-save')breadTools.optIn(e.target.checked);
+  });
   function displayMenu(open) {
     menu.setAttribute('aria-expanded',String(open));
     menu.querySelector('span').textContent=open?'Sakļaut izvēlni':'Izvēlne';
@@ -27774,6 +28211,7 @@ const breadGame = (() => {
     else menu.removeAttribute('aria-describedby');
   }
   function leave() {
+    breadTools.hide();
     stopExperiment?.();stopExperiment=null;
     if (!previous) return;
     cancelTileDrag();
@@ -27839,9 +28277,10 @@ const breadGame = (() => {
       action('previous','← '+routes[prev])+action('games','⌂ Sākums'):
       action('games','← Sākums');
   }
-  function record(id,replace=false,modal=false){
+  function record(id,replace=false,modal=false,card=null){
     const from=current;
-    current={id,prev:from?.id,depth:from?from.depth+1:0,key:Date.now()+'-'+(++serial),modal};
+    current={id,prev:from?.id,depth:from?from.depth+1:0,key:Date.now()+'-'+(++serial),modal,card};
+    if(modal==='tool')current.origin=card;
     const data={...history.state,bread:current};
     if(replace)history.replaceState(data,'');
     else history.pushState(data,'');
@@ -27850,6 +28289,12 @@ const breadGame = (() => {
     if(modal===true)prompts.set(current.key,{fn:pending,underneath});
     if(s&&!modal)host.querySelector('nav').innerHTML=navigation();
   }
+  // A card owns one history entry. Paging changes that entry, never the underlying game.
+  breadTools.connect(i=>{
+    current={...current,card:i};
+    history.replaceState({...history.state,bread:current},'');
+    breadTools.show(i);
+  },()=>history.back());
   function remember(){
     if(current&&!restoring)offsets.set(current.key,scrollY);
   }
@@ -27915,8 +28360,11 @@ const breadGame = (() => {
     restoring=true;
     const old=current;
     current=target;
+    if(old?.modal==='tool')breadTools.hide();
     if(dialog.open){dialog.close();pending=null;}
     const id=target.id;
+    // On Forward, keep the award notice and the original focus target mounted.
+    const reuseView=target.modal==='tool'&&old?.id===id&&host.querySelector('#bread-title');
     if(old?.modal==='reset'){
       const box=host.querySelector('.bt-confirm');
       if(box)box.hidden=true;
@@ -27926,7 +28374,7 @@ const breadGame = (() => {
     }else if(target.modal&&prompts.has(target.key)){
       ({fn:pending,underneath}=prompts.get(target.key));
       dialog.showModal();
-    }else if(!old?.modal||old.id!==id){
+    }else if(!reuseView&&(!old?.modal||old.id!==id)){
       if(id==='home'){
         s=null;render('[data-start="'+lastLevel+'"]',true);
         pauseNotice();
@@ -27959,13 +28407,22 @@ const breadGame = (() => {
         if(id==='lab'||id==='formulas')s.moods.openLab(id==='formulas');
       }
     }
+    if(target.modal==='tool'&&Number.isInteger(target.card)&&target.card>=0&&target.card<9){
+      const source=[...host.querySelectorAll('[data-tool]')].find(el=>Number(el.dataset.tool)===target.origin&&el.getClientRects().length);
+      breadTools.show(target.card,source);
+    }
     const y=offsets.get(target.key)??0;
     window.scrollTo(0,y);
     restoring=false;
     requestAnimationFrame(()=>{if(current===target)window.scrollTo(0,y)});
   }
   window.addEventListener('popstate',()=>{
-    if(location.hash!=='#speles')return;
+    if(location.hash!=='#speles'){
+      // The file-only ?skats previews start directly at a level without the #speles route.
+      if(previous&&!location.hash&&location.search.startsWith('?skats=')&&
+         (current?.modal==='tool'||history.state?.bread?.modal==='tool')&&history.state?.bread)restore(history.state.bread);
+      return;
+    }
     if(!previous)openGames();
     else if(gameEntry())restore(gameEntry());
   });
@@ -28225,7 +28682,7 @@ const breadGame = (() => {
       next.scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'});
     },
     restartGame:()=>confirmAction('Vai sākt spēli no jauna?',
-      'Pazudīs iesāktās kārtas un pabeigtās daļas šajā cilnē. Pārējā laboratorija nemainīsies.',
+      'Pazudīs iesāktās kārtas un visi darbarīki, arī šajā ierīcē saglabātie. Pārējā laboratorija nemainīsies.',
       'Sākt no jauna',()=>{clearGame();render('#bread-title',true)}),
     nextOven:()=>beginOven('next'),improve:()=>beginOven('improve'),extraOven:()=>beginOven('extra'),
     toFive:()=>{s.moods.rudisFive=null;s.moods.mode=1;render('[data-mood="1"]',true)},
@@ -28253,6 +28710,13 @@ const breadGame = (() => {
     const el=e.target.closest('button,[data-piece],[data-x],[data-dot],[data-cell]');
     if (!el) return;
     const d=el.dataset;
+    if(el.classList.contains('visi')){breadTools.toggleWall(el);return}
+    if(d.tool!==undefined){
+      if(!current)record(view(),true);
+      record(view(),false,'tool',Number(d.tool));
+      breadTools.show(current.card,el);
+      return;
+    }
     if(s?.moods && d.case){
       if(d.case==='practice'){
         breadSeason.practice(s.moods,Number(d.i));

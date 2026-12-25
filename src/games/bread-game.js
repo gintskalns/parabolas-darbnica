@@ -46,7 +46,7 @@ const breadGame = (() => {
     if(!third&&hasProgress()){
       const candidate=resumeTray();
       const m=candidate.moods;
-      const parts=breadBakery.update(candidate);
+      const parts=breadBakery.update(candidate,true);
       if(candidate.restored||m.mystery.lastPart>=0||m.mystery.resumed||m.five.resumed||
           m.trio.resumed||parts.slice(2).some(Boolean)){
         third=stages[3]=candidate;
@@ -57,7 +57,7 @@ const breadGame = (() => {
     return `<div class="sakums">
       ${breadBakery.house(levels,started)}
       <div class="mz-foot">
-        <p>Pabeigtās daļas glabājas šajā pārlūka cilnē. Ja tālāk spēlēs cits, sāc no jauna.</p>
+        ${breadTools.settings()}
         ${action('restartGame','Sākt spēli no jauna')}
         <details><summary>Par spēli</summary>
         <p><strong>Jāni, kur liksi piekto klaipu?</strong> Maiznīcā «Raganas Florence» uz plāts jau ir četras baltmaizes formas. Piektā vēl stāv uz galda. Palīdzi Jānim izcept visus piecus klaipus vienā cepienā.</p>
@@ -406,7 +406,7 @@ const breadGame = (() => {
     const target=selector && host.querySelector(selector);
     if (target) target.focus({preventScroll:true});
     if (scroll) window.scrollTo(0,0);
-    if(!s)breadBakery.fit(host);
+    if(!s){breadBakery.fit(host);breadTools.refresh()}
     // Keep the prompt and all six readings together when entering a small tray.
     if(turnGuided()&&innerWidth<=600&&host.querySelector('.turn-sources button')&&
        (scroll||!focus||focus.startsWith('[data-mood=')||focus.startsWith('[data-series=')||focus.startsWith('[data-half='))){
@@ -419,6 +419,7 @@ const breadGame = (() => {
   // The season and the baking game render locally inside the level.
   function markTabs(){
     const done=breadBakery.update(s).slice(2);
+    breadTools.announce(host);
     if(!s?.oven)return;
     host.querySelectorAll('.b-mood-tabs [data-mood]').forEach((el,i)=>{
       if(done[i]&&!el.hasAttribute('data-done')){
@@ -428,7 +429,11 @@ const breadGame = (() => {
   }
   host.addEventListener('click',()=>queueMicrotask(markTabs));
   host.addEventListener('change',()=>queueMicrotask(markTabs));
-  host.addEventListener('breadcompleted',markTabs);
+  // The last bake signals completion just before its result replaces the oven.
+  host.addEventListener('breadcompleted',()=>queueMicrotask(markTabs));
+  host.addEventListener('change',e=>{
+    if(e.target.id==='tool-save')breadTools.optIn(e.target.checked);
+  });
   function displayMenu(open) {
     menu.setAttribute('aria-expanded',String(open));
     menu.querySelector('span').textContent=open?'Sakļaut izvēlni':'Izvēlne';
@@ -438,6 +443,7 @@ const breadGame = (() => {
     else menu.removeAttribute('aria-describedby');
   }
   function leave() {
+    breadTools.hide();
     stopExperiment?.();stopExperiment=null;
     if (!previous) return;
     cancelTileDrag();
@@ -503,9 +509,10 @@ const breadGame = (() => {
       action('previous','← '+routes[prev])+action('games','⌂ Sākums'):
       action('games','← Sākums');
   }
-  function record(id,replace=false,modal=false){
+  function record(id,replace=false,modal=false,card=null){
     const from=current;
-    current={id,prev:from?.id,depth:from?from.depth+1:0,key:Date.now()+'-'+(++serial),modal};
+    current={id,prev:from?.id,depth:from?from.depth+1:0,key:Date.now()+'-'+(++serial),modal,card};
+    if(modal==='tool')current.origin=card;
     const data={...history.state,bread:current};
     if(replace)history.replaceState(data,'');
     else history.pushState(data,'');
@@ -514,6 +521,12 @@ const breadGame = (() => {
     if(modal===true)prompts.set(current.key,{fn:pending,underneath});
     if(s&&!modal)host.querySelector('nav').innerHTML=navigation();
   }
+  // A card owns one history entry. Paging changes that entry, never the underlying game.
+  breadTools.connect(i=>{
+    current={...current,card:i};
+    history.replaceState({...history.state,bread:current},'');
+    breadTools.show(i);
+  },()=>history.back());
   function remember(){
     if(current&&!restoring)offsets.set(current.key,scrollY);
   }
@@ -579,8 +592,11 @@ const breadGame = (() => {
     restoring=true;
     const old=current;
     current=target;
+    if(old?.modal==='tool')breadTools.hide();
     if(dialog.open){dialog.close();pending=null;}
     const id=target.id;
+    // On Forward, keep the award notice and the original focus target mounted.
+    const reuseView=target.modal==='tool'&&old?.id===id&&host.querySelector('#bread-title');
     if(old?.modal==='reset'){
       const box=host.querySelector('.bt-confirm');
       if(box)box.hidden=true;
@@ -590,7 +606,7 @@ const breadGame = (() => {
     }else if(target.modal&&prompts.has(target.key)){
       ({fn:pending,underneath}=prompts.get(target.key));
       dialog.showModal();
-    }else if(!old?.modal||old.id!==id){
+    }else if(!reuseView&&(!old?.modal||old.id!==id)){
       if(id==='home'){
         s=null;render('[data-start="'+lastLevel+'"]',true);
         pauseNotice();
@@ -623,13 +639,22 @@ const breadGame = (() => {
         if(id==='lab'||id==='formulas')s.moods.openLab(id==='formulas');
       }
     }
+    if(target.modal==='tool'&&Number.isInteger(target.card)&&target.card>=0&&target.card<9){
+      const source=[...host.querySelectorAll('[data-tool]')].find(el=>Number(el.dataset.tool)===target.origin&&el.getClientRects().length);
+      breadTools.show(target.card,source);
+    }
     const y=offsets.get(target.key)??0;
     window.scrollTo(0,y);
     restoring=false;
     requestAnimationFrame(()=>{if(current===target)window.scrollTo(0,y)});
   }
   window.addEventListener('popstate',()=>{
-    if(location.hash!=='#speles')return;
+    if(location.hash!=='#speles'){
+      // The file-only ?skats previews start directly at a level without the #speles route.
+      if(previous&&!location.hash&&location.search.startsWith('?skats=')&&
+         (current?.modal==='tool'||history.state?.bread?.modal==='tool')&&history.state?.bread)restore(history.state.bread);
+      return;
+    }
     if(!previous)openGames();
     else if(gameEntry())restore(gameEntry());
   });
@@ -889,7 +914,7 @@ const breadGame = (() => {
       next.scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'});
     },
     restartGame:()=>confirmAction('Vai sākt spēli no jauna?',
-      'Pazudīs iesāktās kārtas un pabeigtās daļas šajā cilnē. Pārējā laboratorija nemainīsies.',
+      'Pazudīs iesāktās kārtas un visi darbarīki, arī šajā ierīcē saglabātie. Pārējā laboratorija nemainīsies.',
       'Sākt no jauna',()=>{clearGame();render('#bread-title',true)}),
     nextOven:()=>beginOven('next'),improve:()=>beginOven('improve'),extraOven:()=>beginOven('extra'),
     toFive:()=>{s.moods.rudisFive=null;s.moods.mode=1;render('[data-mood="1"]',true)},
@@ -917,6 +942,13 @@ const breadGame = (() => {
     const el=e.target.closest('button,[data-piece],[data-x],[data-dot],[data-cell]');
     if (!el) return;
     const d=el.dataset;
+    if(el.classList.contains('visi')){breadTools.toggleWall(el);return}
+    if(d.tool!==undefined){
+      if(!current)record(view(),true);
+      record(view(),false,'tool',Number(d.tool));
+      breadTools.show(current.card,el);
+      return;
+    }
     if(s?.moods && d.case){
       if(d.case==='practice'){
         breadSeason.practice(s.moods,Number(d.i));
