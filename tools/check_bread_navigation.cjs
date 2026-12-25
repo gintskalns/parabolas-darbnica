@@ -149,7 +149,9 @@ async function archive(b){
   // Limit the fixture to this fresh browser profile, without replaying the season.
   await p.evaluate(()=>sessionStorage.setItem('bread.detective.session.v1',
     JSON.stringify({version:2,finished:15,num:4,stage:'archive'})));
-  await start(3);await verify('archive');
+  // A finished investigation now continues in the first unfinished tab.
+  await start(3);await verify('five');
+  await p.tap('[data-mood="0"]');await verify('archive');
   await p.locator('[data-case=file]').first().click();await verify('cases');
   const label=await p.innerText('.cap .tag');
   await back('archive');assert.ok(await p.isVisible('.file-list'));

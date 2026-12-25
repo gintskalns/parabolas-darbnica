@@ -182,8 +182,12 @@ async function run(browser,w,theme,mode){
   await check('compare');
   await button('same');
   assert.match(await five.innerText(),/10 °C/);
+  await button('avg');
+  assert.equal(await p.locator('[data-mood="1"][data-done]').count(),0);
   await button('ends');
   assert.equal(await p.locator('.bf-finish').count(),1);
+  assert.equal(await p.locator('[data-mood="1"][data-done]').count(),1);
+  assert.equal(await p.evaluate(()=>JSON.parse(sessionStorage.getItem('klaips.parts.v1'))[3]),true);
   await p.locator('.b-tasting').screenshot({path:path.join(out,w+'-'+theme+'-finish.png')});
   await p.close();
   console.log('PASS',mode,w,theme,'five rounds, gaps, layout, names, motion, bite or deliberate cut');

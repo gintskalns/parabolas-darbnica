@@ -19,6 +19,7 @@ if (quadratic.length !== 2) throw new Error('Expected one rational-roots section
 let assembled = template;
 for (const [file, marker, section] of [
   ['games/bread.css', '/* @include games/bread.css */'],
+  ['games/bread-bakery.css', '/* @include games/bread-bakery.css */'],
   ['games/bread-tiles.css', '/* @include games/bread-tiles.css */'],
   ['games/bread-turn.css', '/* @include games/bread-turn.css */'],
   ['games/bread-moods.css', '/* @include games/bread-moods.css */'],
@@ -31,6 +32,7 @@ for (const [file, marker, section] of [
   ['games/bread-levers.css', '/* @include games/bread-levers.css */'],
   ['games/bread-season.css', '/* @include games/bread-season.css */'],
   ['games/bread-rudis.css', '/* @include games/bread-rudis.css */'],
+  ['games/bread-bakery.html.in', '<!-- @include games/bread-bakery.html.in -->'],
   ['games/bread-moods.html.in', '<!-- @include games/bread-moods.html.in -->'],
   ['games/bread-math.js', '// @include games/bread-math.js'],
   ['games/bread-views.js', '// @include games/bread-views.js'],
@@ -48,6 +50,7 @@ for (const [file, marker, section] of [
   ['games/bread-levers.js', '// @include games/bread-levers.js'],
   ['games/bread-season.js', '// @include games/bread-season.js'],
   ['games/bread-rudis.js', '// @include games/bread-rudis.js'],
+  ['games/bread-bakery.js', '// @include games/bread-bakery.js'],
   ['games/bread-game.js', '// @include games/bread-game.js'],
   // Expand the practice sources before the child includes they contain.
   ['lessons/practice-exercise.js', '// @include lessons/practice-exercise.js'],

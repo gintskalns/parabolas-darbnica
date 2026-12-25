@@ -109,7 +109,12 @@ async function run(browser,w,theme,mode){
   if(![3,4].includes(kind)){
     await adjust('#mk-basket',x);
     if(second!==null)await shot('double'+index);
+    if(j===3)assert.equal(await p.locator('[data-mood="0"][data-done]').count(),0);
     await hit('check');
+    if(j===3){
+      assert.equal(await p.locator('[data-mood="0"][data-done]').count(),1);
+      assert.equal(await p.evaluate(()=>JSON.parse(sessionStorage.getItem('klaips.parts.v1'))[2]),true);
+    }
   }
   assert.match(await q('.tag').first().textContent(),new RegExp('atrisināta · '+x+(second===null?'':' un '+y)));
   await pages(Math.min(j+1,5));

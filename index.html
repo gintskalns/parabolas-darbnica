@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-Rva+o6x15EGEwHqFzrDa2RWUFOElM5ChtZT1Bu/PoL4='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-yAK4o7haaqW7NBxYtWZbqFqqLs+vEJMycGNZf/Fg/To='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -1304,6 +1304,49 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
   #bread-game .pack-notes {border-top:1px solid var(--border)}
   #bread-game .pack-board .b-oven {max-width:100%}
 }
+#bread-game .sakums{--debess:#cfe8ee;--siena:#f7edd8;--josla:#efe2c6;--teksts:#2b1505;--klusaks:#3d2a18;--jumts:#a8442c;--jumts2:#5e2416;}
+[data-theme=dark] #bread-game .sakums{--debess:#16213d;--siena:#3a2c20;--josla:#2e2219;--teksts:#fbe9c6;--klusaks:#ecd9b6;--jumts:#7a2f20;--jumts2:#4a1b10;}
+#bread-game .sakums .vakars{--debess:#22345a;--zeme:#1a2743;--zemes-teksts:#ffe3a1}
+#bread-game .sakums{max-width:480px;margin:0 auto}
+#bread-game .sakums .augsa{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;min-height:44px}
+#bread-game .sakums .augsa button{border:0;background:none;padding:0;min-height:44px;color:var(--accent-text);font-weight:700;font-size:14px}
+#bread-game .sakums .augsa h1{outline:none;margin:0;font-size:16px;font-weight:800;letter-spacing:-.03em}
+#bread-game .sakums .maja{background:var(--debess);padding:0 10px}
+#bread-game .sakums .jumts{display:block;width:calc(100% + 20px);margin:0 -10px;height:auto;color:#ffd98a}
+#bread-game .sakums .stavs{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);gap:4px;align-items:end;min-height:138px;border:solid #8a5226;border-width:0 7px;background:linear-gradient(transparent calc(100% - 38px),var(--josla) 0),var(--siena);color:var(--teksts);padding:8px 10px 0 6px;position:relative;padding-bottom:20px}
+#bread-game .sakums .stavs::after{content:"";position:absolute;left:-7px;right:-7px;bottom:0;height:12px;background:linear-gradient(#e6b47c 0 3px,#c98b4e 3px 9px,#8a5226 9px)}
+#bread-game .sakums .stavs>svg{width:100%;height:auto;max-height:128px;align-self:end;margin-bottom:-2px}
+#bread-game .sakums .stavs h2{margin:0;font-size:17px;line-height:1.2;font-weight:800;letter-spacing:-.03em}
+#bread-game .sakums .stavs p{margin:2px 0 6px;font-size:14px;line-height:1.28;color:var(--klusaks)}
+#bread-game .sakums .stavs small{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+#bread-game .sakums .stavs button{width:100%;min-height:44px;border-radius:12px;border:2px solid #115e59;background:#fffdf7;color:#115e59;font-weight:700}
+#bread-game .sakums .stavs button.galvena{background:#115e59;color:#fff}
+[data-theme=dark] #bread-game .sakums .stavs:not(.gatavs) button.galvena{border-color:#8fd6c4}
+#bread-game .sakums .stavs.gatavs{--siena:#ffd98a;--josla:#ffcf70;--teksts:#2b1505;--klusaks:#3d2a18}
+
+#bread-game .sakums {width:min(100vw,480px);position:relative;left:50%;margin:0;transform:translateX(-50%);font:400 15px/1.4 system-ui,sans-serif}
+#bread-game .sakums button {font:inherit;font-weight:700;cursor:pointer;padding:4px}
+#bread-game .sakums .mz-defs {position:absolute;width:0;height:0}
+#bread-game .sakums svg {background:none;border:0;border-radius:0;padding:0}
+#bread-game .sakums .stavs>svg {margin:0 0 -2px;display:block}
+#bread-game .sakums .stavs>div {min-width:0}
+#bread-game .sakums .stavs small {color:inherit}
+#bread-game .sakums .nakamais {width:100%;border:0;background:none;color:var(--accent-text);text-decoration:underline}
+#bread-game .sakums .nakamais[hidden] {display:none}
+#bread-game .sakums .vakara {margin:0;padding:12px 14px;font-size:20px;font-weight:800;background:#1a2743;color:#ffe3a1}
+#bread-game .sakums .mz-night,[data-theme=dark] #bread-game .sakums .mz-day,#bread-game .sakums .vakars .mz-day {display:none}
+[data-theme=dark] #bread-game .sakums .mz-night,#bread-game .sakums .vakars .mz-night {display:inline}
+#bread-game .velak .mz-day circle {transform:translate(330px,-8px)}
+#bread-game .velak .mz-day path {transform:translateX(-310px)}
+#bread-game .sakums .mz-foot {padding:8px 14px 20px}
+#bread-game .sakums summary {padding:12px 0;min-height:44px;font-weight:700;cursor:pointer;color:var(--accent-text)}
+#bread-game .sakums .mz-foot button {padding:7px 12px}
+#bread-game .sakums :is(button,summary):focus-visible {outline:3px solid var(--text);outline-offset:2px}
+#bread-game .sakums .stavs button:focus-visible {outline-color:var(--teksts)}
+#bread-game .ov-total:has(button) {flex-wrap:wrap}
+#bread-game .ov-total button {display:block;padding:4px 8px}
+@media(min-width:900px){#bread-game .sakums .maja {border-radius:0 0 16px 16px;padding-bottom:12px}}
+@media(max-width:360px){#bread-game .sakums .augsa {padding:0 7px;gap:4px}#bread-game .sakums .augsa button {font-size:13px}}
 /* Shared number tiles. The lab owns the theme, focus rings and reduced-motion preference. */
 
   #bread-game #klaips-lab{
@@ -6445,6 +6488,18 @@ main:not([data-story]) {padding-top:0}
   </div>
 </section>
 <section id="bread-game" hidden aria-labelledby="bread-title"></section>
+<template id="bread-house-art">
+<svg class="mz-defs" width="0" height="0" aria-hidden="true"><defs>
+<symbol id="mz-stavs1-sakums" viewBox="-4 0 164 144"><path d="M12 126V140M140 126V140" fill="none" stroke="#2b1505" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M12 126V140M140 126V140" fill="none" stroke="#c98b4e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ></path><rect x="0" y="116" width="152" height="10" rx="3" fill="#c98b4e" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect><g transform="translate(28 32) rotate(0) scale(0.7538461538461538)"><rect x="0" y="0" width="130" height="110" rx="10" fill="#43556a" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="6" y="6" width="118" height="98" rx="5" fill="#fcfaf4" ></rect><rect x="10" y="10" width="52" height="28" rx="6" fill="#344b45" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="14" y="14" width="44" height="20" rx="9" fill="#eea646" ></rect><path d="M26 18l-4 12M37 18l-4 12M48 18l-4 12" fill="none" stroke="#ffe1a3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ></path><rect x="68" y="10" width="52" height="28" rx="6" fill="#344b45" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="72" y="14" width="44" height="20" rx="9" fill="#eea646" ></rect><path d="M84 18l-4 12M95 18l-4 12M106 18l-4 12" fill="none" stroke="#ffe1a3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ></path><rect x="10" y="42" width="52" height="28" rx="6" fill="#344b45" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="14" y="46" width="44" height="20" rx="9" fill="#eea646" ></rect><path d="M26 50l-4 12M37 50l-4 12M48 50l-4 12" fill="none" stroke="#ffe1a3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ></path><rect x="68" y="42" width="52" height="28" rx="6" fill="#344b45" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="72" y="46" width="44" height="20" rx="9" fill="#eea646" ></rect><path d="M84 50l-4 12M95 50l-4 12M106 50l-4 12" fill="none" stroke="#ffe1a3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ></path><rect x="11" y="77" width="108" height="20" rx="6" fill="#fff3dc" stroke="#b9472f" stroke-width="2.4" stroke-dasharray="7 5"></rect></g></symbol>
+<symbol id="mz-stavs1-gatavs" viewBox="-4 0 164 144"><path d="M12 126V140M140 126V140" fill="none" stroke="#2b1505" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M12 126V140M140 126V140" fill="none" stroke="#c98b4e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ></path><rect x="0" y="116" width="152" height="10" rx="3" fill="#c98b4e" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect><g transform="translate(24 62) rotate(0) scale(0.54)"><path d="M6 48Q-6 10 26 6H74Q106 10 94 48Q50 57 6 48Z" fill="#e59a3c" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><path d="M16 22Q20 13 34 13" fill="none" stroke="#fbd68c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M36 12l-7 20M54 12l-7 20M72 12l-7 20" fill="none" stroke="#ffe7ba" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" ></path></g><g transform="translate(72 62) rotate(0) scale(0.54)"><path d="M6 48Q-6 10 26 6H74Q106 10 94 48Q50 57 6 48Z" fill="#e59a3c" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><path d="M16 22Q20 13 34 13" fill="none" stroke="#fbd68c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M36 12l-7 20M54 12l-7 20M72 12l-7 20" fill="none" stroke="#ffe7ba" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" ></path></g><g transform="translate(2 88) rotate(0) scale(0.54)"><path d="M6 48Q-6 10 26 6H74Q106 10 94 48Q50 57 6 48Z" fill="#e59a3c" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><path d="M16 22Q20 13 34 13" fill="none" stroke="#fbd68c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M36 12l-7 20M54 12l-7 20M72 12l-7 20" fill="none" stroke="#ffe7ba" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" ></path></g><g transform="translate(48 88) rotate(0) scale(0.54)"><path d="M6 48Q-6 10 26 6H74Q106 10 94 48Q50 57 6 48Z" fill="#e59a3c" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><path d="M16 22Q20 13 34 13" fill="none" stroke="#fbd68c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M36 12l-7 20M54 12l-7 20M72 12l-7 20" fill="none" stroke="#ffe7ba" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" ></path></g><g transform="translate(94 88) rotate(0) scale(0.54)"><path d="M6 48Q-6 10 26 6H74Q106 10 94 48Q50 57 6 48Z" fill="#e59a3c" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><path d="M16 22Q20 13 34 13" fill="none" stroke="#fbd68c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M36 12l-7 20M54 12l-7 20M72 12l-7 20" fill="none" stroke="#ffe7ba" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" ></path></g></symbol>
+<symbol id="mz-stavs2-sakums" viewBox="-4 0 164 144"><g transform="translate(8 38) rotate(0) scale(0.9)"><path d="M0 100V34Q0 0 34 0H106Q140 0 140 34V100Z" fill="#b9573a" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><path d="M10 16H130M3 32H137M2 48H138M2 64H138M2 80H138M44 16v16M72 16v16M100 16v16M30 32v16M114 32v16M16 48v16M124 48v16M12 80v18M128 80v18" fill="none" stroke="#8c3b24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M26 88V52Q26 26 70 26Q114 26 114 52V88Z" fill="#33221b" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><path d="M34 74H106M34 82H106" fill="none" stroke="#6d5548" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ></path><rect x="-6" y="98" width="152" height="12" rx="3" fill="#8a5226" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect></g><g transform="translate(140 22) rotate(0) scale(0.62)"><circle cx="0" cy="0" r="24" fill="#a5e1ce" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="0" cy="0" r="17" fill="#fffdf7" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M-11 6A13 13 0 0 1 -2 -12" fill="none" stroke="#0f766e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 0L9 -9" fill="none" stroke="#b9472f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" ></path></g></symbol>
+<symbol id="mz-stavs2-gatavs" viewBox="-4 0 164 144"><g transform="translate(8 38) rotate(0) scale(0.9)"><path d="M0 100V34Q0 0 34 0H106Q140 0 140 34V100Z" fill="#b9573a" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><path d="M10 16H130M3 32H137M2 48H138M2 64H138M2 80H138M44 16v16M72 16v16M100 16v16M30 32v16M114 32v16M16 48v16M124 48v16M12 80v18M128 80v18" fill="none" stroke="#8c3b24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M26 88V52Q26 26 70 26Q114 26 114 52V88Z" fill="#f28c28" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><path d="M36 86Q34 62 48 52Q48 66 56 68Q58 48 72 40Q72 60 84 64Q86 54 94 50Q108 66 104 86Z" fill="#ffd45e" ></path><g transform="translate(48 66) rotate(0) scale(0.44)"><path d="M6 48Q-6 10 26 6H74Q106 10 94 48Q50 57 6 48Z" fill="#e59a3c" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><path d="M16 22Q20 13 34 13" fill="none" stroke="#fbd68c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M36 12l-7 20M54 12l-7 20M72 12l-7 20" fill="none" stroke="#ffe7ba" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" ></path></g><rect x="-6" y="98" width="152" height="12" rx="3" fill="#8a5226" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect></g><g transform="translate(140 22) rotate(0) scale(0.62)"><circle cx="0" cy="0" r="24" fill="#a5e1ce" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></circle><circle cx="0" cy="0" r="17" fill="#fffdf7" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M-11 6A13 13 0 0 1 -2 -12" fill="none" stroke="#0f766e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M0 0L9 -9" fill="none" stroke="#b9472f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" ></path></g></symbol>
+<symbol id="mz-stavs3-sakums" viewBox="-4 0 164 144"><g transform="translate(24 32) rotate(0) scale(1)"><rect x="0" y="6" width="76" height="94" rx="8" fill="#b9763a" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="8" y="16" width="60" height="76" rx="3" fill="#fffdf7" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="23" y="0" width="30" height="14" rx="5" fill="#cddcd6" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect><path d="M16 27H52M16 35H42" fill="none" stroke="#c9bfa8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M18 74Q18 49 38 49Q58 49 58 74Q38 82 18 74Z" fill="#fff1cf" stroke="#b9472f" stroke-width="2.4" stroke-dasharray="5 4"></path><circle cx="82" cy="62" r="20" fill="#d8efe7" fill-opacity=".7" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M97 77L112 96" fill="none" stroke="#2b1505" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M97 77L112 96" fill="none" stroke="#c98b4e" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M70 58Q73 49 82 48" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" ></path></g></symbol>
+<symbol id="mz-stavs3-gatavs" viewBox="-4 0 164 144"><g transform="translate(24 32) rotate(0) scale(1)"><rect x="0" y="6" width="76" height="94" rx="8" fill="#b9763a" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="8" y="16" width="60" height="76" rx="3" fill="#fffdf7" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect><rect x="23" y="0" width="30" height="14" rx="5" fill="#cddcd6" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></rect><path d="M16 27H52M16 35H42" fill="none" stroke="#c9bfa8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M18 74Q18 49 38 49Q58 49 58 74Q38 82 18 74Z" fill="#eeb35c" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="32" cy="66" r="2" fill="#2b1505" ></circle><circle cx="44" cy="66" r="2" fill="#2b1505" ></circle><path d="M33 71Q38 75 43 71" fill="none" stroke="#2b1505" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="82" cy="62" r="20" fill="#d8efe7" fill-opacity=".7" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M97 77L112 96" fill="none" stroke="#2b1505" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M97 77L112 96" fill="none" stroke="#c98b4e" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M70 58Q73 49 82 48" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" ></path></g><circle cx="134" cy="24" r="13" fill="#227447" stroke="#2b1505" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></circle><path d="M127 24l5 5l9 -10" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" ></path></symbol>
+<symbol id="mz-izkartne" viewBox="0 0 676 100"><path d="M29.4 45.2 38.9 48.4Q39.5 48.5 40 47.7Q40.5 46.9 40.9 45.3Q41.3 43.7 41.6 41.4Q41.8 39.1 41.8 36.2Q41.8 29.4 40.5 27Q39.1 24.6 36.2 25.1L29.5 26V18H39.8Q44.6 18 48.2 19.4Q51.9 20.9 54 24.5Q56 28.2 56 34.9Q56 36.9 55.9 39.1Q55.7 41.3 55.1 43Q54.8 43.9 53.6 45.4Q52.3 46.9 50.6 48.6Q48.9 50.4 47.1 52Q45.3 53.5 44 54.5Q42.6 55.5 42.1 55.5Q39.4 55.5 36.2 55.2Q32.9 54.9 29.4 54.6ZM8.2 27 2.7 25V19.5Q4.4 19.3 6.8 19Q9.1 18.8 11.4 18.5Q13.8 18.3 15.6 18.1Q17.3 18 17.8 18.1Q18.7 18.4 19.6 19.2Q20.4 20.1 21.1 21.1Q21.8 22.1 21.9 22.6V72.3L29.3 74.3L26.5 79.7Q24.9 79.8 22.7 80.1Q20.4 80.4 18.2 80.7Q16.1 80.9 14.5 81.1Q12.9 81.2 12.4 81.1Q11.6 80.8 10.7 79.9Q9.7 79.1 9.1 78.2Q8.4 77.2 8.2 76.7ZM43.8 78.4Q42.4 75.1 40.6 70.7Q38.7 66.2 36.8 61.2Q34.9 56.2 33.2 51.6L47.5 51.4V52.9Q49.1 56.4 50.9 60Q52.7 63.7 54.4 66.8Q56.1 70 57.4 72.3L62.8 74.7L61.2 81Q58.8 81.1 55.9 80.9Q53 80.8 50.4 80.4Q47.7 80.1 45.9 79.5Q44.1 79 43.8 78.4ZM28.5 18H31.7V68.6Q31.7 69.2 31.1 70.8Q30.4 72.3 29.3 74.3H26.4V25.2Q26.4 24.3 27.1 22.3Q27.7 20.3 28.5 18ZM79.4 81.1Q74.3 81.1 71.1 79.2Q67.8 77.4 66.3 74.2Q64.8 71 64.8 67.1Q64.8 64.8 65.2 62.3Q65.7 59.9 66.8 57.5L78 62.1Q77.7 62.9 77.6 64.1Q77.4 65.3 77.4 66.4Q77.4 68.6 78.2 70.2Q79 71.8 81.3 71.8Q82 71.8 83.3 71.2Q84.7 70.7 86.4 69.8Q88.1 68.8 89.8 67.8V73.4Q87.9 74.8 85.6 76.6Q83.3 78.4 81.6 79.8Q79.8 81.1 79.4 81.1ZM66.8 57.5 88.8 54.7V60.3L76.8 63ZM67.7 42.2 69.9 33.8Q73.1 33.6 76.4 33.4Q79.7 33.3 82.8 33.3Q85.9 33.4 88.5 33.8Q90 34 92.1 35.6Q94.2 37.2 96.2 39.5Q98.3 41.8 99.7 44.1Q101 46.4 101 47.9V72.4L104.9 73.9V79.2Q102.6 79.6 99.9 80Q97.1 80.5 94.9 80.8Q92.7 81.1 92.1 81.1Q91.8 81.1 90.9 80.3Q90 79.5 89.2 78.6Q88.5 77.7 88.5 77.3V73.7L88 72.8V49.8Q88 46.8 87.1 45.5Q86.1 44.3 83.5 44.1Q81.8 44 79.2 44Q76.7 44 74.1 44Q71.4 44.1 69.2 44.2ZM128.7 98.3Q126.4 98.3 123.2 97.9Q119.9 97.5 116.7 96.9Q113.5 96.3 111.3 95.8L109 86.6L121.4 76.3Q118.2 75.8 115.5 73.4Q112.7 71 111.1 66.9Q109.4 62.8 109.4 57.3Q109.4 53.8 110.1 50Q110.8 46.1 111.8 43.8Q112.6 42.7 114.9 41Q117.1 39.3 119.8 37.5Q122.4 35.7 124.6 34.5Q126.8 33.3 127.8 33.3Q128.3 33.3 130.2 33.6Q132.1 33.9 134.7 34.3Q137.3 34.8 139.9 35.3Q142.5 35.8 144.4 36.1Q146.2 36.4 146.6 36.5V82.2Q146.6 84.7 144.6 87.5Q142.6 90.3 139.6 92.8Q136.6 95.2 133.7 96.8Q130.7 98.3 128.7 98.3ZM131.7 92.4Q132.5 92.4 133.1 90.3Q133.6 88.3 133.9 85.3Q134.2 82.3 134.2 79.5V74.8L133.7 74.5Q132.3 75.8 130.4 77.7Q128.5 79.5 126.6 81.5Q124.6 83.5 122.9 85.2Q121.2 86.8 120.3 87.7V88.4Q121 88.8 122.5 89.4Q123.9 90.1 125.8 90.8Q127.6 91.5 129.2 92Q130.8 92.4 131.7 92.4ZM128.4 69.8Q128.7 69.8 129.6 69.3Q130.4 68.8 131.4 68.1Q132.4 67.4 133.1 66.9Q133.8 66.4 133.8 66.4V42.8Q133.1 42.5 131.5 41.8Q129.8 41 128.2 40.4Q126.7 39.8 126.1 40.1Q125.3 40.4 124.7 41.6Q124.1 42.8 123.7 44.9Q123.3 47 123.2 49.8Q123 52.6 123 56.2Q123 60.8 123.8 63.9Q124.7 66.9 126 68.3Q127.3 69.8 128.4 69.8ZM168.8 81.1Q163.7 81.1 160.5 79.2Q157.2 77.4 155.7 74.2Q154.2 71 154.2 67.1Q154.2 64.8 154.7 62.3Q155.1 59.9 156.2 57.5L167.4 62.1Q167.1 62.9 167 64.1Q166.8 65.3 166.8 66.4Q166.8 68.6 167.6 70.2Q168.4 71.8 170.7 71.8Q171.4 71.8 172.8 71.2Q174.1 70.7 175.8 69.8Q177.5 68.8 179.2 67.8V73.4Q177.3 74.8 175 76.6Q172.7 78.4 171 79.8Q169.2 81.1 168.8 81.1ZM156.2 57.5 178.2 54.7V60.3L166.2 63ZM157.1 42.2 159.3 33.8Q162.5 33.6 165.8 33.4Q169.1 33.3 172.2 33.3Q175.3 33.4 177.9 33.8Q179.4 34 181.5 35.6Q183.6 37.2 185.7 39.5Q187.7 41.8 189.1 44.1Q190.4 46.4 190.4 47.9V72.4L194.3 73.9V79.2Q192 79.6 189.3 80Q186.5 80.5 184.3 80.8Q182.1 81.1 181.5 81.1Q181.2 81.1 180.3 80.3Q179.4 79.5 178.7 78.6Q177.9 77.7 177.9 77.3V73.7L177.4 72.8V49.8Q177.4 46.8 176.5 45.5Q175.5 44.3 172.9 44.1Q171.2 44 168.7 44Q166.1 44 163.5 44Q160.8 44.1 158.6 44.2ZM206.2 81.1Q205.8 81.1 204.8 80.3Q203.8 79.5 202.9 78.5Q202 77.6 202 77.2V42.1L198.1 40.6V35.3Q198.1 35.3 199.9 35Q201.6 34.7 204 34.3Q206.4 34 208.4 33.7Q210.5 33.4 210.9 33.4Q211.3 33.4 212.2 34.2Q213 35 213.8 35.9Q214.5 36.8 214.5 37.2V40.1Q215.7 39.1 217.3 37.9Q218.9 36.8 220.4 35.8Q221.9 34.7 222.9 34Q224 33.3 224.3 33.3Q229 33.3 232.4 34.8Q235.8 36.2 237.6 39.6Q239.4 43 239.4 49V72.3L243.3 73.9V79.1Q243.3 79.1 241.6 79.4Q239.8 79.7 237.5 80.1Q235.1 80.5 233.2 80.8Q231.2 81.1 230.8 81.1Q230.4 81.1 229.4 80.3Q228.3 79.5 227.4 78.5Q226.4 77.6 226.4 77.2V49.2Q226.4 46 225.6 44.7Q224.7 43.4 223.7 43.1Q222.7 42.8 222.1 42.8Q221.7 42.8 220.6 43.2Q219.4 43.7 217.9 44.4Q216.5 45.1 215 45.7V72.4L218.8 73.9V79.1Q218.8 79.1 217.1 79.4Q215.4 79.7 213.1 80.1Q210.7 80.4 208.7 80.8Q206.7 81.1 206.2 81.1ZM263.1 81.1Q258 81.1 254.8 79.2Q251.5 77.4 250 74.2Q248.5 71 248.5 67.1Q248.5 64.8 248.9 62.3Q249.4 59.9 250.5 57.5L261.7 62.1Q261.4 62.9 261.2 64.1Q261.1 65.3 261.1 66.4Q261.1 68.6 261.9 70.2Q262.7 71.8 265 71.8Q265.7 71.8 267 71.2Q268.4 70.7 270.1 69.8Q271.8 68.8 273.5 67.8V73.4Q271.6 74.8 269.3 76.6Q267 78.4 265.2 79.8Q263.5 81.1 263.1 81.1ZM250.5 57.5 272.5 54.7V60.3L260.5 63ZM251.4 42.2 253.6 33.8Q256.8 33.6 260.1 33.4Q263.4 33.3 266.5 33.3Q269.6 33.4 272.2 33.8Q273.7 34 275.8 35.6Q277.9 37.2 279.9 39.5Q282 41.8 283.4 44.1Q284.7 46.4 284.7 47.9V72.4L288.6 73.9V79.2Q286.3 79.6 283.6 80Q280.8 80.5 278.6 80.8Q276.4 81.1 275.8 81.1Q275.5 81.1 274.6 80.3Q273.7 79.5 272.9 78.6Q272.2 77.7 272.2 77.3V73.7L271.7 72.8V49.8Q271.7 46.8 270.8 45.5Q269.8 44.3 267.2 44.1Q265.5 44 262.9 44Q260.4 44 257.8 44Q255.1 44.1 252.9 44.2ZM313.4 81.1Q312.2 81.1 309.7 81Q307.2 80.9 304.1 80.7Q300.9 80.5 297.9 80.2Q294.9 80 292.9 79.8L293.2 63.9H299.6L301.7 71.7Q303.3 72.2 305.4 72.8Q307.4 73.4 309.2 73.7Q311.1 74 312 74Q312.6 74 313.1 73.3Q313.6 72.7 313.9 71.7Q314.2 70.7 314.2 69.8Q314.2 68.1 313.1 66.9Q312 65.8 309.8 64.5Q307.6 63.2 304.3 61.4Q299.9 58.9 297.5 56.8Q295 54.8 294.1 52.6Q293.2 50.4 293.2 47.6Q293.2 46.3 293.3 45Q293.4 43.6 293.8 42.5Q294.7 41.3 296.4 39.7Q298 38.1 299.9 36.7Q301.7 35.3 303.3 34.3Q304.9 33.3 305.9 33.3Q307.2 33.3 309.6 33.4Q312 33.5 314.8 33.6Q317.6 33.7 320.2 33.8Q322.7 34 324.3 34.2L324 47.8H316.8L316.1 42.3Q315.7 42.1 314.2 41.8Q312.8 41.5 311.1 41.2Q309.3 41 307.9 40.8Q306.4 40.5 305.9 40.5Q305.3 40.5 305 40.9Q304.6 41.3 304.5 42Q304.3 42.6 304.3 43.5Q304.3 45.2 305.6 46.6Q306.9 48 308.8 49Q310.6 50.1 312 51Q314.1 52.2 316.6 53.7Q319.1 55.2 321.4 56.9Q323.7 58.5 325.2 60.5Q326.6 62.5 326.6 64.8Q326.6 66 326.5 67.6Q326.3 69.2 325.8 70.4Q325.1 71.7 323.6 73.6Q322 75.4 320.1 77.1Q318.3 78.8 316.5 79.9Q314.7 81.1 313.4 81.1ZM374.5 19.3H395.3L394 38.2H386.9L385.8 27.8L374.2 26.4ZM366.5 72.3 373.9 74.3 371.1 79.7Q369 79.9 366.7 80.2Q364.4 80.5 362.4 80.8Q360.3 81 358.9 81.1Q357.4 81.2 357 81.1Q356.1 80.8 355.2 79.9Q354.3 79.1 353.6 78.2Q353 77.2 352.8 76.7V27L347.3 25V19.5Q349 19.3 351.4 19Q353.7 18.8 356.1 18.5Q358.4 18.3 360.2 18.1Q361.9 18 362.4 18.1Q363.3 18.4 364.1 19.2Q365 20.1 365.7 21.1Q366.4 22.1 366.5 22.6ZM373.4 47.1 387.4 46.4 386 56.1 373.8 54.6ZM373.1 19.3H376.3V68.6Q376.3 69.2 375.6 70.8Q375 72.3 373.9 74.3H371V26.4Q371 25.5 371.6 23.5Q372.3 21.6 373.1 19.3ZM406.6 81.1Q406.2 81.1 405.2 80.3Q404.2 79.5 403.3 78.5Q402.4 77.6 402.4 77.2V23.1L398.4 21.7V16.4Q398.4 16.4 399.6 16.2Q400.8 16 402.6 15.7Q404.5 15.4 406.4 15.1Q408.3 14.9 409.8 14.7Q411.2 14.5 411.7 14.5Q412 14.5 412.9 15.3Q413.7 16.1 414.5 17Q415.3 17.9 415.3 18.3V72.4L419.1 73.9V79.1Q419.1 79.1 417.4 79.4Q415.7 79.7 413.4 80.1Q411 80.4 409 80.8Q407 81.1 406.6 81.1ZM447.1 81.1Q436.1 81.1 430.2 75.8Q424.4 70.6 424.4 59.3Q424.4 54.9 425.2 50.6Q425.9 46.3 426.9 44.2Q427.8 43 430.2 41.2Q432.6 39.4 435.4 37.6Q438.2 35.8 440.7 34.5Q443.1 33.3 444.2 33.3Q455.2 33.3 460.9 38.9Q466.5 44.5 466.5 54.9Q466.5 59.8 465.8 64Q465 68.2 464.1 70.6Q463.1 71.7 460.8 73.5Q458.5 75.2 455.7 77Q452.9 78.7 450.6 79.9Q448.2 81.1 447.1 81.1ZM447.3 74.2Q447.7 74.1 448.7 73.7Q449.6 73.2 450.5 72.8Q451.4 72.3 451.4 72.3Q451.8 70 452.2 66.2Q452.7 62.4 452.7 56.3Q452.7 51.9 451.8 48.3Q450.9 44.7 449 42.5Q447 40.3 443.7 40.3Q443 40.3 442.3 40.3Q441.6 40.4 440.9 40.8Q439.8 41.3 439 45.8Q438.2 50.4 438.2 57.8Q438.2 64.5 439.6 68Q441 71.5 443.1 72.8Q445.2 74.2 447.3 74.2ZM479.9 81.1Q479.6 81.1 478.6 80.3Q477.5 79.5 476.6 78.5Q475.7 77.6 475.7 77.2V41.9L471.8 40.6V35.3Q471.8 35.3 473.5 35Q475.2 34.7 477.5 34.3Q479.8 34 481.8 33.6Q483.8 33.3 484.3 33.3Q484.6 33.3 485.6 34.2Q486.6 35.1 487.5 36Q488.3 37 488.3 37.4L488.2 41.7Q489.4 40.3 490.7 38.8Q492 37.4 493.3 36.1Q494.5 34.9 495.4 34.1Q496.2 33.3 496.4 33.3Q498.1 33.3 500.3 33.8Q502.5 34.2 503.5 34.6Q503.7 35.2 504.2 36.5Q504.6 37.8 504.6 38.9Q504.6 39.4 504.1 40.8Q503.5 42.2 502.8 43.6Q502.1 45.1 501.5 46.2Q500.8 47.3 500.5 47.3Q500.2 47.1 499.1 46.6Q498 46.2 496.8 45.8Q495.5 45.3 494.6 45.3Q494.3 45.3 493.6 45.5Q492.8 45.7 492 46.1Q491.1 46.5 490.2 46.8Q489.3 47.2 488.7 47.6V71.5L494.9 73.3V78.9Q494.9 78.9 493.5 79.1Q492.1 79.3 490.1 79.7Q488 80 485.8 80.3Q483.6 80.7 482 80.9Q480.3 81.1 479.9 81.1ZM520.9 58.3Q520.9 63.2 522.1 66.2Q523.3 69.1 525.1 70.4Q526.9 71.7 528.5 71.7Q528.7 71.7 530.4 71.6Q532.1 71.5 534.5 71.4Q536.9 71.3 539.2 71.2Q541.5 71.1 542.9 71.1V76.6Q541.4 77 538.9 77.8Q536.4 78.6 533.8 79.3Q531.1 80 529 80.5Q526.8 81.1 526 81.1Q520.6 81.1 516.4 78.7Q512.2 76.2 509.9 71.4Q507.5 66.6 507.5 59.7Q507.5 54.9 508.3 50.6Q509 46.3 510 44.1Q510.9 42.9 513.2 41.1Q515.6 39.3 518.4 37.5Q521.2 35.8 523.6 34.5Q526 33.3 527.1 33.3Q532.9 33.3 536.8 35.3Q540.6 37.3 542.6 42.5Q544.6 47.7 544.4 57.6L515.6 60.6V55.2L531.7 52.4Q531.7 46.9 530.7 43.7Q529.6 40.5 526.9 40.2Q526.3 40.1 525.3 40.1Q524.3 40.1 523.6 40.4Q522.5 41.1 521.7 45.8Q520.9 50.6 520.9 58.3ZM557.4 81.1Q557 81.1 556 80.3Q555 79.5 554.1 78.5Q553.2 77.6 553.2 77.2V42.1L549.3 40.6V35.3Q549.3 35.3 551 35Q552.8 34.7 555.2 34.3Q557.6 34 559.7 33.7Q561.7 33.4 562.1 33.4Q562.5 33.4 563.4 34.2Q564.2 35 565 35.9Q565.7 36.8 565.7 37.2V40.1Q566.9 39.1 568.5 37.9Q570.1 36.8 571.6 35.8Q573.1 34.7 574.2 34Q575.2 33.3 575.5 33.3Q580.2 33.3 583.6 34.8Q587 36.2 588.8 39.6Q590.6 43 590.6 49V72.3L594.5 73.9V79.1Q594.5 79.1 592.8 79.4Q591 79.7 588.6 80.1Q586.3 80.5 584.3 80.8Q582.4 81.1 582 81.1Q581.6 81.1 580.5 80.3Q579.5 79.5 578.5 78.5Q577.6 77.6 577.6 77.2V49.2Q577.6 46 576.8 44.7Q575.9 43.4 574.9 43.1Q573.9 42.8 573.3 42.8Q572.9 42.8 571.8 43.2Q570.6 43.7 569.2 44.4Q567.7 45.1 566.2 45.7V72.4L570 73.9V79.1Q570 79.1 568.3 79.4Q566.6 79.7 564.2 80.1Q561.9 80.4 559.9 80.8Q557.9 81.1 557.4 81.1ZM616.1 81.1Q611.3 81.1 607.6 78.6Q603.9 76.1 601.8 71.3Q599.7 66.5 599.7 59.6Q599.7 54.8 600.5 50.5Q601.2 46.3 602.2 44.1Q603.1 42.9 605.4 41.1Q607.7 39.3 610.4 37.5Q613.1 35.7 615.5 34.5Q617.9 33.3 618.9 33.3Q621.4 33.3 625 33.9Q628.5 34.6 631.4 35.5L631.1 49.9H623.5L621.9 42.3Q620.9 41.7 619.5 41.2Q618.1 40.7 617 40.7Q616.6 40.7 616.2 40.8Q615.9 40.9 615.7 41.1Q615 41.7 614.5 44Q613.9 46.3 613.6 49.8Q613.3 53.2 613.3 57.5Q613.3 62 614.2 65.1Q615.1 68.2 616.6 69.8Q618.1 71.4 620 71.4H631.4V76.9Q630 77.4 627.8 78.1Q625.6 78.8 623.3 79.5Q621 80.2 619 80.7Q617.1 81.1 616.1 81.1ZM650.1 58.3Q650.1 63.2 651.3 66.2Q652.5 69.1 654.3 70.4Q656.1 71.7 657.7 71.7Q657.9 71.7 659.6 71.6Q661.3 71.5 663.7 71.4Q666.1 71.3 668.4 71.2Q670.7 71.1 672.1 71.1V76.6Q670.6 77 668.1 77.8Q665.6 78.6 663 79.3Q660.3 80 658.2 80.5Q656 81.1 655.2 81.1Q649.8 81.1 645.6 78.7Q641.4 76.2 639.1 71.4Q636.7 66.6 636.7 59.7Q636.7 54.9 637.5 50.6Q638.2 46.3 639.2 44.1Q640.1 42.9 642.5 41.1Q644.8 39.3 647.6 37.5Q650.4 35.8 652.8 34.5Q655.2 33.3 656.3 33.3Q662.1 33.3 666 35.3Q669.8 37.3 671.8 42.5Q673.8 47.7 673.6 57.6L644.8 60.6V55.2L660.9 52.4Q660.9 46.9 659.9 43.7Q658.8 40.5 656.1 40.2Q655.5 40.1 654.5 40.1Q653.5 40.1 652.8 40.4Q651.7 41.1 650.9 45.8Q650.1 50.6 650.1 58.3Z" fill="currentColor"></path></symbol>
+</defs></svg>
+<svg class="jumts" viewBox="0 0 390 88" role="img" aria-label="Maiznīca «Raganas Florence»"><g class="mz-night"><circle cx="28" cy="26" r="16" fill="#ffe9b0"/><circle cx="35" cy="21" r="14" fill="var(--debess)"/><path d="M350 18h.01M372 40h.01M336 34h.01M12 60h.01M60 14h.01" stroke="#ffe9b0" stroke-width="3" stroke-linecap="round"/></g><g class="mz-day"><circle cx="30" cy="34" r="17" fill="#ffd45e"/><path d="M320 34q8 -14 22 -8q10 -12 22 0q12 -2 12 8Z" fill="#fff"/></g><rect x="288" y="8" width="28" height="44" fill="#8c3b24" stroke="#2b1505" stroke-width="2"></rect><rect x="283" y="3" width="38" height="11" rx="3" fill="#b9573a" stroke="#2b1505" stroke-width="2"></rect><path d="M2 87L56 19Q60 13 68 13H322Q330 13 334 19L388 87Z" fill="var(--jumts)" stroke="#2b1505" stroke-width="2" stroke-linejoin="round"></path><path d="M44 36H346M29 54H361M15 72H375" stroke="var(--jumts2)" stroke-width="2"></path><rect x="68" y="24" width="254" height="50" rx="8" fill="#0d3531" stroke="#e0ab4a" stroke-width="3"></rect><use href="#mz-izkartne" x="84" y="34" width="222" height="32.8"></use></svg>
+</template>
 <template id="bread-moods-template">
 <div id="gradi-demo" lang="lv">
   <section id="gradi-rausi" aria-label="Piektais klaips. Rausīšu termometrs">
@@ -22264,7 +22319,8 @@ const breadLessons = (() => {
     return (best==='equal'?'Vienādi.':'Vienmērīgāk · '+plan(s,best)+'.')+
       (s.level===3?' Jāņa izvēle · '+plan(s,choice)+(best==='equal'?', jo B nav jāpagriež.':'.'):'');
   }
-  function help(s) {
+  function help(s,needsNewRound=false) {
+    const note=needsNewRound?'<p role="status">Risinājums apskatīts. Lai iedegtos gaisma, atrisini jaunu kārtu pats.</p>':'';
     const initial=s.level===1 && breadMath.signature(s.pieces)===breadMath.signature(breadMath.board().pieces);
     const hint=['',initial?'Brīvas sešas rūtiņas vienā rindā. Cik rindu vajag formas īsākajai malai?':'Kā blakus novietot formas, lai pilnībā aizņemtu visas sešas kolonnas?',
       'Cik iegūsi, saskaitot vienas formas sešus mērījumus?', s.series==='B'?'B plāts visu laiku stāv uz vietas. Cik iegūsi, saskaitot sešus mērījumus un dalot ar 6?':'Izseko vienai formai. Kur tā atradās pirmās 10 minūtes? Kur tā cepās nākamās 10 minūtes?'][s.level];
@@ -22272,7 +22328,7 @@ const breadLessons = (() => {
       ${panel(s,'hint','Špikeris',`${s.level===3?'<p class="turn-rule-help"><strong>Kā atklāt pārējās temperatūras?</strong> Aprēķini bez kļūdām un mājieniem 5 formas vienā krāsnī vai 3 pēc kārtas. Virkne turpinās nākamajā krāsnī. Ja virknē jau ir 3, pietiek ar vienu jaunu formu. A formai vajag 3 aprēķinus, B formai vienu.</p>':''}<p>${hint}</p>${panel(s,'symbols','Ko nozīmē formulā izmantotie apzīmējumi?',math(s))}
         ${panel(s,'formula','Kā rodas formula?',formula(s))}${panel(s,'example','Cits piemērs',other(s))}`)}
       ${panel(s,'math','Kā tas saistīts ar matemātiku?',`<p>${['','Laukums rāda, cik vietas ir kopā. Malu garumi nosaka, vai izvēlētā forma tajā ietilpst.','Matrica ir skaitļu tabula rindās un kolonnās. Salīdzini vienas un tās pašas kartes grupu vidējos.','Divu vienāda ilguma posmu vidējai temperatūrai abiem posmiem ir vienāds svars.'][s.level]}</p>`)}
-      ${shown(s)?panel(s,'solution','Risinājums soli pa solim',solution(s)+button('Atgriezties spēlē','data-action="return"')):''}
+      ${shown(s)?panel(s,'solution','Risinājums soli pa solim',note+solution(s)+button('Atgriezties spēlē','data-action="return"')):''}
       ${!s.revealed && (!s.solved || s.level===1 && s.found.size<2)?button('Parādīt risinājumu','data-action="reveal"'):''}
       </div>`;
   }
@@ -24510,7 +24566,7 @@ const breadTrio=(()=>{
   function record(game,i){
     const row=game.records[i],round=game.rounds[i];
     for(const plan of round.bakes)row.best=Math.max(row.best??0,evaluate(recipes[i],plan).total);
-    if(round.bakes.length===3)row.done=true;
+    if(round.bakes.length===3||row.best===100)row.done=true;
   }
   const completed=m=>(m.trio??=load()).records.some(r=>r.done);
   // Worksheet drafts follow the current order across views, never the saved journal.
@@ -24529,16 +24585,17 @@ const breadTrio=(()=>{
       if(Number.isInteger(data.order)&&recipes[data.order])state.order=data.order;
       recipes.forEach((order,i)=>{
         const v=data.rounds[i],saved=data.records?.[i];
-        if(Number.isInteger(saved?.best)&&saved.best>=0&&saved.best<=100)
-          state.records[i]={best:saved.best,done:saved.done===true};
         const safe=p=>valid(p)&&(order.timed||p.vent<=20);
         const restore=p=>order.timed?{B:20,...settings(p)}:settings({...p,B:undefined});
         if(!v||!safe(v.plan)||!Array.isArray(v.bakes)||v.bakes.length>3||!v.bakes.every(safe))return;
+        if(Number.isInteger(saved?.best)&&saved.best>=0&&saved.best<=100)
+          state.records[i]={best:saved.best,done:saved.done===true};
         const bakes=v.bakes.map(restore);
         const phase=bakes.length===3||(v.phase==='result'&&bakes.length)?'result':
           ['running','paused'].includes(v.phase)&&bakes.length<3?'paused':'plan';
         const forecasts=bakes.map((_,j)=>breadLab.readGuess(v.forecasts?.[j]));
         state.rounds[i]={bakes,forecasts,pending:phase==='result'?null:breadLab.readGuess(v.pending),plan:restore(v.plan),phase,time:phase==='paused'&&Number.isFinite(v.time)?clamp(v.time,0,(restore(v.plan).B??20)-.01):0};
+        Object.defineProperty(state,'resumed',{value:true,configurable:true});
         record(state,i);
       });
     }catch{ /* Storage may be disabled for local files. Keep the in-memory journal. */ }
@@ -24624,7 +24681,7 @@ const breadTrio=(()=>{
         '" value="'+value+'" aria-label="'+label+'"></meter><small>'+(value===max?'✓':summary)+'</small></div>';
       return '<div class="bt-score"><div><h3 tabindex="-1">'+(index+1)+'. cepiens · '+r.total+' / 100</h3>'+
         '<span>'+(r.total===100?'Visas prasības izpildītas!':'Līdz 100 pietrūkst '+(100-r.total)+' p.')+
-        (done?' Labākais rezultāts '+best+' p.':'')+'</span></div>'+
+        (done?' Labākais rezultāts '+best+' p.':r.total===100?' Daļa pabeigta. Vari cept vēl vai doties uz sākumu.':'')+'</span></div>'+
         '</div>'+(done&&history===null?orderResult(best):'')+
         '<div class="bt-marks" aria-label="Pasūtījuma prasību izpilde">'+stat('Temperatūra',r.heat,order.timed?40:50,tips.heat)+
         (order.timed?stat('Izcepšana',r.bake,20,tips.time):'')+
@@ -24877,7 +24934,7 @@ const breadTrio=(()=>{
       round.forecasts.push(round.pending);round.pending=null;
       round.bakes.push(settings(round.plan));
       record(game,game.order);
-      if(round.bakes.length===3)root.dispatchEvent(new CustomEvent('breadcompleted',{bubbles:true}));
+      if(game.records[game.order].done)root.dispatchEvent(new CustomEvent('breadcompleted',{bubbles:true}));
       drafts.delete(round.plan);
       drafts.delete(round);
       round.phase='result';round.time=0;history=null;
@@ -25029,7 +25086,7 @@ const breadFive=(()=>{
         for(const k of ['revealed','won','guide','gold'])g.lv[k]=d.lv[k]===true;
         if(d.lv.misses?.length===3&&d.lv.misses.every(Number.isInteger))g.lv.misses=d.lv.misses;
       }else if(d.step==='lever')return fresh();
-      return Object.assign(g,{index:d.index,card,step:d.step==='rope'?'try':d.step,cut:new Set(d.cut),
+      return Object.assign(g,{resumed:true,index:d.index,card,step:d.step==='rope'?'try':d.step,cut:new Set(d.cut),
         selected:d.selected,question:d.question,answered:d.step==='compare'&&d.answered===true,
         requested:d.requested===true,mistake:d.mistake===true,best:[1,2,3].includes(d.best)?d.best:0});
     }catch{return fresh()}
@@ -25669,7 +25726,7 @@ const breadSeason=(()=>{
   }
   // The graph is another way to solve the first case. Both routes use the same album.
   const trail=()=>({rdChart:false,rdNormal:false,rdLedger:false,rdTries:0,rdErrors:0,rdFirst:false,rdFormula:false,rdGuess:0,rdStep:0,rdProof:0,rdHeat:0,rdFan:0,rdJump:false,rdRoute:0,rdKnots:0,rdSpan:-1,rdBand:-1,rdChange:0,rdEnough:0,rdPlan:false,rdTested:false,rdGilt:false,rdChoice:0,rdChecked:-1});
-  const defaults=()=>({...trail(),version:2,alternate:false,finished:0,returnCase:null,last2:-1,last3:-1,last4:-1,last5:-1,last6:-1,paper2:1,paper3:2,paper4:3,paper5:4,confirmed:false,tied:false,formula:false,sumField:-1,coldField:-1,hotField:-1,work:{},caseHelp:false,caseFirst:false,helpCards:0,helpPages:0,upgraded:0,halfSolved:false,leverGold:false,halfProof:false,soloIndex:-1,soloKnots:0,soloHeat:0,soloRoute:0,soloSpan:-1,soloBand:-1,soloChange:0,soloEnough:0,soloTrials:0,pages:0,seenPlaces:0,probeStep:0,ropeCard:0,leverCard:0,sliceCard:0,sliceBun:0,second:223,turn:0,active:0,solved:0,liarGuess:-1,tries:0,released:false,gold:0,guideSeen:false,guideTarget:-1,lastMark:-1,savedHint:0,num:0,stage:'hunt',found:0,shift:0,heard:0,calc:0,basket:220,open:false,card:-1,stamps:0});
+  const defaults=()=>({...trail(),version:2,lastPart:-1,alternate:false,finished:0,returnCase:null,last2:-1,last3:-1,last4:-1,last5:-1,last6:-1,paper2:1,paper3:2,paper4:3,paper5:4,confirmed:false,tied:false,formula:false,sumField:-1,coldField:-1,hotField:-1,work:{},caseHelp:false,caseFirst:false,helpCards:0,helpPages:0,upgraded:0,halfSolved:false,leverGold:false,halfProof:false,soloIndex:-1,soloKnots:0,soloHeat:0,soloRoute:0,soloSpan:-1,soloBand:-1,soloChange:0,soloEnough:0,soloTrials:0,pages:0,seenPlaces:0,probeStep:0,ropeCard:0,leverCard:0,sliceCard:0,sliceBun:0,second:223,turn:0,active:0,solved:0,liarGuess:-1,tries:0,released:false,gold:0,guideSeen:false,guideTarget:-1,lastMark:-1,savedHint:0,num:0,stage:'hunt',found:0,shift:0,heard:0,calc:0,basket:220,open:false,card:-1,stamps:0});
   // Use only this tab. The learning journal never consumes mystery state.
   const key='bread.detective.session.v1';
   function save(s){
@@ -25737,12 +25794,14 @@ const breadSeason=(()=>{
       }
       if(data.returnCase&&Number.isInteger(data.returnCase.num)&&cases()[data.returnCase.num]&&
         validStep(cases()[data.returnCase.num],data.returnCase.stage))s.returnCase=ticket(data.returnCase);
-      s.finished&=15;
+      if(s.finished<0||s.finished>15)return defaults();
       if(!validStep(t,s.stage)||s.stage==='archive'&&!completed(s))s.stage=initial(t);
       if(s.tied&&(t.second===null||s.basket-s.second!==t.gap))s.tied=false;
       if(Math.abs(s.second-220)>4||Math.abs(s.turn)>4||s.active<0||s.active>1||s.solved<0||s.solved>31)return defaults();
       if(s.card>8||s.card< -1||s.calc<0||s.calc>2||s.stage==='calc'&&(s.num||s.calc>1)||Math.abs(s.shift)>4||Math.abs(s.basket-220)>4)return defaults();
-    }catch{/* No access to sessionStorage. */}
+      if(![0,1,2,3].includes(s.lastPart))s.lastPart=-1;
+      Object.defineProperty(s,'resumed',{value:true});
+    }catch{return defaults()}
     return s;
   }
   function record(s,task){
@@ -26558,7 +26617,7 @@ const breadSeason=(()=>{
   setup();draw();
   return ()=>{clearTimeout(timer);};
   }
-  return {ticket,firstCase,path,discriminates,practice,archiveIds,nextCase,medal,fresh,mount,plans,save,reopen,award,book,merit,helpCard,cardMark,note,guessRudis,placeBit,make,cases,voice,possible,matches,startBaskets,signature};
+  return {completed,ticket,firstCase,path,discriminates,practice,archiveIds,nextCase,medal,fresh,mount,plans,save,reopen,award,book,merit,helpCard,cardMark,note,guessRudis,placeBit,make,cases,voice,possible,matches,startBaskets,signature};
 })();
 // A guided route through the first detective case and the matching five-bun tray.
 // The detective owns the result and the album. The wind challenge owns grading.
@@ -27177,6 +27236,82 @@ const breadRudis=(()=>{
   }
   return {receipt,cardFor,navigate,mountCase,mountFive,jump,proven,number,factor};
 })();
+// The same six facts light the bakery and mark the four tabs.
+// Only flags are persisted here. Each game retains its own validated draft.
+const breadBakery=(()=>{
+  const key='klaips.parts.v1';
+  const empty=()=>Array(6).fill(false);
+  function load(){
+    try{
+      const data=JSON.parse(sessionStorage.getItem(key));
+      if(Array.isArray(data)&&data.length===6&&data.every(x=>typeof x==='boolean'))return data;
+    }catch{} // A blocked tab still keeps its earned lights while the page is open.
+    return empty();
+  }
+  let earned=load();
+  function update(g){
+    if(!g)return earned;
+    const m=g.moods;
+    const now=m?[false,false,breadSeason.completed(m.mystery),
+      !!(m.five.answered||m.five.best||m.bestFive),
+      g.oven.best.every(stars=>stars>0),breadTrio.completed(m)]:
+      [g.level===1&&g.solved&&!g.seen,g.level===2&&g.solved&&!g.seen];
+    if(now.some((value,i)=>value&&!earned[i])){
+      earned=earned.map((value,i)=>value||!!now[i]);
+      try{sessionStorage.setItem(key,JSON.stringify(earned))}catch{}
+    }
+    return earned;
+  }
+  function clear(){
+    earned=empty();
+    try{sessionStorage.removeItem(key)}catch{}
+  }
+  function next(g){
+    const done=update(g).slice(2);
+    const last=g.moods.mystery.lastPart;
+    const start=[0,1,2,3].includes(last)?last:g.moods.mode;
+    for(let i=0;i<4;i++){
+      const part=(start+i)%4;
+      if(!done[part])return part;
+    }
+    return 0;
+  }
+  const descriptions=['','Jāni, kur liksi piekto klaipu? Saliec piecas formas uz plāts.',
+    'Ievelc skaitļus rūtiņās un salīdzini abus izkārtojumus.',
+    'Atrodi pazudušo rausīti, atmasko meli un izcep piecus smaidīgus rausīšus.'];
+  function house(levels,started){
+    const count=earned.slice(2).filter(Boolean).length;
+    const done=[false,earned[0],earned[1],count===4];
+    const primary=done.findIndex((value,i)=>i>0&&!value);
+    const evening=primary<0;
+    const floors=[3,2,1].map(level=>{
+      const lit=done[level], title=levels[level];
+      const label=lit?'Spēlēt vēlreiz':started[level]||level===3&&count?'Turpināt':'Sākt';
+      return `<section class="stavs${lit?' gatavs':''}">
+        <svg viewBox="-4 0 164 144" aria-hidden="true"><use href="#mz-stavs${level}-${lit?'gatavs':'sakums'}" x="-4" y="0" width="164" height="144"></use></svg>
+        <div><h2>${level}. ${title}</h2><p>${descriptions[level]}</p>
+        ${level===3&&count?'<small>'+count+' no 4 daļām</small>':''}
+        <button type="button" class="${level===primary?'galvena':''}" data-start="${level}" aria-label="${label} · ${title}">${label}</button></div>
+      </section>`;
+    }).join('');
+    return `<nav class="augsa"><button type="button" data-action="back">← Atpakaļ uz darbnīcu</button>
+        <h1 id="bread-title" tabindex="-1">Piektais klaips</h1></nav>
+      ${evening?'':'<button type="button" class="nakamais" hidden data-action="jump">'+(primary===1&&!started[1]?'Sāc':'Turpini')+' ar '+primary+'. līmeni ↓</button>'}
+      <div class="maja${evening?' vakars':''}${count?' velak':''}">
+        ${document.getElementById('bread-house-art').innerHTML}
+        ${floors}
+      </div>
+      ${evening?'<p class="vakara">Vakars. Viss izcepts!</p>':''}`;
+  }
+  // Measure without the jump button so it cannot push its own target off screen.
+  function fit(host){
+    const jump=host.querySelector('.nakamais'),target=host.querySelector('.galvena');
+    if(!jump||!target)return;
+    const bottom=target.getBoundingClientRect().bottom+scrollY-jump.offsetHeight;
+    jump.hidden=bottom<=innerHeight;
+  }
+  return {update,next,clear,house,fit};
+})();
 // The oven series survives reloads in this tab, independently of the workshop.
 const breadGame = (() => {
   const {escape,button,toggle,art,loaf,pos,tray,graph,plan,shown,fmt}=breadViews;
@@ -27220,22 +27355,32 @@ const breadGame = (() => {
     return button(label,`data-action="${name}" ${attr}`);
   }
   function catalogue() {
-    return `<nav class="b-row">${action('back','← Atpakaļ uz darbnīcu')}</nav>
-      <h1 id="bread-title" tabindex="-1">Spēles</h1>
-      <section class="card b-card">
-        <div class="b-hero"><div><div class="exercise-kicker">Sakārto plāti</div><h2>Piektais klaips</h2></div>${art()}</div>
+    // Migrate only real, validated level-3 drafts. Never infer the first two levels.
+    let third=stages[3];
+    if(!third&&hasProgress()){
+      const candidate=resumeTray();
+      const m=candidate.moods;
+      const parts=breadBakery.update(candidate);
+      if(candidate.restored||m.mystery.lastPart>=0||m.mystery.resumed||m.five.resumed||
+          m.trio.resumed||parts.slice(2).some(Boolean)){
+        third=stages[3]=candidate;
+        if(m.mystery.lastPart<0)m.mode=candidate.restored?2:m.five.resumed?1:m.trio.resumed?3:0;
+      }
+    }
+    const started=[false,!!stages[1],!!stages[2],!!third];
+    return `<div class="sakums">
+      ${breadBakery.house(levels,started)}
+      <div class="mz-foot">
+        <p>Pabeigtās daļas glabājas šajā pārlūka cilnē. Ja tālāk spēlēs cits, sāc no jauna.</p>
+        ${action('restartGame','Sākt spēli no jauna')}
+        <details><summary>Par spēli</summary>
         <p><strong>Jāni, kur liksi piekto klaipu?</strong> Maiznīcā «Raganas Florence» uz plāts jau ir četras baltmaizes formas. Piektā vēl stāv uz galda. Palīdzi Jānim izcept visus piecus klaipus vienā cepienā.</p>
         <p class="b-sub">Ģeometrija · matricas · vidējā vērtība<br>1. un 2. līmenis aizņem 2–5 minūtes. 3. līmenī ir četras daļas, un vari apstāties pēc katras.</p>
-        ${levels.slice(1).map((title,j)=>{
-          const level=j+1,g=stages[level],started=!!g||level===3&&hasProgress();
-          return `<div class="b-stage"><div><h3>${level}. ${title}</h3>
-            <p>${['Saliec piecas formas uz plāts.','Ievelc skaitļus rūtiņās un salīdzini abus izkārtojumus.','Atrodi pazudušo rausīti, atmasko meli un izcep piecus smaidīgus rausīšus.'][j]}</p>
-            <small>${level===3&&started?'Iesākts':progress(g)}</small></div>
-            ${button(started?'Turpināt':'Sākt',`data-start="${level}" aria-label="${started?'Turpināt':'Sākt'} · ${title}"`)}</div>`;
-        }).join('')}
         <p class="b-sub">Progress paliek, kamēr šī cilne ir atvērta. 1. un 2. līmenis pēc pārlādes sākas no jauna. Spēle neveido ierakstus mācību žurnālā.</p>
-      </section>`;
+        </details>
+      </div></div>`;
   }
+  window.addEventListener('resize',()=>breadBakery.fit(host));
   function options() {
     return panel(s,'visual','Vizuālā palīdzība',`<div class="b-controls">
       ${s.guided?'':toggle(s,'numbers','Rādīt formu numurus')}
@@ -27333,10 +27478,11 @@ const breadGame = (() => {
       if(!data)return g;
       const {oven:o,turn:t}=data;
       // Never interpolate arbitrary stored markup or restore executable state.
-      if(/[<>&']|\\"/.test(JSON.stringify(data))||!breadMath.maps[o.card]||
+      if(/[<>&']|\\"/.test(JSON.stringify(data))||!Number.isInteger(o.card)||!breadMath.maps[o.card]||
          ![0,1,2].includes(o.slot)||o.best.length!==3||!o.best.every(x=>x===null||[0,1,2,3].includes(x))||
          !['A','B'].includes(data.series)||![0,1].includes(data.half)||![0,1,2,3,4].includes(data.index)||
          ![t.A,t.B].every(a=>a.length===5&&a.every(x=>x.parts.every(p=>p.slots.length===6)))||
+         o.cards!=null&&(!Array.isArray(o.cards)||o.cards.length!==3||!o.cards.every(i=>Number.isInteger(i)&&breadMath.maps[i]))||
          !Array.isArray(t.rows)||!Array.isArray(t.history))return g;
       selectCard(g,o.card);
       for(const k of ['oven','turn','round','series','half','index','solved','seen','revealed','assisted','achievement','wins','answer','checked','attempts'])g[k]=data[k];
@@ -27349,12 +27495,15 @@ const breadGame = (() => {
   }
   function beginOven(mode){
     const old=s,o=old.oven,retry=mode==='retry',advance=mode==='next';
-    const slot=advance?o.best.indexOf(null):o.slot;
-    const cards=breadMath.maps.map((m,i)=>i).filter(i=>breadMath.compare(breadMath.maps[i],3).best===old.result.best);
-    const card=retry?o.card:advance?route[slot]:mode==='improve'?cards[(cards.indexOf(o.card)+1)%cards.length]:(o.card+1)%breadMath.maps.length;
+    const repeat=Number.isInteger(mode);
+    const slot=repeat?mode:advance?o.best.indexOf(null):o.slot;
+    const source=repeat?(o.cards?.[slot]??route[slot]):o.card;
+    const best=breadMath.compare(breadMath.maps[source],3).best;
+    const cards=breadMath.maps.map((m,i)=>i).filter(i=>breadMath.compare(breadMath.maps[i],3).best===best);
+    const card=retry?o.card:advance?route[slot]:(repeat||mode==='improve')?cards[(cards.indexOf(source)+1)%cards.length]:(o.card+1)%breadMath.maps.length;
     s=stages[3]=fresh(3,old,retry);
     s.moods=old.moods;
-    s.oven={slot,card,best:o.best,extra:mode==='extra'||(!advance&&o.extra),mistake:retry&&o.mistake};
+    s.oven={slot,card,best:o.best,cards:o.cards,extra:mode==='extra'||(!advance&&!repeat&&o.extra),mistake:retry&&o.mistake};
     selectCard(s,card);
     s.turn.enabled=true;
     if(!retry)s.turn.streak=old.turn.streak;
@@ -27364,7 +27513,10 @@ const breadGame = (() => {
     const o=s.oven;
     if(!o||o.score!=null)return;
     o.score=s.seen?0:s.assisted?1:o.mistake||s.turn.errors?2:3;
-    if(!o.extra)o.best[o.slot]=Math.max(o.best[o.slot]??0,o.score);
+    if(!o.extra){
+      o.best[o.slot]=Math.max(o.best[o.slot]??0,o.score);
+      (o.cards??=route.slice())[o.slot]=o.card;
+    }
     if(!o.score)s.turn.streak=0;
   }
   function ovenPath(){
@@ -27383,8 +27535,10 @@ const breadGame = (() => {
     return '<section class="ov-result" tabindex="-1" aria-label="Krāsns rezultāts">'+ovenPath()+
       '<h2>'+(extra?'Papildu krāsns':(slot+1)+'. krāsns')+' atrisināta! '+breadTurn.stars(score)+'</h2>'+
       '<small>'+breadTurn.reason(score)+(!extra&&best[slot]>score?' Labākais rezultāts '+breadTurn.stars(best[slot]):'')+'</small><p>'+text+'</p>'+
-      (done?'<b>Visas trīs krāsnis atrisinātas!</b> Plāti ir vērts griezt tikai tad, ja tas samazina lielāko novirzi.'+
-        '<div class="ov-total">'+best.map((n,i)=>'<span>'+(i+1)+'. '+breadTurn.stars(n)+'</span>').join('')+'</div>':'')+
+      (done?(breadBakery.update(s)[4]?'<b>Visas trīs krāsnis atrisinātas!</b> Plāti ir vērts griezt tikai tad, ja tas samazina lielāko novirzi.':
+        '<b>Katrā krāsnī iegūsti vismaz vienu zvaigzni.</b>')+
+        '<div class="ov-total">'+best.map((n,i)=>'<span>'+(i+1)+'. '+breadTurn.stars(n)+
+          (n===0?button('Atkārtot '+(i+1)+'. krāsni','data-repeat-oven="'+i+'"'):'')+'</span>').join('')+'</div>':'')+
       '<div class="b-row">'+next+(done?action('extraOven','Vēl viena krāsns'):action('games','Pietiek šodienai'))+
       (score<3?action('improve','Uzlabot'):'')+'</div></section>';
   }
@@ -27525,7 +27679,7 @@ const breadGame = (() => {
           ${s.level===3?'<details data-detail="more"><summary>Vairāk</summary><div class="b-row">'+action('retry','Mēģināt vēlreiz')+action('new','Cita krāsns')+'</div></details>':`<div class="b-row">${action('retry','Mēģināt vēlreiz')}${action('new','Jauna kārta')}
           </div>`}
         </div>
-        ${options()}${help(s)}
+        ${options()}${help(s,s.level<3&&s.seen&&!breadBakery.update(s)[s.level-1])}
         <p class="b-sub">Plāts izmēri un temperatūras ir mācību piemērs. Sešu mērījumu vidējais ir vienkāršots rādītājs. Ar to vien nevar noteikt maizes gatavību vai garozas krāsu.</p>`}
       </section>`;
   }
@@ -27545,6 +27699,14 @@ const breadGame = (() => {
     const selector=focus || focusKey(document.activeElement);
     if(s && (s.guided||turnGuided()) && [...s.open].some(isHint))breadTiles.remember(s);
     saveTray();
+    if(s?.moods){
+      // Keep the last part alongside the existing investigation, not in the lights.
+      const m=s.moods;
+      if(m.mystery.lastPart!==m.mode){
+        m.mystery.lastPart=m.mode;
+        breadSeason.save(m.mystery);
+      }
+    }
     host.innerHTML=s?levelView():catalogue();
     // Only requesting a hint counts as help in the new rounds.
     if(tasting())stopExperiment=breadMoods.mount(host,s,()=>{});
@@ -27553,11 +27715,12 @@ const breadGame = (() => {
       result.insertAdjacentHTML(result.id?'afterend':'beforebegin',button('Tālāk · Lēmums','data-start="3"'));
     }
     markTabs();
-    live.textContent=!s?'Spēles':tasting()?breadMoods.message(s):turnGuided()?breadTurn.message(s):s.guided?breadTiles.message(s):s.message || (s.level===1?'Izvēlēta forma '+(s.index+1):
+    live.textContent=!s?'Piektais klaips':tasting()?breadMoods.message(s):turnGuided()?breadTurn.message(s):s.guided?breadTiles.message(s):s.message || (s.level===1?'Izvēlēta forma '+(s.index+1):
       host.querySelector('#bread-selection').textContent+'. '+s.result[s.series].forms[s.index].halves[s.half].values.join(', ')+' °C');
     const target=selector && host.querySelector(selector);
     if (target) target.focus({preventScroll:true});
     if (scroll) window.scrollTo(0,0);
+    if(!s)breadBakery.fit(host);
     // Keep the prompt and all six readings together when entering a small tray.
     if(turnGuided()&&innerWidth<=600&&host.querySelector('.turn-sources button')&&
        (scroll||!focus||focus.startsWith('[data-mood=')||focus.startsWith('[data-series=')||focus.startsWith('[data-half='))){
@@ -27569,9 +27732,8 @@ const breadGame = (() => {
   }
   // The season and the baking game render locally inside the level.
   function markTabs(){
+    const done=breadBakery.update(s).slice(2);
     if(!s?.oven)return;
-    const m=s.moods,done=[m.mystery.finished===15,!!(m.five.best||m.bestFive),
-      s.oven.best.every(n=>n!=null),breadTrio.completed(m)];
     host.querySelectorAll('.b-mood-tabs [data-mood]').forEach((el,i)=>{
       if(done[i]&&!el.hasAttribute('data-done')){
         el.setAttribute('data-done','');el.prepend('✓ ');
@@ -27607,6 +27769,11 @@ const breadGame = (() => {
   function reset() {
     if (dialog.open) dialog.close();
     leave();
+    clearGame();
+  }
+  function clearGame(){
+    breadBakery.clear();
+    paused=false;
     try{for(const key of progressKeys)sessionStorage.removeItem(key)}catch{}
     offsets.clear();casePages.clear();prompts.clear();
     stages.length=0;
@@ -27823,10 +27990,11 @@ const breadGame = (() => {
   dialog.querySelector('#bread-cancel').onclick=()=>dismiss();
   dialog.querySelector('#bread-accept').onclick=()=>dismiss(true);
   dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
-  function start(level) {
+  function start(level,preview=false) {
     const open=()=>{
       lastLevel=level;
       s=stages[level]??=(level===3?resumeTray():fresh(level));
+      if(level===3&&!preview)s.moods.mode=breadBakery.next(s);
       render('#bread-title',true);
     };
     const puzzle=stages[1];
@@ -28027,6 +28195,14 @@ const breadGame = (() => {
       paused=true;home();
     },
     games:home,
+    jump:()=>{
+      const next=host.querySelector('.galvena');
+      next.focus({preventScroll:true});
+      next.scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'});
+    },
+    restartGame:()=>confirmAction('Vai sākt spēli no jauna?',
+      'Pazudīs iesāktās kārtas un pabeigtās daļas šajā cilnē. Pārējā laboratorija nemainīsies.',
+      'Sākt no jauna',()=>{clearGame();render('#bread-title',true)}),
     nextOven:()=>beginOven('next'),improve:()=>beginOven('improve'),extraOven:()=>beginOven('extra'),
     toFive:()=>{s.moods.rudisFive=null;s.moods.mode=1;render('[data-mood="1"]',true)},
     toTray:()=>{s.moods.mode=2;render('[data-mood="2"]',true);centerResult()},
@@ -28084,6 +28260,7 @@ const breadGame = (() => {
       render('[data-method="'+d.method+'"]');
     }
     else if ((s?.guided || turnGuided()) && (d.num!==undefined || d.cmd)) tileMove(el);
+    else if (d.repeatOven!==undefined)beginOven(Number(d.repeatOven));
     else if (d.action==='judge')judge(el.value);
     else if (d.action) actions[d.action]();
     else if (d.start) start(+d.start);
@@ -28203,7 +28380,7 @@ const breadGame = (() => {
     if(showWind){preview.moods.mode=1;preview.moods.five.step='wind';}
     if(showSteam){preview.moods.mode=1;preview.moods.five.step='steam';}
     if(!preview.restored)preview.series=showTray?'B':'A';
-    start(3);
+    start(3,true);
     // On a fresh local load there is no previous focus to restore.
     host.querySelector('#bread-title').blur();
     if(location.search==='?skats=rudis'){

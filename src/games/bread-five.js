@@ -68,7 +68,7 @@ const breadFive=(()=>{
         for(const k of ['revealed','won','guide','gold'])g.lv[k]=d.lv[k]===true;
         if(d.lv.misses?.length===3&&d.lv.misses.every(Number.isInteger))g.lv.misses=d.lv.misses;
       }else if(d.step==='lever')return fresh();
-      return Object.assign(g,{index:d.index,card,step:d.step==='rope'?'try':d.step,cut:new Set(d.cut),
+      return Object.assign(g,{resumed:true,index:d.index,card,step:d.step==='rope'?'try':d.step,cut:new Set(d.cut),
         selected:d.selected,question:d.question,answered:d.step==='compare'&&d.answered===true,
         requested:d.requested===true,mistake:d.mistake===true,best:[1,2,3].includes(d.best)?d.best:0});
     }catch{return fresh()}

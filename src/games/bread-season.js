@@ -202,7 +202,7 @@ const breadSeason=(()=>{
   }
   // The graph is another way to solve the first case. Both routes use the same album.
   const trail=()=>({rdChart:false,rdNormal:false,rdLedger:false,rdTries:0,rdErrors:0,rdFirst:false,rdFormula:false,rdGuess:0,rdStep:0,rdProof:0,rdHeat:0,rdFan:0,rdJump:false,rdRoute:0,rdKnots:0,rdSpan:-1,rdBand:-1,rdChange:0,rdEnough:0,rdPlan:false,rdTested:false,rdGilt:false,rdChoice:0,rdChecked:-1});
-  const defaults=()=>({...trail(),version:2,alternate:false,finished:0,returnCase:null,last2:-1,last3:-1,last4:-1,last5:-1,last6:-1,paper2:1,paper3:2,paper4:3,paper5:4,confirmed:false,tied:false,formula:false,sumField:-1,coldField:-1,hotField:-1,work:{},caseHelp:false,caseFirst:false,helpCards:0,helpPages:0,upgraded:0,halfSolved:false,leverGold:false,halfProof:false,soloIndex:-1,soloKnots:0,soloHeat:0,soloRoute:0,soloSpan:-1,soloBand:-1,soloChange:0,soloEnough:0,soloTrials:0,pages:0,seenPlaces:0,probeStep:0,ropeCard:0,leverCard:0,sliceCard:0,sliceBun:0,second:223,turn:0,active:0,solved:0,liarGuess:-1,tries:0,released:false,gold:0,guideSeen:false,guideTarget:-1,lastMark:-1,savedHint:0,num:0,stage:'hunt',found:0,shift:0,heard:0,calc:0,basket:220,open:false,card:-1,stamps:0});
+  const defaults=()=>({...trail(),version:2,lastPart:-1,alternate:false,finished:0,returnCase:null,last2:-1,last3:-1,last4:-1,last5:-1,last6:-1,paper2:1,paper3:2,paper4:3,paper5:4,confirmed:false,tied:false,formula:false,sumField:-1,coldField:-1,hotField:-1,work:{},caseHelp:false,caseFirst:false,helpCards:0,helpPages:0,upgraded:0,halfSolved:false,leverGold:false,halfProof:false,soloIndex:-1,soloKnots:0,soloHeat:0,soloRoute:0,soloSpan:-1,soloBand:-1,soloChange:0,soloEnough:0,soloTrials:0,pages:0,seenPlaces:0,probeStep:0,ropeCard:0,leverCard:0,sliceCard:0,sliceBun:0,second:223,turn:0,active:0,solved:0,liarGuess:-1,tries:0,released:false,gold:0,guideSeen:false,guideTarget:-1,lastMark:-1,savedHint:0,num:0,stage:'hunt',found:0,shift:0,heard:0,calc:0,basket:220,open:false,card:-1,stamps:0});
   // Use only this tab. The learning journal never consumes mystery state.
   const key='bread.detective.session.v1';
   function save(s){
@@ -270,12 +270,14 @@ const breadSeason=(()=>{
       }
       if(data.returnCase&&Number.isInteger(data.returnCase.num)&&cases()[data.returnCase.num]&&
         validStep(cases()[data.returnCase.num],data.returnCase.stage))s.returnCase=ticket(data.returnCase);
-      s.finished&=15;
+      if(s.finished<0||s.finished>15)return defaults();
       if(!validStep(t,s.stage)||s.stage==='archive'&&!completed(s))s.stage=initial(t);
       if(s.tied&&(t.second===null||s.basket-s.second!==t.gap))s.tied=false;
       if(Math.abs(s.second-220)>4||Math.abs(s.turn)>4||s.active<0||s.active>1||s.solved<0||s.solved>31)return defaults();
       if(s.card>8||s.card< -1||s.calc<0||s.calc>2||s.stage==='calc'&&(s.num||s.calc>1)||Math.abs(s.shift)>4||Math.abs(s.basket-220)>4)return defaults();
-    }catch{/* No access to sessionStorage. */}
+      if(![0,1,2,3].includes(s.lastPart))s.lastPart=-1;
+      Object.defineProperty(s,'resumed',{value:true});
+    }catch{return defaults()}
     return s;
   }
   function record(s,task){
@@ -1091,5 +1093,5 @@ const breadSeason=(()=>{
   setup();draw();
   return ()=>{clearTimeout(timer);};
   }
-  return {ticket,firstCase,path,discriminates,practice,archiveIds,nextCase,medal,fresh,mount,plans,save,reopen,award,book,merit,helpCard,cardMark,note,guessRudis,placeBit,make,cases,voice,possible,matches,startBaskets,signature};
+  return {completed,ticket,firstCase,path,discriminates,practice,archiveIds,nextCase,medal,fresh,mount,plans,save,reopen,award,book,merit,helpCard,cardMark,note,guessRudis,placeBit,make,cases,voice,possible,matches,startBaskets,signature};
 })();
