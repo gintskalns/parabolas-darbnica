@@ -4,12 +4,20 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const context = vm.createContext({});
-for (const name of ['EXACT_DECIMAL', 'PRACTICE_EXERCISE', 'PRACTICE_GENERATOR', 'PRACTICE_ANSWERS', 'PRACTICE_RECORDS']) {
-  const block = html.match(new RegExp('^// ' + name + '_BEGIN\\r?\\n([\\s\\S]*?)^// ' + name + '_END$', 'm'));
-  assert.ok(block, 'Missing app code block: ' + name);
-  vm.runInContext(block[1], context, {filename: name});
+// Evaluate the full workshop sources in one scope, without building the HTML.
+for (const file of [
+  'core/decimal.js',
+  'core/quadratic.js',
+  'core/draw-item.js',
+  'core/parse-stored.js',
+  'lessons/practice-exercise.js',
+  'lessons/practice-generator.js',
+  'lessons/practice-answers.js',
+  'lessons/practice-records.js',
+]) {
+  const filename = path.join(__dirname, '..', 'src', file);
+  vm.runInContext(fs.readFileSync(filename, 'utf8'), context, {filename});
 }
 
 const { practiceExercise, assessAnswer } = context;
