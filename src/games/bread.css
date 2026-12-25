@@ -217,7 +217,7 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
 #bread-game .pack-tools #bread-feedback {font-weight:650;margin:0 0 5px}
 #bread-game .pack-goal:has(.pack-first) {flex-wrap:nowrap}
 #bread-game .pack-card .b-row.b-end:has([data-action=retry]) {margin-top:8px}
-#bread-game #bread-feedback + [data-start="3"] {display:block;margin:6px auto}
+#bread-game #bread-feedback + [data-start="3"] {display:block;margin:6px auto;color:var(--on-action)}
 @media (max-width:740px) {
   #bread-game .pack-card {padding:9px;margin-top:3px}
   #bread-game .pack-card .b-hero {margin-bottom:5px}

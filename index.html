@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-AXWj2oaucPjfUQTM821bSI4QFnFMLli07gpC54iHOro='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-T349HDsJly0+zrKJCknhiLwmt5Fn4Pr6JNSUSsnQd0U='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -1280,7 +1280,7 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
 #bread-game .pack-tools #bread-feedback {font-weight:650;margin:0 0 5px}
 #bread-game .pack-goal:has(.pack-first) {flex-wrap:nowrap}
 #bread-game .pack-card .b-row.b-end:has([data-action=retry]) {margin-top:8px}
-#bread-game #bread-feedback + [data-start="3"] {display:block;margin:6px auto}
+#bread-game #bread-feedback + [data-start="3"] {display:block;margin:6px auto;color:var(--on-action)}
 @media (max-width:740px) {
   #bread-game .pack-card {padding:9px;margin-top:3px}
   #bread-game .pack-card .b-hero {margin-bottom:5px}
@@ -1362,6 +1362,7 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
 #bread-game .sakums .mz-foot {padding:8px 14px 20px}
 #bread-game .sakums summary {padding:12px 0;min-height:44px;font-weight:700;cursor:pointer;color:var(--accent-text)}
 #bread-game .sakums .mz-foot button {padding:7px 12px}
+#bread-game .sakums .mz-foot details {margin-top:10px}
 #bread-game .sakums :is(button,summary):focus-visible {outline:3px solid var(--text);outline-offset:2px}
 #bread-game .sakums .stavs button:focus-visible {outline-color:var(--teksts)}
 #bread-game .ov-total:has(button) {flex-wrap:wrap}
@@ -28013,6 +28014,8 @@ const breadGame = (() => {
   dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
   function start(level,preview=false) {
     const open=()=>{
+      // Only replaying from the bakery replaces a solved round. History restores it as-is.
+      if(!s&&level<3&&stages[level]?.solved)stages[level]=fresh(level,stages[level]);
       lastLevel=level;
       s=stages[level]??=(level===3?resumeTray():fresh(level));
       if(level===3&&!preview)s.moods.mode=breadBakery.next(s);
@@ -28050,7 +28053,7 @@ const breadGame = (() => {
         s.same=known&&s.found.size===1;
         s.found.add(id);
         if(!s.same)win();
-        s.message=s.same?'Šis ir tas pats izkārtojums. Pagriez kādu formu un pamēģini citādi.':'Visi pieci klaipi ietilpst! '+progress(s);
+        s.message=s.same?'Šis ir tas pats izkārtojums. Noliec formas uz galda un saliec citādi.':'Visi pieci klaipi ietilpst! '+progress(s);
       }
     }
     render(s.solved?'[data-start="2"]':'[data-piece="'+s.index+'"]',s.solved||s.same);

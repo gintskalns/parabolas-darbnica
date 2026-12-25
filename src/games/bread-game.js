@@ -678,6 +678,8 @@ const breadGame = (() => {
   dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
   function start(level,preview=false) {
     const open=()=>{
+      // Only replaying from the bakery replaces a solved round. History restores it as-is.
+      if(!s&&level<3&&stages[level]?.solved)stages[level]=fresh(level,stages[level]);
       lastLevel=level;
       s=stages[level]??=(level===3?resumeTray():fresh(level));
       if(level===3&&!preview)s.moods.mode=breadBakery.next(s);
@@ -715,7 +717,7 @@ const breadGame = (() => {
         s.same=known&&s.found.size===1;
         s.found.add(id);
         if(!s.same)win();
-        s.message=s.same?'Šis ir tas pats izkārtojums. Pagriez kādu formu un pamēģini citādi.':'Visi pieci klaipi ietilpst! '+progress(s);
+        s.message=s.same?'Šis ir tas pats izkārtojums. Noliec formas uz galda un saliec citādi.':'Visi pieci klaipi ietilpst! '+progress(s);
       }
     }
     render(s.solved?'[data-start="2"]':'[data-piece="'+s.index+'"]',s.solved||s.same);
