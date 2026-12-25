@@ -37,7 +37,7 @@ async function scan(p){
   assert.deepEqual(issues,[]);
 }
 async function packing(b){
-  for(const [w,h] of [[390,664],[375,667],[412,780],[320,568]]){
+  for(const [w,h] of [[390,664],[375,667],[412,780],[320,568],[360,640]]){
     const p=await open(b,w,h,w===375?'dark':'light');
     const {start,act,cell,back,verify}=tools(p);
     await start(1);
@@ -48,22 +48,49 @@ async function packing(b){
     if(w>=375)await scan(p);
     await cell(0,4);await visible(p,'#bread-feedback');
     assert.match(await p.innerText('#bread-feedback'),/ārpus/);
-    await solve(p,false,async()=>{if(w===390)assert.equal(await p.evaluate(()=>scrollY),0)});
+    await solve(p,false,async()=>{assert.equal(await p.evaluate(()=>scrollY),0)});
     assert.match(await p.innerText('.pack-goal'),/Visi pieci klaipi ietilpst!/);
     assert.equal(await p.locator('#bread-game [data-start]').count(),1);
     for(const q of ['.pack-goal','[data-start="2"]','[data-action=bonus]'])await visible(p,q);
     if(w===390)await shot(p,'02-rezultats');
     await start(2);await verify('tiles');
     assert.ok(await p.isHidden('#bread-dialog'));
-    if(w===390){
+    if(w===390||w===375){
       await back('pack');await act('bonus');
       assert.ok(await p.isVisible('.pack-first svg'));
       await solve(p);assert.match(await p.innerText('#bread-feedback'),/tas pats izkārtojums/);
+      assert.equal(await p.innerText('#bread-feedback'),'Šis ir tas pats izkārtojums. Pagriez kādu formu un pamēģini citādi.');
+      assert.equal(await p.locator('.pack-next,.b-pack .b-good').count(),0);
+      assert.doesNotMatch(await p.innerText('#bread-game'),/Visi pieci klaipi ietilpst|Atrisināts patstāvīgi/);
+      for(const q of ['#bread-tray','#bread-feedback','[data-action=turn]','[data-action=undo]'])await visible(p,q);
+      if(w===390)await shot(p,'05-atkartots');
+      await act('undo');assert.equal(await p.locator('#bread-table button').count(),1);
       await act('retry');await solve(p,true);
       assert.match(await p.innerText('#bread-status'),/Abi izkārtojumi atrasti!/);
       assert.equal(await p.locator('.pack-next button').count(),1);
     }
     await p.close();console.log('PASS K1–K4',w,h);
+  }
+}
+async function crowdedTable(b){
+  for(const [w,h] of [[390,664],[375,667]]){
+    const p=await open(b,w,h);
+    const {start,piece,act}=tools(p);
+    await start(1);
+    for(let i=0;i<4;i++){
+      await piece(i);await act('table');
+      if(i<2)continue;
+      for(const q of ['#bread-tray','[data-action=turn]','[data-action=undo]'])await visible(p,q);
+      const pieces=await p.locator('#bread-table button').evaluateAll(all=>all.map(x=>{
+        const {y,bottom,width,height}=x.getBoundingClientRect();return {y,bottom,width,height};
+      }));
+      assert.equal(pieces.length,i+2);
+      assert.ok(pieces.every(x=>x.y===pieces[0].y&&x.width>=44&&x.height>=44&&x.bottom<=h));
+      assert.equal(await p.evaluate(()=>scrollY),0);
+    }
+    if(w===390)await shot(p,'04-piecas-formas');
+    await act('turn');assert.equal(await p.locator('#bread-table [data-orientation=upright]').count(),1);
+    await p.close();console.log('PASS U1',w,h);
   }
 }
 async function finishTiles(p){
@@ -161,7 +188,7 @@ async function archive(b){
 (async()=>{
   const b=await chromium.launch();
   try{
-    for(const test of [packing,historyPath,panels,archive]){
+    for(const test of [crowdedTable,packing,historyPath,panels,archive]){
       try{await test(b)}catch(e){console.error(test.name,e);process.exitCode=1}
     }
     assert.deepEqual(errors,[]);

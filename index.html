@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-yAK4o7haaqW7NBxYtWZbqFqqLs+vEJMycGNZf/Fg/To='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-AXWj2oaucPjfUQTM821bSI4QFnFMLli07gpC54iHOro='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -1275,7 +1275,7 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
 #bread-game .pack-shelf #bread-table .b-row {min-height:0;gap:4px;justify-content:center}
 #bread-game .pack-shelf #bread-table button {width:auto;padding:0;line-height:0}
 #bread-game .pack-shelf #bread-table svg {display:block;width:calc(3 * var(--cell));height:auto}
-#bread-game .pack-shelf #bread-table .upright svg {width:calc(2 * var(--cell))}
+#bread-game .pack-shelf #bread-table [data-orientation=upright] svg {width:calc(2 * var(--cell))}
 #bread-game .pack-tools #bread-feedback:empty {display:none}
 #bread-game .pack-tools #bread-feedback {font-weight:650;margin:0 0 5px}
 #bread-game .pack-goal:has(.pack-first) {flex-wrap:nowrap}
@@ -1303,6 +1303,27 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
   #bread-game .b-pack[data-count="5"] .pack-goal {gap:1px 5px}
   #bread-game .pack-notes {border-top:1px solid var(--border)}
   #bread-game .pack-board .b-oven {max-width:100%}
+}
+
+/* A crowded table has its own scale. The tray and the single fifth piece stay unchanged. */
+#bread-game .pack-goal[hidden],#bread-game #bread-table[hidden] {display:none}
+#bread-game .pack-shelf:has(#bread-table[hidden]) {grid-template-columns:1fr}
+#bread-game .b-pack:is([data-count="0"],[data-count="1"]) #bread-table .b-row {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));align-items:center;
+}
+#bread-game .b-pack:is([data-count="0"],[data-count="1"]) #bread-table button {
+  width:100%;min-width:44px;min-height:44px;display:grid;place-items:center;
+}
+#bread-game .b-pack:is([data-count="0"],[data-count="1"]) #bread-table button svg {
+  width:100%;height:clamp(42px,8svh,78px);max-width:112px;
+}
+@media (max-width:740px) {
+  #bread-game .b-pack:is([data-count="0"],[data-count="1"]) {--cell:min(16.666cqw - 1.67px,6.6svh)}
+}
+@media (max-width:740px) and (max-height:639px) {
+  /* Leave room for all three controls, even after turning the piece upright. */
+  #bread-game .b-pack[data-count="4"] {--cell:min(16.666cqw - 1.67px,5.65svh)}
+  #bread-game .b-pack:is([data-count="2"],[data-count="3"]) {--cell:min(9.9cqw,4.7svh)}
 }
 #bread-game .sakums{--debess:#cfe8ee;--siena:#f7edd8;--josla:#efe2c6;--teksts:#2b1505;--klusaks:#3d2a18;--jumts:#a8442c;--jumts2:#5e2416;}
 [data-theme=dark] #bread-game .sakums{--debess:#16213d;--siena:#3a2c20;--josla:#2e2219;--teksts:#fbe9c6;--klusaks:#ecd9b6;--jumts:#7a2f20;--jumts2:#4a1b10;}
@@ -27397,19 +27418,19 @@ const breadGame = (() => {
     const n=s.pieces.filter(p=>p.x>=0).length, selected=s.pieces[s.index];
     const complete=n===5, again=s.found.size===1&&!complete;
     const table=s.pieces.map((p,i)=>p.x<0?button(`<svg viewBox="0 0 ${p.v?'200 300':'300 200'}" aria-hidden="true">${loaf({...p,x:0},i,i===s.index,s.options.numbers)}</svg>`,
-      `data-piece="${i}" class="${p.v?'upright':'flat'}" aria-label="Forma ${i+1} uz galda, ${p.v?'vertikāli':'horizontāli'}"`,i===s.index):'').join('');
-    const prompt=complete?'<strong>Visi pieci klaipi ietilpst!</strong> 30 rūtiņas ÷ 6 = 5 formas':
+      `data-piece="${i}" data-orientation="${p.v?'upright':'flat'}" aria-label="Forma ${i+1} uz galda, ${p.v?'vertikāli':'horizontāli'}"`,i===s.index):'').join('');
+    const prompt=s.same?'':complete?'<strong>Visi pieci klaipi ietilpst!</strong> 30 rūtiņas ÷ 6 = 5 formas':
       again?'Saliec piecus klaipus citādi nekā pirmajā reizē.':'Saliec visas piecas formas uz plāts.';
     const next=button('Tālāk · Vienmērība','data-start="2"');
     return `<div class="b-pack" data-count="${n}">
-      <div class="pack-goal">${prompt}${again?'<div class="pack-first" aria-label="Pirmais izkārtojums">'+tray(s,s.first,false)+'</div>':''}</div>
+      <div class="pack-goal"${s.same?' hidden':''}>${prompt}${again?'<div class="pack-first" aria-label="Pirmais izkārtojums">'+tray(s,s.first,false)+'</div>':''}</div>
       <div class="pack-board">${tray(s)}</div>
       <div class="pack-tools">
-        <p id="bread-feedback" role="status" class="${s.invalid?'b-error':'b-good'}">${s.invalid||s.same?s.message:''}</p>
+        <p id="bread-feedback" role="status" class="${s.invalid?'b-error':''}">${s.invalid||s.same?s.message:''}</p>
         ${complete&&!s.same?`<div class="pack-next">${next}${s.found.size<2?action('bonus','Atrodi otru izkārtojumu')+'<small>2. līmenī redzēsi abus</small>':''}</div>`:
-        `<div class="pack-shelf"><div id="bread-table"><strong>Uz galda</strong><div class="b-row">${table||'Visas formas ir uz plāts.'}</div></div>
+        `<div class="pack-shelf"><div id="bread-table"${s.same?' hidden':''}><strong>Uz galda</strong><div class="b-row">${table||'Visas formas ir uz plāts.'}</div></div>
         <div class="pack-buttons">${action('turn','↻ Pagriezt')}${action('undo','↶ Atsaukt',s.undo.length?'':'disabled')}${action('table','Uz galda',selected.x<0?'disabled':'')}</div></div>
-        ${s.same||s.revealed?next:''}`}
+        ${s.revealed?next:''}`}
       </div>
       <div class="pack-notes">
         <p><strong>Uz plāts ${n} no 5</strong> · Brīvas rūtiņas · ${30-n*6}</p>
@@ -27661,7 +27682,7 @@ const breadGame = (() => {
     const round=(s.round+1)+'. kārta';
     const trio=s.moods?.mode===3;
     const linked=s.moods?.mode===1&&s.moods.rudisFive;
-    const statusLine=trio?'Trīs mēģinājumi. Vai izcepsi 100 punktu vērtus rausīšus?':experiment?(s.moods.mode===1?'Pieci izaicinājumi vienā ceptuvē':s.moods.thermometer?'Rausīšu termometrs':'Florences detektīvu sezona'):
+    const statusLine=s.same?'Atrasts 1 no 2 izkārtojumiem':trio?'Trīs mēģinājumi. Vai izcepsi 100 punktu vērtus rausīšus?':experiment?(s.moods.mode===1?'Pieci izaicinājumi vienā ceptuvē':s.moods.thermometer?'Rausīšu termometrs':'Florences detektīvu sezona'):
       s.level===3?status(s)+' · Uzvaras '+s.wins:
       progress(s)+' · '+round+(s.guided?(s.attempts?' · Gala izvēles mēģinājumi '+s.attempts:''):s.level>1?' · mēģinājumi '+s.attempts:'');
     return `<nav class="b-row b-between">${navigation()}</nav>
@@ -28028,11 +28049,11 @@ const breadGame = (() => {
         s.first??=s.pieces.map(p=>({...p}));
         s.same=known&&s.found.size===1;
         s.found.add(id);
-        win();
-        s.message=s.same?'Šis ir tas pats izkārtojums. Kuras formas var mainīt vietām?':'Visi pieci klaipi ietilpst! '+progress(s);
+        if(!s.same)win();
+        s.message=s.same?'Šis ir tas pats izkārtojums. Pagriez kādu formu un pamēģini citādi.':'Visi pieci klaipi ietilpst! '+progress(s);
       }
     }
-    render(s.solved&&!s.same?'[data-start="2"]':'[data-piece="'+s.index+'"]',s.solved);
+    render(s.solved?'[data-start="2"]':'[data-piece="'+s.index+'"]',s.solved||s.same);
   }
   function check() {
     const grade=breadMath.grade(s.level,s.result,s.answer,s.active);

@@ -212,7 +212,7 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
 #bread-game .pack-shelf #bread-table .b-row {min-height:0;gap:4px;justify-content:center}
 #bread-game .pack-shelf #bread-table button {width:auto;padding:0;line-height:0}
 #bread-game .pack-shelf #bread-table svg {display:block;width:calc(3 * var(--cell));height:auto}
-#bread-game .pack-shelf #bread-table .upright svg {width:calc(2 * var(--cell))}
+#bread-game .pack-shelf #bread-table [data-orientation=upright] svg {width:calc(2 * var(--cell))}
 #bread-game .pack-tools #bread-feedback:empty {display:none}
 #bread-game .pack-tools #bread-feedback {font-weight:650;margin:0 0 5px}
 #bread-game .pack-goal:has(.pack-first) {flex-wrap:nowrap}
@@ -240,4 +240,25 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
   #bread-game .b-pack[data-count="5"] .pack-goal {gap:1px 5px}
   #bread-game .pack-notes {border-top:1px solid var(--border)}
   #bread-game .pack-board .b-oven {max-width:100%}
+}
+
+/* A crowded table has its own scale. The tray and the single fifth piece stay unchanged. */
+#bread-game .pack-goal[hidden],#bread-game #bread-table[hidden] {display:none}
+#bread-game .pack-shelf:has(#bread-table[hidden]) {grid-template-columns:1fr}
+#bread-game .b-pack:is([data-count="0"],[data-count="1"]) #bread-table .b-row {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));align-items:center;
+}
+#bread-game .b-pack:is([data-count="0"],[data-count="1"]) #bread-table button {
+  width:100%;min-width:44px;min-height:44px;display:grid;place-items:center;
+}
+#bread-game .b-pack:is([data-count="0"],[data-count="1"]) #bread-table button svg {
+  width:100%;height:clamp(42px,8svh,78px);max-width:112px;
+}
+@media (max-width:740px) {
+  #bread-game .b-pack:is([data-count="0"],[data-count="1"]) {--cell:min(16.666cqw - 1.67px,6.6svh)}
+}
+@media (max-width:740px) and (max-height:639px) {
+  /* Leave room for all three controls, even after turning the piece upright. */
+  #bread-game .b-pack[data-count="4"] {--cell:min(16.666cqw - 1.67px,5.65svh)}
+  #bread-game .b-pack:is([data-count="2"],[data-count="3"]) {--cell:min(9.9cqw,4.7svh)}
 }

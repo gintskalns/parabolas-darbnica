@@ -83,19 +83,19 @@ const breadGame = (() => {
     const n=s.pieces.filter(p=>p.x>=0).length, selected=s.pieces[s.index];
     const complete=n===5, again=s.found.size===1&&!complete;
     const table=s.pieces.map((p,i)=>p.x<0?button(`<svg viewBox="0 0 ${p.v?'200 300':'300 200'}" aria-hidden="true">${loaf({...p,x:0},i,i===s.index,s.options.numbers)}</svg>`,
-      `data-piece="${i}" class="${p.v?'upright':'flat'}" aria-label="Forma ${i+1} uz galda, ${p.v?'vertikāli':'horizontāli'}"`,i===s.index):'').join('');
-    const prompt=complete?'<strong>Visi pieci klaipi ietilpst!</strong> 30 rūtiņas ÷ 6 = 5 formas':
+      `data-piece="${i}" data-orientation="${p.v?'upright':'flat'}" aria-label="Forma ${i+1} uz galda, ${p.v?'vertikāli':'horizontāli'}"`,i===s.index):'').join('');
+    const prompt=s.same?'':complete?'<strong>Visi pieci klaipi ietilpst!</strong> 30 rūtiņas ÷ 6 = 5 formas':
       again?'Saliec piecus klaipus citādi nekā pirmajā reizē.':'Saliec visas piecas formas uz plāts.';
     const next=button('Tālāk · Vienmērība','data-start="2"');
     return `<div class="b-pack" data-count="${n}">
-      <div class="pack-goal">${prompt}${again?'<div class="pack-first" aria-label="Pirmais izkārtojums">'+tray(s,s.first,false)+'</div>':''}</div>
+      <div class="pack-goal"${s.same?' hidden':''}>${prompt}${again?'<div class="pack-first" aria-label="Pirmais izkārtojums">'+tray(s,s.first,false)+'</div>':''}</div>
       <div class="pack-board">${tray(s)}</div>
       <div class="pack-tools">
-        <p id="bread-feedback" role="status" class="${s.invalid?'b-error':'b-good'}">${s.invalid||s.same?s.message:''}</p>
+        <p id="bread-feedback" role="status" class="${s.invalid?'b-error':''}">${s.invalid||s.same?s.message:''}</p>
         ${complete&&!s.same?`<div class="pack-next">${next}${s.found.size<2?action('bonus','Atrodi otru izkārtojumu')+'<small>2. līmenī redzēsi abus</small>':''}</div>`:
-        `<div class="pack-shelf"><div id="bread-table"><strong>Uz galda</strong><div class="b-row">${table||'Visas formas ir uz plāts.'}</div></div>
+        `<div class="pack-shelf"><div id="bread-table"${s.same?' hidden':''}><strong>Uz galda</strong><div class="b-row">${table||'Visas formas ir uz plāts.'}</div></div>
         <div class="pack-buttons">${action('turn','↻ Pagriezt')}${action('undo','↶ Atsaukt',s.undo.length?'':'disabled')}${action('table','Uz galda',selected.x<0?'disabled':'')}</div></div>
-        ${s.same||s.revealed?next:''}`}
+        ${s.revealed?next:''}`}
       </div>
       <div class="pack-notes">
         <p><strong>Uz plāts ${n} no 5</strong> · Brīvas rūtiņas · ${30-n*6}</p>
@@ -347,7 +347,7 @@ const breadGame = (() => {
     const round=(s.round+1)+'. kārta';
     const trio=s.moods?.mode===3;
     const linked=s.moods?.mode===1&&s.moods.rudisFive;
-    const statusLine=trio?'Trīs mēģinājumi. Vai izcepsi 100 punktu vērtus rausīšus?':experiment?(s.moods.mode===1?'Pieci izaicinājumi vienā ceptuvē':s.moods.thermometer?'Rausīšu termometrs':'Florences detektīvu sezona'):
+    const statusLine=s.same?'Atrasts 1 no 2 izkārtojumiem':trio?'Trīs mēģinājumi. Vai izcepsi 100 punktu vērtus rausīšus?':experiment?(s.moods.mode===1?'Pieci izaicinājumi vienā ceptuvē':s.moods.thermometer?'Rausīšu termometrs':'Florences detektīvu sezona'):
       s.level===3?status(s)+' · Uzvaras '+s.wins:
       progress(s)+' · '+round+(s.guided?(s.attempts?' · Gala izvēles mēģinājumi '+s.attempts:''):s.level>1?' · mēģinājumi '+s.attempts:'');
     return `<nav class="b-row b-between">${navigation()}</nav>
@@ -714,11 +714,11 @@ const breadGame = (() => {
         s.first??=s.pieces.map(p=>({...p}));
         s.same=known&&s.found.size===1;
         s.found.add(id);
-        win();
-        s.message=s.same?'Šis ir tas pats izkārtojums. Kuras formas var mainīt vietām?':'Visi pieci klaipi ietilpst! '+progress(s);
+        if(!s.same)win();
+        s.message=s.same?'Šis ir tas pats izkārtojums. Pagriez kādu formu un pamēģini citādi.':'Visi pieci klaipi ietilpst! '+progress(s);
       }
     }
-    render(s.solved&&!s.same?'[data-start="2"]':'[data-piece="'+s.index+'"]',s.solved);
+    render(s.solved?'[data-start="2"]':'[data-piece="'+s.index+'"]',s.solved||s.same);
   }
   function check() {
     const grade=breadMath.grade(s.level,s.result,s.answer,s.active);
