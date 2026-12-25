@@ -86,7 +86,7 @@ const base=tile(resolve(process.argv[2])), build=tile(resolve(__dirname,'../inde
         await p.click('[data-detail=hint] > summary');
       }
       await p.click('#exercise-theme');
-      if(url===build)await p.click('[data-action=back]');
+      if(url===build){await p.click('[data-action=games]');await p.click('[data-action=back]');await p.waitForSelector('#open-games');}
       const after=await observe(p);
       assert.equal(after.draft,'0,');
       assert.deepEqual(after,before);

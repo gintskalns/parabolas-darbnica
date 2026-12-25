@@ -1091,5 +1091,5 @@ const breadSeason=(()=>{
   setup();draw();
   return ()=>{clearTimeout(timer);};
   }
-  return {firstCase,path,discriminates,practice,archiveIds,nextCase,medal,fresh,mount,plans,save,reopen,award,book,merit,helpCard,cardMark,note,guessRudis,placeBit,make,cases,voice,possible,matches,startBaskets,signature};
+  return {ticket,firstCase,path,discriminates,practice,archiveIds,nextCase,medal,fresh,mount,plans,save,reopen,award,book,merit,helpCard,cardMark,note,guessRudis,placeBit,make,cases,voice,possible,matches,startBaskets,signature};
 })();

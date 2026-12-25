@@ -186,3 +186,58 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
   main:not(.bread-mode) #exercise-bar #exercise-menu {min-width:44px;justify-content:center}
   main:not(.bread-mode) #exercise-bar #exercise-menu[aria-expanded=true] span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
+
+/* Match the table's SVG units to the tray's six columns inside the rim. */
+#bread-game .pack-card {container-type:inline-size}
+#bread-game .b-pack {
+  --cell:min(8.333cqw - 1.67px, 77px);
+  display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;align-items:start;
+  grid-template-areas:"goal goal" "board tools" "board notes";
+}
+#bread-game .b-pack > * {min-width:0}
+#bread-game .pack-board {grid-area:board}
+#bread-game .pack-tools {grid-area:tools}
+#bread-game .pack-notes {grid-area:notes}
+#bread-game .pack-goal {grid-area:goal;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:650}
+#bread-game .pack-first {width:66px;flex:none}
+#bread-game .pack-first .b-oven,#bread-game .pack-first .b-tray {margin:0}
+#bread-game .pack-first .b-tray {border-width:2px;border-radius:4px}
+#bread-game .b-pack .b-oven > div {display:none}
+#bread-game .pack-board .b-oven {width:calc(6 * var(--cell) + 10px);max-width:100%;margin:0 auto}
+#bread-game .pack-board .b-tray {display:block;margin:0}
+#bread-game .pack-shelf {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
+#bread-game .pack-buttons,#bread-game .pack-next {display:grid;gap:4px;text-align:center}
+#bread-game .pack-buttons button {padding:5px 8px}
+#bread-game .pack-shelf #bread-table {text-align:center;padding:3px;min-width:0}
+#bread-game .pack-shelf #bread-table .b-row {min-height:0;gap:4px;justify-content:center}
+#bread-game .pack-shelf #bread-table button {width:auto;padding:0;line-height:0}
+#bread-game .pack-shelf #bread-table svg {display:block;width:calc(3 * var(--cell));height:auto}
+#bread-game .pack-shelf #bread-table .upright svg {width:calc(2 * var(--cell))}
+#bread-game .pack-tools #bread-feedback:empty {display:none}
+#bread-game .pack-tools #bread-feedback {font-weight:650;margin:0 0 5px}
+#bread-game .pack-goal:has(.pack-first) {flex-wrap:nowrap}
+#bread-game .pack-card .b-row.b-end:has([data-action=retry]) {margin-top:8px}
+#bread-game #bread-feedback + [data-start="3"] {display:block;margin:6px auto}
+@media (max-width:740px) {
+  #bread-game .pack-card {padding:9px;margin-top:3px}
+  #bread-game .pack-card .b-hero {margin-bottom:5px}
+  #bread-game .pack-card h1 {font-size:1.32rem;margin:1px 0}
+  #bread-game .pack-card .exercise-kicker {font-size:.71rem}
+  #bread-game .pack-card #bread-status {display:block;font-size:.81rem}
+  #bread-game .pack-card .b-art {max-width:82px;min-width:55px}
+  #bread-game .b-pack {
+    --cell:min(16.666cqw - 1.67px,7.1svh,78px);
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"goal" "board" "tools" "notes";gap:8px;font-size:.94rem;
+  }
+  #bread-game .b-pack:is([data-count="2"],[data-count="3"]) {--cell:min(9.9cqw,5.6svh)}
+  #bread-game .b-pack:not([data-count="4"]) .pack-shelf {grid-template-columns:1fr}
+  #bread-game .b-pack:not([data-count="4"]) .pack-buttons {grid-template-columns:repeat(3,1fr)}
+  #bread-game .b-pack:not([data-count="4"]) .pack-buttons button {padding:2px;font-size:.875rem}
+  #bread-game .pack-tools {width:100%;max-width:510px;margin:auto}
+  #bread-game .pack-next {grid-template-columns:1fr}
+  #bread-game .b-pack[data-count="5"] {--cell:min(16.666cqw - 1.67px,6.8svh,78px)}
+  #bread-game .b-pack[data-count="5"] .pack-goal {gap:1px 5px}
+  #bread-game .pack-notes {border-top:1px solid var(--border)}
+  #bread-game .pack-board .b-oven {max-width:100%}
+}

@@ -70,7 +70,7 @@ const breadTrio=(()=>{
     const one=q=>root.querySelector(q),all=q=>[...root.querySelectorAll(q)];
     const reduced=()=>!state.options.animate||document.documentElement.dataset.motion!=='on'||matchMedia('(prefers-reduced-motion: reduce)').matches;
     const cmd=(key,label,primary=false)=>'<button type="button" data-bt="'+key+'"'+(primary?' class="bf-primary"':'')+'>'+label+'</button>';
-    let order,round,p,r,history=null,frame,clock,lastFrame=-1,phase='',pane,markers,clean=false,dir=1,cacheOK=true;
+    let order,round,p,r,history=state.moods.trioHistory??null,frame,clock,lastFrame=-1,phase='',pane,markers,clean=false,dir=1,cacheOK=true;
     let closeLab=null,chosen=null;
     const baking=()=>['running','paused'].includes(round.phase);
     const reporting=()=>history!==null||round.phase==='result';
@@ -441,12 +441,14 @@ const breadTrio=(()=>{
       else if(k==='confirm'){game.rounds[game.order]=empty(order);history=null;view('select');}
     };
     document.addEventListener('visibilitychange',visibility);
+    state.moods.openLab=openLab;
     view();
     if(['?skats=lab','?skats=formulas'].includes(location.search)&&!state.moods.labSeen){
       state.moods.labSeen=true;
       openLab(location.search==='?skats=formulas');
     }
     return ()=>{
+      state.moods.trioHistory=history;
       closeLab?.();
       cancelAnimationFrame(frame);
       if(round.phase==='running')round.phase='paused';
