@@ -84,7 +84,11 @@ async function play(b,w,h,theme,mode){
  assert.ok(await p.isVisible('button.main[data-action=toFive]'));
  if(w===1200&&theme==='light')await shot('last');
  await hit('[data-action=pauseCases]');assert.match(await p.innerText('#bread-game'),/Vieta saglabāsies/);
- await hit('[data-start="3"]');await watch('won');
+ // Continue past a completed investigation. The original result must still be there.
+ assert.match(await p.innerText('.stavs:first-of-type'),/1 no 4 daļām/);
+ await hit('[data-start="3"]');
+ assert.equal(await p.getAttribute('[data-mood="1"]','aria-pressed'),'true');
+ await hit('[data-mood="0"]');await watch('won');
  await hit('[data-action=toFive]');assert.equal(await p.getAttribute('[data-mood="1"]','aria-pressed'),'true');
  await hit('[data-mood="0"]');await c('next');await scan('archive');assert.equal(await p.locator('[data-case=file]').count(),5);
  if(w===1200&&theme==='light')await p.locator('#rausu-lieta').screenshot({path:'short/04-arhivs.png'});
