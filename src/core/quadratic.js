@@ -25,6 +25,14 @@ function decimalRoots(analysis){
 function exactPolynomialValue([a,b,c],x){
  return decimalAdd(decimalAdd(decimalMultiply(a,decimalMultiply(x,x)),decimalMultiply(b,x)),c);
 }
+function decimalPointValue(texts,xText){
+ const {coefficients}=decimalAnalysis(texts),x=parseDecimal(xText);
+ if(x.n!==0n&&Number(xText)===0)throw new RangeError(DECIMAL_LIMIT);
+ return exactPolynomialValue(coefficients,x);
+}
+function decimalPoint(texts,xText){
+ return decimalFinite(decimalPointValue(texts,xText));
+}
 // @section rational-roots
 // Newton iteration with integer division. A decimal has a rational square root
 // exactly when its significand is a square after making the exponent even.

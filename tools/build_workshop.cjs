@@ -48,6 +48,10 @@ for (const [file, marker, section] of [
   ['games/bread-season.js', '// @include games/bread-season.js'],
   ['games/bread-rudis.js', '// @include games/bread-rudis.js'],
   ['games/bread-game.js', '// @include games/bread-game.js'],
+  // Expand the practice sources before the child includes they contain.
+  ['lessons/practice-exercise.js', '// @include lessons/practice-exercise.js'],
+  ['lessons/practice-generator.js', '// @include lessons/practice-generator.js'],
+  ['lessons/practice-records.js', '// @include lessons/practice-records.js'],
   ['core/decimal.js', '// @include core/decimal.js'],
   ['core/draw-item.js', '// @include core/draw-item.js'],
   ['core/parse-stored.js', '// @include core/parse-stored.js'],
