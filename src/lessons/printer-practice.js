@@ -150,7 +150,3 @@ function showPrinterLimit(choice,checked,[a]=storyPools.printer[0]) {
     : 'Padomā, vai pirmajam printerim vēl jāizdrukā viss pasūtījums, ja daļu drukā otrs.');
   return {status};
 }
-const printerSeries = bindRationalPractice({
-  key:'printer', title:'Cik stundās darbu paveiks otrais printeris?', inputId:'printer-hours',
-  describe:describePrinter, assess:assessPrinterTime, draw:drawPrinterPractice, showLimit:showPrinterLimit
-});

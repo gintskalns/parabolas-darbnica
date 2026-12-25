@@ -150,7 +150,3 @@ function showTripLimit(answer,checked,row) {
   feedback.append(' ',price(min-1)+' vēl neder, bet '+price(min)+' jau der.');
   return result;
 }
-const tripSeries = bindRationalPractice({
-  key:'trip', title:'Cik skolēniem jābrauc ekskursijā?', inputId:'trip-size',
-  describe:describeTrip, assess:assessTripSize, draw:drawTripPractice, showLimit:showTripLimit
-});

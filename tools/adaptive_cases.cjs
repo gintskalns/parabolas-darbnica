@@ -1,29 +1,35 @@
-// Run the actual standalone script sections. No network, DOM or saved student work.
+// Run the workshop sources with isolated in-memory test data.
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
+const sourceFiles = [
+  'core/decimal.js',
+  'core/draw-item.js',
+  'core/parse-stored.js',
+  'lessons/practice-answers.js',
+  'lessons/lesson-stream.js',
+  'lessons/adaptive-practice.js',
+  'lessons/rational-practice.js',
+  'lessons/printer-practice.js',
+  'lessons/trip-practice.js',
+  'lessons/hill-height.js',
+  'lessons/running.js',
+];
+
 function models() {
-  const html = fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8');
   const storage = new Map();
   const context = vm.createContext({learningPrefix:'test.',learningStore:{
     getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)
   }});
-  function section(start,end) {
-    const i=html.indexOf(start), j=html.indexOf(end,i+1);
-    assert.ok(i>=0 && j>i,start);
-    vm.runInContext(html.slice(i,j),context);
+  // The workshop template owns browser initialization. These files supply the shared declarations.
+  for (const file of sourceFiles) {
+    const filename = path.resolve(__dirname, '../src', file);
+    vm.runInContext(fs.readFileSync(filename, 'utf8'), context, {filename});
   }
-  for(const name of ['EXACT_DECIMAL','PRACTICE_EXERCISE','PRACTICE_GENERATOR','PRACTICE_ANSWERS'])
-    section('// '+name+'_BEGIN','// '+name+'_END');
-  section('function parseStored(','function validEquation(');
-  section('const lessonStreams =','function lessonHelp(');
-  section('function adaptiveOutcome(','function bindAdaptivePractice(');
-  section('const storyPools =','function newStoryControls(');
-  section('function printerTime(','function drawPrinterPractice(');
-  section('function tripGroups(','function drawTripPractice(');
-  section('function hillResults(','function bindPaceGraph(');
+  // A missing parser would otherwise look like a storage failure inside lessonStream.
+  assert.equal(vm.runInContext('typeof parseStored', context), 'function', 'Source must provide parseStored');
   const api=vm.runInContext('({storyPools,lessonStreams,lessonStream,adaptiveOutcome,adaptiveRank,'+
     'observeAdaptiveStep,newAdaptiveSession,validAdaptiveSession,nextAdaptiveRow,'+
     'assessPrinterTime,assessTripLimit,assessRun,hillResults})',context);
