@@ -126,7 +126,8 @@ const breadLessons = (() => {
     return (best==='equal'?'Vienādi.':'Vienmērīgāk · '+plan(s,best)+'.')+
       (s.level===3?' Jāņa izvēle · '+plan(s,choice)+(best==='equal'?', jo B nav jāpagriež.':'.'):'');
   }
-  function help(s) {
+  function help(s,needsNewRound=false) {
+    const note=needsNewRound?'<p role="status">Risinājums apskatīts. Lai iedegtos gaisma, atrisini jaunu kārtu pats.</p>':'';
     const initial=s.level===1 && breadMath.signature(s.pieces)===breadMath.signature(breadMath.board().pieces);
     const hint=['',initial?'Brīvas sešas rūtiņas vienā rindā. Cik rindu vajag formas īsākajai malai?':'Kā blakus novietot formas, lai pilnībā aizņemtu visas sešas kolonnas?',
       'Cik iegūsi, saskaitot vienas formas sešus mērījumus?', s.series==='B'?'B plāts visu laiku stāv uz vietas. Cik iegūsi, saskaitot sešus mērījumus un dalot ar 6?':'Izseko vienai formai. Kur tā atradās pirmās 10 minūtes? Kur tā cepās nākamās 10 minūtes?'][s.level];
@@ -134,7 +135,7 @@ const breadLessons = (() => {
       ${panel(s,'hint','Špikeris',`${s.level===3?'<p class="turn-rule-help"><strong>Kā atklāt pārējās temperatūras?</strong> Aprēķini bez kļūdām un mājieniem 5 formas vienā krāsnī vai 3 pēc kārtas. Virkne turpinās nākamajā krāsnī. Ja virknē jau ir 3, pietiek ar vienu jaunu formu. A formai vajag 3 aprēķinus, B formai vienu.</p>':''}<p>${hint}</p>${panel(s,'symbols','Ko nozīmē formulā izmantotie apzīmējumi?',math(s))}
         ${panel(s,'formula','Kā rodas formula?',formula(s))}${panel(s,'example','Cits piemērs',other(s))}`)}
       ${panel(s,'math','Kā tas saistīts ar matemātiku?',`<p>${['','Laukums rāda, cik vietas ir kopā. Malu garumi nosaka, vai izvēlētā forma tajā ietilpst.','Matrica ir skaitļu tabula rindās un kolonnās. Salīdzini vienas un tās pašas kartes grupu vidējos.','Divu vienāda ilguma posmu vidējai temperatūrai abiem posmiem ir vienāds svars.'][s.level]}</p>`)}
-      ${shown(s)?panel(s,'solution','Risinājums soli pa solim',solution(s)+button('Atgriezties spēlē','data-action="return"')):''}
+      ${shown(s)?panel(s,'solution','Risinājums soli pa solim',note+solution(s)+button('Atgriezties spēlē','data-action="return"')):''}
       ${!s.revealed && (!s.solved || s.level===1 && s.found.size<2)?button('Parādīt risinājumu','data-action="reveal"'):''}
       </div>`;
   }

@@ -37,7 +37,7 @@ async function scan(p){
   assert.deepEqual(issues,[]);
 }
 async function packing(b){
-  for(const [w,h] of [[390,664],[375,667],[412,780],[320,568]]){
+  for(const [w,h] of [[390,664],[375,667],[412,780],[320,568],[360,640]]){
     const p=await open(b,w,h,w===375?'dark':'light');
     const {start,act,cell,back,verify}=tools(p);
     await start(1);
@@ -48,22 +48,49 @@ async function packing(b){
     if(w>=375)await scan(p);
     await cell(0,4);await visible(p,'#bread-feedback');
     assert.match(await p.innerText('#bread-feedback'),/ārpus/);
-    await solve(p,false,async()=>{if(w===390)assert.equal(await p.evaluate(()=>scrollY),0)});
+    await solve(p,false,async()=>{assert.equal(await p.evaluate(()=>scrollY),0)});
     assert.match(await p.innerText('.pack-goal'),/Visi pieci klaipi ietilpst!/);
     assert.equal(await p.locator('#bread-game [data-start]').count(),1);
     for(const q of ['.pack-goal','[data-start="2"]','[data-action=bonus]'])await visible(p,q);
     if(w===390)await shot(p,'02-rezultats');
     await start(2);await verify('tiles');
     assert.ok(await p.isHidden('#bread-dialog'));
-    if(w===390){
+    if(w===390||w===375){
       await back('pack');await act('bonus');
       assert.ok(await p.isVisible('.pack-first svg'));
       await solve(p);assert.match(await p.innerText('#bread-feedback'),/tas pats izkārtojums/);
+      assert.equal(await p.innerText('#bread-feedback'),'Šis ir tas pats izkārtojums. Noliec formas uz galda un saliec citādi.');
+      assert.equal(await p.locator('.pack-next,.b-pack .b-good').count(),0);
+      assert.doesNotMatch(await p.innerText('#bread-game'),/Visi pieci klaipi ietilpst|Atrisināts patstāvīgi/);
+      for(const q of ['#bread-tray','#bread-feedback','[data-action=turn]','[data-action=undo]'])await visible(p,q);
+      if(w===390)await shot(p,'05-atkartots');
+      await act('undo');assert.equal(await p.locator('#bread-table button').count(),1);
       await act('retry');await solve(p,true);
       assert.match(await p.innerText('#bread-status'),/Abi izkārtojumi atrasti!/);
       assert.equal(await p.locator('.pack-next button').count(),1);
     }
     await p.close();console.log('PASS K1–K4',w,h);
+  }
+}
+async function crowdedTable(b){
+  for(const [w,h] of [[390,664],[375,667]]){
+    const p=await open(b,w,h);
+    const {start,piece,act}=tools(p);
+    await start(1);
+    for(let i=0;i<4;i++){
+      await piece(i);await act('table');
+      if(i<2)continue;
+      for(const q of ['#bread-tray','[data-action=turn]','[data-action=undo]'])await visible(p,q);
+      const pieces=await p.locator('#bread-table button').evaluateAll(all=>all.map(x=>{
+        const {y,bottom,width,height}=x.getBoundingClientRect();return {y,bottom,width,height};
+      }));
+      assert.equal(pieces.length,i+2);
+      assert.ok(pieces.every(x=>x.y===pieces[0].y&&x.width>=44&&x.height>=44&&x.bottom<=h));
+      assert.equal(await p.evaluate(()=>scrollY),0);
+    }
+    if(w===390)await shot(p,'04-piecas-formas');
+    await act('turn');assert.equal(await p.locator('#bread-table [data-orientation=upright]').count(),1);
+    await p.close();console.log('PASS U1',w,h);
   }
 }
 async function finishTiles(p){
@@ -74,6 +101,52 @@ async function finishTiles(p){
   await p.tap('[data-cmd=B]');
   await visible(p,'[data-start="3"]');
   assert.equal(await p.locator('#bread-feedback + [data-start="3"]').count(),1);
+}
+// Compare the actual rendered colors in each theme, including the lab's button rules.
+function luminance(color){
+  const rgb=color.match(/\d+/g).slice(0,3).map(n=>n/255);
+  const linear=rgb.map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+  return linear[0]*0.2126+linear[1]*0.7152+linear[2]*0.0722;
+}
+async function replay(b){
+  for(const theme of ['light','dark']){
+    const p=await open(b,390,664,theme);
+    const {start,act,verify,tap,piece,cell}=tools(p);
+    const home=async()=>{await act('games');await verify('home')};
+    const again=async n=>{
+      const btn=p.locator('.gatavs [data-start="'+n+'"]');
+      assert.equal(await btn.innerText(),'Spēlēt vēlreiz');
+      await start(n);
+      assert.match(await p.innerText('#bread-status'),n===1?/Atrasts 1 no 2 izkārtojumiem.*2\. kārta/:/Uzvaras 1.*2\. kārta/);
+    };
+    await p.waitForSelector('.maja');
+    const gap=await p.evaluate(()=>document.querySelector('.mz-foot details').getBoundingClientRect().top-
+      document.querySelector('[data-action=restartGame]').getBoundingClientRect().bottom);
+    assert.ok(gap>=8);
+    await start(1);await solve(p);
+    const primary=await p.locator('[data-start="2"]').evaluate(btn=>getComputedStyle(btn).color);
+    await home();await again(1);
+    await piece(3);await cell(0,3);
+    await home();await again(1);
+    assert.equal(await p.locator('#bread-table button').count(),1);
+    await home();await start(2);await finishTiles(p);
+    const colors=await p.locator('[data-start="3"]').evaluate(btn=>{
+      const style=getComputedStyle(btn);
+      return [style.color,style.backgroundColor];
+    });
+    assert.equal(colors[0],primary);
+    const [lo,hi]=colors.map(luminance).sort((a,b)=>a-b);
+    const contrast=(hi+0.05)/(lo+0.05);
+    assert.ok(contrast>=4.5,theme+' contrast '+contrast);
+    await home();await again(2);
+    await tap('#klaips-lab [data-num="0"]');
+    const saved=await p.locator('.landing .filled').allTextContents();
+    assert.equal(saved.length,1);
+    await home();await again(2);
+    assert.deepEqual(await p.locator('.landing .filled').allTextContents(),saved);
+    console.log('PASS replay 390x664',theme,'gap',gap,'contrast',contrast.toFixed(2),colors);
+    await p.close();
+  }
 }
 async function historyPath(b){
   const p=await open(b,390,664,'light','#prasme=rational.tile');
@@ -149,7 +222,9 @@ async function archive(b){
   // Limit the fixture to this fresh browser profile, without replaying the season.
   await p.evaluate(()=>sessionStorage.setItem('bread.detective.session.v1',
     JSON.stringify({version:2,finished:15,num:4,stage:'archive'})));
-  await start(3);await verify('archive');
+  // A finished investigation now continues in the first unfinished tab.
+  await start(3);await verify('five');
+  await p.tap('[data-mood="0"]');await verify('archive');
   await p.locator('[data-case=file]').first().click();await verify('cases');
   const label=await p.innerText('.cap .tag');
   await back('archive');assert.ok(await p.isVisible('.file-list'));
@@ -159,7 +234,7 @@ async function archive(b){
 (async()=>{
   const b=await chromium.launch();
   try{
-    for(const test of [packing,historyPath,panels,archive]){
+    for(const test of [replay,crowdedTable,packing,historyPath,panels,archive]){
       try{await test(b)}catch(e){console.error(test.name,e);process.exitCode=1}
     }
     assert.deepEqual(errors,[]);

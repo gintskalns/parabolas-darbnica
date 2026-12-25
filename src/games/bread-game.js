@@ -41,22 +41,32 @@ const breadGame = (() => {
     return button(label,`data-action="${name}" ${attr}`);
   }
   function catalogue() {
-    return `<nav class="b-row">${action('back','← Atpakaļ uz darbnīcu')}</nav>
-      <h1 id="bread-title" tabindex="-1">Spēles</h1>
-      <section class="card b-card">
-        <div class="b-hero"><div><div class="exercise-kicker">Sakārto plāti</div><h2>Piektais klaips</h2></div>${art()}</div>
+    // Migrate only real, validated level-3 drafts. Never infer the first two levels.
+    let third=stages[3];
+    if(!third&&hasProgress()){
+      const candidate=resumeTray();
+      const m=candidate.moods;
+      const parts=breadBakery.update(candidate);
+      if(candidate.restored||m.mystery.lastPart>=0||m.mystery.resumed||m.five.resumed||
+          m.trio.resumed||parts.slice(2).some(Boolean)){
+        third=stages[3]=candidate;
+        if(m.mystery.lastPart<0)m.mode=candidate.restored?2:m.five.resumed?1:m.trio.resumed?3:0;
+      }
+    }
+    const started=[false,!!stages[1],!!stages[2],!!third];
+    return `<div class="sakums">
+      ${breadBakery.house(levels,started)}
+      <div class="mz-foot">
+        <p>Pabeigtās daļas glabājas šajā pārlūka cilnē. Ja tālāk spēlēs cits, sāc no jauna.</p>
+        ${action('restartGame','Sākt spēli no jauna')}
+        <details><summary>Par spēli</summary>
         <p><strong>Jāni, kur liksi piekto klaipu?</strong> Maiznīcā «Raganas Florence» uz plāts jau ir četras baltmaizes formas. Piektā vēl stāv uz galda. Palīdzi Jānim izcept visus piecus klaipus vienā cepienā.</p>
         <p class="b-sub">Ģeometrija · matricas · vidējā vērtība<br>1. un 2. līmenis aizņem 2–5 minūtes. 3. līmenī ir četras daļas, un vari apstāties pēc katras.</p>
-        ${levels.slice(1).map((title,j)=>{
-          const level=j+1,g=stages[level],started=!!g||level===3&&hasProgress();
-          return `<div class="b-stage"><div><h3>${level}. ${title}</h3>
-            <p>${['Saliec piecas formas uz plāts.','Ievelc skaitļus rūtiņās un salīdzini abus izkārtojumus.','Atrodi pazudušo rausīti, atmasko meli un izcep piecus smaidīgus rausīšus.'][j]}</p>
-            <small>${level===3&&started?'Iesākts':progress(g)}</small></div>
-            ${button(started?'Turpināt':'Sākt',`data-start="${level}" aria-label="${started?'Turpināt':'Sākt'} · ${title}"`)}</div>`;
-        }).join('')}
         <p class="b-sub">Progress paliek, kamēr šī cilne ir atvērta. 1. un 2. līmenis pēc pārlādes sākas no jauna. Spēle neveido ierakstus mācību žurnālā.</p>
-      </section>`;
+        </details>
+      </div></div>`;
   }
+  window.addEventListener('resize',()=>breadBakery.fit(host));
   function options() {
     return panel(s,'visual','Vizuālā palīdzība',`<div class="b-controls">
       ${s.guided?'':toggle(s,'numbers','Rādīt formu numurus')}
@@ -73,19 +83,19 @@ const breadGame = (() => {
     const n=s.pieces.filter(p=>p.x>=0).length, selected=s.pieces[s.index];
     const complete=n===5, again=s.found.size===1&&!complete;
     const table=s.pieces.map((p,i)=>p.x<0?button(`<svg viewBox="0 0 ${p.v?'200 300':'300 200'}" aria-hidden="true">${loaf({...p,x:0},i,i===s.index,s.options.numbers)}</svg>`,
-      `data-piece="${i}" class="${p.v?'upright':'flat'}" aria-label="Forma ${i+1} uz galda, ${p.v?'vertikāli':'horizontāli'}"`,i===s.index):'').join('');
-    const prompt=complete?'<strong>Visi pieci klaipi ietilpst!</strong> 30 rūtiņas ÷ 6 = 5 formas':
+      `data-piece="${i}" data-orientation="${p.v?'upright':'flat'}" aria-label="Forma ${i+1} uz galda, ${p.v?'vertikāli':'horizontāli'}"`,i===s.index):'').join('');
+    const prompt=s.same?'':complete?'<strong>Visi pieci klaipi ietilpst!</strong> 30 rūtiņas ÷ 6 = 5 formas':
       again?'Saliec piecus klaipus citādi nekā pirmajā reizē.':'Saliec visas piecas formas uz plāts.';
     const next=button('Tālāk · Vienmērība','data-start="2"');
     return `<div class="b-pack" data-count="${n}">
-      <div class="pack-goal">${prompt}${again?'<div class="pack-first" aria-label="Pirmais izkārtojums">'+tray(s,s.first,false)+'</div>':''}</div>
+      <div class="pack-goal"${s.same?' hidden':''}>${prompt}${again?'<div class="pack-first" aria-label="Pirmais izkārtojums">'+tray(s,s.first,false)+'</div>':''}</div>
       <div class="pack-board">${tray(s)}</div>
       <div class="pack-tools">
-        <p id="bread-feedback" role="status" class="${s.invalid?'b-error':'b-good'}">${s.invalid||s.same?s.message:''}</p>
+        <p id="bread-feedback" role="status" class="${s.invalid?'b-error':''}">${s.invalid||s.same?s.message:''}</p>
         ${complete&&!s.same?`<div class="pack-next">${next}${s.found.size<2?action('bonus','Atrodi otru izkārtojumu')+'<small>2. līmenī redzēsi abus</small>':''}</div>`:
-        `<div class="pack-shelf"><div id="bread-table"><strong>Uz galda</strong><div class="b-row">${table||'Visas formas ir uz plāts.'}</div></div>
+        `<div class="pack-shelf"><div id="bread-table"${s.same?' hidden':''}><strong>Uz galda</strong><div class="b-row">${table||'Visas formas ir uz plāts.'}</div></div>
         <div class="pack-buttons">${action('turn','↻ Pagriezt')}${action('undo','↶ Atsaukt',s.undo.length?'':'disabled')}${action('table','Uz galda',selected.x<0?'disabled':'')}</div></div>
-        ${s.same||s.revealed?next:''}`}
+        ${s.revealed?next:''}`}
       </div>
       <div class="pack-notes">
         <p><strong>Uz plāts ${n} no 5</strong> · Brīvas rūtiņas · ${30-n*6}</p>
@@ -154,10 +164,11 @@ const breadGame = (() => {
       if(!data)return g;
       const {oven:o,turn:t}=data;
       // Never interpolate arbitrary stored markup or restore executable state.
-      if(/[<>&']|\\"/.test(JSON.stringify(data))||!breadMath.maps[o.card]||
+      if(/[<>&']|\\"/.test(JSON.stringify(data))||!Number.isInteger(o.card)||!breadMath.maps[o.card]||
          ![0,1,2].includes(o.slot)||o.best.length!==3||!o.best.every(x=>x===null||[0,1,2,3].includes(x))||
          !['A','B'].includes(data.series)||![0,1].includes(data.half)||![0,1,2,3,4].includes(data.index)||
          ![t.A,t.B].every(a=>a.length===5&&a.every(x=>x.parts.every(p=>p.slots.length===6)))||
+         o.cards!=null&&(!Array.isArray(o.cards)||o.cards.length!==3||!o.cards.every(i=>Number.isInteger(i)&&breadMath.maps[i]))||
          !Array.isArray(t.rows)||!Array.isArray(t.history))return g;
       selectCard(g,o.card);
       for(const k of ['oven','turn','round','series','half','index','solved','seen','revealed','assisted','achievement','wins','answer','checked','attempts'])g[k]=data[k];
@@ -170,12 +181,15 @@ const breadGame = (() => {
   }
   function beginOven(mode){
     const old=s,o=old.oven,retry=mode==='retry',advance=mode==='next';
-    const slot=advance?o.best.indexOf(null):o.slot;
-    const cards=breadMath.maps.map((m,i)=>i).filter(i=>breadMath.compare(breadMath.maps[i],3).best===old.result.best);
-    const card=retry?o.card:advance?route[slot]:mode==='improve'?cards[(cards.indexOf(o.card)+1)%cards.length]:(o.card+1)%breadMath.maps.length;
+    const repeat=Number.isInteger(mode);
+    const slot=repeat?mode:advance?o.best.indexOf(null):o.slot;
+    const source=repeat?(o.cards?.[slot]??route[slot]):o.card;
+    const best=breadMath.compare(breadMath.maps[source],3).best;
+    const cards=breadMath.maps.map((m,i)=>i).filter(i=>breadMath.compare(breadMath.maps[i],3).best===best);
+    const card=retry?o.card:advance?route[slot]:(repeat||mode==='improve')?cards[(cards.indexOf(source)+1)%cards.length]:(o.card+1)%breadMath.maps.length;
     s=stages[3]=fresh(3,old,retry);
     s.moods=old.moods;
-    s.oven={slot,card,best:o.best,extra:mode==='extra'||(!advance&&o.extra),mistake:retry&&o.mistake};
+    s.oven={slot,card,best:o.best,cards:o.cards,extra:mode==='extra'||(!advance&&!repeat&&o.extra),mistake:retry&&o.mistake};
     selectCard(s,card);
     s.turn.enabled=true;
     if(!retry)s.turn.streak=old.turn.streak;
@@ -185,7 +199,10 @@ const breadGame = (() => {
     const o=s.oven;
     if(!o||o.score!=null)return;
     o.score=s.seen?0:s.assisted?1:o.mistake||s.turn.errors?2:3;
-    if(!o.extra)o.best[o.slot]=Math.max(o.best[o.slot]??0,o.score);
+    if(!o.extra){
+      o.best[o.slot]=Math.max(o.best[o.slot]??0,o.score);
+      (o.cards??=route.slice())[o.slot]=o.card;
+    }
     if(!o.score)s.turn.streak=0;
   }
   function ovenPath(){
@@ -204,8 +221,10 @@ const breadGame = (() => {
     return '<section class="ov-result" tabindex="-1" aria-label="Krāsns rezultāts">'+ovenPath()+
       '<h2>'+(extra?'Papildu krāsns':(slot+1)+'. krāsns')+' atrisināta! '+breadTurn.stars(score)+'</h2>'+
       '<small>'+breadTurn.reason(score)+(!extra&&best[slot]>score?' Labākais rezultāts '+breadTurn.stars(best[slot]):'')+'</small><p>'+text+'</p>'+
-      (done?'<b>Visas trīs krāsnis atrisinātas!</b> Plāti ir vērts griezt tikai tad, ja tas samazina lielāko novirzi.'+
-        '<div class="ov-total">'+best.map((n,i)=>'<span>'+(i+1)+'. '+breadTurn.stars(n)+'</span>').join('')+'</div>':'')+
+      (done?(breadBakery.update(s)[4]?'<b>Visas trīs krāsnis atrisinātas!</b> Plāti ir vērts griezt tikai tad, ja tas samazina lielāko novirzi.':
+        '<b>Katrā krāsnī iegūsti vismaz vienu zvaigzni.</b>')+
+        '<div class="ov-total">'+best.map((n,i)=>'<span>'+(i+1)+'. '+breadTurn.stars(n)+
+          (n===0?button('Atkārtot '+(i+1)+'. krāsni','data-repeat-oven="'+i+'"'):'')+'</span>').join('')+'</div>':'')+
       '<div class="b-row">'+next+(done?action('extraOven','Vēl viena krāsns'):action('games','Pietiek šodienai'))+
       (score<3?action('improve','Uzlabot'):'')+'</div></section>';
   }
@@ -328,7 +347,7 @@ const breadGame = (() => {
     const round=(s.round+1)+'. kārta';
     const trio=s.moods?.mode===3;
     const linked=s.moods?.mode===1&&s.moods.rudisFive;
-    const statusLine=trio?'Trīs mēģinājumi. Vai izcepsi 100 punktu vērtus rausīšus?':experiment?(s.moods.mode===1?'Pieci izaicinājumi vienā ceptuvē':s.moods.thermometer?'Rausīšu termometrs':'Florences detektīvu sezona'):
+    const statusLine=s.same?'Atrasts 1 no 2 izkārtojumiem':trio?'Trīs mēģinājumi. Vai izcepsi 100 punktu vērtus rausīšus?':experiment?(s.moods.mode===1?'Pieci izaicinājumi vienā ceptuvē':s.moods.thermometer?'Rausīšu termometrs':'Florences detektīvu sezona'):
       s.level===3?status(s)+' · Uzvaras '+s.wins:
       progress(s)+' · '+round+(s.guided?(s.attempts?' · Gala izvēles mēģinājumi '+s.attempts:''):s.level>1?' · mēģinājumi '+s.attempts:'');
     return `<nav class="b-row b-between">${navigation()}</nav>
@@ -346,7 +365,7 @@ const breadGame = (() => {
           ${s.level===3?'<details data-detail="more"><summary>Vairāk</summary><div class="b-row">'+action('retry','Mēģināt vēlreiz')+action('new','Cita krāsns')+'</div></details>':`<div class="b-row">${action('retry','Mēģināt vēlreiz')}${action('new','Jauna kārta')}
           </div>`}
         </div>
-        ${options()}${help(s)}
+        ${options()}${help(s,s.level<3&&s.seen&&!breadBakery.update(s)[s.level-1])}
         <p class="b-sub">Plāts izmēri un temperatūras ir mācību piemērs. Sešu mērījumu vidējais ir vienkāršots rādītājs. Ar to vien nevar noteikt maizes gatavību vai garozas krāsu.</p>`}
       </section>`;
   }
@@ -366,6 +385,14 @@ const breadGame = (() => {
     const selector=focus || focusKey(document.activeElement);
     if(s && (s.guided||turnGuided()) && [...s.open].some(isHint))breadTiles.remember(s);
     saveTray();
+    if(s?.moods){
+      // Keep the last part alongside the existing investigation, not in the lights.
+      const m=s.moods;
+      if(m.mystery.lastPart!==m.mode){
+        m.mystery.lastPart=m.mode;
+        breadSeason.save(m.mystery);
+      }
+    }
     host.innerHTML=s?levelView():catalogue();
     // Only requesting a hint counts as help in the new rounds.
     if(tasting())stopExperiment=breadMoods.mount(host,s,()=>{});
@@ -374,11 +401,12 @@ const breadGame = (() => {
       result.insertAdjacentHTML(result.id?'afterend':'beforebegin',button('Tālāk · Lēmums','data-start="3"'));
     }
     markTabs();
-    live.textContent=!s?'Spēles':tasting()?breadMoods.message(s):turnGuided()?breadTurn.message(s):s.guided?breadTiles.message(s):s.message || (s.level===1?'Izvēlēta forma '+(s.index+1):
+    live.textContent=!s?'Piektais klaips':tasting()?breadMoods.message(s):turnGuided()?breadTurn.message(s):s.guided?breadTiles.message(s):s.message || (s.level===1?'Izvēlēta forma '+(s.index+1):
       host.querySelector('#bread-selection').textContent+'. '+s.result[s.series].forms[s.index].halves[s.half].values.join(', ')+' °C');
     const target=selector && host.querySelector(selector);
     if (target) target.focus({preventScroll:true});
     if (scroll) window.scrollTo(0,0);
+    if(!s)breadBakery.fit(host);
     // Keep the prompt and all six readings together when entering a small tray.
     if(turnGuided()&&innerWidth<=600&&host.querySelector('.turn-sources button')&&
        (scroll||!focus||focus.startsWith('[data-mood=')||focus.startsWith('[data-series=')||focus.startsWith('[data-half='))){
@@ -390,9 +418,8 @@ const breadGame = (() => {
   }
   // The season and the baking game render locally inside the level.
   function markTabs(){
+    const done=breadBakery.update(s).slice(2);
     if(!s?.oven)return;
-    const m=s.moods,done=[m.mystery.finished===15,!!(m.five.best||m.bestFive),
-      s.oven.best.every(n=>n!=null),breadTrio.completed(m)];
     host.querySelectorAll('.b-mood-tabs [data-mood]').forEach((el,i)=>{
       if(done[i]&&!el.hasAttribute('data-done')){
         el.setAttribute('data-done','');el.prepend('✓ ');
@@ -428,6 +455,11 @@ const breadGame = (() => {
   function reset() {
     if (dialog.open) dialog.close();
     leave();
+    clearGame();
+  }
+  function clearGame(){
+    breadBakery.clear();
+    paused=false;
     try{for(const key of progressKeys)sessionStorage.removeItem(key)}catch{}
     offsets.clear();casePages.clear();prompts.clear();
     stages.length=0;
@@ -644,10 +676,13 @@ const breadGame = (() => {
   dialog.querySelector('#bread-cancel').onclick=()=>dismiss();
   dialog.querySelector('#bread-accept').onclick=()=>dismiss(true);
   dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
-  function start(level) {
+  function start(level,preview=false) {
     const open=()=>{
+      // Only replaying from the bakery replaces a solved round. History restores it as-is.
+      if(!s&&level<3&&stages[level]?.solved)stages[level]=fresh(level,stages[level]);
       lastLevel=level;
       s=stages[level]??=(level===3?resumeTray():fresh(level));
+      if(level===3&&!preview)s.moods.mode=breadBakery.next(s);
       render('#bread-title',true);
     };
     const puzzle=stages[1];
@@ -681,11 +716,11 @@ const breadGame = (() => {
         s.first??=s.pieces.map(p=>({...p}));
         s.same=known&&s.found.size===1;
         s.found.add(id);
-        win();
-        s.message=s.same?'Šis ir tas pats izkārtojums. Kuras formas var mainīt vietām?':'Visi pieci klaipi ietilpst! '+progress(s);
+        if(!s.same)win();
+        s.message=s.same?'Šis ir tas pats izkārtojums. Noliec formas uz galda un saliec citādi.':'Visi pieci klaipi ietilpst! '+progress(s);
       }
     }
-    render(s.solved&&!s.same?'[data-start="2"]':'[data-piece="'+s.index+'"]',s.solved);
+    render(s.solved?'[data-start="2"]':'[data-piece="'+s.index+'"]',s.solved||s.same);
   }
   function check() {
     const grade=breadMath.grade(s.level,s.result,s.answer,s.active);
@@ -848,6 +883,14 @@ const breadGame = (() => {
       paused=true;home();
     },
     games:home,
+    jump:()=>{
+      const next=host.querySelector('.galvena');
+      next.focus({preventScroll:true});
+      next.scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'});
+    },
+    restartGame:()=>confirmAction('Vai sākt spēli no jauna?',
+      'Pazudīs iesāktās kārtas un pabeigtās daļas šajā cilnē. Pārējā laboratorija nemainīsies.',
+      'Sākt no jauna',()=>{clearGame();render('#bread-title',true)}),
     nextOven:()=>beginOven('next'),improve:()=>beginOven('improve'),extraOven:()=>beginOven('extra'),
     toFive:()=>{s.moods.rudisFive=null;s.moods.mode=1;render('[data-mood="1"]',true)},
     toTray:()=>{s.moods.mode=2;render('[data-mood="2"]',true);centerResult()},
@@ -905,6 +948,7 @@ const breadGame = (() => {
       render('[data-method="'+d.method+'"]');
     }
     else if ((s?.guided || turnGuided()) && (d.num!==undefined || d.cmd)) tileMove(el);
+    else if (d.repeatOven!==undefined)beginOven(Number(d.repeatOven));
     else if (d.action==='judge')judge(el.value);
     else if (d.action) actions[d.action]();
     else if (d.start) start(+d.start);
@@ -1024,7 +1068,7 @@ const breadGame = (() => {
     if(showWind){preview.moods.mode=1;preview.moods.five.step='wind';}
     if(showSteam){preview.moods.mode=1;preview.moods.five.step='steam';}
     if(!preview.restored)preview.series=showTray?'B':'A';
-    start(3);
+    start(3,true);
     // On a fresh local load there is no previous focus to restore.
     host.querySelector('#bread-title').blur();
     if(location.search==='?skats=rudis'){

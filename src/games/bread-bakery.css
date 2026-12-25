@@ -1,0 +1,44 @@
+#bread-game .sakums{--debess:#cfe8ee;--siena:#f7edd8;--josla:#efe2c6;--teksts:#2b1505;--klusaks:#3d2a18;--jumts:#a8442c;--jumts2:#5e2416;}
+[data-theme=dark] #bread-game .sakums{--debess:#16213d;--siena:#3a2c20;--josla:#2e2219;--teksts:#fbe9c6;--klusaks:#ecd9b6;--jumts:#7a2f20;--jumts2:#4a1b10;}
+#bread-game .sakums .vakars{--debess:#22345a;--zeme:#1a2743;--zemes-teksts:#ffe3a1}
+#bread-game .sakums{max-width:480px;margin:0 auto}
+#bread-game .sakums .augsa{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;min-height:44px}
+#bread-game .sakums .augsa button{border:0;background:none;padding:0;min-height:44px;color:var(--accent-text);font-weight:700;font-size:14px}
+#bread-game .sakums .augsa h1{outline:none;margin:0;font-size:16px;font-weight:800;letter-spacing:-.03em}
+#bread-game .sakums .maja{background:var(--debess);padding:0 10px}
+#bread-game .sakums .jumts{display:block;width:calc(100% + 20px);margin:0 -10px;height:auto;color:#ffd98a}
+#bread-game .sakums .stavs{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);gap:4px;align-items:end;min-height:138px;border:solid #8a5226;border-width:0 7px;background:linear-gradient(transparent calc(100% - 38px),var(--josla) 0),var(--siena);color:var(--teksts);padding:8px 10px 0 6px;position:relative;padding-bottom:20px}
+#bread-game .sakums .stavs::after{content:"";position:absolute;left:-7px;right:-7px;bottom:0;height:12px;background:linear-gradient(#e6b47c 0 3px,#c98b4e 3px 9px,#8a5226 9px)}
+#bread-game .sakums .stavs>svg{width:100%;height:auto;max-height:128px;align-self:end;margin-bottom:-2px}
+#bread-game .sakums .stavs h2{margin:0;font-size:17px;line-height:1.2;font-weight:800;letter-spacing:-.03em}
+#bread-game .sakums .stavs p{margin:2px 0 6px;font-size:14px;line-height:1.28;color:var(--klusaks)}
+#bread-game .sakums .stavs small{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+#bread-game .sakums .stavs button{width:100%;min-height:44px;border-radius:12px;border:2px solid #115e59;background:#fffdf7;color:#115e59;font-weight:700}
+#bread-game .sakums .stavs button.galvena{background:#115e59;color:#fff}
+[data-theme=dark] #bread-game .sakums .stavs:not(.gatavs) button.galvena{border-color:#8fd6c4}
+#bread-game .sakums .stavs.gatavs{--siena:#ffd98a;--josla:#ffcf70;--teksts:#2b1505;--klusaks:#3d2a18}
+
+#bread-game .sakums {width:min(100vw,480px);position:relative;left:50%;margin:0;transform:translateX(-50%);font:400 15px/1.4 system-ui,sans-serif}
+#bread-game .sakums button {font:inherit;font-weight:700;cursor:pointer;padding:4px}
+#bread-game .sakums .mz-defs {position:absolute;width:0;height:0}
+#bread-game .sakums svg {background:none;border:0;border-radius:0;padding:0}
+#bread-game .sakums .stavs>svg {margin:0 0 -2px;display:block}
+#bread-game .sakums .stavs>div {min-width:0}
+#bread-game .sakums .stavs small {color:inherit}
+#bread-game .sakums .nakamais {width:100%;border:0;background:none;color:var(--accent-text);text-decoration:underline}
+#bread-game .sakums .nakamais[hidden] {display:none}
+#bread-game .sakums .vakara {margin:0;padding:12px 14px;font-size:20px;font-weight:800;background:#1a2743;color:#ffe3a1}
+#bread-game .sakums .mz-night,[data-theme=dark] #bread-game .sakums .mz-day,#bread-game .sakums .vakars .mz-day {display:none}
+[data-theme=dark] #bread-game .sakums .mz-night,#bread-game .sakums .vakars .mz-night {display:inline}
+#bread-game .velak .mz-day circle {transform:translate(330px,-8px)}
+#bread-game .velak .mz-day path {transform:translateX(-310px)}
+#bread-game .sakums .mz-foot {padding:8px 14px 20px}
+#bread-game .sakums summary {padding:12px 0;min-height:44px;font-weight:700;cursor:pointer;color:var(--accent-text)}
+#bread-game .sakums .mz-foot button {padding:7px 12px}
+#bread-game .sakums .mz-foot details {margin-top:10px}
+#bread-game .sakums :is(button,summary):focus-visible {outline:3px solid var(--text);outline-offset:2px}
+#bread-game .sakums .stavs button:focus-visible {outline-color:var(--teksts)}
+#bread-game .ov-total:has(button) {flex-wrap:wrap}
+#bread-game .ov-total button {display:block;padding:4px 8px}
+@media(min-width:900px){#bread-game .sakums .maja {border-radius:0 0 16px 16px;padding-bottom:12px}}
+@media(max-width:360px){#bread-game .sakums .augsa {padding:0 7px;gap:4px}#bread-game .sakums .augsa button {font-size:13px}}

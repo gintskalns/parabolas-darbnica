@@ -8,7 +8,7 @@ const breadTrio=(()=>{
   function record(game,i){
     const row=game.records[i],round=game.rounds[i];
     for(const plan of round.bakes)row.best=Math.max(row.best??0,evaluate(recipes[i],plan).total);
-    if(round.bakes.length===3)row.done=true;
+    if(round.bakes.length===3||row.best===100)row.done=true;
   }
   const completed=m=>(m.trio??=load()).records.some(r=>r.done);
   // Worksheet drafts follow the current order across views, never the saved journal.
@@ -27,16 +27,17 @@ const breadTrio=(()=>{
       if(Number.isInteger(data.order)&&recipes[data.order])state.order=data.order;
       recipes.forEach((order,i)=>{
         const v=data.rounds[i],saved=data.records?.[i];
-        if(Number.isInteger(saved?.best)&&saved.best>=0&&saved.best<=100)
-          state.records[i]={best:saved.best,done:saved.done===true};
         const safe=p=>valid(p)&&(order.timed||p.vent<=20);
         const restore=p=>order.timed?{B:20,...settings(p)}:settings({...p,B:undefined});
         if(!v||!safe(v.plan)||!Array.isArray(v.bakes)||v.bakes.length>3||!v.bakes.every(safe))return;
+        if(Number.isInteger(saved?.best)&&saved.best>=0&&saved.best<=100)
+          state.records[i]={best:saved.best,done:saved.done===true};
         const bakes=v.bakes.map(restore);
         const phase=bakes.length===3||(v.phase==='result'&&bakes.length)?'result':
           ['running','paused'].includes(v.phase)&&bakes.length<3?'paused':'plan';
         const forecasts=bakes.map((_,j)=>breadLab.readGuess(v.forecasts?.[j]));
         state.rounds[i]={bakes,forecasts,pending:phase==='result'?null:breadLab.readGuess(v.pending),plan:restore(v.plan),phase,time:phase==='paused'&&Number.isFinite(v.time)?clamp(v.time,0,(restore(v.plan).B??20)-.01):0};
+        Object.defineProperty(state,'resumed',{value:true,configurable:true});
         record(state,i);
       });
     }catch{ /* Storage may be disabled for local files. Keep the in-memory journal. */ }
@@ -122,7 +123,7 @@ const breadTrio=(()=>{
         '" value="'+value+'" aria-label="'+label+'"></meter><small>'+(value===max?'✓':summary)+'</small></div>';
       return '<div class="bt-score"><div><h3 tabindex="-1">'+(index+1)+'. cepiens · '+r.total+' / 100</h3>'+
         '<span>'+(r.total===100?'Visas prasības izpildītas!':'Līdz 100 pietrūkst '+(100-r.total)+' p.')+
-        (done?' Labākais rezultāts '+best+' p.':'')+'</span></div>'+
+        (done?' Labākais rezultāts '+best+' p.':r.total===100?' Daļa pabeigta. Vari cept vēl vai doties uz sākumu.':'')+'</span></div>'+
         '</div>'+(done&&history===null?orderResult(best):'')+
         '<div class="bt-marks" aria-label="Pasūtījuma prasību izpilde">'+stat('Temperatūra',r.heat,order.timed?40:50,tips.heat)+
         (order.timed?stat('Izcepšana',r.bake,20,tips.time):'')+
@@ -375,7 +376,7 @@ const breadTrio=(()=>{
       round.forecasts.push(round.pending);round.pending=null;
       round.bakes.push(settings(round.plan));
       record(game,game.order);
-      if(round.bakes.length===3)root.dispatchEvent(new CustomEvent('breadcompleted',{bubbles:true}));
+      if(game.records[game.order].done)root.dispatchEvent(new CustomEvent('breadcompleted',{bubbles:true}));
       drafts.delete(round.plan);
       drafts.delete(round);
       round.phase='result';round.time=0;history=null;

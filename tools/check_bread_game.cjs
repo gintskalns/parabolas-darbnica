@@ -105,7 +105,8 @@ test('Games | direct links, history, levels, one case and one oven', {timeout: 1
         await page.reload();
         await catalogue();
         assert.equal(await page.innerText('[data-start="3"]'), 'Turpināt');
-        assert.match(await page.innerText('#bread-game'), /Iesākts/);
+        assert.equal(await page.innerText('#bread-title'), 'Piektais klaips');
+        assert.equal(await page.locator('.stavs').count(), 3);
       }
       await page.click('[data-action=back]');
       await workshop();
