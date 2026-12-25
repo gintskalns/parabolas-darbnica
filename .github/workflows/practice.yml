@@ -32,6 +32,11 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/label-check" --no-save --ignore-scripts --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
           "$RUNNER_TEMP/label-check/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Check the bread game and workshop navigation in Chromium
+        timeout-minutes: 3
+        env:
+          NODE_PATH: ${{ runner.temp }}/label-check/node_modules
+        run: node --test tools/check_bread_game.cjs
       - name: Check lesson storage, step grading and privacy in Chromium
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules

@@ -1,0 +1,187 @@
+/* Same five columns for the buns and the signed deviations. */
+#gradi-rausi .rd{position:relative;color:var(--ink);font-size:.94rem;line-height:1.36;overflow-wrap:anywhere;--toast:#482009}
+#gradi-rausi .rd-kicker{font-size:.8rem;color:var(--sea);letter-spacing:.05em;font-weight:760;text-transform:uppercase}
+#gradi-rausi .rd h3{margin:4px 0 11px;font-size:clamp(1.13rem,3.55cqi,1.52rem);line-height:1.17;letter-spacing:-.02em;color:var(--ink)}
+#gradi-rausi .rd-shelf{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));color:var(--toast);
+  border:4px solid #6c381e;border-radius:16px;padding:7px 0 10px;
+  background:radial-gradient(ellipse at 50% 40%,#fff0c1,#ffd594 73%,#e09a47);
+  box-shadow:inset 0 0 0 2px #ffc475,inset 0 2px 13px #84421288
+}
+#gradi-rausi .rd-bun{text-align:center;line-height:1.22;font-weight:750;min-width:0}
+#gradi-rausi .rd-bun svg:not(.b-defs){width:min(97%,132px);height:auto;display:block;margin:auto}
+#gradi-rausi .rd-bun span{display:block;font-size:clamp(.75rem,2.7cqi,.93rem)}
+#gradi-rausi .rd-bun strong{display:block;font-size:clamp(.84rem,3.3cqi,1.19rem);font-weight:800;margin:3px auto 0;color:var(--toast)}
+#gradi-rausi .rd-bun .rd-slot{background:#ffedc8;border:2px dashed #99551b;width:2.55em;border-radius:6px;margin-block:1px -2px}
+#gradi-rausi .rd-tools,#gradi-rausi .rd-actions,#gradi-rausi .rd-entry{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px 12px;margin:12px 0 9px
+}
+#gradi-rausi .rd-tools b{color:var(--sea);font-size:.91rem;font-weight:730}
+#gradi-rausi .rd-tools button{margin-left:auto;font-size:.92rem}
+#gradi-rausi #rd-rule{
+  background:#e1f4e7;color:#074933;font-size:clamp(.86rem,2.5cqi,1.03rem);
+  border-radius:10px;font-weight:740;margin-bottom:8px;padding:10px 6px;text-align:center
+}
+#gradi-rausi #rd-rule span{display:inline-block;max-width:100%;margin:1px 5px;text-wrap:balance}
+#gradi-rausi #rd-rule .rd-result{white-space:nowrap;margin-inline:2px}
+#gradi-rausi #rd-rule b[data-wrong=true]{color:#8f2f0a;border-color:#ad4821;background:#ffeddb}
+#gradi-rausi #rd-rule b{display:inline-block;border:2px dashed #2c7762;border-radius:6px;min-width:44px;background:white;padding:3px}
+#gradi-rausi .rd-bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:136px;padding:0 4px;position:relative;background:var(--pool);border-radius:11px}
+#gradi-rausi .rd-bars:before{content:'';position:absolute;top:50%;left:3%;right:3%;height:1px;background:var(--sea);opacity:.69}
+#gradi-rausi .rd-bars div{position:relative;color:var(--sea)}
+#gradi-rausi .rd-bars [data-side=cold]{color:light-dark(#226398,#92d2ff)}
+#gradi-rausi .rd-bars [data-side=hot]{color:light-dark(#a54910,#ffbb73)}
+#gradi-rausi .rd-bars i{position:absolute;background:currentColor;left:34%;width:32%;border-radius:4px}
+#gradi-rausi .rd-bars b{position:absolute;left:0;right:0;text-align:center;font-size:.88rem;line-height:21px}
+#gradi-rausi .rd-bars b.rd-empty{width:min(44px,95%);height:44px;line-height:40px;margin:auto;top:calc(50% - 22px);background:var(--sheet);border:2px dashed var(--sea);border-radius:8px;font-size:1.15rem}
+#gradi-rausi .rd-prompt{margin:9px 0 7px;font-size:.9rem;color:var(--quiet)}
+#gradi-rausi :is(.rd-tiles,.rd-pair,.rd-speeds){display:flex;gap:7px;align-items:stretch;margin-top:9px}
+#gradi-rausi .rd :is(.rd-tiles,.rd-pair,.rd-speeds) button{flex:1;padding:7px 2px;font-size:1rem;font-weight:720;min-width:0}
+#gradi-rausi .rd-tiles button[data-deg]{color:var(--bark);background:var(--warm);border-color:var(--gold);cursor:grab;touch-action:none}
+#gradi-rausi .rd-tiles button[data-deg][aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--gold)}
+#gradi-rausi .rd-float{position:absolute;pointer-events:none;background:#fff0c9;color:#663810;box-shadow:0 3px 12px #59300c55;border-radius:9px;padding:10px;font-weight:800;transform:translate(-50%,-50%);z-index:5}
+#gradi-rausi .rd-over :is(.rd-slot,.rd-empty),#gradi-rausi .rd-over #rd-rule b{background:#ffeba5;color:#57300d;box-shadow:0 0 0 3px #d89225}
+#gradi-rausi .rd-reply{background:var(--warm);color:var(--bark);margin-top:11px;padding:10px 12px;border-radius:9px;font-weight:680;line-height:1.42;font-size:.92rem}
+#gradi-rausi .rd-reply[data-ok=true]{background:light-dark(#def4e5,#1e4537);color:light-dark(#086339,#abf4c8)}
+#gradi-rausi .rd-actions .rd-next{margin-left:auto;background:var(--sea);color:var(--inv);border-color:var(--sea);font-weight:750}
+#gradi-rausi .rd-actions button{font-size:.9rem}
+#bread-game .b-tasting .rd-ordinary button{background:transparent;text-decoration:underline;border:0;color:var(--action);font-size:.88rem}
+#gradi-rausi .rd-entry{border-top:1px solid var(--edge);padding-top:10px}
+#gradi-rausi .rd-entry span{flex:1 1 270px;color:var(--sea);font-weight:680}
+/* One temperature axis for the proof and the fan. End labels move with the knots. */
+#gradi-rausi .rd-scale{background:var(--pool);border-radius:11px;cursor:grab;padding:0 20px;touch-action:none;user-select:none}
+#gradi-rausi .rd-scale:active{cursor:grabbing}
+#gradi-rausi .rd-scale:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+#gradi-rausi .rd-track{height:104px;position:relative}
+#gradi-rausi .rd-band{position:absolute;inset:31px 37.5% 28px;background:light-dark(#b6e8be,#215a44);border-inline:2px solid light-dark(#348056,#6ad298)}
+#gradi-rausi .rd-cord{
+  position:absolute;left:var(--from);width:calc(var(--to) - var(--from));top:43px;height:10px;border-radius:6px;
+  background:repeating-linear-gradient(115deg,#ab6727 0 2px,#ffc669 2px 5px,#de8d36 5px 7px);box-shadow:0 1px 1px #6a300a66
+}
+#gradi-rausi .rd-cord:before,#gradi-rausi .rd-cord:after{content:'';position:absolute;top:-4px;left:-9px;width:18px;height:18px;box-sizing:border-box;background:#ffca69;border:3px solid #844919;border-radius:50%}
+#gradi-rausi .rd-cord:after{left:auto;right:-9px}
+#gradi-rausi .rd-track b{position:absolute;top:10px;left:var(--from);transform:translateX(-50%);white-space:nowrap;font-size:.92rem}
+#gradi-rausi .rd-track .rd-high{left:var(--to)}
+#gradi-rausi .rd-axis{position:absolute;bottom:0;left:0;right:0;height:29px;border-top:1px solid var(--edge)}
+#gradi-rausi .rd-axis span{position:absolute;transform:translateX(-50%);top:6px;font-size:.8rem;white-space:nowrap}
+#gradi-rausi .rd-axis span:before{content:'';position:absolute;top:-7px;left:50%;height:5px;width:1px;background:var(--ink)}
+#gradi-rausi .rd-adjust{display:grid;grid-template-columns:auto 44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:10px}
+#gradi-rausi .rd-adjust label{font-size:.92rem;font-weight:700;margin:0}
+#gradi-rausi .rd-adjust output{display:inline-block;color:var(--sea);min-width:52px;text-align:right}
+#gradi-rausi .rd-adjust input[type=range]{width:100%;margin:0;padding:0;border:0;box-shadow:none;background:transparent;accent-color:var(--sea);min-height:40px}
+#gradi-rausi .rd-adjust input:focus-visible{outline-offset:0}
+#gradi-rausi .rd-speeds button[aria-pressed=true]:before{content:'✓ ';font-weight:770}
+@container(max-width:540px){
+  #gradi-rausi .rd[data-part="1"] #rd-rule{font-size:clamp(.8rem,3.8cqi,.92rem)}
+  #gradi-rausi .rd[data-part="1"] #rd-rule span{margin-inline:2px}
+  #gradi-rausi .rd-tools{gap:7px}
+  #gradi-rausi .rd-tools button{font-size:.85rem;padding:7px 9px;margin-left:0}
+  #gradi-rausi .rd-adjust{grid-template-columns:44px minmax(0,1fr) 44px;gap:3px}
+  #gradi-rausi .rd-adjust label{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+  #gradi-rausi .rd :is(.rd-tiles,.rd-pair,.rd-speeds) button{font-size:.9rem}
+  #gradi-rausi :is(.rd-tiles,.rd-pair,.rd-speeds){gap:4px}
+  #gradi-rausi .rd-axis span{font-size:min(.8rem,3.8cqi)}
+  #gradi-rausi .rd-track b{font-size:min(.9rem,4cqi)}
+  #gradi-rausi .rd-reply,#gradi-rausi .rd-prompt{font-size:.86rem}
+  #gradi-rausi .rd-actions button{padding-inline:7px}
+  #gradi-rausi .rd-shelf{border-width:3px}
+  #gradi-rausi .rd-bun span{font-size:min(.86rem,3.64cqi)}
+  #gradi-rausi .rd-bun strong{font-size:min(1rem,4.35cqi);white-space:nowrap}
+  #gradi-rausi .rd-actions:has(.rd-next:not([hidden])) button{width:100%}
+}
+@container(max-width:19rem){
+  #gradi-rausi .rd .rd-speeds button{font-size:min(.9rem,4.6cqi)}
+  #gradi-rausi .rd-tools button,#gradi-rausi .rd-actions button{width:100%}
+  #gradi-rausi #rd-rule span{margin-inline:0}
+}
+
+#gradi-rausi .rd-bun .rd-slot{white-space:nowrap;min-width:3em;overflow-wrap:normal}
+#gradi-rausi .rd .rd-tiles{display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
+#gradi-rausi .rd [hidden],#gradi-rausi #rd-ledger[hidden]{display:none!important}
+#gradi-rausi .rd .rd-tiles button{font-size:.92rem;white-space:nowrap;min-height:44px}
+#gradi-rausi #rd-ledger,.rd-finish,.rd-recap{font-weight:700;color:#094b35;background:#dcf4e3;border-radius:10px;padding:10px;margin-block:8px;text-align:center}
+#gradi-rausi .rd-badge{display:inline-block;border:2px solid #d39227;background:#fff2c8;color:#633008;border-radius:9px;padding:4px 8px}
+#gradi-rausi .rd-reply{scroll-margin:12px}
+#gradi-rausi .rd-names{display:grid;grid-template-columns:repeat(5,1fr);background:#ffe5b8;color:#402315;text-align:center;font-size:min(.92rem,3.8cqi);padding:5px 0;border-radius:8px}
+#gradi-rausi .rd-batch{margin:5px auto;text-align:center}
+@container(max-width:680px){
+ #gradi-rausi .rd .rd-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #gradi-rausi .rd-bun .rd-slot{min-width:2.85em}
+}
+
+/* The mirror, rope and folded cloth share the oven's parchment and ink. */
+#gradi-rausi .rd-mirror{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:8px 12px;color:#522809;background:#ffe9bb;border-radius:12px}
+#gradi-rausi .rd-reflection{width:min(27%,145px)}
+#gradi-rausi .rd-reflection svg{display:block;width:100%}
+#gradi-rausi .rd-mirror strong{flex:1 1 165px}
+#gradi-rausi .rd-bun svg{position:relative}
+#gradi-rausi .rd .rd-pair button[aria-pressed=true],#gradi-rausi .rd .rd-speeds button[aria-pressed=true]{background:var(--sea);color:var(--inv);border-color:var(--sea)}
+#gradi-rausi .rd-shadow{position:absolute;height:34px;top:34px;border:2px dashed var(--quiet);opacity:.7;border-radius:9px}
+#gradi-rausi .rd-pins{display:flex;text-align:center;gap:6px;margin:6px 0}
+#gradi-rausi .rd-pins span{flex:1;background:var(--pool);font-size:.87rem;font-weight:700;border-radius:8px;padding:6px 2px}
+#gradi-rausi .rd-pins .bf-ok{background:#ffdf94;color:#482208;box-shadow:inset 0 0 0 1px #cd873c}
+#gradi-rausi .rd-equations{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 12px;margin:10px 0}
+#gradi-rausi .rd-equations label{font-weight:740;font-size:1.04rem;white-space:nowrap;margin:0}
+#gradi-rausi .rd-sentence{padding:9px 12px;line-height:1.7;background:var(--pool);border-left:4px solid var(--sea);font-weight:670}
+#gradi-rausi .rd-sentence select,#gradi-rausi .rd input.rd-field{display:inline-block;width:auto;max-width:100%;margin:3px;padding:5px 8px;min-height:44px;background:var(--sheet);color:var(--ink);font-weight:700;font-size:1rem;border:2px solid var(--sea);border-radius:8px}
+#gradi-rausi .rd input.rd-field{width:4em;text-align:center;border-style:dashed}
+#gradi-rausi .rd input#rd-factor{width:5.25em}
+#gradi-rausi .rd-towel{margin-top:12px;border:2px solid #c68d5a;border-radius:10px;background-color:#fff3dc;background-image:repeating-linear-gradient(90deg,#af400d13 0 10px,transparent 10px 20px),repeating-linear-gradient(#af400d13 0 10px,transparent 10px 20px);color:#542409;text-align:center;padding:11px 3px;font-weight:750}
+#gradi-rausi .rd-towel div{margin-block:6px}
+#gradi-rausi .rd-live{margin-top:9px}
+#gradi-rausi .rd-cord.rd-crown{outline:3px solid #e6a013;outline-offset:3px}
+@container(max-width:405px){
+ #gradi-rausi .rd-equations{grid-template-columns:1fr;gap:1px;text-align:center}
+ #gradi-rausi .rd-pair button{overflow-wrap:normal}
+ #gradi-rausi .rd-tiles button{padding-inline:1px}
+}
+
+/* The optional investigations sit below the main answer and never block progress. */
+#gradi-rausi .rd-zero{position:absolute;left:1%;top:50%;transform:translateY(-50%);background:var(--sheet);color:var(--sea);font-size:.77rem;line-height:1.35;font-weight:750;border-radius:4px;padding-inline:3px}
+#gradi-rausi .rd details{background:var(--sheet);border:1px solid var(--edge);border-radius:11px;padding:2px 12px;margin:9px auto}
+#gradi-rausi .rd details p{margin:5px 0 9px}
+#gradi-rausi .rd details[open]{padding-bottom:10px}
+#gradi-rausi .rd-block-row,#gradi-rausi .rd-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;text-align:center;align-items:center}
+#gradi-rausi .rd-block-row button{touch-action:none;position:relative;min-width:0;padding:7px 1px;color:#0b4572;background:#d9eefc;border-color:#427fb1;font-size:clamp(.71rem,2.7cqi,1rem)}
+#gradi-rausi .rd-block-row [data-side=plus]{background:#ffdfae;color:#80350d;border-color:#b15e28}
+#gradi-rausi .rd-block-row [aria-pressed=true]{outline:3px solid var(--sea)}
+#gradi-rausi .rd-block-row strong{display:block;font-size:1.15rem}
+#gradi-rausi .rd-block-row i{display:inline-block;width:min(17%,20px);aspect-ratio:1;border-radius:2px;margin:1%;background:currentColor}
+#gradi-rausi .rd-extra>div,#gradi-rausi .rd-predict{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px auto}
+#gradi-rausi .rd details label{display:grid;gap:4px;font-weight:670;flex:1 1 124px}
+#gradi-rausi .rd details :is(input.rd-field,select){width:100%;margin:0;min-height:44px}
+#gradi-rausi .rd-graph svg{display:block;width:100%}
+#gradi-rausi .rd-graph circle{cursor:pointer}
+#gradi-rausi .rd-chart{background:#fffcf4;color:#113431;padding:8px;border-radius:10px}
+#gradi-rausi .rd-legend{grid-template-columns:repeat(auto-fit,minmax(min(99px,100%),1fr))}
+#gradi-rausi .rd-legend button{color:var(--line);border:2px solid currentColor;background:#fff;padding-inline:4px}
+#gradi-rausi .rd-legend [aria-pressed=true]{background:var(--line);color:white}
+#bread-book [data-page].rd-master{box-shadow:inset 0 0 0 3px #d5982e;border-radius:8px}
+@container(max-width:500px){
+ #gradi-rausi .rd-zero{font-size:.68rem;top:calc(50% + 13px);padding:0 2px}
+}
+
+#gradi-rausi .rd details:not([open])>:not(summary){display:none}
+#gradi-rausi .merit-help,#bread-book .merit-help,#rausu-lieta .merit-help{display:inline-block;margin:4px 6px;padding:4px 9px;background:var(--mint);color:var(--sea);border:1px solid currentColor;border-radius:8px;font-size:.88rem;font-weight:720}
+#gradi-rausi .lv-note .rd-badge{display:inline-block;margin:5px}
+
+/* One proof, with its evidence and answer together. */
+#gradi-rausi .rd[data-part="2"] .rd-tools{margin:5px 0;gap:4px}
+#gradi-rausi .rd[data-part="2"] .rd-tools button{width:auto}
+#gradi-rausi .rd[data-part="2"] #rd-rule:not([hidden]),#gradi-rausi .rd-options:not([hidden]){display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+#gradi-rausi .rd[data-part="2"] #rd-rule label{color:#074933;font-weight:bold;margin:0}
+#gradi-rausi .rd[data-part="2"] #rd-rule span{display:inline-block;width:16px;margin:0}
+#gradi-rausi .rd[data-part="2"] input.rd-field{width:3.3em;background:white;color:#063a30}
+#gradi-rausi .rd-math,#gradi-rausi .rd-test{text-align:center;font-weight:750}
+#gradi-rausi .rd-math{color:var(--sea)}
+#gradi-rausi .rd-options button{flex:1;padding:5px 3px;min-height:44px;margin-top:4px}
+#gradi-rausi .rd[data-part="2"] .rd-reply{margin-top:5px;padding:7px}
+@container(max-width:550px){
+ #gradi-rausi .rd[data-part="2"] :is(.rd-pins span,.rd-goal,.rd-tools button,.rd-options button){font-size:.8rem}
+ #gradi-rausi .rd[data-part="2"] .rd-tools button{padding-inline:6px}
+ #gradi-rausi .rd[data-part="2"] :is(.rd-adjust,.rd-pins){margin-block:3px}
+ #gradi-rausi .rd[data-part="2"] #rd-rule{padding:2px;gap:0}
+ #gradi-rausi .rd[data-part="2"] .rd-shelf{padding:2px 0}
+}
+
+#gradi-rausi .rd-pins .bf-ok:before{content:none}
