@@ -222,10 +222,16 @@ const DARBARIKI=[
     if(unlocked(i)&&!small)return svg('tool-'+i,'0 0 240 200');
     return svg('tool-'+i+(unlocked(i)?'-ikona':'-kontura'),'-32 -4 64 68');
   }
+  function toolIcon(i){
+    return `<i class="mz-icon" data-icon="${i}" aria-hidden="true"></i>`;
+  }
   function tile(i,small){
     const name=unlocked(i)?DARBARIKI[i].nosaukums:'Vēl nenopelnīts darbarīks '+(i+1);
     const short=unlocked(i)?({1:'Dalītājs',5:'Termometrs',8:'Receptes'}[i]||name):'Kas tas ir?';
-    return `<button type="button" data-tool="${i}" aria-label="${name}" class="${unlocked(i)?'':'slegts'}">${small?drawing(i,true):'<span>'+drawing(i)+'</span><b>'+short+'</b>'}</button>`;
+    // The accessible name begins with the visible label, including the riddle.
+    const label=small||short===name?name:short+' · '+name;
+    const icon=unlocked(i)?toolIcon(i):drawing(i,true);
+    return `<button type="button" data-tool="${i}" aria-label="${label}" class="${unlocked(i)?'':'slegts'}">${small?icon:'<span>'+icon+'</span><b>'+short+'</b>'}</button>`;
   }
   function intro(){
     const n=Object.keys(badges).length,count=Object.keys(device||{}).length;
@@ -278,7 +284,7 @@ const DARBARIKI=[
       '.bf-finish','.ov-result','.ov-result, .bl-actions'][i])||host.querySelector('.b-card');
     if(!anchor)return;
     host.querySelector('.jauns')?.remove();
-    anchor.insertAdjacentHTML('afterend',`<div class="jauns" role="status">${drawing(i,true)}<span>Jauns darbarīks: ${names[i]}</span><button type="button" data-tool="${i}">Apskatīt</button></div>`);
+    anchor.insertAdjacentHTML('afterend',`<div class="jauns" role="status">${toolIcon(i)}<span>Jauns darbarīks: ${names[i]}</span><button type="button" data-tool="${i}">Apskatīt</button></div>`);
   }
 
   let index=0,opener=null;

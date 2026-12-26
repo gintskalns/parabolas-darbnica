@@ -82,7 +82,7 @@ const breadGame = (() => {
   function packing() {
     const n=s.pieces.filter(p=>p.x>=0).length, selected=s.pieces[s.index];
     const complete=n===5, again=s.found.size===1&&!complete;
-    const table=s.pieces.map((p,i)=>p.x<0?button(`<svg viewBox="0 0 ${p.v?'200 300':'300 200'}" aria-hidden="true">${loaf({...p,x:0},i,i===s.index,s.options.numbers)}</svg>`,
+    const table=s.pieces.map((p,i)=>p.x<0?button(`<svg viewBox="0 0 ${p.v?'200 300':'300 200'}" aria-hidden="true">${loaf({...p,x:0},i,i===s.index,s)}</svg>`,
       `data-piece="${i}" data-orientation="${p.v?'upright':'flat'}" aria-label="Forma ${i+1} uz galda, ${p.v?'vertikāli':'horizontāli'}"`,i===s.index):'').join('');
     const prompt=s.same?'':complete?'<strong>Visi pieci klaipi ietilpst!</strong> 30 rūtiņas ÷ 6 = 5 formas':
       again?'Saliec piecus klaipus citādi nekā pirmajā reizē.':'Saliec visas piecas formas uz plāts.';
@@ -350,11 +350,12 @@ const breadGame = (() => {
     const statusLine=s.same?'Atrasts 1 no 2 izkārtojumiem':trio?'Trīs mēģinājumi. Vai izcepsi 100 punktu vērtus rausīšus?':experiment?(s.moods.mode===1?'Pieci izaicinājumi vienā ceptuvē':s.moods.thermometer?'Rausīšu termometrs':'Florences detektīvu sezona'):
       s.level===3?status(s)+' · Uzvaras '+s.wins:
       progress(s)+' · '+round+(s.guided?(s.attempts?' · Gala izvēles mēģinājumi '+s.attempts:''):s.level>1?' · mēģinājumi '+s.attempts:'');
+    const sign='<i class="mz-sign" aria-hidden="true"></i>';
     return `<nav class="b-row b-between">${navigation()}</nav>
-      <section class="card b-card${s.level===1?' pack-card':''}${s.guided?' b-assisted':experiment?' b-tasting':turnGuided()?' b-assisted turn-card':''}">
+      <section class="card b-card${s.level<3?' mz-board':''}${s.level===1?' pack-card':''}${s.guided?' b-assisted':experiment?' b-tasting':turnGuided()?' b-assisted turn-card':''}">
         <div class="b-hero"><div><div class="exercise-kicker">Piektais klaips / ${s.level}. līmenis</div>
-          <h1 id="bread-title" tabindex="-1">${levels[s.level]}</h1>
-          <small id="bread-status">${statusLine}</small></div>${art()}</div>
+          <h1 id="bread-title" tabindex="-1">${levels[s.level]}${s.level===2?sign:''}</h1>
+          <small id="bread-status">${statusLine}</small></div>${s.level===1?sign:s.level===2?'':art()}</div>
         ${experiment?'<h2 class="game-reader-title">'+(trio?'Trīs cepieni':s.moods.mode?'Pieci reizē':'Kur palika piektais?')+'</h2>':''}
         ${s.moods?breadMoods.tabs(s.moods):''}
         ${s.level===1?packing():s.guided?breadTiles.view(s):experiment?breadMoods.view():s.level===3?(ovenResult()||ovenPath())+turnView():temperature()}

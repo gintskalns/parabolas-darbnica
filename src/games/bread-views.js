@@ -31,19 +31,17 @@ const breadViews = (() => {
     </svg>`;
   }
   // 100 vienības ir 8 cm. 25 vienības katrā malā ir tieši 2 cm.
-  function loaf(p,i,selected,numbers) {
+  // The tin and its crust rotate together. The number stays upright.
+  function loaf(p,i,selected,{options,round}) {
+    // Only loaf 3 alternates between wave and diamonds. Retries keep the same round.
+    const pattern=i===2 && round%2===1?6:i+1;
     const x=p.x*100,y=p.y*100,w=p.v?200:300,h=p.v?300:200;
     return `<g transform="translate(${x} ${y})" class="b-loaf ${selected?'b-active':''}">
       <rect width="${w}" height="${h}" class="b-space"/>
       <g transform="${p.v?'translate(200 0) rotate(90)':''}">
-        <rect x="25" y="25" width="250" height="150" rx="19" fill="#68847e" stroke="#253f3d" stroke-width="4"/>
-        <rect x="34" y="34" width="232" height="132" rx="15" fill="#344b45"/>
-        <rect x="40" y="40" width="220" height="120" rx="42" fill="#b9631c"/>
-        <rect x="43" y="42" width="214" height="108" rx="42" fill="#eea646"/>
-        <path d="M59 92Q60 57 98 57H209" fill="none" stroke="#f8c56d" stroke-width="10" stroke-linecap="round"/>
-        ${list(4,j=>`<path transform="translate(${92+j*42} 0)" d="M10 58Q-25 94 -16 126Q13 112 10 58" fill="#ffe1a3" stroke="#d7892c" stroke-width="3"/>`)}
+        <use href="#mz-forma-${pattern}" x="25" y="25"/>
       </g>
-      ${numbers?tag(w/2,h/2,i,selected):''}
+      ${options.numbers?tag(w/2,h/2,i,selected):''}
     </g>`;
   }
   function tag(x,y,i,active) {
@@ -79,7 +77,7 @@ const breadViews = (() => {
       return `<g ${interactive?'data-piece="'+i+'" role="button" tabindex="0" aria-label="'+label+'" aria-pressed="'+active+'"':''}>
         ${heat?`<rect class="b-outline ${active?'b-active':''}" x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" rx="7"/>
         ${worst?`<rect x="${x+12}" y="${y+12}" width="${w-24}" height="${h-24}" fill="none" stroke="var(--curve)" stroke-width="5" stroke-dasharray="12 7"/>`:''}
-        ${s.options.numbers && !(active && tiles)?tag(x+w/2,y+100,i,active):''}`:loaf(p,i,active,s.options.numbers)}
+        ${s.options.numbers && !(active && tiles)?tag(x+w/2,y+100,i,active):''}`:loaf(p,i,active,s)}
         <rect class="b-hit" x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" fill="transparent"/>
       </g>`;
     });
@@ -110,7 +108,10 @@ const breadViews = (() => {
     const unlocked=live && s.level===3 && (s.turn?.auto>0||s.turn?.clean+s.turn?.corrected===10);
     const answer=example || shown(s) || guided || unlocked, grid=s.options[prefix+'Grid'], fine=grid && s.options[prefix+'Fine'];
     const highlight=!example && (!guided || s.tiles.inspected);
-    const X=i=>76+60*i, Y=t=>127-(t-220)*16;
+    // Use a shorter y scale for the compact question. Both series, ticks and
+    // tolerance band use exactly the same transform and keep the 220 line at 127.
+    const X=i=>76+60*i, Y=t=>127-(t-220)*(guided?10:16);
+    const top=Y(226)-6, bottom=Y(214)+6;
     const pointList=[],distances=[],off=[],limits=new Map([[220,['Mērķis']]]);
     const line=(x,y,x2,y2,stroke,w=1,dash='')=>`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
     const band=example || s.options.band;
@@ -118,21 +119,31 @@ const breadViews = (() => {
     if (!example && !guided && !unlocked) for (const [key,d] of Object.entries(s.bounds)) {
       for (const t of new Set([220-d,220+d])) limits.set(t,[...(limits.get(t)||[]),'Tava atbilde '+key]);
     }
+    // Keep the drawn centres exact, but put the touch areas on opposite
+    // sides of a shared midpoint. The shelves also select each series directly.
+    function pointTarget(key,i,t) {
+      if(!guided)return '<circle class="b-hit" r="10" fill="transparent"/>';
+      const other=s.result[key==='A'?'B':'A'].forms[i].mean;
+      const above=t>other || (t===other && key==='A');
+      const split=(Y(t)+Y(other))/2;
+      const start=above?Math.min(Y(t)-27,split-54):Math.max(Y(t)-27,split);
+      return '<rect class="b-hit" x="-27" y="'+(start-Y(t))+'" width="54" height="54" rx="6" fill="transparent"/>';
+    }
     function point(key,i,t,guess,worst) {
       const title=(guess?'Mana prognoze ':'')+key+(i+1)+' · '+fmt(t)+' °C'+(worst?' · lielākā novirze':'');
       const action=live?`data-dot="${key}${i}${guess?'p':'r'}" tabindex="0" role="button"`:'';
       if (t<214 || t>226) {off.push(title);return;}
       const active=highlight && s.index===i && s.series===key;
       const dim=guided && s.tiles.step<12 && key!==(s.tiles.step===10?'A':'B') && !active;
-      const color=guess?'var(--hyperbola)':key==='A'?'var(--accent-text)':'var(--point-blue)';
-      const r=guess?8:key==='B'?8:5;
+      const color=guess?'var(--hyperbola)':key==='A'?'var(--accent-text)':s.level===2?'#22498b':'var(--point-blue)';
+      const r=s.level===2&&!guess?(key==='B'?10:5):guess?8:key==='B'?8:5;
       // The distance guide must never enlarge the point's hit box or steal a click.
       if (active) distances.push(line(X(i),Y(t),X(i),127,color,2,'3 2'));
       pointList.push({active,svg:`<g transform="translate(${X(i)} ${Y(t)})" ${action} aria-label="${title}" class="b-dot${dim?' muted-point':''}">
         <title>${title}</title>
         ${worst?'<circle r="11" stroke="var(--curve)" stroke-width="2" stroke-dasharray="3 2" fill="none"/>':''}
-        <circle class="b-hit" r="10" fill="transparent"/>
-        <${key==='A'?`circle r="${r}"`:`path d="M0 -${r} L${r} 0 0 ${r} -${r} 0Z"`} fill="${guess||key==='B'?'none':color}" stroke="${color}" stroke-width="2.4" stroke-dasharray="${guess?'4 2':''}"/>
+        ${pointTarget(key,i,t)}
+        <${key==='A'?`circle r="${r}"`:`path d="M0 -${r} L${r} 0 0 ${r} -${r} 0Z"`} fill="${guess||key==='B'?'none':color}" stroke="${color}" stroke-width="${s.level===2?2:2.4}" stroke-dasharray="${guess?'4 2':''}"/>
       </g>`});
     }
     const rows=[];
@@ -162,20 +173,21 @@ const breadViews = (() => {
     const table=()=>`<table class="b-values"><caption>Vidējā temperatūra (°C)</caption><thead><tr><th>Nr.</th>${list(5,i=>'<th>'+(i+1)+'</th>')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
     return `<figure class="practice-plot b-plot" data-graph="${kind}">
       <div class="b-axis">y — vidējā temperatūra (°C)</div>
-      <svg viewBox="0 0 360 254" role="group" aria-label="Vidējā temperatūra no 214 līdz 226 °C">
-        ${band?'<rect x="44" y="95" width="303" height="64" fill="var(--correct-border)" opacity=".15"/>':''}
-        ${highlight?`<rect x="${X(s.index)-21}" y="21" width="42" height="211" fill="var(--accent)" opacity=".12"/>`:''}
-        ${fine?list(6,i=>line(44,Y(215+i*2),347,Y(215+i*2),'var(--grid-minor)',.65))+list(5,i=>line(X(i)-30,25,X(i)-30,229,'var(--grid-minor)',.65)):''}
+      <svg viewBox="${guided?'0 53 360 175':'0 0 360 254'}" role="group" aria-label="Vidējā temperatūra no 214 līdz 226 °C">
+        ${band?'<rect x="44" y="'+Y(222)+'" width="303" height="'+(Y(218)-Y(222))+'" fill="var(--correct-border)" opacity=".15"/>':''}
+        ${highlight?`<rect x="${X(s.index)-21}" y="${top-4}" width="42" height="${bottom-top+7}" fill="var(--accent)" opacity=".12"/>`:''}
+        ${fine?list(6,i=>line(44,Y(215+i*2),347,Y(215+i*2),'var(--grid-minor)',.65))+list(5,i=>line(X(i)-30,top,X(i)-30,bottom,'var(--grid-minor)',.65)):''}
         ${list(7,i=>{
           const t=214+i*2,y=Y(t);
           return line(grid?347:39,y,44,y,'var(--grid-major)',1.1)+`<text x="36" y="${y+5}" font-size="15" text-anchor="end" fill="var(--axis-label)">${t}</text>`;
         })}
-        ${list(count,i=>line(X(i),grid?25:229,X(i),233,'var(--grid-major)',1.1))}
-        <path d="M44 16V229H351" stroke="var(--axis)" stroke-width="2" fill="none"/>
+        ${list(count,i=>line(X(i),grid?top:bottom,X(i),bottom+4,'var(--grid-major)',1.1))}
+        <path d="M44 ${top-9}V${bottom}H351" stroke="var(--axis)" stroke-width="2" fill="none"/>
         ${lines.join('')}
         ${list(count,i=>`<g ${live?'data-x="'+i+'" tabindex="0" role="button" aria-label="Forma '+(i+1)+'"':''}>
-          <rect class="b-hit" x="${X(i)-20}" y="230" width="40" height="24" rx="5" fill="${highlight && i===s.index?'var(--action)':'transparent'}"/>
-          <text x="${X(i)}" y="248" font-size="17" font-weight="700" fill="${highlight && i===s.index?'var(--on-action)':'var(--text)'}" text-anchor="middle">${i+1}</text></g>`)}
+          <rect class="b-hit" x="${X(i)-(guided?27:20)}" y="${bottom+(guided?-19:1)}" width="${guided?54:40}" height="${guided?54:24}" rx="5" fill="${!guided&&highlight && i===s.index?'var(--action)':'transparent'}"/>
+          ${guided&&highlight&&i===s.index?'<rect x="'+(X(i)-18)+'" y="'+(bottom+2)+'" width="36" height="28" rx="6" fill="var(--action)"/>':''}
+          <text x="${X(i)}" y="${bottom+(guided?24:19)}" font-size="17" font-weight="700" fill="${highlight && i===s.index?'var(--on-action)':'var(--text)'}" text-anchor="middle">${i+1}</text></g>`)}
         <g pointer-events="none">${distances.join('')}</g>
         ${pointList.sort((a,b)=>Number(a.active)-Number(b.active)).map(p=>p.svg).join('')}
       </svg>

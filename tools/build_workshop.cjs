@@ -18,6 +18,7 @@ if (quadratic.length !== 2) throw new Error('Expected one rational-roots section
 // Each source replaces one complete marker line and supplies its own trailing newline.
 let assembled = template;
 for (const [file, marker, section] of [
+  ['games/bread-skin.css', '/* @include games/bread-skin.css */'],
   ['games/bread.css', '/* @include games/bread.css */'],
   ['games/bread-tools.css', '/* @include games/bread-tools.css */'],
   ['games/bread-bakery.css', '/* @include games/bread-bakery.css */'],
@@ -146,6 +147,15 @@ for (const [file, marker, section] of [
   const source = section ?? fs.readFileSync(path.join(root, 'src', file), 'utf8');
   assembled = parts.join(source.replace(/\r\n/g, '\n'));
 }
+// The workshop is also opened offline. CSS variables and SVG <use> share
+// one copy per illustration, irrespective of how many boards are rendered.
+const bakeryArt = new Set();
+assembled = assembled.replace(/@bakery\/([a-z0-9-]+\.webp)@/g, (_, file) => {
+  if (bakeryArt.has(file)) throw new Error('Duplicate bakery illustration: ' + file);
+  bakeryArt.add(file);
+  const bytes = fs.readFileSync(path.join(root, 'src/games/bakery', file));
+  return 'data:image/webp;base64,' + bytes.toString('base64');
+});
 checkWorkshopScript(assembled);
 const html = Buffer.from(assembled, 'utf8');
 
