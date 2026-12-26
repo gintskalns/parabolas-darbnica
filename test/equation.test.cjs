@@ -4,13 +4,19 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const app = fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const core = vm.createContext({});
-for (const name of ['EXACT_DECIMAL','PRACTICE_EXERCISE','PRACTICE_ANSWERS']) {
-  vm.runInContext(app.split('// '+name+'_BEGIN')[1].split('// '+name+'_END')[0],core);
+// Both grading paths use the full workshop sources in the same scope.
+for (const file of [
+  'core/decimal.js',
+  'core/quadratic.js',
+  'core/polynomial-parser.js',
+  'lessons/equation.js',
+  'lessons/practice-answers.js',
+  'lessons/practice-exercise.js',
+]) {
+  const filename = path.join(__dirname, '..', 'src', file);
+  vm.runInContext(fs.readFileSync(filename, 'utf8'), core, {filename});
 }
-vm.runInContext(fs.readFileSync(path.join(__dirname,'..','src','core','polynomial-parser.js'),'utf8'),core);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'..','src','lessons','equation.js'),'utf8'),core);
 const cases = [
   ['T01','x²=4',16,[-2,2]], ['T02','x²=2x+3',16,[-1,3]], ['T03','2x²−3x+1=0',1,[0.5,1]],
   ['T04','2x²−3x+1=x',8,[1-Math.SQRT1_2,1+Math.SQRT1_2]], ['T05','3x²+2x+5=0',-56,[]],
@@ -54,8 +60,28 @@ test('Root entry preserves fractions, decimal commas, partial credit and the sol
 });
 
 test('Equation and personal practice check decimal approximations consistently',()=>{
-  const model=core.readStudentEquation('1,4x²−6,8x+3,2=0');
-  assert.equal(core.assessStudentEquation(model,'roots','0,5280;4,3292').status,'correct');
-  assert.equal(core.assessStudentEquation(model,'roots','4.3291;0.5280').status,'incorrect');
-  assert.equal(core.assessStudentEquation(model,'roots','0.528;0.528').status,'incorrect');
+  const model = core.readStudentEquation('1,4x²−6,8x+3,2=0');
+  const exercise = core.exerciseForWork({own:true, coefficients:['1.4','-6.8','3.2']});
+  const answers = [
+    ['0,5280;4,3292', 'correct'],
+    ['4.3292;0.5280', 'correct'],
+    ['4.3291;0.5280', 'incorrect'],
+    ['0.528;0.528', 'incorrect'],
+    ['0,5280', 'incorrect', true],
+    ['0,5280, 4,3292', 'invalid'],
+    ['', 'empty'],
+  ];
+  const graders = [
+    ['Equation', answer => core.assessStudentEquation(model,'roots',answer)],
+    ['Personal practice', answer => core.assessPracticeRoots(exercise,answer,false)],
+  ];
+
+  for (const [mode, assess] of graders) {
+    for (const [answer, status, partial] of answers) {
+      const result = assess(answer);
+      const label = mode + ' input ' + JSON.stringify(answer);
+      assert.equal(result.status,status,label);
+      if (partial) assert.ok(result.partial,label + ' should identify one correct root');
+    }
+  }
 });
