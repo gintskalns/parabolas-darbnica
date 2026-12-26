@@ -82,7 +82,7 @@ const breadGame = (() => {
   function packing() {
     const n=s.pieces.filter(p=>p.x>=0).length, selected=s.pieces[s.index];
     const complete=n===5, again=s.found.size===1&&!complete;
-    const table=s.pieces.map((p,i)=>p.x<0?button(`<svg viewBox="0 0 ${p.v?'200 300':'300 200'}" aria-hidden="true">${loaf({...p,x:0},i,i===s.index,s.options.numbers)}</svg>`,
+    const table=s.pieces.map((p,i)=>p.x<0?button(`<svg viewBox="0 0 ${p.v?'200 300':'300 200'}" aria-hidden="true">${loaf({...p,x:0},i,i===s.index,s)}</svg>`,
       `data-piece="${i}" data-orientation="${p.v?'upright':'flat'}" aria-label="Forma ${i+1} uz galda, ${p.v?'vertikāli':'horizontāli'}"`,i===s.index):'').join('');
     const prompt=s.same?'':complete?'<strong>Visi pieci klaipi ietilpst!</strong> 30 rūtiņas ÷ 6 = 5 formas':
       again?'Saliec piecus klaipus citādi nekā pirmajā reizē.':'Saliec visas piecas formas uz plāts.';

@@ -5,6 +5,7 @@
     <image id="mz-forma-3" width="250" height="150" href="@bakery/forma-h-3.webp@" preserveAspectRatio="none"/>
     <image id="mz-forma-4" width="250" height="150" href="@bakery/forma-h-4.webp@" preserveAspectRatio="none"/>
     <image id="mz-forma-5" width="250" height="150" href="@bakery/forma-h-5.webp@" preserveAspectRatio="none"/>
+    <image id="mz-forma-6" width="250" height="150" href="@bakery/forma-h-6.webp@" preserveAspectRatio="none"/>
   </defs>
 </svg>
 <template id="bread-house-art">

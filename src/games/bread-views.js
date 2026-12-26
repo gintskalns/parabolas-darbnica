@@ -32,14 +32,16 @@ const breadViews = (() => {
   }
   // 100 vienības ir 8 cm. 25 vienības katrā malā ir tieši 2 cm.
   // The tin and its crust rotate together. The number stays upright.
-  function loaf(p,i,selected,numbers) {
+  function loaf(p,i,selected,{options,round}) {
+    // Only loaf 3 alternates between wave and diamonds. Retries keep the same round.
+    const pattern=i===2 && round%2===1?6:i+1;
     const x=p.x*100,y=p.y*100,w=p.v?200:300,h=p.v?300:200;
     return `<g transform="translate(${x} ${y})" class="b-loaf ${selected?'b-active':''}">
       <rect width="${w}" height="${h}" class="b-space"/>
       <g transform="${p.v?'translate(200 0) rotate(90)':''}">
-        <use href="#mz-forma-${i+1}" x="25" y="25"/>
+        <use href="#mz-forma-${pattern}" x="25" y="25"/>
       </g>
-      ${numbers?tag(w/2,h/2,i,selected):''}
+      ${options.numbers?tag(w/2,h/2,i,selected):''}
     </g>`;
   }
   function tag(x,y,i,active) {
@@ -75,7 +77,7 @@ const breadViews = (() => {
       return `<g ${interactive?'data-piece="'+i+'" role="button" tabindex="0" aria-label="'+label+'" aria-pressed="'+active+'"':''}>
         ${heat?`<rect class="b-outline ${active?'b-active':''}" x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" rx="7"/>
         ${worst?`<rect x="${x+12}" y="${y+12}" width="${w-24}" height="${h-24}" fill="none" stroke="var(--curve)" stroke-width="5" stroke-dasharray="12 7"/>`:''}
-        ${s.options.numbers && !(active && tiles)?tag(x+w/2,y+100,i,active):''}`:loaf(p,i,active,s.options.numbers)}
+        ${s.options.numbers && !(active && tiles)?tag(x+w/2,y+100,i,active):''}`:loaf(p,i,active,s)}
         <rect class="b-hit" x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" fill="transparent"/>
       </g>`;
     });
