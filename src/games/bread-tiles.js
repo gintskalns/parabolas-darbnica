@@ -103,9 +103,13 @@ const breadTiles = (() => {
     if(t.step<10){s.index=t.step%5;s.series=series(t.step);}
     else if(!t.inspected){s.index=0;s.series=t.step===11?'B':'A';}
   }
-  const title = (id,name,tip) => '<div class="question"><span class="tag">'+id+'</span><h3>'+name+'</h3></div><div class="helper">'+tip+'</div>';
+  const heading = tag => (id,name,tip) => '<div class="question"><span class="tag">'+id+'</span><'+tag+'>'+name+'</'+tag+'></div><div class="helper">'+tip+'</div>';
+  const title=heading('h2');
   const arrow = '<svg class="arrow" aria-hidden="true" viewBox="0 0 32 32"><path d="M3 16H28M18 6L28 16L18 26" stroke="currentColor" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const bun = (done,active) => '<svg viewBox="0 0 56 28" aria-hidden="true"><path d="M3 19C3 9 14 3 28 3S53 9 53 19Q53 25 46 25H10Q3 25 3 19Z" fill="var(--'+(done?'crust':active?'mint':'dough')+')" stroke="var(--'+(done?'bark':active?'sea':'line')+')" stroke-width="2"/><path d="M18 7L14 14M29 5L25 13M40 7L36 14" stroke="var(--'+(done?'flour':active?'sea':'paper')+')" stroke-width="3.5" stroke-linecap="round"/></svg>';
+  function bun(done,active,mean) {
+    const mood=!done?(active?'awake':'sleep'):mean>222?'hot':mean<218?'cold':'happy';
+    return '<i class="mz-bun '+mood+'" aria-hidden="true"></i>';
+  }
 
   function shelves(s){
     const t=s.tiles;
@@ -117,7 +121,7 @@ const breadTiles = (() => {
         const row=t.rows[i];
         const label=f.label+(done?' · '+fmt(f.mean)+' °C · '+statusOf(row):'');
         const mark=done?(byStudent?(row.guesses.length===1?'✓':'↻'):'◆'):'';
-        const content='<span class="bun-top">'+bun(byStudent,active)+(mark?'<span class="bun-mark" aria-hidden="true">'+mark+'</span>':'')+'</span>'+
+        const content='<span class="bun-top">'+bun(done,active,f.mean)+(mark?'<span class="bun-mark" aria-hidden="true">'+mark+'</span>':'')+'</span>'+
           '<span>'+(done?fmt(f.mean)+'°':active?f.label:'·')+'</span>';
         const attrs='aria-label="'+label+'"';
         const selected=t.inspected && s.series===series(i) && s.index===k;
@@ -129,12 +133,11 @@ const breadTiles = (() => {
   function hint(t){
     return '<div class="help" role="alert">'+escape(t.hint)+'</div>';
   }
-  function tray(s,f,move){
+  function tray(s,f){
     const t=s.tiles;
     return '<div class="half"><div class="caption">'+f.label+' · Mērījumi (°C)</div><div class="rack oven '+(f.w===2?'tall':'')+'">'+
       f.values.map((n,k)=>{
         const shade=!s.options.color?'':n>222?'hot':n<218?'chill':'just';
-        if(!move)return '<span class="piece '+shade+'">'+n+'</span>';
         if(t.slots.includes(k))return '<span class="piece used" aria-label="Pievienots '+n+'">✓</span>';
         return '<button type="button" class="piece '+shade+'" data-num="'+k+'" aria-label="Pievienot '+n+' grādus, mērījums '+(k+1)+'">'+n+'</button>';
       }).join('')+'</div></div>';
@@ -152,7 +155,7 @@ const breadTiles = (() => {
   }
   function collectView(s,f){
     return title(f.label,'Savāc sešus mērījumus','Ievelc skaitļus tukšajās rūtiņās vai pieskaries tiem.')+
-      '<div class="split">'+tray(s,f,true)+arrow+'<div class="half">'+landing(s.tiles,f)+'</div></div>'+sumBar(s.tiles,f);
+      '<div class="split">'+tray(s,f)+arrow+'<div class="half">'+landing(s.tiles,f)+'</div></div>'+sumBar(s.tiles,f);
   }
   const target = '<span class="square" data-drop="0" aria-label="Atbilde">?</span>';
   const choices = (t,numbers,compact=false) => '<div class="choice'+(compact?' compact':'')+'">'+numbers.map(n=>
@@ -206,6 +209,16 @@ const breadTiles = (() => {
     return '<section id="bread-mental" aria-label="Dalīšana galvā" '+(t.showDivision?'':'hidden')+'>'+
       (t.showDivision?divisionHelp(sum,t.method):'')+'</section>';
   }
+  // Only reflect a submitted value. Before the first try all six parts are unknown.
+  function divider(t,f){
+    const value=t.solved?f.mean:t.miss;
+    const remainder=value==null?0:total(f.values)-6*value;
+    const pieces=[[23,-36],[42,0],[23,35],[-23,35],[-42,0],[-23,-36]];
+    const cells=pieces.map(([x,y])=>'<text x="'+(134+x)+'" y="'+(84+y)+'">'+(value??'?')+'</text>').join('');
+    const extra=remainder?'<span class="mz-rest">'+(remainder>0?'palieku!'+bun(true,false,220):'trūkst')+
+      '<b>'+Math.abs(remainder)+'</b></span>':'';
+    return '<div class="mz-wheel" aria-hidden="true"><svg viewBox="0 0 268 158">'+cells+'</svg>'+extra+'</div>';
+  }
   function meanView(s,f){
     const t=s.tiles;
     const sum=total(f.values), m=f.mean, i=t.step;
@@ -218,7 +231,8 @@ const breadTiles = (() => {
     const rhs=t.solved?'<div class="result fresh">'+sum+' ÷ 6 = '+m+' °C</div>'+ruler(s,f)+
       '<div class="helper">'+(f.delta===0?'Tieši mērķī!':f.delta+' °C '+(m>220?'virs':'zem')+' 220 °C')+'</div>':
       '<div class="sum">'+sum+' ÷ 6 = '+target+' °C</div>'+choices(t,opts)+hint(t)+divisionToggle(t);
-    return prompt+'<div class="split">'+tray(s,f,false)+arrow+'<div class="half">'+rhs+'</div></div>'+
+    return prompt+'<div class="mz-reading">'+f.label+' · Mērījumi (°C) · '+f.values.join(', ')+'</div>'+
+      divider(t,f)+'<div class="mz-division">'+rhs+'</div>'+
       (t.solved?'':divisionPanel(t,sum))+
       (s.options.steps?'<div class="b-calc step-math">'+f.values.join(' + ')+' = '+sum+' °C</div>':'')+
       (t.solved?'<div class="row bar"><b>'+earned(t)+' no 10</b>'+button('next',i===9?'Salīdzināt →':i===4?'Izkārtojums B →':'Tālāk uz '+form(s,i+1).label+' →')+'</div>':'');
@@ -232,7 +246,7 @@ const breadTiles = (() => {
       const accepted=[A,B].every(r=>r.ok)?'Abos izkārtojumos visas formas ir pieļaujamajā joslā.':
         'Tikai '+best+' izkārtojumā visas piecas vidējās temperatūras ir robežās no 218 līdz 222 °C.';
       return title('✓','Abi izkārtojumi pārbaudīti!',accepted)+
-        '<div class="large fresh">'+bun(true,false)+'</div><div class="result">'+why+'</div>'+
+        '<div class="mz-conclusion"><div class="large fresh">'+bun(true,false)+'</div><div class="result">'+why+'</div></div>'+
         '<div class="note">Lielākā novirze no 220 °C</div><div class="summary"><span>○ A · '+A.D+' °C</span><span>◇ B · '+B.D+' °C</span></div>'+
         '<p class="b-good" id="bread-feedback">Pareizi! '+escape(s.achievement||'Risinājums apskatīts')+'.</p>';
     }
@@ -256,7 +270,8 @@ const breadTiles = (() => {
     const content=i>=10?compareView(s):collecting(t)?collectView(s,form(s,0)):meanView(s,form(s,i));
     const stats=progress(t.rows);
     const showShelf=i<10 || s.options.plot || i===13;
-    return '<section id="klaips-lab" aria-label="Vienmērība ar skaitļu rūtiņām">'+
+    const phase=i===13?'result':i>=10?'compare':collecting(t)?'collect':t.solved?'solved':'mean';
+    return '<section id="klaips-lab" data-phase="'+phase+'" aria-label="Vienmērība ar skaitļu rūtiņām">'+
       goal(s,stats)+content+(showShelf?shelves(s):'')+historyView(s,stats)+'<span id="kl-ghost" aria-hidden="true" hidden></span></section>';
   }
   function message(s){
@@ -406,6 +421,6 @@ const breadTiles = (() => {
     window.addEventListener('blur',cancel);
     return cancel;
   }
-  return {remember,credit,fresh,view,selectTask,bind,play,message,progress,goalMeter,historyView,draft,collect,landing,sumBar,title,arrow,
+  return {remember,credit,fresh,view,selectTask,bind,play,message,progress,goalMeter,historyView,draft,collect,landing,sumBar,title:heading('h3'),arrow,
     choices,hint,target,divisionToggle,divisionPanel};
 })();

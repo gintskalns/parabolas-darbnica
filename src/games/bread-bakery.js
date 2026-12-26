@@ -55,7 +55,7 @@ const breadBakery=(()=>{
       const lit=done[level], title=levels[level];
       const label=lit?'Spēlēt vēlreiz':started[level]||level===3&&count?'Turpināt':'Sākt';
       return `<section class="stavs${lit?' gatavs':''}">
-        <svg viewBox="-4 0 164 144" aria-hidden="true"><use href="#mz-stavs${level}-${lit?'gatavs':'sakums'}" x="-4" y="0" width="164" height="144"></use></svg>
+        <div class="mz-scene scene-${level}" aria-hidden="true"><i></i></div>
         <div><h2>${level}. ${title}</h2><p>${descriptions[level]}</p>
         ${level===3&&count?'<small>'+count+' no 4 daļām</small>':''}
         <button type="button" class="${level===primary?'galvena':''}" data-start="${level}" aria-label="${label} · ${title}">${label}</button></div>

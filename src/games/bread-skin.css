@@ -1,0 +1,460 @@
+/* Shared woodwork. Keep the laboratory chrome, dialogs and third level independent. */
+#bread-game, #bread-tool-card {
+  --grain:url("@bakery/koks.webp@");
+  --bouquet:url("@bakery/puskis.webp@");
+  --field:url("@bakery/garais.webp@");
+  --corner:url("@bakery/stura.webp@");
+  --wheat:url("@bakery/varpa.webp@");
+  --gauge:url("@bakery/termometrs.webp@");
+  --wheel:url("@bakery/dalitajs.webp@");
+  --cream:#fff7e2;
+  --pine:#0a322b;
+  --walnut:#392213;
+  --plank:var(--grain) center/320px 200px,linear-gradient(115deg,#f9dfb6,#fcebd0 46%,#efc797);
+  --birch:var(--grain) 20% 27%/300px 188px,linear-gradient(#fffaf0,#f9dfb6);
+  --knob:inset 0 2px 1px #fffdf5,inset 0 -3px 4px #d8a263ab,0 1px 0 #b58249,0 4px 5px -2px #6e3f1460;
+}
+#bread-game .b-card.mz-board {
+  --curve:#244b9a;--error-text:#842819;--incorrect-border:#aa402a;--text:#33271a;--muted:#563e2a;--surface:#fffaf0;--surface-tinted:#fff3d8;--plot:#fffdf6;
+  --action:#0c5649;--on-action:white;--accent:#136552;--accent-text:#0b5144;
+  --border:#c4a172;--control-border:#88663c;--axis:#36594e;--axis-label:#352819;--grid-major:#c5b99e;
+  --grid-minor:#e2d6c3;--point-blue:#22498b;--correct-border:#33835a;--hyperbola:#a4481d;
+  --hint-surface:#fff6de;--hint-border:#92552e;
+  color-scheme:light;color:var(--text);background:var(--plank);border:0;
+  box-shadow:inset 0 0 0 1px #bb884c55;position:relative;
+  margin:2px auto 16px;padding:0 12px 14px;max-width:510px;
+}
+#bread-game .mz-board:has(.b-temperature){max-width:none}
+#bread-game :is(.mz-board,.sakums) button,
+#bread-tool-card .apaksa button {min-width:44px;min-height:44px;cursor:pointer;font-weight:700}
+#bread-game .sakums .stavs button,
+#bread-game .mz-board button.work-button,
+#bread-game .mz-board .jauns button,
+#bread-game .mz-board #klaips-lab :is(button.small,button.action,.choice .piece),
+#bread-tool-card .apaksa button {
+  background:var(--birch);color:var(--pine);box-shadow:var(--knob);
+  border:1px solid #b5814899;border-radius:12px;padding:5px 10px;
+}
+#bread-game .sakums .stavs button.galvena,
+#bread-game .mz-board button.work-button:is([data-start],[data-action=check]),
+#bread-game .mz-board #klaips-lab :is([data-cmd=next].action,[data-start="3"].work-button) {
+  color:#fff;background:var(--grain) 28% 80%/310px auto,linear-gradient(#286857,#0a382f) #0b493d;
+  border-color:#083d32;box-shadow:inset 0 2px 2px #82b8a6,inset 0 -3px 3px #072f25,0 4px 6px -2px #6e3f1477;
+}
+#bread-game .mz-board button.work-button[aria-pressed=true],
+#bread-game .mz-board #bread-mental button[aria-pressed=true]{background:#c9e6ce;color:var(--pine);border-color:#136552}
+#bread-game .mz-board button:disabled{box-shadow:none;background:#f6e8d1;color:#705b44;opacity:1;border-color:#dbc4a6}
+#bread-game :is(.mz-board,.sakums) :is(button,summary,input,textarea):focus-visible,
+#bread-tool-card .apaksa button:focus-visible {outline:3px solid #214ba8;outline-offset:1px;box-shadow:0 0 0 5px white}
+@media (prefers-reduced-motion:no-preference) {
+  #bread-game :is(.mz-board,.sakums) button:active:enabled,#bread-tool-card button:active {transform:translateY(1px)}
+}
+
+/* The sign is part of the roof illustration. The accessible name stays on .jumts. */
+#bread-game .sakums .maja {
+  position:relative;isolation:isolate;padding:0 6px 5px;
+  background:linear-gradient(#bbe4fa,#e4f2f1);border-radius:16px 16px 0 0;
+}
+[data-theme=dark] #bread-game .sakums .maja,#bread-game .sakums .maja.vakars {background:linear-gradient(#10294b,#265473)}
+#bread-game .sakums .jumts {width:100%;margin:0;position:relative;z-index:1;height:clamp(72px,24vw,124px)}
+.mz-roof {position:absolute;inset:2px -6px -4px;overflow:hidden;background:url("@bakery/jumts2.webp@") center bottom/100% 100% no-repeat}
+.mz-roof::before,.mz-roof::after {
+  content:"";position:absolute;bottom:-4px;left:-1px;width:17%;height:100%;
+  background:var(--corner) bottom left/contain no-repeat;
+}
+.mz-roof::after {left:auto;right:0;transform:scaleX(-1)}
+.mz-cloud,.mz-cloud::before,.mz-sun {position:absolute;border-radius:30px;background:#fff9eb}
+.mz-cloud {width:39px;height:12px;top:15px;left:8px}
+.mz-cloud::before {content:"";width:20px;height:19px;left:10px;bottom:0}
+.mz-sun {top:7px;right:10px;width:26px;height:26px;background:radial-gradient(circle at 30% 20%,#fff5b4,#f6ba26)}
+:is([data-theme=dark],.vakars) .mz-sun {background:#fffadd}
+:is([data-theme=dark],.vakars) .mz-cloud {opacity:.25}
+#bread-game .sakums .stavs {
+  grid-template-columns:37% minmax(0,1fr);align-items:center;gap:7px;
+  padding:8px 13px 17px 5px;border:solid #d29d64;border-width:0 7px;
+  color:var(--walnut);background:var(--grain) center/320px auto,linear-gradient(#fff5e3,#f3e2c8);
+  min-height:136px;--klusaks:#422917;overflow:hidden;
+}
+#bread-game .sakums .stavs.gatavs {background:var(--grain) center/320px auto,radial-gradient(ellipse at 29% 42%,#fff1c1,#ffda90)}
+#bread-game .sakums .stavs::after,.mz-board .shelf::after {
+  content:"";position:absolute;bottom:0;left:0;right:0;height:10px;border-radius:6px;
+  background:var(--grain) 20% 70%/320px auto,linear-gradient(#ffdea5,#cb8246);
+  box-shadow:inset 0 2px 1px #ffedc7,inset 0 -2px 2px #a3672f;pointer-events:none;
+}
+#bread-game .sakums .stavs h2 {font-size:19px;font-weight:800;letter-spacing:-.03em}
+#bread-game .sakums .stavs p {color:var(--walnut)}
+.mz-scene {position:relative;isolation:isolate;height:100%;display:flex;align-items:end;justify-content:end}
+.mz-scene::before,.mz-scene i::before,.mz-scene i::after {content:"";position:absolute;pointer-events:none}
+.mz-scene::before {z-index:-1;inset:-1px 45% -15px -9px;background:var(--field) left 30%/contain no-repeat}
+.mz-scene i {display:block;position:relative;width:86%;background:var(--props) center/contain no-repeat}
+.scene-3::before {
+  background:var(--bouquet) left 51%/auto 161% no-repeat;
+  inset:1% 55% 0 -3px;
+  clip-path:polygon(0 25%,100% 20%,100% 100%,0 100%);
+}
+.scene-3 i {--props:url("@bakery/plansete.webp@");aspect-ratio:249/231;width:75%;max-width:112px}
+.scene-2 i {--props:url("@bakery/krasns.webp@");aspect-ratio:291/216}
+.scene-2::before {background-image:var(--wheat);transform:rotate(9deg)}
+.scene-2 i::after {width:46%;height:48%;right:10px;top:-21%;background:var(--gauge) center/contain no-repeat;clip-path:inset(0 24% 0 0)}
+.stavs:not(.gatavs) .scene-2 i::before {inset:29% 22% 17%;border-radius:60% 60% 2% 2%;background:linear-gradient(#391d14 84%,#957254 85% 87%,#29140f 89%)}
+.scene-1 i {--props:url("@bakery/sols4.webp@");aspect-ratio:318/191}
+.scene-1::before {background-image:var(--bouquet);transform:rotate(-40deg);inset:13% 32% -30% 0}
+.gatavs .scene-1 i {--props:url("@bakery/sols.webp@")}
+.stavs:not(.gatavs) .scene-1 i::after {inset:2% 19% 70% 51%;border-radius:55% 55% 33% 33%;border:2px dashed #a63822;background:#fffbecaa}
+
+/* Keep the existing collection state, riddles and the full-size illustrations intact. */
+#bread-game .sakums .siena {
+  color:var(--walnut);background:var(--plank);border-top:0;padding:5px 12px 13px;
+  --zemes-teksts:#38210f;--kontura:#fff4d6;--saite:#074537;
+}
+#bread-game .sakums .siena .visi {color:#0a4539}
+#bread-game .sakums .delis {background:var(--grain) center/280px,linear-gradient(#77421e,#a86532);border:3px solid #d59a5d;box-shadow:inset 0 0 6px #54280c;padding:4px}
+#bread-game .sakums .siena .delis button {border-radius:3px;border-right:1px solid #ffe3b657;min-height:50px}
+#bread-game .sakums .siena .delis svg {height:48px}
+#bread-game .sakums .devini button {border:1px solid #9c6031;background:var(--birch);box-shadow:var(--knob)}
+#bread-game .sakums .devini span {background:linear-gradient(#185b4e,#317564)}
+#bread-game .sakums .devini .slegts span {background:#805128}
+.mz-icon {display:block;width:100%;height:100%;background:var(--tool) center/contain no-repeat;pointer-events:none}
+#bread-game .delis .mz-icon {height:48px}
+[data-tool="0"] .mz-icon {--tool:url("@bakery/lize.webp@")}
+[data-tool="1"] .mz-icon {--tool:var(--wheel)}
+[data-tool="2"] .mz-icon {--tool:url("@bakery/19-veltnis.webp@")}
+[data-tool="3"] .mz-icon {--tool:url("@bakery/20-siets.webp@")}
+[data-tool="4"] .mz-icon {--tool:url("@bakery/21-svari.webp@")}
+[data-tool="5"] .mz-icon {--tool:url("@bakery/22-termometrs.webp@")}
+[data-tool="6"] .mz-icon {--tool:url("@bakery/23-putotajs.webp@")}
+[data-tool="7"] .mz-icon {--tool:url("@bakery/24-abrkasis.webp@")}
+[data-tool="8"] .mz-icon {--tool:url("@bakery/25-recepsu-gramata.webp@")}
+#bread-tool-card .saturs,#bread-tool-card .apaksa {
+  color:var(--walnut);background:var(--grain) center/300px auto,#fff4df;
+  --virsr:#0b5144;--loma:#69411c;--kartites-teksts:#392213;
+}
+#bread-tool-card .saturs h2 {font-size:23px;color:#0a4337}
+#bread-tool-card .saturs h3 {font-size:14px}
+#bread-tool-card .apaksa .aizvert {font-weight:800;background:var(--birch);color:var(--pine);border:1px solid #946035}
+#bread-tool-card .saturs {gap:6px;line-height:1.28;padding-block:10px 5px}
+#bread-tool-card .saturs small {opacity:1;color:#45301e}
+#bread-tool-card .saturs h2:focus-visible {outline:2px solid #2e5a89;outline-offset:2px}
+#bread-tool-card .apaksa {padding-block:7px 12px}
+@media (max-width:355px) {
+  #bread-tool-card .saturs {padding:8px 12px 4px;line-height:1.24;gap:4px}
+  #bread-tool-card .saturs p:not(.mikla) {font-size:14px}
+}
+@media(max-width:740px) {
+  #bread-game .sakums .stavs {grid-template-columns:34% minmax(0,1fr);min-height:0;padding:5px 9px 13px 5px}
+  #bread-game .sakums .stavs h2 {font-size:17px}
+  #bread-game .sakums .stavs p {font-size:13px;line-height:1.19;margin:2px 0 4px}
+  #bread-game .sakums .siena h2 {font-size:16px}
+  #bread-game .sakums .siena p {font-size:13px;line-height:1.18}
+}
+@media(max-width:740px) and (max-height:700px) {
+  #bread-game .sakums .jumts {height:64px}
+  #bread-game .sakums .stavs {grid-template-columns:31% minmax(0,1fr);padding-block:3px 10px}
+  #bread-game .sakums .stavs::after {height:6px}
+  #bread-game .sakums .siena {padding-block:0 5px}
+  #bread-game .sakums .siena p {margin:0 0 4px}
+  #bread-game .sakums .siena .delis button {min-height:44px}
+  #bread-game .sakums .siena .delis :is(svg,i) {height:44px}
+  #bread-game .sakums .stavs small {position:absolute;bottom:7px;left:0;width:31%;text-align:center;margin:0;background:#fff3da;border-radius:4px;font-size:12px}
+  .velak .scene-3 {padding-bottom:15px}
+  #bread-game .sakums .siena .rinda{margin-bottom:-4px}
+}
+
+/* The number plate is a sign, separate from the controls. */
+#bread-game .mz-board .b-hero {
+  position:relative;display:block;margin:0 -12px 6px;padding:31px 0 0;text-align:center;
+  border-radius:16px 16px 0 0;overflow:hidden;
+  background:url("@bakery/markize.webp@") center top/52px 33px repeat-x,
+    var(--corner) -3px bottom/55px auto no-repeat,var(--corner) calc(100% + 4px) bottom/55px auto no-repeat,
+    var(--grain) top/320px auto,#ffefd5;
+}
+.mz-board .b-hero::after {
+  content:"";display:block;background:url("@bakery/sija.webp@") center/55px 16px repeat-x;
+  height:14px;margin-top:4px;
+}
+#bread-game .mz-board .exercise-kicker {
+  position:absolute;top:3px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  display:flex;align-items:center;gap:8px;
+  padding:4px 10px 5px;color:var(--pine);background:var(--birch);font-size:11.5px;
+  line-height:1.2;font-weight:800;letter-spacing:.025em;border-radius:20px;
+}
+.mz-board .exercise-kicker::before,.mz-board .exercise-kicker::after {
+  content:"";width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff5b9,#bd7420 70%);
+}
+#bread-game .mz-board h1 {margin:2px 0;font-size:23px;font-weight:800;color:var(--pine)}
+#bread-game .mz-board #bread-status {
+  display:block;margin:auto;width:calc(100% - 102px);font-size:12px;line-height:1.22;
+  color:#533515;text-wrap:balance;background:#ffefd5cc;border-radius:5px;
+}
+.mz-sign {position:absolute;width:39px;height:30px;top:31px;left:calc(50% + 86px);background:var(--gauge) center/contain no-repeat}
+.pack-card .mz-sign {background-image:url("@bakery/cepure.webp@")}
+#bread-game .mz-board .jauns {
+  background:var(--cream);padding:4px 7px;border:0;margin:6px 0;gap:6px;
+  color:var(--walnut);font-size:14px;
+}
+#bread-game .mz-board .jauns button {padding:4px 9px;text-decoration:none}
+#bread-game .mz-board :is(.b-help,.pack-notes,.b-controls,.b-modes) {font-size:14px}
+#bread-game .mz-board :is(summary,.fit-choice) {min-height:44px;align-content:center}
+#bread-game .mz-board :is(.b-error,.b-good) {border:0;border-radius:8px;padding:6px 9px;color:#793819;background:var(--cream)}
+#bread-game .mz-board .b-good {color:#064936;background:#eef7dc}
+#bread-game .mz-board :is(input,textarea,select) {color:var(--text);background:var(--surface)}
+
+/* One scale for all five pieces, including the first placement and both solutions. */
+#bread-game .mz-board.pack-card .b-pack {
+  --cell:45.16px;
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"goal" "board" "tools" "notes";
+  gap:6px;font-size:15px;
+}
+#bread-game .mz-board .pack-goal {gap:3px;justify-content:center;text-align:center;font-size:15px;line-height:1.22}
+#bread-game .mz-board .pack-goal strong {color:#0a4839}
+#bread-game .mz-board .pack-first {width:47px}
+#bread-game .mz-board .pack-board {
+  background:var(--field) -19px 30%/auto 96% no-repeat,var(--bouquet) calc(100% + 15px) bottom/auto 86% no-repeat;
+}
+#bread-game .mz-board .pack-board .b-tray {
+  background:#fffdf1;border-color:#76a992;box-shadow:0 2px 0 #395948;
+}
+#bread-game .mz-board .b-space {fill:#fff6e8;stroke:#9c8b65;stroke-width:2;stroke-dasharray:none}
+#bread-game .mz-board .b-active .b-space {fill:#dce7fe;stroke:#315b9f;stroke-width:9}
+#bread-game .mz-board .b-active circle {fill:#245190}
+#bread-game .mz-board .pack-shelf {
+  grid-template-columns:minmax(0,1fr) 112px;align-items:center;
+  background:var(--birch);border-radius:14px;padding:5px 7px;
+}
+#bread-game .mz-board .pack-shelf #bread-table {border:none;background:none;padding:0 3px}
+#bread-game .mz-board .pack-shelf #bread-table button {background:none;border:0;box-shadow:none;padding:0}
+#bread-game .mz-board .pack-shelf #bread-table button[aria-pressed=true] {outline:2px solid #315b9f;outline-offset:0}
+#bread-game .mz-board .pack-buttons button {font-size:14px;padding:3px 4px}
+#bread-game .mz-board .pack-tools {width:100%;margin:0 auto}
+#bread-game .mz-board .pack-tools:has(.pack-next) {display:flex;flex-direction:column}
+#bread-game .mz-board .pack-tools .jauns {order:-1;margin:2px 0 4px}
+#bread-game .mz-board .pack-next {grid-template-columns:1fr;gap:6px}
+#bread-game .mz-board .pack-tools #bread-feedback {font-size:14px;line-height:1.22}
+#bread-game .mz-board .pack-notes {border-top:1px solid #91683e77}
+#bread-game .mz-board .b-pack:not([data-count="4"]) .pack-shelf,
+#bread-game .mz-board .pack-shelf:has(#bread-table[hidden]) {grid-template-columns:1fr}
+#bread-game .mz-board .b-pack:not([data-count="4"]) .pack-buttons,
+#bread-game .mz-board .pack-shelf:has(#bread-table[hidden]) .pack-buttons {grid-template-columns:repeat(3,minmax(0,1fr))}
+#bread-game .mz-board .b-pack:not([data-count="4"]) #bread-table .b-row {display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+#bread-game .mz-board .b-pack:not([data-count="4"]) #bread-table button svg {width:100%;height:62px;max-width:118px;margin:auto}
+#bread-game .mz-board .b-pack:is([data-count="0"],[data-count="1"]) #bread-table button svg {height:46px}
+@media(min-width:741px) {
+  #bread-game .mz-board.pack-card .b-pack {--cell:60px}
+}
+@media(max-height:651px) and (max-width:740px) {
+  #bread-game .mz-board.pack-card .b-pack {--cell:min(41px,6.45svh);gap:4px}
+  #bread-game .mz-board .b-hero {margin-bottom:3px}
+  #bread-game .mz-board .b-hero::after {height:8px;margin-top:2px}
+  #bread-game .mz-board .pack-buttons {gap:3px}
+  #bread-game .mz-board .pack-goal {font-size:14px}
+  #bread-game .mz-board .pack-shelf {padding-block:3px}
+  #bread-game .mz-board .pack-shelf .pack-buttons {gap:2px}
+  #bread-game .mz-board .pack-goal {gap:2px}
+  #bread-game .mz-board.pack-card .b-hero {padding-top:27px}
+  #bread-game .mz-board.pack-card .b-hero h1 {font-size:20px}
+  #bread-game .mz-board .pack-shelf #bread-table {align-self:start}
+  #bread-game .mz-board .pack-next:has([data-action=bonus]) {grid-template-columns:1fr 1fr;gap:6px}
+  #bread-game .mz-board .pack-next small {grid-column:1/-1}
+  #bread-game .mz-board .pack-next button {font-size:14px;line-height:1.15;padding:2px 5px}
+  #bread-game .mz-board .pack-tools .jauns {padding:2px 4px;font-size:13px}
+  #bread-game .mz-board #bread-status {font-size:11.5px}
+}
+@media(min-width:790px) {
+  #bread-game .mz-board:not(:has(.b-temperature))::before,
+  #bread-game .mz-board:not(:has(.b-temperature))::after {
+    content:"";position:absolute;top:64px;right:100%;width:min((100vw - 558px)/2,230px);
+    height:365px;background:var(--bouquet) right center/contain no-repeat;pointer-events:none;
+  }
+  #bread-game .mz-board:not(:has(.b-temperature))::after {
+    right:auto;left:100%;background:var(--field) left center/contain no-repeat;transform:rotate(5deg);height:300px;top:132px;
+  }
+}
+
+/* Level 2. Keep the two rows in the same order as the plot. */
+#bread-game .mz-board #klaips-lab {
+  display:flex;flex-direction:column;line-height:1.24;margin-inline:-12px;padding-inline:12px;
+  --metal:#275d52;--tin:#679d80;--bark:#782c16;--dash:#9d794c;
+  --metal-halo:inset 0 0 0 2px #77ac92,inset 0 3px 6px #193729,0 2px 3px #71471580;
+}
+#bread-game .mz-board #klaips-lab .mean-goal {display:contents}
+#bread-game .mz-board #klaips-lab .goal-rules,
+#bread-game .mz-board #klaips-lab .mean-award {
+  flex:auto;margin:0;padding:5px 8px;line-height:1.2;font-size:13px;
+  color:#422814;background:#fff7e2cc;border:0;border-radius:8px;
+}
+#bread-game .mz-board #klaips-lab .goal-rules strong {display:inline;font-size:13px}
+#bread-game .mz-board #klaips-lab:not([data-phase=collect]) .goal-rules {order:1;margin-top:8px}
+#bread-game .mz-board #klaips-lab .mean-history {order:3}
+#bread-game .mz-board #klaips-lab .goal-bars {background:#fffaf0b8;padding:4px 10px;border-radius:7px}
+#bread-game .mz-board #klaips-lab .goal-count>div {margin-top:2px}
+#bread-game .mz-board #klaips-lab .goal-count i {height:6px}
+#bread-game .mz-board #klaips-lab .question {gap:7px;margin:6px 0 3px}
+#bread-game .mz-board #klaips-lab .tag {font-size:14px;padding:4px 6px;min-width:34px}
+#bread-game .mz-board #klaips-lab .question h2 {margin:0;font:750 16px/1.2 system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink)}
+#bread-game .mz-board #klaips-lab .helper {font-size:13px;min-height:0;color:#452c18}
+#bread-game .mz-board #klaips-lab .split {
+  margin:4px 0;grid-template-columns:1fr 20px 1fr;gap:3px;
+  background:var(--bouquet) left 30%/auto 95% no-repeat,var(--field) right bottom/auto 100% no-repeat;
+}
+#bread-game .mz-board #klaips-lab .caption {
+  margin:0 auto 3px;color:#422814;font-size:12px;background:#ffedcde8;border-radius:6px;
+}
+#bread-game .mz-board #klaips-lab .arrow {width:20px;display:block}
+#bread-game .mz-board #klaips-lab .rack {
+  width:min(100%,190px);gap:4px;padding:6px;box-shadow:var(--metal-halo);border-radius:13px;
+}
+#bread-game .mz-board #klaips-lab .rack .piece {
+  border-radius:50%;box-shadow:inset 1px 3px 2px #fff3cc,inset -2px -5px 6px #b96c2e9c,0 2px 4px #0e2820;
+  color:#392213;background:radial-gradient(ellipse at 42% 28%,#fff5ce,#f3bd71 80%);font-size:17px;
+}
+#bread-game .mz-board #klaips-lab .rack .chill {background:radial-gradient(ellipse at 42% 28%,#fffdfa,#bce0f4 80%)}
+#bread-game .mz-board #klaips-lab .rack .just {background:radial-gradient(ellipse at 42% 28%,#fffbd9,#c4e7ca 80%)}
+#bread-game .mz-board #klaips-lab .rack .hot {background:radial-gradient(ellipse at 42% 28%,#ffedcb,#f4a260 80%)}
+#bread-game .mz-board #klaips-lab .rack .used {box-shadow:inset 0 2px 4px #133830;background:#17443a;color:white}
+#bread-game .mz-board #klaips-lab .rack.landing {grid-template-columns:repeat(3,minmax(0,1fr));background:var(--cream);box-shadow:0 2px 3px #71471560}
+#bread-game .mz-board #klaips-lab .landing .square {font-size:16px;border:1px dashed #86542e}
+#bread-game .mz-board #klaips-lab .bar {
+  min-height:46px;padding:2px 5px 2px 10px;font-size:14px;background:#fff7e2df;
+}
+#bread-game .mz-board #klaips-lab .bar .action {flex:1;font-size:16px}
+#bread-game .mz-board #klaips-lab .bar b {font-size:15px}
+#bread-game .mz-board #klaips-lab button.piece::after {display:none}
+
+.mz-conclusion {display:flex;align-items:center;justify-content:center;gap:12px}
+#bread-game .mz-board #klaips-lab .mz-conclusion .large {margin:0}
+#bread-game .mz-board #klaips-lab .mz-conclusion .result {flex:1}
+#bread-game .mz-board #klaips-lab .bakes .bun .bun-top {width:100%;min-width:0}
+#bread-game .mz-board #klaips-lab .bakes .bun .mz-bun {max-width:100%}
+/* Six sectors show the last attempt. The remainder is outside the wheel. */
+.mz-reading {text-align:center;font-size:13px;margin:4px 0;color:#362415}
+.mz-wheel {
+  position:relative;height:130px;margin:0 auto 5px;width:100%;
+  background:var(--wheel) center/auto 100% no-repeat,var(--bouquet) 0 center/auto 97% no-repeat;
+}
+.mz-wheel:not(:has(.mz-rest))::after {content:"";position:absolute;right:0;top:2%;height:96%;width:25%;background:var(--field) center/contain no-repeat}
+#bread-game .mz-board .mz-wheel svg {display:block;width:100%;height:100%;margin:0;background:none}
+.mz-wheel text {font:bold 17px system-ui;fill:#3b2010;stroke:#ffdf9a;stroke-width:3px;paint-order:stroke;text-anchor:middle}
+.mz-rest {position:absolute;right:0;top:17%;display:grid;justify-items:center;gap:2px;font-size:13px;font-weight:700}
+.mz-rest b {font-size:16px;background:var(--cream);border-radius:10px;padding:0 7px}
+#bread-game .mz-board #klaips-lab .mz-division,
+#bread-game .mz-board #klaips-lab .question-side {
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 7px;
+}
+#bread-game .mz-board #klaips-lab .sum {font-size:16px;gap:3px}
+#bread-game .mz-board #klaips-lab .sum .square {width:44px;font-size:18px}
+#bread-game .mz-board #klaips-lab .choice {gap:6px;margin:0;flex-wrap:nowrap}
+#bread-game .mz-board #klaips-lab .choice .piece {
+  width:clamp(44px,15cqi,64px);height:46px;font-size:18px;color:#382311;aspect-ratio:auto;padding:2px;
+}
+#bread-game .mz-board #klaips-lab .compact .piece {width:clamp(44px,13cqi,56px)}
+#bread-game .mz-board #klaips-lab .help {
+  margin:0;min-height:0;width:100%;border-radius:9px;line-height:1.25;color:#7a2c14;
+}
+#bread-game .mz-board #klaips-lab .help:not(:empty) {padding:5px 7px;background:#fff9ed;border:1px solid #aa502e}
+#bread-game .mz-board #klaips-lab .mental-toggle {margin:0 auto 2px;min-height:44px;padding:4px 12px;color:var(--pine);background:var(--birch);box-shadow:var(--knob)}
+#bread-game .mz-board #klaips-lab .result {color:var(--pine);font-size:17px;margin:0;padding:4px 8px;min-height:0;background:#fff7e2;border-radius:8px}
+#bread-game .mz-board #klaips-lab .scale {margin:0 auto;width:100%;height:55px}
+#bread-game .mz-board #klaips-lab .mz-division .helper {margin:0 auto 4px}
+#bread-game .mz-board #klaips-lab .mini-view,
+#bread-game .mz-board #klaips-lab .mini-view .b-plot {display:contents}
+#bread-game .mz-board #klaips-lab .b-plot svg {max-width:360px;margin:4px auto;padding:0;border:0}
+#bread-game .mz-board #klaips-lab .b-plot :is(.b-axis,.b-grid-controls,figcaption) {order:2}
+#bread-game .mz-board #klaips-lab .b-plot .muted-point {opacity:.85}
+#bread-game .mz-board #klaips-lab .finish {margin:0;gap:8px}
+#bread-game .mz-board #klaips-lab .large {margin:6px auto}
+#bread-game .mz-board #klaips-lab .summary {margin:4px 0}
+#bread-game .mz-board #klaips-lab #bread-feedback {margin:3px 0;font-size:14px}
+
+#bread-game .mz-board #klaips-lab .bakes {
+  --grout:#093e35;
+  grid-template-columns:minmax(0,1fr);margin:7px -12px 0;gap:5px;
+  padding:5px 8px 7px;border:0;color:var(--cream);
+  background:linear-gradient(to bottom,#0c493e 2px,#ffffff1a 3px,transparent 5px,#02282050 98%,var(--grout)) 0 0/100% 54px,
+    linear-gradient(to right,var(--grout) 2px,#2a715e 3px,#156855 6px,#085446 96%,var(--grout)) center/54px 100%;
+}
+#bread-game .mz-board #klaips-lab .shelf {position:relative;padding-bottom:5px}
+#bread-game .mz-board #klaips-lab .shelf::after {left:20px;height:6px}
+#bread-game .mz-board #klaips-lab .shelf :is(strong,.bun,button) {color:#fff9e6}
+#bread-game .mz-board #klaips-lab .bun-top+span {background:#073e35bd;border-radius:4px;padding-inline:3px}
+#bread-game .mz-board #klaips-lab .shelf :is(.bun>span.bun,button) {flex-direction:column-reverse;gap:0;line-height:1.05;font-weight:700;font-size:13px;padding:0}
+#bread-game .mz-board #klaips-lab .bun button[aria-pressed=true] {background:#11332b;box-shadow:inset 0 0 0 2px #fff8cc}
+#bread-game .mz-board #klaips-lab .bun-mark {top:0;right:0;font-size:10px;width:13px;line-height:13px}
+#bread-game .mz-board #klaips-lab .mz-bun {display:block;width:42px;height:32px;background:var(--mood) center bottom/contain no-repeat}
+#bread-game .mz-board #klaips-lab .large i {height:70px;width:100%}
+.mz-bun.awake {--mood:url("@bakery/k-parsteigts.webp@")}
+.mz-bun.sleep {--mood:url("@bakery/k-gul.webp@");filter:saturate(.38) brightness(.79)}
+.mz-bun.happy {--mood:url("@bakery/k-smaida.webp@")}
+.mz-bun.cold {--mood:url("@bakery/k-dreb.webp@")}
+.mz-bun.hot {--mood:url("@bakery/k-svist.webp@")}
+
+
+@container(max-width:325px) {
+  #bread-game .mz-board #klaips-lab .split {grid-template-columns:1fr}
+  #bread-game .mz-board #klaips-lab .split .arrow {display:none}
+  #bread-game .mz-board #klaips-lab .landing.rack {grid-template-columns:repeat(6,minmax(0,1fr));max-width:100%;width:100%}
+  #bread-game .mz-board #klaips-lab .landing .square {font-size:14px}
+  #bread-game .mz-board #klaips-lab .compact {gap:4px}
+  #bread-game .mz-board #klaips-lab .mz-rest {font-size:12px;right:-5px}
+}
+@media (max-width:740px) and (max-height:740px) {
+  #bread-game .mz-board:has(#klaips-lab) .b-hero {padding-top:27px;margin-bottom:3px}
+  #bread-game .mz-board:has(#klaips-lab) h1 {font-size:20px}
+  #bread-game .mz-board:has(#klaips-lab) .mz-sign {top:27px;height:26px}
+  #bread-game .mz-board:has(#klaips-lab) .b-hero::after {height:9px;margin-top:3px}
+  #bread-game .mz-board #klaips-lab .bakes {gap:2px;padding-block:2px 3px;margin-top:5px}
+  #bread-game .mz-board #klaips-lab .mz-wheel {height:106px;margin-bottom:3px}
+  #bread-game .mz-board #klaips-lab .mz-wheel text {font-size:19px}
+  #bread-game .mz-board #klaips-lab .mz-division:has(.help:not(:empty)) .mental-toggle {margin-block:0}
+  #bread-game .mz-board #klaips-lab[data-phase=mean] .bakes {margin-top:4px}
+  #bread-game .mz-board #klaips-lab[data-phase=mean] .shelf .mz-bun {height:29px}
+  #bread-game .mz-board #klaips-lab .mean-award {order:1;margin-top:6px}
+  #bread-game .mz-board #klaips-lab .question {margin-block:2px}
+  #bread-game .mz-board #klaips-lab .b-plot svg {width:calc(100% + 16px);max-width:360px;align-self:center;margin:3px -8px}
+  #bread-game .mz-board #klaips-lab[data-phase=compare] .helper {font-size:12.5px}
+  #bread-game .mz-board #klaips-lab[data-phase=compare] .shelf .mz-bun {height:29px}
+  #bread-game .mz-board #klaips-lab .large {margin:2px auto}
+  #bread-game .mz-board #klaips-lab .large i {height:42px}
+  #bread-game .mz-board #klaips-lab .note {margin:2px auto}
+  #bread-game .mz-board #klaips-lab .help:not(:empty) {padding:3px 4px;font-size:13px}
+  #bread-game .mz-board #klaips-lab[data-phase=solved] .mz-wheel {height:94px}
+  #bread-game .mz-board #klaips-lab .mz-reading {font-size:12.5px;margin:2px 0}
+  #bread-game .mz-board #klaips-lab .mz-division {row-gap:2px}
+  #bread-game .mz-board #klaips-lab[data-phase=solved] .mz-division {gap:0}
+  #bread-game .mz-board #klaips-lab .mz-division .helper {margin:0 auto}
+  #bread-game .mz-board #klaips-lab .scale {order:1}
+  #bread-game .mz-board #klaips-lab .mz-division .result {font-size:15px}
+  #bread-game .mz-board #klaips-lab .mz-division .helper {font-weight:600}
+  #bread-game .mz-board #klaips-lab .mz-conclusion {gap:6px;margin-block:3px}
+  #bread-game .mz-board #klaips-lab .mz-conclusion .large {width:64px}
+  #bread-game .mz-board #klaips-lab .mz-conclusion .result {font-size:16px}
+  #bread-game .mz-board #klaips-lab .jauns {margin:2px 0}
+  #bread-game .mz-board #klaips-lab .jauns span {font-size:13px}
+}
+@media (min-width:790px) {
+  #bread-game .sakums::before,#bread-game .sakums::after {
+    content:"";position:absolute;top:82px;right:100%;width:min((100vw - 500px)/2,220px);
+    height:365px;background:var(--bouquet) right center/contain no-repeat;pointer-events:none;
+  }
+  #bread-game .sakums::after {left:100%;right:auto;top:154px;background-image:var(--field);background-position:left center}
+}
+
+@media (min-width:900px) {
+  #bread-game .sakums::before,#bread-game .sakums::after {width:clamp(0px,(100vw - 1090px)/2,200px)}
+}
+
+#bread-game .mz-board #klaips-lab button.piece:hover {transform:none;filter:brightness(.97)}
+#bread-game .mz-board:has([data-phase=compare]) #bread-status {min-height:2.44em;align-content:center}
+@media (max-width:355px) {
+  #bread-game .mz-board:has([data-phase=compare]) #bread-status {min-height:3.66em}
+}
+#bread-game .mz-board .b-temperature .b-task {border-radius:12px;background:#fff8e9}
+#bread-game .mz-board .b-map .b-tray {border-color:#508470}
+#bread-game .mz-board .b-temperature :is(input[type=text],textarea,.fit-choice) {min-height:44px}
+#bread-game .mz-board:has(.b-temperature) .b-temperature button[data-action=check] {background:var(--birch);color:var(--pine);box-shadow:var(--knob);border-color:#ae7744}
+@media (max-width:740px) {
+  #bread-game .mz-board .b-mobile-goal {font-size:14px;line-height:1.28;margin:0 0 5px}
+  #bread-game .mz-board .b-mobile-goal:has(button) {display:grid;grid-template-columns:1fr 96px;align-items:center;gap:4px}
+  #bread-game .mz-board .b-temperature #bread-selection {font-size:14px;margin:6px 0}
+  #bread-game .mz-board .b-temperature .b-map .b-oven {max-width:306px;margin:auto}
+  #bread-game .mz-board .b-temperature .b-graph .b-plot {max-width:314px}
+}
