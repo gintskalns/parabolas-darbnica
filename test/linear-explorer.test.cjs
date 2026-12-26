@@ -4,9 +4,9 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const context=vm.createContext({});
-for(const file of ['core/decimal.js','core/polynomial-parser.js','lessons/linear-explorer.js']) {
+for(const file of ['core/decimal.js','core/polynomial-parser.js','lessons/line-math.js']) {
   const filename=path.join(__dirname,'..','src',file);
-  vm.runInContext(fs.readFileSync(filename,'utf8').split('const linearExplorer =')[0],context,{filename});
+  vm.runInContext(fs.readFileSync(filename,'utf8'),context,{filename});
 }
 const {parse,meet,formula,ratio}=vm.runInContext('lineMath',context);
 
@@ -30,6 +30,16 @@ test('Linear graphs | parallel, identical and near-parallel slopes use exact coe
   assert.equal(calc('999,999x − 1000','1000x + 1000').x,-2000000);
   assert.equal(calc('3x','1').label,'(1/3; 1)');
   assert.equal(ratio(-1,-1000).label,'0,001');
+  const [a,b,c]=['0,2x','0,1x + 0,2','−0,1x + 1,8'].map(parse);
+  for (const [first,second,x,y,label] of [
+    [a,b,2,0.4,'(2; 0,4)'],
+    [a,c,6,1.2,'(6; 1,2)'],
+    [b,c,8,1,'(8; 1)'],
+  ]) {
+    for (const point of [meet(first,second),meet(second,first)]) {
+      assert.deepEqual([point.kind,point.x,point.y,point.label],['point',x,y,label]);
+    }
+  }
 });
 test('Linear graphs | each intersection satisfies both equations in 10000 generated pairs',()=>{
   let seed=217;

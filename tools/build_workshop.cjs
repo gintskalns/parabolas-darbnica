@@ -95,6 +95,7 @@ for (const [file, marker, section] of [
   ['lessons/graph-controls.js', '// @include lessons/graph-controls.js'],
   ['lessons/graph-controls.css', '/* @include lessons/graph-controls.css */'],
   ['lessons/linear-explorer.js', '// @include lessons/linear-explorer.js'],
+  ['lessons/line-math.js', '// @include lessons/line-math.js'],
   ['lessons/graph-links.js', '// @include lessons/graph-links.js'],
   ['lessons/exercise-view.js', '// @include lessons/exercise-view.js'],
   ['lessons/linear-explorer.css', '/* @include lessons/linear-explorer.css */'],
