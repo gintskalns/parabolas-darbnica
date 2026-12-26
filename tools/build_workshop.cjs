@@ -19,6 +19,7 @@ if (quadratic.length !== 2) throw new Error('Expected one rational-roots section
 let assembled = template;
 for (const [file, marker, section] of [
   ['games/bread-skin.css', '/* @include games/bread-skin.css */'],
+  ['games/bread-progress.css', '/* @include games/bread-progress.css */'],
   ['games/bread.css', '/* @include games/bread.css */'],
   ['games/bread-tools.css', '/* @include games/bread-tools.css */'],
   ['games/bread-bakery.css', '/* @include games/bread-bakery.css */'],
@@ -54,6 +55,7 @@ for (const [file, marker, section] of [
   ['games/bread-season.js', '// @include games/bread-season.js'],
   ['games/bread-rudis.js', '// @include games/bread-rudis.js'],
   ['games/bread-tools.js', '// @include games/bread-tools.js'],
+  ['games/bread-progress.js', '// @include games/bread-progress.js'],
   ['games/bread-bakery.js', '// @include games/bread-bakery.js'],
   ['games/bread-game.js', '// @include games/bread-game.js'],
   // Expand the practice sources before the child includes they contain.

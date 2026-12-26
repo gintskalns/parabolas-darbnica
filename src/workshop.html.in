@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-11gX3No0BdL3hvvlCDtrwjGVVnPJCrHaublD+Kec3nw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-YWVG6cY1M9bTxl3xkMU3HB6Y08Y69lmeH2HiG5LSOl8='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -714,6 +714,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 /* @include games/bread-season.css */
 /* @include games/bread-rudis.css */
 /* @include games/bread-skin.css */
+/* @include games/bread-progress.css */
 /* @include lessons/running-coach.css */
 .skill-difficulty { display:inline-block; font-size:1rem; font-weight:600; color:var(--accent-text); }
 summary .skill-difficulty { margin-inline-start:.6em; }
@@ -6436,6 +6437,7 @@ practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include games/bread-season.js
 // @include games/bread-rudis.js
 // @include games/bread-tools.js
+// @include games/bread-progress.js
 // @include games/bread-bakery.js
 // @include games/bread-game.js
 polynomialExercise.load();

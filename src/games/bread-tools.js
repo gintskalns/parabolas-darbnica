@@ -163,11 +163,12 @@ const DARBARIKI=[
     }catch{blocked=true;device=null}
   }
   function forgetDevice(){
+    breadProgress.forget();
     try{localStorage.removeItem(key)}catch{blocked=true}
     device=null;
   }
   function clear(){
-    badges={};notice=null;expanded=false;
+    badges={};notice=null;expanded=false;breadProgress.clear();
     try{sessionStorage.removeItem(key)}catch{}
     forgetDevice();
   }
@@ -256,7 +257,7 @@ const DARBARIKI=[
     button.textContent=expanded?'Rādīt mazāk':'Visi deviņi';
   }
   function settings(){
-    return `<label><input id="tool-save" type="checkbox" autocomplete="off" aria-describedby="tool-storage">Saglabāt darbarīkus šajā ierīcē</label>
+    return `<label><input id="tool-save" type="checkbox" autocomplete="off" aria-describedby="tool-storage">Saglabāt darbarīkus un progresu šajā ierīcē</label>
       <p id="tool-storage" role="status"></p>`;
   }
   function refresh(){
@@ -267,10 +268,10 @@ const DARBARIKI=[
     toggle.disabled=blocked;
     document.getElementById('tool-intro').textContent=intro();
     document.getElementById('tool-storage').textContent=blocked?'Šis pārlūks neļauj saglabāt.':
-      'Skolas datorā atstāj izslēgtu. Saglabājas tikai darbarīki, nevis iesāktā kārta.';
+      'Skolas datorā atstāj izslēgtu. Saglabājas darbarīki un labākais progress. Iesāktā kārta paliek cilnē.';
   }
   function optIn(on){
-    if(on){saveDevice(true);saveTab()}
+    if(on){saveDevice(true);saveTab();breadProgress.save()}
     else forgetDevice();
     refresh();
   }
@@ -336,5 +337,8 @@ const DARBARIKI=[
       }
     });
   }
-  return {load,award,wall,toggleWall,settings,optIn,refresh,clear,announce,show,hide,connect};
+  const deviceOn=()=>!blocked&&!!read('localStorage');
+  const label=i=>badges[names[i]];
+  const icon=i=>unlocked(i)?toolIcon(i):drawing(i,true);
+  return {deviceOn,label,icon,load,award,wall,toggleWall,settings,optIn,refresh,clear,announce,show,hide,connect};
 })();
