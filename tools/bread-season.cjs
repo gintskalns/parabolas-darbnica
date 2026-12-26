@@ -6,7 +6,7 @@ const url=require('node:url').pathToFileURL(path.resolve(__dirname,'../index.htm
 fs.mkdirSync(out,{recursive:true});
 const errors=[];
 const fixture=[[1,[224,216,218,220,222],4,null,null],[2,[218,220,222,220,220],0,null,null],[3,[221,219,219,220,221],0,null,null],[4,[216,224,222,220,218],4,null,2],[5,[224,216,218,220,222],4,1,null],[3,[224,216,216,220,224],4,null,null],[4,[222,220,218,216,224],3,null,2],[2,[216,224,224,220,216],3,null,null],[5,[218,220,222,224,216],3,0,null],[6,[224,220,216,216,224],0,1,3]];
-async function run(browser,w,theme,mode){
+async function run(browser,w,theme,mode,retryCase=false){
  const p=await browser.newPage({offline:true,colorScheme:theme,viewport:{width:w,height:w===375?812:920},hasTouch:mode==='touch',reducedMotion:theme==='dark'?'reduce':'no-preference'});
  p.on('pageerror',e=>{errors.push(String(e));console.log(e.message)});
  p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
@@ -50,6 +50,8 @@ async function run(browser,w,theme,mode){
  };
  // Same ten fixtures, now reached through the four investigations and five archive files.
  const sequence=[0,2,3,4,1,5,6,7,8,9];
+ const ask=w===375;
+ const merit=name=>p.evaluate(name=>JSON.parse(sessionStorage.getItem('klaips.tools.v1'))?.[name],name);
  for(const [j,index] of sequence.entries()){
   const [kind,v,first,second,liar]=fixture[index];
   await pages(Math.min(j,5));
@@ -78,6 +80,7 @@ async function run(browser,w,theme,mode){
    await hit('solve',x);
 
   }
+  if(j===2&&retryCase)for(let k=0;k<4;k++)await hit('hint');
   if(liar!==null){
    await adjust('#mk-adjust',4);await shot('liar'+index);
    await hit('suspect',[0,1,2,3,4].find(i=>![first,second,liar].includes(i)));
@@ -109,15 +112,37 @@ async function run(browser,w,theme,mode){
   if(![3,4].includes(kind)){
     await adjust('#mk-basket',x);
     if(second!==null)await shot('double'+index);
+    if(j===3)assert.equal(await p.locator('.jauns').count(),0);
     if(j===3)assert.equal(await p.locator('[data-mood="0"][data-done]').count(),0);
     await hit('check');
     if(j===3){
+      assert.deepEqual(await p.locator('.jauns span').allTextContents(),['Jauns darbarīks: Veltnis']);
+      assert.equal(await merit('Veltnis'),retryCase?'ar palīdzību':'patstāvīgi');
       assert.equal(await p.locator('[data-mood="0"][data-done]').count(),1);
       assert.equal(await p.evaluate(()=>JSON.parse(sessionStorage.getItem('klaips.parts.v1'))[2]),true);
     }
   }
   assert.match(await q('.tag').first().textContent(),new RegExp('atrisināta · '+x+(second===null?'':' un '+y)));
   await pages(Math.min(j+1,5));
+  if(j===3&&retryCase){
+    await p.tap('#bread-book summary');
+    await p.tap('[data-case=practice][data-i="4"]');await adjust('#mk-adjust',4);
+    await hit('suspect',2);await hit('solve',216);
+    assert.equal(await merit('Veltnis'),'patstāvīgi');
+    assert.equal(await p.locator('.jauns').count(),0);
+    // Practice changes the archive queue. Keep the original walkthrough in its own tab.
+    await p.tap('[data-case=next]');
+    await p.tap('[data-case=file][data-i="4"]');await hit('hint');
+    // Archive cards rotate after practice. Read the selected plate instead of assuming card 7.
+    const next=await p.evaluate(()=>{
+      const index=JSON.parse(sessionStorage.getItem('bread.detective.session.v1')).num;
+      return breadSeason.cases()[index];
+    });
+    await adjust('#mk-adjust',4);await hit('suspect',next.liar);await hit('solve',next.answer);
+    assert.equal(await merit('Veltnis'),'patstāvīgi');
+    assert.equal(await p.locator('.jauns').count(),0);
+    await p.close();console.log('PASS notebook upgrade and later hint');return;
+  }
   if(index===9)await shot('finale');
   await hit('next');
  }
@@ -140,7 +165,11 @@ async function run(browser,w,theme,mode){
  await act('bake');await pages(7);await act('zero');
  await act('rotate');await act('offer');await act('serve');
  await press('[data-loaf="2"]');await act('sliceTurn');await press('[data-loaf="0"]');
- await act('same');await pages(7);await act('ends');await pages(8);
+ if(ask)await act('hint');
+ await act('same');await pages(7);assert.equal(await p.locator('.jauns').count(),0);
+ await act('ends');await pages(8);
+ assert.deepEqual(await p.locator('.jauns span').allTextContents(),['Jauns darbarīks: Siets']);
+ assert.equal(await merit('Siets'),ask?'ar palīdzību':'patstāvīgi');
  await press('#bread-book summary');
  const examples=await book.locator('li p').allTextContents();
  const expected=[/Ūsa pie 220/,/Pipars bija pie 218/,/Poga.*219 °C/,/Magone.*222/,/438.*222.*216/,/224 − 216 = 8/,/Pipars un Rūdis.*222, 218, 220, 222, 220/,/Pipars.*13 līdz 3/];
@@ -151,11 +180,22 @@ async function run(browser,w,theme,mode){
  await p.reload();await pages(8);
  assert.deepEqual(await book.locator('li p').allTextContents(),examples);
  assert.equal(await q('[data-case=file]').count(),5);
+ if(ask){
+   // Replay the actual alternate plates through the notebook. The award must not repeat.
+   assert.equal(await merit('Veltnis'),'patstāvīgi');
+   if(!await book.evaluate(el=>el.open))await press('#bread-book summary');
+   await press('[data-case=practice][data-i="8"]');
+   await act('choose');await press('[data-loaf="2"]');await press('[data-loaf="0"]');
+   await act('sliceTurn');await act('ends');
+   assert.equal(await merit('Siets'),'patstāvīgi');
+   assert.equal(await p.locator('.jauns').count(),0);
+ }
  console.log('PASS',w,theme,mode,'4 cases, 6 archive cases, 8 actual notebook examples, both badges and reload');
  await p.close();
 }
 (async()=>{const browser=await chromium.launch();
 try{for(const theme of (process.argv[3]?[process.argv[3]]:['light','dark'])){
+ if(theme==='light')await run(browser,375,theme,'touch',true);
  await Promise.all([[375,'touch'],[1200,'mouse'],[768,'keyboard'],[320,'touch']].map(([w,mode])=>run(browser,w,theme,mode)));
 }
 assert.deepEqual(errors,[])}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
