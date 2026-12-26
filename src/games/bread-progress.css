@@ -1,0 +1,73 @@
+/* One navigation strip for all six parts. Its colors stay legible in either theme. */
+#bread-game :is(.pg-bar,.pg-now){
+  display:grid;width:min(100%,900px);margin:0 auto 6px;padding:6px 12px;border:1px solid #ba9672;
+  color:#45280f;background:linear-gradient(175deg,#fff3d9,#f8dfbf);text-align:left;
+  font-size:15px;line-height:1.25;box-sizing:border-box;border-radius:12px;gap:6px
+}
+#bread-game .pg-bar{min-height:50px;align-content:center}
+.pg-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pg-line>span:not(:empty)::before{content:"· ";font-weight:bold}
+.pg-line b:last-of-type{margin-left:auto}
+.pg-line::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.pg-bars{display:flex;gap:4px}
+.pg-bars i{height:8px;flex:1;background:#e4d3bb;border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1px #93775c}
+.pg-bars .pg-full{background:#197890;box-shadow:none}
+.pg-bars .pg-here{box-shadow:inset 0 0 0 2px #285bb2;background:white}
+.pg-bars meter{display:block;width:100%;height:100%;appearance:none;background:transparent;border:0}
+.pg-bars meter::-webkit-meter-bar{background:transparent;border:0}
+.pg-bars meter::-webkit-meter-optimum-value{background:#3768bd}
+.pg-bars meter::-moz-meter-bar{background:#3768bd}
+#bread-game .pg-now{
+  position:sticky;top:0;z-index:12;min-height:54px;grid-template-columns:auto 1fr auto;
+  align-items:center;background:#e5efff;border-color:#789ad6;color:#12366d;font-weight:700;opacity:1
+}
+#bread-game .pg-now b{padding:5px 8px;background:#345db0;color:white;border-radius:7px}
+#bread-game .pg-now u{text-underline-offset:3px}
+#bread-game .pg-focus{outline:3px solid #175ce1!important;outline-offset:2px;box-shadow:0 0 0 6px #fff!important}
+#bread-game .b-card:not(.mz-board) .b-hero,#bread-game .pg-reader,#pg-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#bread-game .b-card #bread-status,#bread-game .pack-goal:empty,
+#bread-game #klaips-lab:is([data-phase=collect],[data-phase=mean]) .question+.helper,
+#bread-game #rausu-lieta :is(.case-instruction:not(.hunt-guide),.hunt-guide:empty,.progress-label,.case-steps,.cap .tag),
+#bread-game .b-card :is(.bf-kicker,.rd-kicker,.ov-path,.ov-dots){display:none}
+html:has(#pg-panel[open]){overflow:hidden}
+#pg-panel{
+  color-scheme:light;color:#3e281c;background:#fffbef;border:0;border-radius:18px;padding:0 18px 16px;
+  box-sizing:border-box;width:min(460px,100%);max-width:100%;max-height:88dvh;margin:auto;
+  font-size:15px;line-height:1.3;overscroll-behavior:contain
+}
+#pg-panel::backdrop{background:#18142999}
+#pg-panel :is(header,h3,li){display:flex;align-items:center;justify-content:space-between;gap:9px}
+#pg-panel header{position:sticky;top:0;background:inherit;padding:12px 0;border-bottom:1px solid #dbb78b;z-index:1}
+#pg-panel h2{font-size:21px;color:inherit;margin:0}
+#pg-panel h3{margin:18px 0 8px;color:inherit;font-size:17px}
+#pg-panel small{color:#214e95;font-size:14px}
+#pg-panel header button{color:#fff;background:#345ca5;border:0;border-radius:9px;min-height:44px;padding:0 14px;font-weight:bold}
+#pg-panel :is(ul,ol){padding:0;margin:0}
+#pg-panel li{padding:7px;border-bottom:1px solid #e6d5bd}
+#pg-panel li> :nth-child(2){flex:1}
+#pg-panel ol i{font-style:normal;text-align:center;width:20px;font-weight:bold}
+#pg-panel li>b{font-size:13px;max-width:45%;text-align:right}
+#pg-panel .pg-current{background:#e5efff;color:#163e83;border-radius:8px}
+#pg-panel .pg-bars{margin:4px 0}
+#pg-panel ul span{font-size:13px}
+#pg-panel .pg-icon{width:44px;height:44px}
+@media(max-width:600px){
+  #pg-panel{margin:auto auto 0;border-radius:18px 18px 0 0;padding-inline:12px}
+  #bread-game :is(.pg-now,.pg-bar){font-size:14px;padding:5px 8px}
+  #bread-game .pg-now b{padding:4px 6px}
+  .pg-line{font-size:13px;gap:5px}
+}
+@media(max-width:740px){
+  #bread-game .mz-board .pack-next:has([data-action=bonus]){grid-template-columns:1fr 1fr}
+  #bread-game .mz-board .pack-next small{grid-column:1/-1}
+  #bread-game .mz-board .pack-next button{padding:2px 4px;font-size:14px;line-height:1.15}
+}
+@media(max-width:740px) and (max-height:700px){
+  #bread-game .mz-board #klaips-lab[data-phase=solved] .mz-wheel{height:74px}
+}
+@media(max-width:365px){
+  .pg-line{font-size:12px;gap:3px}
+  .pg-line span{order:1;width:100%}
+  .pg-line>span:not(:empty)::before{content:none}
+  .pg-line span:empty{display:none}
+}

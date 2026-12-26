@@ -437,6 +437,7 @@ const breadRudis=(()=>{
       }
       for(const [field,k] of Object.entries(fields))s[key+k]=p[field];
       if(!linked)s.soloIndex=g.index;
+      panel.dispatchEvent(new CustomEvent('breadprogress',{bubbles:true}));
       if(yes&&(!(s.pages&32)||s.helpPages&32))breadSeason.award(s,6,g.index);else save(s);
       if(yes&&breadSeason.note(s,6))message+=' '+breadSeason.note(s,6);
       one('.rd-extra').hidden=!yes;next.hidden=!yes;
@@ -586,6 +587,7 @@ const breadRudis=(()=>{
       feedback(ok||s.rdPlan&&!covered,msg);
       plot(covered);
       s.rdHeat=w.shift;s.rdFan=w.speed;save(s);
+      panel.dispatchEvent(new CustomEvent('breadprogress',{bubbles:true}));
       if(ok&&view.contains(document.activeElement))next.scrollIntoView({block:'nearest'});
     }
     function cover(i){

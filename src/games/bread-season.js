@@ -474,13 +474,8 @@ const breadSeason=(()=>{
     }
     const i=s.guideTarget;
     const goal=i<0?null:220-temp[i],ready=goal===s.shift;
-    let message;
-    if(done){
-      message='<b>Visi četri atrasti!</b> Spied «Uz aprēķiniem» zem regulatora.';
-    }else if(!hint){
-      message=s.found?'Spied uz nākamā rausīša, kad tas saka <b>«'+moods[4][2]+'»</b>':
-        'Bīdi regulatoru un spied uz rausīša, kurš saka «Nevienu grādu klāt. Nevienu nost!»';
-    }else{
+    let message='';
+    if(hint&&!done){
       const direction=s.shift<goal?'pa labi, lai kļūtu siltāk':'pa kreisi, lai kļūtu vēsāk';
       const press='Spied uz vārda <b>«'+names[i]+'»</b>.';
       if(ready)message=(full?'Regulators rāda <b>'+signed(goal)+' °C</b>. ':'Ieklausies! «'+moods[4][2]+'» ')+press;
@@ -943,16 +938,19 @@ const breadSeason=(()=>{
   // Keep the action and its response together without moving a slider mid-drag.
   function keepVisible(){
     if(!root.isConnected||['won','archive'].includes(s.stage))return;
-    const prompt=q('.case-instruction');
-    if(!prompt)return;
+    const prompt=q('.hunt-guide:not(:empty)');
+    // Keep both rows visible on entry. Scroll the controls together after interaction.
+    const bar=root.closest('#bread-game')?.querySelector('.pg-bar');
+    if(!prompt&&s.stage==='hunt'&&!s.found&&bar?.getBoundingClientRect().top>=0)return;
     const fields=q('.detect-eq:not([hidden])');
     const parts=fields&&fields.contains(document.activeElement)?[fields,q('.mc-feedback')]:
       [prompt,...all('.pan,.slider,.witnesses,.suspects,.leveler,.mc-answers,.mc-clue:not(:empty),.mc-feedback:not(:empty),[data-case=check],[data-case=probe],[data-case=door],[data-case=continue]:not([hidden])')];
     const boxes=parts.filter(el=>el&&el.offsetHeight).map(el=>el.getBoundingClientRect());
     if(!boxes.length)return;
     const top=Math.min(...boxes.map(b=>b.top)),bottom=Math.max(...boxes.map(b=>b.bottom));
-    if(bottom-top>innerHeight-8)return;
-    const by=top<4?top-4:bottom>innerHeight-4?bottom-innerHeight+4:0;
+    const edge=(bar?.nextElementSibling.offsetHeight||0)+4;
+    if(bottom-top>innerHeight-edge-4)return;
+    const by=top<edge?top-edge:bottom>innerHeight-4?bottom-innerHeight+4:0;
     if(Math.abs(by)>0.5)window.scrollBy({top:by,behavior:'instant'});
   }
   function focus(selector){
@@ -962,7 +960,7 @@ const breadSeason=(()=>{
     s.stage=stage;hint=0;draw();
     // A stage change can start below the fold on a phone. Keep its instructions in view.
     if(root.getBoundingClientRect().top<0)root.scrollIntoView({block:'start',behavior:'instant'});
-    say([q('.cap .tag'),q('.mk-content h3'),q('.case-instruction')].filter(Boolean).map(el=>el.textContent).concat(q('.spoken')?.textContent||'').join('. '));
+    say([q('.cap .tag'),q('.mk-content h3'),].filter(Boolean).map(el=>el.textContent).concat(q('.spoken')?.textContent||'').join('. '));
     focus(({archive:'h3',probe:'#mk-adjust',liar:'#mk-adjust',mirror:'[data-case=solve]',hunt:'.loaf',calc:'.tile',balance:'#mk-basket',door:'[data-case=solve]',won:'[data-case=next]'})[stage]);
   }
   function adjustTo(value){
@@ -1093,5 +1091,5 @@ const breadSeason=(()=>{
   setup();draw();
   return ()=>{clearTimeout(timer);};
   }
-  return {completed,ticket,firstCase,path,discriminates,practice,archiveIds,nextCase,medal,fresh,mount,plans,save,reopen,award,book,merit,helpCard,cardMark,note,guessRudis,placeBit,make,cases,voice,possible,matches,startBaskets,signature};
+  return {completed,ticket,firstCase,path,discriminates,caseName:task=>titles[task.kind],practice,archiveIds,nextCase,medal,fresh,mount,plans,save,reopen,award,book,merit,helpCard,cardMark,note,guessRudis,placeBit,make,cases,voice,possible,matches,startBaskets,signature};
 })();

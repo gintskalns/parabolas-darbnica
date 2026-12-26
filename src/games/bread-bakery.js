@@ -14,6 +14,7 @@ const breadBakery=(()=>{
     try{sessionStorage.setItem(key,JSON.stringify(earned))}catch{}
   }
   let earned=breadTools.load(load());
+  breadProgress.load(earned);
   if(earned.some(Boolean))persist();
   function update(g,silent=false){
     if(!g)return earned;

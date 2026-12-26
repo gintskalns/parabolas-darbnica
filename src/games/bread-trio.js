@@ -172,6 +172,7 @@ const breadTrio=(()=>{
       if(!drafts.has(key))drafts.set(key,breadFormulas.newDraft());
       function back(){
         closeLab();closeLab=null;
+        state.moods.trioPage.lab=false;
         root.replaceChildren(...oven);
         root.dataset.view=previous;root.dataset.won=won;
         voice();
@@ -180,6 +181,8 @@ const breadTrio=(()=>{
         focus.scrollIntoView({block:'nearest'});
       }
       const badge=event=>order.timed&&!practice&&breadSeason.merit(state.moods.mystery,'master'+game.order,event);
+      state.moods.trioPage.lab=true;
+      root.dispatchEvent(new CustomEvent('breadprogress',{bubbles:true}));
       closeLab=breadLab.mount(root,{order,badge,start:p,ref:history===null?round.bakes.at(-1)??p:p,
         referenceNumber:history===null?n:history+1,names,pic,quote,chosen:invited?breadLab.lead(r):chosen,
         number:n+1,pending:round.pending,say,formulas,practice,draft:drafts.get(key),back,
@@ -200,6 +203,8 @@ const breadTrio=(()=>{
       root.dataset.motion=!reduced();root.dataset.still=reduced()||reporting();root.dataset.speed=p.speed;
       root.dataset.view=reporting()?'result':baking()?'bake':'plan';
       root.dataset.won=reporting()&&r.total===100;
+      state.moods.trioPage={past:history,lab:false,perfect:round.bakes.some(plan=>evaluate(order,plan).total===100)};
+      root.dispatchEvent(new CustomEvent('breadprogress',{bubbles:true}));
       const shelf='<div class="bt-labels">'+names.map((n,j)=>'<div><span class="bt-reading"><span>'+n+'</span><b></b></span><em class="bl-quote"><span></span><button type="button" data-bubble="'+j+'"></button></em></div>').join('')+
         '<p class="bt-selected"></p></div>';
       root.classList.toggle('bh-timed',!!order.timed);
@@ -393,6 +398,7 @@ const breadTrio=(()=>{
     function pause(){
       if(round.phase!=='running')return;
       cancelAnimationFrame(frame);round.phase='paused';paint(true);persist();
+      root.dispatchEvent(new CustomEvent('breadprogress',{bubbles:true}));
     }
     function visibility(){if(document.hidden)pause();}
     root.onclick=e=>{
