@@ -70,6 +70,7 @@ const breadProgress=(()=>{
       detail=label('Atzīmēti',bits(s.found),4);fraction=bits(s.found)/8;
       next=!left.length?go('Uz aprēķiniem','[data-case=continue]'):
         left.some(i=>task.temp[i]+s.shift===220)?ask('Pieskaries rausītim, kurš saka «Nevienu nost!».','.pan'):
+        s.found===0?ask('Bīdi regulatoru, līdz kāds saka «Nevienu nost!».',slider):
         ask('Bīdi regulatoru, līdz to pašu saka '+(left.length>2?'cits rausītis':left.map(i=>who[i]).join(' vai '))+'.',slider);
     }else if(s.stage==='calc'){
       const i=task.visible.filter(i=>task.temp[i]!==220)[s.calc],d=220-task.temp[i];

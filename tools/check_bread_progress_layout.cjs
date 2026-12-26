@@ -40,7 +40,15 @@ async function layout(browser,width,height,colorScheme){
     }
     await check('level'+n,n===1?'#bread-table button,.pack-buttons button':n===2?'[data-num]':null,true);
     if(n===1){
-      await hit('.pg-bar');await check('panel',null,true);await hit('#pg-panel button');await p.waitForSelector('#pg-panel',{state:'hidden'});
+      await hit('.pg-bar');await check('panel',null,true);
+      // The laboratory theme must not paint an opaque box behind a locked tool.
+      const icons=await p.locator('#pg-panel .pg-icon svg').evaluateAll(nodes=>nodes.map(el=>{
+        const {width,height}=el.getBoundingClientRect(),style=getComputedStyle(el);
+        return [width,height,style.backgroundColor,style.backgroundImage];
+      }));
+      assert.equal(icons.length,6);
+      for(const icon of icons)assert.deepEqual(icon,[44,44,'rgba(0, 0, 0, 0)','none']);
+      await hit('#pg-panel button');await p.waitForSelector('#pg-panel',{state:'hidden'});
     }
     if(n===2){
       for(let i=0;i<6;i++)await num(i);
@@ -50,7 +58,19 @@ async function layout(browser,width,height,colorScheme){
       for(const v of [218,4,2]){await check('answer'+v,'.choice button');await num(v)}
       await check('decide','.finish button');await hit('[data-cmd=B]');await check('won','[data-start="3"]');
     }
-    if(n===3)for(const k of [1,2,3]){await hit('[data-mood="'+k+'"]');await check('tab'+k,null,true)}
+    if(n===3){
+      // Move before marking anyone, then return to the already matching witness.
+      const message=()=>p.innerText('.pg-now span');
+      const match='Pieskaries rausītim, kurš saka «Nevienu nost!».';
+      assert.equal(await message(),match);
+      await p.press('#mk-adjust','ArrowRight');
+      assert.equal(await message(),'Bīdi regulatoru, līdz kāds saka «Nevienu nost!».');
+      await p.press('#mk-adjust','ArrowLeft');
+      assert.equal(await message(),match);
+      await hit('[data-case=mark][data-i="3"]');
+      assert.equal(await message(),'Bīdi regulatoru, līdz to pašu saka cits rausītis.');
+      for(const k of [1,2,3]){await hit('[data-mood="'+k+'"]');await check('tab'+k,null,true)}
+    }
     await p.close();
   }
   console.log('checked',width,height,colorScheme);
