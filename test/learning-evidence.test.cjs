@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 const src = file=>fs.readFileSync(path.join(__dirname,'..','src','skills',file),'utf8');
 const core = vm.createContext({});
-vm.runInContext(src('learning-progress.js')+'\n'+src('learning-evidence.js').split('function bindEvidence(')[0],core);
+vm.runInContext(src('learning-progress.js')+'\n'+src('learning-evidence-model.js'),core);
 let seq = 0;
 const day = '2026-12-15';
 const check = (n,mode='practice',status='correct')=>({
@@ -51,4 +51,45 @@ test('Pending work, earlier help and the first valid mode survive compaction',()
   assert.equal(core.learningProgress(state.events,{today:day}).groups[0].mode,'answer');
   const unknown = {...check(2),order:null};
   assert.equal(core.learningProgress([unknown],{today:day}).groups[0].rows[0].outcome,'unknown');
+});
+
+test('Persisted evidence preserves independent and hinted corrections after compaction',()=>{
+  for (const withHint of [false,true]) {
+    let state = core.newEvidence();
+    const history = [];
+    const submit = event=>{
+      history.push({...event,order:history.length+1});
+      core.addEvidence(state,[event],day);
+      state = roundTrip(state);
+    };
+    const replay = ()=>core.learningProgress(state.events,{today:day,reviews:state.reviews});
+
+    for (let attempt=0;attempt<5;attempt++) {
+      submit({...check(1),steps:{D:'correct',count:'incorrect'}});
+    }
+    const {steps,...problem} = check(1);
+    if (withHint) submit({...problem,kind:'hint',step:'count'});
+    submit(check(1));
+    const beforeReveal = replay();
+    submit({...check(1),kind:'reveal',steps:undefined});
+
+    assert.equal(state.order,history.length);
+    assert.ok(state.events.length<history.length);
+    assert.equal(state.reviews.length,1);
+    const persisted = replay();
+    assert.deepEqual(persisted,core.learningProgress(history,{today:day}));
+    assert.deepEqual(persisted,beforeReveal);
+
+    const row = persisted.groups[0].rows[0];
+    const expected = withHint ? 'supported' : 'selfCorrected';
+    assert.equal(row.outcome,expected);
+    assert.equal(row.steps.D.first,'correct');
+    assert.equal(row.steps.D.final,'correct');
+    assert.equal(row.steps.D.outcome,'immediate');
+    assert.equal(row.steps.count.first,'incorrect');
+    assert.equal(row.steps.count.final,'correct');
+    assert.equal(row.steps.count.corrected,true);
+    assert.equal(row.steps.count.firstId,history[0].id);
+    assert.equal(row.steps.count.outcome,expected);
+  }
 });
