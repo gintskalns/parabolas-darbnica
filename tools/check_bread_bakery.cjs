@@ -27,6 +27,11 @@ function controls(p){
   const reveal=async()=>{await act('reveal');await hit('#bread-accept');await p.waitForSelector('#bread-dialog',{state:'hidden'})};
   return {hit,act,start,tab,state,done,home,label,reveal};
 }
+async function announced(p,i){
+  const names=['Lize','Mīklas dalītājs','Veltnis','Siets','Svari','Krāsns termometrs'];
+  assert.deepEqual(await p.locator('.jauns span').allTextContents(),['Jauns darbarīks: '+names[i]]);
+  assert.equal(await p.isVisible('#bread-tool-card'),false);
+}
 async function pack(b,blocked=false){
   const p=await open(b,{},blocked?()=>Object.defineProperty(window,'sessionStorage',{get(){throw new DOMException('Denied','SecurityError')}}):null);
   const {start,hit,act,reveal,home,label,done}=controls(p);
@@ -38,8 +43,10 @@ async function pack(b,blocked=false){
   await hit('[data-piece="3"]');await hit('[data-cell="18"]');
   await hit('[data-piece="4"]');
   if(!blocked)await done(0,false);
+  assert.equal(await p.locator('.jauns').count(),0);
   await hit('[data-cell="21"]');
   if(!blocked)await done(0,true);
+  await announced(p,0);
   await act('new');await home();await label(1,'Spēlēt vēlreiz');
   await p.reload();await label(1,blocked?'Sākt':'Spēlēt vēlreiz');
   await p.close();
@@ -53,7 +60,8 @@ async function compare(b){
   for(let i=0;i<6;i++)await num(i);
   for(const n of [224,216]){await num(n);await hit('[data-cmd=next]')}
   for(const n of [218,4,2])await num(n);
-  await done(1,false);await hit('[data-cmd=B]');await done(1,true);
+  await done(1,false);assert.equal(await p.locator('.jauns').count(),0);
+  await hit('[data-cmd=B]');await done(1,true);await announced(p,1);
   await home();await label(2,'Spēlēt vēlreiz');await p.close();
 }
 async function graph(b){
@@ -80,7 +88,13 @@ async function bake(b,perfect){
   }
   for(let i=1;i<=(perfect?1:3);i++){
     if(i>1)await cmd('next');
-    await cmd('bake');await done(5,false);await cmd('finish');await done(5,perfect||i===3);
+    await cmd('bake');await done(5,false);assert.equal(await p.locator('.jauns').count(),0);
+    await cmd('finish');await done(5,perfect||i===3);
+    if(perfect||i===3){
+      await announced(p,5);
+      // The thermometer must not move the primary next action down the screen.
+      assert.equal(await p.locator(perfect?'.bl-actions + .jauns':'.ov-result + .jauns').count(),1);
+    }
     const text=await p.innerText('.bt-score');
     if(perfect)assert.match(text,/100 \/ 100.*Daļa pabeigta\. Vari cept vēl vai doties uz sākumu\./s);
     else assert.doesNotMatch(text,/100 \/ 100/);
@@ -139,7 +153,7 @@ async function migration(b){
   assert.deepEqual(await state(),[false,false,true,true,true,true]);
   await start(3);assert.equal(await p.locator('[data-mood][data-done]').count(),4);await p.close();
 }
-async function ovens(b,skip){
+async function ovens(b,skip,upgrade=false){
   const p=await open(b);const {start,hit,act,tab,done,reveal}=controls(p);
   await start(3);await tab(2);
   const read=()=>p.evaluate(()=>JSON.parse(sessionStorage.getItem('klaips.ovens.v1')).oven);
@@ -166,18 +180,33 @@ async function ovens(b,skip){
       await p.fill('#turn-distance',String(n));await act('judge');
     }
     await hit('[data-action=judge][value='+best+']');
-    await done(4,false);
+    await done(4,final==='again');
+    assert.equal(await p.locator('.jauns').count(),0);
     await hit('[data-action=judge][value='+plan+']');
-    await done(4,final);
+    await done(4,!!final);
+    if(final===true)await announced(p,4);
   }
   await solve(false,false);await act('nextOven');
   const second=await read();
   if(skip)await reveal();
+  else if(upgrade)await solve(false,false);
   else{
     const hint='[data-detail=hint]>summary';
     await hit(hint);await hit(hint);await solve(false,false);
   }
-  await act('nextOven');await solve(true,!skip);
+  await act('nextOven');
+  if(upgrade){
+    const hint='[data-detail=hint]>summary';
+    await hit(hint);await hit(hint);
+    await solve(false,true);
+    const status=()=>p.evaluate(()=>JSON.parse(sessionStorage.getItem('klaips.tools.v1')).Svari);
+    assert.equal(await status(),'ar palīdzību');
+    await act('improve');await solve(true,'again');
+    assert.equal(await status(),'patstāvīgi');
+    assert.equal(await p.locator('.jauns').count(),0);
+    await p.close();return;
+  }
+  await solve(true,!skip);
   assert.deepEqual((await read()).best,[3,skip?0:1,2]);
   if(skip){
     await p.getByRole('button',{name:'Atkārtot 2. krāsni'}).click();
@@ -187,7 +216,7 @@ async function ovens(b,skip){
   }
   await p.reload();await done(4,true);await p.close();
 }
-const cases={pack,blocked:b=>pack(b,true),compare,graph,perfect:b=>bake(b,true),three:b=>bake(b,false),data,migration,stars:b=>ovens(b,false),missing:b=>ovens(b,true)};
+const cases={pack,blocked:b=>pack(b,true),compare,graph,perfect:b=>bake(b,true),three:b=>bake(b,false),data,migration,stars:b=>ovens(b,false),missing:b=>ovens(b,true),upgrade:b=>ovens(b,false,true)};
 (async()=>{
   const b=await chromium.launch();
   try{
