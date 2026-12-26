@@ -1,11 +1,10 @@
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
   <defs>
-    <image id="mz-forma" width="250" height="150" href="@bakery/forma-h.webp@" preserveAspectRatio="none"/>
-    <linearGradient id="mz-glaze" x2="0" y2="1">
-      <stop stop-color="#f8a039"/><stop offset=".22" stop-color="#ffc169"/>
-      <stop offset=".7" stop-color="#efa036"/><stop offset="1" stop-color="#d67610"/>
-    </linearGradient>
-    <path id="mz-cut" d="M17 -34 Q-10 -25 -17 34 Q6 23 17 -34Z" fill="#ffedbd" stroke="#dc8127" stroke-width="3"/>
+    <image id="mz-forma-1" width="250" height="150" href="@bakery/forma-h.webp@" preserveAspectRatio="none"/>
+    <image id="mz-forma-2" width="250" height="150" href="@bakery/forma-h-2.webp@" preserveAspectRatio="none"/>
+    <image id="mz-forma-3" width="250" height="150" href="@bakery/forma-h-3.webp@" preserveAspectRatio="none"/>
+    <image id="mz-forma-4" width="250" height="150" href="@bakery/forma-h-4.webp@" preserveAspectRatio="none"/>
+    <image id="mz-forma-5" width="250" height="150" href="@bakery/forma-h-5.webp@" preserveAspectRatio="none"/>
   </defs>
 </svg>
 <template id="bread-house-art">

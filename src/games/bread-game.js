@@ -350,11 +350,12 @@ const breadGame = (() => {
     const statusLine=s.same?'Atrasts 1 no 2 izkārtojumiem':trio?'Trīs mēģinājumi. Vai izcepsi 100 punktu vērtus rausīšus?':experiment?(s.moods.mode===1?'Pieci izaicinājumi vienā ceptuvē':s.moods.thermometer?'Rausīšu termometrs':'Florences detektīvu sezona'):
       s.level===3?status(s)+' · Uzvaras '+s.wins:
       progress(s)+' · '+round+(s.guided?(s.attempts?' · Gala izvēles mēģinājumi '+s.attempts:''):s.level>1?' · mēģinājumi '+s.attempts:'');
+    const sign='<i class="mz-sign" aria-hidden="true"></i>';
     return `<nav class="b-row b-between">${navigation()}</nav>
       <section class="card b-card${s.level<3?' mz-board':''}${s.level===1?' pack-card':''}${s.guided?' b-assisted':experiment?' b-tasting':turnGuided()?' b-assisted turn-card':''}">
         <div class="b-hero"><div><div class="exercise-kicker">Piektais klaips / ${s.level}. līmenis</div>
-          <h1 id="bread-title" tabindex="-1">${levels[s.level]}</h1>
-          <small id="bread-status">${statusLine}</small></div>${s.level<3?'<i class="mz-sign" aria-hidden="true"></i>':art()}</div>
+          <h1 id="bread-title" tabindex="-1">${levels[s.level]}${s.level===2?sign:''}</h1>
+          <small id="bread-status">${statusLine}</small></div>${s.level===1?sign:s.level===2?'':art()}</div>
         ${experiment?'<h2 class="game-reader-title">'+(trio?'Trīs cepieni':s.moods.mode?'Pieci reizē':'Kur palika piektais?')+'</h2>':''}
         ${s.moods?breadMoods.tabs(s.moods):''}
         ${s.level===1?packing():s.guided?breadTiles.view(s):experiment?breadMoods.view():s.level===3?(ovenResult()||ovenPath())+turnView():temperature()}

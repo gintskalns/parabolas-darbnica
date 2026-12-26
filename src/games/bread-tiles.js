@@ -215,7 +215,7 @@ const breadTiles = (() => {
     const remainder=value==null?0:total(f.values)-6*value;
     const pieces=[[23,-36],[42,0],[23,35],[-23,35],[-42,0],[-23,-36]];
     const cells=pieces.map(([x,y])=>'<text x="'+(134+x)+'" y="'+(84+y)+'">'+(value??'?')+'</text>').join('');
-    const extra=remainder?'<span class="mz-rest">'+(remainder>0?'palieku!'+bun(true,false,220):'trūkst')+
+    const extra=remainder?'<span class="mz-rest">'+(remainder>0?'palieku!'+bun(true,false,220):'trūkst<i class="mz-missing"></i>')+
       '<b>'+Math.abs(remainder)+'</b></span>':'';
     return '<div class="mz-wheel" aria-hidden="true"><svg viewBox="0 0 268 158">'+cells+'</svg>'+extra+'</div>';
   }

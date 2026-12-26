@@ -31,26 +31,13 @@ const breadViews = (() => {
     </svg>`;
   }
   // 100 vienības ir 8 cm. 25 vienības katrā malā ir tieši 2 cm.
-  // Cuts belong to the piece number. The same group rotates on and off the tray.
-  const cuts=[
-    [[-66,0],[0,0],[66,0]],
-    [[-66,0,-54],[0,0,-54],[66,0,-54]],
-    [[-56,0],[56,0,-54]],
-    [[-73,0,-20],[-27,0,-20],[27,0,-20],[73,0,-20]],
-    [[-69,-12,28],[-69,14,-84],[69,-12,-84],[69,14,28]]
-  ];
-  function scoring(i) {
-    return cuts[i].map(([x,y,a=0])=>
-      `<use href="#mz-cut" transform="translate(${150+x} ${100+y}) rotate(${a}) scale(${i===4 ? 0.65 : 1})"/>`).join('');
-  }
+  // The tin and its crust rotate together. The number stays upright.
   function loaf(p,i,selected,numbers) {
     const x=p.x*100,y=p.y*100,w=p.v?200:300,h=p.v?300:200;
     return `<g transform="translate(${x} ${y})" class="b-loaf ${selected?'b-active':''}">
       <rect width="${w}" height="${h}" class="b-space"/>
       <g transform="${p.v?'translate(200 0) rotate(90)':''}">
-        <use href="#mz-forma" x="25" y="25"/>
-        <rect x="59" y="48" width="182" height="103" rx="28" fill="url(#mz-glaze)"/>
-        ${scoring(i)}
+        <use href="#mz-forma-${i+1}" x="25" y="25"/>
       </g>
       ${numbers?tag(w/2,h/2,i,selected):''}
     </g>`;
