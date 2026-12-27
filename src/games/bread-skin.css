@@ -504,7 +504,7 @@
     &:is(.rd-gold,.guide-help,[data-case=file],.case-suspect):enabled {
       color:var(--pine);background:var(--birch);box-shadow:var(--knob);border:1px solid #b5814899;
     }
-    &:is(.main[data-case=next],[data-case=door],[data-case=continue],[data-action=toFive],[data-case=rd-next]):enabled {
+    &:is(.main[data-case=next],.main[data-case=tie],.main[data-case=check],[data-case=door],[data-case=continue],[data-action=toFive],[data-case=rd-next]):enabled {
       color:white;background:var(--grain) center/320px auto,linear-gradient(#286857,#0a382f);
       border-color:#114a3d;box-shadow:inset 0 2px 2px #ffffff57,0 2px 0 #092f27;
     }
@@ -516,7 +516,7 @@
     &[open]{background:#fff8e7}
     &[open] > summary::before{background-image:url("@bakery/lieta-16.webp@")}
     & > summary span{flex:1}
-    & .detective-medal{color:#763614;border:0;background:transparent;margin:0;padding:0}
+    & .detective-medal{color:#763614;border:0;background:transparent;margin:0;padding:0;margin-inline-start:6px}
     & .page-retry{color:var(--pine);background:var(--birch);box-shadow:var(--knob)}
     & .seal{box-shadow:none;border-color:#ffeace}
     & li{background:var(--paper,#fffaf0)}
