@@ -22,7 +22,7 @@ async function play(browser){
       if(span.offsetHeight>parseFloat(getComputedStyle(span).lineHeight)*2+1)problems.push('lines '+span.offsetHeight);
       if(document.documentElement.scrollWidth>innerWidth)problems.push('overflow');
       const names=[...text.matchAll(/(?:[Ss]pied|vai) «(.*?)[»](?=\.| vai|$)/g)].map(m=>m[1]);
-      for(const name of names)if(!labels.includes(name))problems.push('missing '+name+' from '+labels.filter(l=>l.length>4).join('|').slice(0,300));
+      for(const name of names)if(!labels.includes(clean(name)))problems.push('missing '+name+' from '+labels.filter(l=>l.length>4).join('|').slice(0,300));
       return {text,problems,n:names.length,disabled:now.disabled,title:bar.getAttribute('aria-label')};
     });
     commands+=data.n;

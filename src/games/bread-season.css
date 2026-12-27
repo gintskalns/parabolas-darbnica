@@ -319,7 +319,9 @@
 #bread-game #rausu-lieta .mk .leveler.two.near .basket-cross:before{height:7px}
 #bread-game #rausu-lieta .mk .leveler .beam{overflow:visible}
 #bread-game #rausu-lieta .mk .leveler:has(.basket-cross) .basket-cross{min-width:0}
-#bread-game #rausu-lieta .mk .leveler.two .basket-cross{width:clamp(29px,9%,42px)}
+#bread-game #rausu-lieta .mk .leveler.two .basket-cross{width:clamp(29px,9%,42px);pointer-events:auto;touch-action:none;user-select:none;cursor:grab}
+#bread-game #rausu-lieta .mk .leveler.two .basket-cross:active{cursor:grabbing}
+#bread-game #rausu-lieta .mk .leveler.two input[type=range]{pointer-events:none}
 #bread-game #rausu-lieta .mk .latched .beam:after{top:-10px;height:7px;bottom:auto;left:8px;width:24px}
 
 /* Keep the label and background in sync when changing baskets. */

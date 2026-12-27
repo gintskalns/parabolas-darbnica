@@ -93,12 +93,9 @@ const breadProgress=(()=>{
     else if(task.second===null){
       fraction=.84;
       next=ask('Līdzsvaro dēli ar groziņu. Tad spied «'+(s.num?'Atlaid dēli!':'Pārbaudīt')+'».','.leveler');
-    }else if(s.basket-s.second!==task.gap){
-      next=ask('Maini grozu attālumu, līdz '+who[task.first]+' ir par '+task.gap+' °C siltāks.','.leveler');
     }else{
-      fraction=.5;
-      next=s.tied?ask('Kustini abus grozus. Tad spied «Atlaid dēli!».','.leveler'):
-        ask('Sasien grozus vai spied «Atlaid dēli!».','[data-case=tie]');
+      if(s.basket-s.second===task.gap)fraction=.5;
+      next=ask(breadSeason.pairStep(s,task,who),'.leveler');
     }
     return {title,detail,mask,value:count(mask),active:k,extra,fraction,...next};
   }
