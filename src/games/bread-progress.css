@@ -27,7 +27,7 @@
 #bread-game .b-card:not(.mz-board) .b-hero,#bread-game .pg-reader,#pg-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #bread-game .b-card #bread-status,#bread-game .pack-goal:empty,
 #bread-game #klaips-lab:is([data-phase=collect],[data-phase=mean]) .question+.helper,
-#bread-game #rausu-lieta :is(.case-instruction:not(.hunt-guide),.hunt-guide:empty,.progress-label,.case-steps,.cap .tag),
+#bread-game #rausu-lieta :is(.case-instruction:not(.hunt-guide):not(.pair-action),.hunt-guide:empty,.progress-label,.case-steps,.cap .tag),
 #bread-game .b-card :is(.bf-kicker,.rd-kicker,.ov-path,.ov-dots){display:none}
 html:has(#pg-panel[open]){overflow:hidden}
 #pg-panel{
