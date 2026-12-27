@@ -87,7 +87,4 @@ function showTileLimit(choice,checked,row) {
     'Starp '+r*r+' un '+(r+1)**2+' nav cita vesela skaitļa kvadrāta, tāpēc tieši '+count+' plāksnes šādi izvietot nevar.');
   return {status:correct?'correct':'incorrect'};
 }
-const tileSeries = bindRationalPractice({
-  key:'tile', title:'Kāds ir vienas kvadrātveida bruģa plāksnes malas garums?', inputId:'tile-side',
-  describe:describeTile, assess:assessTileSide, draw:drawTilePractice, showLimit:showTileLimit
-});
+// @include lessons/tile-practice-binding.js
