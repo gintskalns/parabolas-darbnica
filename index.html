@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-1Cdc94BRNiH6xlQhhLHtXaJd9kB8eFEWoAbTfEqOX5I='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-e/q7vnFjo8yVkdsAjYIbcxhmryvFGdk1Y4qd40rfwRY='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -20016,6 +20016,28 @@ function equationMarks(group,row,projectY,sides,wrong=false) {
   }
 }
 
+// Fit both heights using the equation and base viewport, independently of the
+// selected x and the submitted answers. Keep room around visible crossings.
+function equationSideBounds(model,b) {
+  const base=viewport.base, width=base.xMax-base.xMin;
+  const heights=[];
+  for (const x of [-width/5,0,width/5,...model.nativeRoots]) {
+    if (x<base.xMin || x>base.xMax) continue;
+    const row=equationProbe(model,parseDecimal(String(x)));
+    for (const y of [decimalNumber(row.f),decimalNumber(row.g)]) {
+      if (Math.abs(y)<=1e12) heights.push(y);
+    }
+  }
+  if (!heights.length) return b;
+  const low=Math.min(...heights), high=Math.max(...heights);
+  const zoom=(b.xMax-b.xMin)/width;
+  const half=Math.max(12,(high-low)*0.62);
+  // Translate a vertical pan by the same fraction of each chart's height.
+  const offset=(b.yMax+b.yMin-base.yMax-base.yMin)/(base.yMax-base.yMin);
+  const center=(low+high)/2+offset*half;
+  return {...b,yMin:center-half*zoom,yMax:center+half*zoom};
+}
+
 function drawEquationCharts(model,state) {
   const {copy,point,wrong,view}=state, b=bounds();
   const sides=view!=='difference', diff=view!=='sides';
@@ -20049,18 +20071,8 @@ function drawEquationCharts(model,state) {
   const curves=eqNode('curves'),marks=eqNode('side-marks');
   curves.replaceChildren();
   marks.replaceChildren();
-  // Give the two original heights room, including a selected point above the difference plot.
-  const scale=(b.xMax-b.xMin)/20;
-  const center=(b.yMin+b.yMax)/2;
-  const leftView={...b,yMin:center-6*scale,yMax:center+18*scale};
+  const leftView=equationSideBounds(model,b);
   const rows=point?[point,...wrong]:wrong;
-  for (const row of rows) for (const value of [row.f,row.g]) {
-    const y=equationProbeNumber(value,row.denominator);
-    if (Math.abs(y)<1e12) {
-      leftView.yMin=Math.min(leftView.yMin,1.12*y);
-      leftView.yMax=Math.max(leftView.yMax,1.12*y);
-    }
-  }
   const yAt=y=>20+330*(leftView.yMax-y)/(leftView.yMax-leftView.yMin);
   eqSideGraph.dataset.bounds=JSON.stringify(leftView);
   equationSideFrame(leftView,yAt);
@@ -20084,13 +20096,16 @@ function drawEquationCharts(model,state) {
     const x=root.exact??parseDecimal(String(root.value));
     const probe=equationProbe(model,x);
     const y=equationProbeNumber(probe.f,probe.denominator);
-    const approx=!root.exact;
-    const abscissa=approx?rootDecimal(model.irrational.units[i],model.irrational.places):mathText(equationRootText(root));
-    const ordinate=approx?'≈ '+tick(y).replace(/^≈ /,''):eqNumber(probe.f,probe.denominator);
+    // The SVG uses a numeric projection. Both coordinate pairs use the exact root.
+    const abscissa=root.exact?mathText(equationRootText(root)):exactIrrationalText(model.irrational.form,i);
+    const rounded=root.exact?'':' ≈ '+rootDecimal(model.irrational.units[i],model.irrational.places);
+    const operand='('+abscissa+')';
+    const ordinate=root.exact?eqNumber(probe.f,probe.denominator):
+      eqFormula(model.left[0].n?model.right:model.left,operand);
     const visible=inside(root.value,y,leftView);
     if (visible) marks.append(svgElement('circle',{...eqStroke,class:'eq-root',cx:U(root.value),cy:yAt(y),r:14,stroke:'var(--accent)'}));
     const outside=(sides&&!visible || diff&&!inside(root.value,0,b))?' (ārpus skata)':'';
-    labels.push('x '+(approx?'≈ ':'= ')+abscissa+'   ('+abscissa+'; '+ordinate+') ↔ ('+abscissa+'; 0)'+outside);
+    labels.push('x = '+abscissa+rounded+'   ('+abscissa+'; '+ordinate+') ↔ ('+abscissa+'; 0)'+outside);
   }
   if (roots && model.roots.length===2 && Math.abs(U(model.roots[1].value)-U(model.roots[0].value))<28) {
     labels.push('Divas dažādas saknes. To atzīmes šajā mērogā pārklājas.');
@@ -20190,8 +20205,23 @@ function equationTable(host,rows,caption) {
   if (!rows.length) return;
   const table=document.createElement('table');
   table.createCaption().textContent=caption;
+  const names=['x','f(x)','g(x)','h(x)','|h(x)|'];
+  // Long decimals fit better beside row headings than in five narrow columns.
+  const selected=rows.length===1 && eqRow(rows[0]);
+  if (selected && selected.some(value=>value.length>6)) {
+    const body=table.createTBody();
+    names.forEach((name,i)=>{
+      const tr=body.insertRow(), label=document.createElement('th');
+      label.scope='row';
+      label.textContent=name;
+      tr.append(label);
+      tr.insertCell().textContent=selected[i];
+    });
+    host.append(table);
+    return;
+  }
   const head=table.createTHead().insertRow(), body=table.createTBody();
-  for (const name of ['x','f(x)','g(x)','h(x)','|h(x)|']) {
+  for (const name of names) {
     const cell=document.createElement('th');
     cell.scope='col';
     cell.textContent=name;
@@ -20226,12 +20256,20 @@ function showEquationReading(model) {
     const coords=value=>'('+x+'; '+displayDecimal(value)+')';
     eqText('coords',sign?'● '+coords(point.f)+'   ■ '+coords(point.g)+'   ·   Attālums '+d:'Kopīgs punkts '+coords(point.f));
     eqText('h-coords',coords(point.h)+'   ·   |h('+x+')| = '+d);
-    eqText('relation',sign===0n?'Abām pusēm ir viena vērtība.':sign<0n?
-      'h(x) < 0. Kreisā līkne ir zemāk par labo.':'h(x) > 0. Kreisā līkne ir augstāk par labo.');
+    const submitted=!copy && eqStudy.wrong.some(row=>practiceNumberEquals(row.x,point.x));
+    const relation=sign===0n?'Abas puses ir vienādas ar '+f+'.':sign<0n?
+      'h(x) < 0. Kreisā līkne ir zemāk par labo.':'h(x) > 0. Kreisā līkne ir augstāk par labo.';
+    const marker=sign && eqStudy.view!=='difference'?'Izpētes punktus rāda aplis un kvadrāts.':'Izpētes punktu rāda aplis.';
+    eqText('relation',(submitted?'':'Tu pēti x = '+x+'. ')+relation+' '+marker);
     const lines=['f('+x+') = '+eqFormula(model.left,arg)+' = '+f,
       'g('+x+') = '+eqFormula(model.right,arg)+' = '+g,
       'h('+x+') = '+f+' − '+(g.startsWith('−')?'('+g+')':g)+' = '+h,
       'Attālums |'+h+'| = '+d+' ≥ 0'];
+    // Explain the displayed approximation only after the learner unlocks the solution.
+    if (eqStudy.unlocked && !copy && sign && model.irrational &&
+        model.irrational.units.some(n=>decimalSame(point.x,decimalNormalize(n,-model.irrational.places)))) {
+      lines.push('Ievietojot noapaļoto sakni, var palikt neliela starpība.');
+    }
     for (const text of lines) {
       const line=document.createElement('div');
       line.textContent=text;
@@ -20567,7 +20605,7 @@ document.getElementById('equation-answer-form').addEventListener('submit',event=
   renderAnswerFeedback(equationFeedback,result.status,detail);
   const messages=eqStudy.wrong.map(row=>{
     const [x,f,g,h]=eqRow(row);
-    return 'Pie x = '+x+' kreisā puse ir '+f+', bet labā puse ir '+g+'. Starpība ir '+h+'.';
+    return 'Tu iesniedzi x = '+x+'. Kreisā puse ir '+f+', labā ir '+g+'. Starpība ir '+h+'.';
   });
   if (messages.length) messages.push('Atrodi vietu, kur abas vērtības sakrīt. Krustiņi rāda tavu ievadi.');
   eqText('mistake',messages.join(' '));

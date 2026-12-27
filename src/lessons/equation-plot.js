@@ -92,6 +92,28 @@ function equationMarks(group,row,projectY,sides,wrong=false) {
   }
 }
 
+// Fit both heights using the equation and base viewport, independently of the
+// selected x and the submitted answers. Keep room around visible crossings.
+function equationSideBounds(model,b) {
+  const base=viewport.base, width=base.xMax-base.xMin;
+  const heights=[];
+  for (const x of [-width/5,0,width/5,...model.nativeRoots]) {
+    if (x<base.xMin || x>base.xMax) continue;
+    const row=equationProbe(model,parseDecimal(String(x)));
+    for (const y of [decimalNumber(row.f),decimalNumber(row.g)]) {
+      if (Math.abs(y)<=1e12) heights.push(y);
+    }
+  }
+  if (!heights.length) return b;
+  const low=Math.min(...heights), high=Math.max(...heights);
+  const zoom=(b.xMax-b.xMin)/width;
+  const half=Math.max(12,(high-low)*0.62);
+  // Translate a vertical pan by the same fraction of each chart's height.
+  const offset=(b.yMax+b.yMin-base.yMax-base.yMin)/(base.yMax-base.yMin);
+  const center=(low+high)/2+offset*half;
+  return {...b,yMin:center-half*zoom,yMax:center+half*zoom};
+}
+
 function drawEquationCharts(model,state) {
   const {copy,point,wrong,view}=state, b=bounds();
   const sides=view!=='difference', diff=view!=='sides';
@@ -125,18 +147,8 @@ function drawEquationCharts(model,state) {
   const curves=eqNode('curves'),marks=eqNode('side-marks');
   curves.replaceChildren();
   marks.replaceChildren();
-  // Give the two original heights room, including a selected point above the difference plot.
-  const scale=(b.xMax-b.xMin)/20;
-  const center=(b.yMin+b.yMax)/2;
-  const leftView={...b,yMin:center-6*scale,yMax:center+18*scale};
+  const leftView=equationSideBounds(model,b);
   const rows=point?[point,...wrong]:wrong;
-  for (const row of rows) for (const value of [row.f,row.g]) {
-    const y=equationProbeNumber(value,row.denominator);
-    if (Math.abs(y)<1e12) {
-      leftView.yMin=Math.min(leftView.yMin,1.12*y);
-      leftView.yMax=Math.max(leftView.yMax,1.12*y);
-    }
-  }
   const yAt=y=>20+330*(leftView.yMax-y)/(leftView.yMax-leftView.yMin);
   eqSideGraph.dataset.bounds=JSON.stringify(leftView);
   equationSideFrame(leftView,yAt);
@@ -160,13 +172,16 @@ function drawEquationCharts(model,state) {
     const x=root.exact??parseDecimal(String(root.value));
     const probe=equationProbe(model,x);
     const y=equationProbeNumber(probe.f,probe.denominator);
-    const approx=!root.exact;
-    const abscissa=approx?rootDecimal(model.irrational.units[i],model.irrational.places):mathText(equationRootText(root));
-    const ordinate=approx?'≈ '+tick(y).replace(/^≈ /,''):eqNumber(probe.f,probe.denominator);
+    // The SVG uses a numeric projection. Both coordinate pairs use the exact root.
+    const abscissa=root.exact?mathText(equationRootText(root)):exactIrrationalText(model.irrational.form,i);
+    const rounded=root.exact?'':' ≈ '+rootDecimal(model.irrational.units[i],model.irrational.places);
+    const operand='('+abscissa+')';
+    const ordinate=root.exact?eqNumber(probe.f,probe.denominator):
+      eqFormula(model.left[0].n?model.right:model.left,operand);
     const visible=inside(root.value,y,leftView);
     if (visible) marks.append(svgElement('circle',{...eqStroke,class:'eq-root',cx:U(root.value),cy:yAt(y),r:14,stroke:'var(--accent)'}));
     const outside=(sides&&!visible || diff&&!inside(root.value,0,b))?' (ārpus skata)':'';
-    labels.push('x '+(approx?'≈ ':'= ')+abscissa+'   ('+abscissa+'; '+ordinate+') ↔ ('+abscissa+'; 0)'+outside);
+    labels.push('x = '+abscissa+rounded+'   ('+abscissa+'; '+ordinate+') ↔ ('+abscissa+'; 0)'+outside);
   }
   if (roots && model.roots.length===2 && Math.abs(U(model.roots[1].value)-U(model.roots[0].value))<28) {
     labels.push('Divas dažādas saknes. To atzīmes šajā mērogā pārklājas.');

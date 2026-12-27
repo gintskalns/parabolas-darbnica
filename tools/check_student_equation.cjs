@@ -1151,7 +1151,7 @@ test('Equation corrections, a new task, and exact versus displayed equality',asy
   await q('#eq-x').fill('2');
   await submit('2');
   const message=await q('#eq-mistake').innerText();
-  assert.match(message,/Pie x = 2 kreisā puse ir 4, bet labā puse ir 7. Starpība ir −3. Atrodi vietu, kur abas vērtības sakrīt./);
+  assert.match(message,/Tu iesniedzi x = 2\. Kreisā puse ir 4, labā ir 7\. Starpība ir −3\. Atrodi vietu, kur abas vērtības sakrīt\./);
   assert.equal(await q('.eq-wrong').count(),3);
   await q('#eq-x').fill('0');
   assert.equal(await q('#eq-mistake').innerText(),message);
@@ -1192,4 +1192,154 @@ test('Equation corrections, a new task, and exact versus displayed equality',asy
     assert.equal((await q('#eq-roots-text').innerText()).match(/x =/g)?.length,count,equation);
     if (count===2) assert.match(await q('#eq-roots-text').innerText(),/pārklājas|ārpus skata/);
   }
+});
+
+// Exercise the built page with the same independent task in each layout.
+async function equationRegression(t,equation,check) {
+  const browser=await workshopBrowser();
+  for (const width of [375,768,1200]) for (const theme of ['light','dark']) {
+    const page=await browser.newPage({viewport:{width,height:900},colorScheme:theme,hasTouch:width<1200,offline:true});
+    const errors=[];
+    page.on('pageerror',err=>errors.push(err.message));
+    page.setDefaultTimeout(5000);
+    const q=s=>page.locator(s);
+    async function solve(value) {
+      await q('#student-task').fill(value);
+      await q('#student-task').press('Enter');
+      assert.ok(await q('#equation-panel').isVisible());
+    }
+    const capture=async (name,selector='#eq-charts')=>{
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'layout '+width);
+      if (process.env.EQUATION_SCREENSHOTS) await q(selector).screenshot({
+        path:path.join(process.env.EQUATION_SCREENSHOTS,name+'-'+width+'-'+theme+'.png')
+      });
+    };
+    try {
+      await page.goto(url.href+'#f='+encodeURIComponent(equation));
+      assert.equal(await q('html').getAttribute('data-theme'),theme);
+      await check({q,solve,capture});
+      assert.deepEqual(errors,[]);
+      t.diagnostic(width+' px '+theme+' verified');
+    } finally { await page.close(); }
+  }
+}
+
+test('Equation regression P1: both intersections inside the initial clip after vertical translation',async t=>{
+  await equationRegression(t,eqExample,async ({q,solve,capture})=>{
+    for (const [shift,source] of [[100,'x² + 100 = 2x + 103'],[-100,'x² − 100 = 2x − 97'],[0,eqExample]]) {
+      await solve(source);
+      assert.equal(await q('#eq-x').inputValue(),'');
+      assert.equal(await q('.eq-common,.eq-root,.eq-point,#equation-steps li').count(),0);
+      assert.match(await q('#eq-h').innerText(),/x² − 2x − 3/);
+      const chart=q('#eq-side-graph'),before=await chart.getAttribute('data-bounds');
+      await capture('initial'+shift);
+      const geometry=await chart.evaluate((svg,shift)=>{
+        const {xMin,xMax,yMin,yMax}=JSON.parse(svg.dataset.bounds);
+        const point=(x,y)=>new DOMPoint(50+530*(x-xMin)/(xMax-xMin),20+330*(yMax-y)/(yMax-yMin));
+        const clip=svg.querySelector('#eq-clip rect');
+        const lines=[...svg.querySelectorAll('#eq-curves path')];
+        // Inspect the painted neighbourhood on either side of a possible dash gap.
+        return [-1,3].map(x=>{
+          const p=point(x,x*x+shift);
+          return clip.isPointInFill(p) && p.y>30 && p.y<340 && lines.length===2 &&
+            lines.every((line,i)=>line.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
+              Array.from({length:41},(_,j)=>x+(j-20)/100).some(u=>{
+                const v=point(u,(i?2*u+3:u*u)+shift);
+                return clip.isPointInFill(v) && line.isPointInStroke(v);
+              }));
+        });
+      },shift);
+      assert.deepEqual(geometry,[true,true],source+' '+before);
+      assert.equal(await q('#eq-axes line[x1="50"][x2="580"]').count(),shift?0:1);
+      assert.equal(await q('#eq-axes line[y1="20"][y2="350"]').count(),1);
+      assert.deepEqual(await q('#eq-axes text:not([data-axis])').allTextContents(),['x','y']);
+      await q('#eq-x').fill('2');
+      assert.deepEqual(await q('#eq-table td').allTextContents(),['2',String(shift+4).replace('-','−'),String(shift+7).replace('-','−'),'−3','3']);
+      assert.equal(await chart.getAttribute('data-bounds'),before);
+      await q('#equation-solution summary').click();
+      await q('#eq-reveal').click();
+      const roots=await q('#eq-roots-text').innerText();
+      for (const x of [-1,3]) assert.ok(roots.includes(('('+x+'; '+(shift+x*x)+')').replaceAll('-','−')),roots);
+      assert.equal(await q('.eq-root').count(),2);
+      await q('#zoom-in').click();
+      assert.notEqual(await chart.getAttribute('data-bounds'),before);
+      await q('#zoom-reset').click();
+      assert.equal(await chart.getAttribute('data-bounds'),before);
+    }
+  });
+});
+
+test('Equation regression P2: exact coordinates and nonzero residual after rounded entry',async t=>{
+  await equationRegression(t,'x² = 2',async ({q,solve,capture})=>{
+    const row=['1,4142','1,99996164','2','−0,00003836','0,00003836'];
+    await q('#eq-x').fill('1,4142');
+    assert.deepEqual(await q('#eq-table td').allTextContents(),row);
+    assert.doesNotMatch(await q('#eq-reading').innerText(),/sakn|tuvinājum/);
+    await q('#equation-answer').fill('−1,4142;1,4142');
+    await q('#equation-answer').press('Enter');
+    assert.equal(await q('#equation-feedback').innerText(),'Pareizi!');
+    await capture('rounded','.eq-lab');
+    const text=await q('#eq-roots-text').innerText();
+    for (const sign of ['−','']) {
+      assert.ok(text.includes('x = '+sign+'√2 ≈ '+sign+'1,4142'),text);
+      assert.ok(text.includes('('+sign+'√2; 2) ↔ ('+sign+'√2; 0)'),text);
+    }
+    assert.doesNotMatch(text,/\(−?1,4142; 0\)/);
+    assert.match(await q('#eq-reading').innerText(),/noapaļoto sakni/);
+    assert.deepEqual(await q('#eq-table th[scope="row"]').allTextContents(),['x','f(x)','g(x)','h(x)','|h(x)|']);
+    assert.deepEqual(await q('#eq-table td').allTextContents(),row);
+    await q('#eq-x').fill('1');
+    assert.doesNotMatch(await q('#eq-reading').innerText(),/noapaļoto sakni/);
+    await solve('3x = 1');
+    await q('#equation-answer').fill('1/3');
+    await q('#equation-answer').press('Enter');
+    assert.match(await q('#eq-roots-text').innerText(),/x = 1\/3.*\(1\/3; 1\).* \(1\/3; 0\)/);
+  });
+});
+
+test('Equation regression P3: submitted point remains distinct from exploration and copy',async t=>{
+  await equationRegression(t,eqExample,async ({q,capture,solve})=>{
+    const answer=q('#equation-answer'),field=q('#eq-x'),mistake=q('#eq-mistake');
+    const submit=async value=>{
+      await answer.fill(value);
+      await answer.press('Enter');
+      return q('#equation-feedback').innerText();
+    };
+    await submit('2');
+    assert.equal(await field.inputValue(),'');
+    assert.doesNotMatch(await q('#eq-reading').textContent(),/Tu pēti/);
+    await field.fill('3');
+    await submit('2');
+    await capture('submitted','#equation-panel');
+    const message=await mistake.innerText();
+    assert.match(message,/Tu iesniedzi x = 2.*4.*7.*−3.*Krustiņi/);
+    assert.match(await q('#eq-reading').innerText(),/Tu pēti x = 3.*Abas puses ir vienādas ar 9/);
+    assert.equal(await q('#eq-roots-text').innerText(),'');
+    assert.equal(await q('.eq-root,#equation-steps li').count(),0);
+    await field.fill('4');
+    assert.deepEqual(await q('#eq-table td').allTextContents(),['4','16','11','5','5']);
+    assert.equal(await mistake.innerText(),message);
+    await field.fill('2');
+    assert.doesNotMatch(await q('#eq-reading').innerText(),/Tu pēti x = 2/);
+    await answer.fill('−1;3');
+    assert.equal(await q('.eq-wrong').count(),0);
+    assert.equal(await mistake.innerText(),'');
+    await q('#eq-copy summary').click();
+    await q('#eq-right-2').fill('4');
+    assert.equal(await q('#eq-table td').nth(3).innerText(),'−4');
+    await q('#eq-reset').click();
+    assert.equal(await q('#eq-table td').nth(3).innerText(),'−3');
+    assert.equal(await answer.inputValue(),'−1;3');
+    assert.equal(await field.inputValue(),'2');
+    await q('#eq-right-2').fill('4');
+    const verdict=await submit('−1,2361;3,2361');
+    assert.doesNotMatch(verdict,/Pareizi!/);
+    assert.match(verdict,/izpētes kopijai/);
+    await q('#eq-right-2').fill('4');
+    assert.equal(await submit('−1;3'),'Pareizi!');
+    await solve('x² = 2');
+    assert.equal((await q('#eq-reading').innerText()).trim(),'');
+    assert.equal(await q('#eq-roots-text').textContent(),'');
+    assert.equal(await mistake.textContent(),'');
+  });
 });

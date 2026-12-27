@@ -54,8 +54,23 @@ function equationTable(host,rows,caption) {
   if (!rows.length) return;
   const table=document.createElement('table');
   table.createCaption().textContent=caption;
+  const names=['x','f(x)','g(x)','h(x)','|h(x)|'];
+  // Long decimals fit better beside row headings than in five narrow columns.
+  const selected=rows.length===1 && eqRow(rows[0]);
+  if (selected && selected.some(value=>value.length>6)) {
+    const body=table.createTBody();
+    names.forEach((name,i)=>{
+      const tr=body.insertRow(), label=document.createElement('th');
+      label.scope='row';
+      label.textContent=name;
+      tr.append(label);
+      tr.insertCell().textContent=selected[i];
+    });
+    host.append(table);
+    return;
+  }
   const head=table.createTHead().insertRow(), body=table.createTBody();
-  for (const name of ['x','f(x)','g(x)','h(x)','|h(x)|']) {
+  for (const name of names) {
     const cell=document.createElement('th');
     cell.scope='col';
     cell.textContent=name;
@@ -90,12 +105,20 @@ function showEquationReading(model) {
     const coords=value=>'('+x+'; '+displayDecimal(value)+')';
     eqText('coords',sign?'● '+coords(point.f)+'   ■ '+coords(point.g)+'   ·   Attālums '+d:'Kopīgs punkts '+coords(point.f));
     eqText('h-coords',coords(point.h)+'   ·   |h('+x+')| = '+d);
-    eqText('relation',sign===0n?'Abām pusēm ir viena vērtība.':sign<0n?
-      'h(x) < 0. Kreisā līkne ir zemāk par labo.':'h(x) > 0. Kreisā līkne ir augstāk par labo.');
+    const submitted=!copy && eqStudy.wrong.some(row=>practiceNumberEquals(row.x,point.x));
+    const relation=sign===0n?'Abas puses ir vienādas ar '+f+'.':sign<0n?
+      'h(x) < 0. Kreisā līkne ir zemāk par labo.':'h(x) > 0. Kreisā līkne ir augstāk par labo.';
+    const marker=sign && eqStudy.view!=='difference'?'Izpētes punktus rāda aplis un kvadrāts.':'Izpētes punktu rāda aplis.';
+    eqText('relation',(submitted?'':'Tu pēti x = '+x+'. ')+relation+' '+marker);
     const lines=['f('+x+') = '+eqFormula(model.left,arg)+' = '+f,
       'g('+x+') = '+eqFormula(model.right,arg)+' = '+g,
       'h('+x+') = '+f+' − '+(g.startsWith('−')?'('+g+')':g)+' = '+h,
       'Attālums |'+h+'| = '+d+' ≥ 0'];
+    // Explain the displayed approximation only after the learner unlocks the solution.
+    if (eqStudy.unlocked && !copy && sign && model.irrational &&
+        model.irrational.units.some(n=>decimalSame(point.x,decimalNormalize(n,-model.irrational.places)))) {
+      lines.push('Ievietojot noapaļoto sakni, var palikt neliela starpība.');
+    }
     for (const text of lines) {
       const line=document.createElement('div');
       line.textContent=text;
@@ -431,7 +454,7 @@ document.getElementById('equation-answer-form').addEventListener('submit',event=
   renderAnswerFeedback(equationFeedback,result.status,detail);
   const messages=eqStudy.wrong.map(row=>{
     const [x,f,g,h]=eqRow(row);
-    return 'Pie x = '+x+' kreisā puse ir '+f+', bet labā puse ir '+g+'. Starpība ir '+h+'.';
+    return 'Tu iesniedzi x = '+x+'. Kreisā puse ir '+f+', labā ir '+g+'. Starpība ir '+h+'.';
   });
   if (messages.length) messages.push('Atrodi vietu, kur abas vērtības sakrīt. Krustiņi rāda tavu ievadi.');
   eqText('mistake',messages.join(' '));
