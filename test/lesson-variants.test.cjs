@@ -1,47 +1,52 @@
-// Load the shipped functions like practice.test.cjs. No generator is reimplemented here.
+// Load the full workshop sources in one scope with isolated test data.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-function section(from,to) {
-  const start = html.indexOf(from), end = html.indexOf(to,start+1);
-  assert.ok(start>=0 && end>start,from);
-  return html.slice(start,end);
-}
 const saved = new Map();
 const context = vm.createContext({
   learningStore:{getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)},
-  learningPrefix:'test.',polynomialConstruction:{task:{lesson:'construction'}},polynomialMultiplicity:{task:{lesson:'multiplicity'}},
+  learningPrefix:'test.',
+  // These two fixed browser exercises are outside the generated variants.
+  polynomialConstruction:{task:{lesson:'construction'}},
+  polynomialMultiplicity:{task:{lesson:'multiplicity'}},
+  response:()=>context.answer,
 });
-const run = code=>vm.runInContext(code,context);
-for (const name of ['EXACT_DECIMAL','PRACTICE_EXERCISE','PRACTICE_GENERATOR','PRACTICE_ANSWERS']) {
-  run(section('// '+name+'_BEGIN','// '+name+'_END'));
+for (const file of [
+  'core/decimal.js',
+  'core/quadratic.js',
+  'core/polynomial-parser.js',
+  'core/parse-stored.js',
+  'core/draw-item.js',
+  'core/worked-decimal.js',
+  'core/polynomial-text.js',
+  'core/example-number.js',
+  'core/polynomial-value.js',
+  'lessons/practice-exercise.js',
+  'lessons/practice-generator.js',
+  'lessons/practice-answers.js',
+  'lessons/domain-series.js',
+  'lessons/domain-variants.js',
+  'lessons/domain-assessment.js',
+  'lessons/lesson-stream.js',
+  'lessons/life-variants.js',
+  'lessons/rational-practice.js',
+  'lessons/trip-practice.js',
+  'lessons/printer-practice.js',
+  'lessons/tile-practice.js',
+  'lessons/hill-height.js',
+  'lessons/running.js',
+  'lessons/polynomial-variant-catalogues.js',
+  'lessons/polynomial-prediction-labels.js',
+  'lessons/polynomial-variant-set.js',
+  'lessons/polynomial-root-behavior.js',
+  'lessons/polynomial-answer-assessment.js',
+]) {
+  const filename = path.join(__dirname,'..','src',file);
+  vm.runInContext(fs.readFileSync(filename,'utf8'),context,{filename});
 }
-for (const [from,to] of [
-  ['function parseStored(','function validEquation('],
-  ['const superscriptDigits =','const maxPolynomialDegree'],
-  ['function polynomialText(','function renderCurrentFormula('],
-  ['function workedDecimal(','function workedOperand('],
-  ['function exampleNumber(','function isGarden('],
-  ['function polynomialValue(','function quadraticStoryPath('],
-  ['const domainTask =','const excludedField ='],
-  ['const domainPool =','function syncDomainFeedback('],
-  ['const lessonStreams =','function lessonHelp('],
-  ['const lifePools =','function preparePrediction('],
-  ['const storyPools =','function newStoryControls('],
-  ['function tripGroups(','function drawTripPractice('],
-  ['function printerTime(','function drawPrinterPractice('],
-  ['function assessTileSide(','function drawTilePractice('],
-  ['function tileLimitAnswer(','function showTileLimit('],
-  ['function hillResults(','function bindPaceGraph('],
-  [' const catalogue = [',' const reflect ='],
-  [' function fresh(set)',' function save()'],
-  [' function rootsOf(task)',' function describePredictions('],
-  [' function grade(task)',' function valueSteps(']
-]) run(section(from,to));
-run("const predictionLabels={touch:'',cross:''}; function response(){return globalThis.answer;}");
+const run = code=>vm.runInContext(code,context);
 let seed = 20261213;
 const random = ()=>((seed = (Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
 const value = (p,x)=>p.reduce((sum,c,i)=>sum+c*x**(p.length-i-1),0);
