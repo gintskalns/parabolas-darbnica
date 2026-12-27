@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-8d8UKz7ONXkMUETTnZL+oE3gCVhkX+1V9/rwE5WHSIw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-1Cdc94BRNiH6xlQhhLHtXaJd9kB8eFEWoAbTfEqOX5I='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -1974,27 +1974,7 @@ document.getElementById('formula-entry').addEventListener('submit', event => {
  selectFamily(family);
  revealMobileGraph();
 });
-function polynomialText(coefficients,scientific=false,operand='x'){
- const terms=[];
- coefficients.forEach((coefficient,index)=>{
-  if(coefficient.n===0n)return;
-  const negative=coefficient.n<0n;
-  const digits=(negative?-coefficient.n:coefficient.n).toString();
-  const magnitude=workedDecimal({n:negative?-coefficient.n:coefficient.n,e:coefficient.e},scientific);
-  const unit=coefficient.e===0&&digits==='1';
-  const power=coefficients.length-1-index;
-  const exponent=power>1?[...String(power)].map(digit=>superscriptDigits[Number(digit)]).join(''):'';
-  const variable=power?operand+exponent:'';
-  let separator='';
-  if(variable&&!unit){
-   if(operand!=='x')separator='·';
-   else if(magnitude.includes(' × '))separator=' · ';
-  }
-  const term=(variable&&unit?'':magnitude)+separator+variable;
-  terms.push((terms.length?(negative?' − ':' + '):(negative?'−':''))+term);
- });
- return terms.join('')||'0';
-}
+// @include core/polynomial-text.js
 function renderCurrentFormula(coefficients,target=currentFormula,scientific=false){
  target.textContent='y = '+mathText(polynomialText(coefficients,scientific));
 }
@@ -2676,19 +2656,7 @@ workedSteps.addEventListener('toggle',()=>{
  workedSummary.textContent=workedSteps.open?'Paslēpt aprēķina soļus':'Parādīt aprēķina soļus';
 });
 
-// Use the exact decimal for substitutions, even when its Number loses digits.
-function workedDecimal(value,scientific=true){
- const digits=(value.n<0n?-value.n:value.n).toString();
- const order=digits.length-1+value.e,position=order+1;
- let magnitude;
- if(scientific&&(order<-6||order>=9)){
-  const mantissa=digits.length===1?digits:digits[0]+'.'+digits.slice(1);
-  magnitude=mantissa+' × 10^'+String(order).replace('-','−');
- }else if(value.e>=0)magnitude=digits+'0'.repeat(value.e);
- else if(position>0)magnitude=digits.slice(0,position)+'.'+digits.slice(position);
- else magnitude='0.'+'0'.repeat(-position)+digits;
- return (value.n<0n?'−':'')+magnitude;
-}
+// @include core/worked-decimal.js
 function workedOperand(value){
  const shown=mathText(workedDecimal(value));
  return value.n<0n?'('+shown+')':shown;
@@ -3252,9 +3220,7 @@ let plottedParabola = decimalAnalysis(['1','-3','2']);
 const standardBucket = parseDecimal('12');
 let plottedK = parseDecimal('2');
 
-function exampleNumber(value) {
- return String(Number(value.toPrecision(15))).replace('.', ',').replace('-', '−');
-}
+// @include core/example-number.js
 function isGarden({coefficients:[a,b,c]}) {
  return a.n === -1n && a.e === 0 && b.n > 0n && c.n === 0n;
 }
@@ -3612,9 +3578,7 @@ function drawGardenGraph(analysis) {
  document.getElementById('garden-desc').textContent = title + '. Punkti '+labels.join(' un ')+'.';
 }
 
-function polynomialValue(coefficients, x) {
- return coefficients.reduce((sum, coefficient) => sum * x + coefficient, 0);
-}
+// @include core/polynomial-value.js
 function quadraticStoryPath({plotX,plotY}, start, end, value, startSlope) {
  // The endpoint tangents meet above the midpoint of the domain.
  const middle = (start+end)/2;
@@ -4305,45 +4269,10 @@ const practiceRoots = document.getElementById('practice-roots');
 // PRACTICE_EXERCISE_END
 const pointSeries = {set:initialPoints, solved:new Set()};
 const domainTitle = 'Atrodi saknes un izslēgto x vērtību';
-const domainTask = k => ['domain', k];
-const initialDomain = [-4,4,-1,1].map(domainTask);
-const domainSeries = {set:initialDomain, solved:new Set()};
+// @include lessons/domain-series.js
 const excludedField = document.getElementById('excluded-answer');
 const asymptoteSwitch = document.getElementById('show-slant');
-const domainPool = [-1,-4,-9,-16,-25,-36,-49,-64,1,2,3,4,5,6,7,8]
-  .flatMap(k => [domainTask(k),['domain',k,1],['domain',k,2],['domain',k,-1]]);
-function validDomain(task) {
- return Array.isArray(task) && domainPool.some(item=>sameEquation(item,task));
-}
-function newDomainSet(random = Math.random) {
- // Vary k as well as the shift. Do not select the same k twice in one set.
- const recent = [...domainSeries.set,...(domainSeries.previous || [])];
- const choices = [...new Set(domainPool.map(([,k])=>k))].filter(k=>!recent.some(row=>row[1]===k));
- const signs = [-1,-1,1,1];
- domainSeries.previous = domainSeries.set;
- const ks = Array.from({length:4},()=>{
-   const sign = drawItem(signs,random);
-   const k = drawItem(choices.filter(n=>Math.sign(n)===sign),random);
-   choices.splice(choices.indexOf(k),1);
-   return k;
- });
- return ks.map((k,i)=>drawItem(domainPool.filter(row=>row[1]===k && (i<2 ? row.length===2 : row.length===3)),random));
-}
-function shiftedX(h) {
- return !h ? 'x' : 'x '+(h>0?'−':'+')+' '+Math.abs(h);
-}
-function domainTerms(k,h) {
- const expression = shiftedX(h);
- const factor = h ? '('+expression+')' : expression;
- const sign = k<0 ? ' − ' : ' + ';
- const fraction = Math.abs(k)+'/'+factor;
- return {expression,factor,sign,fraction};
-}
-function domainExpression(k,h=0) {
- const {expression,sign,fraction} = domainTerms(k,h);
- return expression+sign+fraction;
-}
-function domainRoots(k,h=0) { return k<0 ? [h-Math.sqrt(-k),h+Math.sqrt(-k)] : []; }
+// @include lessons/domain-variants.js
 // A pair of strings represents a stacked fraction. Keep each equality on its own line.
 function domainFormula(...parts) {
  const math = name=>document.createElementNS('http://www.w3.org/1998/Math/MathML',name);
@@ -4406,23 +4335,7 @@ function showDomainReference(k,h) {
  // Let the learner choose when to see the answers for each new exercise.
  field('comparison').open = false;
 }
-function assessDomain(work) {
- const none = work.noRoots || work.answer.trim().toLocaleLowerCase('lv')==='nav reālu sakņu';
- const rootVerdict = assessAnswer(domainRoots(...work.domain.slice(1)),work.answer,none);
- const rootStatus = rootVerdict.status;
- const excluded = checkedNumber(work.excluded,parseDecimal(String(work.domain[2] ?? 0)));
- const excludedOK = excluded === true;
- const hasError = excluded === false || rootStatus === 'incorrect';
- const rootsOK = rootStatus==='correct';
- if (rootStatus==='invalid') return {...rootVerdict, hint:rootVerdict.hint || 'Pārbaudi sakņu skaitlisko pierakstu.', rootsOK, excludedOK, hasError};
- if (excluded === null) return {status:work.excluded.trim() ? 'invalid' : 'empty', rootsOK, excludedOK, hasError,
-  hint:(rootsOK ? 'Saknes ir pareizas. ' : '') + 'Ievadi izslēgto x vērtību kā skaitli.'};
- const status = rootsOK && excludedOK ? 'correct' :
-  rootStatus==='empty' || !work.excluded.trim() ? 'empty' : 'incorrect';
- const hint = rootsOK ? 'Saknes ir pareizas. Pārbaudi izslēgto x vērtību.' :
-  excludedOK ? 'Izslēgtā x vērtība ir pareiza. Pārbaudi saknes.' : 'Vispirms pārbaudi, pie kura x saucējs ir nulle.';
- return {status, rootsOK, excludedOK, hasError, hint:status==='correct' ? undefined : hint};
-}
+// @include lessons/domain-assessment.js
 function syncDomainFeedback(work, scroll=false) {
  const checked = work.status!=='idle' && work.kind!=='saved';
  const result = checked ? assessDomain(work) : null;

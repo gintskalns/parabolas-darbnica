@@ -1,59 +1,10 @@
 // The catalogue IDs are stored on this device. Append new tasks to keep saved sets valid.
 const polynomialExercise = (() => {
- const catalogue = [
-  [[1,0,-1,0], -2], [[1,0,2,1], 2], [[2,0,-3,4], 0], [[1,0,1,0], 0.5],
-  [[1,0,1,2], -1], [[2,0,-1,3], 1], [[1,0,-2,4], 2], [[1,0,-2,1], 0.5],
-  [[-1,0,2,3], -2], [[2,0,1,4], 0], [[1,0,-3,2], 1], [[2,0,-1,1], -0.5]
- ];
- const rootCatalogue = [
-  [[1,0,-1,0], [-1,0,1,2]], [[1,0,-4,0], [-2,-1,0,2]],
-  [[1,0,-3,2], [-2,0,1,2]], [[1,0,1,0], [-1,0,1,2]],
-  [[1,0,-1,0], [-2,-1,0,2]], [[-1,0,4,0], [-2,-1,1,2]],
-  [[1,0,-3,-2], [-2,-1,1,2]], [[1,0,2,0], [-2,-1,0,2]]
- ];
- // Each pair contains all distinct roots. Students predict the behavior at both.
- const behaviorCatalogue = [
-  [[1,0,-3,2], [-2,1]], [[-1,0,3,-2], [-2,1]],
-  [[1,0,-3,-2], [-1,2]], [[-1,0,3,2], [-1,2]],
-  [[1,1,0,0], [-1,0]], [[-1,-1,0,0], [-1,0]],
-  [[1,-1,0,0], [0,1]], [[-1,1,0,0], [0,1]]
- ];
- // Preserve all eight legacy offsets in each catalogue. New sets use exact data keys.
- function expand(roots) {
-  return roots.reduce((p,r)=>[...p,0].map((v,i)=>v-r*(p[i-1] || 0)),[1]);
- }
- const triples = [[-2,-1,0],[-2,0,1],[-1,0,2],[0,1,2],[-2,-1,1],[-2,1,2],
-  [-2,-2,1],[-1,2,2],[-1,-1,0],[-1,0,0],[0,0,1],[0,1,1]];
- for (const roots of triples) {
-  const candidates = [...new Set(roots)];
-  for (const x of [-2,-1,0,1,2]) if (candidates.length<4 && !candidates.includes(x)) candidates.push(x);
-  rootCatalogue.push([expand(roots),candidates.sort((a,b)=>a-b)]);
- }
- for (const [a,b] of [[-1,1],[-2,0],[0,2],[-2,2],[-1,0],[0,1]]) {
-  behaviorCatalogue.push([expand([a,b]),[a,b]],[expand([a,a,b,b]),[a,b]]);
- }
- const catalogues = {value:catalogue, roots:rootCatalogue, behavior:behaviorCatalogue, multiplicity:[polynomialMultiplicity.task], construction:[polynomialConstruction.task]};
- const pools = {roots:[0,5,2,3],behavior:[0,2,4,6]};
- for (const ids of Object.values(pools)) ids.push(...triples.map((_,i)=>8+i));
- const keyOf = (kind,id) => JSON.stringify(catalogues[kind][id]);
- const idFor = (kind,key) => catalogues[kind].findIndex(row=>JSON.stringify(row)===key);
- // A cycle contains exactly sixteen cases. At the boundary, both prior groups
- // remain excluded. Every remaining case is eligible by the third draw.
- function nextGroup(kind,state,random=Math.random) {
-  const pool = pools[kind];
-  const canonical = id => id<8 ? (kind==='behavior' ? id-id%2 : [0,5,2,3,0,5,6,3][id]) : id;
-  const recent = state.set.map(canonical);
-  const used = state.used || recent;
-  const cycle = used.length>=16 || new Set(used).size!==used.length || used.some(id=>!pool.includes(id)) ? [] : used;
-  const blocked = new Set([...cycle,...recent,...(state.previous||[])]);
-  const available = pool.filter(id=>!blocked.has(id));
-  const set = Array.from({length:4},()=>drawItem(available,random));
-  return {...fresh(set),previous:recent,used:[...cycle,...set]};
- }
+// @include lessons/polynomial-variant-catalogues.js
  const reflect = document.getElementById('poly-reflect');
  const inspector = document.getElementById('poly-inspect');
  const predictions = document.getElementById('poly-predictions');
- const predictionLabels = {cross:'Šķērso asi', touch:'Pieskaras asij un paliek tajā pašā pusē'};
+// @include lessons/polynomial-prediction-labels.js
  const type = document.getElementById('poly-type');
  const choices = document.getElementById('poly-root-choices');
  const question = document.querySelector('label[for="poly-answer"]');
@@ -90,9 +41,7 @@ const polynomialExercise = (() => {
  }
  let state = sets[kind];
 
- function fresh(set) {
-  return {set, slot:0, answers:set.map(() => ''), checked:set.map(() => false), solved:[], view:null, savedIds:[], hadErrors:[]};
- }
+// @include lessons/polynomial-variant-set.js
  function save() {
   queueMicrotask(refreshSave);
   state.view = mode;
@@ -170,19 +119,7 @@ const polynomialExercise = (() => {
  function response() {
   return historyAttempt ? historyAttempt.answer : state.answers[state.slot];
  }
- function rootsOf(task) {
-  return task.candidates.filter(x => polynomialValue(task.coefficients, x) === 0);
- }
- function behaviorAtRoots(task) {
-  const roots = rootsOf(task);
-  // Sample on each side without reaching the neighboring root.
-  const step = Math.min(1, Math.abs(roots[1]-roots[0])/2);
-  return roots.map(root => {
-   const left = polynomialValue(task.coefficients, root-step);
-   const right = polynomialValue(task.coefficients, root+step);
-   return {root, step, left, right, expected:Math.sign(left) === Math.sign(right) ? 'touch' : 'cross'};
-  });
- }
+// @include lessons/polynomial-root-behavior.js
  function describePredictions(task, raw) {
   const selected = raw.split(';');
   return task.candidates.map((root,i) => 'x = ' + exampleNumber(root) + ' — ' + (predictionLabels[selected[i]] || 'Nav izvēlēts')).join(' · ');
@@ -221,24 +158,7 @@ const polynomialExercise = (() => {
     ' un f(' + exampleNumber(root+step) + ') = ' + exampleNumber(right) + ' ar f(' + n + ') = 0. Vai zīme mainās?';
   }).join(' ');
  }
- function grade(task) {
-  if (task.lesson === polynomialConstruction.task.lesson) return polynomialConstruction.assess(response()).status;
-  if (task.lesson) return polynomialMultiplicity.assess(response(),behaviorAtRoots).status;
-  if (task.behavior) {
-   const selected = response().split(';');
-   const roots = behaviorAtRoots(task);
-   if (roots.some((_,i) => !Object.hasOwn(predictionLabels, selected[i]))) return 'invalid';
-   return roots.every(({expected},i) => selected[i] === expected) ? 'correct' : 'incorrect';
-  }
-  if (task.candidates) {
-   if (!response()) return 'invalid';
-   const expected = rootsOf(task).map(exampleNumber).join('; ');
-   return response() === expected ? 'correct' : 'incorrect';
-  }
-  const y = polynomialValue(task.coefficients, task.x);
-  try { return practiceNumberEquals(parsePracticeNumber(response()), parseDecimal(String(y))) ? 'correct' : 'incorrect'; }
-  catch { return 'invalid'; }
- }
+// @include lessons/polynomial-answer-assessment.js
  function valueSteps(coefficients, decimals, x, y) {
   return valueParts(coefficients,decimals,x,y).join(' ') + '.';
  }

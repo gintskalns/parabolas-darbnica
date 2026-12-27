@@ -12,20 +12,31 @@
 #bread-game .sakums .devini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 #bread-game .sakums .devini h3{grid-column:1/-1;margin:6px 0 0;font-size:16px;font-weight:800}
 #bread-game .sakums .devini button{border:2px solid #8a5226;border-radius:14px;overflow:hidden;padding:0;background:#fff4e0;color:#2b1505;font-weight:700;font-size:14px;display:flex;flex-direction:column;min-width:0}
-#bread-game .sakums .devini span{display:flex;align-items:center;justify-content:center;height:92px;width:100%;background:#226a61;color:#f7d9a8}
+#bread-game .sakums .devini span{display:flex;align-items:center;justify-content:center;height:92px;width:100%;background:var(--boards);color:#f7d9a8}
 #bread-game .sakums .devini .slegts span{background:#8f5b2b}
 #bread-tool-card{border:0;padding:0;background:var(--kartite);color:var(--kartites-teksts);width:min(100%,430px);max-width:none;max-height:calc(100dvh - 24px);margin:auto auto 0;border-radius:22px 22px 0 0;overflow:hidden}
 #bread-tool-card[open]{display:flex;flex-direction:column}#bread-tool-card::backdrop{background:#1c140ab0}
-#bread-tool-card .attels{position:relative;flex:none;height:clamp(72px,min(34dvh,100dvh - 398px),280px);overflow:hidden;color:#f7d9a8}
-#bread-tool-card .attels>svg{margin:0;background:transparent;position:absolute;inset:0;width:100%;height:100%}#bread-tool-card .attels>svg+svg{inset:3% 0 5%;height:92%}
-#bread-tool-card .saturs{overflow:auto;padding:14px 18px 6px;display:flex;flex-direction:column;gap:9px}
+#bread-tool-card {--min-art:min(22dvh,130px)}
+#bread-tool-card .attels{position:relative;flex:0 1 auto;min-height:var(--min-art);height:min(66.667vw,286.667px);overflow:hidden;color:#0a322b;background:linear-gradient(#fff7e22e,#fff7e22e),#f8dfbb url("@bakery/delu-fons.webp@") center/cover}
+#bread-tool-card .attels>svg{margin:0;background:transparent;position:absolute;inset:5% 0;width:100%;height:90%}
+#bread-tool-card [data-photo]{position:absolute;inset:0;background:#f6d8b2 var(--photo) center/contain no-repeat}
+#bread-tool-card [data-photo="0"]{--photo:url("@bakery/skats-01.webp@")}
+#bread-tool-card [data-photo="1"]{--photo:url("@bakery/skats-02.webp@")}
+#bread-tool-card [data-photo="2"]{--photo:url("@bakery/skats-03.webp@")}
+#bread-tool-card [data-photo="3"]{--photo:url("@bakery/skats-04.webp@")}
+#bread-tool-card [data-photo="4"]{--photo:url("@bakery/skats-05.webp@")}
+#bread-tool-card [data-photo="5"]{--photo:url("@bakery/skats-06.webp@")}
+#bread-tool-card [data-photo="6"]{--photo:url("@bakery/skats-07.webp@")}
+#bread-tool-card [data-photo="7"]{--photo:url("@bakery/skats-08.webp@")}
+#bread-tool-card [data-photo="8"]{--photo:url("@bakery/skats-09.webp@")}
+#bread-tool-card .saturs{flex:none;max-height:calc(100dvh - var(--min-art) - 96px);overflow:auto;padding:14px 18px 6px;display:flex;flex-direction:column;gap:9px}
 #bread-tool-card .saturs h2{margin:0;outline:0;font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.04em}#bread-tool-card .saturs h2 small{font-size:17px;font-weight:600;letter-spacing:0;opacity:.8}
 #bread-tool-card .saturs h3{margin:0;font-size:13px;font-weight:800;color:var(--virsr)}#bread-tool-card .saturs p{margin:0;font-size:15px}#bread-tool-card .saturs .loma{font-size:13px;font-weight:700;color:var(--loma)}#bread-tool-card .saturs .mikla{font-size:19px}
 #bread-tool-card .apaksa{flex:none;display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;padding:10px 18px 18px}
 #bread-tool-card .apaksa button{min-height:48px;border-radius:14px;border:1.5px solid #a9a395;background:#fff;color:#115e59;font-weight:700;font-size:16px}#bread-tool-card .apaksa .aizvert{border:0;background:#115e59;color:#fff}
 #bread-game .jauns{display:flex;align-items:center;gap:10px;border:1.5px solid #c9a673;background:#fff4e0;color:#2b1505;border-radius:12px;padding:6px 10px;margin:10px 0}#bread-game .jauns svg{width:38px;height:42px;flex:none}#bread-game .jauns span{flex:1}#bread-game .jauns button{min-height:44px;border:0;background:none;color:#115e59;text-decoration:underline;font-weight:700}
 #bread-tool-art {position:absolute;width:0;height:0;margin:0;pointer-events:none}
-#bread-game .sakums .devini svg {height:84px;width:100%}
+#bread-game .sakums .devini span>svg {height:84px;width:100%}
 #bread-game .sakums .devini b {padding:8px 2px;width:100%}
 @media (max-width:340px){
   #bread-game .sakums .devini b {padding-inline:0;letter-spacing:-.02em}
@@ -59,7 +70,7 @@ html:has(#bread-tool-card[open]) {overflow:hidden}
   #bread-game .sakums .siena {border-radius:16px;border-top:0}
   #bread-game .sakums .siena .delis,#bread-game .sakums .siena .visi {display:none}
   #bread-game .sakums .devini span {height:112px}
-  #bread-game .sakums .devini svg {height:104px}
+  #bread-game .sakums .devini span>svg {height:104px}
   #bread-tool-card {margin:auto;border-radius:22px}
 }
 @media (prefers-reduced-motion:no-preference){
