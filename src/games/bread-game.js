@@ -7,6 +7,7 @@ const breadGame = (() => {
   const dialog=document.getElementById('bread-dialog');
   // Keep the live region mounted while the selected tray or feedback changes.
   const live=document.getElementById('bread-live');
+  const progressPanel=breadProgress.connect(host,()=>history.back());
   const levels=['Spēles','Ietilpība','Vienmērība','Lēmums'];
   const stages=[], reduce=matchMedia('(prefers-reduced-motion: reduce)');
   let stopExperiment, s, previous, cursor, drag, pending, lastLevel=1;
@@ -85,7 +86,7 @@ const breadGame = (() => {
     const table=s.pieces.map((p,i)=>p.x<0?button(`<svg viewBox="0 0 ${p.v?'200 300':'300 200'}" aria-hidden="true">${loaf({...p,x:0},i,i===s.index,s)}</svg>`,
       `data-piece="${i}" data-orientation="${p.v?'upright':'flat'}" aria-label="Forma ${i+1} uz galda, ${p.v?'vertikāli':'horizontāli'}"`,i===s.index):'').join('');
     const prompt=s.same?'':complete?'<strong>Visi pieci klaipi ietilpst!</strong> 30 rūtiņas ÷ 6 = 5 formas':
-      again?'Saliec piecus klaipus citādi nekā pirmajā reizē.':'Saliec visas piecas formas uz plāts.';
+      again?'Saliec piecus klaipus citādi nekā pirmajā reizē.':'';
     const next=button('Tālāk · Vienmērība','data-start="2"');
     return `<div class="b-pack" data-count="${n}">
       <div class="pack-goal"${s.same?' hidden':''}>${prompt}${again?'<div class="pack-first" aria-label="Pirmais izkārtojums">'+tray(s,s.first,false)+'</div>':''}</div>
@@ -98,9 +99,6 @@ const breadGame = (() => {
         ${s.revealed?next:''}`}
       </div>
       <div class="pack-notes">
-        <p><strong>Uz plāts ${n} no 5</strong> · Brīvas rūtiņas · ${30-n*6}</p>
-        <p><strong>Forma ${s.index+1}</strong> · ${selected.v?'2 × 3':'3 × 2'} rūtiņas · ${selected.x<0?'uz galda':pos(selected)}</p>
-        <p>Velc formu vai izvēlies to un pieskaries kreisajai augšējai rūtiņai.</p>
         <p class="b-sub">Plāts 48 × 40 cm · rūtiņa 8 × 8 cm. Forma ir 20 × 12 cm. Apkārt tai ir 2 cm brīva josla. Joslu malas drīkst saskarties.</p>
         ${panel(s,'keys','Kā spēlēt ar tastatūru?', '<p>Ar Tab atrodi formu. Ar Enter izvēlies. Bultas maina vietas kontūru, Enter novieto un Esc atceļ. R pagriež, Delete noliek uz galda.</p>')}
       </div></div>`;
@@ -352,10 +350,12 @@ const breadGame = (() => {
       progress(s)+' · '+round+(s.guided?(s.attempts?' · Gala izvēles mēģinājumi '+s.attempts:''):s.level>1?' · mēģinājumi '+s.attempts:'');
     const sign='<i class="mz-sign" aria-hidden="true"></i>';
     return `<nav class="b-row b-between">${navigation()}</nav>
+      ${breadProgress.header}
       <section class="card b-card${s.level<3?' mz-board':''}${s.level===1?' pack-card':''}${s.guided?' b-assisted':experiment?' b-tasting':turnGuided()?' b-assisted turn-card':''}">
         <div class="b-hero"><div><div class="exercise-kicker">Piektais klaips / ${s.level}. līmenis</div>
           <h1 id="bread-title" tabindex="-1">${levels[s.level]}${s.level===2?sign:''}</h1>
           <small id="bread-status">${statusLine}</small></div>${s.level===1?sign:s.level===2?'':art()}</div>
+        ${s.level===3&&!experiment?'<h2 class="pg-reader">Plāts un grafiks</h2>':''}
         ${experiment?'<h2 class="game-reader-title">'+(trio?'Trīs cepieni':s.moods.mode?'Pieci reizē':'Kur palika piektais?')+'</h2>':''}
         ${s.moods?breadMoods.tabs(s.moods):''}
         ${s.level===1?packing():s.guided?breadTiles.view(s):experiment?breadMoods.view():s.level===3?(ovenResult()||ovenPath())+turnView():temperature()}
@@ -406,20 +406,15 @@ const breadGame = (() => {
       host.querySelector('#bread-selection').textContent+'. '+s.result[s.series].forms[s.index].halves[s.half].values.join(', ')+' °C');
     const target=selector && host.querySelector(selector);
     if (target) target.focus({preventScroll:true});
-    if (scroll) window.scrollTo(0,0);
+    if(scroll&&s)host.querySelector('nav').scrollIntoView({block:'start',behavior:'instant'});
+    else if(scroll)window.scrollTo(0,0);
     if(!s){breadBakery.fit(host);breadTools.refresh()}
     // Keep the prompt and all six readings together when entering a small tray.
-    if(turnGuided()&&innerWidth<=600&&host.querySelector('.turn-sources button')&&
-       (scroll||!focus||focus.startsWith('[data-mood=')||focus.startsWith('[data-series=')||focus.startsWith('[data-half='))){
-      const question=host.querySelector('#turn-question').getBoundingClientRect();
-      const last=Math.max(...Array.from(host.querySelectorAll('.turn-sources button'),n=>n.getBoundingClientRect().bottom));
-      if(last>innerHeight-8||question.top<0)window.scrollBy(0,Math.min(question.top-8,last-innerHeight+10));
-    }
-    if(host.querySelector('.turn-decision')&&scroll)host.querySelector('.turn-decision').scrollIntoView({block:'center',behavior:'instant'});
   }
-  // The season and the baking game render locally inside the level.
+
   function markTabs(){
-    const done=breadBakery.update(s).slice(2);
+    const lights=breadBakery.update(s),done=lights.slice(2);
+    breadProgress.update(host,s,lights);
     breadTools.announce(host);
     if(!s?.oven)return;
     host.querySelectorAll('.b-mood-tabs [data-mood]').forEach((el,i)=>{
@@ -431,7 +426,6 @@ const breadGame = (() => {
   host.addEventListener('click',()=>queueMicrotask(markTabs));
   host.addEventListener('change',()=>queueMicrotask(markTabs));
   // The last bake signals completion just before its result replaces the oven.
-  host.addEventListener('breadcompleted',()=>queueMicrotask(markTabs));
   host.addEventListener('change',e=>{
     if(e.target.id==='tool-save')breadTools.optIn(e.target.checked);
   });
@@ -444,6 +438,7 @@ const breadGame = (() => {
     else menu.removeAttribute('aria-describedby');
   }
   function leave() {
+    progressPanel.hide();
     breadTools.hide();
     stopExperiment?.();stopExperiment=null;
     if (!previous) return;
@@ -594,10 +589,11 @@ const breadGame = (() => {
     const old=current;
     current=target;
     if(old?.modal==='tool')breadTools.hide();
+    if(old?.modal==='progress')progressPanel.hide();
     if(dialog.open){dialog.close();pending=null;}
     const id=target.id;
     // On Forward, keep the award notice and the original focus target mounted.
-    const reuseView=target.modal==='tool'&&old?.id===id&&host.querySelector('#bread-title');
+    const reuseView=['progress','tool'].includes(target.modal)&&old?.id===id&&host.querySelector('#bread-title');
     if(old?.modal==='reset'){
       const box=host.querySelector('.bt-confirm');
       if(box)box.hidden=true;
@@ -644,6 +640,7 @@ const breadGame = (() => {
       const source=[...host.querySelectorAll('[data-tool]')].find(el=>Number(el.dataset.tool)===target.origin&&el.getClientRects().length);
       breadTools.show(target.card,source);
     }
+    if(target.modal==='progress')progressPanel.show();
     const y=offsets.get(target.key)??0;
     window.scrollTo(0,y);
     restoring=false;
@@ -653,7 +650,7 @@ const breadGame = (() => {
     if(location.hash!=='#speles'){
       // The file-only ?skats previews start directly at a level without the #speles route.
       if(previous&&!location.hash&&location.search.startsWith('?skats=')&&
-         (current?.modal==='tool'||history.state?.bread?.modal==='tool')&&history.state?.bread)restore(history.state.bread);
+         [current?.modal,history.state?.bread?.modal].some(m=>m==='tool'||m==='progress')&&history.state?.bread)restore(history.state.bread);
       return;
     }
     if(!previous)openGames();
@@ -747,6 +744,8 @@ const breadGame = (() => {
       }
     }
     render(s.solved?'[data-start="2"]':'[data-piece="'+s.index+'"]',s.solved||s.same);
+    if(innerWidth<=740&&host.querySelector('nav').getBoundingClientRect().top<0)
+      host.querySelector('nav').scrollIntoView({block:'start',behavior:'instant'});
   }
   function check() {
     const grade=breadMath.grade(s.level,s.result,s.answer,s.active);
@@ -943,6 +942,11 @@ const breadGame = (() => {
     const el=e.target.closest('button,[data-piece],[data-x],[data-dot],[data-cell]');
     if (!el) return;
     const d=el.dataset;
+    if(el.classList.contains('pg-bar')){
+      if(!current)record(view(),true);
+      record(view(),false,'progress');progressPanel.show();return;
+    }
+    if(el.classList.contains('pg-now')){breadProgress.locate(host);return}
     if(el.classList.contains('visi')){breadTools.toggleWall(el);return}
     if(d.tool!==undefined){
       if(!current)record(view(),true);
@@ -973,7 +977,7 @@ const breadGame = (() => {
     if (s?.moods && d.mood!==undefined) {
       s.moods.thermometer=false;
       s.moods.mode=Number(d.mood);
-      render('[data-mood="'+d.mood+'"]');
+      render('[data-mood="'+d.mood+'"]',true);
     }
     else if ((s?.guided || turnGuided()) && d.method) {
       const t=turnGuided()?breadTurn.active(s):s.tiles;
@@ -1000,7 +1004,7 @@ const breadGame = (() => {
 
   // Level renderers and nested panels have now finished processing the click.
   host.addEventListener('click',()=>{
-    if(!current||restoring||dialog.open)return;
+    if(!current||restoring||dialog.open||current.modal==='progress')return;
     if(current.modal==='reset'){history.back();return}
     if(host.querySelector('.bt-confirm:not([hidden])')){record('oven',false,'reset');return}
     const id=view();
@@ -1087,6 +1091,11 @@ const breadGame = (() => {
       e.preventDefault();target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
     }
   });
+  // Listen after each control has handled its input. Refresh the strip in place
+  // so dragging a slider never replaces the focused control.
+  for(const event of ['input','pointerup','keyup','breadprogress','breadcompleted']){
+    host.addEventListener(event,()=>queueMicrotask(markTabs));
+  }
   function openLocalPreview(showTray=false,showWind=false,showSteam=false,showTrio=false){
     openGames();
     if(location.search==='?skats=vienmeriba'){start(2);host.querySelector('#bread-title').blur();return;}

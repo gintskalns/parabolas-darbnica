@@ -1,7 +1,7 @@
 /* Standalone section. Keep workshop inputs, selection and scroll state intact. */
 #exercise-bar #open-games {background:var(--surface-tinted);border-color:var(--control-border)}
 main.bread-mode {display:block;max-width:1056px;padding-top:0}
-main.bread-mode > :not(#exercise-bar,#workshop-header,#bread-game,#bread-live,#bread-dialog),
+main.bread-mode > :not(#exercise-bar,#workshop-header,#bread-game,#bread-live,#bread-dialog,#pg-panel,#pg-live),
 main.bread-mode #workshop-header > :not(.header-top,#exercise-menu-help),
 main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!important}
 #bread-game {line-height:1.45;overflow-wrap:anywhere;--gap:clamp(12px,2vw,24px)}

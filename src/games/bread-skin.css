@@ -1,5 +1,5 @@
 /* Shared woodwork. Keep the laboratory chrome, dialogs and third level independent. */
-#bread-game, #bread-tool-card {
+#bread-game, #bread-tool-card, #pg-panel {
   --grain:url("@bakery/koks.webp@");
   --bouquet:url("@bakery/puskis.webp@");
   --field:url("@bakery/garais.webp@");

@@ -90,6 +90,7 @@ async function bake(b,perfect){
     if(i>1)await cmd('next');
     await cmd('bake');await done(5,false);assert.equal(await p.locator('.jauns').count(),0);
     await cmd('finish');await done(5,perfect||i===3);
+    if(perfect)assert.equal(await p.locator('.pg-bar .pg-full').count(),3);
     if(perfect||i===3){
       await announced(p,5);
       // The thermometer must not move the primary next action down the screen.
@@ -188,7 +189,11 @@ async function ovens(b,skip,upgrade=false){
   }
   await solve(false,false);await act('nextOven');
   const second=await read();
-  if(skip)await reveal();
+  if(skip){
+    await reveal();await hit('.pg-bar');
+    assert.match(await p.innerText('#pg-panel ol li:nth-child(2)'),/Atkārto, lai iegūtu zvaigzni/);
+    await hit('#pg-panel button');await p.waitForSelector('#pg-panel',{state:'hidden'});
+  }
   else if(upgrade)await solve(false,false);
   else{
     const hint='[data-detail=hint]>summary';
@@ -209,7 +214,7 @@ async function ovens(b,skip,upgrade=false){
   await solve(true,!skip);
   assert.deepEqual((await read()).best,[3,skip?0:1,2]);
   if(skip){
-    await p.getByRole('button',{name:'Atkārtot 2. krāsni'}).click();
+    await p.getByRole('button',{name:'Atkārtot 2. krāsni',exact:true}).click();
     const again=await read();assert.equal(again.slot,1);assert.notEqual(again.card,second.card);
     assert.deepEqual(again.best,[3,0,2]);await solve(false,true);
     assert.deepEqual((await read()).best,[3,3,2]);

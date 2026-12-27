@@ -41,14 +41,14 @@ async function packing(b){
     const p=await open(b,w,h,w===375?'dark':'light');
     const {start,act,cell,back,verify}=tools(p);
     await start(1);
-    for(const q of ['.pack-goal','#bread-tray','#bread-table [data-piece="4"]','[data-action=turn]'])await visible(p,q);
+    for(const q of ['.pg-now','#bread-tray','#bread-table [data-piece="4"]','[data-action=turn]'])await visible(p,q);
     const sizes=await p.evaluate(()=>['#bread-tray .b-space','#bread-table .b-space'].map(q=>document.querySelector(q).getBoundingClientRect().width));
     assert.ok(Math.abs(sizes[0]-sizes[1])<1.5);
     if(w===390)await shot(p,'01-ietilpiba');
     if(w>=375)await scan(p);
     await cell(0,4);await visible(p,'#bread-feedback');
     assert.match(await p.innerText('#bread-feedback'),/ārpus/);
-    await solve(p,false,async()=>{assert.equal(await p.evaluate(()=>scrollY),0)});
+    await solve(p,false,async()=>{assert.ok(await p.evaluate(()=>Math.abs(document.querySelector('#bread-game nav').getBoundingClientRect().top)<2))});
     assert.match(await p.innerText('.pack-goal'),/Visi pieci klaipi ietilpst!/);
     assert.equal(await p.locator('#bread-game [data-start]').count(),1);
     for(const q of ['.pack-goal','[data-start="2"]','[data-action=bonus]'])await visible(p,q);
@@ -86,7 +86,7 @@ async function crowdedTable(b){
       }));
       assert.equal(pieces.length,i+2);
       assert.ok(pieces.every(x=>x.y===pieces[0].y&&x.width>=44&&x.height>=44&&x.bottom<=h));
-      assert.equal(await p.evaluate(()=>scrollY),0);
+      assert.ok(await p.evaluate(()=>Math.abs(document.querySelector('#bread-game nav').getBoundingClientRect().top)<2));
     }
     if(w===390)await shot(p,'04-piecas-formas');
     await act('turn');assert.equal(await p.locator('#bread-table [data-orientation=upright]').count(),1);
@@ -209,10 +209,12 @@ async function panels(b){
   await p.click('[data-case=rd-chart]');await verify('rudis');await back('cases');
   await mood(3);
   await p.click('[data-bt=lab]');await verify('lab');
+  assert.ok(await p.isDisabled('.pg-now'));assert.ok(await p.isHidden('.pg-now u'));
   await p.click('[data-bl=formulas]');await verify('formulas');
   await p.click('[data-bp=back]');await verify('lab');assert.ok(await p.isVisible('.bl'));
   await forward('formulas');assert.ok(await p.isVisible('.bp'));
   await p.reload();await verify('formulas');assert.ok(await p.isVisible('.bp'));
+  assert.match(await p.innerText('.pg-now'),/Izpēti grafiku vai formulas/);
   await back('lab');await p.click('[data-bl=back]');await verify('oven');
   await p.close();console.log('PASS dialogs, reload, keyboard and nested pages');
 }

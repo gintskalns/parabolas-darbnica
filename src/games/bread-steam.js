@@ -266,6 +266,7 @@ const breadSteam=(()=>{
       if(force||changed){
         previous=phase;
         root.dataset.phase=phase;root.dataset.mode=s.mode;root.dataset.won=won(s);
+        root.dispatchEvent(new CustomEvent('breadprogress',{bubbles:true}));
         run.textContent={ready:'Sākt cepšanu',running:'Pauze',paused:'Turpināt',done:'Cept vēlreiz'}[s.mode];
         end.hidden=ready||done;
         wipe.hidden=phase!=='wet'||clean;

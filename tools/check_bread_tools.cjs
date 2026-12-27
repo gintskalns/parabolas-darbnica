@@ -91,15 +91,25 @@ async function awards(ctx){
 async function storage(ctx){
   const a=await page(ctx);
   const choice='#tool-save';
+  const progress=(p,area='sessionStorage')=>p.evaluate(k=>JSON.parse(window[k].getItem('klaips.progress.v1')),area);
+  assert.match(await a.innerText('body'),/Saglabāt darbarīkus un progresu šajā ierīcē/);
   assert.equal(await a.isChecked(choice),false);
   await pack(a);await home(a);assert.equal(await local(a),null);
+  assert.deepEqual(await progress(a),[5,0,0,0,0,0]);
+  assert.equal(await progress(a,'localStorage'),null);
   const b=await page(ctx);assert.equal(await read(b),null);
   await a.check(choice);assert.deepEqual(await local(a),{Lize:'patstāvīgi'});
-  await compare(b,0,true);await home(b);
+  assert.deepEqual(await progress(a,'localStorage'),[5,0,0,0,0,0]);
+  await compare(b,0,true);
+  await b.tap('.pg-bar');
+  assert.match(await b.innerText('#pg-panel ul li:nth-child(2)'),/Pabeigts ar palīdzību/);
+  await b.tap('#pg-panel button');await b.waitForSelector('#pg-panel',{state:'hidden'});
+  await home(b);
   const both={Lize:'patstāvīgi','Mīklas dalītājs':'ar palīdzību'};
   assert.deepEqual(await local(b),both);
   const c=await page(ctx);
   assert.deepEqual(await read(c),both);
+  assert.deepEqual(await progress(c),[5,3,0,0,0,0]);
   assert.equal(await c.locator('.gatavs').count(),2);
   assert.equal(await c.innerText('#tool-intro'),'Šajā ierīcē saglabāti darbarīki: 2. Ja tie nav tavi, sāc spēli no jauna.');
   assert.equal(await c.isChecked(choice),true);
@@ -122,6 +132,7 @@ async function storage(ctx){
   assert.deepEqual(await read(c),both);
   await act(c,'restartGame');await c.tap('#bread-accept');await c.waitForFunction(()=>!history.state.bread.modal);
   assert.equal(await read(c),null);assert.equal(await local(c),null);assert.equal(await c.isChecked(choice),false);
+  assert.equal(await progress(c),null);assert.equal(await progress(c,'localStorage'),null);
   assert.equal(await c.getAttribute('html','data-theme'),theme);
   assert.deepEqual(await c.evaluate(()=>[sessionStorage.getItem('test-work'),localStorage.getItem('test-prefs')]),['safe','keep']);
   await compare(a,0);await home(a);assert.equal(await local(a),null);

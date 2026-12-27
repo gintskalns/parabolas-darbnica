@@ -225,5 +225,5 @@ const breadTurn=(()=>{
   }
   const stars=n=>n?'<span class="ov-stars" role="img" aria-label="'+n+' no 3 zvaigznēm">'+'★'.repeat(n)+'</span>':'<b>Ar palīdzību</b>';
   const reason=n=>['Apskatīji risinājumu. Šoreiz bez zvaigznēm.','Izmantoji mājienu.','Izlaboji kļūdu bez mājiena.','Bez kļūdām un mājieniem!'][n];
-  return {stars,reason,fresh,view,summary,timeResult,play,message,next,progress,active:s=>phase(s).t};
+  return {phase,stars,reason,fresh,view,summary,timeResult,play,message,next,progress,active:s=>phase(s).t};
 })();
