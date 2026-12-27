@@ -1,5 +1,6 @@
 /* Shared woodwork. Keep the laboratory chrome, dialogs and third level independent. */
 #bread-game, #bread-tool-card, #pg-panel {
+  --boards:#eec192 url("@bakery/delu-fons-siena.webp@") center/cover;
   --grain:url("@bakery/koks.webp@");
   --bouquet:url("@bakery/puskis.webp@");
   --field:url("@bakery/garais.webp@");
@@ -101,26 +102,27 @@
 .gatavs .scene-1 i {--props:url("@bakery/sols.webp@")}
 .stavs:not(.gatavs) .scene-1 i::after {inset:2% 19% 70% 51%;border-radius:55% 55% 33% 33%;border:2px dashed #a63822;background:#fffbecaa}
 
-/* Keep the existing collection state, riddles and the full-size illustrations intact. */
+/* The wall uses straight planks. Only the cards use the tabletop in perspective. */
 #bread-game .sakums .siena {
   color:var(--walnut);background:var(--plank);border-top:0;padding:5px 12px 13px;
   --zemes-teksts:#38210f;--kontura:#fff4d6;--saite:#074537;
 }
 #bread-game .sakums .siena .visi {color:#0a4539}
-#bread-game .sakums .delis {background:var(--grain) center/280px,linear-gradient(#77421e,#a86532);border:3px solid #d59a5d;box-shadow:inset 0 0 6px #54280c;padding:4px}
-#bread-game .sakums .siena .delis button {border-radius:3px;border-right:1px solid #ffe3b657;min-height:50px}
+#bread-game .sakums .delis {background:var(--boards);border:3px solid #d59a5d;box-shadow:inset 0 0 6px #54280c;padding:4px}
+#bread-game .sakums .siena .delis button {border-radius:3px;border-right:1px solid #94603566;min-height:50px}
 #bread-game .sakums .siena .delis svg {height:48px}
 #bread-game .sakums .devini button {border:1px solid #9c6031;background:var(--birch);box-shadow:var(--knob)}
-#bread-game .sakums .devini span {background:linear-gradient(#185b4e,#317564)}
-#bread-game .sakums .devini .slegts span {background:#805128}
+#bread-game .sakums .devini .slegts span,#bread-game .sakums .siena .delis button.slegts {background:#805128}
+#bread-game .siena .mz-icon {filter:drop-shadow(1px 2px 2px #58290766)}
+#bread-tool-card [data-photo] svg,#bread-game .mz-icon svg,#pg-panel .mz-icon svg {display:block;margin:0;padding:0;border:0;width:100%;height:100%;background:none}
 .mz-icon {display:block;width:100%;height:100%;background:var(--tool) center/contain no-repeat;pointer-events:none}
 #bread-game .delis .mz-icon {height:48px}
-.mz-icon[data-icon="0"] {--tool:url("@bakery/lize.webp@")}
+.mz-icon[data-icon="0"] {--tool:url("@bakery/ikona-01.webp@")}
 .mz-icon[data-icon="1"] {--tool:var(--wheel)}
 .mz-icon[data-icon="2"] {--tool:url("@bakery/19-veltnis.webp@")}
 .mz-icon[data-icon="3"] {--tool:url("@bakery/20-siets.webp@")}
 .mz-icon[data-icon="4"] {--tool:url("@bakery/21-svari.webp@")}
-.mz-icon[data-icon="5"] {--tool:url("@bakery/22-termometrs.webp@")}
+.mz-icon[data-icon="5"] {--tool:url("@bakery/ikona-06.webp@")}
 .mz-icon[data-icon="6"] {--tool:url("@bakery/23-putotajs.webp@")}
 .mz-icon[data-icon="7"] {--tool:url("@bakery/24-abrkasis.webp@")}
 .mz-icon[data-icon="8"] {--tool:url("@bakery/25-recepsu-gramata.webp@")}
@@ -375,18 +377,15 @@
 #bread-game .mz-board #klaips-lab #bread-feedback {margin:3px 0;font-size:14px}
 
 #bread-game .mz-board #klaips-lab .bakes {
-  --grout:#093e35;
   grid-template-columns:minmax(0,1fr);margin:7px -12px 0;gap:5px;
-  padding:5px 8px 7px;border:0;color:var(--cream);
-  background:linear-gradient(to bottom,#0c493e 2px,#ffffff1a 3px,transparent 5px,#02282050 98%,var(--grout)) 0 0/100% 54px,
-    linear-gradient(to right,var(--grout) 2px,#2a715e 3px,#156855 6px,#085446 96%,var(--grout)) center/54px 100%;
+  padding:5px 8px 7px;border:0;color:var(--walnut);background:var(--boards);
 }
 #bread-game .mz-board #klaips-lab .shelf {position:relative;padding-bottom:5px}
 #bread-game .mz-board #klaips-lab .shelf::after {left:20px;height:6px}
-#bread-game .mz-board #klaips-lab .shelf :is(strong,.bun,button) {color:#fff9e6}
-#bread-game .mz-board #klaips-lab .bun-top+span {background:#073e35bd;border-radius:4px;padding-inline:3px}
+#bread-game .mz-board #klaips-lab .shelf :is(strong,.bun,button) {color:var(--walnut)}
+#bread-game .mz-board #klaips-lab :is(.bun-top+span,.shelf strong) {color:var(--walnut);background:var(--cream);border-radius:4px;padding-inline:3px}
 #bread-game .mz-board #klaips-lab .shelf :is(.bun>span.bun,button) {flex-direction:column-reverse;gap:0;line-height:1.05;font-weight:700;font-size:13px;padding:0}
-#bread-game .mz-board #klaips-lab .bun button[aria-pressed=true] {background:#11332b;box-shadow:inset 0 0 0 2px #fff8cc}
+#bread-game .mz-board #klaips-lab .bun button[aria-pressed=true] {background:#ffedc8;box-shadow:inset 0 0 0 2px #80491e}
 #bread-game .mz-board #klaips-lab .bun-mark {top:0;right:0;font-size:10px;width:13px;line-height:13px}
 #bread-game .mz-board #klaips-lab .mz-bun {display:block;width:42px;height:32px;background:var(--mood) center bottom/contain no-repeat}
 #bread-game .mz-board #klaips-lab .large i {height:70px;width:100%}

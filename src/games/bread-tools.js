@@ -215,24 +215,46 @@ const DARBARIKI=[
     return lights();
   }
   const unlocked=i=>i>=6||Object.hasOwn(badges,names[i]);
-  function svg(id,box,attr=''){
-    const [x,y,w,h]=box.split(' ');
-    return `<svg viewBox="${box}" aria-hidden="true" ${attr}><use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}"></use></svg>`;
+  function outline(i){
+    return `<svg viewBox="-32 -4 64 68" aria-hidden="true"><use href="#tool-${i}-kontura" x="-32" y="-4" width="64" height="68"></use></svg>`;
   }
-  function drawing(i,small=false){
-    if(unlocked(i)&&!small)return svg('tool-'+i,'0 0 240 200');
-    return svg('tool-'+i+(unlocked(i)?'-ikona':'-kontura'),'-32 -4 64 68');
+  // The card and the small icon have different crops. Both use the same linear scale.
+  function dial(small){
+    const box=small?'0 0 400 400':'0 0 780 520';
+    const center=small?'198 177':'326 234';
+    const angle=c=>(c-200)*1.3;
+    let marks='';
+    for(let c=100;c<=300;c+=10){
+      const a=angle(c),major=c%50===0;
+      marks+=`<path transform="rotate(${a})" d="M0 -144V${major?-119:-130}" stroke="#49301b" stroke-width="${major?6:small?4:3}"/>`;
+      if(major&&!small){
+        const rad=a*Math.PI/180;
+        marks+=`<text x="${91*Math.sin(rad)}" y="${8-91*Math.cos(rad)}">${c}</text>`;
+      }
+    }
+    return `<svg viewBox="${box}" aria-hidden="true"><g transform="translate(${center})" text-anchor="middle" fill="#40291a" font-family="system-ui,sans-serif" font-size="24" font-weight="700">
+      ${marks}
+      <path transform="rotate(${angle(220)})" d="M-7 16L-3 -116L0 -144L3 -116L7 16Z" fill="#b33416"/>
+      <circle r="12" fill="#492612"/><circle r="6" fill="#de9748"/>
+      ${small?'':'<text y="107" font-size="28">220 °C</text>'}
+    </g></svg>`;
   }
   function toolIcon(i){
-    return `<i class="mz-icon" data-icon="${i}" aria-hidden="true"></i>`;
+    return `<i class="mz-icon" data-icon="${i}" aria-hidden="true">${i===5?dial(true):''}</i>`;
+  }
+  function icon(i){
+    return unlocked(i)?toolIcon(i):outline(i);
+  }
+  function illustration(i){
+    return unlocked(i)?`<div data-photo="${i}" aria-hidden="true">${i===5?dial(false):''}</div>`:outline(i);
   }
   function tile(i,small){
     const name=unlocked(i)?DARBARIKI[i].nosaukums:'Vēl nenopelnīts darbarīks '+(i+1);
     const short=unlocked(i)?({1:'Dalītājs',5:'Termometrs',8:'Receptes'}[i]||name):'Kas tas ir?';
     // The accessible name begins with the visible label, including the riddle.
     const label=small||short===name?name:short+' · '+name;
-    const icon=unlocked(i)?toolIcon(i):drawing(i,true);
-    return `<button type="button" data-tool="${i}" aria-label="${label}" class="${unlocked(i)?'':'slegts'}">${small?icon:'<span>'+icon+'</span><b>'+short+'</b>'}</button>`;
+    const image=icon(i);
+    return `<button type="button" data-tool="${i}" aria-label="${label}" class="${unlocked(i)?'':'slegts'}">${small?image:'<span>'+image+'</span><b>'+short+'</b>'}</button>`;
   }
   function intro(){
     const n=Object.keys(badges).length,count=Object.keys(device||{}).length;
@@ -296,7 +318,7 @@ const DARBARIKI=[
     const role=i>5?'Palīgs · spēlē meklē pogu «'+d.poga+'»':'Balva par «'+d.dala+'»'+(label?' · '+label:'');
     const tip=i===2||i===3?'Burtnīcā pie lapas nospied “Atrisināt patstāvīgi”.':
       'Atrisini šo daļu vēlreiz bez mājiena, un te būs “patstāvīgi”.';
-    card.querySelector('.attels').innerHTML=svg('mz-podini','0 0 390 292','preserveAspectRatio="xMidYMid slice"')+drawing(i);
+    card.querySelector('.attels').innerHTML=illustration(i);
     const content=card.querySelector('.saturs');
     if(unlocked(i)){
       content.innerHTML=`<div><div class="loma">${role}</div><h2 id="tool-heading" tabindex="-1">${d.nosaukums}${d.paskaidrojums?' <small>'+d.paskaidrojums+'</small>':''}</h2></div>`+
@@ -339,6 +361,5 @@ const DARBARIKI=[
   }
   const deviceOn=()=>!blocked&&!!read('localStorage');
   const label=i=>badges[names[i]];
-  const icon=i=>unlocked(i)?toolIcon(i):drawing(i,true);
   return {deviceOn,label,icon,load,award,wall,toggleWall,settings,optIn,refresh,clear,announce,show,hide,connect};
 })();
