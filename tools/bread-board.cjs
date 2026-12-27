@@ -38,6 +38,12 @@ async function run(browser,w,theme){
  assert.equal(await q('.quotes').count(),0);
  assert.equal(await q('.golden').count(),0);assert.equal(await q('.revealed').count(),1);
  assert.match(await q('.sub').innerText(),/Svaru pārbaudes · 2/);
+ // The same back view and mirrored face belong in both copies of the picture.
+ for(const scene of ['.found-scene .picture','.postcard.revealed']){
+   assert.equal(await q(scene+' .mirror-back use[href="#rg-cut"]').count(),3);
+   assert.equal(await q(scene+' .mirror-reflection > g[transform*="scale(-"]').count(),1);
+   assert.match(await q(scene+' svg').getAttribute('aria-label'),/Spogulī.*piemiedz/);
+ }
  const album=await q('.stamps').innerHTML();
  await p.reload();assert.equal(await q('.stamps').innerHTML(),album);
  // Load the prior version's second case. Its locked board now lives in the archive.

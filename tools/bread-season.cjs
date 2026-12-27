@@ -183,7 +183,7 @@ async function run(browser,w,theme,mode,retryCase=false){
  assert.equal(await merit('Siets'),ask?'ar palīdzību':'patstāvīgi');
  await press('#bread-book summary');
  const examples=await book.locator('li p').allTextContents();
- const expected=[/Ūsa pie 220/,/Pipars bija pie 218/,/Poga.*219 °C/,/Magone.*222/,/438.*222.*216/,/224 − 216 = 8/,/Pipars un Rūdis.*222, 218, 220, 222, 220/,/Pipars.*13 līdz 3/];
+ const expected=[/Ūsa pie 220/,/0 \+ \(−2\) \+ 0 \+ 0 = −2\. Pipars · 220 \+ \(−2\) = 218 °C/,/Poga.*219 °C/,/Magone.*222/,/438.*222.*216/,/224 − 216 = 8/,/Pipars un Rūdis.*222, 218, 220, 222, 220/,/Pipars.*13 līdz 3/];
  expected.forEach((re,i)=>assert.match(examples[i],re));
  assert.equal(await book.locator('td.na').count(),1);
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

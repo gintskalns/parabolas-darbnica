@@ -168,7 +168,7 @@ const breadLab=(()=>{
   function explain(order,p,r,i,k){
     const v=p.speed/4,mean=r.mean-p.shift,t=order.temps[i],delta=t-mean;
     if(k<2)return `<b>${breadBatches.temperatureRule}</b>
-      <p>T₀ ir sākuma temperatūra pie izvēlētā rausīša. Sākuma vidējā ir ${mean} °C, un šajā vietā novirze ir ${t} − ${mean} = ${sign(delta)} °C.</p>
+      <p>T₀ ir sākuma temperatūra pie izvēlētā rausīša. Saskaiti piecas sākuma temperatūras un dali summu ar 5. Iegūsi ${mean} °C. Šajā vietā novirze ir ${t} − ${mean} = ${sign(delta)} °C.</p>
       <p>Ventilators samazina novirzi. Ja v = ${fmt(v)}, paliek ${fmt(1-v)} no sākuma novirzes. Siltuma maiņu s pieskaiti visām piecām vietām.</p>`;
     if(k===2)return `<b>M = L − P = ${p.vent} − ${p.steam} = ${r.wet} min</b>
       <p>P ir tvaika sākums un L ir lūkas atvēršanas laiks kopš cepiena sākuma. 0 nozīmē uzreiz. Tvaikam vajag vismaz 4 minūtes.</p>

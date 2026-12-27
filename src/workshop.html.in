@@ -2,12 +2,18 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-6axA+1PFGPQsc255kn0kBOHEyUX7WifT3L481LFI0f4='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7JyaVHAaLEA8zhGZhxv66qBS1kyuwwy9Oj/nBvVPUc8=' 'sha256-4q1C/Y9+0Dhw8YNa+gHBzMnqNhp0sHI6/MNBd0f7B4g='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
 // Uzreiz lietojam saglabāto izvēli. Līdz pirmajai manuālajai maiņai sekojam ierīcei.
 (() => {
+  // Hide the workshop only while this local deep link prepares its first oven frame.
+  if((location.protocol==='file:'||(location.protocol==='http:'&&location.hostname==='127.0.0.1'))&&
+      location.search==='?skats=tvaiks'&&!location.hash){
+    document.documentElement.dataset.ovenLoading='';
+    window.addEventListener('load',()=>delete document.documentElement.dataset.ovenLoading,{once:true});
+  }
   function bindPreference(attribute, key, values, mediaQuery) {
     const device = window.matchMedia(mediaQuery);
     let preference;
@@ -55,6 +61,7 @@
 })();
 </script>
 <style>
+html[data-oven-loading] body{visibility:hidden}
 :root {
   --space-2: 8px;
   --space-3: 12px;
@@ -715,6 +722,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 /* @include games/bread-rudis.css */
 /* @include games/bread-skin.css */
 /* @include games/bread-progress.css */
+/* @include games/bread-desk.css */
+/* @include games/bread-practice.css */
 /* @include lessons/running-coach.css */
 .skill-difficulty { display:inline-block; font-size:1rem; font-weight:600; color:var(--accent-text); }
 summary .skill-difficulty { margin-inline-start:.6em; }
@@ -1636,6 +1645,7 @@ summary .skill-difficulty { margin-inline-start:.6em; }
 </dialog>
 </main>
 <!-- @include games/bread-tools.html.in -->
+<!-- @include games/bread-desk.html.in -->
 <!-- @include lessons/worksheet.html.in -->
 <!-- @include lessons/running-coach.html.in -->
 <!-- @include lessons/task-art.html.in -->
@@ -6352,6 +6362,8 @@ practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include games/bread-tools.js
 // @include games/bread-progress.js
 // @include games/bread-bakery.js
+// @include games/bread-practice.js
+// @include games/bread-desk.js
 // @include games/bread-game.js
 polynomialExercise.load();
 loadNotebook();
@@ -6367,6 +6379,7 @@ if(location.hash==='#speles')breadGame.openGames();
 if ((location.protocol==='file:' || (location.protocol==='http:' && location.hostname==='127.0.0.1')) &&
     !location.hash && ['?skats=klaips', '?skats=rudis', '?skats=vienmeriba', '?skats=plats', '?skats=vejs', '?skats=tvaiks', '?skats=tris', '?skats=lab', '?skats=formulas'].includes(location.search)) {
   breadGame.openLocalPreview(location.search==='?skats=plats',location.search==='?skats=vejs',location.search==='?skats=tvaiks',['?skats=tris','?skats=lab','?skats=formulas'].includes(location.search));
+  delete document.documentElement.dataset.ovenLoading;
 }
 </script>
 </body>

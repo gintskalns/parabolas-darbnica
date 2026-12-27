@@ -124,7 +124,9 @@ const breadProgress=(()=>{
       const mode=g.steam.mode;
       fraction=c.steamWon?1:mode==='ready'?0:.5;
       next=c.steamWon?advance('Tālāk · Sviras','showLevers'):
-        mode==='running'?ask('Krāsns cep. Vēro, kā aug rausīši.','.bs-window'):
+        mode==='running'?(g.steam.time<g.steam.vent?
+          ask('Līdz lūkas atvēršanai vari mainīt tās laiku.','[data-pin=vent]'):
+          ask('Lūka vaļā. Vēro, kā brūnē garoziņa.','.bs-window')):
         mode==='paused'?advance('Turpināt','steamRun'):
         ask('Iestati tvaiku un lūku. Tad spied «'+(mode==='done'?'Cept vēlreiz':'Sākt cepšanu')+'».','.bs-tools');
     }else if(step==='lever'){
@@ -247,7 +249,7 @@ const breadProgress=(()=>{
     if(best.some(Boolean))save();
   }
   const header='<button type="button" class="pg-bar" aria-haspopup="dialog" aria-controls="pg-panel"></button>'+
-    '<button type="button" class="pg-now"><b>Tagad</b><span></span><u>Kur?</u></button>';
+    '<div class="bd-strip"><button type="button" class="pg-now"><b>Tagad</b><span></span><u>Kur?</u></button></div>';
   function bars(part,n,current,mask,fraction=0){
     return '<span class="pg-bars" aria-hidden="true">'+list(limits[part],i=>{
       const done=mask?mask[i]:i<n;
@@ -272,7 +274,7 @@ const breadProgress=(()=>{
     if(button.getAttribute('aria-label')!==aria||button.dataset.fill!==fill){
       button.setAttribute('aria-label',aria);button.dataset.fill=fill;button.innerHTML=html;
     }
-    const now=button.nextElementSibling;
+    const now=host.querySelector('.pg-now');
     if(now.querySelector('span').textContent!==text)now.querySelector('span').textContent=text;
     now.lastElementChild.hidden=!target;now.disabled=!target;
     if(text!==last){

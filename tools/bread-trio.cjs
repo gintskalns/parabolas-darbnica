@@ -71,7 +71,15 @@ async function run(browser,w,theme){
   await shot('wipe');
   await act('wipe');
   assert.equal(await p.locator('.bs-glass').evaluate(e=>e.style.opacity),'0');
-  await act('pause');await p.clock.fastForward(13200);
+  const opacity=()=>p.locator('.bs-glass').evaluate(e=>Number(e.style.opacity));
+  await p.clock.fastForward(2400);assert.equal(await opacity(),0);
+  await act('pause');await p.clock.fastForward(1600);
+  assert.ok(await opacity()>0&&await opacity()<1);
+  await p.clock.fastForward(1600);assert.equal(await opacity(),1);
+  await act('wipe');assert.equal(await opacity(),0);
+  await p.clock.fastForward(4000);assert.equal(await opacity(),1);
+  await p.clock.fastForward(2700);assert.ok(await opacity()>0&&await opacity()<1);
+  await p.clock.fastForward(3300);
   assert.match(await score(),/1\. cepiens · 42 \/ 100/);
   await shot('first');
   await act('next');await hit(minus);await hit(minus);

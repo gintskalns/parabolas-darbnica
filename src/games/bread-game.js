@@ -9,6 +9,7 @@ const breadGame = (() => {
   const live=document.getElementById('bread-live');
   const progressPanel=breadProgress.connect(host,()=>history.back());
   const levels=['Spēles','Ietilpība','Vienmērība','Lēmums'];
+  const desk=breadDesk.connect(()=>s.level+'. līmenis · '+routes[view()]+' · '+host.querySelector('.pg-line b').textContent,()=>s);
   const stages=[], reduce=matchMedia('(prefers-reduced-motion: reduce)');
   let stopExperiment, s, previous, cursor, drag, pending, lastLevel=1;
   function fresh(level,old,retry=false) {
@@ -157,6 +158,7 @@ const breadGame = (() => {
   }
   function resumeTray(){
     const g=fresh(3);
+    if(g.moods.mystery.rdBake&&g.moods.mystery.lastPart===1)breadRudis.navigate(g.moods,'rd-transfer');
     try{
       const data=JSON.parse(sessionStorage.getItem(ovenKey));
       if(!data)return g;
@@ -328,7 +330,7 @@ const breadGame = (() => {
         <label><strong>${key}${index+1} · Mans vidējais (°C)</strong>${turn?' visā cepšanas laikā':''}
           <input id="bread-mean" inputmode="decimal" type="text" autocomplete="off" maxlength="24" value="${escape(prediction)}"></label>
         <p id="bread-mean-error" role="status">${prediction.trim() && breadMath.number(prediction)===null?'Pārbaudi skaitļa pierakstu.':''}</p>
-        <p class="b-sub">${turn?(key==='A'?'Saskaiti vienas formas vidējās temperatūras pirms un pēc pagrieziena. Summu dali ar 2, jo abas daļas ilgst 10 minūtes.':'Saskaiti sešus mērījumus un dali ar 6. Šis vidējais der visām 20 minūtēm.'):'Izvēlies formu uz plāts vai tās numuru grafikā. Jo tālāk punkts no 220 °C līnijas, jo lielāka novirze.'}</p>
+        <p class="b-sub">${turn?(key==='A'?'Saskaiti vienas formas vidējās temperatūras pirms un pēc pagrieziena. Summu dali ar 2, jo abas daļas ilgst 10 minūtes.':'Saskaiti sešus mērījumus un dali ar 6. Šis vidējais der visām 20 minūtēm.'):'Saskaiti izvēlētās formas sešus mērījumus un dali summu ar 6. Jo tālāk punkts no 220 °C līnijas, jo lielāka novirze.'}</p>
       </section>
       <label>Vieta starpaprēķinam<textarea id="bread-notes" maxlength="2000" rows="3">${escape(s.notes)}</textarea></label>
     </div>
@@ -395,6 +397,7 @@ const breadGame = (() => {
       }
     }
     host.innerHTML=s?levelView():catalogue();
+    desk.mount(host);
     // Only requesting a hint counts as help in the new rounds.
     if(tasting())stopExperiment=breadMoods.mount(host,s,()=>{});
     if(s?.level===2&&shown(s)){
@@ -415,6 +418,7 @@ const breadGame = (() => {
   function markTabs(){
     const lights=breadBakery.update(s),done=lights.slice(2);
     breadProgress.update(host,s,lights);
+    desk.refresh();
     breadTools.announce(host);
     if(!s?.oven)return;
     host.querySelectorAll('.b-mood-tabs [data-mood]').forEach((el,i)=>{
@@ -1102,11 +1106,12 @@ const breadGame = (() => {
     const preview=stages[3]=resumeTray();
     if(location.search==='?skats=rudis'&&!preview.moods.mystery.num){
       const journal=preview.moods.mystery;
-      if(journal.rdStep&&journal.stage==='won')breadRudis.navigate(preview.moods,'rd-transfer');
+      if((journal.rdStep||journal.rdBake)&&journal.stage==='won')breadRudis.navigate(preview.moods,'rd-transfer');
       else if(!journal.rdNormal||journal.rdChart)breadRudis.navigate(preview.moods,'rd-chart');
     }
     if(showTray)preview.moods.mode=2;
     if(showTrio)preview.moods.mode=3;
+    if(showWind||showSteam)preview.moods.rudisFive=null;
     if(showWind){preview.moods.mode=1;preview.moods.five.step='wind';}
     if(showSteam){preview.moods.mode=1;preview.moods.five.step='steam';}
     if(!preview.restored)preview.series=showTray?'B':'A';
@@ -1119,9 +1124,14 @@ const breadGame = (() => {
         host.querySelector('.b-mood-tabs').scrollIntoView({block:'start'});
     }
     if(showSteam){
-      const target=host.querySelector('.bf h3');
-      if(host.querySelector('.bs-response').getBoundingClientRect().bottom>innerHeight)
-        target.scrollIntoView({block:'start'});
+      // Leave space for the sticky instruction and calculator on short phones.
+      const strip=host.querySelector('.bd-strip'),title=host.querySelector('.bf h3');
+      history.scrollRestoration='manual';
+      const inset=(strip?.offsetHeight||0)+8;
+      const room=title.getBoundingClientRect().top-inset;
+      const tabs=host.querySelector('.b-mood-tabs').getBoundingClientRect().top-inset;
+      const overflow=host.querySelector('.bs-response').getBoundingClientRect().bottom-innerHeight+10;
+      if(overflow>0&&room>0)window.scrollBy({top:overflow>tabs?room:overflow,behavior:'instant'});
     }
     if(showTrio){
       const tray=host.querySelector('.bt');

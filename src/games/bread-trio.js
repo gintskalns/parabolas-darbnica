@@ -71,7 +71,7 @@ const breadTrio=(()=>{
     const one=q=>root.querySelector(q),all=q=>[...root.querySelectorAll(q)];
     const reduced=()=>!state.options.animate||document.documentElement.dataset.motion!=='on'||matchMedia('(prefers-reduced-motion: reduce)').matches;
     const cmd=(key,label,primary=false)=>'<button type="button" data-bt="'+key+'"'+(primary?' class="bf-primary"':'')+'>'+label+'</button>';
-    let order,round,p,r,history=state.moods.trioHistory??null,frame,clock,lastFrame=-1,phase='',pane,markers,clean=false,dir=1,cacheOK=true;
+    let order,round,p,r,history=state.moods.trioHistory??null,frame,clock,lastFrame=-1,phase='',pane,markers,dir=1,cacheOK=true;
     let closeLab=null,chosen=null;
     const baking=()=>['running','paused'].includes(round.phase);
     const reporting=()=>history!==null||round.phase==='result';
@@ -199,7 +199,7 @@ const breadTrio=(()=>{
       order=recipes[game.order];round=game.rounds[game.order];
       p=reporting()?round.bakes[history??round.bakes.length-1]:round.plan;
       r=evaluate(order,p);
-      phase='';lastFrame=-1;clean=false;dir=p.speed===3?-1:1;
+      phase='';lastFrame=-1;dir=p.speed===3?-1:1;
       root.dataset.motion=!reduced();root.dataset.still=reduced()||reporting();root.dataset.speed=p.speed;
       root.dataset.view=reporting()?'result':baking()?'bake':'plan';
       root.dataset.won=reporting()&&r.total===100;
@@ -223,7 +223,7 @@ const breadTrio=(()=>{
           for(const node of all('.bt-clock button'))node.disabled=true;
           one('.bt-clock').inert=true;
           pane=breadSteam.glass(one('.bs-glass'),()=>{
-            one('.bt-active span').textContent='Tagad redzi plāti! Stikla slaucīšana nemaina mitrumu krāsnī.';
+            one('.bt-active span').textContent='Tvaiks paliek krāsnī, tāpēc stikls atkal aizsvīst. Vari to noslaucīt vēlreiz!';
           });
         }
       }
@@ -345,14 +345,13 @@ const breadTrio=(()=>{
       one('.bs-display span').textContent={ready:'Pirms cepiena',warm:'Silst',wet:'Tvaiks',dry:'Lūka vaļā',done:'Izcepts!'}[stage];
       if(!ended)one('.bs-needle').style.left=shownTime*100/(order.timed?24:20)+'%';
       if(active){
-        const mist=clamp((shownTime-p.steam)*1.3,0,1)*clamp(1-(shownTime-p.vent)/3,0,1);
-        pane.show(mist);
+        pane.show(shownTime,p);
         one('[data-bt=pause]').textContent=round.phase==='paused'?'Turpināt':'Pauze';
-        one('[data-bt=wipe]').hidden=clean||stage!=='wet';
+        one('[data-bt=wipe]').hidden=stage!=='wet';
         if(changed){
           const msg={warm:'Krāsns sasilst. Pūķēns gaida tvaika padeves brīdi.',
             wet:'Stikls aizsvīst! Pārvelc tam ar pirkstu vai peli un vēro, kā aug rausīši.',
-            dry:'Lūka ir vaļā. Vējš palīdz garoziņai apžūt.'}[stage];
+            dry:'Lūka vaļā! Stikls pamazām kļūst dzidrs. Vējš palīdz garoziņai apžūt.'}[stage];
           one('.bt-active span').textContent=msg;say(msg);
         }
       }
@@ -431,7 +430,7 @@ const breadTrio=(()=>{
           round.phase='running';clock=performance.now();paint(true);persist();frame=requestAnimationFrame(run);
         }
       }else if(k==='wipe'&&baking()){
-        clean=true;pane.clean();b.hidden=true;one('[data-bt=pause]').focus({preventScroll:true});
+        pane.clean();
       }else if(k==='finish')finish();
       else if(k==='return'){history=null;view(round.phase==='result'?'.bt-score h3':'#bt-shift');}
       else if(k==='next'&&round.phase==='result'&&round.bakes.length<3){
