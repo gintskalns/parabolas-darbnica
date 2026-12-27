@@ -5,6 +5,7 @@ const out=path.resolve(process.argv[2]||'checks/season');
 const url=require('node:url').pathToFileURL(path.resolve(__dirname,'../index.html')).href;
 fs.mkdirSync(out,{recursive:true});
 const errors=[];
+const dragBasket=require('./bread-basket-drag.cjs');
 const fixture=[[1,[224,216,218,220,222],4,null,null],[2,[218,220,222,220,220],0,null,null],[3,[221,219,219,220,221],0,null,null],[4,[216,224,222,220,218],4,null,2],[5,[224,216,218,220,222],4,1,null],[3,[224,216,216,220,224],4,null,null],[4,[222,220,218,216,224],3,null,2],[2,[216,224,224,220,216],3,null,null],[5,[218,220,222,224,216],3,0,null],[6,[224,220,216,216,224],0,1,3]];
 async function run(browser,w,theme,mode,retryCase=false){
  const p=await browser.newPage({offline:true,colorScheme:theme,viewport:{width:w,height:w===375?812:920},hasTouch:mode==='touch',reducedMotion:theme==='dark'?'reduce':'no-preference'});
@@ -24,6 +25,9 @@ async function run(browser,w,theme,mode,retryCase=false){
   if(mode==='keyboard'){
    const prev=Number(await a.inputValue());
    for(let j=0;j<Math.abs(n-prev);j++)await a.press(n<prev?'ArrowLeft':'ArrowRight');
+  }else if(sel==='#mk-basket'&&await q('.leveler.two').count()){
+   const active=Number(await c('basket',1).getAttribute('aria-pressed')==='true');
+   await dragBasket(p,mode==='touch',active,n-Number(await a.inputValue()));
   }else{
    await a.scrollIntoViewIfNeeded();
    const box=await a.boundingBox(),handle=sel==='#mk-adjust'?24:box.width/9;
@@ -99,19 +103,26 @@ async function run(browser,w,theme,mode,retryCase=false){
      assert.match(await q('.scale-label').textContent(),/noķīlēts/);
      assert.equal(await c('check').textContent(),'Atlaid dēli!');
     }
-    await hit('check');
+    if(second===null)await hit('check');
     if(x===224&&y===null){assert.ok(await c('next').isVisible());await hit('next');continue}
     assert.ok(await c('check').isVisible());
    }
   }
   if(second!==null){
     await adjust('#mk-basket',y);await hit('basket',1);await adjust('#mk-basket',x);
-    await hit('check');assert.match(await q('.mc-feedback').textContent(),/Starpība vēl neder.*līdzsvarā/);
+    // Swapping the answers preserves their sum but reverses the required gap.
+    assert.ok(await c('check').isDisabled());
+    assert.ok(await c('tie').isDisabled());
     await adjust('#mk-basket',y);await hit('basket',0);
   }
   if(![3,4].includes(kind)){
     await adjust('#mk-basket',x);
-    if(second!==null)await shot('double'+index);
+    if(second!==null){
+      assert.deepEqual(await c('basket').allTextContents(),[first,second].map(i=>['Pipars','Poga','Magone','Ūsa','Rūdis'][i]+' · '+v[i]+'°'));
+      assert.ok(await c('check').isEnabled());
+      assert.ok(await c('tie').isEnabled());
+      await shot('double'+index);
+    }
     if(j===3)assert.equal(await p.locator('.jauns').count(),0);
     if(j===3)assert.equal(await p.locator('[data-mood="0"][data-done]').count(),0);
     await hit('check');

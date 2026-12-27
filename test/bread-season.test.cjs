@@ -52,6 +52,19 @@ test('16 solutions, 5 pairs × 81 settings × 8 maps, invariant and every hint',
 });
 
 const seasonRows=[[1,[224,216,218,220,222],4,null,null],[2,[218,220,222,220,220],0,null,null],[3,[221,219,219,220,221],0,null,null],[4,[216,224,222,220,218],4,null,2],[5,[224,216,218,220,222],4,1,null],[3,[224,216,216,220,224],4,null,null],[4,[222,220,218,216,224],3,null,2],[2,[216,224,224,220,216],3,null,null],[5,[218,220,222,224,216],3,0,null],[6,[224,220,216,216,224],0,1,3]];
+test('Two-basket instructions follow the names, gap and edges of every case',()=>{
+ const object=['Piparu','Pogu','Magoni','Ūsu','Rūdi'];
+ for(const t of S.cases().filter(t=>t.second!==null)){
+  const step=(basket,second,tied=false)=>S.pairStep({basket,second,tied},t,M.names);
+  const a=M.names[t.first],b=M.names[t.second];
+  assert.equal(step(217,223),'Velc abus grozus, līdz '+a+' ir par '+t.gap+'\u00a0°C siltāks nekā '+b+'.');
+  assert.equal(step(224,224),a+' ir malā. Tagad velc '+object[t.second]+' pa kreisi.');
+  assert.equal(step(216,216),b+' ir malā. Tagad velc '+object[t.first]+' pa labi.');
+  assert.equal(step(224,216),step(217,223)); // Too wide, so neither edge hint applies.
+  assert.equal(step(t.answer,t.other),'Starpība der! Spied «Sasiet ar '+t.gap+'\u00a0°C virvi».');
+  assert.equal(step(t.answer,t.other,true),'Kustini abus grozus kopā un spied «Atlaid dēli!».');
+ }
+});
 test('C1 and C6: exact season, unique follow-up tasks and no pre-solved board',()=>{
  const deck=S.cases();
  assert.deepEqual(deck.slice(0,10).map(t=>[t.kind,t.temp,t.first,t.second,t.liar]),seasonRows);
