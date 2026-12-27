@@ -118,12 +118,15 @@ const breadDesk=(()=>{
       if(e.target===all)for(const el of options)el.checked=all.checked;
       else if(!options.includes(e.target))return;
       tell('');sync();
+      if(options.includes(e.target)&&e.target.checked)reveal(e.target.dataset.bdPart);
     });
     function fold(){
+      const drawer=getComputedStyle(panel).position==='fixed';
       const offset=panel.nextElementSibling?.getBoundingClientRect().top;
       panel.hidden=true;
       toggle.setAttribute('aria-expanded','false');
       toggle.focus({preventScroll:true});
+      if(drawer){scrollTo(0,origin);return}
       // If the pupil has already scrolled into the game, keep the same game row in view.
       if(offset!==undefined&&offset<toggle.getBoundingClientRect().bottom){
         scrollBy(0,panel.nextElementSibling.getBoundingClientRect().top-offset);
@@ -135,6 +138,12 @@ const breadDesk=(()=>{
       panel.hidden=false;
       toggle.setAttribute('aria-expanded','true');
       tell('');sync();refresh();practice.refresh();
+      if(getComputedStyle(panel).position==='fixed'){
+        const strip=toggle.parentElement;
+        if(strip.getBoundingClientRect().top>1)strip.scrollIntoView({block:'start',behavior:'instant'});
+        panel.style.setProperty('--bd-top',Math.ceil(strip.getBoundingClientRect().bottom+4)+'px');
+        panel.scrollTop=0;return;
+      }
       // A sticky button can already be at y=0 while the panel is far above it.
       const offset=panel.getBoundingClientRect().top-toggle.parentElement.offsetHeight-6;
       window.scrollBy({top:offset,behavior:'instant'});

@@ -18,7 +18,7 @@
   background:var(--surface-muted);padding:10px;font-size:15px;line-height:1.35;
   box-shadow:0 4px 9px #42210d12
 }
-#bd-panel .bd-picks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#bd-panel .bd-picks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #bd-panel .bd-picks label{
   display:flex;align-items:center;gap:6px;min-height:44px;min-width:0;padding:4px 10px;
   font-size:14px;color:var(--text);background:var(--surface);font-weight:650;cursor:pointer;
@@ -82,7 +82,14 @@
   #bread-game .bd-toggle i{display:none}
   #bread-game .bd-strip .pg-now{grid-template-columns:minmax(0,1fr) auto}
   #bread-game .bd-strip .pg-now b{position:absolute;clip-path:inset(50%);width:1px;height:1px;padding:0}
-  #bd-panel{padding:6px}
+  /* The phone drawer scrolls independently so opening tools never moves the oven. */
+  #bd-panel{position:fixed;z-index:11;inset:var(--bd-top,60px) 7px auto;
+    max-height:calc(100dvh - var(--bd-top,60px) - 6px);overflow:auto;
+    overscroll-behavior:contain;scroll-padding-block:6px;padding:6px;margin:0;
+    box-shadow:0 6px 24px #32190045}
+  #bd-panel #bd-calc h3{margin:0 0 4px}
+  #bd-panel .bd-keys{gap:4px;margin-top:5px}
+  #bd-panel .bd-grid{grid-template-columns:1fr}
   #bd-panel .bd-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #bd-panel .bd-picks label{font-size:13px;padding:3px 4px;gap:4px}
   #bd-panel .bd-picks label:last-child{margin-left:0}

@@ -21,6 +21,7 @@ async function verify(browser,width,theme){
     assert.equal(await mode(),'result');
     assert.equal(await minute(),20);
     assert.deepEqual(await q('.bt-marks b').allTextContents(),['26 / 50','20 / 25','11 / 25']);
+    assert.match(await q('.bt-marks').innerText(),/✓ Tvaikā 11 min\. Sākums 3\. minūtē, vajag līdz 2\. minūtei \(−5 p\.\)/);
     assert.match(await q('.bt-score h3').innerText(),/57 \/ 100/);
     const r=await saved();
     assert.equal(r.bakes.length,1);

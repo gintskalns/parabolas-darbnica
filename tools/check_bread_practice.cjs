@@ -69,9 +69,16 @@ await tap('.bd-toggle');await tap('.bd-toggle');
 assert.ok(await p.isDisabled('#bd-expression'));
 await p.fill('#bd-guess','0');await tap('#bd-judge');
 assert.match(await p.innerText('.bd-medal'),/0\/3/);
+// Seven errors, then a correct answer. A retry earns no grain, even on a duplicate submit.
+for(let j=1;j<7;j++){await p.fill('#bd-guess','0');await tap('#bd-judge')}
+const [low,high]=(await p.innerText('#bd-problem')).match(/\d+/g).map(Number);
+await p.fill('#bd-guess',String(high-low));await tap('#bd-judge');
+assert.equal(await p.innerText('#bd-feedback'),'Pareizi! Zelta graudu dod par pirmo mēģinājumu.');
+assert.match(await p.innerText('.bd-medal'),/0\/3/);
+await tap('#bd-next');
 for(let i=0;i<3;i++){
  const [a,b]=(await p.innerText('#bd-problem')).match(/\d+/g).map(Number);
- await p.fill('#bd-guess',String([b-a,a+b,(a+b)/2][i]));
+ await p.fill('#bd-guess',String([a+b,(a+b)/2,b/a][i]));
  await tap('#bd-judge');
  assert.equal(await p.getAttribute('#bd-feedback','data-right'),'true');
  // A duplicate dispatch cannot award an already answered question.

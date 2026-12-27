@@ -88,9 +88,13 @@ const breadSteam=(()=>{
     const late=Math.max(0,Math.min(growing,s.steam)-s.begin);
     const early=Math.max(0,growing-s.vent);
     const expansion=(growing-.8*late-.75*early)/s.end;
-    const rise=1-(1-expansion)**2;
-    // Brown throughout the bake, a little faster once the hatch is open.
-    const tint=.044*t+.015*Math.max(0,t-s.vent);
+    // Once the start is known to be wrong the dough cannot reach a full dome.
+    const missed=s.steam!==s.begin&&t>=Math.min(s.steam,s.begin);
+    const rise=Math.min(1-(1-expansion)**2,missed ? .36:1);
+    // Heat colours the dough slowly. Extra browning starts only at the actual
+    // opening, so dragging a future marker cannot recolour a baked crust.
+    const open=t>s.vent?(t-s.vent)/(limit-s.vent):0;
+    const tint=.012*t+open*(missed ? .44:.54+clamp((s.end-s.vent)*.18,-.34,.32));
     return {rise,tint,mist:s.mode==='done'?0:mistAt(s,t)};
   }
   function dragon(){
@@ -138,28 +142,35 @@ const breadSteam=(()=>{
   const icon=path=>'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
   // Keep the risen outline through the last frame. A soft crust does not
   // mean a cold bun: in this task the hatch changes drying, not temperature.
-  function shape(i,rise,tint,success,gradual){
+  function shape(i,rise,tint,success,gradual,fault){
     const h=57+rise*(40+2*(i%3)),y=116-h;
     const left=21+(1-rise)*9,right=184-left;
-    const shade=gradual?40-20*tint:Math.round(36-9*tint);
-    const light=gradual?92-53*tint:Math.round(87-29*tint);
-    const saturation=gradual?93-19*tint:93;
+    const toasted=Math.max(0,tint-.78);
+    const shade=gradual?43-15*tint-27*toasted:Math.round(36-9*tint);
+    const light=gradual?95-45*tint-60*toasted:Math.round(87-29*tint);
+    const saturation=gradual?Math.min(96,60+50*tint)-90*toasted:93;
     const base='hsl('+shade+' '+saturation+'% '+light+'%)';
-    const edge='hsl('+(shade-11)+' 67% '+Math.max(28,light-38)+'%)';
+    const edge='hsl('+(shade-11)+' 67% '+Math.max(14,light-38)+'%)';
     const level=116-h*.41;
     const look=success||i%3===0?'M-28 1q7 -10 14 0M14 1q7 -10 14 0':'M-22 -3v4M22 -3v4';
     const outline='M'+left+' 91Q'+left+' '+y+' 92 '+y+'Q'+right+' '+y+' '+right+' 91Q'+right+' 118 92 117Q'+left+' 118 '+left+' 91Z';
     // Keep the golden highlights translucent so the base keeps browning to 20:00.
-    const crust=gradual ? .14+.36*tint : clamp((tint-.32)*1.32,0,1);
+    const crust=gradual?Math.max(.06,.08+.29*tint-.96*toasted):clamp((tint-.32)*1.32,0,1);
     const bottom='M'+(left+5)+' 97Q92 116 '+(right-5)+' 97Q'+(right-12)+' 115 92 115Q'+(left+9)+' 115 '+(left+5)+' 97';
     const cuts='translate(92 '+(y+6)+') scale(1 '+(.44+.56*rise)+')';
     const face='translate(92 '+level+')';
-    const smile=look+'M-8 5Q0 '+(success?23:rise>.55?18:11)+' 8 5';
+    const worried={
+      soft:'M-31 -6l11 -5M20 -11l11 5M-23 -1v3M23 -1v3M-10 11Q0 0 10 11',
+      dry:'M-30 -8l13 7 -13 3M30 -8l-13 7 13 3M-10 12Q0 -2 10 12',
+      steam:'M-28 -7l9 -3M19 -10l9 3M-21 -3v4M21 -3v4M-10 9q5 -6 10 -3t10 1'
+    };
+    const smile=worried[fault]||look+'M-8 5Q0 '+(success?23:rise>.55?18:11)+' 8 5';
     return {outline,base,edge,crust,bottom,cuts,face,smile};
   }
-  function dough(i,rise,tint,{success=false,gradual=false}={}){
-    const {outline,base,edge,crust,bottom,cuts,face,smile}=shape(i,rise,tint,success,gradual);
-    const glint=success?'<g fill="#ffef80"><use href="#rg-shine" x="30" y="34"/><use href="#rg-shine" x="150" y="23"/></g>':'';
+  function dough(i,rise,tint,{success=false,gradual=false,fault=''}={}){
+    const {outline,base,edge,crust,bottom,cuts,face,smile}=shape(i,rise,tint,success,gradual,fault);
+    const glint=success?'<g fill="#ffef80"><use href="#rg-shine" x="30" y="34"/><use href="#rg-shine" x="150" y="23"/></g>':
+      fault==='dry'?'<path d="M143 43q-16 21 0 22q16 -1 0 -22" fill="#8feaff" stroke="#285362" stroke-width="2"/>':'';
     return '<svg viewBox="0 0 184 127" aria-hidden="true"><ellipse cx="92" cy="116" rx="74" ry="7" fill="#673007" opacity=".23"/>'+
       '<path class="bs-crust" d="'+outline+'" fill="'+base+'" stroke="'+edge+'" stroke-width="3"/>'+
       '<path class="bs-highlight" d="'+outline+'" fill="url(#rg-zeltains)" opacity="'+crust+'"/>'+
@@ -168,15 +179,16 @@ const breadSteam=(()=>{
       '<g class="bs-cuts" transform="'+cuts+'" stroke="'+edge+'" stroke-width="1.5" fill="#ffefbe">'+
       '<path d="M-34 20Q-34 6 -22 3Q-22 14 -34 20M-7 17Q-5 3 6 1Q3 13 -7 17M19 19Q20 5 31 4Q29 15 19 19"/></g>'+
       '<g class="bs-face" transform="'+face+'"><g fill="#ed8656" opacity=".74"><ellipse cx="-33" cy="7" rx="8" ry="4"/><ellipse cx="33" cy="7" rx="8" ry="4"/></g>'+
-      '<path class="bs-smile" d="'+smile+'" stroke="#49231a" stroke-width="4.7" fill="none" stroke-linecap="round"/></g>'+glint+'</svg>';
+      '<path class="bs-smile" d="'+smile+'" stroke="'+(fault==='dry'&&tint>=1?'#ffde98':'#49231a')+'" stroke-width="4.7" fill="none" stroke-linecap="round"/></g>'+glint+'</svg>';
   }
-  // Keep the five SVG trees in place during baking. Only the victory sparkles need new markup.
+  // Update the face once on completion. Its outline still comes from the same clock.
   function rollPainter(bun,i){
-    let parts,lastRise,celebrating;
-    return (rise,tint,success)=>{
-      if(success!==celebrating){
-        bun.innerHTML=dough(i,rise,tint,{success,gradual:true});
-        celebrating=success;lastRise=rise;
+    let parts,lastRise,expression;
+    return (rise,tint,outcome)=>{
+      const success=outcome==='gold';
+      if(outcome!==expression){
+        bun.innerHTML=dough(i,rise,tint,{success,gradual:true,fault:outcome});
+        expression=outcome;lastRise=rise;
         parts=['crust','highlight','spots','bottom','cuts','face','smile'].map(name=>bun.querySelector('.bs-'+name));
         return;
       }
@@ -395,6 +407,29 @@ const breadSteam=(()=>{
       if(s.B!==undefined)one('.bs-dry').style.right=(end-s.B)*unit+'%';
     };
   }
+  // A second tap can land on a different control after the oven switches views.
+  // Consume the repeat at the same spot, without blocking keys or a deliberate new target.
+  function guardRepeat(e){
+    if(!e.detail)return;
+    const {clientX:x,clientY:y}=e;
+    const near=ev=>Math.hypot(ev.clientX-x,ev.clientY-y)<=24;
+    function clear(){
+      clearTimeout(timer);
+      document.removeEventListener('pointerdown',down,true);
+      document.removeEventListener('click',click,true);
+    }
+    function down(ev){
+      if(!near(ev)){clear();return;}
+      ev.preventDefault();ev.stopImmediatePropagation();
+    }
+    function click(ev){
+      clear();
+      if(ev.detail&&near(ev)){ev.preventDefault();ev.stopImmediatePropagation();}
+    }
+    const timer=setTimeout(clear,500);
+    document.addEventListener('pointerdown',down,true);
+    document.addEventListener('click',click,true);
+  }
   function mount(panel,s,{heading,btn,names,still,say,save}){
     panel.innerHTML=heading('Tvaika pūķis','<b>'+s.name+' · 20 min.</b> '+s.clue)+
       '<div class="bs" data-motion="'+(!still())+'">'+
@@ -463,7 +498,9 @@ const breadSteam=(()=>{
         if(display.textContent!==label)display.textContent=label;
         pane.show(t,s);
         oven.dataset.rise=Math.round(info.rise*100);
-        painters.forEach(paint=>paint(info.rise,info.tint,done&&result.matched));
+        const outcome=!done?'baking':result.matched?'gold':s.steam!==s.begin?'steam':s.vent>s.end?'soft':'dry';
+        oven.dataset.outcome=outcome;
+        painters.forEach(paint=>paint(info.rise,info.tint,outcome));
       }
     }
     function readClock(){
@@ -485,8 +522,9 @@ const breadSteam=(()=>{
       if(s.mode==='running')s.mode='paused';
       draw(true);
     }
-    run.onclick=()=>{
+    run.onclick=e=>{
       if(s.mode==='running'){pause();return;}
+      if(s.mode!=='paused')guardRepeat(e);
       if(s.mode==='done')startOver();
       s.mode='running';clock.start(s.time);
       draw(true);
@@ -528,5 +566,5 @@ const breadSteam=(()=>{
       window.removeEventListener('pagehide',pause);
     };
   }
-  return {create,restore,evaluate,won,sample,stage,bounds,mount,ovenView,timeline,bindTimeline,ovenClock,glass,dough};
+  return {create,restore,evaluate,won,sample,stage,bounds,mount,ovenView,timeline,bindTimeline,ovenClock,guardRepeat,glass,dough};
 })();

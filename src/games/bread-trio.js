@@ -56,9 +56,14 @@ const breadTrio=(()=>{
     const heat=gap>4?'Starpība '+fmt(gap)+' °C, vajag ne vairāk kā 4 °C. Pamēģini stiprāku vēju.':
       'Temperatūra '+fmt(low)+'–'+fmt(high)+' °C, vajag 218–222 °C. '+
       (high>222?'Samazini siltumu par '+fmt(high-222):'Palielini siltumu par '+fmt(218-low))+' °C.';
-    const wet='Tvaikā '+r.wet+' min, vajag '+band(order.wet)+' min. '+
-      (p.steam>2?'Sākums pēc '+p.steam+' min. Sāc pirmajās 2 minūtēs.':
-        r.wet<order.wet-1?'Attālini atzīmes.':'Pārvieto atzīmes tuvāk.');
+    // Show each actual deduction, including the zero floor.
+    const maxRise=order.timed?20:25;
+    const durationLoss=Math.min(maxRise,5*Math.max(0,Math.abs(r.wet-order.wet)-1));
+    const startLoss=maxRise-r.rise-durationLoss;
+    const wet=(durationLoss?'Tvaikā '+r.wet+' min, vajag '+band(order.wet)+' min (−'+durationLoss+' p.).':
+        '✓ Tvaikā '+r.wet+' min.')+' '+
+      (p.steam<=2?'✓ Sākums '+minute(p.steam)+'.':
+        'Sākums '+p.steam+'. minūtē, vajag līdz 2. minūtei'+(startLoss?' (−'+startLoss+' p.).':' (jau 0 p.).'));
     const dry='Apžūšana '+fmt(r.dry)+', vajag '+band(order.dry)+'. '+
       (r.dry>order.dry+1?'Atver lūku vēlāk.':'Atver lūku agrāk.');
     const time='Q = '+r.Q+', vajag 390–410. '+(r.Q>410?'Saīsini cepienu.':'Pagarini cepienu.');
@@ -405,10 +410,16 @@ const breadTrio=(()=>{
       const end=p.B??20,progress=shownTime/end;
       const drying=Math.max(0,shownTime-p.vent)*(1+p.speed/4);
       const tint=clamp(1+(order.dry-drying)*.018,.83,1.12)+.28*(1-progress);
-      const rise=1-Math.pow(1-Math.min(shownTime,12)/12,2);
-      const bonusAt=Math.min(p.vent,end-1);
-      const boost=clamp((shownTime-bonusAt)/Math.min(4,end-bonusAt),0,1);
-      const lift=.54+.22*rise+.24*boost*r.rise/(order.timed?20:25);
+      // Interpolate scores for steam minutes already elapsed. Start with the
+      // shortest legal interval and freeze the height when the hatch opens.
+      const wet=clamp(shownTime-p.steam,0,r.wet);
+      const height=minutes=>{
+        const points=minutes===r.wet?r.rise:evaluate(order,{...p,vent:p.steam+minutes}).rise;
+        return .76+.24*points/(order.timed?20:25);
+      };
+      const lo=Math.max(4,Math.floor(wet)),base=height(lo);
+      const lift=wet<4 ? .54+(base-.54)*(1-(1-wet/4)**2):
+        base+(height(Math.ceil(wet))-base)*(wet-lo);
       rolls.forEach((bun,i)=>{
         if(bun.dataset.temp!==String(r.temps[i])){
           bun.dataset.temp=r.temps[i];bun.innerHTML=pic(r.temps[i]);
@@ -477,8 +488,9 @@ const breadTrio=(()=>{
         return;
       }
       if(k==='bake'&&round.phase==='plan'&&history===null&&round.bakes.length<3){
-        begin();
+        breadSteam.guardRepeat(e);begin();
       }else if(k==='repeat'&&round.phase==='result'&&round.bakes.length<3&&history===null){
+        breadSteam.guardRepeat(e);
         // Reusing the last plan spends exactly one further attempt.
         round.plan=settings(round.bakes.at(-1));round.pending=null;begin();
       }else if(k==='pause'&&baking()){
@@ -492,6 +504,7 @@ const breadTrio=(()=>{
       }else if(k==='finish')finish();
       else if(k==='return'){history=null;view(round.phase==='result'?'.bt-score h3':'#bt-shift');}
       else if(k==='next'&&round.phase==='result'&&round.bakes.length<3){
+        breadSteam.guardRepeat(e);
         round.phase='plan';round.time=0;history=null;view('#bt-shift');
       }else if(k==='other'){
         game.order=following();

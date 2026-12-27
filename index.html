@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zl6xjRYjob1B/yQNltyne4Xd9ku/Ss3Lz58/nWWdE3A=' 'sha256-prUJ68KSwEVT7KAk+wrp4wHuFk5SOcaR9AbnIyMfDl0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zl6xjRYjob1B/yQNltyne4Xd9ku/Ss3Lz58/nWWdE3A=' 'sha256-HQJy7jo9tq9q/QsL6QDwboZ3aITJ1NbQFjilHPzKih0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -4240,7 +4240,7 @@ html:has(#pg-panel[open]){overflow:hidden}
   background:var(--surface-muted);padding:10px;font-size:15px;line-height:1.35;
   box-shadow:0 4px 9px #42210d12
 }
-#bd-panel .bd-picks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#bd-panel .bd-picks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #bd-panel .bd-picks label{
   display:flex;align-items:center;gap:6px;min-height:44px;min-width:0;padding:4px 10px;
   font-size:14px;color:var(--text);background:var(--surface);font-weight:650;cursor:pointer;
@@ -4304,7 +4304,14 @@ html:has(#pg-panel[open]){overflow:hidden}
   #bread-game .bd-toggle i{display:none}
   #bread-game .bd-strip .pg-now{grid-template-columns:minmax(0,1fr) auto}
   #bread-game .bd-strip .pg-now b{position:absolute;clip-path:inset(50%);width:1px;height:1px;padding:0}
-  #bd-panel{padding:6px}
+  /* The phone drawer scrolls independently so opening tools never moves the oven. */
+  #bd-panel{position:fixed;z-index:11;inset:var(--bd-top,60px) 7px auto;
+    max-height:calc(100dvh - var(--bd-top,60px) - 6px);overflow:auto;
+    overscroll-behavior:contain;scroll-padding-block:6px;padding:6px;margin:0;
+    box-shadow:0 6px 24px #32190045}
+  #bd-panel #bd-calc h3{margin:0 0 4px}
+  #bd-panel .bd-keys{gap:4px;margin-top:5px}
+  #bd-panel .bd-grid{grid-template-columns:1fr}
   #bd-panel .bd-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #bd-panel .bd-picks label{font-size:13px;padding:3px 4px;gap:4px}
   #bd-panel .bd-picks label:last-child{margin-left:0}
@@ -7515,9 +7522,42 @@ main:not([data-story]) {padding-top:0}
     <span>Aprēķini</span><i aria-hidden="true"></i>
   </button>
   <section id="bd-panel" aria-label="Mani aprēķini" hidden>
+    <div class="bd-grid">
+      <section id="bd-calc" aria-labelledby="bd-calc-title">
+        <h3 id="bd-calc-title">Kalkulators</h3>
+        <div id="bd-readings"></div>
+        <div class="bd-display">
+          <input id="bd-expression" type="text" aria-label="Izteiksme" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Ievadi darbību">
+          <output for="bd-expression" id="bd-output" aria-label="Aprēķina rezultāts"></output>
+        </div>
+        <div class="bd-keys"></div>
+        <div class="bd-row">
+          <button type="button" data-bd="copy" class="bd-main">Pierakstīt</button>
+          <button type="button" data-bd="keep" aria-describedby="bd-privacy">Saglabāt ierīcē</button>
+        </div>
+      </section>
+      <section id="bd-paper" aria-labelledby="bd-paper-title" hidden>
+        <h3 id="bd-paper-title">Mans pieraksts</h3>
+        <label for="bd-work">Aprēķina gaita</label>
+        <textarea id="bd-work" rows="4" maxlength="1200" placeholder="Pieraksti, ko saskaiti, vai pārnes darbību no kalkulatora."></textarea>
+        <label for="bd-value">Rezultāts</label>
+        <input id="bd-value" type="text" autocomplete="off" maxlength="80" placeholder="Skaitlis un mērvienība">
+        <div class="bd-row">
+          <button type="button" data-bd="save" class="bd-main" aria-describedby="bd-privacy">Saglabāt ierīcē</button>
+          <button type="button" data-bd="fresh">Jauns</button>
+        </div>
+        <div id="bd-fresh" hidden>Notīrīt šo pierakstu? Saglabātie darbi paliks.
+          <div class="bd-row"><button type="button" data-bd="clear">Notīrīt</button><button type="button" data-bd="cancel">Atcelt</button></div>
+        </div>
+      </section>
+      <section id="bd-saved" aria-labelledby="bd-saved-title" hidden>
+        <h3 id="bd-saved-title">Saglabātie aprēķini</h3>
+        <div id="bd-list"></div>
+      </section>
+    </div>
     <div class="bd-picks" role="group" aria-label="Izvēlies rīkus">
-      <label><input type="checkbox" data-bd-part="bd-paper" aria-controls="bd-paper" checked>Pieraksts</label>
-      <label><input type="checkbox" data-bd-part="bd-calc" aria-controls="bd-calc">Kalkulators</label>
+      <label><input type="checkbox" data-bd-part="bd-calc" aria-controls="bd-calc" checked>Kalkulators</label>
+      <label><input type="checkbox" data-bd-part="bd-paper" aria-controls="bd-paper">Pieraksts</label>
       <label><input type="checkbox" data-bd-part="bd-saved" aria-controls="bd-saved">Saglabātie <span id="bd-count"></span></label>
       <label><input type="checkbox" id="bd-all" aria-controls="bd-paper bd-calc bd-saved">Visi rīki</label>
     </div>
@@ -7556,39 +7596,6 @@ main:not([data-story]) {padding-top:0}
       </section>
     </div>
     <div id="bd-privacy">Saglabātos darbus varēs atvērt arī citi šī pārlūka profila lietotāji.</div>
-    <div class="bd-grid">
-      <section id="bd-paper" aria-labelledby="bd-paper-title">
-        <h3 id="bd-paper-title">Mans pieraksts</h3>
-        <label for="bd-work">Aprēķina gaita</label>
-        <textarea id="bd-work" rows="4" maxlength="1200" placeholder="Pieraksti, ko saskaiti, vai pārnes darbību no kalkulatora."></textarea>
-        <label for="bd-value">Rezultāts</label>
-        <input id="bd-value" type="text" autocomplete="off" maxlength="80" placeholder="Skaitlis un mērvienība">
-        <div class="bd-row">
-          <button type="button" data-bd="save" class="bd-main" aria-describedby="bd-privacy">Saglabāt ierīcē</button>
-          <button type="button" data-bd="fresh">Jauns</button>
-        </div>
-        <div id="bd-fresh" hidden>Notīrīt šo pierakstu? Saglabātie darbi paliks.
-          <div class="bd-row"><button type="button" data-bd="clear">Notīrīt</button><button type="button" data-bd="cancel">Atcelt</button></div>
-        </div>
-      </section>
-      <section id="bd-calc" aria-labelledby="bd-calc-title" hidden>
-        <h3 id="bd-calc-title">Kalkulators</h3>
-        <div id="bd-readings"></div>
-        <div class="bd-display">
-          <input id="bd-expression" type="text" aria-label="Izteiksme" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Ievadi darbību">
-          <output for="bd-expression" id="bd-output" aria-label="Aprēķina rezultāts"></output>
-        </div>
-        <div class="bd-keys"></div>
-        <div class="bd-row">
-          <button type="button" data-bd="copy" class="bd-main">Pierakstīt</button>
-          <button type="button" data-bd="keep" aria-describedby="bd-privacy">Saglabāt ierīcē</button>
-        </div>
-      </section>
-      <section id="bd-saved" aria-labelledby="bd-saved-title" hidden>
-        <h3 id="bd-saved-title">Saglabātie aprēķini</h3>
-        <div id="bd-list"></div>
-      </section>
-    </div>
     <div class="bd-foot">
       <div>
         <span>Padoms. Atver saglabāto aprēķinu un spied «Lietot skaitli», lai turpinātu kalkulatorā.</span>
@@ -24378,9 +24385,13 @@ const breadSteam=(()=>{
     const late=Math.max(0,Math.min(growing,s.steam)-s.begin);
     const early=Math.max(0,growing-s.vent);
     const expansion=(growing-.8*late-.75*early)/s.end;
-    const rise=1-(1-expansion)**2;
-    // Brown throughout the bake, a little faster once the hatch is open.
-    const tint=.044*t+.015*Math.max(0,t-s.vent);
+    // Once the start is known to be wrong the dough cannot reach a full dome.
+    const missed=s.steam!==s.begin&&t>=Math.min(s.steam,s.begin);
+    const rise=Math.min(1-(1-expansion)**2,missed ? .36:1);
+    // Heat colours the dough slowly. Extra browning starts only at the actual
+    // opening, so dragging a future marker cannot recolour a baked crust.
+    const open=t>s.vent?(t-s.vent)/(limit-s.vent):0;
+    const tint=.012*t+open*(missed ? .44:.54+clamp((s.end-s.vent)*.18,-.34,.32));
     return {rise,tint,mist:s.mode==='done'?0:mistAt(s,t)};
   }
   function dragon(){
@@ -24428,28 +24439,35 @@ const breadSteam=(()=>{
   const icon=path=>'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
   // Keep the risen outline through the last frame. A soft crust does not
   // mean a cold bun: in this task the hatch changes drying, not temperature.
-  function shape(i,rise,tint,success,gradual){
+  function shape(i,rise,tint,success,gradual,fault){
     const h=57+rise*(40+2*(i%3)),y=116-h;
     const left=21+(1-rise)*9,right=184-left;
-    const shade=gradual?40-20*tint:Math.round(36-9*tint);
-    const light=gradual?92-53*tint:Math.round(87-29*tint);
-    const saturation=gradual?93-19*tint:93;
+    const toasted=Math.max(0,tint-.78);
+    const shade=gradual?43-15*tint-27*toasted:Math.round(36-9*tint);
+    const light=gradual?95-45*tint-60*toasted:Math.round(87-29*tint);
+    const saturation=gradual?Math.min(96,60+50*tint)-90*toasted:93;
     const base='hsl('+shade+' '+saturation+'% '+light+'%)';
-    const edge='hsl('+(shade-11)+' 67% '+Math.max(28,light-38)+'%)';
+    const edge='hsl('+(shade-11)+' 67% '+Math.max(14,light-38)+'%)';
     const level=116-h*.41;
     const look=success||i%3===0?'M-28 1q7 -10 14 0M14 1q7 -10 14 0':'M-22 -3v4M22 -3v4';
     const outline='M'+left+' 91Q'+left+' '+y+' 92 '+y+'Q'+right+' '+y+' '+right+' 91Q'+right+' 118 92 117Q'+left+' 118 '+left+' 91Z';
     // Keep the golden highlights translucent so the base keeps browning to 20:00.
-    const crust=gradual ? .14+.36*tint : clamp((tint-.32)*1.32,0,1);
+    const crust=gradual?Math.max(.06,.08+.29*tint-.96*toasted):clamp((tint-.32)*1.32,0,1);
     const bottom='M'+(left+5)+' 97Q92 116 '+(right-5)+' 97Q'+(right-12)+' 115 92 115Q'+(left+9)+' 115 '+(left+5)+' 97';
     const cuts='translate(92 '+(y+6)+') scale(1 '+(.44+.56*rise)+')';
     const face='translate(92 '+level+')';
-    const smile=look+'M-8 5Q0 '+(success?23:rise>.55?18:11)+' 8 5';
+    const worried={
+      soft:'M-31 -6l11 -5M20 -11l11 5M-23 -1v3M23 -1v3M-10 11Q0 0 10 11',
+      dry:'M-30 -8l13 7 -13 3M30 -8l-13 7 13 3M-10 12Q0 -2 10 12',
+      steam:'M-28 -7l9 -3M19 -10l9 3M-21 -3v4M21 -3v4M-10 9q5 -6 10 -3t10 1'
+    };
+    const smile=worried[fault]||look+'M-8 5Q0 '+(success?23:rise>.55?18:11)+' 8 5';
     return {outline,base,edge,crust,bottom,cuts,face,smile};
   }
-  function dough(i,rise,tint,{success=false,gradual=false}={}){
-    const {outline,base,edge,crust,bottom,cuts,face,smile}=shape(i,rise,tint,success,gradual);
-    const glint=success?'<g fill="#ffef80"><use href="#rg-shine" x="30" y="34"/><use href="#rg-shine" x="150" y="23"/></g>':'';
+  function dough(i,rise,tint,{success=false,gradual=false,fault=''}={}){
+    const {outline,base,edge,crust,bottom,cuts,face,smile}=shape(i,rise,tint,success,gradual,fault);
+    const glint=success?'<g fill="#ffef80"><use href="#rg-shine" x="30" y="34"/><use href="#rg-shine" x="150" y="23"/></g>':
+      fault==='dry'?'<path d="M143 43q-16 21 0 22q16 -1 0 -22" fill="#8feaff" stroke="#285362" stroke-width="2"/>':'';
     return '<svg viewBox="0 0 184 127" aria-hidden="true"><ellipse cx="92" cy="116" rx="74" ry="7" fill="#673007" opacity=".23"/>'+
       '<path class="bs-crust" d="'+outline+'" fill="'+base+'" stroke="'+edge+'" stroke-width="3"/>'+
       '<path class="bs-highlight" d="'+outline+'" fill="url(#rg-zeltains)" opacity="'+crust+'"/>'+
@@ -24458,15 +24476,16 @@ const breadSteam=(()=>{
       '<g class="bs-cuts" transform="'+cuts+'" stroke="'+edge+'" stroke-width="1.5" fill="#ffefbe">'+
       '<path d="M-34 20Q-34 6 -22 3Q-22 14 -34 20M-7 17Q-5 3 6 1Q3 13 -7 17M19 19Q20 5 31 4Q29 15 19 19"/></g>'+
       '<g class="bs-face" transform="'+face+'"><g fill="#ed8656" opacity=".74"><ellipse cx="-33" cy="7" rx="8" ry="4"/><ellipse cx="33" cy="7" rx="8" ry="4"/></g>'+
-      '<path class="bs-smile" d="'+smile+'" stroke="#49231a" stroke-width="4.7" fill="none" stroke-linecap="round"/></g>'+glint+'</svg>';
+      '<path class="bs-smile" d="'+smile+'" stroke="'+(fault==='dry'&&tint>=1?'#ffde98':'#49231a')+'" stroke-width="4.7" fill="none" stroke-linecap="round"/></g>'+glint+'</svg>';
   }
-  // Keep the five SVG trees in place during baking. Only the victory sparkles need new markup.
+  // Update the face once on completion. Its outline still comes from the same clock.
   function rollPainter(bun,i){
-    let parts,lastRise,celebrating;
-    return (rise,tint,success)=>{
-      if(success!==celebrating){
-        bun.innerHTML=dough(i,rise,tint,{success,gradual:true});
-        celebrating=success;lastRise=rise;
+    let parts,lastRise,expression;
+    return (rise,tint,outcome)=>{
+      const success=outcome==='gold';
+      if(outcome!==expression){
+        bun.innerHTML=dough(i,rise,tint,{success,gradual:true,fault:outcome});
+        expression=outcome;lastRise=rise;
         parts=['crust','highlight','spots','bottom','cuts','face','smile'].map(name=>bun.querySelector('.bs-'+name));
         return;
       }
@@ -24685,6 +24704,29 @@ const breadSteam=(()=>{
       if(s.B!==undefined)one('.bs-dry').style.right=(end-s.B)*unit+'%';
     };
   }
+  // A second tap can land on a different control after the oven switches views.
+  // Consume the repeat at the same spot, without blocking keys or a deliberate new target.
+  function guardRepeat(e){
+    if(!e.detail)return;
+    const {clientX:x,clientY:y}=e;
+    const near=ev=>Math.hypot(ev.clientX-x,ev.clientY-y)<=24;
+    function clear(){
+      clearTimeout(timer);
+      document.removeEventListener('pointerdown',down,true);
+      document.removeEventListener('click',click,true);
+    }
+    function down(ev){
+      if(!near(ev)){clear();return;}
+      ev.preventDefault();ev.stopImmediatePropagation();
+    }
+    function click(ev){
+      clear();
+      if(ev.detail&&near(ev)){ev.preventDefault();ev.stopImmediatePropagation();}
+    }
+    const timer=setTimeout(clear,500);
+    document.addEventListener('pointerdown',down,true);
+    document.addEventListener('click',click,true);
+  }
   function mount(panel,s,{heading,btn,names,still,say,save}){
     panel.innerHTML=heading('Tvaika pūķis','<b>'+s.name+' · 20 min.</b> '+s.clue)+
       '<div class="bs" data-motion="'+(!still())+'">'+
@@ -24753,7 +24795,9 @@ const breadSteam=(()=>{
         if(display.textContent!==label)display.textContent=label;
         pane.show(t,s);
         oven.dataset.rise=Math.round(info.rise*100);
-        painters.forEach(paint=>paint(info.rise,info.tint,done&&result.matched));
+        const outcome=!done?'baking':result.matched?'gold':s.steam!==s.begin?'steam':s.vent>s.end?'soft':'dry';
+        oven.dataset.outcome=outcome;
+        painters.forEach(paint=>paint(info.rise,info.tint,outcome));
       }
     }
     function readClock(){
@@ -24775,8 +24819,9 @@ const breadSteam=(()=>{
       if(s.mode==='running')s.mode='paused';
       draw(true);
     }
-    run.onclick=()=>{
+    run.onclick=e=>{
       if(s.mode==='running'){pause();return;}
+      if(s.mode!=='paused')guardRepeat(e);
       if(s.mode==='done')startOver();
       s.mode='running';clock.start(s.time);
       draw(true);
@@ -24818,7 +24863,7 @@ const breadSteam=(()=>{
       window.removeEventListener('pagehide',pause);
     };
   }
-  return {create,restore,evaluate,won,sample,stage,bounds,mount,ovenView,timeline,bindTimeline,ovenClock,glass,dough};
+  return {create,restore,evaluate,won,sample,stage,bounds,mount,ovenView,timeline,bindTimeline,ovenClock,guardRepeat,glass,dough};
 })();
 // The classroom model adds a clock only to the last two orders. All temperatures refer
 // to the oven near each roll. No food-safety or actual doneness inference.
@@ -25801,9 +25846,14 @@ const breadTrio=(()=>{
     const heat=gap>4?'Starpība '+fmt(gap)+' °C, vajag ne vairāk kā 4 °C. Pamēģini stiprāku vēju.':
       'Temperatūra '+fmt(low)+'–'+fmt(high)+' °C, vajag 218–222 °C. '+
       (high>222?'Samazini siltumu par '+fmt(high-222):'Palielini siltumu par '+fmt(218-low))+' °C.';
-    const wet='Tvaikā '+r.wet+' min, vajag '+band(order.wet)+' min. '+
-      (p.steam>2?'Sākums pēc '+p.steam+' min. Sāc pirmajās 2 minūtēs.':
-        r.wet<order.wet-1?'Attālini atzīmes.':'Pārvieto atzīmes tuvāk.');
+    // Show each actual deduction, including the zero floor.
+    const maxRise=order.timed?20:25;
+    const durationLoss=Math.min(maxRise,5*Math.max(0,Math.abs(r.wet-order.wet)-1));
+    const startLoss=maxRise-r.rise-durationLoss;
+    const wet=(durationLoss?'Tvaikā '+r.wet+' min, vajag '+band(order.wet)+' min (−'+durationLoss+' p.).':
+        '✓ Tvaikā '+r.wet+' min.')+' '+
+      (p.steam<=2?'✓ Sākums '+minute(p.steam)+'.':
+        'Sākums '+p.steam+'. minūtē, vajag līdz 2. minūtei'+(startLoss?' (−'+startLoss+' p.).':' (jau 0 p.).'));
     const dry='Apžūšana '+fmt(r.dry)+', vajag '+band(order.dry)+'. '+
       (r.dry>order.dry+1?'Atver lūku vēlāk.':'Atver lūku agrāk.');
     const time='Q = '+r.Q+', vajag 390–410. '+(r.Q>410?'Saīsini cepienu.':'Pagarini cepienu.');
@@ -26150,10 +26200,16 @@ const breadTrio=(()=>{
       const end=p.B??20,progress=shownTime/end;
       const drying=Math.max(0,shownTime-p.vent)*(1+p.speed/4);
       const tint=clamp(1+(order.dry-drying)*.018,.83,1.12)+.28*(1-progress);
-      const rise=1-Math.pow(1-Math.min(shownTime,12)/12,2);
-      const bonusAt=Math.min(p.vent,end-1);
-      const boost=clamp((shownTime-bonusAt)/Math.min(4,end-bonusAt),0,1);
-      const lift=.54+.22*rise+.24*boost*r.rise/(order.timed?20:25);
+      // Interpolate scores for steam minutes already elapsed. Start with the
+      // shortest legal interval and freeze the height when the hatch opens.
+      const wet=clamp(shownTime-p.steam,0,r.wet);
+      const height=minutes=>{
+        const points=minutes===r.wet?r.rise:evaluate(order,{...p,vent:p.steam+minutes}).rise;
+        return .76+.24*points/(order.timed?20:25);
+      };
+      const lo=Math.max(4,Math.floor(wet)),base=height(lo);
+      const lift=wet<4 ? .54+(base-.54)*(1-(1-wet/4)**2):
+        base+(height(Math.ceil(wet))-base)*(wet-lo);
       rolls.forEach((bun,i)=>{
         if(bun.dataset.temp!==String(r.temps[i])){
           bun.dataset.temp=r.temps[i];bun.innerHTML=pic(r.temps[i]);
@@ -26222,8 +26278,9 @@ const breadTrio=(()=>{
         return;
       }
       if(k==='bake'&&round.phase==='plan'&&history===null&&round.bakes.length<3){
-        begin();
+        breadSteam.guardRepeat(e);begin();
       }else if(k==='repeat'&&round.phase==='result'&&round.bakes.length<3&&history===null){
+        breadSteam.guardRepeat(e);
         // Reusing the last plan spends exactly one further attempt.
         round.plan=settings(round.bakes.at(-1));round.pending=null;begin();
       }else if(k==='pause'&&baking()){
@@ -26237,6 +26294,7 @@ const breadTrio=(()=>{
       }else if(k==='finish')finish();
       else if(k==='return'){history=null;view(round.phase==='result'?'.bt-score h3':'#bt-shift');}
       else if(k==='next'&&round.phase==='result'&&round.bakes.length<3){
+        breadSteam.guardRepeat(e);
         round.phase='plan';round.time=0;history=null;view('#bt-shift');
       }else if(k==='other'){
         game.order=following();
@@ -29540,14 +29598,19 @@ const breadPractice=(()=>{
       feedback.dataset.right='false';
       if(!/^\d+(?:\.\d+)?$/.test(text)){feedback.textContent='Ievadi skaitli bez mērvienības.';return}
       if(Number(text)!==quiz.answer){
+        quiz.missed=true;
         feedback.textContent='Vēl nesanāca. Pārlasi jautājumu un mēģini vēlreiz.';
         guess.focus();guess.select();return;
       }
       // Lock before awarding. Repeated taps or Enter cannot earn a second grain.
       guess.disabled=true;judge.hidden=true;next.hidden=false;
+      feedback.dataset.right='true';
+      if(quiz.missed){
+        feedback.textContent='Pareizi! Zelta graudu dod par pirmo mēģinājumu.';
+        next.focus({preventScroll:true});return;
+      }
       score++;medal();
       try{sessionStorage.setItem(prizeKey,String(score))}catch{/* In memory only. */}
-      feedback.dataset.right='true';
       feedback.textContent=score%3?'✓ Pareizi! Nopelnīji zelta graudu. Līdz vārpai vēl '+(3-score%3)+'.':
         '✓ Pareizi! Trīs zelta graudi pārtapuši vārpā. Vārpu skaits · '+(score/3)+'.';
       next.focus({preventScroll:true});
@@ -29790,12 +29853,15 @@ const breadDesk=(()=>{
       if(e.target===all)for(const el of options)el.checked=all.checked;
       else if(!options.includes(e.target))return;
       tell('');sync();
+      if(options.includes(e.target)&&e.target.checked)reveal(e.target.dataset.bdPart);
     });
     function fold(){
+      const drawer=getComputedStyle(panel).position==='fixed';
       const offset=panel.nextElementSibling?.getBoundingClientRect().top;
       panel.hidden=true;
       toggle.setAttribute('aria-expanded','false');
       toggle.focus({preventScroll:true});
+      if(drawer){scrollTo(0,origin);return}
       // If the pupil has already scrolled into the game, keep the same game row in view.
       if(offset!==undefined&&offset<toggle.getBoundingClientRect().bottom){
         scrollBy(0,panel.nextElementSibling.getBoundingClientRect().top-offset);
@@ -29807,6 +29873,12 @@ const breadDesk=(()=>{
       panel.hidden=false;
       toggle.setAttribute('aria-expanded','true');
       tell('');sync();refresh();practice.refresh();
+      if(getComputedStyle(panel).position==='fixed'){
+        const strip=toggle.parentElement;
+        if(strip.getBoundingClientRect().top>1)strip.scrollIntoView({block:'start',behavior:'instant'});
+        panel.style.setProperty('--bd-top',Math.ceil(strip.getBoundingClientRect().bottom+4)+'px');
+        panel.scrollTop=0;return;
+      }
       // A sticky button can already be at y=0 while the panel is far above it.
       const offset=panel.getBoundingClientRect().top-toggle.parentElement.offsetHeight-6;
       window.scrollBy({top:offset,behavior:'instant'});

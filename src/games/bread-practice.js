@@ -179,14 +179,19 @@ const breadPractice=(()=>{
       feedback.dataset.right='false';
       if(!/^\d+(?:\.\d+)?$/.test(text)){feedback.textContent='Ievadi skaitli bez mērvienības.';return}
       if(Number(text)!==quiz.answer){
+        quiz.missed=true;
         feedback.textContent='Vēl nesanāca. Pārlasi jautājumu un mēģini vēlreiz.';
         guess.focus();guess.select();return;
       }
       // Lock before awarding. Repeated taps or Enter cannot earn a second grain.
       guess.disabled=true;judge.hidden=true;next.hidden=false;
+      feedback.dataset.right='true';
+      if(quiz.missed){
+        feedback.textContent='Pareizi! Zelta graudu dod par pirmo mēģinājumu.';
+        next.focus({preventScroll:true});return;
+      }
       score++;medal();
       try{sessionStorage.setItem(prizeKey,String(score))}catch{/* In memory only. */}
-      feedback.dataset.right='true';
       feedback.textContent=score%3?'✓ Pareizi! Nopelnīji zelta graudu. Līdz vārpai vēl '+(3-score%3)+'.':
         '✓ Pareizi! Trīs zelta graudi pārtapuši vārpā. Vārpu skaits · '+(score/3)+'.';
       next.focus({preventScroll:true});
