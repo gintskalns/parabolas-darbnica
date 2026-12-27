@@ -17,13 +17,22 @@ document.getElementById('open-projector').addEventListener('click', () => {
   showStepCount();
   projector.showModal();
   positionExplorerGraph();
+  // Project only the original. A probe, a comparison or an earlier reveal is private.
+  eqDifferenceMarks.remove();
+  currentFormula.textContent='y = '+eqFormula(activeEquation.analysis.coefficients);
+  drawCurve(activeEquation.analysis);
+  renderIntercepts(null,[]);
 });
 function revealNextStep() {
   if (nextStep.disabled) return;
   const item = document.createElement('li');
   item.textContent = projection.steps[projectorSteps.children.length];
   projectorSteps.append(item);
-  if (projectorSteps.children.length === projection.rootStep) projector.classList.add('show-roots');
+  if (projectorSteps.children.length === projection.rootStep) {
+    const {analysis,nativeRoots,radical}=activeEquation;
+    renderIntercepts(analysis,rootResults(analysis,nativeRoots,radical));
+    projector.classList.add('show-roots');
+  }
   showStepCount();
   projectorSteps.scrollTop = projectorSteps.scrollHeight;
 }
@@ -35,7 +44,11 @@ projector.addEventListener('keydown', event => {
   }
 });
 document.getElementById('close-projector').addEventListener('click', () => projector.close());
-projector.addEventListener('close', positionExplorerGraph);
+projector.addEventListener('close',()=>{
+  projectorSteps.replaceChildren();
+  positionExplorerGraph();
+  drawStudentEquation();
+});
 
 const worksheetPreview = document.getElementById('worksheet-preview');
 let worksheetOpener;

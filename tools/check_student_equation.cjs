@@ -24,16 +24,18 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
       page.setDefaultTimeout(4500);
       t.after(()=>page.close());
       const errors=[],network=[];
-      // A confirmed solution can reopen without leaving an unused listener behind.
-      let confirmations=0;
-      page.on('dialog',dialog=>{
-        assert.match(dialog.message(),/Šajā skatā/);
-        confirmations++;
-        return dialog.accept();
-      });
+      // Observe real opens of the Latvian application dialog, including repeat opens.
+      const confirmations=()=>page.evaluate(()=>window.confirmationCount);
       page.on('pageerror',e=>errors.push(e.message));
       page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
       await page.goto(url.href);
+      await page.evaluate(()=>{
+        window.confirmationCount=0;
+        const dialog=document.querySelector('#eq-confirm');
+        new MutationObserver(records=>{
+          window.confirmationCount+=records.filter(r=>r.oldValue===null).length;
+        }).observe(dialog,{attributeFilter:['open'],attributeOldValue:true});
+      });
       const entry=page.getByLabel('Ieraksti savu uzdevumu',{exact:true});
       const submit=page.getByRole('button',{name:'Rādīt risinājumu',exact:true});
       for(const field of [entry,submit]){
@@ -56,11 +58,18 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
         ['x²=2x+3',[-1,3],[1,-4],16,['x = (2 ± 4)/2','(−1)² = 1, labā puse 2·(−1) + 3 = 1','3² = 9, labā puse 2·3 + 3 = 9']],
         ['2x²−3x+1=0',[0.5,1],[0.75,-0.125],1,['x = (3 ± 1)/4','2·(0,5)² − 3·(0,5) + 1 = 0','x₁ = 0,5, x₂ = 1']],
       ]){
-        const before=confirmations;
+        const before=await confirmations();
         await solve(expr);
         assert.ok(await panel.isVisible(),expr);
         assert.equal(await page.locator('#svg-title').textContent(),'Starpības grafiks');
         assert.equal(await solution.getAttribute('open'),null);
+        assert.equal(await panel.locator('#intercept-markers circle[visibility="visible"],.eq-root,#equation-steps li').count(),0);
+        assert.ok(await panel.locator('#eq-roots').isDisabled());
+        await solution.locator('summary').press('Enter');
+        assert.match(await page.locator('#eq-confirm').innerText(),/Šajā skatā/);
+        await page.locator('#eq-reveal').press('Enter');
+        await page.locator('#eq-vertex').check();
+        // Keep the original SVG coordinate assertions after intentional disclosure.
         const reading=await page.locator('#graph').evaluate((svg,{roots,vertex})=>{
           // The lesson starts centered at zero with 26.5 SVG units per coordinate unit. Check the real SVG geometry.
           const coord=([x,y])=>new DOMPoint(315+x*26.5,185-y*26.5);
@@ -73,15 +82,14 @@ test('SP1.1 student flow and graph from the standalone workshop',async t=>{
             axes:[...svg.querySelectorAll('#scales text')].map(el=>el.textContent).filter(v=>v==='x'||v==='y')};
         },{roots,vertex});
         assert.deepEqual(reading,{markers:true,vertex:true,onCurve:true,axes:['x','y']});
-        await solution.locator('summary').press('Enter');
-        assert.equal(confirmations,before+1);
+        assert.equal(await confirmations(),before+1);
         const steps=await page.locator('#equation-steps').innerText();
         for(const str of ['D = b² − 4ac',' = '+D,'x = (−b ± √D)',...checks])assert.ok(steps.includes(str),expr+' missing '+str+' in '+steps);
         await solution.locator('summary').press('Enter');
         assert.equal(await solution.getAttribute('open'),null);
         await solution.locator('summary').press('Enter');
         assert.equal(await solution.getAttribute('open'),'');
-        assert.equal(confirmations,before+1);
+        assert.equal(await confirmations(),before+1);
         await solution.locator('summary').press('Enter');
         if(expr==='x²=4'){
           assert.equal(await grade('roots','2; −2'),'Pareizi!');
@@ -181,8 +189,8 @@ test('The same fractional roots are graded and checked exactly in both lessons',
   await equationAnswer.fill('0; 1/3');
   await equationAnswer.press('Enter');
   assert.equal(await page.locator('#equation-feedback').innerText(), 'Pareizi!');
-  if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
   await page.locator('#equation-solution summary').click();
+  assert.ok(await page.locator('#eq-confirm').isHidden());
   await page.locator('#equation-steps').getByText(
     'Pārbaude pie x = 1/3: kreisā puse 3·(1/3)² − (1/3) = 0, labā puse 0 = 0.', {exact:true}
   ).waitFor();
@@ -200,8 +208,8 @@ test('Student equation answers, worked text and visible graph agree', async t =>
   async function solve(equation) {
     await entry.fill(equation);
     await entry.press('Enter');
-    if (!await page.locator('#equation-solution').evaluate(d=>d.open)) page.once('dialog',d=>d.accept());
     await page.locator('#equation-solution summary').click();
+    await page.locator('#eq-reveal').click();
     assert.ok(await steps.isVisible(), equation);
   }
   async function grade(text) {
@@ -291,7 +299,8 @@ test('Generated Latvian equation explanations use decimal commas and valid signs
       entry.value = value;
       entry.form.requestSubmit();
       const solution = document.querySelector('#equation-solution');
-      solution.open = true;
+      solution.querySelector('summary').click();
+      document.querySelector('#eq-reveal').click();
       return {
         original:document.querySelector('#equation-original').innerText,
         understood:document.querySelector('#equation-understood').innerText,
@@ -446,7 +455,8 @@ test('Projector reveals the existing equation steps one at a time', async t => {
   await entry.press('Enter');
   await page.locator('#equation-answer').fill('2');
   const previousURL = page.url();
-  const steps = await page.locator('#equation-steps li').allTextContents();
+  assert.equal(await page.locator('#equation-steps li').count(),0);
+  const steps = await page.evaluate(()=>studentEquationSteps(activeEquation).steps);
   const rootIndex = steps.findIndex(text => text.includes('x₁ = −2, x₂ = 2'));
   assert.ok(rootIndex > 0);
   const plot = page.locator('#graph');
@@ -476,6 +486,7 @@ test('Projector reveals the existing equation steps one at a time', async t => {
   await dialog.getByRole('button',{name:'Iziet no projektora režīma'}).click();
   await page.locator('#equation-plot #graph').waitFor();
   assert.equal(await page.locator('#curve').getAttribute('d'),curve);
+  assert.equal(await page.locator('#equation-steps li,#intercept-markers circle[visibility="visible"]').count(),0);
   assert.equal(page.url(),previousURL);
   assert.equal(await page.locator('#equation-answer').inputValue(),'2');
   await enter.click();
@@ -603,6 +614,10 @@ test('Equation fragments and answers stay out of analytics payloads',async t=>{
     await entry.press('Enter');
     const answer = page.getByLabel('Manas saknes');
     await answer.fill('−37; 37');
+    await page.fill('#eq-x','2,73159');
+    await page.click('#eq-copy summary');
+    await page.fill('#eq-right-2','1368');
+    assert.match(await page.innerText('#eq-source'),/1368/);
     await answer.press('Enter');
     assert.equal(await page.locator('#equation-feedback').innerText(),'Pareizi!');
     const link = page.url();
@@ -613,13 +628,15 @@ test('Equation fragments and answers stay out of analytics payloads',async t=>{
     assert.equal(await classmate.locator('#student-task').inputValue(),'x²=1369');
     assert.ok(await classmate.locator('#equation-panel').isVisible());
     assert.equal(await classmate.getByLabel('Manas saknes').inputValue(),'');
+    assert.equal(await classmate.inputValue('#eq-x'),'');
+    assert.equal(await classmate.inputValue('#eq-right-2'),'1369');
     await classmate.close();
     await page.getByRole('button',{name:'Risini pats',exact:true}).click();
     await page.waitForLoadState('networkidle');
     assert.equal(events.length===0,Boolean(search));
     for (const event of events) {
       assert.equal(event.url,workshopPath);
-      assert.doesNotMatch(JSON.stringify(event),/1369|−37|; 37|#f=|%C2%B2/);
+      assert.doesNotMatch(JSON.stringify(event),/1369|1368|73159|−37|; 37|#f=|%C2%B2/);
     }
     await page.close();
   }
@@ -959,3 +976,370 @@ for (const [width,theme] of [[320,'light'],[390,'dark'],[1200,'light']]) {
     assert.deepEqual(errors,[]);
   });
 }
+
+const eqExample = 'x² = 2x + 3';
+const eqCases = [
+  ['−1','1','1','0','0'],['0','0','3','−3','3'],['1','1','5','−4','4'],
+  ['2','4','7','−3','3'],['3','9','9','0','0'],['4','16','11','5','5'],
+];
+
+for (const width of [375,768,1200]) for (const theme of ['light','dark']) {
+  test('Equation comparison, input and disclosure at '+width+' px '+theme,async t=>{
+    const browser=await workshopBrowser();
+    const page=await browser.newPage({viewport:{width,height:900},colorScheme:theme,hasTouch:width!==1200,offline:true});
+    page.setDefaultTimeout(6000);
+    t.after(()=>page.close());
+    const errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.goto(url.href+'#f='+encodeURIComponent(eqExample));
+    const q=s=>page.locator(s), answer=q('#equation-answer'), field=q('#eq-x');
+    const chart=q('#eq-side-graph'), diff=q('#graph'), summary=q('#equation-solution summary');
+    const row=()=>q('#eq-table td').allTextContents();
+    const view=key=>q('#eq-views [data-view="'+key+'"]').click();
+    const snapshot=()=>page.evaluate(()=>[location.href,JSON.stringify(localStorage),JSON.stringify(sessionStorage),
+      document.querySelector('#equation-panel .lesson-prompt').innerText,document.querySelector('#equation-answer').value]);
+    const capture=async name=>{
+      if (process.env.EQUATION_SCREENSHOTS) await q('#equation-panel').screenshot({
+        path:path.join(process.env.EQUATION_SCREENSHOTS,'eq-'+width+'-'+theme+'-'+name+'.png')
+      });
+    };
+    assert.equal(await q('html').getAttribute('data-theme'),theme);
+    assert.match(await q('#equation-panel .lesson-prompt').innerText(),/Tavs uzdevums[\s\S]*x² = 2x \+ 3[\s\S]*Kurām x vērtībām/);
+    const concealed=async()=>{
+      assert.equal(await q('#equation-steps li,#eq-rows tr,.eq-root,#intercept-markers circle[visibility=visible]').count(),0);
+      assert.ok(await q('#eq-roots').isDisabled());
+      assert.ok(await q('#eq-full').isHidden());
+      assert.doesNotMatch(await q('#equation-panel').ariaSnapshot(),/x₁ = −1|x₂ = 3|\(−1; 1\)|\(3; 9\)/);
+    };
+    await concealed();
+    await answer.fill('−1;3');
+    const before=await snapshot();
+    for (const key of ['sides','difference','compare']) {
+      await view(key);
+      assert.equal(await chart.isVisible(),key!=='difference');
+      assert.equal(await diff.isVisible(),key!=='sides');
+      for (const expected of eqCases) {
+        await field.fill(expected[0]);
+        assert.deepEqual(await row(),expected);
+        assert.equal(await q('.eq-common').count(),expected[3]==='0'?2:0);
+      }
+    }
+    await field.fill('2,137');
+    await field.press('Enter');
+    assert.equal((await row())[0],'2,137');
+    assert.equal(await q('#equation-feedback').innerText(),'');
+    await field.fill('2.137');
+    await q('#eq-slider').press('ArrowRight');
+    assert.equal((await row())[0],'2,237');
+    await q('#eq-slider').press('ArrowLeft');
+    assert.equal((await row())[0],'2,137');
+    assert.ok(await q('#eq-slider').evaluate(el=>getComputedStyle(el).outlineStyle!=='none'));
+    await field.fill('2');
+    await view('sides');
+    await view('compare');
+    assert.deepEqual(await row(),eqCases[3]);
+    const layout=await page.evaluate(()=>{
+      const svg=[document.querySelector('#eq-side-graph'),document.querySelector('#graph')];
+      const [a,b]=svg.map(el=>el.getBoundingClientRect());
+      const collides=svg.some(el=>{
+        const area=el.getBoundingClientRect(),labels=[...el.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
+        return labels.some((r,i)=>r.width===0 || r.left<area.left-1 || r.right>area.right+1 || r.top<area.top-1 || r.bottom>area.bottom+1 ||
+          labels.slice(i+1).some(l=>l.left<r.right && l.right>r.left && l.top<r.bottom && l.bottom>r.top));
+      });
+      return {overflow:document.documentElement.scrollWidth>innerWidth,collides,
+        aligned:Math.abs(a.width-b.width)<1 && Math.abs(+svg[0].querySelector('.eq-guide').getAttribute('x1')-
+          +svg[1].querySelector('.eq-guide').getAttribute('x1'))<0.01,
+        stacked:a.bottom<=b.top,sideBySide:a.right<=b.left && Math.abs(a.top-b.top)<1};
+    });
+    assert.deepEqual(layout,{overflow:false,collides:false,aligned:true,stacked:width===375,sideBySide:width!==375});
+    await capture('independent');
+    await q('#zoom-in').click();
+    const [a,b]=await Promise.all([chart,diff].map(async el=>JSON.parse(await el.getAttribute('data-bounds'))));
+    assert.deepEqual([a.xMin,a.xMax],[b.xMin,b.xMax]);
+    assert.equal(a.xMax-a.xMin,10);
+    await q('#zoom-reset').click();
+    await q('#eq-fine').check();
+    await q('#show-grid').uncheck();
+    assert.ok(await q('#eq-fine').isDisabled());
+    await q('#show-grid').check();
+    assert.ok(await q('#eq-fine').isChecked());
+    await q('#eq-guides').uncheck();
+    assert.equal(await q('.eq-guide').count(),0);
+    await q('#eq-guides').check();
+    await q('#eq-axis').check();
+    assert.equal(await q('.eq-axis').count(),1);
+    assert.equal(await q('.eq-vertex').count(),0);
+    await q('#eq-vertex').check();
+    await q('#eq-axis').uncheck();
+    assert.equal(await q('.eq-axis').count(),0);
+    assert.equal(await q('.eq-vertex').count(),1);
+    await q('#eq-vertex').uncheck();
+    for (const [svg,n] of [[chart,-2],[diff,2]]) {
+      await svg.scrollIntoViewIfNeeded();
+      const p=await svg.evaluate((el,x)=>{
+        const v=new DOMPoint(315+26.5*x,185).matrixTransform(el.getScreenCTM());
+        return [v.x,v.y];
+      },n);
+      if (width===1200) {
+        await page.mouse.click(...p);
+        assert.ok(Math.abs(Number((await field.inputValue()).replace('−','-').replace(',','.'))-n)<.1);
+        await page.mouse.move(...p);
+        await page.mouse.down();
+        await page.mouse.move(p[0]+34,p[1],{steps:3});
+        await page.mouse.up();
+        assert.ok(Number((await field.inputValue()).replace('−','-').replace(',','.'))>n+1);
+      } else {
+        await page.touchscreen.tap(...p);
+        assert.ok(Math.abs(Number((await field.inputValue()).replace('−','-').replace(',','.'))-n)<.15);
+        assert.match(await svg.evaluate(el=>getComputedStyle(el).touchAction),/pan-y/);
+      }
+    }
+    await field.fill('2');
+    await concealed();
+    await summary.press('Enter');
+    assert.ok(await q('#eq-cancel').evaluate(el=>document.activeElement===el));
+    await q('#eq-cancel').press('Enter');
+    assert.deepEqual(await snapshot(),before);
+    await concealed();
+    await q('#eq-copy summary').click();
+    await q('#eq-right-2').fill('4');
+    assert.deepEqual(await row(),['2','4','8','−4','4']);
+    assert.equal(await q('.eq-original').count(),2);
+    assert.deepEqual(await snapshot(),before);
+    await q('#open-projector').click();
+    assert.equal(await q('#projector-plot .eq-original,#projector-plot .eq-point').count(),0);
+    await page.keyboard.press('Escape');
+    await q('#equation-plot #graph').waitFor();
+    assert.deepEqual(await row(),['2','4','8','−4','4']);
+    await q('#eq-reset').click();
+    assert.deepEqual(await row(),eqCases[3]);
+    assert.deepEqual(await snapshot(),before);
+    await q('#eq-right-2').fill('4');
+    await answer.press('Enter');
+    assert.equal(await q('#equation-feedback').innerText(),'Pareizi!');
+    assert.deepEqual(await row(),eqCases[3]);
+    assert.equal(await q('.eq-root').count(),2);
+    assert.match(await q('#eq-roots-text').innerText(),/−1; 1.*−1; 0[\s\S]*3; 9.*3; 0/);
+    assert.equal(await q('#eq-rows tr').count(),0);
+    await q('#eq-full summary').click();
+    await q('#eq-rows tbody').waitFor();
+    assert.deepEqual(await q('#eq-rows td').allTextContents(),eqCases.slice(0,5).flat());
+    await capture('revealed');
+    await q('#eq-roots').uncheck();
+    assert.equal(await q('.eq-root,#intercept-markers circle[visibility=visible]').count(),0);
+    assert.deepEqual(errors,[]);
+  });
+}
+
+test('Equation corrections, a new task, and exact versus displayed equality',async t=>{
+  const page=await (await workshopBrowser()).newPage({offline:true});
+  t.after(()=>page.close());
+  page.setDefaultTimeout(5000);
+  const q=s=>page.locator(s);
+  const solve=async eq=>{
+    await q('#student-task').fill(eq);
+    await q('#student-task').press('Enter');
+    assert.ok(await q('#equation-panel').isVisible());
+  };
+  const submit=async text=>{
+    await q('#equation-answer').fill(text);
+    await q('#equation-answer').press('Enter');
+    return q('#equation-feedback').innerText();
+  };
+  await page.goto(url.href);
+  await solve(eqExample);
+  await q('#eq-x').fill('2');
+  await submit('2');
+  const message=await q('#eq-mistake').innerText();
+  assert.match(message,/Tu iesniedzi x = 2\. Kreisā puse ir 4, labā ir 7\. Starpība ir −3\. Atrodi vietu, kur abas vērtības sakrīt\./);
+  assert.equal(await q('.eq-wrong').count(),3);
+  await q('#eq-x').fill('0');
+  assert.equal(await q('#eq-mistake').innerText(),message);
+  await q('#equation-answer').fill('−1');
+  assert.equal(await q('#eq-mistake').textContent(),'');
+  assert.equal(await q('.eq-wrong').count(),0);
+  assert.doesNotMatch(await q('#equation-feedback').innerText(),/Nepareizi|Pareizi!/);
+  for (const invalid of ['','bad']) {
+    await submit(invalid);
+    assert.equal(await q('.eq-wrong').count(),0);
+  }
+  assert.match(await submit('−1'),/Viena sakne/);
+  const partial=await submit('−1;2');
+  assert.match(partial,/Viena sakne/);
+  assert.doesNotMatch(partial,/Pareizi!|x = 3/);
+  assert.equal(await q('#equation-answer').inputValue(),'−1;2');
+  await q('#eq-copy summary').click();
+  await q('#eq-right-2').fill('0');
+  assert.match(await submit('0;2'),/izpētes kopijai/);
+  assert.equal(await submit('−1;3'),'Pareizi!');
+  await solve('x² = 2');
+  assert.equal(await q('#eq-x').inputValue(),'');
+  assert.equal(await q('#equation-answer').inputValue(),'');
+  assert.equal(await q('#equation-steps li,#eq-table tr,.eq-wrong,.eq-point,.eq-original,.eq-root').count(),0);
+  await q('#eq-x').fill('1,4142');
+  await q('#precision').selectOption('0');
+  assert.match(await q('#eq-coords').innerText(),/≈ 2/);
+  assert.equal(await q('.eq-common').count(),0);
+  assert.match(await q('#eq-reading').innerText(),/h\(x\) < 0/);
+  await q('#equation-solution summary').click();
+  await q('#eq-reveal').click();
+  assert.match(await q('#eq-assistance').innerText(),/palīdzību/);
+  assert.equal(await q('#equation-feedback').innerText(),'');
+  for (const [equation,count] of [['x²=2x−1',1],['x²=0',1],['x²=0.00000000000001',2],['x²=10000000000000000',2]]) {
+    await solve(equation);
+    await q('#equation-solution summary').click();
+    await q('#eq-reveal').click();
+    assert.equal((await q('#eq-roots-text').innerText()).match(/x =/g)?.length,count,equation);
+    if (count===2) assert.match(await q('#eq-roots-text').innerText(),/pārklājas|ārpus skata/);
+  }
+});
+
+// Exercise the built page with the same independent task in each layout.
+async function equationRegression(t,equation,check) {
+  const browser=await workshopBrowser();
+  for (const width of [375,768,1200]) for (const theme of ['light','dark']) {
+    const page=await browser.newPage({viewport:{width,height:900},colorScheme:theme,hasTouch:width<1200,offline:true});
+    const errors=[];
+    page.on('pageerror',err=>errors.push(err.message));
+    page.setDefaultTimeout(5000);
+    const q=s=>page.locator(s);
+    async function solve(value) {
+      await q('#student-task').fill(value);
+      await q('#student-task').press('Enter');
+      assert.ok(await q('#equation-panel').isVisible());
+    }
+    const capture=async (name,selector='#eq-charts')=>{
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'layout '+width);
+      if (process.env.EQUATION_SCREENSHOTS) await q(selector).screenshot({
+        path:path.join(process.env.EQUATION_SCREENSHOTS,name+'-'+width+'-'+theme+'.png')
+      });
+    };
+    try {
+      await page.goto(url.href+'#f='+encodeURIComponent(equation));
+      assert.equal(await q('html').getAttribute('data-theme'),theme);
+      await check({q,solve,capture});
+      assert.deepEqual(errors,[]);
+      t.diagnostic(width+' px '+theme+' verified');
+    } finally { await page.close(); }
+  }
+}
+
+test('Equation regression P1: both intersections inside the initial clip after vertical translation',async t=>{
+  await equationRegression(t,eqExample,async ({q,solve,capture})=>{
+    for (const [shift,source] of [[100,'x² + 100 = 2x + 103'],[-100,'x² − 100 = 2x − 97'],[0,eqExample]]) {
+      await solve(source);
+      assert.equal(await q('#eq-x').inputValue(),'');
+      assert.equal(await q('.eq-common,.eq-root,.eq-point,#equation-steps li').count(),0);
+      assert.match(await q('#eq-h').innerText(),/x² − 2x − 3/);
+      const chart=q('#eq-side-graph'),before=await chart.getAttribute('data-bounds');
+      await capture('initial'+shift);
+      const geometry=await chart.evaluate((svg,shift)=>{
+        const {xMin,xMax,yMin,yMax}=JSON.parse(svg.dataset.bounds);
+        const point=(x,y)=>new DOMPoint(50+530*(x-xMin)/(xMax-xMin),20+330*(yMax-y)/(yMax-yMin));
+        const clip=svg.querySelector('#eq-clip rect');
+        const lines=[...svg.querySelectorAll('#eq-curves path')];
+        // Inspect the painted neighbourhood on either side of a possible dash gap.
+        return [-1,3].map(x=>{
+          const p=point(x,x*x+shift);
+          return clip.isPointInFill(p) && p.y>30 && p.y<340 && lines.length===2 &&
+            lines.every((line,i)=>line.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
+              Array.from({length:41},(_,j)=>x+(j-20)/100).some(u=>{
+                const v=point(u,(i?2*u+3:u*u)+shift);
+                return clip.isPointInFill(v) && line.isPointInStroke(v);
+              }));
+        });
+      },shift);
+      assert.deepEqual(geometry,[true,true],source+' '+before);
+      assert.equal(await q('#eq-axes line[x1="50"][x2="580"]').count(),shift?0:1);
+      assert.equal(await q('#eq-axes line[y1="20"][y2="350"]').count(),1);
+      assert.deepEqual(await q('#eq-axes text:not([data-axis])').allTextContents(),['x','y']);
+      await q('#eq-x').fill('2');
+      assert.deepEqual(await q('#eq-table td').allTextContents(),['2',String(shift+4).replace('-','−'),String(shift+7).replace('-','−'),'−3','3']);
+      assert.equal(await chart.getAttribute('data-bounds'),before);
+      await q('#equation-solution summary').click();
+      await q('#eq-reveal').click();
+      const roots=await q('#eq-roots-text').innerText();
+      for (const x of [-1,3]) assert.ok(roots.includes(('('+x+'; '+(shift+x*x)+')').replaceAll('-','−')),roots);
+      assert.equal(await q('.eq-root').count(),2);
+      await q('#zoom-in').click();
+      assert.notEqual(await chart.getAttribute('data-bounds'),before);
+      await q('#zoom-reset').click();
+      assert.equal(await chart.getAttribute('data-bounds'),before);
+    }
+  });
+});
+
+test('Equation regression P2: exact coordinates and nonzero residual after rounded entry',async t=>{
+  await equationRegression(t,'x² = 2',async ({q,solve,capture})=>{
+    const row=['1,4142','1,99996164','2','−0,00003836','0,00003836'];
+    await q('#eq-x').fill('1,4142');
+    assert.deepEqual(await q('#eq-table td').allTextContents(),row);
+    assert.doesNotMatch(await q('#eq-reading').innerText(),/sakn|tuvinājum/);
+    await q('#equation-answer').fill('−1,4142;1,4142');
+    await q('#equation-answer').press('Enter');
+    assert.equal(await q('#equation-feedback').innerText(),'Pareizi!');
+    await capture('rounded','.eq-lab');
+    const text=await q('#eq-roots-text').innerText();
+    for (const sign of ['−','']) {
+      assert.ok(text.includes('x = '+sign+'√2 ≈ '+sign+'1,4142'),text);
+      assert.ok(text.includes('('+sign+'√2; 2) ↔ ('+sign+'√2; 0)'),text);
+    }
+    assert.doesNotMatch(text,/\(−?1,4142; 0\)/);
+    assert.match(await q('#eq-reading').innerText(),/noapaļoto sakni/);
+    assert.deepEqual(await q('#eq-table th[scope="row"]').allTextContents(),['x','f(x)','g(x)','h(x)','|h(x)|']);
+    assert.deepEqual(await q('#eq-table td').allTextContents(),row);
+    await q('#eq-x').fill('1');
+    assert.doesNotMatch(await q('#eq-reading').innerText(),/noapaļoto sakni/);
+    await solve('3x = 1');
+    await q('#equation-answer').fill('1/3');
+    await q('#equation-answer').press('Enter');
+    assert.match(await q('#eq-roots-text').innerText(),/x = 1\/3.*\(1\/3; 1\).* \(1\/3; 0\)/);
+  });
+});
+
+test('Equation regression P3: submitted point remains distinct from exploration and copy',async t=>{
+  await equationRegression(t,eqExample,async ({q,capture,solve})=>{
+    const answer=q('#equation-answer'),field=q('#eq-x'),mistake=q('#eq-mistake');
+    const submit=async value=>{
+      await answer.fill(value);
+      await answer.press('Enter');
+      return q('#equation-feedback').innerText();
+    };
+    await submit('2');
+    assert.equal(await field.inputValue(),'');
+    assert.doesNotMatch(await q('#eq-reading').textContent(),/Tu pēti/);
+    await field.fill('3');
+    await submit('2');
+    await capture('submitted','#equation-panel');
+    const message=await mistake.innerText();
+    assert.match(message,/Tu iesniedzi x = 2.*4.*7.*−3.*Krustiņi/);
+    assert.match(await q('#eq-reading').innerText(),/Tu pēti x = 3.*Abas puses ir vienādas ar 9/);
+    assert.equal(await q('#eq-roots-text').innerText(),'');
+    assert.equal(await q('.eq-root,#equation-steps li').count(),0);
+    await field.fill('4');
+    assert.deepEqual(await q('#eq-table td').allTextContents(),['4','16','11','5','5']);
+    assert.equal(await mistake.innerText(),message);
+    await field.fill('2');
+    assert.doesNotMatch(await q('#eq-reading').innerText(),/Tu pēti x = 2/);
+    await answer.fill('−1;3');
+    assert.equal(await q('.eq-wrong').count(),0);
+    assert.equal(await mistake.innerText(),'');
+    await q('#eq-copy summary').click();
+    await q('#eq-right-2').fill('4');
+    assert.equal(await q('#eq-table td').nth(3).innerText(),'−4');
+    await q('#eq-reset').click();
+    assert.equal(await q('#eq-table td').nth(3).innerText(),'−3');
+    assert.equal(await answer.inputValue(),'−1;3');
+    assert.equal(await field.inputValue(),'2');
+    await q('#eq-right-2').fill('4');
+    const verdict=await submit('−1,2361;3,2361');
+    assert.doesNotMatch(verdict,/Pareizi!/);
+    assert.match(verdict,/izpētes kopijai/);
+    await q('#eq-right-2').fill('4');
+    assert.equal(await submit('−1;3'),'Pareizi!');
+    await solve('x² = 2');
+    assert.equal((await q('#eq-reading').innerText()).trim(),'');
+    assert.equal(await q('#eq-roots-text').textContent(),'');
+    assert.equal(await mistake.textContent(),'');
+  });
+});

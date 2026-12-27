@@ -140,6 +140,7 @@ for (const [file, marker, section] of [
   ['skills/practice-navigation.js', '// @include skills/practice-navigation.js'],
   ['skills/catalogue.css', '/* @include skills/catalogue.css */'],
   ['skills/catalogue.js', '// @include skills/catalogue.js'],
+  ['lessons/equation-plot.js', '// @include lessons/equation-plot.js'],
   ['lessons/equation-view.js', '// @include lessons/equation-view.js'],
   ['lessons/share-root-set.js', '// @include lessons/share-root-set.js'],
   ['lessons/teacher-tools.js', '// @include lessons/teacher-tools.js'],

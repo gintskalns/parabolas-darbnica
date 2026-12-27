@@ -59,6 +59,35 @@ function assessStudentEquation(model, type, text) {
   return assessAnswer(model.roots.map(root=>root.exact),text,false,practiceNumberEquals,
     'Ievieto katru savu x vērtību abās vienādojuma pusēs. Vai iegūsti vienādas vērtības?');
 }
+// A probe is independent of the answer and of the floating-point SVG projection.
+// For x = n/d keep every ordinate over d² until the final display step.
+function equationProbe(model,x) {
+  const d = x.denominator ?? 1n, denominator = d*d;
+  const value = ([a,b,c]) => exactPolynomialValue([a,decimalTimes(b,d),decimalTimes(c,denominator)],x);
+  const f = value(model.left), g = value(model.right);
+  const h = decimalAdd(f,decimalTimes(g,-1n));
+  const distance = h.n < 0n ? decimalTimes(h,-1n) : h;
+  return {x,f,g,h,distance,denominator};
+}
+function equationRows(model) {
+  return [-1,0,1,2,3].map(x=>equationProbe(model,parseDecimal(String(x))));
+}
+function equationProbeNumber(value,denominator=1n) {
+  return denominator===1n ? decimalNumber(value) : decimalRatio(value,{n:denominator,e:0});
+}
+function equationAttemptPoints(model,kind,text,verdict) {
+  if (kind!=='roots' || verdict.status!=='incorrect') return [];
+  // The grader remains authoritative, including its rounding rule for irrational roots.
+  try {
+    return rootTokens(text).map(parsePracticeNumber).filter(x=>{
+      if (model.irrational) return !model.roots.some((_,i)=>matchesIrrational(x,model.irrational,i));
+      return true;
+    }).map(x=>equationProbe(model,x)).filter(row=>row.h.n!==0n);
+  } catch {
+    // A solution set such as “all” can reject the answer kind before parsing input.
+    return [];
+  }
+}
 function equationRootText(root) {
   const rounded = roundedDecimal(root.value);
   if (practiceNumberEquals(rounded.decimal,root.exact)) return rounded.text;
