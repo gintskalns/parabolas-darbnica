@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-KQI+nYixadCK8tTBwc8c59tKIh5v3NVYyMXx3dLtak0='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fYK5l0aTmZ+d8Cp8YEpB1q32kmqpj2MabSXJFhUQ0k=' 'sha256-8d8UKz7ONXkMUETTnZL+oE3gCVhkX+1V9/rwE5WHSIw='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -709,7 +709,7 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #task-entry input { flex:1 1 11rem; }
 #task-error { color:var(--error-text); }
 #task-error:empty, #equation-feedback:empty { margin:0; }
-.equation-layout { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 3fr); gap:16px; }
+.equation-layout { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2.25fr); gap:16px; align-items:start; }
 .equation-layout[hidden], #explorer-view.equation-mode > :not(#equation-panel) { display:none; }
 .equation-layout .card { min-width:0; overflow-wrap:anywhere; }
 #equation-answer-form > label { display:block; font-weight:650; margin:12px 0 4px; }
@@ -717,10 +717,62 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 #equation-normal span { display:inline-block; max-width:100%; }
 #equation-steps { padding-left:1.55em; }
 #equation-steps li { margin:.6em 0; white-space:pre-line; }
-#equation-plot :is(#point-marker,#saved-curve,#y-intercept-marker) { display:none; }
-#equation-controls #fit-points { display:none; }
-#equation-controls { margin:8px 0 12px; }
-@media (max-width:720px) { .equation-layout { grid-template-columns:minmax(0,1fr); } }
+#equation-panel [hidden], #equation-panel :is(#point-marker,#point-hit,#saved-curve,#y-intercept-marker,#fit-markers,#fit-result,#root-readout),
+#equation-plot .graph-caption, #grid.eq-major-only .plot-grid-minor { display:none; }
+#equation-panel :is(input,button,summary,select):focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+.equation-task .lesson-prompt, #eq-roots-text, #eq-source { white-space:pre-line; }
+.equation-task .lesson-prompt { font-size:1.04rem; }
+#equation-original { color:var(--muted); margin:12px 0 4px; }
+#equation-normal { margin:8px 0; }
+#equation-reduced { font-size:.86em; }
+#eq-mistake, #eq-copy-error, #eq-x-error { color:var(--error-text); }
+#eq-mistake:not(:empty) { padding:12px; background:var(--incorrect-bg); border-left:4px solid var(--incorrect-border); }
+#eq-confirm { color:var(--text); background:var(--surface); border:1px solid var(--control-border); border-radius:16px; max-width:min(28rem,92vw); padding:24px; }
+#eq-confirm::backdrop { background:#1119; }
+#eq-views { margin:0; gap:5px; }
+#eq-views button { flex:auto; }
+#eq-views [aria-pressed=true], #eq-reveal { color:var(--on-action); background:var(--action); box-shadow:inset 0 -4px 0 var(--on-action); }
+#eq-source { margin:14px 0 8px; color:var(--accent-text); font-weight:700; }
+.eq-x { display:grid; grid-template-columns:auto minmax(5em,7em) minmax(6em,1fr); gap:10px; align-items:center; font-weight:650; }
+#eq-slider { margin:0; padding:0; height:44px; cursor:pointer; accent-color:var(--accent); }
+#difference-help, #eq-scale { margin:6px 0; font-size:.9rem; }
+#eq-charts { display:grid; gap:12px; }
+#eq-charts.eq-pair { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#eq-charts section { min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; background:var(--plot); padding:10px; border:1px solid var(--border); border-radius:12px; }
+#eq-charts h3 { margin:0 0 4px; font-size:1rem; }
+.eq-key { font-weight:650; font-size:.95rem; }
+.eq-key span { display:block; }
+#eq-f { color:var(--point-blue); }
+#eq-g { color:var(--hyperbola); }
+#eq-h { color:var(--curve); }
+#eq-charts :is(#graph,#eq-side-graph) { display:block; width:100%; margin:8px auto; max-height:none; background:var(--plot); cursor:crosshair; touch-action:pan-y pinch-zoom; }
+#eq-charts #graph-figure { margin:0; }
+#eq-charts p { margin:0; font-weight:600; }
+#equation-panel p:empty, #eq-reading:has(#eq-relation:empty) { display:none; }
+#eq-reading { background:var(--surface-tinted); border-radius:12px; padding:12px 16px; margin:10px 0; }
+#eq-relation { margin:0 0 6px; font-weight:700; color:var(--accent-text); }
+#eq-calcs, #eq-coefficients { display:grid; gap:5px 16px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+#eq-roots-text { color:var(--accent-text); font-weight:650; }
+.eq-lab table { width:100%; border-collapse:collapse; text-align:center; font-variant-numeric:tabular-nums; table-layout:fixed; }
+.eq-lab caption { text-align:left; font-size:.88rem; color:var(--muted); margin:4px 0; }
+.eq-lab :is(td,th) { padding:5px 2px; border-bottom:1px solid var(--border); }
+.eq-lab th { background:var(--surface-muted); }
+.eq-lab tr[aria-current] { background:var(--surface-tinted); font-weight:700; }
+#equation-controls { display:flex; flex-wrap:wrap; gap:0 16px; margin:4px 0; }
+.eq-lab .precision { margin:6px 0; }
+.eq-lab .precision p { margin:0; }
+.eq-lab details { border-top:1px solid var(--border); padding-block:6px; }
+.eq-lab summary { padding:10px 0; cursor:pointer; font-weight:650; color:var(--accent-text); }
+#eq-coefficients fieldset { display:grid; grid-template-columns:1fr 1fr 1.5fr; align-items:end; gap:8px; min-width:0; padding:10px; border:1px solid var(--border); border-radius:10px; }
+#eq-coefficients label { font-size:.875rem; }
+#eq-coefficients input { display:block; font-size:1rem; margin-top:4px; }
+@media (max-width:1000px) { .equation-layout { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:720px) {
+  #eq-charts.eq-pair, #eq-calcs, #eq-coefficients { grid-template-columns:minmax(0,1fr); }
+  #eq-views button { flex-basis:100%; }
+  .eq-x { grid-template-columns:auto minmax(0,1fr); gap:4px 12px; }
+  #eq-slider { grid-column:1/-1; }
+}
 #session-options {
   --save-bg:#f5f9f8; --save-ink:#235a54; --save-edge:#497c74; --save-border:#cddcd7;
   display:flex; flex-wrap:wrap; align-items:center; gap:0 12px;
@@ -5331,11 +5383,13 @@ main:not([data-story]) {padding-top:0}
 </section>
 <div id="explorer-view" hidden>
 <section id="equation-panel" class="equation-layout" aria-label="Vienādojuma risinājums" hidden>
-  <div class="card">
-    <h2 tabindex="-1" id="equation-heading">Tavs vienādojums</h2>
+  <div class="card equation-task">
+    <div class="graph-head">
+      <h2 tabindex="-1" id="equation-heading">Tavs vienādojums</h2>
+      <button class="coefficient-reset" id="open-projector" type="button" aria-haspopup="dialog">Projektora režīms</button>
+    </div>
     <p id="equation-original"></p>
     <p class="formula" id="equation-normal"><span id="equation-understood"></span> <span id="equation-reduced"></span></p>
-    <button class="coefficient-reset" id="open-projector" type="button" aria-haspopup="dialog">Projektora režīms</button>
     <form id="equation-answer-form">
       <label for="equation-answer-kind">Atbildes veids</label>
       <select id="equation-answer-kind">
@@ -5347,17 +5401,79 @@ main:not([data-story]) {padding-top:0}
       <button class="coefficient-reset" type="submit">Pārbaudīt saknes</button>
       <p id="equation-feedback" role="status"></p>
     </form>
-    <details class="worked-steps" data-solution id="equation-solution">
+    <p id="eq-mistake" role="status"></p>
+    <details class="worked-steps" id="equation-solution">
       <summary>Parādīt atbildi un aprēķina soļus</summary>
       <ol id="equation-steps"></ol>
     </details>
+    <p id="eq-assistance" class="hint"></p>
+    <dialog id="eq-confirm" aria-labelledby="eq-confirm-title" aria-describedby="eq-confirm-help">
+      <h2 id="eq-confirm-title">Parādīt risinājumu?</h2>
+      <p id="eq-confirm-help">Šajā skatā būs redzams risinājums. Izvēlies «Atcelt», lai turpinātu patstāvīgi.</p>
+      <div class="zoom-controls">
+        <button type="button" id="eq-cancel" autofocus>Atcelt</button>
+        <button type="button" id="eq-reveal">Parādīt risinājumu</button>
+      </div>
+    </dialog>
   </div>
-  <div class="card">
-    <h2 id="difference-title">Starpības grafiks</h2>
-    <p id="difference-help">Kur starpība ir nulle, abas vienādojuma puses ir vienādas. Aplīši uz x ass apzīmē saknes.</p>
-    <div id="equation-plot"></div>
-    <div id="equation-controls"></div>
-    <button type="button" class="coefficient-reset" id="explore-difference">Izpētīt koeficientus</button>
+  <div class="card eq-lab">
+    <div id="eq-views" class="zoom-controls" role="group" aria-label="Grafiku skats">
+      <button type="button" data-view="sides">Abas vienādojuma puses</button>
+      <button type="button" data-view="difference">Starpības grafiks</button>
+      <button type="button" data-view="compare">Salīdzināt grafikus</button>
+    </div>
+    <p id="eq-source"></p>
+    <div class="eq-x">
+      <label for="eq-x">Izpētes x</label>
+      <input id="eq-x" inputmode="decimal" autocomplete="off" maxlength="256" aria-describedby="eq-x-error">
+      <input id="eq-slider" type="range" min="-10" max="10" step="any" aria-label="Izpētes x slīdnis">
+    </div>
+    <p role="status" id="eq-x-error"></p>
+    <p id="difference-help" class="hint">Izvēlies x grafikā, velc punktu vai lieto slīdni un bultiņas. Kur starpība ir nulle, abas puses ir vienādas.</p>
+    <div id="eq-charts">
+      <section id="eq-sides">
+        <h3>Abas vienādojuma puses</h3>
+        <div class="eq-key"><span id="eq-f"></span><span id="eq-g"></span></div>
+        <svg id="eq-side-graph" viewBox="0 -12 600 412" role="img" aria-labelledby="eq-f eq-g" aria-describedby="eq-coords">
+          <defs><clipPath id="eq-clip"><rect x="50" y="20" width="530" height="330"></rect></clipPath></defs>
+          <rect x="50" y="20" width="530" height="330" fill="var(--plot)" stroke="var(--grid-major)"></rect>
+          <g id="eq-grid"></g><g id="eq-axes"></g>
+          <g id="eq-curves" clip-path="url(#eq-clip)"></g>
+          <g id="eq-side-marks" clip-path="url(#eq-clip)"></g>
+        </svg>
+        <p id="eq-coords"></p>
+      </section>
+      <section id="eq-difference">
+        <h3>Starpības grafiks</h3>
+        <div class="eq-key"><span id="eq-h"></span><span>Nulles līmenis y = 0</span></div>
+        <div id="equation-plot"></div>
+        <p id="eq-h-coords"></p>
+      </section>
+    </div>
+    <p class="hint" id="eq-scale"></p>
+    <div id="eq-reading" aria-live="polite" aria-atomic="true">
+      <p id="eq-relation"></p>
+      <div id="eq-calcs"></div>
+    </div>
+    <p id="eq-roots-text"></p>
+    <div id="eq-table"></div>
+    <div id="eq-toolbar"></div>
+    <div id="equation-controls">
+      <label class="fit-choice"><input type="checkbox" id="eq-fine">Rādīt smalko režģi</label>
+      <label class="fit-choice"><input type="checkbox" id="eq-guides" checked>Palīglīnijas</label>
+      <label class="fit-choice"><input type="checkbox" id="eq-roots" disabled>Saknes</label>
+      <label class="fit-choice"><input type="checkbox" id="eq-vertex">Virsotne</label>
+      <label class="fit-choice"><input type="checkbox" id="eq-axis">Simetrijas ass</label>
+    </div>
+    <details id="eq-full" hidden><summary>Atvērt piecu vērtību tabulu</summary><div id="eq-rows"></div></details>
+    <details id="eq-copy">
+      <summary>Izpētes kopija</summary>
+      <p>Maini koeficientus pie x², pie x vai brīvo locekli. Punktotās līknes rāda sākotnējo vienādojumu. Atbildi vienmēr pārbauda sākotnējam uzdevumam.</p>
+      <div id="eq-coefficients"></div>
+      <p id="eq-copy-error" role="status"></p>
+      <button type="button" id="eq-reset" class="coefficient-reset">Atjaunot sākotnējo skatu</button>
+    </details>
+    <button type="button" class="coefficient-reset" id="explore-difference">Izpētīt koeficientus parabolas darbnīcā</button>
   </div>
   <dialog id="equation-projector" aria-labelledby="projector-title">
     <div class="projector-top">
@@ -9250,8 +9366,8 @@ function drawFitMarkers(){
  }
 }
 // Exact decimal comparisons prove absence; sample gaps never prove absence.
-function drawCurve(analysis,target=curve){
- const [a,b,c]=analysis.coefficients,view=bounds(),status=document.getElementById('view-status');
+function drawCurve(analysis,target=curve,view=bounds(),projectY=V){
+ const [a,b,c]=analysis.coefficients,status=document.getElementById('view-status');
  const value=x=>{const d=parseDecimal(String(x));return decimalAdd(decimalAdd(decimalMultiply(a,decimalMultiply(d,d)),decimalMultiply(b,d)),c);};
  const compare=(d,y)=>{const n=decimalAdd(d,decimalTimes(parseDecimal(String(y)),-1n)).n;return n<0n?-1:n>0n?1:0;};
  const vx=a.n===0n?NaN:decimalRatio(decimalTimes(b,-1n),decimalTimes(a,2n));
@@ -9271,7 +9387,7 @@ function drawCurve(analysis,target=curve){
  for(let i=0;i<=400;i++)xs.push(view.xMin+(view.xMax-view.xMin)*i/400);
  xs.sort((x,y)=>x-y);const path=[];let connected=false;
  for(const x of [...new Set(xs)]){
-  const y=decimalNumber(value(x)),u=U(x),v=V(y);
+  const y=decimalNumber(value(x)),u=U(x),v=projectY(y);
   if(!Number.isFinite(v)||!Number.isFinite(Math.fround(v))){connected=false;continue;}
   path.push((connected?'L':'M')+u+','+v);connected=true;
  }
@@ -18251,6 +18367,35 @@ function assessStudentEquation(model, type, text) {
   return assessAnswer(model.roots.map(root=>root.exact),text,false,practiceNumberEquals,
     'Ievieto katru savu x vērtību abās vienādojuma pusēs. Vai iegūsti vienādas vērtības?');
 }
+// A probe is independent of the answer and of the floating-point SVG projection.
+// For x = n/d keep every ordinate over d² until the final display step.
+function equationProbe(model,x) {
+  const d = x.denominator ?? 1n, denominator = d*d;
+  const value = ([a,b,c]) => exactPolynomialValue([a,decimalTimes(b,d),decimalTimes(c,denominator)],x);
+  const f = value(model.left), g = value(model.right);
+  const h = decimalAdd(f,decimalTimes(g,-1n));
+  const distance = h.n < 0n ? decimalTimes(h,-1n) : h;
+  return {x,f,g,h,distance,denominator};
+}
+function equationRows(model) {
+  return [-1,0,1,2,3].map(x=>equationProbe(model,parseDecimal(String(x))));
+}
+function equationProbeNumber(value,denominator=1n) {
+  return denominator===1n ? decimalNumber(value) : decimalRatio(value,{n:denominator,e:0});
+}
+function equationAttemptPoints(model,kind,text,verdict) {
+  if (kind!=='roots' || verdict.status!=='incorrect') return [];
+  // The grader remains authoritative, including its rounding rule for irrational roots.
+  try {
+    return rootTokens(text).map(parsePracticeNumber).filter(x=>{
+      if (model.irrational) return !model.roots.some((_,i)=>matchesIrrational(x,model.irrational,i));
+      return true;
+    }).map(x=>equationProbe(model,x)).filter(row=>row.h.n!==0n);
+  } catch {
+    // A solution set such as “all” can reject the answer kind before parsing input.
+    return [];
+  }
+}
 function equationRootText(root) {
   const rounded = roundedDecimal(root.value);
   if (practiceNumberEquals(rounded.decimal,root.exact)) return rounded.text;
@@ -19783,6 +19928,218 @@ function setupSkillCatalogue() {
   return returnToCatalogue;
 }
 const showCatalogue = setupSkillCatalogue();
+// Both charts share the explorer's horizontal transform U and its zoom / pan controls.
+// Only this file converts the exact probes into floating point screen positions.
+const eqNode = name => document.getElementById('eq-'+name);
+const eqText = (name,text) => { eqNode(name).textContent = text; };
+const eqChecked = name => eqNode(name).checked;
+const eqNumber = (n,d=1n) => mathText(formatPracticeRatio(n,d));
+const eqFormula = (side,operand='x') => mathText(polynomialText(side,false,operand));
+const eqDifferenceMarks = svgElement('g',{id:'eq-difference-marks','clip-path':'url(#plot-clip)'});
+const eqSideGraph = eqNode('side-graph');
+const eqStroke = {'vector-effect':'non-scaling-stroke','stroke-width':2,fill:'none'};
+
+function equationAxisLabels(host,view,yAt) {
+  // Put numbers outside the plot. Thin the labels, never the grid, when zooming.
+  host.replaceChildren();
+  for (const axis of ['x','y']) {
+    const horizontal = axis==='x', lo=view[axis+'Min'], hi=view[axis+'Max'];
+    const step = gridStep((hi-lo)/(horizontal?10:7));
+    const places = Math.max(0, -Math.floor(Math.log10(step)));
+    eachTick(lo,hi,step,v=>{
+      const label = mathText(String(Number(v.toFixed(places))));
+      const pos = horizontal ? {x:U(v),y:389,'text-anchor':'middle'} : {x:44,y:yAt(v)+7,'text-anchor':'end'};
+      const width = horizontal?49:42;
+      const fit = label.length*14>width ? {textLength:width,lengthAdjust:'spacingAndGlyphs'} : {};
+      // The short ticks remain readable even when the learner turns both grids off.
+      const mark=horizontal?{x1:pos.x,x2:pos.x,y1:350,y2:356}:{x1:45,x2:50,y1:yAt(v),y2:yAt(v)};
+      host.append(svgElement('line',{...mark,stroke:'var(--axis)','stroke-width':1.5}));
+      host.append(svgElement('text',{...pos,...fit,fill:'var(--axis-label)','font-size':23,'data-axis':axis,'data-value':v},label));
+    });
+  }
+  // The axis names stay clear of both end ticks even when zero is at an edge.
+  const title = {fill:'var(--axis-label)','font-size':22,'font-weight':700,'text-anchor':'middle'};
+  host.append(svgElement('text',{...title,x:590,y:Math.max(35,Math.min(349,yAt(0)+7))},'x'),
+    svgElement('text',{...title,x:Math.max(55,Math.min(570,U(0))),y:14},'y'));
+}
+
+function equationSideFrame(view,yAt) {
+  const mesh=eqNode('grid'), axes=eqNode('axes');
+  equationAxisLabels(axes,view,yAt);
+  mesh.replaceChildren();
+  for (const axis of ['x','y']) {
+    const lo=view[axis+'Min'],hi=view[axis+'Max'], horizontal=axis==='x';
+    const step = gridStep((hi-lo)/(horizontal?20:7)), parts=eqChecked('fine')?5:1;
+    eachTick(lo,hi,step/parts,(v,i)=>{
+      const line = horizontal ? {x1:U(v),x2:U(v),y1:20,y2:350} : {x1:50,x2:580,y1:yAt(v),y2:yAt(v)};
+      if (!i) axes.append(svgElement('line',{...line,stroke:'var(--axis)','stroke-width':1.5}));
+      else if (gridToggle.checked) mesh.append(svgElement('line',{...line,class:i%parts?'plot-grid-minor':'plot-grid-major'}));
+    });
+  }
+}
+
+function equationCurve(group,coefficients,view,projectY,style) {
+  const path=svgElement('path',{...eqStroke,...style});
+  const [a,b,c]=coefficients;
+  // Use the same boundary intersections and vertex sampling as the workshop curve.
+  const D=decimalAdd(decimalMultiply(b,b),decimalTimes(decimalMultiply(a,c),-4n));
+  drawCurve({coefficients,D},path,view,projectY);
+  group.append(path);
+  if (!a.n || style.class==='eq-original' || !(eqChecked('vertex') || eqChecked('axis'))) return;
+  const [x,y]=decimalVertex({coefficients,D});
+  const u=U(x), v=projectY(y);
+  const line={...eqStroke,stroke:style.stroke};
+  if (eqChecked('axis') && x>=view.xMin && x<=view.xMax) {
+    group.append(svgElement('line',{...line,class:'eq-axis',x1:u,x2:u,y1:20,y2:350,'stroke-dasharray':'9 7'}));
+  }
+  if (eqChecked('vertex') && inside(x,y,view)) {
+    group.append(svgElement('path',{...line,class:'eq-vertex',d:'M'+u+' '+(v-11)+'l11 11 -11 11 -11 -11Z'}));
+  }
+}
+
+function equationMarks(group,row,projectY,sides,wrong=false) {
+  const x = equationProbeNumber(row.x,row.x.denominator), u = U(x);
+  const position = value => projectY(equationProbeNumber(value,row.denominator));
+  const top = position(sides?row.f:row.h), bottom = sides?position(row.g):projectY(0);
+  if (![u,top,bottom].every(v=>Number.isFinite(Math.fround(v)))) return;
+  const stroke=wrong?'var(--error-text)':'var(--accent)';
+  if (!wrong && eqChecked('guides')) {
+    group.append(svgElement('line',{class:'eq-guide',x1:u,x2:u,y1:20,y2:350,stroke:'var(--axis)','stroke-width':2,'stroke-dasharray':'5 6'}));
+  }
+  if (row.h.n) group.append(svgElement('line',{...eqStroke,stroke,'stroke-width':3,x1:u,x2:u,y1:top,y2:bottom,class:'eq-gap'}));
+  if (wrong) {
+    for (const cy of sides?[top,bottom]:[top]) {
+      group.append(svgElement('path',{...eqStroke,stroke,class:'eq-wrong',d:'M'+(u-10)+' '+(cy-10)+'l20 20m0 -20l-20 20'}));
+    }
+    return;
+  }
+  const dot = {stroke:'var(--plot)','stroke-width':3};
+  if (!row.h.n) {
+    group.append(svgElement('circle',{...dot,cx:u,cy:top,r:11,fill:stroke,class:'eq-common'}));
+  } else {
+    group.append(svgElement('circle',{...dot,cx:u,cy:top,r:9,fill:sides?'var(--point-blue)':'var(--curve)',class:'eq-point'}));
+    if (sides) group.append(svgElement('rect',{...dot,x:u-9,y:bottom-9,width:18,height:18,fill:'var(--hyperbola)',class:'eq-point'}));
+  }
+}
+
+function drawEquationCharts(model,state) {
+  const {copy,point,wrong,view}=state, b=bounds();
+  const sides=view!=='difference', diff=view!=='sides';
+  eqNode('sides').hidden=!sides;
+  eqNode('difference').hidden=!diff;
+  eqNode('charts').classList.toggle('eq-pair',sides && diff);
+  eqNode('views').querySelectorAll('button').forEach(button=>{
+    button.setAttribute('aria-pressed',String(button.dataset.view===view));
+  });
+  const f=eqFormula(model.left),g=eqFormula(model.right),h=eqFormula(model.analysis.coefficients);
+  eqText('f','●  Kreisā puse   f(x) = '+f);
+  eqText('g','■  Labā puse   g(x) = '+g);
+  eqText('h','h(x) = f(x) − g(x) = '+h);
+  currentFormula.textContent='y = '+h;
+  drawCurve(model.analysis);
+  equationAxisLabels(scales,b,V);
+  const roots = state.unlocked && !copy && eqChecked('roots');
+  renderIntercepts(roots?model.analysis:null,roots?rootResults(model.analysis,model.nativeRoots,model.radical):[]);
+  clearExtrema();
+  if (model.vertex.length && (eqChecked('vertex') || eqChecked('axis'))) {
+    updateVertexOverlays(...model.vertex,vertexAbscissa(model.vertex[0],model.analysis.coefficients));
+    if (!eqChecked('vertex')) vertexMarker.setAttribute('visibility','hidden');
+    if (!eqChecked('axis')) symmetryLine.setAttribute('visibility','hidden');
+  }
+  const quadratic=(diff && model.vertex.length) || (sides && (model.left[0].n || model.right[0].n));
+  for (const id of ['vertex','axis']) eqNode(id).disabled=!quadratic;
+  eqNode('fine').disabled=!gridToggle.checked;
+  grid.classList.toggle('eq-major-only',!eqChecked('fine'));
+  graph.append(eqDifferenceMarks);
+  eqDifferenceMarks.replaceChildren();
+  const curves=eqNode('curves'),marks=eqNode('side-marks');
+  curves.replaceChildren();
+  marks.replaceChildren();
+  // Give the two original heights room, including a selected point above the difference plot.
+  const scale=(b.xMax-b.xMin)/20;
+  const center=(b.yMin+b.yMax)/2;
+  const leftView={...b,yMin:center-6*scale,yMax:center+18*scale};
+  const rows=point?[point,...wrong]:wrong;
+  for (const row of rows) for (const value of [row.f,row.g]) {
+    const y=equationProbeNumber(value,row.denominator);
+    if (Math.abs(y)<1e12) {
+      leftView.yMin=Math.min(leftView.yMin,1.12*y);
+      leftView.yMax=Math.max(leftView.yMax,1.12*y);
+    }
+  }
+  const yAt=y=>20+330*(leftView.yMax-y)/(leftView.yMax-leftView.yMin);
+  eqSideGraph.dataset.bounds=JSON.stringify(leftView);
+  equationSideFrame(leftView,yAt);
+  if (copy) {
+    const original={stroke:'var(--axis)','stroke-dasharray':'2 5',class:'eq-original'};
+    for (const key of ['left','right']) {
+      if (!model[key].every((v,i)=>decimalSame(v,activeEquation[key][i]))) {
+        equationCurve(curves,activeEquation[key],leftView,yAt,original);
+      }
+    }
+    equationCurve(eqDifferenceMarks,activeEquation.analysis.coefficients,b,V,original);
+  }
+  equationCurve(curves,model.left,leftView,yAt,{stroke:'var(--point-blue)'});
+  equationCurve(curves,model.right,leftView,yAt,{stroke:'var(--hyperbola)','stroke-dasharray':'8 5'});
+  for (const row of rows) {
+    equationMarks(marks,row,yAt,true,row!==point);
+    equationMarks(eqDifferenceMarks,row,V,false,row!==point);
+  }
+  const labels=[];
+  if (roots) for (const [i,root] of model.roots.entries()) {
+    const x=root.exact??parseDecimal(String(root.value));
+    const probe=equationProbe(model,x);
+    const y=equationProbeNumber(probe.f,probe.denominator);
+    const approx=!root.exact;
+    const abscissa=approx?rootDecimal(model.irrational.units[i],model.irrational.places):mathText(equationRootText(root));
+    const ordinate=approx?'≈ '+tick(y).replace(/^≈ /,''):eqNumber(probe.f,probe.denominator);
+    const visible=inside(root.value,y,leftView);
+    if (visible) marks.append(svgElement('circle',{...eqStroke,class:'eq-root',cx:U(root.value),cy:yAt(y),r:14,stroke:'var(--accent)'}));
+    const outside=(sides&&!visible || diff&&!inside(root.value,0,b))?' (ārpus skata)':'';
+    labels.push('x '+(approx?'≈ ':'= ')+abscissa+'   ('+abscissa+'; '+ordinate+') ↔ ('+abscissa+'; 0)'+outside);
+  }
+  if (roots && model.roots.length===2 && Math.abs(U(model.roots[1].value)-U(model.roots[0].value))<28) {
+    labels.push('Divas dažādas saknes. To atzīmes šajā mērogā pārklājas.');
+  }
+  if (roots && !model.roots.length) labels.push(model.all?'Visi reālie x.':'Nav atrisinājumu.');
+  eqText('roots-text',labels.join('\n'));
+  const notes=[];
+  if (sides && diff) notes.push('Abiem grafikiem ir vienāds x mērogs, bet atšķirīgi y mērogi.');
+  if (rows.some(row=>{
+    const x=equationProbeNumber(row.x,row.x.denominator);
+    return diff && !inside(x,equationProbeNumber(row.h,row.denominator),b) ||
+      sides && [row.f,row.g].some(v=>!inside(x,equationProbeNumber(v,row.denominator),leftView));
+  })) notes.push('Punkts ārpus skata. Tālini vai pārvieto skatu.');
+  eqText('scale',notes.join(' '));
+}
+
+// Pointer capture survives a redraw. Vertical touch gestures still scroll the page.
+for (const svg of [eqSideGraph,graph]) {
+  let drag;
+  function select(event) {
+    const local=new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const fraction=Math.min(1,Math.max(0,(local.x-50)/530));
+    const x=drag.xMin+fraction*(drag.xMax-drag.xMin);
+    // Uniform pointer resolution, independent of the equation's solutions.
+    setEquationX(String(Number(x.toFixed(2))));
+  }
+  svg.addEventListener('pointerdown',event=>{
+    if (!activeEquation || projector.open || !event.isPrimary || event.button!==0) return;
+    drag={...bounds(),id:event.pointerId,x:event.clientX,y:event.clientY};
+    svg.setPointerCapture(event.pointerId);
+    if (event.pointerType==='mouse') select(event);
+  });
+  svg.addEventListener('pointermove',event=>{
+    if (drag?.id!==event.pointerId) return;
+    if (event.pointerType==='touch' && Math.abs(event.clientY-drag.y)>Math.abs(event.clientX-drag.x)) return;
+    select(event);
+  });
+  svg.addEventListener('pointerup',event=>{
+    if (drag?.id===event.pointerId) select(event);
+    drag=null;
+  });
+  for (const type of ['pointercancel','lostpointercapture']) svg.addEventListener(type,()=>{drag=null;});
+}
 const taskEntry = document.getElementById('task-entry');
 const taskInput = document.getElementById('student-task');
 const taskError = document.getElementById('task-error');
@@ -19794,7 +20151,7 @@ const equationSolution = document.getElementById('equation-solution');
 let linkedStudentTask = false;
 
 // The existing plot, zoom buttons, grid and precision selector keep their event handlers.
-const equationTools = [zoomIn.parentElement, gridToggle.parentElement, precision.parentElement].map(element=>{
+const equationTools = [zoomIn.parentElement,gridToggle.parentElement,precision.parentElement].map(element=>{
   const home = document.createComment('Explorer control');
   element.before(home);
   return {element,home};
@@ -19812,6 +20169,10 @@ function closeStudentEquation() {
   if (!activeEquation) return;
   if (projector.open) projector.close();
   activeEquation = null;
+  eqStudy=null;
+  eqDifferenceMarks.remove();
+  grid.classList.remove('eq-major-only');
+  drawViewport();
   equationPanel.hidden = true;
   explorerView.classList.remove('equation-mode');
   for (const {element,home} of equationTools) home.after(element);
@@ -19825,48 +20186,249 @@ function closeStudentEquation() {
   document.getElementById('equation-steps').replaceChildren();
   renderAnswerFeedback(equationFeedback,'idle');
 }
-function drawStudentEquation(model) {
-  const {analysis,nativeRoots,vertex} = model;
-  const expression = practiceDecimalCommas(polynomialText(analysis.coefficients));
-  currentFormula.textContent = 'y = '+expression;
-  drawCurve(analysis);
-  clearExtrema();
-  if (vertex.length) updateVertexOverlays(...vertex,vertexAbscissa(vertex[0],analysis.coefficients));
-  renderIntercepts(analysis,rootResults(analysis,nativeRoots,model.radical));
-  const items = studentEquationSteps(model).steps.map(step=>{
-    const item = document.createElement('li');
-    item.textContent = step;
+// The task, URL and grader always refer to activeEquation. This state is transient.
+let eqStudy;
+function eqRow(row) {
+  return [eqNumber(row.x,row.x.denominator), ...[row.f,row.g,row.h,row.distance].map(v=>eqNumber(v,row.denominator))];
+}
+function equationTable(host,rows,caption) {
+  host.replaceChildren();
+  if (!rows.length) return;
+  const table=document.createElement('table');
+  table.createCaption().textContent=caption;
+  const head=table.createTHead().insertRow(), body=table.createTBody();
+  for (const name of ['x','f(x)','g(x)','h(x)','|h(x)|']) {
+    const cell=document.createElement('th');
+    cell.scope='col';
+    cell.textContent=name;
+    head.append(cell);
+  }
+  for (const data of rows) {
+    const tr=body.insertRow();
+    for (const value of eqRow(data)) tr.insertCell().textContent=value;
+    if (eqStudy.point && decimalSame(eqStudy.point.x,data.x)) tr.setAttribute('aria-current','true');
+  }
+  host.append(table);
+}
+function showEquationReading(model) {
+  const {point,copy}=eqStudy;
+  const dataset=copy?'Izpētes kopija':'Sākotnējais vienādojums';
+  const changes=[];
+  if (copy) for (const [key,label] of [['left','Kreisā puse'],['right','Labā puse']]) {
+    const original=eqFormula(activeEquation[key]), current=eqFormula(model[key]);
+    if (original!==current) changes.push(label+'   '+original+' → '+current);
+  }
+  eqText('source',dataset+'   '+eqFormula(model.left)+' = '+eqFormula(model.right)+
+    (copy?'\n'+changes.join(' · ')+'\nPunktotā līnija rāda sākotnējo grafiku.':''));
+  eqNode('mistake').hidden=!!copy;
+  eqNode('calcs').replaceChildren();
+  for (const key of ['coords','h-coords','relation']) eqText(key,'');
+  equationTable(eqNode('table'),point?[point]:[],dataset+' · izvēlētais x');
+  if (point) {
+    const [x,f,g,h,d]=eqRow(point);
+    const arg=/[−, ]/.test(x)?'('+x+')':x;
+    const sign=point.h.n;
+    // Precision affects only the coordinate captions. The table and calculation stay exact.
+    const coords=value=>'('+x+'; '+displayDecimal(value)+')';
+    eqText('coords',sign?'● '+coords(point.f)+'   ■ '+coords(point.g)+'   ·   Attālums '+d:'Kopīgs punkts '+coords(point.f));
+    eqText('h-coords',coords(point.h)+'   ·   |h('+x+')| = '+d);
+    eqText('relation',sign===0n?'Abām pusēm ir viena vērtība.':sign<0n?
+      'h(x) < 0. Kreisā līkne ir zemāk par labo.':'h(x) > 0. Kreisā līkne ir augstāk par labo.');
+    const lines=['f('+x+') = '+eqFormula(model.left,arg)+' = '+f,
+      'g('+x+') = '+eqFormula(model.right,arg)+' = '+g,
+      'h('+x+') = '+f+' − '+(g.startsWith('−')?'('+g+')':g)+' = '+h,
+      'Attālums |'+h+'| = '+d+' ≥ 0'];
+    for (const text of lines) {
+      const line=document.createElement('div');
+      line.textContent=text;
+      eqNode('calcs').append(line);
+    }
+  }
+  if (eqNode('full').open && eqStudy.unlocked && !copy) {
+    equationTable(eqNode('rows'),equationRows(model),dataset);
+  } else eqNode('rows').replaceChildren();
+}
+function drawStudentEquation() {
+  if (!activeEquation || projector.open) return;
+  const model=eqStudy.copy??activeEquation;
+  eqNode('roots').disabled=!eqStudy.unlocked || !!eqStudy.copy;
+  eqNode('full').hidden=eqNode('roots').disabled;
+  drawEquationCharts(model,eqStudy.copy?{...eqStudy,wrong:[]}:eqStudy);
+  showEquationReading(model);
+}
+function setEquationX(raw,typed=false) {
+  const field=eqNode('x'), slider=eqNode('slider');
+  eqText('x-error','');
+  field.removeAttribute('aria-invalid');
+  eqStudy.point=null;
+  try {
+    if (raw.trim()) {
+      const x=parseLocalizedDecimal(raw);
+      const n=decimalFinite(x);
+      if (!Number.isFinite(n)) throw new RangeError(DECIMAL_LIMIT);
+      eqStudy.point=equationProbe(eqStudy.copy??activeEquation,x);
+      if (!typed) field.value=mathText(workedDecimal(x,false));
+      const extent=Math.max(10,Math.abs(n));
+      slider.min=String(-extent);
+      slider.max=String(extent);
+      slider.value=String(n);
+      slider.setAttribute('aria-valuetext',eqNumber(x));
+    }
+  } catch {
+    eqText('x-error','Ievadi skaitli ar komatu vai punktu atļautajās skaitliskajās robežās.');
+    field.setAttribute('aria-invalid','true');
+  }
+  if (!eqStudy.point) {
+    slider.value='0';
+    slider.setAttribute('aria-valuetext','Izvēlies x');
+  }
+  drawStudentEquation();
+}
+eqNode('x').addEventListener('input',event=>setEquationX(event.target.value,true));
+eqNode('x').addEventListener('keydown',event=>{
+  if (event.key==='Enter') event.preventDefault();
+});
+eqNode('slider').addEventListener('input',event=>setEquationX(String(Number(Number(event.target.value).toFixed(2)))));
+eqNode('slider').addEventListener('keydown',event=>{
+  const step={ArrowLeft:-1n,ArrowDown:-1n,ArrowRight:1n,ArrowUp:1n}[event.key];
+  if (!step) return;
+  event.preventDefault();
+  const next=decimalAdd(eqStudy.point?.x??parseDecimal('0'),{n:step,e:-1});
+  setEquationX(workedDecimal(next,false));
+});
+for (const button of eqNode('views').querySelectorAll('button')) {
+  button.addEventListener('click',()=>{
+    eqStudy.view=button.dataset.view;
+    drawStudentEquation();
+  });
+}
+for (const control of [gridToggle,...equationPanel.querySelectorAll('input[type=checkbox]')]) {
+  control.addEventListener('change',drawStudentEquation);
+}
+eqNode('full').addEventListener('toggle',drawStudentEquation);
+
+function equationCopyFields() {
+  eqNode('coefficients').replaceChildren();
+  for (const [key,label] of [['left','Kreisā puse'],['right','Labā puse']]) {
+    const fieldset=document.createElement('fieldset'), legend=document.createElement('legend');
+    legend.textContent=label;
+    fieldset.append(legend);
+    activeEquation[key].forEach((value,i)=>{
+      const field=document.createElement('input'), name=document.createElement('label');
+      name.textContent=['Pie x²','Pie x','Brīvais loceklis'][i];
+      field.id='eq-'+key+'-'+i;
+      field.setAttribute('aria-label',label+' · '+name.textContent);
+      field.value=mathText(workedDecimal(value,false));
+      field.maxLength=160;
+      field.autocomplete='off';
+      field.inputMode='decimal';
+      name.append(field);
+      fieldset.append(name);
+    });
+    eqNode('coefficients').append(fieldset);
+  }
+}
+function useEquationCopy(copy) {
+  eqStudy.copy=copy;
+  if (eqStudy.point) eqStudy.point=equationProbe(copy??activeEquation,eqStudy.point.x);
+  if (copy) {
+    eqNode('full').open=false;
+    equationSolution.open=false;
+  }
+  drawStudentEquation();
+}
+function restoreEquationCopy() {
+  eqText('copy-error','');
+  equationCopyFields();
+  useEquationCopy(null);
+}
+eqNode('reset').addEventListener('click',restoreEquationCopy);
+eqNode('coefficients').addEventListener('input',()=>{
+  try {
+    const side=key=>eqFormula(activeEquation[key].map((_,i)=>parseLocalizedDecimal(eqNode(key+'-'+i).value)));
+    const left=side('left'),right=side('right');
+    const changed=left!==eqFormula(activeEquation.left) || right!==eqFormula(activeEquation.right);
+    // Reuse the supported grammar and exact analysis, never evaluate a string as code.
+    const copy=changed?readStudentEquation(left+'='+right):null;
+    eqText('copy-error','');
+    useEquationCopy(copy);
+  } catch {
+    eqText('copy-error','Pārbaudi koeficientus. Redzams pēdējais derīgais grafiks.');
+  }
+});
+function unlockEquation(assisted) {
+  if (eqStudy.unlocked) return;
+  eqStudy.unlocked=true;
+  eqNode('roots').checked=true;
+  if (assisted) eqText('assistance','Risinājums atsegts. Turpini mācīties ar palīdzību.');
+  const items=studentEquationSteps(activeEquation).steps.map(step=>{
+    const item=document.createElement('li');
+    item.textContent=step;
     return item;
   });
   document.getElementById('equation-steps').replaceChildren(...items);
+  drawStudentEquation();
 }
+// Confirm once per submitted task. Cancelling leaves even an unfinished copy untouched.
+equationSolution.querySelector('summary').addEventListener('click',event=>{
+  if (equationSolution.open) return;
+  if (!eqStudy.unlocked) {
+    event.preventDefault();
+    eqNode('confirm').showModal();
+  } else if (eqStudy.copy) restoreEquationCopy();
+});
+eqNode('cancel').addEventListener('click',()=>eqNode('confirm').close());
+eqNode('reveal').addEventListener('click',()=>{
+  eqNode('confirm').close();
+  if (eqStudy.copy || eqNode('copy-error').textContent) restoreEquationCopy();
+  unlockEquation(true);
+  equationSolution.open=true;
+});
 function showStudentEquation(model) {
   if (projector.open) projector.close();
   setWorkshopFamily('parabola');
   activeEquation = model;
+  eqStudy={view:'compare',point:null,copy:null,wrong:[],unlocked:false};
+  for (const id of ['copy','full']) eqNode(id).open=false;
+  for (const id of ['roots','axis','vertex','fine']) eqNode(id).checked=false;
+  eqNode('guides').checked=true;
+  for (const id of ['assistance','copy-error','mistake','x-error']) eqText(id,'');
+  eqNode('x').value='';
+  eqNode('x').removeAttribute('aria-invalid');
+  Object.assign(eqNode('slider'),{min:'-10',max:'10',value:'0'});
+  eqNode('slider').setAttribute('aria-valuetext','Izvēlies x');
+  document.getElementById('equation-steps').replaceChildren();
+  document.getElementById('projector-steps').replaceChildren();
+  equationCopyFields();
   inputs.forEach((input,i)=>{ input.value = model.fieldValues[i]; });
   taskInput.value = model.original;
   const understood = practiceDecimalCommas(polynomialText(model.left)+' = '+polynomialText(model.right));
   document.getElementById('equation-original').textContent = 'Tava ievade: '+model.original;
   document.getElementById('equation-understood').textContent = understood;
   document.getElementById('equation-reduced').textContent = '→ '+practiceDecimalCommas(polynomialText(model.analysis.coefficients))+' = 0';
-  guideBefore(document.getElementById('equation-answer-form'),'Atrisini '+understood+'. Izvēlies atbildes veidu. Ja ir divas saknes, atdali tās ar semikolu.',
+  const guide=guideBefore(document.getElementById('equation-answer-form'),model.original+'\nKurām x vērtībām vienādojuma abas puses ir vienādas?',
     ['x ir nezināmais. Atņem labās puses izteiksmi abām pusēm, lai meklētu nulles starpības grafikā.',
      'Formā ax² + bx + c = 0 burti a, b un c ir koeficienti pie x², pie x un brīvais loceklis. Ja a = 0, paliek lineārs vai konstants vienādojums.',
-     'Ja a ≠ 0, diskriminants D = b² − 4ac nosaka reālo sakņu skaitu. Pārbaudei katru x ievieto abās sākotnējā vienādojuma pusēs.']);
+     'Ja a ≠ 0, diskriminants D = b² − 4ac nosaka reālo sakņu skaitu. Pārbaudei katru x ievieto abās sākotnējā vienādojuma pusēs.'],null,null,
+     'Izvēlies vienu x un salīdzini abu līkņu augstumus. Kas notiek ar starpību, kad augstumi sakrīt?');
+  if (understood==='x² = 2x + 3') {
+    guide.insertBefore(lessonSection('Pārrunājiet klasē','Kāpēc pie x = 2 attālums ir 3, bet starpība ir −3?'),guide.lastChild);
+  }
   equationAnswer.value = '';
   answerKind.value = 'roots';
   equationAnswer.disabled = false;
   renderAnswerFeedback(equationFeedback,'idle');
   document.getElementById('equation-answer-help').textContent = model.irrational
-    ? 'Divas saknes atdali ar semikolu. Noapaļo tās līdz '+model.irrational.places+' cipariem aiz komata.'
-    : 'Divas saknes atdali ar semikolu. Var ievadīt arī daļu.';
+    ? 'Ievadi x. Mērvienību nav. Divas saknes atdali ar semikolu. Noapaļo tās līdz '+model.irrational.places+' cipariem aiz komata.'
+    : 'Ievadi x. Mērvienību nav. Divas saknes atdali ar semikolu. Var ievadīt arī daļu.';
   equationSolution.open = false;
   equationPanel.hidden = false;
   explorerView.classList.add('equation-mode');
-  document.getElementById('equation-controls').append(...equationTools.map(t=>t.element));
+  eqNode('toolbar').append(equationTools[0].element);
+  document.getElementById('equation-controls').prepend(equationTools[1].element);
+  eqNode('toolbar').after(equationTools[2].element);
   positionExplorerGraph();
-  graph.setAttribute('aria-describedby','difference-help');
+  graph.setAttribute('aria-describedby','difference-help eq-h-coords');
   document.getElementById('svg-title').textContent = 'Starpības grafiks';
   const initial = defaultBase();
   const xs = [0, ...model.nativeRoots], ys = [0, decimalNumber(model.analysis.coefficients[2])];
@@ -19996,14 +20558,37 @@ equationSolution.addEventListener('toggle',()=>{
 document.getElementById('equation-answer-form').addEventListener('submit',event=>{
   event.preventDefault();
   if (!activeEquation) return;
-  const result = assessStudentEquation(activeEquation,answerKind.value,equationAnswer.value);
-  renderAnswerFeedback(equationFeedback, result.status, result.status === 'empty' ? 'Ievadi saknes vai izvēlies citu atbildes veidu.' : result.hint);
+  // Accept the original first, even if a different graph has the same answer.
+  const text=equationAnswer.value, kind=answerKind.value;
+  const result=assessStudentEquation(activeEquation,kind,text);
+  const copy=eqStudy.copy;
+  const forCopy=copy && result.status==='incorrect' && assessStudentEquation(copy,kind,text).status==='correct';
+  eqStudy.wrong=equationAttemptPoints(activeEquation,kind,text,result);
+  restoreEquationCopy();
+  if (result.status==='correct') unlockEquation(false);
+  let detail=result.hint;
+  if (result.status==='empty') detail='Ievadi saknes vai izvēlies citu atbildes veidu.';
+  if (result.status==='invalid' && text.includes(',')) detail='Pārbaudi skaitļu pierakstu. Divas saknes atdali ar semikolu.';
+  if (forCopy) detail='Šī atbilde der izpētes kopijai. Pārbaudi sākotnējo vienādojumu '+activeEquation.original+'.';
+  renderAnswerFeedback(equationFeedback,result.status,detail);
+  const messages=eqStudy.wrong.map(row=>{
+    const [x,f,g,h]=eqRow(row);
+    return 'Pie x = '+x+' kreisā puse ir '+f+', bet labā puse ir '+g+'. Starpība ir '+h+'.';
+  });
+  if (messages.length) messages.push('Atrodi vietu, kur abas vērtības sakrīt. Krustiņi rāda tavu ievadi.');
+  eqText('mistake',messages.join(' '));
 });
+function editEquationAnswer() {
+  editFeedback(equationFeedback);
+  eqText('mistake','');
+  eqStudy.wrong=[];
+  drawStudentEquation();
+}
 answerKind.addEventListener('input',()=>{
   equationAnswer.disabled = answerKind.value!=='roots';
-  editFeedback(equationFeedback);
+  editEquationAnswer();
 });
-equationAnswer.addEventListener('input',()=>editFeedback(equationFeedback));
+equationAnswer.addEventListener('input',editEquationAnswer);
 window.addEventListener('hashchange',restoreStudentTask);
 explorerView.addEventListener('input',event=>{
   if (linkedStudentTask && !activeEquation && (event.target===studentFormula ||
@@ -20109,13 +20694,22 @@ document.getElementById('open-projector').addEventListener('click', () => {
   showStepCount();
   projector.showModal();
   positionExplorerGraph();
+  // Project only the original. A probe, a comparison or an earlier reveal is private.
+  eqDifferenceMarks.remove();
+  currentFormula.textContent='y = '+eqFormula(activeEquation.analysis.coefficients);
+  drawCurve(activeEquation.analysis);
+  renderIntercepts(null,[]);
 });
 function revealNextStep() {
   if (nextStep.disabled) return;
   const item = document.createElement('li');
   item.textContent = projection.steps[projectorSteps.children.length];
   projectorSteps.append(item);
-  if (projectorSteps.children.length === projection.rootStep) projector.classList.add('show-roots');
+  if (projectorSteps.children.length === projection.rootStep) {
+    const {analysis,nativeRoots,radical}=activeEquation;
+    renderIntercepts(analysis,rootResults(analysis,nativeRoots,radical));
+    projector.classList.add('show-roots');
+  }
   showStepCount();
   projectorSteps.scrollTop = projectorSteps.scrollHeight;
 }
@@ -20127,7 +20721,11 @@ projector.addEventListener('keydown', event => {
   }
 });
 document.getElementById('close-projector').addEventListener('click', () => projector.close());
-projector.addEventListener('close', positionExplorerGraph);
+projector.addEventListener('close',()=>{
+  projectorSteps.replaceChildren();
+  positionExplorerGraph();
+  drawStudentEquation();
+});
 
 const worksheetPreview = document.getElementById('worksheet-preview');
 let worksheetOpener;

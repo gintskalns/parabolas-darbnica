@@ -1,9 +1,11 @@
 <section id="equation-panel" class="equation-layout" aria-label="Vienādojuma risinājums" hidden>
-  <div class="card">
-    <h2 tabindex="-1" id="equation-heading">Tavs vienādojums</h2>
+  <div class="card equation-task">
+    <div class="graph-head">
+      <h2 tabindex="-1" id="equation-heading">Tavs vienādojums</h2>
+      <button class="coefficient-reset" id="open-projector" type="button" aria-haspopup="dialog">Projektora režīms</button>
+    </div>
     <p id="equation-original"></p>
     <p class="formula" id="equation-normal"><span id="equation-understood"></span> <span id="equation-reduced"></span></p>
-    <button class="coefficient-reset" id="open-projector" type="button" aria-haspopup="dialog">Projektora režīms</button>
     <form id="equation-answer-form">
       <label for="equation-answer-kind">Atbildes veids</label>
       <select id="equation-answer-kind">
@@ -15,17 +17,79 @@
       <button class="coefficient-reset" type="submit">Pārbaudīt saknes</button>
       <p id="equation-feedback" role="status"></p>
     </form>
-    <details class="worked-steps" data-solution id="equation-solution">
+    <p id="eq-mistake" role="status"></p>
+    <details class="worked-steps" id="equation-solution">
       <summary>Parādīt atbildi un aprēķina soļus</summary>
       <ol id="equation-steps"></ol>
     </details>
+    <p id="eq-assistance" class="hint"></p>
+    <dialog id="eq-confirm" aria-labelledby="eq-confirm-title" aria-describedby="eq-confirm-help">
+      <h2 id="eq-confirm-title">Parādīt risinājumu?</h2>
+      <p id="eq-confirm-help">Šajā skatā būs redzams risinājums. Izvēlies «Atcelt», lai turpinātu patstāvīgi.</p>
+      <div class="zoom-controls">
+        <button type="button" id="eq-cancel" autofocus>Atcelt</button>
+        <button type="button" id="eq-reveal">Parādīt risinājumu</button>
+      </div>
+    </dialog>
   </div>
-  <div class="card">
-    <h2 id="difference-title">Starpības grafiks</h2>
-    <p id="difference-help">Kur starpība ir nulle, abas vienādojuma puses ir vienādas. Aplīši uz x ass apzīmē saknes.</p>
-    <div id="equation-plot"></div>
-    <div id="equation-controls"></div>
-    <button type="button" class="coefficient-reset" id="explore-difference">Izpētīt koeficientus</button>
+  <div class="card eq-lab">
+    <div id="eq-views" class="zoom-controls" role="group" aria-label="Grafiku skats">
+      <button type="button" data-view="sides">Abas vienādojuma puses</button>
+      <button type="button" data-view="difference">Starpības grafiks</button>
+      <button type="button" data-view="compare">Salīdzināt grafikus</button>
+    </div>
+    <p id="eq-source"></p>
+    <div class="eq-x">
+      <label for="eq-x">Izpētes x</label>
+      <input id="eq-x" inputmode="decimal" autocomplete="off" maxlength="256" aria-describedby="eq-x-error">
+      <input id="eq-slider" type="range" min="-10" max="10" step="any" aria-label="Izpētes x slīdnis">
+    </div>
+    <p role="status" id="eq-x-error"></p>
+    <p id="difference-help" class="hint">Izvēlies x grafikā, velc punktu vai lieto slīdni un bultiņas. Kur starpība ir nulle, abas puses ir vienādas.</p>
+    <div id="eq-charts">
+      <section id="eq-sides">
+        <h3>Abas vienādojuma puses</h3>
+        <div class="eq-key"><span id="eq-f"></span><span id="eq-g"></span></div>
+        <svg id="eq-side-graph" viewBox="0 -12 600 412" role="img" aria-labelledby="eq-f eq-g" aria-describedby="eq-coords">
+          <defs><clipPath id="eq-clip"><rect x="50" y="20" width="530" height="330"></rect></clipPath></defs>
+          <rect x="50" y="20" width="530" height="330" fill="var(--plot)" stroke="var(--grid-major)"></rect>
+          <g id="eq-grid"></g><g id="eq-axes"></g>
+          <g id="eq-curves" clip-path="url(#eq-clip)"></g>
+          <g id="eq-side-marks" clip-path="url(#eq-clip)"></g>
+        </svg>
+        <p id="eq-coords"></p>
+      </section>
+      <section id="eq-difference">
+        <h3>Starpības grafiks</h3>
+        <div class="eq-key"><span id="eq-h"></span><span>Nulles līmenis y = 0</span></div>
+        <div id="equation-plot"></div>
+        <p id="eq-h-coords"></p>
+      </section>
+    </div>
+    <p class="hint" id="eq-scale"></p>
+    <div id="eq-reading" aria-live="polite" aria-atomic="true">
+      <p id="eq-relation"></p>
+      <div id="eq-calcs"></div>
+    </div>
+    <p id="eq-roots-text"></p>
+    <div id="eq-table"></div>
+    <div id="eq-toolbar"></div>
+    <div id="equation-controls">
+      <label class="fit-choice"><input type="checkbox" id="eq-fine">Rādīt smalko režģi</label>
+      <label class="fit-choice"><input type="checkbox" id="eq-guides" checked>Palīglīnijas</label>
+      <label class="fit-choice"><input type="checkbox" id="eq-roots" disabled>Saknes</label>
+      <label class="fit-choice"><input type="checkbox" id="eq-vertex">Virsotne</label>
+      <label class="fit-choice"><input type="checkbox" id="eq-axis">Simetrijas ass</label>
+    </div>
+    <details id="eq-full" hidden><summary>Atvērt piecu vērtību tabulu</summary><div id="eq-rows"></div></details>
+    <details id="eq-copy">
+      <summary>Izpētes kopija</summary>
+      <p>Maini koeficientus pie x², pie x vai brīvo locekli. Punktotās līknes rāda sākotnējo vienādojumu. Atbildi vienmēr pārbauda sākotnējam uzdevumam.</p>
+      <div id="eq-coefficients"></div>
+      <p id="eq-copy-error" role="status"></p>
+      <button type="button" id="eq-reset" class="coefficient-reset">Atjaunot sākotnējo skatu</button>
+    </details>
+    <button type="button" class="coefficient-reset" id="explore-difference">Izpētīt koeficientus parabolas darbnīcā</button>
   </div>
   <dialog id="equation-projector" aria-labelledby="projector-title">
     <div class="projector-top">
