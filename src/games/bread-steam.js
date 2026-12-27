@@ -49,7 +49,7 @@ const breadSteam=(()=>{
   }
   const won=s=>s.mode==='done'&&evaluate(s).matched;
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
-  // Only the practice oven has a running clock on the editable plan.
+  // Both ovens use the same timeline and prohibit changing an event in the past.
   // An event that has already happened belongs to this bake's history.
   const active=s=>s.mode==='running'||s.mode==='paused';
   const locked=(s,key)=>active(s)&&s.time>=s[key];
@@ -265,13 +265,19 @@ const breadSteam=(()=>{
       mark.at=time;mark.path.lineTo(x+.01,y);
       erase({path:segment,width:mark.width},1);
     }
+    // The pane handles the entire gesture, even if the pointer crosses the clock.
+    canvas.ondragstart=canvas.onselectstart=e=>e.preventDefault();
     canvas.onpointerdown=e=>{
       if(!e.isPrimary||e.button!==0||!fog)return;
+      if(e.cancelable)e.preventDefault();
       active={id:e.pointerId};canvas.setPointerCapture(active.id);wipe(e);report();
     };
     canvas.onpointermove=e=>{if(active?.id===e.pointerId)wipe(e);};
     canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
-      if(active?.id===e.pointerId)active=null;
+      if(active?.id!==e.pointerId)return;
+      // Use the last coordinate if a quick swipe coalesced the final move.
+      if(e.type==='pointerup'&&active.mark)wipe(e);
+      active=null;
     };
     function restore(){
       c.save();c.globalCompositeOperation='copy';c.drawImage(original,0,0);c.restore();
@@ -311,7 +317,30 @@ const breadSteam=(()=>{
       '<div class="bs-rack">'+names.map(name=>'<div class="bs-roll" role="img" aria-label="'+name+'"></div>').join('')+'</div>'+
       '<canvas aria-hidden="true" class="bs-glass"></canvas></div>'+shelf+'</div>';
   }
-  function bindTimeline(root,s,change){
+  // One monotonic clock for both ovens. A delayed tick skips missed frames.
+  function ovenClock(still,tick){
+    const minuteMs=secondsPerMinute*1000;
+    let timer,origin;
+    function stop(){
+      clearTimeout(timer);
+      timer=undefined;
+    }
+    const now=()=>(performance.now()-origin)/minuteMs;
+    function schedule(){
+      const period=still()?minuteMs:50;
+      timer=setTimeout(()=>{
+        timer=undefined;
+        if(tick())schedule();
+      },Math.ceil(period-(performance.now()-origin)%period));
+    }
+    function start(elapsed){
+      stop();
+      origin=performance.now()-elapsed*minuteMs;
+      schedule();
+    }
+    return {start,stop,now};
+  }
+  function bindTimeline(root,s,change,read=()=>s){
     const end=s.B===undefined?limit:24,unit=100/end;
     const one=q=>root.querySelector(q),all=q=>[...root.querySelectorAll(q)];
     const track=one('.bs-track'),pins=all('[data-pin]');
@@ -325,7 +354,7 @@ const breadSteam=(()=>{
       if(!e.isPrimary||e.button!==0)return;
       const t=at(e);
       const pin=e.target.closest('[data-pin]')||pins[Number(Math.abs(t-s.vent)<Math.abs(t-s.steam))];
-      if(locked(s,pin.dataset.pin))return;
+      if(locked(read(),pin.dataset.pin))return;
       drag={id:e.pointerId,key:pin.dataset.pin};
       pin.focus({preventScroll:true});track.setPointerCapture(e.pointerId);
       if(!e.target.closest('[data-pin]'))change(drag.key,t);
@@ -340,6 +369,8 @@ const breadSteam=(()=>{
       if(typeof n==='number'){e.preventDefault();change(key,n);}
     };
     return function paintMarkers(){
+      // In the three-bake journal the clock is separate from the scored plan.
+      const s=read();
       // A held pointer must not carry a drag past the event or into the next plan.
       if(drag&&(locked(s,drag.key)||s.mode==='done'))drag=null;
       for(const pin of pins){
@@ -383,8 +414,8 @@ const breadSteam=(()=>{
     const run=one('[data-five=steamRun]'),end=one('[data-five=steamEnd]'),wipe=one('[data-five=steamWipe]');
     const painters=all('.bs-roll').map(rollPainter);
     const oven=one('.bs-window'),status=one('.bs-response span');
-    let timer,startedAt,lastPaint=-1,lastMinute=-1,previous='',wiped=s.wipeAt!=null;
-    const minuteMs=secondsPerMinute*1000;
+    let lastPaint=-1,lastMinute=-1,previous='',wiped=s.wipeAt!=null;
+    const clock=ovenClock(still,tick);
     if(s.mode==='done')s.time=limit;
     const pane=glass(one('.bs-glass'),()=>{
       wiped=true;
@@ -435,40 +466,33 @@ const breadSteam=(()=>{
         painters.forEach(paint=>paint(info.rise,info.tint,done&&result.matched));
       }
     }
-    // The oven uses elapsed time, not the number of frames the browser managed to paint.
-    // Keep just one scheduled tick. After a delayed callback, skip stale frames in O(1).
     function readClock(){
-      s.time=clamp((performance.now()-startedAt)/minuteMs,s.time,limit);
-      if(s.time>=limit){s.mode='done';clearTimeout(timer);}
-    }
-    function schedule(){
-      const period=still()?minuteMs:50;
-      const elapsed=performance.now()-startedAt;
-      timer=setTimeout(tick,Math.ceil(period-elapsed%period));
+      s.time=clamp(clock.now(),s.time,limit);
+      if(s.time>=limit){s.mode='done';clock.stop();}
     }
     function tick(){
-      if(!root.isConnected||s.mode!=='running')return;
+      if(!root.isConnected||s.mode!=='running')return false;
       readClock();draw();
-      if(s.mode==='running')schedule();
+      return s.mode==='running';
     }
     function startOver(){
-      clearTimeout(timer);s.time=0;s.mode='ready';wiped=false;delete s.wipeAt;
+      clock.stop();s.time=0;s.mode='ready';wiped=false;delete s.wipeAt;
       pane.reset();lastPaint=-1;
     }
     function pause(){
       if(s.mode!=='running')return;
-      clearTimeout(timer);readClock();
+      clock.stop();readClock();
       if(s.mode==='running')s.mode='paused';
       draw(true);
     }
     run.onclick=()=>{
       if(s.mode==='running'){pause();return;}
       if(s.mode==='done')startOver();
-      s.mode='running';startedAt=performance.now()-s.time*minuteMs;
-      draw(true);schedule();
+      s.mode='running';clock.start(s.time);
+      draw(true);
     };
     end.onclick=()=>{
-      clearTimeout(timer);s.time=limit;s.mode='done';draw(true);
+      clock.stop();s.time=limit;s.mode='done';draw(true);
       (won(s)?one('[data-five=showLevers]'):run).focus({preventScroll:true});
     };
     wipe.onclick=()=>{pane.clean();s.wipeAt=s.time;save();};
@@ -498,11 +522,11 @@ const breadSteam=(()=>{
     window.addEventListener('pagehide',pause);
     updatePlan();draw(true);
     return ()=>{
-      clearTimeout(timer);
+      clock.stop();
       if(s.mode==='running')s.mode='paused';
       document.removeEventListener('visibilitychange',visibility);
       window.removeEventListener('pagehide',pause);
     };
   }
-  return {create,restore,evaluate,won,sample,stage,bounds,mount,ovenView,timeline,bindTimeline,glass,dough};
+  return {create,restore,evaluate,won,sample,stage,bounds,mount,ovenView,timeline,bindTimeline,ovenClock,glass,dough};
 })();

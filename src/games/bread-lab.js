@@ -57,7 +57,7 @@ const breadLab=(()=>{
   }
   function invite(order,r,names,pic){
     const i=lead(r);
-    return `<div class="bl-letter"><div>${pic(r.temps[i])}</div><div><b>${names[i]} jautā</b><br>«${ask(r,i,topic(r),order,names,true)}»</div><button type="button" class="bf-primary" data-bt="investigate">Izmēģināt →</button></div>`;
+    return `<div class="bl-letter"><div>${pic(r.temps[i])}</div><div><b>${names[i]} jautā</b><br>«${ask(r,i,topic(r),order,names,true)}»</div><button type="button" data-bt="investigate">Izmēģināt →</button></div>`;
   }
   function comparison(order,bakes){
     const rows=bakes.map(p=>evaluate(order,p));

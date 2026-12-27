@@ -186,9 +186,11 @@ const breadProgress=(()=>{
     const next=view?.lab?ask('Izpēti grafiku vai formulas. Tad atgriezies pie krāsns.',null):
       view?.past!=null?go(mode==='plan'?'Atpakaļ pie plāna':'Atpakaļ pie rezultāta','[data-bt=return]'):
       mode==='plan'?ask('Iestati krāsni un spied «Sākt '+(n+1)+'. cepienu».','[data-bt=bake]'):
-      mode==='running'?ask('Krāsns cep. Vēro rausīšus vai spied «Līdz beigām».','[data-bt=finish]'):
+      mode==='running'&&round.time<round.plan.steam?ask('Velc tvaika vai lūkas atzīmi, kamēr tā vēl nav aizslēgta.','[data-pin=steam]'):
+      mode==='running'&&round.time<round.plan.vent?ask('Noslauki stiklu. Ja vajag, pārbīdi lūkas atzīmi.','[data-pin=vent]'):
+      mode==='running'?ask('Lūka atvērta. Vēro garoziņu vai spied «Līdz beigām».','[data-bt=finish]'):
       mode==='paused'?go('Turpināt','[data-bt=pause]'):
-      value===3?ask('Pasūtījums izpildīts! Izvēlies citu pasūtījumu.','.bt select'):
+      value===3?ask('Pasūtījums izpildīts! Izvēlies citu pasūtījumu.',view?.latestPerfect||n===3?'[data-bt=other]':'.bt select'):
       go('Gatavot '+(n+1)+'. cepienu','[data-bt=next]');
     return {title:label('Cepiens',index+1,3),value,fraction:['paused','running'].includes(mode)?.5:0,...next};
   }

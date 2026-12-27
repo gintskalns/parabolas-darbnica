@@ -5,6 +5,8 @@
   padding:10px 12px 12px;border:2px solid #342118;border-radius:26px;
   background:linear-gradient(120deg,#563226,#905130 45%,#4d3025 85%);box-shadow:inset 0 2px 1px #e7aa65,inset 0 -4px 2px #321f1b,0 3px 4px #280c032b
 }
+/* Keep native text selection and browser drag off the oven glass only. */
+#gradi-rausi .bs-window,#gradi-rausi .bs-window *{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 #gradi-rausi .bs-window{
   position:relative;isolation:isolate;overflow:hidden;height:clamp(186px,33cqi,268px);
   border-radius:17px;border:3px solid #291710;box-shadow:0 1px 1px #e1a261;

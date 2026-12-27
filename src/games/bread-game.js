@@ -1134,13 +1134,14 @@ const breadGame = (() => {
       if(overflow>0&&room>0)window.scrollBy({top:overflow>tabs?room:overflow,behavior:'instant'});
     }
     if(showTrio){
-      const tray=host.querySelector('.bt');
-      const action=tray.querySelector('.bt-active');
-      if(action&&action.getBoundingClientRect().bottom>innerHeight){
-        const nav=host.querySelector('.b-mood-tabs');
-        const base=action.getBoundingClientRect().bottom-nav.getBoundingClientRect().top+16<=innerHeight?nav:tray;
-        const scroll=action.getBoundingClientRect().bottom-innerHeight+10;
-        window.scrollBy(0,scroll>nav.getBoundingClientRect().top?base.getBoundingClientRect().top-6:scroll);
+      history.scrollRestoration='manual';
+      const tray=host.querySelector('.bt'),strip=host.querySelector('.bd-strip');
+      const inset=(strip?.offsetHeight||0)+10;
+      const end=tray.querySelector('.bt-active,.bt-marks');
+      const overflow=end?end.getBoundingClientRect().bottom+10-innerHeight:0;
+      if(overflow>0){
+        const start=tray.querySelector(tray.dataset.view==='plan'?'.bt-goal':'.bs-oven')||tray;
+        window.scrollBy({top:Math.min(overflow,Math.max(0,start.getBoundingClientRect().top-inset)),behavior:'instant'});
       }
     }
     // On small local previews keep the first tray and its heat dial together.
