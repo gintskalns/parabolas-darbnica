@@ -61,13 +61,11 @@ const breadFive=(()=>{
       if(d.wind)g.wind=copy(breadWind.create(d.index,card.start),d.wind,['shift','speed']);
       if(d.steam)g.steam=breadSteam.restore(d.index,d.steam);
       if(d.lv&&[-1,0,1,2].includes(d.lv.i)){
-        g.lv=copy(breadLevers.create(d.index,card.start),d.lv,['i','all','pair','bakes','hints']);
-        for(const k of ['revealed','won','guide','gold'])g.lv[k]=d.lv[k]===true;
-        if(d.lv.misses?.length===3&&d.lv.misses.every(Number.isInteger))g.lv.misses=d.lv.misses;
+        g.lv=breadLevers.restore(d.index,card.start,d.lv);
       }else if(d.step==='lever')return fresh();
       return Object.assign(g,{resumed:true,index:d.index,card,step:d.step==='rope'?'try':d.step,cut:new Set(d.cut),
         selected:d.selected,question:d.question,answered:d.step==='compare'&&d.answered===true,
-        requested:d.requested===true,mistake:d.mistake===true,best:[1,2,3].includes(d.best)?d.best:0});
+        requested:d.requested===true||!!g.lv?.hints,mistake:d.mistake===true,best:[1,2,3].includes(d.best)?d.best:0});
     }catch{return fresh()}
   }
   const cutting=g=>['offer','cut','compare'].includes(g.step);
@@ -118,9 +116,10 @@ const breadFive=(()=>{
     function saveSteps(){
       if(!panel.isConnected)return;
       if(!linked){checkpoint(g);return;}
-      if(g.step==='steam'&&g.steam){
-        const {steam,vent,mode,time,wipeAt}=g.steam;
-        journal.rdBake={index:g.index,steam,vent,mode,time,wipeAt};
+      if((g.step==='steam'||g.step==='lever')&&g.steam){
+        const {steam,vent,mode,time,wipeAt,failures,solution}=g.steam;
+        journal.rdBake={index:g.index,steam,vent,mode,time,wipeAt,failures,solution};
+        if(g.step==='lever')journal.rdBake.lv=g.lv;
         breadSeason.save(journal);
       }else if(g.step!=='steam'&&journal.rdBake){
         journal.rdBake=null;breadSeason.save(journal);
@@ -280,7 +279,7 @@ const breadFive=(()=>{
       }
       if(g.step==='steam'){
         g.steam??=breadSteam.create(g.index);
-        stopSteam=breadSteam.mount(panel,g.steam,{heading,btn,pic,names,still,say,save:saveSteps});
+        stopSteam=breadSteam.mount(panel,g.steam,{heading,btn,pic,names,still,say,usedHelp,save:saveSteps});
         if(g===s.moods.rudisFive)one('.bs-oven').insertAdjacentHTML('afterend',
           '<div class="rd-names">'+names.map(n=>'<b>'+n+'</b>').join('')+'</div><p class="rd-batch">Jauna partija. Tie paši pieci, tikai vēl mīkla.</p>');
       }else if(g.step==='wind'){
@@ -341,13 +340,26 @@ const breadFive=(()=>{
         const l=g.lv;
         if(cmd?.startsWith('key')){
           const i=Number(cmd.slice(3));
-          if(i!==l.i){l.i=i;l.pair=l.all=0;l.revealed=false;}
-          render('[data-five="'+cmd+'"]');say(one('.lv-note').textContent);return;
+          if(i!==l.i){
+            if(l.hints===5)l.hints=1;
+            l.i=i;l.pair=l.all=0;l.revealed=false;
+          }
+          render('[data-five="'+cmd+'"]');
+          // Fit the tray and controls when choosing a lever. Never scroll on a miss.
+          const top=one('.lv-tray').getBoundingClientRect().top;
+          const bottom=one('[data-five=bake]').getBoundingClientRect().bottom;
+          if(top<0||bottom>innerHeight){
+            const space=innerHeight-(bottom-top);
+            window.scrollBy({top:top-Math.min(72,space-4),behavior:'instant'});
+          }
+          say(one('.lv-note').textContent);return;
         }
-        if(cmd==='lvhint'){
-          usedHelp();l.hints++;render(l.hints<5?'[data-five=lvhint]':'h3');
-          const line=one('.lv-tips p:last-of-type');say(line.textContent);
-          line.scrollIntoView({block:'nearest'});return;
+        if(cmd==='lvhint'||(cmd==='lvsolve'&&breadLevers.available(l))){
+          usedHelp();
+          if(cmd==='lvsolve')breadLevers.solve(l);
+          else l.hints=1;
+          render('.lv-steps');
+          say(one('.lv-steps').innerText);return;
         }
         if(cmd==='bake'){
           breadLevers.bake(l);
@@ -358,7 +370,6 @@ const breadFive=(()=>{
             breadSeason.award(journal,7,g.index);
           }else if(l.i>=0)breadSeason.cardMark(journal,g.index,'lever','miss');
           render(l.won?'[data-five=zero]':'[data-five=bake]');
-          if(!l.won)one('.lv-tray').scrollIntoView({block:'nearest',behavior:'instant'});
           say(one('.lv-note').textContent);return;
         }
         if(cmd==='zero'&&l.won||cmd==='skip'&&g.index>=2){
@@ -397,6 +408,11 @@ const breadFive=(()=>{
       if(e.target.dataset.dial){
         const l=g.lv,n=e.target.valueAsNumber;
         l[e.target.dataset.dial]=n;l.revealed=false;
+        // A manual change invalidates the “already set” message, never the help record.
+        if(l.hints===5){
+          l.hints=1;
+          one('.lv-help').innerHTML=breadLevers.help(g,btn);
+        }
         e.target.nextElementSibling.textContent=signed(n)+'°';
         one('.lv-tray').innerHTML=breadLevers.tray(l,pic);
         say(one('.lv-note').textContent);activity();return;

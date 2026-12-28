@@ -128,11 +128,15 @@ const breadProgress=(()=>{
           ask('Līdz lūkas atvēršanai vari mainīt tās laiku.','[data-pin=vent]'):
           ask('Lūka vaļā. Vēro, kā brūnē garoziņa.','.bs-window')):
         mode==='paused'?advance('Turpināt','steamRun'):
+        mode==='done'&&g.steam.failures>=2?ask('Mēģini vēlreiz vai spied «Parādīt risinājumu».','[data-five=steamSolve]'):
+        g.steam.solution?advance('Sākt cepšanu','steamRun'):
         ask('Iestati tvaiku un lūku. Tad spied «'+(mode==='done'?'Cept vēlreiz':'Sākt cepšanu')+'».','.bs-tools');
     }else if(step==='lever'){
       active=3;
       fraction=g.lv.won?1:g.lv.i<0?0:.5;
       next=g.lv.won?advance('Vai var bez grādu maiņas?','zero'):
+        g.lv.hints===5?advance('Cep!','bake'):
+        breadLevers.available(g.lv)?ask('Mēģini vēlreiz vai spied «Parādīt risinājumu».','[data-five=lvsolve]'):
         g.lv.i<0?ask('Izvēlies vienu sviru: Mēness, Zvaigzne vai Atslēga.','.lv-keys'):
         ask('Iestati abus skaitļus un spied «Cep!».','.lv-dial');
     }else{

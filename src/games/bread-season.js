@@ -289,7 +289,11 @@ const breadSeason=(()=>{
       // The detective's continuation belongs to this solved case, never to the independent tray.
       if(!s.num&&s.stage==='won'&&!s.rdStep&&data.rdBake){
         const index=breadRudis.cardFor(firstCase(s));
-        if(index>=0&&data.rdBake.index===index)s.rdBake={index,...breadSteam.restore(index,data.rdBake)};
+        if(index>=0&&data.rdBake.index===index){
+          s.rdBake={index,...breadSteam.restore(index,data.rdBake)};
+          if(data.rdBake.lv&&breadSteam.won(s.rdBake))
+            s.rdBake.lv=breadLevers.restore(index,breadFive.deck[index].start,data.rdBake.lv);
+        }
       }
       Object.defineProperty(s,'resumed',{value:true});
     }catch{return defaults()}

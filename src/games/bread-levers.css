@@ -10,7 +10,6 @@
 #gradi-rausi .lv-keys svg{width:17px;height:17px;display:inline-block;vertical-align:middle}
 #gradi-rausi .lv-dial output{text-align:right;font-size:1.05rem}
 #gradi-rausi .lv-note{background:var(--warm);color:var(--bark);font-weight:660;text-align:center;padding:5px;border-radius:10px;margin-bottom:6px}
-#gradi-rausi .lv-tips p{margin:6px 0;padding:7px 10px;background:var(--pool);border-radius:8px}
 #gradi-rausi .lv-cover{border-radius:55% 55% 20% 20%;background:linear-gradient(125deg,#d9ebdd,#8bb6a9 48%,#52847c);border:2px solid #335953;color:#1c3e37;display:grid;place-items:center;order:-1;width:74%;aspect-ratio:1.55;font-size:clamp(20px,5cqi,38px);font-weight:800;box-shadow:0 3px #385249;margin:5px 0 7px}
 #bread-game #gradi-rausi .bf .lv-tray .rg-loaf{padding:5px 0;justify-content:center}
 #bread-game #gradi-rausi .bf .lv-tray .lv-pick{background:#ffde82;box-shadow:inset 0 0 0 2px #925116}
