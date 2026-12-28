@@ -7,6 +7,38 @@ const [model,plan,lab]=vm.runInNewContext(source+'\n;[breadBatches,breadFormulas
 const delta=a=>Math.max(...a)-Math.min(...a);
 const decimals=x=>String(x).replace('.',',').replace('-','−');
 const range=n=>Array.from({length:n},(_,i)=>i);
+
+// Render the actual worksheet with a tiny inert host. An explanation must be
+// present in the visible paper, even if the pupil never opens a hint.
+test('Every formula symbol has a visible definition in both solving modes',()=>{
+  const keys=[['ΔT','v'],['T','T₀','vidējā','s','v'],['D','L','v'],['M','L','P']];
+  const timed=[keys[0],['Tvid','s','v'],['Q','B','Tvid'],['D','B','L','v'],keys[3]];
+  const single=[['L','Tvid','D','v'],['L','Tvid','D','v','s','B','P'],['Q','Tvid','D','M','L','P','v','B']];
+  const names=['Pipars','Poga','Magone','Ūsa','Rūdis'];
+  for(const order of model.recipes){
+    for(const mode of order.timed?[0,1]:[0]){
+      const table=mode?single:order.timed?timed:keys;
+      for(const [step,symbols] of table.entries()){
+        const draft=plan.newDraft();
+        Object.assign(draft,{step,plan:{speed:2,shift:-2,vent:12,steam:0}});
+        draft.clock={mode,plans:[0,1].map(()=>({step,entries:{speed:'2',s:'0',B:'20',L:'12',P:'0'},parts:[]}))};
+        const host={querySelector:()=>({dataset:{},focus(){},scrollIntoView(){}}),querySelectorAll:()=>[]};
+        plan.create(host,{order,names,pic:()=>'',draft,badge:()=>assert.fail('legend counted as help')})();
+        const paper=host.innerHTML.split('<details')[0];
+        assert.match(paper,/Ko nozīmē burti\?/);
+        const defs=new Map([...paper.matchAll(/<dt>([^<]+)<\/dt><dd>(.+?)<\/dd>/g)].map(m=>[m[1],m[2]]));
+        const formula=paper.match(/(?:class="bh-rule">|class="bp-math"><strong>)([^<]+)/)[1];
+        const shown=formula.match(/(?<!\p{L})(?:ΔT|T₀|Tvid|vidējā|[TsvDLMPBQ])(?!\p{L})/gu)||[];
+        for(const letter of new Set([...symbols,...shown])){
+          assert.ok(defs.get(letter)?.trim(),order.name+' '+formula+' lacks '+letter);
+          if('vsLMP'.includes(letter))assert.ok(defs.get(letter).includes('<b>'+letter.toLowerCase()+'</b>'));
+        }
+        if(!mode&&step===1&&order===model.recipes[0])assert.match(paper,/Pipars: 222 \+ \(226 − 222\) × 0,5 \+ s = 224 \+ s/);
+        assert.equal((paper.match(/type="range"/g)||[]).length,mode||order.timed&&step===2?0:1);
+      }
+    }
+  }
+});
 function reference(order,{speed,shift,steam,vent}){
   // Mix the original and average temperature with integer weights out of 4.
   const sum=order.temps.reduce((a,b)=>a+b);

@@ -1,6 +1,7 @@
 // End-to-end timed challenges. Use the same buttons, sliders and checks as the pupil.
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const url=require('node:url').pathToFileURL(require('node:path').resolve('index.html')).href+'?skats=tris';
+const {checkStep}=require('./bread-step-target.cjs');
 const errors=[];
 async function run(b,w,order,combined,hint=false){
  const p=await b.newPage({offline:true,colorScheme:w<700?'light':'dark',viewport:{width:w,height:820},hasTouch:w<=375,reducedMotion:'reduce'});
@@ -9,16 +10,22 @@ async function run(b,w,order,combined,hint=false){
  p.setDefaultTimeout(5200);
  const hit=q=>w<500?p.tap(q):w===768?p.press(q,'Enter'):p.click(q);
  const cmd=x=>hit('[data-bt='+x+']'),act=x=>hit('[data-bp='+x+']');
- const sel=k=>'[data-number="'+k+'"]',set=(k,v)=>p.selectOption(sel(k),String(v)),input=(k,v)=>p.fill(sel(k),String(v));
+ const sel=k=>'[data-number="'+k+'"]',set=async(k,v)=>{
+   if(combined)return p.selectOption(sel(k),String(v));
+   const from=Number(await p.inputValue(sel(k)));
+   for(let i=0;i<Math.abs(v-from);i++)await hit('[data-nudge="'+Math.sign(v-from)+'"]');
+ },input=(k,v)=>p.fill('input:not([type=range])'+sel(k),String(v));
  const text=q=>p.innerText(q);
  const check=async mark=>{
    const bad=await p.evaluate(()=>[...document.querySelectorAll('html,.bt,.bp-tray,.bp-paper,.bh-steps,.bh-plot,.bh-clock,.bh-time,.bh-fields,.bh-rule,.bh-modes,.bh-cards,.bt-marks')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.scrollWidth,e.clientWidth]));
    assert.deepEqual(bad,[],[w,mark,JSON.stringify(bad)].join(' '));
  };
  const step=async()=>{
+   await checkStep(p);
+   if(combined)assert.equal(await p.locator('[data-slide]').count(),0);
    await act('check');
    assert.equal(await p.isVisible('[data-bp=next]'),true,[w,await text('#bp-message')].join(' '));
-   await check('calculation');
+   await checkStep(p);await check('calculation');
    await act('next');
  };
  await p.goto(url);await p.selectOption('.bt-order select',String(order));
@@ -82,6 +89,9 @@ async function run(b,w,order,combined,hint=false){
  await check('secret');
  if(order===4){
    await cmd('next');await p.press('#bt-B','ArrowRight');assert.equal(await p.isVisible('.bh-gold'),false);
+   // On a phone, Next and Bake can be 18 px apart. Start an intentional
+   // second bake only after the 500 ms double-tap guard expires.
+   await p.waitForTimeout(550);
    await cmd('bake');await cmd('finish');assert.match(await text('.bt-marks'),/Q = .*390–410/);assert.equal(await p.locator('.bt-feedback').count(),0);
    await hit('[data-bake="0"]');assert.match(await text('.bt-recap'),/B = 19 min/);
  }

@@ -213,12 +213,13 @@ async function panels(b){
   await back('cases');
   await mood(3);
   await p.click('[data-bt=lab]');await verify('lab');
-  assert.ok(await p.isDisabled('.pg-now'));assert.ok(await p.isHidden('.pg-now u'));
+  assert.ok(await p.isEnabled('.pg-now'));assert.ok(await p.isVisible('.pg-now u'));
+  await p.click('.pg-now');assert.ok(await p.isVisible('[data-bl=apply].pg-focus'));
   await p.click('[data-bl=formulas]');await verify('formulas');
   await p.click('[data-bp=back]');await verify('lab');assert.ok(await p.isVisible('.bl'));
   await forward('formulas');assert.ok(await p.isVisible('.bp'));
   await p.reload();await verify('formulas');assert.ok(await p.isVisible('.bp'));
-  assert.match(await p.innerText('.pg-now'),/Izpēti grafiku vai formulas/);
+  assert.match(await p.innerText('.pg-now'),/Aprēķini starpību ΔT un spied «Pārbaudīt»/);
   await back('lab');await p.click('[data-bl=back]');await verify('oven');
   await p.close();console.log('PASS dialogs, reload, keyboard and nested pages');
 }

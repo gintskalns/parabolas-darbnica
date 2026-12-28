@@ -1,6 +1,7 @@
 // Play one complete game through visible controls, without seeding progress.
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../index.html')).href+'?analytics=off#speles';
+const {checkStep}=require('./bread-step-target.cjs');
 const shots=process.env.PROGRESS_SHOTS;
 const failures=[],seen=new Set();
 let visits=0,commands=0;
@@ -11,34 +12,19 @@ async function play(browser){
   const shot=async n=>{if(shots)await p.screenshot({path:shots+'/'+n+'.png'})};
   const check=async()=>{
     visits++;
+    commands+=await checkStep(p);
     const data=await p.evaluate(()=>{
       const now=document.querySelector('.pg-now'),bar=document.querySelector('.pg-bar');
       if(!now||!bar)throw Error('Missing progress strip');
       const span=now.querySelector('span'),text=span.textContent;
-      const clean=s=>s.replace(/[→←↻✓]/g,'').trim().replace(/\s+/g,' ');
-      const labels=[...document.querySelectorAll('#bread-game button')].filter(b=>b.offsetHeight&&!b.disabled).map(b=>clean(b.innerText));
       const problems=[];
       if(!bar.offsetHeight||now.offsetHeight<44||!text||/undefined|NaN/.test(text+bar.innerText))problems.push('empty');
       if(span.offsetHeight>parseFloat(getComputedStyle(span).lineHeight)*2+1)problems.push('lines '+span.offsetHeight);
       if(document.documentElement.scrollWidth>innerWidth)problems.push('overflow');
-      const names=[...text.matchAll(/(?:[Ss]pied|vai) «(.*?)[»](?=\.| vai|$)/g)].map(m=>m[1]);
-      for(const name of names)if(!labels.includes(clean(name)))problems.push('missing '+name+' from '+labels.filter(l=>l.length>4).join('|').slice(0,300));
-      return {text,problems,n:names.length,disabled:now.disabled,title:bar.getAttribute('aria-label')};
+      return {text,problems,title:bar.getAttribute('aria-label')};
     });
-    commands+=data.n;
     if(!seen.has(data.text)){
       seen.add(data.text);console.log(visits,data.title,data.text);
-      if(!data.disabled){
-        await p.tap('.pg-now');
-        const target=await p.evaluate(()=>{
-          const el=document.querySelector('#bread-game .pg-focus');
-          if(!el)return 'no target';
-          const r=el.getBoundingClientRect();
-          if(r.bottom<50||r.top>innerHeight||!r.width)return 'outside '+el.className;
-          if(el.matches('[data-answer],[data-num],[data-loaf],[data-proof-choice],[data-case=guess],[data-case=solve],[data-case=mark]'))return 'answer revealed';
-        });
-        if(target)data.problems.push(target);
-      }
     }
     for(const issue of data.problems){
       const error=data.text+' '+issue;
@@ -87,7 +73,9 @@ async function play(browser){
   await p.tap('[data-start="3"]');await shot('03-lietas');await check();
   const heat=n=>adjust('#mk-adjust',n),basket=n=>adjust('#mk-basket',n);
   for(const [i,x] of [[3,0],[0,-4],[1,4],[2,2]]){await heat(x);await c('mark',i)}
-  await c('continue');await c('undo',4);await c('undo',-4);await basket(222);await c('check');await c('next');
+  await c('continue');await c('undo',4);await c('undo',-4);await basket(222);await c('check');
+  await c('repair');assert.match(await p.innerText('.pg-now'),/Atpakaļ pie lietas/);
+  await p.click('[data-case=back]');await p.waitForSelector('[data-case=next]');await check();await c('next');
   await heat(1);await c('probe');
   for(const [i,t] of [221,219,219,220,221].entries())if(i)await c('guess',i*1000+t);
   await c('door');await c('solve',221);await c('next');

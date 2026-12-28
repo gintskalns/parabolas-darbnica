@@ -212,7 +212,7 @@ const breadLab=(()=>{
       ${bars.map((g,j)=>`<div class="bl-gap"><b>${25*j} %</b><meter min="0" max="${Math.max(...bars,4)}" value="${g}" data-fits="${g<=4}" aria-label="Starpība grādos"></meter>
       <span>${fmt(g)} °C · ${g>4?'par platu':'der pēc pielāgošanas'}</span></div>`).join('')}`;
   }
-  function mount(root,{order,badge,start,ref,names,pic,quote,chosen,number,referenceNumber=number-1,pending,back,apply,say,formulas=false,draft,practice=''}){
+  function mount(root,{order,badge,start,ref,names,pic,quote,chosen,number,referenceNumber=number-1,pending,back,apply,say,formulas=false,draft,practice='',leave='',onLeave,guide}){
     const p=settings(start),prev=evaluate(order,ref),review=Boolean(practice);
     let i=chosen??lead(prev),k=topic(prev),guess=readGuess(pending),kind=guess?.kind??Math.max(0,k-1);
     // Retain an unfinished graph when navigating between workshop views.
@@ -238,13 +238,13 @@ const breadLab=(()=>{
       <div class="bl-topics" role="group" aria-label="Ko pētīsim?">${topics.map(([title],j)=>`<button type="button" data-topic="${j}">${title}</button>`).join('')}</div>
       <div class="bl-body"><div class="bl-paper"><div class="bl-legend"><strong></strong><span></span></div>
         <div class="bl-plot" title="Pieskaries punktam vai velc pa grafiku"></div>
-        <div class="bl-equation"></div><div class="bl-readout"></div><div class="bl-cue"></div></div>
+        <div class="bl-equation"></div><div class="bl-terms"></div><div class="bl-readout"></div><div class="bl-cue"></div></div>
         <div class="bl-instruments">${dial(0)}${dial(1)}<div class="bl-hint"></div></div>
       </div>
       <div class="bl-notes-slot"></div>
       <div class="bl-tools"><details><summary>Špikeris · formula</summary><div class="bl-formula"></div></details>
         <details><summary>Vai visi ietilps zaļajā joslā?</summary>${map(order,p)}</details></div>
-      ${review?'<p>Treniņā vari pētīt grafikus un risināt ar formulām. Cepieni un punkti nemainīsies.</p>':
+      ${review?`<div class="bl-save"><span>Treniņš cepienus un punktus nemaina.</span><button type="button" data-bl="leave" class="bf-primary">${leave} →</button></div>`:
         `<div class="bl-predict"><label><b>Mans minējums</b> · pēc izvēles
           <select aria-label="Ko gribi prognozēt?">${guesses.map(([q],j)=>`<option value="${j}">${q}</option>`).join('')}</select></label>
           <div class="bl-picks" role="group"></div></div>
@@ -257,7 +257,7 @@ const breadLab=(()=>{
     });
     function showGraph(draft){
       if(draft)Object.assign(p,draft);
-      fromOven=false;sheet.hidden=true;lab.hidden=false;
+      fromOven=false;sheet.hidden=true;lab.hidden=false;guide?.(null);
       update();
       one('.bl h3').focus({preventScroll:true});
       one('.bl-top').scrollIntoView({block:'start'});
@@ -265,7 +265,7 @@ const breadLab=(()=>{
     function showPlan(direct=false){
       fromOven=direct;lab.hidden=true;sheet.hidden=false;
       openPlan??=breadFormulas.create(sheet,{
-        order,badge,names,pic,number,draft,practice,exit:back,start:p,back:()=>fromOven?back():showGraph(),
+        order,badge,names,pic,number,draft,practice,guide,leave,exit:onLeave,start:p,back:()=>fromOven?back():showGraph(),
         graph:showGraph,apply:plan=>apply(plan,guess&&same(guess.plan,plan)?guess:null)
       });
       openPlan();
@@ -306,6 +306,11 @@ const breadLab=(()=>{
       const value=d=>fmt(t?d.temps[i]:k===2?d.wet:d.dry)+(t?' °C':k===2?' min':'');
       const reference=referenceNumber===0?'Sākumā':referenceNumber+'. cepienā';
       one('.bl-equation').textContent=pointEquation(order,p,r,i,k);
+      const note=one('.bl-terms');
+      if(note.dataset.topic!==String(k)){
+        note.dataset.topic=k;
+        note.innerHTML=breadFormulas.legend(k<2?['T','T0','v','s']:k===2?['M','L','P']:['D','L','v']);
+      }
       one('.bl-cue').innerHTML=chartCue(order,p,r,i,k);
       one('.bl-readout').innerHTML=`<b>${t?names[i]:k===2?'Tvaikā':'Apžūšana'}</b> · ${reference} ${value(prev)} → <b>${value(r)}</b>`;
       if(order.timed){
@@ -368,6 +373,7 @@ const breadLab=(()=>{
       const d=b.dataset;
       if(d.bl==='back')return back();
       if(d.bl==='formulas')return showPlan();
+      if(d.bl==='leave')return onLeave();
       if(d.bl==='apply'&&!review)return apply(settings(p),guess&&same(p,guess.plan)?guess:null);
       if(d.roll!=null){i=Number(d.roll);update();say(one('.bl-speech').textContent);}
       if(d.topic!=null){

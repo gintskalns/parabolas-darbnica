@@ -113,6 +113,15 @@ const breadTrio=(()=>{
       return '<div class="bt-dials">'+adjust('shift','Siltums',4)+adjust('speed','Ventilators',3)+'</div>'+
         (order.timed?'<div class="bh-clock">'+adjust('B','Cepšanas laiks B',24)+'<div class="bh-read" role="status"></div></div>':'');
     }
+    // Once all six orders are baked, the bakery page takes over. It names an unfinished part or the evening.
+    const allDone=()=>game.records.every(x=>x.done);
+    const forward=()=>allDone()?'Uz maiznīcu':'Tālāk: '+recipes[following()].name;
+    const bakeryButton=primary=>'<button type="button" data-action="games"'+
+      (primary?' class="bf-primary" data-primary':'')+'>Uz maiznīcu →</button>';
+    function onward(){
+      return allDone()?bakeryButton(true):
+        '<button type="button" class="bf-primary" data-primary data-bt="other">'+forward()+' →</button>';
+    }
     function following(){
       for(let j=1;j<recipes.length;j++){
         const i=(game.order+j)%recipes.length;
@@ -120,23 +129,29 @@ const breadTrio=(()=>{
       }
       return (game.order+1)%recipes.length;
     }
-    function orderResult(best){
+    // This order completes the sixth part, so the other five decide whether the whole game is done.
+    function orderResult(best,whole){
       const count=game.records.filter(x=>x.done).length;
       return '<section class="ov-result" tabindex="-1" aria-label="Pasūtījuma rezultāts"><h3>'+order.name+' · '+best+' p.</h3>'+
-        '<strong>Izcepti '+count+' no '+recipes.length+' pasūtījumiem</strong>'+
-        '<div class="b-row"><button type="button" class="bf-primary" data-primary data-bt="other">Tālāk: '+recipes[following()].name+' →</button>'+
+        '<strong>'+(count===recipes.length?'Visi '+count+' pasūtījumi izcepti!':'Izcepti '+count+' no '+recipes.length+' pasūtījumiem')+'</strong>'+
+        (whole?'<p class="bt-whole">Visas 6 daļas pabeigtas! Maiznīcā jau vakars.'+(count<recipes.length?' Ja gribi, izcep arī pārējos pasūtījumus.':'')+'</p>':'')+
+        '<div class="b-row">'+onward()+
+        (whole&&count<recipes.length?bakeryButton(false):'')+
         cmd('again','Cept vēlreiz · jauna sērija')+'</div></section>';
     }
     function results(){
       const index=history??round.bakes.length-1,done=round.bakes.length===3;
       const best=game.records[game.order].best;
+      // A perfect bake can finish the last order before the third attempt.
+      const whole=breadBakery.update(null).slice(0,5).every(Boolean);
+      const showResult=done||r.total===100&&(allDone()||whole);
       const tips=advice(order,p,r);
       const stat=(label,value,max,summary)=>'<div data-met="'+(value===max)+'"><span>'+label+'</span><b>'+value+' / '+max+'</b><meter min="0" max="'+max+
         '" value="'+value+'" aria-label="'+label+'"></meter><small>'+(value===max?'✓':summary)+'</small></div>';
       return '<div class="bt-score"><div><h3 tabindex="-1">'+(index+1)+'. cepiens · '+r.total+' / 100</h3>'+
         '<span>'+(r.total===100?'Visas prasības izpildītas!':'Līdz 100 pietrūkst '+(100-r.total)+' p.')+
         (done?' Labākais rezultāts '+best+' p.':r.total===100?' Daļa pabeigta. Vari cept vēl vai doties uz sākumu.':'')+'</span></div>'+
-        '</div>'+(done&&history===null?orderResult(best):'')+
+        '</div>'+(showResult&&history===null?orderResult(best,whole):'')+
         '<div class="bt-marks" aria-label="Pasūtījuma prasību izpilde">'+stat('Temperatūra',r.heat,order.timed?40:50,tips.heat)+
         (order.timed?stat('Izcepšana',r.bake,20,tips.time):'')+
         stat('Uzbriešana',r.rise,order.timed?20:25,tips.wet)+stat('Garoziņa',r.crust,order.timed?20:25,tips.dry)+'</div>'+
@@ -146,7 +161,7 @@ const breadTrio=(()=>{
         breadLab.feedback(round.forecasts[index],order,p,r)+
         (history===null?breadLab.invite(order,r,names,pic)+
           (done?'':'<div class="bl-actions bt-next">'+
-            (r.total===100?cmd('other','Tālāk · '+recipes[following()].name+' →',true):'')+
+            (r.total===100&&!showResult?onward():'')+
             cmd('next','Gatavot '+(index+2)+'. cepienu →',r.total!==100)+
             cmd('repeat','Cept vēlreiz ar šo plānu · '+(index+2)+'. cepiens')+'</div>'):
           cmd('return',round.phase==='plan'?'Atpakaļ pie plāna':'Atpakaļ pie rezultāta',true))+
@@ -187,7 +202,7 @@ const breadTrio=(()=>{
       if(!drafts.has(key))drafts.set(key,breadFormulas.newDraft());
       function back(){
         closeLab();closeLab=null;
-        state.moods.trioPage.lab=false;
+        state.moods.trioPage.lab=state.moods.trioPage.sheet=null;
         root.replaceChildren(...oven);
         root.dataset.view=previous;root.dataset.won=won;
         voice();
@@ -197,17 +212,34 @@ const breadTrio=(()=>{
         focus.scrollIntoView({block:'nearest'});
       }
       const badge=event=>order.timed&&!practice&&breadSeason.merit(state.moods.mystery,'master'+game.order,event);
-      state.moods.trioPage.lab=true;
+      // A training run must offer a way on, not only the way back at the top.
+      const finished=!baking()&&history===null&&n>=3;
+      const leave=baking()?'Atpakaļ pie cepiena':finished?forward():'Atpakaļ pie rezultāta';
+      state.moods.trioPage.lab={leave:practice?leave:null};
       root.dispatchEvent(new CustomEvent('breadprogress',{bubbles:true}));
       closeLab=breadLab.mount(root,{order,badge,start:p,ref:history===null?round.bakes.at(-1)??p:p,
         referenceNumber:history===null?n:history+1,names,pic,quote,chosen:invited?breadLab.lead(r):chosen,
-        number:n+1,pending:round.pending,say,formulas,practice,draft:drafts.get(key),back,
+        number:n+1,pending:round.pending,say,formulas,practice,draft:drafts.get(key),back,leave,
+        onLeave:()=>{
+          if(!finished)return back();
+          // Share the result page's actions. Practice never writes a plan.
+          if(allDone()){back();one('.ov-result [data-action=games]').click();}
+          else nextOrder();
+        },
+        guide:sheet=>{
+          state.moods.trioPage.sheet=sheet;
+          root.dispatchEvent(new CustomEvent('breadprogress',{bubbles:true}));
+        },
         apply:(plan,guess)=>{
           if(practice||baking()||history!==null||round.bakes.length>=3)return;
           round.plan=plan;round.pending=guess;round.phase='plan';round.time=0;
           view('[data-bt=bake]');
           say('Iestatījumi pārnesti. Sāc cepienu, kad esi gatavs.');
         }});
+    }
+    function nextOrder(){
+      game.order=following();
+      history=null;view('select');
     }
     function view(focus=false){
       closeLab?.();closeLab=null;chosen=null;
@@ -220,7 +252,7 @@ const breadTrio=(()=>{
       root.dataset.motion=!reduced();root.dataset.still=reduced()||reporting();root.dataset.speed=p.speed;
       root.dataset.view=reporting()?'result':baking()?'bake':'plan';
       root.dataset.won=reporting()&&r.total===100;
-      state.moods.trioPage={past:history,lab:false,latestPerfect:reporting()&&r.total===100,perfect:round.bakes.some(plan=>evaluate(order,plan).total===100)};
+      state.moods.trioPage={past:history,lab:null,sheet:null,forward:forward(),latestPerfect:reporting()&&r.total===100,perfect:round.bakes.some(plan=>evaluate(order,plan).total===100)};
       root.dispatchEvent(new CustomEvent('breadprogress',{bubbles:true}));
       const shelf='<div class="bt-labels">'+names.map((n,j)=>'<div><span class="bt-reading"><span>'+n+'</span><b></b></span><em class="bl-quote"><span></span><button type="button" data-bubble="'+j+'"></button></em></div>').join('')+
         '<p class="bt-selected"></p></div>';
@@ -518,9 +550,8 @@ const breadTrio=(()=>{
         breadSteam.guardRepeat(e);
         round.phase='plan';round.time=0;history=null;view('#bt-shift');
       }else if(k==='other'){
-        game.order=following();
-        history=null;view('select');
-      }else if(k==='again'&&round.bakes.length===3){
+        nextOrder();
+      }else if(k==='again'&&reporting()&&history===null&&(round.bakes.length===3||r.total===100)){
         game.rounds[game.order]={...empty(order),plan:settings(round.bakes.at(-1))};
         history=null;view('#bt-shift');
       }else if(k==='reset'){
