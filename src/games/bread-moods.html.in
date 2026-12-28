@@ -130,6 +130,8 @@
       <image id="b-case-loaf-7" x="20" y="-13" width="144" height="144" href="@bakery/lieta-08.webp@"/>
       <image id="b-case-loaf-8" x="20" y="-13" width="144" height="144" href="@bakery/lieta-09.webp@"/>
       <image id="b-case-loaf-9" x="19" y="6" width="146" height="113" href="@bakery/lieta-10.webp@"/>
+      <image id="b-rudis-back" x="24" y="26" width="160" height="160" href="@bakery/rudis-mugura.webp@"/>
+      <image id="b-wind-fan" width="100" height="100" href="@bakery/ventilators.webp@"/>
     </defs>
   </svg>
 </template>
