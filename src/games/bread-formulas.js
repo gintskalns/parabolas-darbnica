@@ -76,16 +76,111 @@ const breadFormulas=(()=>{
   function newDraft(){
     return {step:0,passed:false,plan:{speed:null,shift:null,vent:null,steam:null},values:['','','','']};
   }
-  function create(host,{order,badge,names,pic,number,back,graph,apply,exit,draft=newDraft(),practice=''}){
-    if(order.timed)return timed(host,{order,badge,names,pic,number,back,graph,apply,exit,draft,practice});
+  // Every letter in a formula is named beside it. Never assume the pupil knows the notation.
+  const terms={
+    dT:['ΔT','starpība starp karstāko un vēsāko vietu, °C. Δ lasa «delta»'],
+    v:['v','<b>v</b>ējš kā daļa no 1. Piemēram, 25 % ir 0,25'],
+    T:['T','jaunā <b>t</b>emperatūra vienā vietā, °C'],
+    T0:['T₀','tās pašas vietas temperatūra sākumā. Lasa «T nulle»'],
+    s:['s','<b>s</b>iltuma maiņa grādos, visiem pieciem vienāda'],
+    D:['D','apžūšanas rādītājs. Jo lielāks D, jo sausāka garoziņa'],
+    L:['L','minūte, kurā atver <b>l</b>ūku'],
+    open:['20 − L','cik minūtes lūka ir vaļā, jo viss cepiens ir 20 min'],
+    air:['1 + v','cik reižu ātrāk žūst ar vēju'],
+    M:['M','cik <b>m</b>inūtes rausīši ir tvaikā'],
+    P:['P','minūte, kurā <b>p</b>ūķēns sāk dot tvaiku'],
+    Tvid:['Tvid','piecu temperatūru vidējais pēc siltuma maiņas, °C'],
+    B:['B','cik minūtes cep pavisam'],
+    Q:['Q','izcepšanas rādītājs. Tam jābūt 390–410']
+  };
+  const legend=(keys,extra={})=>'<div class="bp-terms"><b>Ko nozīmē burti?</b><dl>'+keys.map(k=>{
+    const [name,text]=extra[k]??terms[k];
+    return '<div><dt>'+name+'</dt><dd>'+text+'</dd></div>';
+  }).join('')+'</dl></div>';
+  // Keep the five dots on one fixed axis throughout a drag. A second row
+  // separates close readings without changing their horizontal positions.
+  function scale(from,to,gap,names){
+    const margin=gap?1:4.5;
+    const lo=Math.min(...from,218)-margin,hi=Math.max(...from,222)+margin;
+    const x=t=>14+(t-lo)*292/(hi-lo);
+    const rows=[];
+    const dots=to.map((t,i)=>{
+      let row=0;
+      while(rows[row]?.some(a=>Math.abs(a-x(t))<13))row++;
+      (rows[row]??=[]).push(x(t));
+      return '<circle cx="'+x(t)+'" cy="'+(59-row*12)+'" r="5"><title>'+names[i]+'</title></circle>';
+    }).join('');
+    const a=x(Math.min(...to)),b=x(Math.max(...to));
+    return '<svg class="bp-pic" viewBox="0 0 320 88" role="img" aria-label="Pieci rausīši. Pārtrauktā līnija rāda sākumu. Mērķis ir 218–222 °C.">'+
+      '<rect class="bp-band" x="'+x(218)+'" y="23" width="'+(x(222)-x(218))+'" height="44" rx="4"/>'+
+      '<path class="bp-axis" d="M8 67H312"/><text x="'+x(218)+'" y="83">218°</text><text x="'+x(222)+'" y="83">222°</text>'+
+      '<g class="bp-was">'+from.map(t=>'<circle cx="'+x(t)+'" cy="59" r="7"/>').join('')+'</g><g class="bp-now">'+dots+'</g>'+
+      (gap?'<path class="bp-mark" d="M'+a+' 21V15H'+b+'V21"/><text x="'+(a+b)/2+'" y="11">ΔT</text>':
+        '<text x="160" y="13">visi pieci kustas kopā</text>')+'</svg>';
+  }
+  // The timeline uses the same inner width as the travel of the slider thumb.
+  // L can start at minute 4. The first four minutes still belong on the axis.
+  function timeline(P,L,B,steam){
+    const pos=m=>100*m/B+'%';
+    const mark=(m,label)=>'<b style="left:'+pos(m)+'">'+label+'</b>';
+    const segment=(a,b,cls,label)=>'<span class="'+cls+'" style="left:'+pos(a)+';width:'+pos(b-a)+'">'+
+      (b-a>=B/3?label:'')+'</span>';
+    return '<div class="bp-time" role="img" aria-label="Cepiens '+B+' min. Lūka atveras '+L+'. minūtē.">'+
+      segment(P,L,'bp-wet',steam?'tvaiks · M':'tvaiks')+segment(L,B,'bp-dry',steam?'lūka vaļā':B+' − L')+
+      (steam?mark(P,'P'):'')+mark(L,'L')+
+      [0,5,10,15,B].filter(m=>m===B||B-m>=3).map(m=>'<small style="left:'+pos(m)+'">'+m+'</small>').join('')+'</div>';
+  }
+  const limits={speed:[0,3,'Vējš v'],shift:[-4,4,'Siltums s'],vent:[4,20,'Lūka L'],steam:[0,2,'Tvaika sākums P']};
+  function reading(key,n){
+    if(key==='speed')return n*25+' % · v = '+fmt(n/4);
+    if(key==='shift')return sign(n)+' °C';
+    return n+'. minūte';
+  }
+  function picture(key,order,names,p){
+    if(key==='vent'||key==='steam')return timeline(key==='steam'?p.steam:0,p.vent,p.B??20,key==='steam');
+    const avg=average(order.temps),mid=order.temps.map(t=>avg+(t-avg)*(1-p.speed/4));
+    return key==='speed'?scale(order.temps,mid,true,names):scale(mid,mid.map(t=>t+p.shift),false,names);
+  }
+  function control(key,order,names,p,number){
+    const [min,limit,label]=limits[key],hatch=key==='vent',max=hatch?p.B??20:limit;
+    // A partially typed number may be outside the range. Clamp only the drawing.
+    const value=Math.round(Math.max(min,Math.min(max,p[key])));
+    const shown=reading(key,value);
+    const nudge=(n,title)=>'<button type="button" data-nudge="'+n+'" aria-label="'+label+' '+title+'">'+(n<0?'−':'+')+'</button>';
+    const range='<input type="range" data-slide="'+key+'"'+(number?' data-number="'+number+'"':'')+
+      ' min="'+min+'" max="'+max+'" step="1" value="'+value+'" aria-label="'+label+'" aria-valuetext="'+shown+'">';
+    const readout='<div class="bp-read"><b>'+label+'</b><output>'+shown+'</output></div>';
+    return '<div class="bp-slide">'+(hatch?'':readout)+
+      '<div class="bw-slide">'+nudge(-1,'mazāk')+(hatch?readout:range)+nudge(1,'vairāk')+'</div>'+
+      (hatch?'<div class="bp-track" style="--start:'+100*min/max+'%">'+range+'</div>':'')+
+      '<div class="bp-picture">'+picture(key,order,names,{...p,[key]:value})+'</div></div>';
+  }
+  function refreshSlider(host,order,names,p){
+    const slider=host.querySelector('[data-slide]'),key=slider.dataset.slide;
+    slider.value=p[key];
+    const label=reading(key,slider.valueAsNumber);
+    slider.setAttribute('aria-valuetext',label);
+    host.querySelector('.bp-read output').textContent=label;
+    host.querySelector('.bp-picture').innerHTML=picture(key,order,names,{...p,[key]:slider.valueAsNumber});
+  }
+  function nudge(host,direction){
+    const slider=host.querySelector('[data-slide]'),before=slider.value;
+    if(direction>0)slider.stepUp();else slider.stepDown();
+    if(slider.value!==before)slider.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  function example(order,names,speed){
+    const avg=average(order.temps),high=Math.max(...order.temps),factor=1-speed/4;
+    return names[order.temps.indexOf(high)]+': '+avg+' + ('+high+' − '+avg+') × '+fmt(factor)+' + s = '+fmt(avg+(high-avg)*factor)+' + s';
+  }
+  function create(host,{order,badge,names,pic,number,back,graph,apply,exit,draft=newDraft(),practice='',leave='Atgriezties pie krāsns',guide}){
+    if(order.timed)return timed(host,{order,badge,names,pic,number,back,graph,apply,exit,draft,practice,leave,guide});
     const {plan,values}=draft;
     let step=draft.step,change=null;
     const keys=['speed','shift','vent','steam'];
     const low=Math.min(...order.temps),high=Math.max(...order.temps),avg=average(order.temps);
     const one=q=>host.querySelector(q);
     const line=(name,value)=>'<div class="bp-line"><span>'+name+'</span><b>'+value+'</b></div>';
-    const option=(value,label)=>'<button type="button" data-setting="'+value+'" aria-pressed="'+(value===plan[keys[step]])+'">'+label+'</button>';
-    const choices=(label,items)=>'<div class="bp-options" role="group" aria-label="'+label+'">'+items.join('')+'</div>';
+    const slider=()=>control(keys[step],order,names,{...plan,vent:read(values[2])??16});
     const field=(title,unit)=>'<label class="bp-field"><span>'+title+'</span><input id="bp-number" type="text" inputmode="'+(step===0?'decimal':'numeric')+'" autocomplete="off" maxlength="8" aria-describedby="bp-message"><b>'+unit+'</b></label>';
     function rail(){
       const settingsText=[plan.speed*25+' %',sign(plan.shift)+' °C',plan.vent+' min',plan.steam+' min'];
@@ -107,6 +202,8 @@ const breadFormulas=(()=>{
       return '<div class="bp-tray"><div class="bp-receipt"><strong>'+desc+'</strong><span>Visiem 218–222 °C</span></div>'+
         '<div class="bp-buns">'+temps.map((t,i)=>'<div><span>'+pic(t)+'</span><b>'+names[i]+'</b><strong>'+fmt(t)+'°</strong></div>').join('')+'</div></div>';
     }
+    const calculation=()=>step===0?(high-low)+' × (1 − '+fmt(plan.speed/4)+') = ?':
+      plan.vent+' − '+plan.steam+' = ?';
     function question(){
       const v=plan.speed/4,c=1-v;
       if(step===0)return {
@@ -114,8 +211,9 @@ const breadFormulas=(()=>{
         task:'Izvēlies ventilatora stiprumu v un aprēķini jauno starpību ΔT. Tai jābūt ne lielākai par 4 °C, jo 222 − 218 = 4.',
         rule:'ΔT = (karstākā − vēsākā) × (1 − v)',
         work:line('Sākumā',high+' − '+low+' = '+(high-low)+' °C')+
-          line('Jaunā starpība',(high-low)+' × (1 − '+(plan.speed===null?'v':fmt(v))+') = ?'),
-        answer:choices('Ventilatora stiprums',[0,1,2,3].map(n=>option(n,n*25+' %')))+field('Starpība ΔT','°C'),
+          line('Jaunā starpība',calculation()),
+        terms:legend(['dT','v']),
+        answer:slider()+field('Starpība ΔT','°C'),
         help:'v ir ventilatora stiprums, kas izteikts kā daļa no 1. Piemēram, 25 % = 0,25. Atņem šo daļu no 1, tad reizini ar sākuma starpību. Siltuma regulators viens pats starpību nemaina.'
       };
       if(step===1){
@@ -124,8 +222,11 @@ const breadFormulas=(()=>{
           title:'Par cik grādiem mainīsi siltumu?',
           task:'Augšā redzi temperatūras pēc ventilatora iestatīšanas. Maini siltumu s visiem vienādi, lai temperatūra katrā vietā būtu 218–222 °C.',
           rule:breadBatches.temperatureRule,
-          work:line('Vēsākā vieta',fmt(a)+' + s ≥ 218')+line('Karstākā vieta',fmt(b)+' + s ≤ 222'),
-          answer:choices('Siltuma maiņa s grādos',Array.from({length:9},(_,j)=>option(j-4,sign(j-4)+'°'))),
+          work:line('Piemērs',example(order,names,plan.speed))+
+            line('Vēsākā vieta',fmt(a)+' + s ≥ 218')+line('Karstākā vieta',fmt(b)+' + s ≤ 222'),
+          terms:legend(['T','avg','T0','v','s'],{avg:['vidējā','piecu sākuma temperatūru vidējais, šeit '+avg+' °C'],v:['v','<b>v</b>ējš, tavā plānā '+fmt(v)]})+
+            '<p class="bp-say">Vējš saīsina attālumu līdz vidējai. Siltums pārbīda visus kopā.</p>',
+          answer:slider(),
           help:'T₀ ir vietas sākuma temperatūra. Saskaiti visu piecu vietu sākuma temperatūras un dali summu ar 5. ('+order.temps.join(' + ')+') ÷ 5 = '+avg+' °C. Pēc ventilatora ieslēgšanas, pirms maini siltumu, robežas ir '+
             avg+' + ('+low+' − '+avg+') × '+fmt(c)+' = '+fmt(a)+' °C un '+avg+' + ('+high+' − '+avg+') × '+fmt(c)+' = '+fmt(b)+' °C. Abiem pieskaiti vienu un to pašu s.'
         };
@@ -135,15 +236,17 @@ const breadFormulas=(()=>{
         task:'Atrodi veselu minūti L, lai apžūšanas rādītājs D būtu '+band(order.dry)+'. Atstāj arī '+band(order.wet)+' minūtes tvaikam.',
         rule:'D = (20 − L) × (1 + v)',
         work:line('Vēja ietekme','1 + '+fmt(v)+' = '+fmt(1+v))+line('Mērķis',(order.dry-1)+' ≤ (20 − L) × '+fmt(1+v)+' ≤ '+(order.dry+1)),
-        answer:field('Lūkas atvēršana L','min'),
+        terms:legend(['D','L','open','v','air'],{v:['v','<b>v</b>ējš, tavā plānā '+fmt(v)]}),
+        answer:slider()+field('Lūkas atvēršana L','min'),
         help:'Izsaki L = 20 − D ÷ '+fmt(1+v)+'. D vietā izmēģini mērķa vidu '+order.dry+'. Ja rodas daļskaitlis, pārbaudi tuvākās veselās minūtes. Tvaiku varēs sākt 0., 1. vai 2. minūtē.'
       };
       return {
         title:'Kad ieslēgsi tvaiku?',
         task:'Tvaikā jāpavada '+band(order.wet)+' minūtes. Izvēlies sākumu P un aprēķini ilgumu M.',
         rule:'M = L − P',
-        work:line('Lūka atveras',plan.vent+'. minūtē')+line('Tvaikā',plan.vent+' − '+(plan.steam===null?'P':plan.steam)+' = ?'),
-        answer:choices('Tvaika sākums',[0,1,2].map(n=>option(n,n+' min')))+field('Ilgums M','min'),
+        work:line('Lūka atveras',plan.vent+'. minūtē')+line('Tvaikā',calculation()),
+        terms:legend(['M','L','P'],{L:['L','minūte, kurā atver <b>l</b>ūku, tavā plānā '+plan.vent]}),
+        answer:slider()+field('Ilgums M','min'),
         help:'0 nozīmē uzreiz. Lūkas atvēršanas brīdī tvaiks beidzas. Jo vēlāk pūķēns sāk dot tvaiku, jo īsāks ir tvaika posms.'
       };
     }
@@ -155,18 +258,28 @@ const breadFormulas=(()=>{
         line('Temperatūra',fmt(Math.min(...r.temps))+'–'+fmt(Math.max(...r.temps))+' °C · visi pieci')+
         line('Apžūšana D','(20 − '+plan.vent+') × '+fmt(1+plan.speed/4)+' = '+fmt(r.dry))+
         line('Tvaikā M',plan.vent+' − '+plan.steam+' = '+r.wet+' min')+
-        '<div class="bp-end">'+action('plot','Apskatīt grafikos')+(practice?action('exit','Atgriezties pie krāsns →',true):action('use','Pārnest uz krāsni →',true))+'</div></div>';
+        legend(['D','M','L','P','v'])+
+        '<div class="bp-end">'+action('plot','Apskatīt grafikos')+(practice?action('exit',leave+' →',true):action('use','Pārnest uz krāsni →',true))+'</div></div>';
+    }
+    // The row above the game names the same button that the pupil sees here.
+    function tell(){
+      const tasks=['Aprēķini starpību ΔT','Izvēlies siltumu s','Aprēķini lūkas minūti L','Aprēķini ilgumu M'];
+      const button=one('.bp-end .bf-primary');
+      guide?.({what:tasks[step],press:button.textContent.replace(/ →$/,''),done:draft.passed||step===4});
     }
     function render(focus=false){
+      if(step===2&&values[2]==='')values[2]='16';
+      if([0,1,3].includes(step))plan[keys[step]]??=0;
       const q=step<4?question():null;
       host.innerHTML='<div class="bp-head"><div><small>'+order.name+' · '+(practice?'Treniņš · '+practice:number+'. cepiens')+'</small><h3 tabindex="-1">Risini ar formulām</h3></div>'+
         action('back','← Atpakaļ')+'</div>'+rail()+shelf()+
         (q?'<div class="bp-paper"><h4>'+q.title+'</h4><p>'+q.task+'</p><div class="bp-grid">'+
-          '<div class="bp-math"><strong>'+q.rule+'</strong>'+q.work+'</div><div class="bp-solve">'+q.answer+'</div></div>'+
+          '<div><div class="bp-math"><strong>'+q.rule+'</strong>'+q.work+'</div>'+q.terms+'</div><div class="bp-solve">'+q.answer+'</div></div>'+
           '<div class="bp-end"><div id="bp-message" role="status" aria-atomic="true"></div>'+action('check','Pārbaudīt',true)+'</div></div>'+
           '<details class="bp-hint"><summary>Špikeris · kā rēķināt?</summary><p>'+q.help+'</p></details>':summary())+
         '<div class="bp-foot">'+(practice?'Treniņš nemaina cepienus un punktus. ':'Plāns krāsnī mainās tikai pēc pārnešanas. ')+(step>0?'Izvēlies pabeigtu soli, lai to mainītu.':'')+'</div>';
-      if(one('input'))one('input').value=values[step];
+      if(one('#bp-number'))one('#bp-number').value=values[step];
+      if(!draft.passed)tell();
       if(focus){
         one('h3').focus({preventScroll:true});
         one('.bp-head').scrollIntoView({block:'start'});
@@ -175,7 +288,7 @@ const breadFormulas=(()=>{
     function verify(focus=true){
       const raw=step===0?String(values[step]??'').replace(/\s*°\s*C?\s*$/i,''):values[step];
       const result=step===0&&plan.speed==null?{correct:false,text:'Vispirms izvēlies vēju.'}:
-        one('input')&&read(raw)===null?{correct:false,text:'Vispirms ieraksti skaitli.'}:check(order,plan,step,raw);
+        one('#bp-number')&&read(raw)===null?{correct:false,text:'Vispirms ieraksti skaitli.'}:check(order,plan,step,raw);
       const msg=one('#bp-message');
       msg.dataset.correct=String(result.correct);
       msg.textContent=(result.correct?'✓ ':'')+result.text;
@@ -193,12 +306,12 @@ const breadFormulas=(()=>{
       }
       draft.passed=true;
       one('.bp-rail').outerHTML=rail();
-      // A different choice is still possible while the original calculation is visible.
-      for(const el of host.querySelectorAll('.bp-solve input, .bp-solve button'))el.disabled=!change||el.tagName==='INPUT';
+      // Keep the slider live. Moving it invalidates only this draft answer.
       const button=one('[data-bp=check]');
       button.dataset.bp='next';
       button.textContent=change?.label??(step===3?'Pārskatīt plānu →':'Tālāk →');
       button.setAttribute('aria-describedby','bp-message');
+      tell();
       if(focus){
         button.focus({preventScroll:true});
         one('.bp-end').scrollIntoView({block:'nearest'});
@@ -219,10 +332,28 @@ const breadFormulas=(()=>{
       change=null;
       render(true);
     }
-    host.oninput=e=>{
-      if(e.target.id!=='bp-number')return;
-      values[step]=e.target.value;
+    function revise(){
+      // Do not replace the input during a drag or a keyboard adjustment.
+      if(draft.passed){
+        draft.passed=false;change=null;
+        one('.bp-rail').outerHTML=rail();
+        one('[data-bp=next]').outerHTML=action('check','Pārbaudīt',true);
+        tell();
+      }
+      if(step===0||step===3)one('.bp-math .bp-line:last-child b').textContent=calculation();
       one('#bp-message').textContent='';
+      delete one('#bp-message').dataset.correct;
+    }
+    host.oninput=e=>{
+      if(e.target.dataset.slide){
+        const n=e.target.valueAsNumber;
+        if(step!==2)plan[keys[step]]=n;
+        values[step]=step===2?String(n):'';
+        if(one('#bp-number'))one('#bp-number').value=values[step];
+      }else if(e.target.id==='bp-number')values[step]=e.target.value;
+      else return;
+      if(step===2||e.target.dataset.slide)refreshSlider(host,order,names,{...plan,vent:read(values[2])??16});
+      revise();
     };
     host.onkeydown=e=>{
       if(e.target.id==='bp-number'&&e.key==='Enter'&&!e.repeat){
@@ -238,12 +369,8 @@ const breadFormulas=(()=>{
         const index=Number(d.edit);
         for(let j=index+1;j<4;j++){plan[keys[j]]=null;values[j]='';}
         showStep(index);
-      }else if(d.setting!=null){
-        const n=Number(d.setting);
-        if(n===plan[keys[step]])return;
-        plan[keys[step]]=n;values[step]='';draft.passed=false;change=null;
-        render();
-        one('[data-setting="'+n+'"]').focus({preventScroll:true});
+      }else if(d.nudge){
+        nudge(host,+d.nudge);
       }else if(d.bp==='check')verify();
       else if(d.bp==='next'||d.forward!=null)advance();
       else if(step===4&&valid(plan)&&evaluate(order,plan).total===100){
@@ -256,13 +383,18 @@ const breadFormulas=(()=>{
     return ()=>{render(true);if(draft.passed)verify(false);};
   }
   // Keep the original four-step solver intact. Each of the two new paths has its own draft.
-  function timed(host,{order,badge,names,pic,number,back,graph,apply,exit,draft=newDraft(),practice=''}){
+  function timed(host,{order,badge,names,pic,number,back,graph,apply,exit,draft=newDraft(),practice='',leave='Atpakaļ pie cepiena',guide}){
     const one=q=>host.querySelector(q),avg=average(order.temps);
     const cards=['400','÷ (Tvid − 200)','−','D','÷ (1 + v)'];
     const paths=[['Starpība','Siltums','Laiks','Lūka','Tvaiks'],['Saliec','Ievieto','Pārbaudi']];
     const book=draft.clock??={mode:0,plans:paths.map(()=>({step:0,entries:{},parts:[],help:false,ok:false}))};
     let d;
-    const value=k=>read(['T','span'].includes(k)?String(d.entries[k]).replace(/\s*°\s*C?\s*$/i,''):d.entries[k]);
+    // The heat slider alone accepts a signed value. Answer boxes use the original parser.
+    const value=k=>{
+      const raw=d.entries[k];
+      if(k==='s')return Number(raw);
+      return read(['T','span'].includes(k)?String(raw).replace(/\s*°\s*C?\s*$/i,''):raw);
+    };
     const pick=(key,label,list)=>'<label>'+label+'<select data-number="'+key+'">'+list.map(([n,s])=>
       '<option value="'+n+'"'+(String(n)===d.entries[key]?' selected':'')+'>'+s+'</option>').join('')+'</select></label>';
     const wind=()=>pick('speed','Vējš',[['','Izvēlies'],[0,'0 %'],[1,'25 %'],[2,'50 %'],[3,'75 %']]);
@@ -274,9 +406,18 @@ const breadFormulas=(()=>{
     const rule='L = 400 ÷ (Tvid − 200) − D ÷ (1 + v)';
     const target='M = '+band(order.wet)+' min · D = '+band(order.dry)+' · Q = 390–410';
     const checkFields=()=>field('Q','Izcepšana Q')+field('dry','Apžūšana D')+field('wet','Tvaikā M (min)');
+    // The total bake time B and dose Q remain a calculation, not a setting.
+    const controls=[
+      {key:'speed',entry:'speed',answer:'span'},
+      {key:'shift',entry:'s',answer:'T'},
+      null,
+      {key:'vent',entry:'L',answer:'dry'},
+      {key:'steam',entry:'P',answer:'wet'}
+    ];
     function content(){
       const p=plan(),r=tray(p),v=p.speed/4;
-      const eq=t=>'<div class="bh-rule">'+t+'</div>';
+      const eq=t=>'<div class="bh-rule">'+t+'</div>'+meaning();
+      const slider=()=>control(controls[d.step].key,order,names,p,controls[d.step].entry);
       if(book.mode===1){
         if(!d.step)return ['Saliec lūkas formulu','Pieskaries kartītēm pēc kārtas. No visa cepšanas laika atņem apžūšanai vajadzīgās minūtes.',
           eq('L = '+cards.map((_,j)=>cards[d.parts[j]]??'▢').join(' '))+
@@ -293,16 +434,24 @@ const breadFormulas=(()=>{
       switch(d.step){
         case 0:return ['1. Cik tuvu būs temperatūras?','Izvēlies vēju, lai starpība nepārsniegtu 4 °C. Aprēķini to.',
           eq('ΔT = ('+Math.max(...order.temps)+' − '+Math.min(...order.temps)+') × (1 − v)')+
-          '<div class="bh-fields">'+wind()+field('span','Starpība ΔT (°C)')+'</div>','Dalot procentus ar 100, iegūsti v. Piemēram, 50 % ir 0,5.'];
+          slider()+'<div class="bh-fields">'+field('span','Starpība ΔT (°C)')+'</div>','Dalot procentus ar 100, iegūsti v. Piemēram, 50 % ir 0,5.'];
         case 1:return ['2. Atrodi siltumu','Vējš saglabā vidējo. Saskaiti piecas sākuma temperatūras, dali summu ar 5 un pieskaiti siltuma izmaiņu s.',
-          eq('Tvid = '+avg+' + s')+'<div class="bh-fields">'+shift()+field('T','Tvid (°C)')+'</div>','Pieskaiti s gan vēsākajam, gan karstākajam. Abiem jābūt joslā.'];
+          eq('Tvid = '+avg+' + s')+'<p class="bp-example">'+example(order,names,p.speed)+'</p>'+slider()+'<div class="bh-fields">'+field('T','Tvid (°C)')+'</div>','Pieskaiti s gan vēsākajam, gan karstākajam. Abiem jābūt joslā.'];
         case 2:return ['3. Cik minūtes cept?','Aprēķini laiku B un noapaļo līdz veselai minūtei. Pārbaudi izcepšanu Q.',
           eq('B = 400 ÷ ('+r.mean+' − 200) · Q = ('+r.mean+' − 200) × B')+'<div class="bh-fields">'+field('B','Laiks B (16–24 min)')+field('Q','Izcepšana Q')+'</div>','Vispirms aprēķini iekavas. Karstākā krāsnī cep īsāk. Q jāiekļaujas 390–410.'];
         case 3:return ['4. Kad atvērt lūku?','Izvēlies veselu minūti L un aprēķini D. Atstāj vietu arī tvaikam.',
-          eq('D = ('+p.B+' − L) × '+fmt(1+v))+'<div class="bh-fields">'+field('L','Lūka L (min)')+field('dry','Apžūšana D')+'</div>','Izmēģini L = '+p.B+' − 12 ÷ '+fmt(1+v)+'. Pārbaudi tuvāko veselo minūti.'];
+          eq('D = ('+p.B+' − L) × '+fmt(1+v))+slider()+'<div class="bh-fields">'+field('L','Lūka L (min)')+field('dry','Apžūšana D')+'</div>','Izmēģini L = '+p.B+' − 12 ÷ '+fmt(1+v)+'. Pārbaudi tuvāko veselo minūti.'];
         case 4:return ['5. Kad pūķim sākt pūst?','Izvēlies sākumu P no 0 līdz 2 un aprēķini ilgumu M.',
-          eq('M = '+p.vent+' − P')+'<div class="bh-fields">'+field('P','Sākums P (min)')+field('wet','Tvaikā M (min)')+'</div>','No lūkas minūtes atņem vajadzīgo tvaika ilgumu. Nulle nozīmē uzreiz.'];
+          eq('M = '+p.vent+' − P')+slider()+'<div class="bh-fields">'+field('P','Sākums P (min)')+field('wet','Tvaikā M (min)')+'</div>','No lūkas minūtes atņem vajadzīgo tvaika ilgumu. Nulle nozīmē uzreiz.'];
       }
+    }
+    // Naming the letters is part of the task, so it never counts as help.
+    function meaning(summary=false){
+      const more={open:['B − L','cik minūtes lūka ir vaļā']};
+      if(summary||book.mode===1&&d.step===2)return legend(['Q','D','M','B','L','P','Tvid','v']);
+      if(book.mode===1)return legend(d.step?['L','Tvid','D','v','B','s','P']:['L','Tvid','D','v']);
+      const steps=[['dT','v'],['Tvid','s','v'],['B','Q','Tvid'],['D','B','L','open','v','air'],['M','P','L']];
+      return legend(steps[d.step],more);
     }
     function check(){
       const p=plan(),r=tray(p),v=p.speed/4,raw=400/(r.mean-200),combined=book.mode===1;
@@ -342,6 +491,8 @@ const breadFormulas=(()=>{
     function render(focus){
       const combined=book.mode===1,steps=paths[book.mode];
       d=book.plans[book.mode];
+      const key=controls[d.step]?.entry;
+      if(!combined&&key&&d.entries[key]==null)d.entries[key]=key==='L'?'16':'0';
       const p=plan(),done=d.step===steps.length;
       const preview=d.step>0;
       const temps=preview?tray({...p,shift:!combined&&d.step===1?0:p.shift}).temps:order.temps;
@@ -350,8 +501,8 @@ const breadFormulas=(()=>{
         return '<div class="bp-paper">'+(combined&&d.earned?'<div class="bh-gold">★ Meistara formula</div>':'')+
           '<h4>Plāns gatavs · '+r.total+' / 100</h4><p>Vējš '+p.speed*25+' % · siltums '+sign(p.shift)+' °C · vidēji '+r.mean+' °C</p>'+
           '<div class="bh-rule">B = '+p.B+' min · L = '+p.vent+' min · P = '+p.steam+' min</div>'+
-          '<p>Q = '+r.Q+' · D = '+fmt(r.dry)+' · M = '+r.wet+' min</p>'+
-          '<div class="bp-end">'+action('plot','Pētīt grafikus')+(practice?action('exit','Atpakaļ pie cepiena',true):action('use','Pārnest uz krāsni →',true))+'</div></div>';
+          '<p>Q = '+r.Q+' · D = '+fmt(r.dry)+' · M = '+r.wet+' min</p>'+meaning(true)+
+          '<div class="bp-end">'+action('plot','Pētīt grafikus')+(practice?action('exit',leave+' →',true):action('use','Pārnest uz krāsni →',true))+'</div></div>';
       };
       const paper=()=>{
         const [title,how,work,hint]=content();
@@ -367,13 +518,13 @@ const breadFormulas=(()=>{
         (done?summary():paper())+'<div class="bp-foot">'+(combined?(d.help?'Šajā plānā izmantots špikeris. ':'Saliec un aprēķini bez špikera, lai iegūtu «Meistara formulu». '):'')+
         'Tas ir spēles likums, nevis maizes recepte. '+(practice?'Treniņš nemaina cepienus.':'Plāns mainās tikai pēc pārnešanas.')+'</div>';
       if(!done){
-        for(const el of host.querySelectorAll('input'))el.value=d.entries[el.dataset.number]??'';
+        for(const el of host.querySelectorAll('input:not([type=range])'))el.value=d.entries[el.dataset.number]??'';
         one('details summary').onclick=()=>{
           if(!one('details').open){d.help=true;badge('miss');}
         };
         buttons();
         if(d.ok)one('#bp-message').textContent='✓ Pareizi! Vari turpināt.';
-      }
+      }else guide?.({what:'',press:practice?leave:'Pārnest uz krāsni',done:true});
       if(focus){
         const el=one(focus===true?'h3':focus)||one('h3');
         el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});
@@ -383,6 +534,9 @@ const breadFormulas=(()=>{
       one('[data-bp=next]').hidden=!d.ok;
       one('[data-bp=check]').hidden=d.ok;
       one('#bp-message').dataset.correct=d.ok;
+      const what=book.mode===1?['Saliec formulu no kartītēm','Ievieto skaitļus formulā','Aprēķini Q, D un M']:
+        ['Aprēķini starpību ΔT','Izvēlies siltumu s un aprēķini Tvid','Aprēķini laiku B un izcepšanu Q','Izvēlies lūkas minūti L un aprēķini D','Aprēķini ilgumu M'];
+      guide?.({what:what[d.step],press:d.ok?'Tālāk':'Pārbaudīt',done:d.ok});
     }
     function verify(){
       // Incomplete work is not a submitted answer and cannot cost mastery.
@@ -402,7 +556,17 @@ const breadFormulas=(()=>{
     host.oninput=e=>{
       const el=e.target,k=el.dataset.number;
       if(!k)return;
-      d.entries[k]=el.value;d.ok=false;buttons();one('#bp-message').textContent='';
+      d.entries[k]=el.value;
+      if(!book.mode&&k===controls[d.step]?.entry){
+        // A changed setting makes the previous calculated number stale.
+        const {answer}=controls[d.step];
+        d.entries[answer]='';
+        one('[data-number="'+answer+'"]').value='';
+        const twin=one('input:not([type=range])[data-number="'+k+'"]');
+        if(twin&&el.dataset.slide)twin.value=el.value;
+        refreshSlider(host,order,names,plan());
+      }
+      d.ok=false;buttons();one('#bp-message').textContent='';
       if(el.tagName==='SELECT')render('[data-number="'+k+'"]');
     };
     host.onkeydown=e=>{
@@ -411,6 +575,7 @@ const breadFormulas=(()=>{
     host.onclick=e=>{
       const b=e.target.closest('button');
       if(!b||b.disabled)return;
+      if(b.dataset.nudge)return nudge(host,+b.dataset.nudge);
       const {bp,method,part,bh}=b.dataset;
       if(bp==='back')return back();
       if(method!=null){book.mode=+method;return render('[data-method="'+method+'"]');}
@@ -438,6 +603,7 @@ const breadFormulas=(()=>{
   function secret(host){
     const solved=new Set();
     host.innerHTML='<p>Ja temperatūra pieaug par vienu grādu, cepienu saīsina par minūti. Aprēķini Q = (Tvid − 200) × B un atliec punktus.</p>'+
+      legend(['Q','Tvid','B'])+
       '<div class="bh-plot"><div>'+Array.from({length:5},(_,i)=>
         '<label>'+ (218+i)+'° · '+(22-i)+' min<input inputmode="numeric" maxlength="3" aria-label="Q, ja '+(218+i)+' °C un '+(22-i)+' minūtes">'+
         '<button type="button" data-qpoint="'+i+'">Atlikt</button></label>').join('')+'</div><div class="bh-chart"></div></div><div role="status"></div>';
@@ -465,5 +631,5 @@ const breadFormulas=(()=>{
     });
     draw();
   }
-  return {create,check,read,newDraft,secret};
+  return {create,check,read,newDraft,secret,legend};
 })();

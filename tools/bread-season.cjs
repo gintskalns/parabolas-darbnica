@@ -111,7 +111,7 @@ async function run(browser,w,theme,mode,retryCase=false){
   if(second!==null){
     await adjust('#mk-basket',y);await hit('basket',1);await adjust('#mk-basket',x);
     // Swapping the answers preserves their sum but reverses the required gap.
-    assert.ok(await c('check').isDisabled());
+    assert.ok(await c('check').isEnabled());
     assert.ok(await c('tie').isDisabled());
     await adjust('#mk-basket',y);await hit('basket',0);
   }

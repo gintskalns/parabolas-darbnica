@@ -80,14 +80,14 @@ const breadSeason=(()=>{
   const candidates=t=>Array.from({length:9},(_,i)=>216+i).filter(n=>voice(n,0)===voice(t,0));
   const possible=(t,d)=>candidates(t).filter(n=>voice(n,d)===voice(t,d));
   const matches=(task,x,y)=>task.second===null?x===task.sum:x+y===task.sum&&x-y===task.gap;
+  const basketNames=['Piparu','Pogu','Magoni','Ūsu','Rūdi'];
   // The progress banner and the board must give the same next action, including in the archive.
   function pairStep(s,task,names){
     const gap=s.basket-s.second,first=names[task.first],second=names[task.second];
-    const object=['Piparu','Pogu','Magoni','Ūsu','Rūdi'];
     if(gap===task.gap)return s.tied?'Kustini abus grozus kopā un spied «Atlaid dēli!».':
       'Starpība der! Spied «Sasiet ar '+task.gap+'\u00a0°C virvi».';
-    if(gap<task.gap&&s.basket===224)return first+' ir malā. Tagad velc '+object[task.second]+' pa kreisi.';
-    if(gap<task.gap&&s.second===216)return second+' ir malā. Tagad velc '+object[task.first]+' pa labi.';
+    if(gap<task.gap&&s.basket===224)return first+' ir malā. Tagad velc '+basketNames[task.second]+' pa kreisi.';
+    if(gap<task.gap&&s.second===216)return second+' ir malā. Tagad velc '+basketNames[task.first]+' pa labi.';
     return 'Velc abus grozus, līdz '+first+' ir par '+task.gap+'\u00a0°C siltāks nekā '+second+'.';
   }
   function startBaskets(task,n){
@@ -615,10 +615,11 @@ const breadSeason=(()=>{
     const label=q('.gap-goal'),balance=q('.sum-goal'),tie=q('[data-case=tie]');
     label.textContent=(ok?'✓ ':'')+names[missing]+' par '+task.gap+'\u00a0°C siltāks · tagad '+(gap?'par '+Math.abs(gap)+'\u00a0°C '+(gap>0?'siltāks':'vēsāks'):'vienādi');
     label.dataset.met=ok;
-    balance.textContent='Dēlis līdzsvarā · '+(locked?'jāpārbauda':delta?'vēl nav':'✓ jā');
+    balance.textContent=locked?'Līdzsvars vēl nav pārbaudīts':delta?'Dēlis vēl nav līdzsvarā':'✓ Dēlis ir līdzsvarā';
     balance.dataset.met=!locked&&!delta;
     const check=q('[data-case=check]');
-    check.disabled=!ok;check.classList.toggle('main',ok&&s.tied);
+    // Only the rope requires the right gap. Releasing tests both conditions.
+    check.classList.toggle('main',ok&&s.tied);
     tie.disabled=!ok;tie.classList.toggle('main',ok&&!s.tied);
     tie.textContent=s.tied?'Atsiet virvi':'Sasiet ar '+task.gap+'\u00a0°C virvi';
     const rope=q('.twine');
@@ -743,15 +744,53 @@ const breadSeason=(()=>{
   function baskets(){
     return double?'<div class="mc-answers b-switch">'+[missing,task.second].map((i,j)=>btn('basket',names[i]+' · '+(j?s.second:s.basket)+'°','',j,pressed(s.active===j))).join('')+'</div>':'';
   }
+  // Explain the sum using only known readings. Positions on the board are guesses.
+  function pairEquation(){
+    const cold=names[task.second],hot=names[missing],gap=task.gap;
+    const owner=['Pipara','Pogas','Magones','Ūsas','Rūda'][task.second];
+    const warmer=['Piparam','Pogai','Magonei','Ūsai','Rūdim'][missing];
+    const readings=visible.map(i=>temp[i]),known=readings.reduce((a,b)=>a+b,0);
+    const total=temp.length*220;
+    const carry=k=>'<b data-from="'+k+'">'+(s[k]<0?'?':s[k])+'</b>';
+    const row=(n,k,title,operation)=>'<li><label><span><b>'+n+'</b>'+title+'</span>'+
+      '<span class="pair-op">'+operation+' = <input inputmode="numeric" maxlength="4" data-answer-key="'+k+'" value="'+
+      (s[k]<0?'':s[k])+'" aria-describedby="pair-'+k+'"> °C</span></label>'+
+      '<small id="pair-'+k+'" hidden></small></li>';
+    return '<div class="detect-eq pair-math" id="rd-ledger" '+(s.formula?'':'hidden')+'>'+
+      '<section class="pair-reason"><section><h4 tabindex="-1">Kāda ir abu temperatūru summa?</h4>'+
+      'Visu piecu vidējais ir 220 °C. Reizini to ar 5.<strong>'+temp.length+' × 220 = '+total+' °C</strong>'+
+      'Saskaiti trīs redzamo rausīšu sākuma temperatūras.<strong>'+readings.join(' + ')+' = '+known+' °C</strong>'+
+      'Atņem zināmo summu. Paliek '+cold+' un '+hot+'.<strong>'+total+' − '+known+' = '+task.sum+' °C</strong></section>'+
+      '<section><h4>Kāpēc jāatņem '+gap+' °C?</h4>'+
+      '<div class="pair-bars"><b>'+cold+'</b><span>Viena daļa</span><b>'+hot+'</b><span>Tikpat</span><em>+ '+gap+' °C</em></div>'+
+      'Tikai '+warmer+' ir papildu '+gap+' °C. No abu summas atņem '+gap+' °C. Paliek divas vienādas daļas. <b>Dali ar 2, lai atrastu '+owner+' temperatūru.</b></section></section>'+
+      '<h4>Aprēķini soli pa solim</h4>Skaitļi pie groziem ir minējumi. Ierakstītais skaitlis parādīsies nākamajā rindā.'+
+      '<ol>'+row(1,'sumField','Divas vienādas daļas kopā',task.sum+' − '+gap)+
+      row(2,'coldField',cold+' · viena daļa',carry('sumField')+' ÷ 2')+
+      row(3,'hotField',hot+' · par '+gap+' °C vairāk',carry('coldField')+' + '+gap)+'</ol>'+
+      btn('calculate','Pārbaudīt formulu','main')+'</div>';
+  }
   function equation(){
-    const known=visible.map(i=>temp[i]).join(' + '),cold=names[task.second];
-    const field=(k,label)=>'<label>'+label+' = <input inputmode="numeric" maxlength="4" data-answer-key="'+k+'" value="'+(s[k]<0?'':s[k])+'"></label>';
-    const guide=double?
-      'Saskaiti trīs redzamo rausīšu sākuma temperatūras. Atņem šo summu no 5 × 220 = 1100 °C. Iegūsi abu pazudušo temperatūru summu.':
-      'Saskaiti Pipara, Pogas, Magones un Ūsas sākuma temperatūras. Atņem šo summu no 5 × 220 = 1100 °C un ieraksti Rūda sākuma temperatūru.';
-    const pairSteps=double?'<p class="rd-guide">No abu summas atņem '+task.gap+' °C. Ieraksti rezultātu pirmajā laukā. Dali to ar 2, lai atrastu vēsākā rausīša temperatūru. Siltākajam pieskaiti '+task.gap+' °C.</p>':'';
-    return '<div class="detect-eq" id="rd-ledger" '+(s.formula?'':'hidden')+'><p class="rd-guide">'+guide+'</p><b>'+(double?cold+' + ('+cold+' + '+task.gap+')':names[missing])+' = 1100 − ('+known+')</b>'+pairSteps+'<div>'+
-      (double?field('sumField','2 × '+cold)+field('coldField',cold):'')+field('hotField',names[missing])+btn('calculate','Pārbaudīt formulu','main')+'</div></div>';
+    if(double)return pairEquation();
+    const known=visible.map(i=>temp[i]).join(' + ');
+    const guide='Saskaiti Pipara, Pogas, Magones un Ūsas sākuma temperatūras. Atņem šo summu no 5 × 220 = 1100 °C un ieraksti Rūda sākuma temperatūru.';
+    return '<div class="detect-eq" id="rd-ledger" '+(s.formula?'':'hidden')+'><p class="rd-guide">'+guide+'</p><b>'+names[missing]+' = 1100 − ('+known+')</b>'+
+      '<div><label>'+names[missing]+' = <input inputmode="numeric" maxlength="4" data-answer-key="hotField" value="'+(s.hotField<0?'':s.hotField)+'"></label>'+
+      btn('calculate','Pārbaudīt formulu','main')+'</div></div>';
+  }
+  function pairFeedback(key){
+    for(const input of all('.pair-math input')){
+      const k=input.dataset.answerKey,note=q('#pair-'+k);
+      input.removeAttribute('aria-invalid');
+      note.hidden=true;
+      if(k!==key)continue;
+      const text=k==='sumField'?'No '+task.sum+' atņem tikai papildu '+task.gap+' °C.':
+        k==='coldField'?'Dali pirmās rindas rezultātu ar 2, lai iegūtu vienu daļu.':
+        'Otrās rindas rezultātam pieskaiti '+task.gap+' °C.';
+      note.textContent=text;note.hidden=false;input.setAttribute('aria-invalid','true');
+      input.focus({preventScroll:true});input.closest('li').scrollIntoView({block:'nearest'});
+      say(text);
+    }
   }
   function balance(){
     const title=double?'Kur likt abus grozus?':names[missing]+' · cik grādu bija sākumā?';
@@ -793,12 +832,23 @@ const breadSeason=(()=>{
     };
   }
   function release(){
-    if(double&&s.basket-s.second!==task.gap)return;
     const delta=s.basket+(double?s.second:0)-task.sum;
     if(!s.confirmed||!matches(task,s.basket,s.second))s.tries++;
     s.confirmed=false;s.released=true;scaleState();
     if(matches(task,s.basket,s.second)){finish();return}
     mistake();
+    const gap=s.basket-s.second;
+    if(double&&gap!==task.gap){
+      const status=delta?q('.scale-label').textContent+'. ':'Dēlis ir līdzsvarā. ';
+      const reason=gap<0?'Grozi ir samainīti vietām. ':gap<task.gap?'Starpība ir par mazu. ':'Starpība ir par lielu. ';
+      const right=gap<task.gap?task.first:task.second;
+      const left=gap<task.gap?task.second:task.first;
+      // At an endpoint only the other basket can move in the required direction.
+      const tip=gap<task.gap&&(s.basket===224||s.second===216)?pairStep(s,task,names):
+        'Velc '+basketNames[right]+' pa labi vai '+basketNames[left]+' pa kreisi.';
+      info((s.tries>=3?'Florence · ':'')+status+reason+tip,true);
+      return;
+    }
     const direction=delta>0?'pa kreisi':'pa labi';
     const status=(double?'Starpība der. ':'')+(delta?q('.scale-label').textContent+'. ':'Dēlis ir līdzsvarā. ');
     const tip=(double?(s.tied?'Kustini abus grozus ':'Sasien grozus un kustini abus '):'Pārvieto grozu ')+direction+'.';
@@ -1045,7 +1095,17 @@ const breadSeason=(()=>{
   }
   root.addEventListener('input',e=>{if(e.target.type==='range')adjustTo(e.target.valueAsNumber);
     const k=e.target.dataset.answerKey;
-    if(k){s[k]=/^\d+$/.test(e.target.value)?Number(e.target.value):-1;save(s);}});
+    if(k){
+      s[k]=/^\d+$/.test(e.target.value)?Number(e.target.value):-1;
+      if(double){
+        // Carry the pupil's own work forward. Never fill an answer for them.
+        const next=q('[data-from="'+k+'"]');
+        if(next)next.textContent=s[k]<0?'?':s[k];
+        pairFeedback();
+      }
+      save(s);
+    }
+  });
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!b||!root.contains(b)||b.disabled)return;
@@ -1092,10 +1152,17 @@ const breadSeason=(()=>{
     }else if(a==='equation'){
       s.formula=!s.formula;b.setAttribute('aria-expanded',s.formula);
       b.textContent=s.formula?'Paslēpt formulu':'Risināt ar formulām';q('.detect-eq').hidden=!s.formula;
-      if(s.formula){focus('.detect-eq input');q('.detect-eq').scrollIntoView({block:'nearest'});}
+      if(s.formula){
+        focus(double?'.pair-reason h4':'.detect-eq input');
+        q('.detect-eq').scrollIntoView({block:double?'start':'nearest'});
+      }
     }else if(a==='calculate'){
       const wrong=double&&s.sumField!==task.sum-task.gap?'sumField':double&&s.coldField!==task.other?'coldField':s.hotField!==answer?'hotField':'';
-      if(wrong){mistake();info('Pārbaudi iezīmēto rūtiņu.',true);focus('[data-answer-key="'+wrong+'"]');}
+      if(wrong){
+        mistake();
+        if(double)pairFeedback(wrong);
+        else{info('Pārbaudi iezīmēto rūtiņu.',true);focus('[data-answer-key="'+wrong+'"]');}
+      }
       else{s.basket=answer;if(double)s.second=task.other;finish();}
     }else if(a==='basket'){
       s.active=i;scaleState();focus('#mk-basket');

@@ -23,6 +23,11 @@
 }
 #bread-game .pg-now b{padding:5px 8px;background:#345db0;color:white;border-radius:7px}
 #bread-game .pg-now u{text-underline-offset:3px}
+/* Let longer prompts use the space above “Kur?” on a phone. */
+@media(max-width:440px){
+  #bread-game .bd-strip .pg-now.pg-long{display:block;padding-inline:5px;text-wrap:pretty}
+  #bread-game .pg-long u{margin-left:4px;white-space:nowrap}
+}
 #bread-game .pg-focus{outline:3px solid #175ce1!important;outline-offset:2px;box-shadow:0 0 0 6px #fff!important}
 #bread-game .b-card:not(.mz-board) .b-hero,#bread-game .pg-reader,#pg-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #bread-game .b-card #bread-status,#bread-game .pack-goal:empty,

@@ -57,10 +57,11 @@ test('Ovens never count a viewed solution as a star and do not count extras',()=
   assert.match(describe(s,{tin}).text,/pēc pagrieziena/);
   tin.step='combine';assert.match(describe(s,{tin}).text,/dali ar 2/);
 });
-test('A perfect first bake fills all three slots. The laboratory has no locator',()=>{
+test('A perfect first bake fills all three slots. Training points to the main button',()=>{
   const s=third(3,{trio:{rounds:[{phase:'result',bakes:[{}]}],order:0},trioPage:{perfect:true}});
   assert.equal(describe(s).value,3);
-  s.moods.trioPage.lab=true;assert.equal(describe(s).target,null);
+  s.moods.trioPage.lab={leave:'Tālāk: Piena maizītes'};
+  assert.equal(describe(s).target,'[data-bl=leave]');
 });
 
 test('Only bounded six-number arrays can restore progress, with device storage opt-in',()=>{

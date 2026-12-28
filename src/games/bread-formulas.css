@@ -42,15 +42,9 @@
 #gradi-rausi .bp-math>strong+.bp-line{border:0}
 #gradi-rausi .bp-line{padding:7px 0;gap:2px 6px;font-size:.91rem;border-top:1px dashed var(--rule)}
 #gradi-rausi .bp-line b{color:#075b50;font-size:1.04em}
-#gradi-rausi .bp-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-#gradi-rausi .bp-options:has(button:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
-#gradi-rausi .bp-options:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 #gradi-rausi .bp-paper button{background:#fff;color:#0b5b51;border:1px solid #76a8a0;border-radius:9px;min-height:44px}
 #gradi-rausi .bp-paper button[aria-pressed=true],#gradi-rausi .bp-paper button.bf-primary{background:#09635d;color:white;border:1px solid #064b45}
 #gradi-rausi .bp-paper button:focus-visible,#gradi-rausi .bp-paper input:focus-visible{outline:3px solid #a3490b;outline-offset:2px}
-#gradi-rausi .bp-options button{padding:6px 2px;font-size:.95rem;min-width:0}
-#gradi-rausi .bp-options button:disabled{opacity:1}
-#gradi-rausi .bp-options button:disabled[aria-pressed=false]{background:#f8f6ec;color:#5a645f;border-color:#cdd5cd}
 #gradi-rausi .bp-field{display:flex;align-items:center;gap:6px 9px;flex-wrap:wrap;color:var(--pen);font-weight:650;font-size:.94rem;margin:10px 0 0}
 #gradi-rausi .bp-field span{flex:1}
 #gradi-rausi .bp-field input{color:#114c43;background:#fff;box-shadow:none;border:2px dashed #337d71;padding:5px;border-radius:10px;width:94px;min-height:50px;text-align:center;font-size:1.35rem;font-weight:720;margin:0}
@@ -82,7 +76,6 @@
  #gradi-rausi .bp-math>strong{font-size:.94rem;padding-block:9px}
  #gradi-rausi .bp-line{font-size:.83rem;padding:5px 0}
  #gradi-rausi .bp-field span{flex:1 1 6em}
- #gradi-rausi .bp-options button{font-size:.85rem}
  #gradi-rausi .bp-end{margin-top:11px;padding-top:9px}
  #gradi-rausi .bp-end button{width:100%}
  #bp-message:empty{display:none}
@@ -95,9 +88,6 @@
  #gradi-rausi .bp-buns>div{font-size:min(.8rem,4.12cqi);white-space:nowrap;gap:3px}
  #gradi-rausi .bp-buns strong{font-size:min(.83rem,3.9cqi)}
  #gradi-rausi .bp-field span{flex-basis:100%}
- #gradi-rausi .bp-options{grid-template-columns:repeat(2,minmax(0,1fr))}
- #gradi-rausi .bp-options:has(button:nth-child(3):last-child){grid-template-columns:1fr}
- #gradi-rausi .bp-options button{padding-inline:1px}
  #gradi-rausi .bp-rail button{font-size:min(.8rem,5cqi)}
 }
 
@@ -131,3 +121,54 @@
  #gradi-rausi .bh-timed .bp-receipt{flex-wrap:wrap;gap:2px}
  #gradi-rausi .bh-timed .bt-goal{justify-content:center}
 }
+
+/* Letters of the formula, named in words, and the picture that follows the slider. */
+#gradi-rausi .bp-terms{margin-top:9px;font-size:.9rem;line-height:1.32}
+#gradi-rausi .bp-terms>b{color:#632c09}
+#gradi-rausi .bp-terms dl{margin:4px 0 0;display:grid;gap:4px}
+#gradi-rausi .bp-terms dl>div{display:grid;grid-template-columns:3.9em 1fr;gap:8px;align-items:baseline}
+#gradi-rausi .bp-terms dt{font-weight:800;color:#075b50;background:#fff1d2;border-radius:6px;text-align:center;padding:1px 3px;white-space:nowrap}
+#gradi-rausi .bp-terms dd{margin:0}
+#gradi-rausi .bp-terms dd b{text-decoration:underline;text-underline-offset:2px}
+#gradi-rausi .bp-paper .bp-say{margin:8px 0 0;font-weight:680;font-size:.9rem}
+#gradi-rausi .bp-read{display:flex;justify-content:space-between;gap:8px}
+#gradi-rausi .bp-read output{font-weight:760;color:#075b50}
+/* Leave room for the keyboard focus outline above and below the slider. */
+#gradi-rausi .bp-slide>.bp-read{margin-bottom:8px}
+#gradi-rausi .bw-slide+.bp-picture{padding-top:10px}
+#gradi-rausi .bp-pic{display:block;width:100%}
+#gradi-rausi .bp-pic text{font-size:12px;font-weight:700;text-anchor:middle;fill:#5a3520}
+#gradi-rausi .bp-band{fill:#cdebcf}
+#gradi-rausi .bp-axis,#gradi-rausi .bp-mark{fill:none;stroke:#8a5a34;stroke-width:2}
+#gradi-rausi .bp-was circle{fill:none;stroke:#b98d63;stroke-width:1.5;stroke-dasharray:2 2}
+#gradi-rausi .bp-now circle{fill:#e58a2b;stroke:#7a3d12;stroke-width:1.5}
+#gradi-rausi .bp-slide{margin:10px auto 0;min-width:0;max-width:440px}
+#gradi-rausi .bp-slide .bw-slide{grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;min-width:0}
+#gradi-rausi .bp-slide .bw-slide button{width:44px;min-width:44px;height:44px;padding:0}
+#gradi-rausi .bp-slide input[type=range]{appearance:none;display:block;min-width:0;width:100%;height:44px;background:transparent;box-shadow:none;padding:0;margin:0;border:0;cursor:grab}
+#gradi-rausi .bp-slide input[type=range]::-webkit-slider-runnable-track{height:9px;border-radius:8px;background:linear-gradient(90deg,#61abd8,#b8d7c6 50%,#f79338)}
+#gradi-rausi .bp-slide input[type=range]::-webkit-slider-thumb{appearance:none;box-sizing:border-box;width:24px;height:24px;margin-top:-7.5px;border:2px solid #fff9e9;box-shadow:0 0 0 1px #095a4e;background:#095a4e;border-radius:50%}
+#gradi-rausi .bp-slide input[type=range]::-moz-range-track{height:9px;border-radius:8px;background:linear-gradient(90deg,#61abd8,#b8d7c6 50%,#f79338)}
+#gradi-rausi .bp-slide input[type=range]::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border:2px solid #fff9e9;box-shadow:0 0 0 1px #095a4e;background:#095a4e;border-radius:50%}
+#gradi-rausi .bp-slide .bp-read{min-width:0;flex-wrap:wrap;gap:0 6px;align-items:center}
+#gradi-rausi .bp-slide .bw-slide .bp-read{justify-content:center}
+#gradi-rausi .bp-slide .bp-read output{font-variant-numeric:tabular-nums}
+#gradi-rausi .bp-example{font-weight:700;color:#075b50}
+#gradi-rausi :is(.bp-paper,.bl-paper) .bp-terms{color:#52351e;text-align:left}
+#gradi-rausi .bl-terms{padding:0 6px 6px}
+#gradi-rausi .bh-secret .bp-terms{padding:8px;color:#52351e;background:#fff8e8;border-radius:8px}
+#gradi-rausi .bp-terms dd{min-width:0;overflow-wrap:anywhere}
+/* The thumb centre is 12px inside the track at either end. Reserve the same
+   space for the endpoints of the time scale, then offset L by four minutes. */
+#gradi-rausi .bp-track,#gradi-rausi .bp-time{margin-inline:12px}
+#gradi-rausi .bp-track{margin-block:7px}
+#gradi-rausi .bp-track input[type=range]{margin-left:calc(var(--start) - 12px);width:calc(100% - var(--start) + 24px);max-width:none}
+#gradi-rausi .bp-time{position:relative;height:75px;color:#613814;font-weight:750;font-size:.81rem}
+#gradi-rausi .bp-time span{position:absolute;top:23px;height:24px;border-radius:5px;text-align:center;line-height:24px;white-space:nowrap;overflow:hidden}
+#gradi-rausi .bp-time b,#gradi-rausi .bp-time small{position:absolute;transform:translateX(-50%);font-size:inherit}
+#gradi-rausi .bp-time b{top:0;line-height:17px}
+#gradi-rausi .bp-time b:after{content:'';position:absolute;top:18px;left:calc(50% - 1px);width:2px;height:33px;background:#845121}
+#gradi-rausi .bp-time small{top:53px;white-space:nowrap}
+#gradi-rausi .bp-time .bp-wet{background:#a9dff0}
+#gradi-rausi .bp-time .bp-dry{background:#f6bd7d}
+#gradi-rausi .bt-whole{margin-block:5px}

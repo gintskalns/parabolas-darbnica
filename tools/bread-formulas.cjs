@@ -13,7 +13,11 @@ async function run(browser,w,font=100){
   p.setDefaultTimeout(5800);
   const c=q=>w<=375?p.tap(q):w===768?p.press(q,'Enter'):p.click(q);
   const bp=key=>c('[data-bp="'+key+'"]'),bt=key=>c('[data-bt="'+key+'"]'),bl=key=>c('[data-bl="'+key+'"]');
-  const set=n=>c('[data-setting="'+n+'"]'),fill=n=>p.fill('#bp-number',String(n)),text=q=>p.innerText(q);
+  const set=async n=>{
+    const from=Number(await p.inputValue('[data-slide]'));
+    for(let i=0;i<Math.abs(n-from);i++)await c('[data-nudge="'+Math.sign(n-from)+'"]');
+    assert.equal(await p.inputValue('[data-slide]'),String(n));
+  },fill=n=>p.fill('#bp-number',String(n)),text=q=>p.innerText(q);
   const shot=async label=>{
     if(label)await p.locator('.bt').screenshot({path:'checks/recipe-'+w+'-'+font+'-'+label+'.png',animations:'disabled'});
     const issues=await p.evaluate(()=>{
@@ -61,7 +65,7 @@ async function run(browser,w,font=100){
   assert.equal(await p.locator('#bp-message').evaluate(e=>getComputedStyle(e).color),'rgb(7, 91, 49)');
   assert.match(await text('.bp-math'),/0,25\) = 6 °C/);
   assert.match(await text('[data-bp=next]'),/Tālāk ar 50 %/);
-  assert.equal(await p.getAttribute('[data-setting="1"]','aria-pressed'),'true');
+  assert.equal(await p.inputValue('[data-slide=speed]'),'1');
   await shot('correct6');
   await bp('back');await bt('formulas');
   assert.equal(await p.inputValue('#bp-number'),'6');

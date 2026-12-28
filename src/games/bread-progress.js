@@ -58,7 +58,7 @@ const breadProgress=(()=>{
     const extra=m.thermometer||k<0||s.stage==='archive';
     let detail='',fraction=0,next;
     const slider='.slider';
-    if(m.thermometer)next=ask('Maini temperatūru un salīdzini sejiņas.','#rg-knob');
+    if(m.thermometer)next=ask('Maini temperatūru un salīdzini sejiņas. Tad spied «Atpakaļ pie lietas».','[data-case=back]');
     else if(s.stage==='archive')next=ask('Izvēlies lietu, kuru izmeklēsi.','.file-list');
     else if(!s.num&&s.rdChart)next=s.stage==='won'?go('Nākamā lieta','[data-case=rd-next]'):
       ask('Izvēlies trūkstošo temperatūru zem grafika.','.rd-tiles');
@@ -187,14 +187,18 @@ const breadProgress=(()=>{
     const mode=round.phase,view=m.trioPage;
     const index=view?.past??(mode==='result'?n-1:n);
     const value=view?.perfect?3:n;
-    const next=view?.lab?ask('Izpēti grafiku vai formulas. Tad atgriezies pie krāsns.',null):
+    const sheet=view?.sheet;
+    const next=sheet?(sheet.done?go(sheet.press,'.bp-end .bf-primary:not([hidden])'):
+        ask(sheet.what+' un spied «Pārbaudīt».','[data-bp=check]')):
+      view?.lab?ask('Maini slīdņus un vēro sejiņas. Tad spied «'+(view.lab.leave??'Pārnest uz krāsni')+'».',view.lab.leave?'[data-bl=leave]':'[data-bl=apply]'):
       view?.past!=null?go(mode==='plan'?'Atpakaļ pie plāna':'Atpakaļ pie rezultāta','[data-bt=return]'):
       mode==='plan'?ask('Iestati krāsni un spied «Sākt '+(n+1)+'. cepienu».','[data-bt=bake]'):
       mode==='running'&&round.time<round.plan.steam?ask('Velc tvaika vai lūkas atzīmi, kamēr tā vēl nav aizslēgta.','[data-pin=steam]'):
       mode==='running'&&round.time<round.plan.vent?ask('Noslauki stiklu. Ja vajag, pārbīdi lūkas atzīmi.','[data-pin=vent]'):
       mode==='running'?ask('Lūka atvērta. Vēro garoziņu vai spied «Līdz beigām».','[data-bt=finish]'):
       mode==='paused'?go('Turpināt','[data-bt=pause]'):
-      value===3?ask('Pasūtījums izpildīts! Izvēlies citu pasūtījumu.',view?.latestPerfect||n===3?'[data-bt=other]':'.bt select'):
+      view?.latestPerfect||n===3?ask((view.perfect?'Pasūtījums izpildīts! ':'Trīs cepieni pabeigti! ')+press(view.forward),
+        '.bt .bf-primary:is([data-bt=other],[data-action=games])'):
       go('Gatavot '+(n+1)+'. cepienu','[data-bt=next]');
     return {title:label('Cepiens',index+1,3),value,fraction:['paused','running'].includes(mode)?.5:0,...next};
   }
@@ -281,7 +285,10 @@ const breadProgress=(()=>{
       button.setAttribute('aria-label',aria);button.dataset.fill=fill;button.innerHTML=html;
     }
     const now=host.querySelector('.pg-now');
-    if(now.querySelector('span').textContent!==text)now.querySelector('span').textContent=text;
+    if(now.querySelector('span').textContent!==text){
+      now.querySelector('span').textContent=text;
+      now.classList.toggle('pg-long',text.length>58);
+    }
     now.lastElementChild.hidden=!target;now.disabled=!target;
     if(text!==last){
       unmark();last=text;
