@@ -504,7 +504,7 @@
     &:is(.rd-gold,.guide-help,[data-case=file],.case-suspect):enabled {
       color:var(--pine);background:var(--birch);box-shadow:var(--knob);border:1px solid #b5814899;
     }
-    &:is(.main[data-case=next],.main[data-case=tie],.main[data-case=check],[data-case=door],[data-case=continue],[data-action=toFive],[data-case=rd-next]):enabled {
+    &:is(.main[data-case=next],.main[data-case=tie],.main[data-case=check],[data-case=door],[data-case=continue],[data-action=toFive],[data-case=rd-next]:not(.mz-five *)):enabled {
       color:white;background:var(--grain) center/320px auto,linear-gradient(#286857,#0a382f);
       border-color:#114a3d;box-shadow:inset 0 2px 2px #ffffff57,0 2px 0 #092f27;
     }
@@ -635,4 +635,102 @@
   & .file-list{gap:7px;margin:0 0 9px}
   & .file-list button{padding:7px 9px}
   & .file-list small{font-size:13px;line-height:1.25}
+}
+
+/* Five at once and the branch from Rūdis. Reuse the case book, canopy and keys. */
+#bread-game .b-card.mz-five {
+  --brick:linear-gradient(#ffebca 2px,transparent 2px) 0 0/100% 26px,
+    conic-gradient(at 2px 26px,transparent 75%,#ffebca 75%) 0 0/77px 52px,
+    conic-gradient(at 2px 26px,transparent 75%,#ffebca 75%) 38px 26px/77px 52px,
+    linear-gradient(120deg,#f9dfb6,#edb47d);
+  & .b-mood-tabs{margin-bottom:5px}
+  & .b-end{margin-top:7px;gap:8px}
+  & #bread-book{margin-top:7px}
+  & .b-end button {
+    flex:1;border-radius:11px;min-height:44px;background:var(--birch);box-shadow:var(--knob);color:var(--pine);
+    border:1px solid #bc884e;text-decoration:none;padding:7px 10px;
+  }
+  & #gradi-rausi {
+    --ink:var(--walnut);--quiet:#594029;--mint:#fff0d4;--frame:#875330;--bark:#70300c;
+    & .bf:not(:has(.rd)) {
+      background:var(--bouquet) right top -4px/71px auto no-repeat;
+      & > h3,& > .bf-intro {padding-right:var(--bouquet-width)}
+      & > .bf-intro{min-height:49px;padding-bottom:4px}
+    }
+    & .rd-shelf {background:linear-gradient(#f4c284,#ffedc8);padding:10px 0 15px}
+    & .rd h3{min-height:54px}
+    & .rd .rd-actions:not(:has(button:not([hidden]))){margin:0}
+    & .rd .rd-reply{min-height:55px;margin-bottom:6px;padding:8px 10px}
+    & .bf .rd .rd-pins{gap:0;background:#fff9ed;border-radius:8px}
+    & .bf .rd-pins span+span{border-left:1px solid #d5ab73}
+    & .bf .rd .rd-tools{margin-block:5px}
+    @media(max-width:680px){
+      & .bf .lv-tray .rg-tray{min-height:236px}
+    }
+    & .bf .lv-guide :is(ol,p),& .bf .lv-why > :not(summary){margin:6px 10px}
+    & .bf .lv-guide ol{padding-left:22px}
+    & .bf .lv-tray:has(+ .lv-keys) .lv-note{min-height:calc(2.76em + 10px);display:grid;place-items:center}
+    /* The cover reserves exactly the same space as the bun it conceals. */
+    & .bf .lv-tray .lv-cover{
+      width:100%;max-width:165px;aspect-ratio:184/127;margin:-1px 0 0;transform:scale(.8);
+      background:var(--plank);color:var(--walnut);border-color:#9c5935;box-shadow:0 3px #884625;
+    }
+    @media(max-width:680px){& .bf .lv-tray .lv-cover{max-width:74px}}
+    @container(max-width:730px){
+      & .bf .lv-tray:has(.lv-pick) .lv-eq{min-height:2.8em}
+    }
+    @container(max-width:300px){
+      & .bf .lv-tray:has(+ .lv-keys) .lv-note{min-height:calc(4.14em + 10px)}
+    }
+    & .bf .lv-tray .lv-pick{background:#fff1b7;box-shadow:inset 0 0 0 2px #884625}
+    & .bf .rd-actions button[data-rd=continue]:enabled,
+    & .bf button:is([data-action=toTray],.bf-primary:not([data-five=choose])):enabled {
+      color:white;background:var(--grain) center/320px auto,linear-gradient(#286857,#0a382f);
+      border-color:#114a3d;box-shadow:inset 0 2px 2px #ffffff57,0 2px 0 #092f27;
+    }
+    & .bf .bs[data-mode=running] button.bf-primary[data-five=steamRun]:enabled {
+      color:var(--pine);background:var(--birch);box-shadow:var(--knob);border-color:#b5814899;
+    }
+    & .bf button[data-five=hint]{text-decoration:none;padding:6px 12px}
+    & .bf :is(.rd-finish,.rd-lines,.lv-guide,.lv-why,.bw-response,.bs-response,.bf-cut,.bf-finish){
+      background:#fff6e3;color:var(--walnut);
+    }
+    & .bf :is(.lv-guide,.lv-why,.rd-lines){padding:0;border:0;background:transparent}
+    & .bf :is(.lv-guide,.lv-why,.rd-lines)[open]{background:#fffaf0;padding-bottom:6px}
+    & .lv-guide ol{padding-right:10px}
+    & .bf :is(.bw-oven,.bs-oven) {
+      background:var(--plank);border-color:#95592d;
+      box-shadow:inset 0 2px 1px #ffefce,inset 0 -3px 1px #ab6833,0 4px 5px #66371735;
+    }
+    & .bw-top{background:var(--brick);margin:0 -10px;padding-inline:5px;border-radius:18px 18px 0 0}
+    @container(max-width:640px){
+      & .bw-top{margin-inline:-5px;padding-inline:3px;border-radius:13px 13px 0 0}
+      & .bf :is(.bs-footer,.bw-foot) button{padding-inline:6px;white-space:normal}
+    }
+    & .bw-tray{border-radius:0 0 13px 13px}
+    & .bf .bw-top > div,& .bf .bs .bs-display {
+      color:#654220;background:#fff3d4;border:1px solid #c08951;box-shadow:none;
+    }
+    & .bf :is(.bw-top b,.bs-display strong){color:var(--walnut)}
+    & .bf .bw-dial button.bw-fan{background:#ffefd0;border-radius:50%;border:0;box-shadow:0 3px 5px #6c361660}
+    & .bw-dial button[aria-disabled=true]{color:#715639;background:#f8e9d8;box-shadow:none}
+    & .bw-dial button:focus-visible{outline:3px solid #184baa}
+    & .bs-window{background:radial-gradient(ellipse at 50% 105%,#fff5cd,#ffc577 46%,#eea466);border-color:#94502b}
+    & .bs-bricks{background:var(--brick);mask-image:linear-gradient(#fff,transparent 94%)}
+    & .bs-glow{box-shadow:inset 0 6px 16px #9f48293d}
+    & .bs-nook{width:42%;left:2%}
+    & .bs-nook::before,& .bs-nook::after{content:none}
+    & .bs-nook .bs-dragon{background:url("@bakery/pukens.webp@") center bottom/contain no-repeat}
+    & .bs-nook .bs-dragon > *{visibility:hidden}
+    & .bf .bs .bs-pin{border-radius:50%;color:white;box-shadow:0 2px 3px #50281544}
+    & .bf .bs-pin[data-pin=steam]{background:var(--water)}
+    & .bf .bs-pin[data-pin=vent]{background:var(--brass)}
+    & .bf .bf-cut {box-shadow:inset 0 0 0 1px #bd8953}
+    & .bf .bf-piece{background:var(--birch);color:var(--walnut)}
+    & .bf .bf-actions button:is([data-five=choose],[data-five=serve]){flex:1;padding:8px 4px}
+    & .bf .rg-tray .rg-loaf:not(.lv-pick){box-shadow:none}
+    & .bf .rg-tray button.rg-loaf{box-shadow:inset 0 -2px #ac743a,0 2px 3px #7f3f1e36;background:#fffae8a8}
+    & .bf .rg-tray button.rg-loaf[aria-pressed=true]{background:#e5f4e3;box-shadow:inset 0 0 0 2px #146551}
+    & .bf button:focus-visible{outline:3px solid #184baa;outline-offset:1px}
+  }
 }

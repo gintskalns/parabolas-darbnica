@@ -60,7 +60,9 @@ const breadWind=(()=>{
         '<div class="bw-oven"><div class="bw-top">'+streams()+
           '<div>Vidējā<b id="bw-mean"></b></div><span class="bw-dial" role="group" aria-label="Vēja stiprums">'+
           '<button type="button" data-wind-step="-1" aria-label="Samazināt vēju par vienu soli" title="Vājāks vējš">−</button>'+
-          '<button type="button" class="bw-fan">'+fan()+'</button>'+
+          '<button type="button" class="bw-fan"><svg viewBox="0 0 100 100" aria-hidden="true">'+
+          '<clipPath id="bw-ring"><circle cx="50" cy="50" r="39"/></clipPath><use href="#b-wind-fan"/>'+
+          '<g class="bw-rotor" clip-path="url(#bw-ring)"><use href="#b-wind-fan"/></g></svg></button>'+
           '<button type="button" data-wind-step="1" aria-label="Palielināt vēju par vienu soli" title="Stiprāks vējš">+</button></span>'+
           '<div>Starpība<b id="bw-gap"></b></div></div>'+
           '<div class="bw-tray">'+names.map(name=>'<div class="bw-bun"><span></span><strong>'+name+'</strong><b></b></div>').join('')+'</div>'+
