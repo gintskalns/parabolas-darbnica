@@ -117,3 +117,19 @@
   </section>
 </div>
 </template>
+<template id="bread-case-pictures">
+  <svg xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <image id="b-case-loaf-0" x="20" y="-13" width="144" height="144" href="@bakery/lieta-01.webp@"/>
+      <image id="b-case-loaf-1" x="20" y="-13" width="144" height="144" href="@bakery/lieta-02.webp@"/>
+      <image id="b-case-loaf-2" x="20" y="-13" width="144" height="144" href="@bakery/lieta-03.webp@"/>
+      <image id="b-case-loaf-3" x="20" y="-13" width="144" height="144" href="@bakery/lieta-04.webp@"/>
+      <image id="b-case-loaf-4" x="20" y="-13" width="144" height="144" href="@bakery/lieta-05.webp@"/>
+      <image id="b-case-loaf-5" x="20" y="-13" width="144" height="144" href="@bakery/lieta-06.webp@"/>
+      <image id="b-case-loaf-6" x="20" y="-13" width="144" height="144" href="@bakery/lieta-07.webp@"/>
+      <image id="b-case-loaf-7" x="20" y="-13" width="144" height="144" href="@bakery/lieta-08.webp@"/>
+      <image id="b-case-loaf-8" x="20" y="-13" width="144" height="144" href="@bakery/lieta-09.webp@"/>
+      <image id="b-case-loaf-9" x="19" y="6" width="146" height="113" href="@bakery/lieta-10.webp@"/>
+    </defs>
+  </svg>
+</template>
