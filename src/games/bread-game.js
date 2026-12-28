@@ -346,6 +346,8 @@ const breadGame = (() => {
     const experiment=tasting();
     const round=(s.round+1)+'. kārta';
     const trio=s.moods?.mode===3;
+    const skin=s.level<3?(s.level===2&&!s.guided?' mz-board mz-plot':' mz-board'):
+      ' mz-case'+['',' mz-five',' mz-tray',' mz-oven'][s.moods.mode];
     const linked=s.moods?.mode===1&&s.moods.rudisFive;
     const statusLine=s.same?'Atrasts 1 no 2 izkārtojumiem':trio?'Trīs mēģinājumi. Vai izcepsi 100 punktu vērtus rausīšus?':experiment?(s.moods.mode===1?'Pieci izaicinājumi vienā ceptuvē':s.moods.thermometer?'Rausīšu termometrs':'Florences detektīvu sezona'):
       s.level===3?status(s)+' · Uzvaras '+s.wins:
@@ -353,7 +355,7 @@ const breadGame = (() => {
     const sign='<i class="mz-sign" aria-hidden="true"></i>';
     return `<nav class="b-row b-between">${navigation()}</nav>
       ${breadProgress.header}
-      <section class="card b-card${s.level<3?' mz-board':s.moods?.mode===0?' mz-case':s.moods?.mode===1?' mz-case mz-five':''}${s.level===1?' pack-card':''}${s.guided?' b-assisted':experiment?' b-tasting':turnGuided()?' b-assisted turn-card':''}">
+      <section class="card b-card${skin}${s.level===1?' pack-card':''}${s.guided?' b-assisted':experiment?' b-tasting':turnGuided()?' b-assisted turn-card':''}">
         <div class="b-hero"><div><div class="exercise-kicker">Piektais klaips / ${s.level}. līmenis</div>
           <h1 id="bread-title" tabindex="-1">${levels[s.level]}${s.level===2?sign:''}</h1>
           <small id="bread-status">${statusLine}</small></div>${s.level===1?sign:s.level===2?'':art()}</div>
