@@ -1,5 +1,5 @@
 // Regression checks for both ovens. Use actual taps, clicks and pointer drags.
-// The controlled clock makes the last frame and 160 ms repeat interval reproducible.
+// The controlled clock makes the last frame and repeat intervals reproducible.
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const {chromium}=require('playwright');
@@ -79,36 +79,109 @@ async function growth(browser){
   assert.match(await q('.bt-score').innerText(),/100 \/ 100/);
   console.log('PASS K2 K3 height',a[0],h,'calculator and 5 readings');await p.close();
 }
+const offsets=[[0,0],[16,16],[-16,-16],[-28,4],[-28,-12],[0,45],[30,30]];
 async function repeat(browser,width,height,touch){
+  const device=touch?'touch':'mouse';
   for(const view of ['tris','tvaiks']){
     const {p,q,advance}=await open(browser,view,width,height,touch);
-    const mode=()=>q(view==='tris'?'.bt':'.bs').getAttribute('data-mode');
-    const twice=async selector=>{
-      const control=q(selector);
-      await control.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
-      const b=await control.boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2;
-      const hit=()=>touch?p.touchscreen.tap(x,y):p.mouse.click(x,y);
-      await hit();await advance(160);await hit();await advance(350);
-      assert.equal(await q('.bl').count(),0);
-    };
-    if(view==='tris'){
-      await twice('[data-bt=bake]');assert.equal(await mode(),'running');
-      await q('[data-bt=finish]').press('Enter');
+    const trio=view==='tris';
+    const mode=()=>q(trio?'.bt':'.bs').getAttribute('data-mode');
+    const start=trio?'[data-bt=bake]':'[data-five=steamRun]';
+    const finish=trio?'[data-bt=finish]':'[data-five=steamEnd]';
+    const hit=(x,y)=>touch?p.touchscreen.tap(x,y):p.mouse.click(x,y);
+    const centre=selector=>p.evaluate(sel=>{
+      const el=document.querySelector(sel);
+      el.scrollIntoView({block:'center',behavior:'instant'});
+      const b=el.getBoundingClientRect();
+      return [b.x+b.width/2,b.y+b.height/2];
+    },selector);
+    // Observe the actual input before document capture. Even a repeat over
+    // empty space must reach the guard, or an unchanged screen proves little.
+    await p.evaluate(()=>{
+      window.presses=[];
+      for(const type of ['pointerdown','click']){
+        window.addEventListener(type,e=>window.presses.push(e),true);
+      }
+    });
+    async function twice(selector,delay,dx,dy,expected){
+      const label=[width,device,selector,delay,dx,dy].join(' ');
+      const [x,y]=await centre(selector);
+      await p.evaluate(()=>{window.presses=[]});
+      await hit(x,y);
+      await advance(delay);
+      await hit(x+dx,y+dy);
+      const seen=await p.evaluate(()=>{
+        const downs=window.presses.filter(e=>e.type==='pointerdown');
+        const clicks=window.presses.filter(e=>e.type==='click'&&e.detail&&!e.defaultPrevented);
+        return [downs.length,downs[1]?.defaultPrevented,clicks.length,!!document.querySelector('.bl')];
+      });
+      assert.deepEqual(seen,[2,true,1,false],label);
+      assert.equal(await mode(),expected,label);
+      await advance(501);
+    }
+    for(const delay of [160,480])for(const [dx,dy] of offsets){
+      await twice(start,delay,dx,dy,'running');
+      await q(finish).press('Enter');
+      if(!trio)continue;
       assert.match(await q('.bt-marks').innerText(),/Tvaikā 16 min, vajag 11–13 min \(−15 p\.\)\. ✓ Sākums uzreiz\./);
-      await twice('[data-bt=next]');assert.equal(await mode(),'plan');
-      assert.equal(await q('[data-bt=bake]').innerText(),'Sākt 2. cepienu');
-      await q('[data-bt=bake]').press('Enter');await q('[data-bt=finish]').press('Enter');
-      await twice('[data-bt=repeat]');assert.equal(await mode(),'running');
+      await twice('[data-bt=next]',delay,dx,dy,'plan');
+      assert.equal(await q(start).innerText(),'Sākt 2. cepienu');
+      await q(start).press('Enter');await q(finish).press('Enter');
+      await twice('[data-bt=repeat]',delay,dx,dy,'running');
       assert.equal(await q('[data-bake="2"]').getAttribute('aria-current'),'step');
-    }else{
-      await twice('[data-five=steamRun]');assert.equal(await mode(),'running');
-      const run=q('[data-five=steamRun]');
-      await run.press('Enter');assert.equal(await mode(),'paused');
-      await run.press('Enter');assert.equal(await mode(),'running');
+      await q(finish).press('Enter');await q('[data-bt=again]').press('Enter');
+    }
+    // A deliberate press on the distant finish control still works.
+    for(const delay of [200,550]){
+      if(trio&&delay===550)await q('[data-bt=next]').press('Enter');
+      await hit(...await centre(start));await advance(delay);
+      await hit(...await centre(finish));
+      assert.equal(await mode(),trio?'result':'done');
+    }
+    if(!trio){
+      await hit(...await centre(start));await advance(550);
+      await hit(...await centre(start));assert.equal(await mode(),'paused');
+      await q(start).press('Enter');assert.equal(await mode(),'running');
+      await q(finish).press('Enter');
+      await hit(...await centre(start));await advance(160);
+      await q(start).press('Enter');assert.equal(await mode(),'paused');
+      await q(start).press('Enter');assert.equal(await mode(),'running');
     }
     await p.close();
   }
-  console.log('PASS K4',width,height,touch?'touch':'mouse','four repeated presses');
+  console.log('PASS K4',width,height,device,4*2*offsets.length,'repeat pairs, finish and expiry');
+}
+// Reproduce a browser snapping a delayed click to a different target.
+// The down occurs inside the original window and the click after it.
+async function delayedClick(browser){
+  const {p,q,advance}=await open(browser,'tvaiks');
+  const start=q('[data-five=steamRun]');
+  // Capture the original click because the button moves when the oven starts.
+  await start.evaluate(el=>el.addEventListener('click',e=>{
+    if(e.detail)window.originTap=[e.clientX,e.clientY];
+  },true));
+  const down=dx=>start.evaluate((el,dx)=>{
+    const [x,y]=window.originTap;
+    return el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,
+      pointerType:'touch',clientX:x+dx,clientY:y}));
+  },dx);
+  const click=()=>q('[data-five=steamEnd]').evaluate(el=>{
+    const b=el.getBoundingClientRect();
+    return el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,
+      detail:1,clientX:b.x+b.width/2,clientY:b.y+b.height/2}));
+  });
+  await start.tap();await advance(480);
+  assert.equal(await down(23),false);
+  await advance(100);assert.equal(await click(),false);
+  assert.equal(await q('.bs').getAttribute('data-mode'),'running');
+  await q('[data-five=steamEnd]').press('Enter');
+  await start.tap();await advance(480);
+  assert.equal(await down(48),false);
+  // No click follows this blocked down. The guard must still expire.
+  await advance(501);await start.tap();
+  assert.equal(await q('.bs').getAttribute('data-mode'),'paused');
+  await p.close();
+  console.log('PASS K4 retargeted click and expiry without click');
 }
 async function selection(browser,view){
   const {p,q,swipe,press,wait}=await setup(browser,1366,'light');
@@ -133,10 +206,11 @@ async function selection(browser,view){
 (async()=>{
   const b=await chromium.launch();
   try{
-    await endings(b);await growth(b);
+    await delayedClick(b);await endings(b);await growth(b);
     for(const view of ['tris','tvaiks'])await selection(b,view);
     for(const [w,h] of [[320,568],[360,640],[375,667],[390,664],[412,800],[430,800]]){
-      for(const touch of [true,false])await repeat(b,w,h,touch);
+      // Independent, paused clocks keep both input modes deterministic.
+      await Promise.all([true,false].map(touch=>repeat(b,w,h,touch)));
     }
     assert.deepEqual(errors,[]);
   }finally{await b.close()}
