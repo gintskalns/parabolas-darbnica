@@ -144,6 +144,29 @@ async function allOrders(b,device,theme){
       await now('[data-bp=use]');await bp('use');
       await bt('bake');await bt('finish');
       assert.match(await q('.bt-score').innerText(),/100 \/ 100/);
+      assert.match(await q('.pg-now span').innerText(),/^Pasūtījums izpildīts! Spied «/);
+      if(i===0&&theme==='light'&&device[2]==='keyboard'){
+        // A 100 in the first bake still counts after two lower scores. A new
+        // series keeps the record but must earn its own success message.
+        const lowerScore=async()=>{
+          await q('#bt-shift').press('End');
+          await bt('bake');await bt('finish');
+          assert.doesNotMatch(await q('.bt-score h3').innerText(),/100 \/ 100/);
+        };
+        for(let j=0;j<2;j++){await bt('next');await lowerScore();}
+        await now('[data-bt=other]');
+        assert.equal(await q('.pg-now span').innerText(),'Pasūtījums izpildīts! Spied «Tālāk: Piena maizītes».');
+        await shot('perfect-earlier');
+        await bt('again');
+        for(let j=0;j<3;j++){
+          if(j)await bt('next');
+          await lowerScore();
+        }
+        assert.match(await q('.ov-result h3').innerText(),/100 p\./);
+        assert.equal(await q('.pg-now span').innerText(),'Trīs cepieni pabeigti! Spied «Tālāk: Piena maizītes».');
+        await shot('previous-record');
+        console.log('PASS N4 perfect first bake, lower last bake, separate series with retained record');
+      }
       if(i===0&&theme==='dark'){
         assert.match(await q('.ov-result').innerText(),/Visas 6 daļas pabeigtas! Maiznīcā jau vakars. Ja gribi, izcep arī pārējos pasūtījumus./);
         assert.ok(await q('.ov-result [data-action=games]:not(.bf-primary)').isVisible());
@@ -179,7 +202,8 @@ async function practice(b){
       }
     }
     await now('[data-bt=other]');
-    assert.equal(await q('.pg-now span').innerText(),'Pasūtījums izpildīts! Spied «Tālāk: Piena maizītes».');
+    assert.equal(await q('.pg-now span').innerText(),'Trīs cepieni pabeigti! Spied «Tālāk: Piena maizītes».');
+    await shot('three-only');
     await bt('investigate');
     const before=await q('#bl-range-0').inputValue();
     await q('#bl-range-0').press(before==='0'?'End':'Home');

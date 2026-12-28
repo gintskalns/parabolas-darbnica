@@ -197,7 +197,8 @@ const breadProgress=(()=>{
       mode==='running'&&round.time<round.plan.vent?ask('Noslauki stiklu. Ja vajag, pārbīdi lūkas atzīmi.','[data-pin=vent]'):
       mode==='running'?ask('Lūka atvērta. Vēro garoziņu vai spied «Līdz beigām».','[data-bt=finish]'):
       mode==='paused'?go('Turpināt','[data-bt=pause]'):
-      view?.latestPerfect||n===3?ask('Pasūtījums izpildīts! '+press(view.forward),'.bt .bf-primary:is([data-bt=other],[data-action=games])'):
+      view?.latestPerfect||n===3?ask((view.perfect?'Pasūtījums izpildīts! ':'Trīs cepieni pabeigti! ')+press(view.forward),
+        '.bt .bf-primary:is([data-bt=other],[data-action=games])'):
       go('Gatavot '+(n+1)+'. cepienu','[data-bt=next]');
     return {title:label('Cepiens',index+1,3),value,fraction:['paused','running'].includes(mode)?.5:0,...next};
   }
