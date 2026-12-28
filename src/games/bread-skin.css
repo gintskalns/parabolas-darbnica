@@ -1,5 +1,5 @@
-/* Shared woodwork. Keep the laboratory chrome and dialogs independent. */
-#bread-game, #bread-tool-card, #pg-panel {
+/* Shared woodwork. Keep the laboratory chrome independent. */
+#bread-game, #bread-tool-card, #pg-panel, #bread-dialog {
   --awning:url("@bakery/markize.webp@");
   --boards:#eec192 url("@bakery/delu-fons-siena.webp@") center/cover;
   --grain:url("@bakery/koks.webp@");
@@ -38,7 +38,7 @@
   border:1px solid #b5814899;border-radius:12px;padding:5px 10px;
 }
 #bread-game .sakums .stavs button.galvena,
-#bread-game .mz-board button.work-button:is([data-start],[data-action=check]),
+#bread-game .mz-board:not(.mz-plot) button.work-button:is([data-start],[data-action=check]),
 #bread-game .mz-board #klaips-lab :is([data-cmd=next].action,[data-start="3"].work-button) {
   color:#fff;background:var(--grain) 28% 80%/310px auto,linear-gradient(#286857,#0a382f) #0b493d;
   border-color:#083d32;box-shadow:inset 0 2px 2px #82b8a6,inset 0 -3px 3px #072f25,0 4px 6px -2px #6e3f1477;
@@ -478,7 +478,7 @@
   background:linear-gradient(#fff0d6aa,#fff0d6aa),var(--boards);
   box-shadow:inset 0 0 0 1px #bb884c55;
   &:has(#gradi-rausi){padding-block:0 10px}
-  &:has(#gradi-rausi) .b-hero {
+  &:is(:has(#gradi-rausi),.mz-tray) .b-hero {
     position:relative;width:auto;height:29px;max-width:none;clip-path:none;overflow:hidden;
     margin:0 -10px 6px;border-radius:16px 16px 0 0;background:var(--awning) center top/48px 30px repeat-x;
   }
@@ -638,7 +638,7 @@
 }
 
 /* Five at once and the branch from Rūdis. Reuse the case book, canopy and keys. */
-#bread-game .b-card.mz-five {
+#bread-game .b-card:is(.mz-five,.mz-oven) {
   --brick:linear-gradient(#ffebca 2px,transparent 2px) 0 0/100% 26px,
     conic-gradient(at 2px 26px,transparent 75%,#ffebca 75%) 0 0/77px 52px,
     conic-gradient(at 2px 26px,transparent 75%,#ffebca 75%) 38px 26px/77px 52px,
@@ -652,7 +652,7 @@
   }
   & #gradi-rausi {
     --ink:var(--walnut);--quiet:#594029;--mint:#fff0d4;--frame:#875330;--bark:#70300c;
-    & .bf:not(:has(.rd)) {
+    & .bf:not(.bt,:has(.rd)) {
       background:var(--bouquet) right top -4px/71px auto no-repeat;
       & > h3,& > .bf-intro {padding-right:var(--bouquet-width)}
       & > .bf-intro{min-height:49px;padding-bottom:4px}
@@ -684,7 +684,7 @@
     }
     & .bf .lv-tray .lv-pick{background:#fff1b7;box-shadow:inset 0 0 0 2px #884625}
     & .bf .rd-actions button[data-rd=continue]:enabled,
-    & .bf button:is([data-action=toTray],.bf-primary:not([data-five=choose])):enabled {
+    & .bf:not(.bt) button:is([data-action=toTray],.bf-primary:not([data-five=choose])):enabled {
       color:white;background:var(--grain) center/320px auto,linear-gradient(#286857,#0a382f);
       border-color:#114a3d;box-shadow:inset 0 2px 2px #ffffff57,0 2px 0 #092f27;
     }
@@ -734,3 +734,241 @@
     & .bf button:focus-visible{outline:3px solid #184baa;outline-offset:1px}
   }
 }
+
+/* Read the goal on paper even when a board seam crosses the text baseline. */
+#bread-game .mz-five #gradi-rausi .rd-goal {
+  background:var(--cream);border-radius:8px;padding:3px 6px;color:var(--walnut);
+}
+#bread-game .b-card.mz-case.mz-oven #gradi-rausi .bt {
+  --formula-ink:#ffebc4;--formula-light:#4c2813;--hint-paper:#ffefd2;--hint-rule:#97571f;--hint-ink:#47270f;
+  --gold:#a05216;--warm:#ffebcc;
+  & .bt-order {gap:6px}
+  & select {color:var(--walnut);background:var(--birch);box-shadow:var(--knob);border:1px solid #bc854d;min-height:44px}
+  & .bt-slots {background:var(--cream);border-radius:8px;gap:3px}
+  & .bt-slots button {font-size:clamp(12px,3.8cqi,15px);padding:3px 1px}
+  & :is(.bt-slots,.bp-rail) button:disabled {
+    color:var(--muted);background:var(--cream);border:0;border-radius:4px;box-shadow:none;
+  }
+  & :is(.bt-slots,.bp-rail) button[aria-current] {
+    color:var(--pine);box-shadow:inset 0 -3px #17604e;
+  }
+  & .bt-goal {
+    position:relative;isolation:isolate;justify-content:center;min-height:63px;margin:3px 0 0;
+    padding:3px 6px 6px 72px;gap:1px 9px;color:var(--walnut);background:#fff2d6c9;border-radius:10px 10px 0 0;
+  }
+  & .bt-goal:before {
+    content:"";position:absolute;left:2px;bottom:-4px;width:68px;height:100%;pointer-events:none;
+    background:var(--bouquet) center top/100% auto no-repeat;z-index:-1;
+  }
+  & .bt-goal b {color:var(--pine);font-size:1.04rem}
+  & .bs-oven {position:relative;padding:5px}
+  & .bs-window {border-width:1px}
+  & .bs-nook {left:0;width:36%}
+  & .bt-flour {position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+  & .bt-fan {
+    left:48%;padding:0;background:#ffecd1;border-radius:50%;border:0;aspect-ratio:1;
+    box-shadow:0 3px 0 #824524,0 5px 6px #74330b77;outline-offset:3px;
+  }
+  & .bt-fan:disabled {background:none;box-shadow:none}
+  & .bs-display {
+    right:2%;top:5%;min-width:0;background:#fff3d4;color:#654220;box-shadow:none;border:1px solid #c08951;
+  }
+  & .bs-display strong {color:var(--walnut)}
+  & .bt-labels {
+    border:1px solid #94502b;border-top:0;background:linear-gradient(#ffdaa0,#fff0cf 75%);
+    color:var(--walnut);box-shadow:inset 0 3px 2px #ad602b91;gap:4px;
+  }
+  & .bt-labels button[data-bubble] {
+    min-height:44px;width:100%;padding:1px;line-height:1.12;text-wrap:balance;font-size:clamp(11px,3.8cqi,14px);
+    text-decoration:none;border-radius:9px;
+  }
+  & .bt-labels [data-bubble][aria-pressed=true] {color:var(--pine)}
+  & .bt-selected:not(:empty) {background:var(--cream);border-radius:8px;padding:5px;line-height:1.24}
+  & :is(.bt-dials,.bt-clock,.bh-clock,.bl-instruments,.bl-tools,.bt-transport) {
+    background:var(--surface);border:0;border-radius:12px;padding:6px 0;
+  }
+  & .bt-dials {gap:0}
+  @container(min-width:380px){
+    & .bt-dials {gap:20px;padding-inline:6px}
+  }
+  & .bl-picks:has(button:nth-child(6)) {grid-template-columns:repeat(6,1fr);grid-auto-flow:row}
+  @container(max-width:300px){
+    & .bl-picks:has(button:nth-child(6)) {grid-template-columns:repeat(3,1fr)}
+  }
+  /* A longer explanation must not move the key under a fingertip. */
+  & .bp-end:has(#bp-message) {align-items:start}
+  @container(max-width:670px){
+    & .bp-end #bp-message[data-correct=false] {order:1}
+    & .bp-end #bp-message:empty {display:none}
+  }
+  & .bt-dial label {padding-inline:3px}
+  & .bt-dial .bw-slide {gap:2px; margin-inline:1px;grid-template-columns:44px minmax(77px,1fr) 44px}
+  & .bt-dial .bw-slide button[aria-disabled=true] {background:#f4e3c9;color:#725638;opacity:1;box-shadow:none}
+  & :is(.bl-instruments,.bl-tools){padding-inline:7px}
+  & .bs-pin {border:1px solid var(--pine);padding:0;border-radius:50%}
+  & .bs-pin[data-pin=steam] {background:#fff9ed url("@bakery/lieta-13.webp@") center/94% no-repeat;border-color:#1d6b8d}
+  & .bs-pin[data-pin=vent] {background:#fff9ed url("@bakery/lieta-14.webp@") center/94% no-repeat;border-color:#854021}
+  & .bs-pin > svg:not(.bs-lock) {visibility:hidden}
+  & .bs-pin:focus-visible {outline:3px solid #184baa;outline-offset:3px}
+  & :is(.bt-storage,.bt-recap,.bl-guide,.bl-top,.bl-predict,.bp-head,.bt-score,.bp-rail,.bt-guide,.bl-save,.bt-marks,.bl-compare,.bh-read) {
+    background:var(--cream);color:var(--walnut);padding:5px 7px;border-radius:9px;
+  }
+  & :is(.bl-top,.bp-head) {
+    background:var(--bouquet) right 3px top/66px auto no-repeat,var(--cream);padding-right:74px;min-height:72px;
+  }
+  & :is(.bl-shelf,.bp-tray) {
+    background:var(--plank);box-shadow:inset 0 2px #fff5dd,inset 0 -3px #bc854d;border:1px solid #b27b42;
+  }
+  & .bl-shelf:before,& .bl-shelf:after {content:none}
+  & .bl-shelf button {color:var(--walnut)}
+  & :is(.bp-math,.bp-paper button:disabled,.bl-legend span) {background:#fff1d2;color:var(--walnut)}
+  & .bp-math {--rule:#cea372}
+  & .bp-paper button[aria-pressed=true] {color:var(--pine);background:#d2edcf}
+  & :is([data-bt=formulas],[data-bl=formulas]) {outline:none;border-color:#b5814899}
+  & details {border:0}
+  & details[open] {background:#fff9eb;border-radius:10px;padding-bottom:5px}
+  & details[open] > :is(p,ol,ul) {margin-inline:10px}
+  & button[data-bt=reset] {padding-inline:8px;text-decoration:none}
+  & button:focus-visible {outline:3px solid #184baa;outline-offset:2px}
+  &:not(:has(.bt-confirm:not([hidden]))) button.bf-primary:not([data-bt=pause],[data-bt=return]):enabled,
+  &[data-mode=paused] button[data-bt=pause] {
+    background:var(--grain) center/320px auto,linear-gradient(#286857,#0a382f);
+    color:white;border-color:#114a3d;box-shadow:inset 0 2px 2px #ffffff57,0 2px 0 #092f27;
+  }
+  @container(max-width:341px){
+    & .bt-dials {grid-template-columns:1fr;padding-inline:5px}
+    & .bt-dial label {flex-direction:row}
+    & .bt-goal {padding-left:61px}
+    & .bt-goal:before {width:57px}
+    & .bt-labels {gap:2px}
+    & .bt-labels [data-bubble] {overflow-wrap:normal}
+    & .bs-display {font-size:.72rem;padding:4px}
+    & .bs-display strong {font-size:.85rem}
+    & .bt-fan {left:46%}
+  }
+}
+
+/* The rotating tray and the two worksheets use the same plotting paper.
+   Keep the colours of the measured cells, bands and markers semantic. */
+#bread-game .b-card.mz-tray {
+  --surface-muted:#fff2d6;--surface-alt:#fffaf0;--accent:#136552;--axis:#36594e;
+  --curve:#244b9a;--error-text:#842819;--incorrect-border:#aa402a;--plot:#fffdf6;
+  --axis-label:#352819;--grid-major:#c5b99e;--grid-minor:#e2d6c3;--point-blue:#22498b;
+  --correct-border:#33835a;--hyperbola:#a4481d;--hint-surface:#fff6de;--hint-border:#92552e;
+  padding-block:0 12px;max-width:none;
+  &.turn-card{max-width:900px}
+  & .b-clock-copy {padding:5px 8px;line-height:1.28}
+  & .b-still {background:#fffaf0;min-height:44px;padding:4px 8px}
+  & .b-mood-tabs {margin-bottom:5px}
+  & .turn-head {margin-block:5px;gap:6px}
+  & .turn-head > div {flex:1}
+  & .turn-head button {flex:1;font-size:clamp(13px,3.8vw,15px);padding-inline:3px}
+  & .turn-head > [data-action] {flex-basis:100%}
+  @media(min-width:380px) and (max-width:729px){
+    & .turn-head {display:grid;grid-template-columns:2fr 1fr}
+    & .turn-head .b-row {display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+    & .turn-head button {font-size:14px;min-height:50px;padding:4px 6px;line-height:1.2}
+  }
+  & .turn-head .b-row button[aria-pressed=true],& .b-moments button[aria-pressed=true] {
+    background:linear-gradient(#d5f1d8,#a7d6ba);border-color:#136552;box-shadow:inset 0 -3px #12624f;
+  }
+  & .b-clock {padding-block:0 6px;gap:4px}
+  & .b-moments button {line-height:1.18;flex-direction:row;min-height:54px;gap:5px;padding:4px}
+  & .b-clock .b-moments button {font-size:13px}
+  & .turn-head + .b-clock {padding-bottom:3px}
+  & .b-clock .b-time-tray {width:39px}
+  & .b-clock .b-moments b {font-size:14px}
+  & .b-oven {color:var(--pine)}
+  & .b-oven .b-tray {border-color:#285649}
+  & .turn-back {
+    padding-right:75px;min-height:62px;background:var(--bouquet) right 3px top/66px auto no-repeat;
+    margin-bottom:-3px;
+  }
+  & .turn-back + :is(section,.turn-decision) {position:relative}
+  & .b-sub {padding-inline:5px}
+  & .turn-ask {padding:8px;align-self:start}
+  & .turn-ask .b-row:has(#turn-distance) button {min-width:110px}
+  & .turn-ask #bread-feedback {line-height:1.3}
+  & .turn-ask .b-row:has(#turn-distance) {align-items:start}
+  & .b-values button {overflow-wrap:anywhere}
+  & #klaips-lab .mean-history summary {padding-inline:6px;font-size:14px}
+  @media(min-width:730px){& .turn-head > [data-action]{flex-basis:auto}}
+  & #klaips-lab {
+    --ink:var(--walnut);--faint:#543e2b;--metal:#235346;--tile:#fff2da;--lift:#915323;
+    --warm:#fff0d4;--bark:#753d0f;--line:#c09765;--sea:#0d5345;--sea-fg:white;
+    & .goal-bars {background:#fff3d4}
+    & #turn-question {
+      background:var(--bouquet) right top/65px auto no-repeat;margin-bottom:-9px;
+      min-height:60px;padding:3px 63px 9px 0;
+    }
+    & .question {gap:6px;margin:0}
+    & .b-oven {position:relative;margin-top:0}
+    & .turn-sources button.piece {margin:3%}
+    & .turn-sources button.piece:focus-visible {outline-offset:0}
+    @container(max-width:300px){
+      & .turn-sources button.piece {margin:0}
+    }
+    & .tag {background:transparent;color:var(--pine);padding:3px;min-width:28px}
+    & .turn-grid {position:relative}
+    & .turn-sources button.piece {background:linear-gradient(#fff4cc,#ffdf9a);color:#322412;box-shadow:inset 0 2px #fffbee,0 2px 2px #602c164f}
+    & .turn-sources .piece.used {background:#f9e9c8;color:var(--pine)}
+    & :is(.turn-add,.result,.bar,.sum,.turn-work,.question-side,.helper,.mean-award) {background:var(--cream);border-radius:8px}
+    & details {margin-bottom:6px}
+  }
+  & :is(.turn-ask,.turn-data,.ov-result,.b-mobile-goal,.b-note,.b-task,.b-clock-copy,.b-sub,.b-fields) {
+    background:var(--cream);border-radius:9px;color:var(--walnut);
+  }
+  & .b-mobile-goal {padding:6px 8px}
+  & .b-task {border-left:4px solid var(--pine)}
+}
+#bread-game .b-card:is(.mz-tray,.mz-plot),#bread-game .mz-board #klaips-lab[data-phase=compare] {
+  & :is(.b-graph,.b-plot,.b-values,.b-key,.b-map > p,.b-task,.b-lesson) {background:#fffaf0;border-radius:10px}
+  & :is(.b-plot,.b-values) {color:var(--walnut)}
+  & :is(.b-graph,.b-plot) svg {background:#fffaf0;border-radius:10px}
+  & :is(input:not([type=checkbox]),textarea) {color:var(--walnut);background:#fffaf0;border:1px solid #98622a;min-height:44px}
+  & :is(button:not(.piece),:where(.choice) button.piece,summary) {
+    min-height:44px;min-width:44px;border-radius:10px;color:var(--pine);
+    border:1px solid #b5814899;background:var(--birch);box-shadow:var(--knob);
+    font-weight:710;text-decoration:none;
+  }
+  & button:is([aria-pressed=true],[aria-current=true]):enabled {
+    background:linear-gradient(#d5f1d8,#a7d6ba);border-color:#136552;
+    color:var(--pine);box-shadow:inset 0 -3px #12624f,inset 0 1px white;
+  }
+  & button:disabled{background:#ffefd6;color:#745231;box-shadow:none;border-color:#dbc4a6;opacity:1}
+  & .b-values button {min-width:44px}
+  & .b-values th:first-child {width:clamp(47px,calc(100% - 230px),20%);overflow-wrap:anywhere}
+  & .b-values td {padding-inline:1px}
+  & .b-grid-controls label {display:inline-flex;align-items:center;min-height:44px}
+  & .b-plot figcaption {background:var(--cream);padding:3px 4px;color:#563e2a}
+  & details {background:transparent;border:0;padding:0}
+  & details[open] {background:#fff9e7;border-radius:12px;padding-bottom:5px}
+  & details[open] > :is(p,ol,ul){margin-inline:9px}
+  & summary {padding:7px 10px;cursor:pointer}
+  & .b-help {gap:6px 12px;margin:6px 0}
+  & :is(button,summary,input,textarea):focus-visible {outline:3px solid #184baa;outline-offset:2px}
+  & .b-fields span {color:#15573c}
+  & [data-start="3"]:enabled,
+  &:not(:has(.ov-result,[data-start="3"])) :is([data-action=nextTin],[data-action=otherHalf].action,[data-action=judge]:not([value]),[data-action=check],#klaips-lab .action[data-action=turnView]):enabled,
+  & .ov-result [data-primary] {
+    color:white;background:var(--grain) center/320px auto,linear-gradient(#286857,#0a382f);
+    border-color:#114a3d;box-shadow:inset 0 2px 2px #ffffff57,0 2px 0 #092f27;
+  }
+}
+#bread-game .b-card:is(.mz-tray,.mz-oven) .ov-result,
+#bread-game .mz-oven #gradi-rausi .bf .ov-result {
+  background:var(--cream);border:1px solid #a1724c;box-shadow:none;
+}
+#bread-dialog {
+  color-scheme:light;color:var(--walnut);background:var(--plank);border:1px solid #a66532;
+  & h2 {color:var(--pine)}
+  & p {background:var(--cream);border-radius:10px;padding:10px}
+  & button {color:var(--pine);border-radius:11px;border:1px solid #b58148;background:var(--birch);box-shadow:var(--knob);min-width:44px}
+  & button:focus-visible {outline:3px solid #184baa;outline-offset:2px}
+}
+
+/* «Tagad» stays readable over the page even when no button is waiting. */
+#bread-game .pg-now:disabled {opacity:1}
+/* Open graphs and formulas below the pinned «Tagad» row. */
+#bread-game #gradi-rausi :is(.bl-top,.bp-head) {scroll-margin-top:66px}
+#bread-game .mz-tray .b-temperature > #bread-selection {background:var(--cream);border-radius:8px;padding:3px 6px}

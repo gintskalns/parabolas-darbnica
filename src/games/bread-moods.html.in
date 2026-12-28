@@ -120,6 +120,19 @@
 <template id="bread-case-pictures">
   <svg xmlns="http://www.w3.org/2000/svg">
     <defs>
+      <radialGradient id="bs-round" cx=".35" cy=".29" r=".72">
+        <stop stop-color="#fff5c3" stop-opacity=".48"/>
+        <stop offset=".48" stop-color="#ffbf52" stop-opacity=".04"/>
+        <stop offset=".84" stop-color="#a33709" stop-opacity=".16"/>
+        <stop offset="1" stop-color="#722809" stop-opacity=".5"/>
+      </radialGradient>
+      <pattern id="bs-dusting" width="21" height="19" patternUnits="userSpaceOnUse">
+        <path stroke="#fff9dc" stroke-opacity=".53" stroke-linecap="round" d="M3 4l1-1m6 11h.3M5 10l.4-.2M13 6l1-1m4 10v.6M2 17h1M17 2h.5"/>
+        <path stroke="#8c4217" stroke-opacity=".34" stroke-linecap="round" d="M8 3h.7m2 6l1-1M3 14h.3M16 9l1-1m-4 9h.7M20 6h.3"/>
+      </pattern>
+      <linearGradient id="bs-notch" x2=".24" y2="1">
+        <stop stop-color="#b35e2d"/><stop offset=".45" stop-color="#ffedbc"/><stop offset="1" stop-color="#fff9e6"/>
+      </linearGradient>
       <image id="b-case-loaf-0" x="20" y="-13" width="144" height="144" href="@bakery/lieta-01.webp@"/>
       <image id="b-case-loaf-1" x="20" y="-13" width="144" height="144" href="@bakery/lieta-02.webp@"/>
       <image id="b-case-loaf-2" x="20" y="-13" width="144" height="144" href="@bakery/lieta-03.webp@"/>
