@@ -126,7 +126,7 @@ const breadFormulas=(()=>{
           rule:breadBatches.temperatureRule,
           work:line('Vēsākā vieta',fmt(a)+' + s ≥ 218')+line('Karstākā vieta',fmt(b)+' + s ≤ 222'),
           answer:choices('Siltuma maiņa s grādos',Array.from({length:9},(_,j)=>option(j-4,sign(j-4)+'°'))),
-          help:'T₀ ir vietas sākuma temperatūra. Sākuma vidējā ir ('+order.temps.join(' + ')+') ÷ 5 = '+avg+' °C. Pēc ventilatora ieslēgšanas, pirms maini siltumu, robežas ir '+
+          help:'T₀ ir vietas sākuma temperatūra. Saskaiti visu piecu vietu sākuma temperatūras un dali summu ar 5. ('+order.temps.join(' + ')+') ÷ 5 = '+avg+' °C. Pēc ventilatora ieslēgšanas, pirms maini siltumu, robežas ir '+
             avg+' + ('+low+' − '+avg+') × '+fmt(c)+' = '+fmt(a)+' °C un '+avg+' + ('+high+' − '+avg+') × '+fmt(c)+' = '+fmt(b)+' °C. Abiem pieskaiti vienu un to pašu s.'
         };
       }
@@ -282,7 +282,7 @@ const breadFormulas=(()=>{
           eq('L = '+cards.map((_,j)=>cards[d.parts[j]]??'▢').join(' '))+
           '<div class="bh-cards">'+[3,1,0,4,2].filter(j=>!d.parts.includes(j)).map(j=>button(j,cards[j])).join('')+
           (d.parts.length?button('undo','↶ Atcelt pēdējo'):'')+'</div>',rule];
-        if(d.step===1)return ['Ievieto savus skaitļus','Izvēlies vēju un siltumu, lai visiem būtu 218–222 °C. Ievadi v kā decimāldaļu un izvēlies apžūšanas mērķi D no 11 līdz 13. B un L noapaļo katru atsevišķi līdz veselai minūtei. Tvaiku sāc 0.–2. minūtē.',
+        if(d.step===1)return ['Ievieto savus skaitļus','Izvēlies vēju un siltumu, lai visiem būtu 218–222 °C. Lai iegūtu Tvid, pie sākuma vidējās temperatūras '+avg+' °C pieskaiti s. Ievadi v kā decimāldaļu un izvēlies apžūšanas mērķi D no 11 līdz 13. B un L noapaļo katru atsevišķi līdz veselai minūtei. Tvaiku sāc 0.–2. minūtē.',
           eq(rule)+'<div class="bh-fields">'+wind()+shift()+field('v','Vējš v')+field('T','Tvid (°C)')+field('aim','Mērķis D')+
           field('B','Laiks B (min)')+field('L','Lūka L (min)')+field('P','Tvaika sākums P (min)')+'</div>',
           'Sākuma vidējā ir '+avg+' °C. Pieskaiti s. Pirmais dalījums dod B. No nenoapaļotā rezultāta atņem otro dalījumu. Piemēram, 75 % ir 0,75.'];
@@ -294,7 +294,7 @@ const breadFormulas=(()=>{
         case 0:return ['1. Cik tuvu būs temperatūras?','Izvēlies vēju, lai starpība nepārsniegtu 4 °C. Aprēķini to.',
           eq('ΔT = ('+Math.max(...order.temps)+' − '+Math.min(...order.temps)+') × (1 − v)')+
           '<div class="bh-fields">'+wind()+field('span','Starpība ΔT (°C)')+'</div>','Dalot procentus ar 100, iegūsti v. Piemēram, 50 % ir 0,5.'];
-        case 1:return ['2. Atrodi siltumu','Vējš saglabā vidējo. Izvēlies siltumu, lai visi pieci smaidītu, un aprēķini jauno vidējo.',
+        case 1:return ['2. Atrodi siltumu','Vējš saglabā vidējo. Saskaiti piecas sākuma temperatūras, dali summu ar 5 un pieskaiti siltuma izmaiņu s.',
           eq('Tvid = '+avg+' + s')+'<div class="bh-fields">'+shift()+field('T','Tvid (°C)')+'</div>','Pieskaiti s gan vēsākajam, gan karstākajam. Abiem jābūt joslā.'];
         case 2:return ['3. Cik minūtes cept?','Aprēķini laiku B un noapaļo līdz veselai minūtei. Pārbaudi izcepšanu Q.',
           eq('B = 400 ÷ ('+r.mean+' − 200) · Q = ('+r.mean+' − 200) × B')+'<div class="bh-fields">'+field('B','Laiks B (16–24 min)')+field('Q','Izcepšana Q')+'</div>','Vispirms aprēķini iekavas. Karstākā krāsnī cep īsāk. Q jāiekļaujas 390–410.'];

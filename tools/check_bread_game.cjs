@@ -22,6 +22,13 @@ async function checkLayout(page) {
 async function findRudis(page) {
   const clue = (name, i) => page.click('[data-case="' + name + '"]' +
     (i === undefined ? '' : '[data-i="' + i + '"]'));
+  // The formula explains the blanks without revealing unsolved readings.
+  await clue('ledger');
+  const formula = () => page.innerText('#rd-ledger');
+  assert.match(await formula(), /Pipara, Pogas, Magones un Ūsas sākuma temperatūras/);
+  assert.match(await formula(), /Rūtiņas aizpildīsies pašas/);
+  assert.match(await formula(), /5 × 220 − \(▢ \+ ▢ \+ ▢ \+ ▢\) = ▢/);
+  await checkLayout(page);
   for (const [i, offset] of [[3, 0], [0, -4], [1, 4], [2, 2]]) {
     const delta = offset - Number(await page.inputValue('#mk-adjust'));
     for (let j = 0; j < Math.abs(delta); j++) {
@@ -30,8 +37,14 @@ async function findRudis(page) {
     await clue('mark', i);
   }
   await clue('continue');
+  assert.match(await formula(), /atņem regulatora atzīmi/);
   await clue('undo', 4);
+  assert.match(await formula(), /224 \+ ▢ \+ ▢ \+ ▢/);
   await clue('undo', -4);
+  assert.match(await formula(), /224 \+ 216 \+ 218 \+ 220/);
+  assert.match(await formula(), /ieraksti Rūda sākuma temperatūru/);
+  await clue('equation');
+  assert.ok(await page.isHidden('#rd-ledger'));
   await clue('equation');
   await page.fill('[data-answer-key=hotField]', '222');
   await clue('calculate');

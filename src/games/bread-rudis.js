@@ -25,7 +25,10 @@ const breadRudis=(()=>{
         g.wind=breadWind.create(index,g.card.start);
         g.step=s.rdStep===2?'wind':'rope';
         g.wind.shift=s.rdHeat;
-        g.wind.speed=g.step==='wind'?s.rdFan:0;
+        g.wind.speed=g.step==='wind'||s.rdBake?s.rdFan:0;
+        if(s.rdBake?.index===index){
+          g.step='steam';g.steam=breadSteam.restore(index,s.rdBake);
+        }
         m.rudisFive=g;
       }
       // Remember whether the pupil came from the album or the graph.
@@ -216,7 +219,8 @@ const breadRudis=(()=>{
       one('.rd-goal').textContent='Mērķis · vidēji 220 °C. Grafikā redzi novirzes.';
       // Keep the equality true even after the pupil tests an incorrect value.
       const wrong=guess!==null&&!found;
-      rule.innerHTML='<span>'+temp.length+' × '+center+' − ('+known.join(' + ')+')</span>'+
+      rule.innerHTML='<p class="rd-guide">Saskaiti četru redzamo rausīšu sākuma temperatūras. No visu piecu summas (5 × 220 °C) atņem šo summu, lai atrastu Rūda temperatūru.</p>'+
+        '<span>'+temp.length+' × '+center+' − ('+known.join(' + ')+')</span>'+
         '<span class="rd-result">'+(wrong?'≠':'=')+' <b data-rd-slot data-wrong="'+wrong+'">'+(guess??'?')+'</b> °C</span>';
       bars.setAttribute('aria-label','Novirzes no 220 °C. '+deviations.map((d,i)=>art.names[i]+' '+(d===null?'nav zināms':sign(d)+' °C')).join(', '));
       bars.innerHTML=deviations.map((d,i)=>{
@@ -244,7 +248,7 @@ const breadRudis=(()=>{
       tiles.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.deg)===guess)));
       if(found)jump(s,one('.rd-reflection'),one('.rd-shelf'));
       feedback(found,found?'✓ Pareizi! Rūdis '+(s.alternate?'uz palodzes':'pie spoguļa')+' · «'+art.quote(task.answer)+'»':
-        guess===null?'Ko stabiņi rāda kopā?':
+        guess===null?'Saskaiti četru stabiņu novirzes ar to zīmēm. Kāda temperatūra vajadzīga Rūdim, lai visu piecu noviržu summa būtu 0 °C?':
         'Noviržu summa ir '+sign(difference)+' °C. '+(s.rdTries<2?'':difference<0?'Pietrūkst '+fmt(-difference)+' °C. Izvēlies lielāku skaitli.':'Par '+fmt(difference)+' °C vairāk. Izvēlies mazāku skaitli.'));
     }
     function choose(n){
@@ -397,7 +401,7 @@ const breadRudis=(()=>{
     const label=v=>names.filter((_,i)=>base[i]===v).join(' un ');
     const cold=label(min),hot=label(max);
     const field=(id,name,a,b)=>'<label>'+name+' · '+a+' − '+b+' = <input class="rd-field" aria-label="'+name+'" id="rd-'+id+'" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="?"><span aria-live="polite"></span></label>';
-    rule.innerHTML=field('length','Virve',max,min)+field('band','Josla',hi,lo);
+    rule.innerHTML='<p class="rd-guide">Virves garums ir starpība starp karstākā un vēsākā rausīša sākuma temperatūru. Joslas platums ir starpība starp 222 °C un 218 °C.</p>'+field('length','Virve',max,min)+field('band','Josla',hi,lo);
     const groups=view.querySelectorAll('.rd-options');
     const diff=n=>(max+n)+' − '+(min+n)+' = '+size+' °C';
     function paint(){
@@ -565,7 +569,7 @@ const breadRudis=(()=>{
       one('.rd-goal').textContent=covered?'Pirms vēja · siltums '+sign(w.shift)+' °C':'Josla 218–222 °C · Smaida '+r.smiles+' no 5';
       one('.rd-towel').hidden=!covered;one('.rd-live').hidden=covered;
       if(!covered)setScale(one,w,r.temps);
-      rule.textContent='ΔT = '+size+' × (1 − '+(covered?'▢':fmt(w.speed/4))+') = '+(covered?'▢':fmt(r.spread))+' °C';
+      rule.innerHTML='<p class="rd-guide">'+(covered?'Ventilatora stiprumu procentos dali ar 100. Rezultātu ievadi pirmajā rūtiņā, bet jauno starpību grādos ievadi otrajā.':'No augstākās sākuma temperatūras atņem zemāko. Iegūto starpību reizini ar atlikumu iekavās.')+'</p>ΔT = '+size+' × (1 − '+(covered?'▢':fmt(w.speed/4))+') = '+(covered?'▢':fmt(r.spread))+' °C';
       fans.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chosen)));
       one('[data-rd=try]').setAttribute('aria-pressed',String(!s.rdPlan));
       one('[data-rd=plan]').setAttribute('aria-pressed',String(s.rdPlan));

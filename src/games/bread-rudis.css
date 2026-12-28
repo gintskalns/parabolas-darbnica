@@ -22,6 +22,8 @@
   background:#e1f4e7;color:#074933;font-size:clamp(.86rem,2.5cqi,1.03rem);
   border-radius:10px;font-weight:740;margin-bottom:8px;padding:10px 6px;text-align:center
 }
+#bread-game #rd-ledger .rd-guide,#gradi-rausi #rd-rule .rd-guide{margin:0 auto 5px;max-width:76ch;font-size:.94em;font-weight:500;line-height:1.35;text-wrap:pretty}
+#bread-game #rd-ledger .rd-guide:last-child{margin:5px auto 0}
 #gradi-rausi #rd-rule span{display:inline-block;max-width:100%;margin:1px 5px;text-wrap:balance}
 #gradi-rausi #rd-rule .rd-result{white-space:nowrap;margin-inline:2px}
 #gradi-rausi #rd-rule b[data-wrong=true]{color:#8f2f0a;border-color:#ad4821;background:#ffeddb}

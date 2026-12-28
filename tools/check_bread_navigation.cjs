@@ -206,7 +206,11 @@ async function panels(b){
   }
   await p.click('[data-case=continue]');
   for(const value of [4,-4])await p.click('[data-case=undo][data-i="'+value+'"]');
-  await p.click('[data-case=rd-chart]');await verify('rudis');await back('cases');
+  await p.click('[data-case=rd-chart]');await verify('rudis');
+  assert.match(await p.innerText('.rd-reply'),/četru stabiņu novirzes ar to zīmēm/);
+  await p.tap('[data-rd=formula]');
+  assert.match(await p.innerText('#rd-rule'),/četru redzamo rausīšu sākuma temperatūras/);
+  await back('cases');
   await mood(3);
   await p.click('[data-bt=lab]');await verify('lab');
   assert.ok(await p.isDisabled('.pg-now'));assert.ok(await p.isHidden('.pg-now u'));

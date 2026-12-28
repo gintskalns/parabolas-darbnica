@@ -1,0 +1,69 @@
+/* Practice tools stay in the notebook and follow both laboratory themes. */
+#bd-panel .bd-modes{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#bd-panel .bd-modes button{padding-inline:13px}
+#bd-panel .bd-modes button[aria-expanded=true],
+#bd-panel .bd-operation button[aria-pressed=true]{background:var(--action);color:var(--on-action);border-color:var(--action)}
+#bd-panel .bd-medal{
+  display:inline-flex;align-items:center;gap:8px;margin-left:auto;min-height:36px;
+  padding:4px 12px;color:#69390b;background:#ffedc7;border:1px solid #c2863b;
+  border-radius:20px;font-size:14px;font-weight:720;white-space:pre-wrap
+}
+#bd-panel .bd-medal::before{
+  content:"";width:13px;height:20px;background:linear-gradient(90deg,#ffcd54 43%,#aa570e 45% 51%,#f6a819 54%);
+  border:1px solid #b26d12;border-radius:75% 18%;transform:rotate(22deg)
+}
+#bd-panel .bd-medal.bd-gold::before{background:var(--wheat) center/contain no-repeat;transform:none;width:32px;height:27px;border:0;border-radius:0}
+#bd-panel :is(#bd-check,#bd-challenge){margin:8px 0;padding:12px;border:1px solid var(--control-border);border-radius:11px;background:var(--surface)}
+#bd-panel #bd-challenge{border-color:var(--notice-border)}
+#bd-panel #bd-challenge h3{color:var(--notice-text)}
+#bd-panel #bd-problem{padding:10px 12px;background:var(--notice-bg);color:var(--notice-text);font-size:17px;font-weight:700;border-radius:9px}
+#bd-panel #bd-guess{width:7em;font-weight:700}
+#bd-panel #bd-judge,#bd-panel #bd-next{flex:0 1 auto;padding:7px 16px}
+#bd-panel #bd-exit{margin-left:auto;flex:0 1 auto}
+#bd-panel .bd-goals{display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:center;text-align:center}
+#bd-panel .bd-goals button{font-size:24px;padding:2px}
+#bd-panel #bd-goal{display:block;margin:4px 0}
+#bd-panel .bd-goals small{font-weight:600;color:var(--muted)}
+#bd-panel .bd-operation{display:flex;justify-content:center;gap:6px;margin-top:8px}
+#bd-panel .bd-operation button{flex:1;max-width:90px;font-size:21px}
+#bd-panel :is(#bd-why,#bd-feedback){margin-top:10px}
+#bd-panel .bd-practice [data-right]{padding:9px;border-radius:8px;font-weight:650}
+#bd-panel .bd-practice [data-right=true]{background:var(--correct-bg);color:var(--correct-text)}
+#bd-panel .bd-practice [data-right=false]{background:var(--notice-bg);color:var(--notice-text)}
+#bd-panel #bd-readings{font-size:13px;color:var(--muted);margin:0 0 8px}
+#bd-panel .bd-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:5px;margin-top:7px}
+#bd-panel .bd-chips button{
+  display:flex;flex-direction:column;align-items:center;padding:3px 1px 5px;
+  gap:1px;background:#ffefd0;color:#522807;border:1px solid #bd8247;
+  font-size:12px;line-height:1.25;box-shadow:0 2px 0 #c08d5b
+}
+#bd-panel .bd-chips:has(>button:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
+#bd-panel .bd-chips svg{width:42px;height:29px;background:none;margin:0}
+#bd-panel .bd-chips strong{font-size:14px}
+#bd-panel .bd-chips:has(>button:nth-child(5)) span{font-size:11px}
+#bd-panel #bd-why{text-align:center}
+#bd-panel .bd-chips button:active{box-shadow:0 0 0 2px var(--accent)}
+#bread-game [data-bd-heat]{touch-action:none;user-select:none;cursor:grab}
+#bread-game .b-card [data-bd-heat]{text-decoration:underline dotted;text-underline-offset:3px}
+#bread-game .bd-floating{
+  position:fixed;pointer-events:none;transform:translate(-50%,-108%);z-index:90;
+  padding:6px 9px;border-radius:10px;font-size:16px;font-weight:750;
+  background:#ffdf91;color:#4e2c0a;box-shadow:0 4px 14px #2c130d55
+}
+#bread-game .bd-drop{outline:3px dashed var(--accent);outline-offset:1px}
+#bread-game .bd-drop.bd-over{outline-style:solid;box-shadow:0 0 0 6px #ffbd52}
+@media(max-width:640px){
+  #bd-panel .bd-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #bd-panel .bd-modes button{padding:4px 6px;font-size:13px}
+  #bd-panel .bd-medal{margin:0;justify-self:start;grid-column:1/-1}
+  #bd-panel :is(#bd-check,#bd-challenge){padding:9px}
+  #bd-panel #bd-goal{font-size:15px}
+  #bd-panel .bd-operation button{max-width:none}
+  #bd-panel #bd-guess{flex:1;min-width:6em}
+  #bd-panel #bd-challenge .bd-row{display:grid;grid-template-columns:1fr auto}
+  #bd-panel #bd-challenge label{grid-column:1/-1}
+  #bd-panel #bd-challenge #bd-guess{width:100%;grid-column:1/-1}
+  #bd-panel .bd-modes:has(#bd-mental[hidden]){display:flex}
+}
+/* Inline text does not support touch-action. Keep drag gestures on the number itself. */
+#bread-game .b-card [data-bd-heat].bd-inline{display:inline-block}
