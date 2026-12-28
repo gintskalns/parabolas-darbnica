@@ -124,7 +124,9 @@ const breadProgress=(()=>{
       const mode=g.steam.mode;
       fraction=c.steamWon?1:mode==='ready'?0:.5;
       next=c.steamWon?advance('Tālāk · Sviras','showLevers'):
-        mode==='running'?ask('Krāsns cep. Vēro, kā aug rausīši.','.bs-window'):
+        mode==='running'?(g.steam.time<g.steam.vent?
+          ask('Līdz lūkas atvēršanai vari mainīt tās laiku.','[data-pin=vent]'):
+          ask('Lūka vaļā. Vēro, kā brūnē garoziņa.','.bs-window')):
         mode==='paused'?advance('Turpināt','steamRun'):
         ask('Iestati tvaiku un lūku. Tad spied «'+(mode==='done'?'Cept vēlreiz':'Sākt cepšanu')+'».','.bs-tools');
     }else if(step==='lever'){
@@ -184,9 +186,11 @@ const breadProgress=(()=>{
     const next=view?.lab?ask('Izpēti grafiku vai formulas. Tad atgriezies pie krāsns.',null):
       view?.past!=null?go(mode==='plan'?'Atpakaļ pie plāna':'Atpakaļ pie rezultāta','[data-bt=return]'):
       mode==='plan'?ask('Iestati krāsni un spied «Sākt '+(n+1)+'. cepienu».','[data-bt=bake]'):
-      mode==='running'?ask('Krāsns cep. Vēro rausīšus vai spied «Līdz beigām».','[data-bt=finish]'):
+      mode==='running'&&round.time<round.plan.steam?ask('Velc tvaika vai lūkas atzīmi, kamēr tā vēl nav aizslēgta.','[data-pin=steam]'):
+      mode==='running'&&round.time<round.plan.vent?ask('Noslauki stiklu. Ja vajag, pārbīdi lūkas atzīmi.','[data-pin=vent]'):
+      mode==='running'?ask('Lūka atvērta. Vēro garoziņu vai spied «Līdz beigām».','[data-bt=finish]'):
       mode==='paused'?go('Turpināt','[data-bt=pause]'):
-      value===3?ask('Pasūtījums izpildīts! Izvēlies citu pasūtījumu.','.bt select'):
+      value===3?ask('Pasūtījums izpildīts! Izvēlies citu pasūtījumu.',view?.latestPerfect||n===3?'[data-bt=other]':'.bt select'):
       go('Gatavot '+(n+1)+'. cepienu','[data-bt=next]');
     return {title:label('Cepiens',index+1,3),value,fraction:['paused','running'].includes(mode)?.5:0,...next};
   }
@@ -247,7 +251,7 @@ const breadProgress=(()=>{
     if(best.some(Boolean))save();
   }
   const header='<button type="button" class="pg-bar" aria-haspopup="dialog" aria-controls="pg-panel"></button>'+
-    '<button type="button" class="pg-now"><b>Tagad</b><span></span><u>Kur?</u></button>';
+    '<div class="bd-strip"><button type="button" class="pg-now"><b>Tagad</b><span></span><u>Kur?</u></button></div>';
   function bars(part,n,current,mask,fraction=0){
     return '<span class="pg-bars" aria-hidden="true">'+list(limits[part],i=>{
       const done=mask?mask[i]:i<n;
@@ -272,7 +276,7 @@ const breadProgress=(()=>{
     if(button.getAttribute('aria-label')!==aria||button.dataset.fill!==fill){
       button.setAttribute('aria-label',aria);button.dataset.fill=fill;button.innerHTML=html;
     }
-    const now=button.nextElementSibling;
+    const now=host.querySelector('.pg-now');
     if(now.querySelector('span').textContent!==text)now.querySelector('span').textContent=text;
     now.lastElementChild.hidden=!target;now.disabled=!target;
     if(text!==last){

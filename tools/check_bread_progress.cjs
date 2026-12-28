@@ -92,6 +92,10 @@ async function play(browser){
   for(const [i,t] of [221,219,219,220,221].entries())if(i)await c('guess',i*1000+t);
   await c('door');await c('solve',221);await c('next');
   await heat(4);await c('suspect',2);await c('solve',218);await c('next');
+  await c('equation');
+  assert.match(await p.innerText('#rd-ledger'),/trīs redzamo rausīšu sākuma temperatūras/);
+  assert.match(await p.innerText('#rd-ledger'),/No abu summas atņem 6 °C/);
+  await c('equation');
   await basket(222);await c('basket',1);await basket(216);await c('tie');await c('check');
   await panel(3);
   await p.tap('[data-action=toFive]');await shot('04-pieci');await check();

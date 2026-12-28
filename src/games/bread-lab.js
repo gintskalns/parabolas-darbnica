@@ -57,7 +57,7 @@ const breadLab=(()=>{
   }
   function invite(order,r,names,pic){
     const i=lead(r);
-    return `<div class="bl-letter"><div>${pic(r.temps[i])}</div><div><b>${names[i]} jautā</b><br>«${ask(r,i,topic(r),order,names,true)}»</div><button type="button" class="bf-primary" data-bt="investigate">Izmēģināt →</button></div>`;
+    return `<div class="bl-letter"><div>${pic(r.temps[i])}</div><div><b>${names[i]} jautā</b><br>«${ask(r,i,topic(r),order,names,true)}»</div><button type="button" data-bt="investigate">Izmēģināt →</button></div>`;
   }
   function comparison(order,bakes){
     const rows=bakes.map(p=>evaluate(order,p));
@@ -168,7 +168,7 @@ const breadLab=(()=>{
   function explain(order,p,r,i,k){
     const v=p.speed/4,mean=r.mean-p.shift,t=order.temps[i],delta=t-mean;
     if(k<2)return `<b>${breadBatches.temperatureRule}</b>
-      <p>T₀ ir sākuma temperatūra pie izvēlētā rausīša. Sākuma vidējā ir ${mean} °C, un šajā vietā novirze ir ${t} − ${mean} = ${sign(delta)} °C.</p>
+      <p>T₀ ir sākuma temperatūra pie izvēlētā rausīša. Saskaiti piecas sākuma temperatūras un dali summu ar 5. Iegūsi ${mean} °C. Šajā vietā novirze ir ${t} − ${mean} = ${sign(delta)} °C.</p>
       <p>Ventilators samazina novirzi. Ja v = ${fmt(v)}, paliek ${fmt(1-v)} no sākuma novirzes. Siltuma maiņu s pieskaiti visām piecām vietām.</p>`;
     if(k===2)return `<b>M = L − P = ${p.vent} − ${p.steam} = ${r.wet} min</b>
       <p>P ir tvaika sākums un L ir lūkas atvēršanas laiks kopš cepiena sākuma. 0 nozīmē uzreiz. Tvaikam vajag vismaz 4 minūtes.</p>

@@ -5,6 +5,8 @@
   padding:10px 12px 12px;border:2px solid #342118;border-radius:26px;
   background:linear-gradient(120deg,#563226,#905130 45%,#4d3025 85%);box-shadow:inset 0 2px 1px #e7aa65,inset 0 -4px 2px #321f1b,0 3px 4px #280c032b
 }
+/* Keep native text selection and browser drag off the oven glass only. */
+#gradi-rausi .bs-window,#gradi-rausi .bs-window *{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 #gradi-rausi .bs-window{
   position:relative;isolation:isolate;overflow:hidden;height:clamp(186px,33cqi,268px);
   border-radius:17px;border:3px solid #291710;box-shadow:0 1px 1px #e1a261;
@@ -42,9 +44,10 @@
 @keyframes steam-blow{from{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:1}to{transform:translate(72%,18%) scale(1.9);opacity:0}}
 @keyframes steam-cheer{0%,100%{transform:translateY(0)}40%{transform:translateY(-13%)}}
 @media(prefers-reduced-motion:no-preference){
-  .bs[data-motion="true"][data-phase="wet"][data-mode="running"] .bs-puff{animation:steam-blow 2.4s ease-out infinite;transform-origin:40px 30px}
-  .bs[data-motion="true"][data-phase="wet"][data-mode="running"] .bs-puff1{animation-delay:-.8s}
-  .bs[data-motion="true"][data-phase="wet"][data-mode="running"] .bs-puff2{animation-delay:-1.6s}
+  .bs[data-motion="true"][data-phase="wet"] .bs-puff{animation:steam-blow 2.4s ease-out infinite;transform-origin:40px 30px}
+  .bs[data-motion="true"][data-phase="wet"] .bs-puff1{animation-delay:-.8s}
+  .bs[data-motion="true"][data-phase="wet"] .bs-puff2{animation-delay:-1.6s}
+  .bs[data-motion="true"][data-phase="wet"][data-mode="paused"] .bs-puff{animation-play-state:paused}
   .bs[data-motion="true"][data-won="true"] .bs-roll{animation:steam-cheer .54s ease-in-out}
   .bs[data-motion="true"][data-won="true"] .bs-roll:nth-child(even){animation-delay:.15s}
 }
@@ -52,6 +55,7 @@
 #gradi-rausi .bs-tools{margin:10px 0 4px}
 #gradi-rausi .bs-tools span{font-size:.9rem;color:var(--quiet)}
 #gradi-rausi .bs-tools button{font-size:.92rem}
+#gradi-rausi .bs-tools [data-five=showLevers]{margin-left:auto}
 #gradi-rausi .bs-tools button[data-five=steamWipe]{margin-left:auto;background:var(--foam);color:#144253;border-color:#5092a3}
 #gradi-rausi .bs-axis{padding:0 24px;margin:6px 0 10px}
 #gradi-rausi .bs-track{height:48px;position:relative;touch-action:none;cursor:pointer;user-select:none;isolation:isolate}
@@ -65,6 +69,14 @@
 #gradi-rausi .bs .bs-pin{position:absolute;display:grid;place-items:center;top:1px;transform:translateX(-50%);width:44px;height:44px;padding:8px;border-radius:50%;
   border:2px solid #fff9ea;box-shadow:0 2px 4px #1506004f,0 0 0 1px #18312899;color:white;cursor:grab;touch-action:none;z-index:1}
 #gradi-rausi .bs .bs-pin:active{cursor:grabbing}
+#gradi-rausi .bs-pin .bs-lock{display:none}
+#gradi-rausi .bs .bs-pin[aria-disabled=true]{cursor:not-allowed;opacity:1}
+#gradi-rausi .bs-pin[aria-disabled=true] .bs-lock{
+  display:block;position:absolute;right:-5px;top:-6px;width:22px;height:22px;
+  padding:1px;color:#422707;background:#ffe199;border:1.5px solid #63380e;border-radius:50%;
+  box-shadow:0 1px 3px #37180755;pointer-events:none
+}
+#gradi-rausi .bs[data-phase=dry] .bs-track{cursor:default}
 #gradi-rausi .bs .bs-pin:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
 #gradi-rausi .bs .bs-vent{position:absolute;left:51%;top:5%;width:17%;height:24%;opacity:0}
 #gradi-rausi .bs[data-phase="dry"] .bs-vent{opacity:1}
@@ -98,6 +110,8 @@
   #gradi-rausi .bs-tools button,#gradi-rausi .bs-tools button.bf-primary{font-size:.81rem;padding:5px 4px}
   #gradi-rausi .bs-tools button[data-five=steamWipe]{margin:0}
   #gradi-rausi .bs-tools span{grid-column:span 2;font-size:.81rem;padding-left:4px}
+  #gradi-rausi .bs[data-won="true"] .bs-tools{grid-template-columns:1fr 1.25fr;gap:8px}
+  #gradi-rausi .bs-tools [data-five=showLevers]{margin-left:0}
   #gradi-rausi .bs-ticks{font-size:.77rem}
   #gradi-rausi .bs-times{gap:6px}
   #gradi-rausi .bs-step{font-size:.8rem;gap:1px}

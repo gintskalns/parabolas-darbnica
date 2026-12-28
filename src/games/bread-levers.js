@@ -43,7 +43,7 @@ const breadLevers=(()=>{
   function why(l,key){
     const ids=terms(key);
     const eq=values=>ids.map((i,j)=>(j===0?'':j===3?' + ':' − ')+values[i]).join('');
-    return '<details class="lv-why"><summary>Kāpēc pārējās sviras nepalīdz?</summary><p>'+eq(labels)+' = '+eq(l.v)+' = <b>'+invariant(l.v,key)+'</b>.</p>'+
+    return '<details class="lv-why"><summary>Kāpēc pārējās sviras nepalīdz?</summary><p>Saskaiti divu rausīšu sākuma temperatūras ('+labels[ids[0]]+' un '+labels[ids[3]]+'). Atņem otras grupas ('+labels[ids[1]]+' un '+labels[ids[2]]+') summu.</p><p>'+eq(labels)+' = '+eq(l.v)+' = <b>'+invariant(l.v,key)+'</b>.</p>'+
       '<p>Kopējais regulators maina divus saskaitāmos un divus atņemamos vienādi. Abas nederīgās sviras maina pa vienam no katras grupas. Pārbaudes skaitlis paliek tas pats.</p>'+
       '<p>Divi smaidoši pāri var atšķirties ne vairāk kā par 222 + 222 − 218 − 218 = 8. Tāpēc skaitlim jābūt starp −8 un +8.</p></details>';
   }

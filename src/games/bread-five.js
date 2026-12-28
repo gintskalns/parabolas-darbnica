@@ -59,10 +59,7 @@ const breadFive=(()=>{
         return target;
       };
       if(d.wind)g.wind=copy(breadWind.create(d.index,card.start),d.wind,['shift','speed']);
-      if(d.steam){
-        g.steam=copy(breadSteam.create(d.index),d.steam,['steam','vent']);
-        if(d.steam.mode==='done')g.steam.mode='done';
-      }
+      if(d.steam)g.steam=breadSteam.restore(d.index,d.steam);
       if(d.lv&&[-1,0,1,2].includes(d.lv.i)){
         g.lv=copy(breadLevers.create(d.index,card.start),d.lv,['i','all','pair','bakes','hints']);
         for(const k of ['revealed','won','guide','gold'])g.lv[k]=d.lv[k]===true;
@@ -117,8 +114,22 @@ const breadFive=(()=>{
       if(summary&&!summary.parentElement.open&&summary.textContent.includes('Špikeris'))usedHelp();
     },true);
     root.append(panel);
-    const saveSteps=()=>{if(panel.isConnected&&g!==s.moods.rudisFive)checkpoint(g)};
-    for(const type of ['click','input','change'])panel.addEventListener(type,()=>queueMicrotask(saveSteps),true);
+    const linked=g===s.moods.rudisFive;
+    function saveSteps(){
+      if(!panel.isConnected)return;
+      if(!linked){checkpoint(g);return;}
+      if(g.step==='steam'&&g.steam){
+        const {steam,vent,mode,time,wipeAt}=g.steam;
+        journal.rdBake={index:g.index,steam,vent,mode,time,wipeAt};
+        breadSeason.save(journal);
+      }else if(g.step!=='steam'&&journal.rdBake){
+        journal.rdBake=null;breadSeason.save(journal);
+      }
+    }
+    // The oven saves after its own state changes, including touch drags and automatic completion.
+    for(const type of ['click','input','change'])panel.addEventListener(type,()=>{
+      if(g.step!=='steam')queueMicrotask(saveSteps);
+    },true);
     const live=document.createElement('div');
     live.className='rg-sr';live.setAttribute('role','status');live.setAttribute('aria-atomic','true');
     root.append(live);
@@ -269,7 +280,7 @@ const breadFive=(()=>{
       }
       if(g.step==='steam'){
         g.steam??=breadSteam.create(g.index);
-        stopSteam=breadSteam.mount(panel,g.steam,{heading,btn,pic,names,still,say});
+        stopSteam=breadSteam.mount(panel,g.steam,{heading,btn,pic,names,still,say,save:saveSteps});
         if(g===s.moods.rudisFive)one('.bs-oven').insertAdjacentHTML('afterend',
           '<div class="rd-names">'+names.map(n=>'<b>'+n+'</b>').join('')+'</div><p class="rd-batch">Jauna partija. Tie paši pieci, tikai vēl mīkla.</p>');
       }else if(g.step==='wind'){

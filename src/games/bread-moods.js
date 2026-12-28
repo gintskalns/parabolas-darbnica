@@ -154,5 +154,5 @@ const breadMoods=(()=>{
   function badge(mean){
     return template.content.querySelector('.b-defs').outerHTML+face(level(mean));
   }
-  return {fresh,view,tabs,mount,message,level,zone,temperatures,badge,names,states};
+  return {fresh,view,tabs,mount,message,level,zone,temperatures,badge,names,states,icon:t=>drawings[level(t)]};
 })();

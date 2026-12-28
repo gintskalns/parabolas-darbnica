@@ -81,10 +81,41 @@
 #gradi-rausi .bt-transport{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
 #gradi-rausi .bt-transport button{font-size:.9rem}
 #gradi-rausi .bt-transport [data-bt=wipe]{background:var(--foam);color:#144253}
-#gradi-rausi .bt[data-view=bake] .bs-times{display:flex;justify-content:space-between}
-#gradi-rausi .bt[data-view=bake] .bs-step{padding:7px 12px;flex:1;justify-content:center}
-#gradi-rausi .bt[data-view=bake] .bs-step button{display:none}
-#gradi-rausi .bt[data-view=bake] .bs-pin{opacity:1;cursor:default}
+#gradi-rausi .bt[data-mode=paused] .bs-window *{animation-play-state:paused!important}
+#gradi-rausi .bt-help{margin:10px 0;border-block:1px solid var(--edge)}
+#gradi-rausi .bt-help summary{display:flex;align-items:center;min-height:44px;font-weight:750;color:var(--sea);cursor:pointer}
+#gradi-rausi .bt-help p{font-size:.92rem;margin:0 0 10px}
+#gradi-rausi .bt .bt-next{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px}
+#gradi-rausi .bt .bt-next button{flex:1 1 215px}
+#gradi-rausi .bt .bt-next button.bf-primary{order:-1}
+#gradi-rausi .bt-transport [hidden]{display:none}
+#gradi-rausi .bt .bs-pin[aria-disabled=true] .bs-lock{right:0;top:-5px}
+#gradi-rausi .bt .bt-help summary::after{margin-left:auto}
+#gradi-rausi .bt .bt-help strong{display:block;color:var(--sea)}
+#gradi-rausi .bt .bt-transport{margin-bottom:9px}
+#gradi-rausi .bt .bs-oven{scroll-margin-top:70px}
+#gradi-rausi .bt .bt-clock{scroll-margin-block:86px 10px}
+@container(max-width:570px){
+  /* Keep the baked rolls, scoring and the question together on a small phone. */
+  #gradi-rausi .bt[data-view=result] .bl-voice{padding:4px;margin:5px 0}
+  #gradi-rausi .bt[data-view=result] .bl-voice>div{display:none}
+  #gradi-rausi .bt[data-view=result] .bt-score{margin:5px 0}
+  #gradi-rausi .bt[data-view=result] .bt-marks{padding:6px 0;gap:4px}
+  #gradi-rausi .bt[data-view=result] .bl-letter{grid-template-columns:minmax(0,1fr) 88px;padding:6px;margin:5px 0}
+  #gradi-rausi .bt[data-view=result] .bl-letter div:first-child{display:none}
+  #gradi-rausi .bt[data-view=result] .bl-letter button{grid-column:2;padding:4px 2px}
+  #gradi-rausi .bt[data-view=result] .bt-labels{padding-block:5px}
+}
+@container(max-width:365px){
+  #gradi-rausi .bt[data-view=result] .bs-window{height:106px}
+  #gradi-rausi .bt[data-view=result] .bs-nook{width:26%}
+}
+@container(max-width:300px){
+  #gradi-rausi .bt[data-view=result] .bt-labels b{padding-block:0}
+  #gradi-rausi .bt[data-view=result] .bl-voice{padding-block:0}
+  #gradi-rausi .bt[data-view=result] .bt-marks{padding-block:3px}
+  #gradi-rausi .bt[data-view=result] .bt-score{margin:3px 0}
+}
 #gradi-rausi .bt-score{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin:9px 0}
 #gradi-rausi .bt-score h3{margin:0;color:var(--sea);font-size:clamp(1.13rem,3.3cqi,1.45rem)}
 #gradi-rausi .bt-score span,#gradi-rausi .bt-recap{font-size:.87rem;color:var(--quiet)}

@@ -119,11 +119,11 @@ const breadTurn=(()=>{
       (moving?(h?'Tā pati forma tagad ir ':'Forma ir ')+ovenPosition(s,h)+'. ':'')+
       'Ievelc izceltos skaitļus rūtiņās vai pieskaries tiem.');
     if(step==='divide')return title(id,'Kāda ir vidējā temperatūra'+(moving?(h?' pēc pagrieziena':' pirms pagrieziena'):'')+'?',
-      'Izdali mērījumu summu ar 6. Ievelc atbildi rūtiņā.');
+      'Saskaiti šīs formas sešus mērījumus un dali summu ar 6. Ievelc atbildi rūtiņā.');
     if(step==='turn')return title(id,'Pareizi! '+fmt(p.reading.mean)+' °C',
       h?'Vēl vajag pirmo 10 minūšu vidējo. Atgriezies pie sākuma.':'Pēc 10 minūtēm pagriez plāti un seko formai '+id+'.');
     if(step==='combine')return title(id,'Kāda ir vidējā temperatūra visās 20 minūtēs?',
-      'Abās vietās forma cepās vienādi ilgi. Saskaiti abus vidējos, dali ar 2 un ievelc atbildi.');
+      'Saskaiti šīs formas vidējās temperatūras pirms un pēc pagrieziena. Dali summu ar 2, jo katrā vietā forma cepās 10 minūtes.');
     const change=p.f.halves[1].mean-p.f.halves[0].mean;
     const effect=change===0?'Forma mainīja vietu, bet abās vietās vidējā temperatūra bija vienāda.':
       'Pēc pagrieziena '+id+' nonāca par '+fmt(Math.abs(change))+' °C '+(change<0?'vēsākā':'karstākā')+

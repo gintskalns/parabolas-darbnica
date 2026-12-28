@@ -154,7 +154,7 @@ const breadTiles = (() => {
       (count>0 && count<5 ?button('rest','Salikt pārējos',true):'<span>'+(count===0?'Secība nav svarīga':count===5?'Vēl viens!':'Vēl '+(6-count))+'</span>')+'</div>';
   }
   function collectView(s,f){
-    return title(f.label,'Savāc sešus mērījumus','Ievelc skaitļus tukšajās rūtiņās vai pieskaries tiem.')+
+    return title(f.label,'Savāc sešus mērījumus','Ievelc skaitļus rūtiņās vai pieskaries tiem. Spēle saskaitīs šīs formas sešus mērījumus.')+
       '<div class="split">'+tray(s,f)+arrow+'<div class="half">'+landing(s.tiles,f)+'</div></div>'+sumBar(s.tiles,f);
   }
   const target = '<span class="square" data-drop="0" aria-label="Atbilde">?</span>';
@@ -223,7 +223,7 @@ const breadTiles = (() => {
     const t=s.tiles;
     const sum=total(f.values), m=f.mean, i=t.step;
     const prompt=t.solved?title(f.label,'Klaips gatavs!',f.delta<=2?'Vidējā temperatūra ir pieļaujamajā joslā no 218 līdz 222 °C.':'Vidējā temperatūra ir ārpus pieļaujamās joslas no 218 līdz 222 °C.'):
-      title(f.label,'Kāda ir vidējā temperatūra?','Summa jau ir zināma. Ievelc atbildi rūtiņā vai pieskaries tai.');
+      title(f.label,'Kāda ir vidējā temperatūra?','Dali šīs formas sešu mērījumu summu ar 6. Ievelc atbildi vai pieskaries tai.');
     // Vary both the numerical rank and the position of the correct tile.
     const rank=(i+1+s.round)%3, low=m-2*rank;
     const opts=[low,low+2,low+4];
