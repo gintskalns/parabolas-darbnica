@@ -19,8 +19,14 @@ jobs:
   practice:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Run actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Validate workflow policy
+        run: /usr/bin/python3 -I -B tools/test_workflows.py -v
+      - name: Run actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '20'
       - name: Check that index.html matches its sources
@@ -29,7 +35,7 @@ jobs:
         run: python3 tools/check_csp.py
       - run: node --test
       - name: Cache the Chromium headless shell
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-${{ runner.arch }}-chromium-shell-${{ env.PLAYWRIGHT_VERSION }}
@@ -54,7 +60,7 @@ jobs:
         run: node tools/check_labels.cjs
       - name: Save workshop screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: workshop-screens
           path: ${{ runner.temp }}/workshop-screens/*.png
@@ -99,17 +105,20 @@ jobs:
           PRINTER_SCREENSHOT: ${{ runner.temp }}/printers-375.png
           RATIONAL_LIFE_SCREENSHOT: ${{ runner.temp }}/rational-life-375.png
         run: node --test tools/check_rational_life.cjs tools/check_printer_practice.cjs tools/check_trip_practice.cjs tools/check_tile_practice.cjs tools/check_running.cjs
-      - uses: actions/upload-artifact@v4
+      - name: Run actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: training-week-phone
           path: ${{ runner.temp }}/training-week-375.png
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - name: Run actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: pace-graphs
           path: ${{ runner.temp }}/pace-graph/*.png
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - name: Run actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: rational-life-phone
           path: |
@@ -132,12 +141,16 @@ jobs:
   bread:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Run actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Run actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '20'
       - name: Cache the Chromium headless shell
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-${{ runner.arch }}-chromium-shell-${{ env.PLAYWRIGHT_VERSION }}
