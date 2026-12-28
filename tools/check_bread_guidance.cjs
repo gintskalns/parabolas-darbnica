@@ -3,7 +3,8 @@
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const {chromium}=require('playwright');
-const {url,errors}=require('./bread-steam-input.cjs');
+const errors=[];
+const url='http://127.0.0.1/index.html';
 const storage='klaips.five.steps.v1';
 
 async function open(b,width,height,colorScheme,seed,view='klaips'){
@@ -11,9 +12,15 @@ async function open(b,width,height,colorScheme,seed,view='klaips'){
   const p=await b.newPage({offline:true,colorScheme,viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
   p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(5000);
-  if(seed)await p.addInitScript(([key,data])=>{
-    if(!sessionStorage.getItem(key))sessionStorage.setItem(key,JSON.stringify({index:0,cut:[],selected:null,question:null,...data}));
-  },[storage,seed]);
+  // Give sessionStorage one stable origin. Playwright serves the built file offline.
+  await p.route(url+'*',route=>route.fulfill({path:path.resolve(__dirname,'../index.html'),contentType:'text/html'}));
+  if(seed){
+    await p.goto(url);
+    // Seed this tab once. Reloads must use only the game's own saved data.
+    await p.evaluate(([key,data])=>sessionStorage.setItem(key,JSON.stringify({
+      index:0,cut:[],selected:null,question:null,...data
+    })),[storage,seed]);
+  }
   const q=sel=>p.locator(sel),press=sel=>touch?p.tap(sel):p.click(sel);
   const btn=k=>'[data-five="'+k+'"]',act=k=>press(btn(k));
   const read=(key=storage)=>p.evaluate(key=>JSON.parse(sessionStorage.getItem(key)),key);
@@ -63,10 +70,13 @@ async function verifyLevers(b,w,h,theme){
   await act('key1');await miss();
   assert.match(await q('.lv-note').innerText(),/Ar Zvaigzni neizdosies.*Pipars un Poga.*8 °C/);
   assert.ok(!await q(btn('lvsolve')).isVisible());
-  await reload();assert.deepEqual((await read()).lv.misses,[0,1,0]);
+  assert.deepEqual((await read()).lv.misses,[0,1,0],'Saved before first reload');
+  await reload();assert.deepEqual((await read()).lv.misses,[0,1,0],'Restored first mistake');
+  assert.match(await q('.lv-note').innerText(),/Ar Zvaigzni neizdosies/);
   await act('key0');await p.press('[data-dial=pair]','Home');await miss();
   assert.match(await q('.lv-note').innerText(),/Mēness der! Vispirms/);
-  await reload();assert.deepEqual((await read()).lv.misses,[1,1,0]);
+  assert.deepEqual((await read()).lv.misses,[1,1,0],'Saved both levers');
+  await reload();assert.deepEqual((await read()).lv.misses,[1,1,0],'Restored both levers');
   assert.match(await q('.pg-now').innerText(),/Mēģini vēlreiz vai spied «Parādīt risinājumu»./);
   await shot('mistakes');await press('.pg-now');assert.ok(await q(btn('lvsolve')+'.pg-focus').isVisible());
   await act('lvsolve');await plan();await reload();await plan();await shot('solution');
