@@ -58,6 +58,8 @@ const breadMoods=(()=>{
     return svg(shadow+body+details+feature+(k===1?shiver:k===7?sweat:''));
   }
   const drawings=states.map((_,k)=>face(k));
+  const caseFace=k=>svg('<use href="#b-case-loaf-'+k+'"/>');
+  const painted=states.map((_,k)=>caseFace(k));
 
   // Extract the three plans from the current round, including mirrors and flat maps.
   function temperatures(result,plan){
@@ -75,11 +77,10 @@ const breadMoods=(()=>{
     const root=host.querySelector('#gradi-rausi');
     if(s.moods.mode===3)return breadTrio.mount(root,s,{names,pic:t=>drawings[level(t)],quote:t=>states[level(t)][2],
       brief:t=>['Ai, ai!','Brr!','Sildi!','Jau labi!','Tieši tā!','Patīk!','Vēju!','Pirts!','Kūpu!'][level(t)]});
-    if(s.moods.mode===1)return breadFive.mount(root,s,onHelp,{names,drawings,level,zone});
     // Keep one square per expression, including room for the stars at 220 °C.
     const pictures=document.getElementById('bread-case-pictures').content;
     root.querySelector('.b-defs').append(pictures.querySelector('defs').cloneNode(true));
-    const caseFace=k=>svg('<use href="#b-case-loaf-'+k+'"/>');
+    if(s.moods.mode===1)return breadFive.mount(root,s,onHelp,{names,drawings:painted,level,zone});
     if(!s.moods.thermometer)return breadSeason.mount(root,s.moods,onHelp,{names,states,level,face:caseFace,svg});
     root.insertAdjacentHTML('afterbegin','<button type="button" data-case="back">← Atpakaļ pie lietas</button>');
     const one=selector=>root.querySelector(selector);
@@ -154,5 +155,5 @@ const breadMoods=(()=>{
   function badge(mean){
     return template.content.querySelector('.b-defs').outerHTML+face(level(mean));
   }
-  return {fresh,view,tabs,mount,message,level,zone,temperatures,badge,names,states,icon:t=>drawings[level(t)]};
+  return {fresh,view,tabs,mount,message,level,zone,temperatures,badge,names,states,icon:t=>(document.getElementById('b-case-loaf-0')?painted:drawings)[level(t)]};
 })();
