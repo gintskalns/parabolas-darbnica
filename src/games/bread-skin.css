@@ -696,9 +696,8 @@
       background:var(--plank);color:var(--walnut);border-color:#9c5935;box-shadow:0 3px #884625;
     }
     @media(max-width:680px){& .bf .lv-tray .lv-cover{max-width:74px}}
-    @container(max-width:730px){
-      & .bf .lv-tray:has(.lv-pick) .lv-eq{min-height:2.8em}
-    }
+    /* A three-digit result can also force a second line in a five-column tray. */
+    & .bf .lv-tray:has(.lv-pick) .lv-eq{min-height:2.8em}
     @container(max-width:660px){& .bf .lv-tray:has(+ .lv-keys) .lv-note{--lines:6}}
     @container(max-width:395px){& .bf .lv-tray:has(+ .lv-keys) .lv-note{--lines:7}}
     @container(max-width:300px){& .bf .lv-tray:has(+ .lv-keys) .lv-note{--lines:8}}
