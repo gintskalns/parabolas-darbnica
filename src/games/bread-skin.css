@@ -675,7 +675,8 @@
       display:grid;place-content:center;gap:4px;background:var(--paper);
     }
     & .bf .lv-note div+div{color:var(--pine)}
-    & .bf .lv-actions{display:grid;grid-template-columns:1fr 1.6fr;gap:7px;max-width:440px;margin:6px auto}
+    /* The solution label may wrap without stretching the bake button. */
+    & .bf .lv-actions{display:grid;align-items:start;grid-template-columns:1fr 1.6fr;gap:7px;max-width:440px;margin:6px auto}
     & .bf .lv-actions:empty{display:none}
     & .bf .lv-actions [data-five=lvsolve]:only-child{grid-column:1/-1;justify-self:center}
     & .bf .lv-actions button{padding:5px 6px;min-height:44px}
