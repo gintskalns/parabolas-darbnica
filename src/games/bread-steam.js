@@ -412,7 +412,8 @@ const breadSteam=(()=>{
   function guardRepeat(e){
     if(!e.detail)return;
     const {clientX:x,clientY:y}=e;
-    const near=ev=>Math.hypot(ev.clientX-x,ev.clientY-y)<=24;
+    const near=ev=>Math.hypot(ev.clientX-x,ev.clientY-y)<=48;
+    let blocked=false,timer=setTimeout(clear,500);
     function clear(){
       clearTimeout(timer);
       document.removeEventListener('pointerdown',down,true);
@@ -420,13 +421,17 @@ const breadSteam=(()=>{
     }
     function down(ev){
       if(!near(ev)){clear();return;}
+      // A touch click may be delayed and snapped to a different button.
+      blocked=true;
+      clearTimeout(timer);
+      timer=setTimeout(clear,500);
       ev.preventDefault();ev.stopImmediatePropagation();
     }
     function click(ev){
+      if(!ev.detail)return;
       clear();
-      if(ev.detail&&near(ev)){ev.preventDefault();ev.stopImmediatePropagation();}
+      if(blocked||near(ev)){ev.preventDefault();ev.stopImmediatePropagation();}
     }
-    const timer=setTimeout(clear,500);
     document.addEventListener('pointerdown',down,true);
     document.addEventListener('click',click,true);
   }
