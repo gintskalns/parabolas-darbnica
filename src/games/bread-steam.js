@@ -174,11 +174,13 @@ const breadSteam=(()=>{
     const glint=success?'<g fill="#ffef80"><use href="#rg-shine" x="30" y="34"/><use href="#rg-shine" x="150" y="23"/></g>':
       fault==='dry'?'<path d="M143 43q-16 21 0 22q16 -1 0 -22" fill="#8feaff" stroke="#285362" stroke-width="2"/>':'';
     return '<svg viewBox="0 0 184 127" aria-hidden="true"><ellipse cx="92" cy="116" rx="74" ry="7" fill="#673007" opacity=".23"/>'+
-      '<path class="bs-crust" d="'+outline+'" fill="'+base+'" stroke="'+edge+'" stroke-width="3"/>'+
+      '<path class="bs-crust" d="'+outline+'" fill="'+base+'" stroke="'+edge+'" stroke-width=".9" stroke-opacity=".65"/>'+
       '<path class="bs-highlight" d="'+outline+'" fill="url(#rg-zeltains)" opacity="'+crust+'"/>'+
+      '<path class="bs-round" d="'+outline+'" fill="url(#bs-round)"/>'+
+      '<path class="bs-dusting" d="'+outline+'" fill="url(#bs-dusting)"/>'+
       '<g class="bs-spots" fill="#a84314" opacity="'+crust+'"><circle cx="42" cy="80" r="2"/><circle cx="51" cy="66" r="1.5"/><circle cx="140" cy="71" r="1.8"/><circle cx="134" cy="93" r="1.6"/></g>'+
       '<path class="bs-bottom" d="'+bottom+'" fill="'+edge+'" opacity=".35"/>'+
-      '<g class="bs-cuts" transform="'+cuts+'" stroke="'+edge+'" stroke-width="1.5" fill="#ffefbe">'+
+      '<g class="bs-cuts" transform="'+cuts+'" stroke="'+edge+'" stroke-width=".8" fill="url(#bs-notch)">'+
       '<path d="M-34 20Q-34 6 -22 3Q-22 14 -34 20M-7 17Q-5 3 6 1Q3 13 -7 17M19 19Q20 5 31 4Q29 15 19 19"/></g>'+
       '<g class="bs-face" transform="'+face+'"><g fill="#ed8656" opacity=".74"><ellipse cx="-33" cy="7" rx="8" ry="4"/><ellipse cx="33" cy="7" rx="8" ry="4"/></g>'+
       '<path class="bs-smile" d="'+smile+'" stroke="'+(fault==='dry'&&tint>=1?'#ffde98':'#49231a')+'" stroke-width="4.7" fill="none" stroke-linecap="round"/></g>'+glint+'</svg>';
@@ -191,10 +193,10 @@ const breadSteam=(()=>{
       if(outcome!==expression){
         bun.innerHTML=dough(i,rise,tint,{success,gradual:true,fault:outcome});
         expression=outcome;lastRise=rise;
-        parts=['crust','highlight','spots','bottom','cuts','face','smile'].map(name=>bun.querySelector('.bs-'+name));
+        parts=['crust','highlight','round','dusting','spots','bottom','cuts','face','smile'].map(name=>bun.querySelector('.bs-'+name));
         return;
       }
-      const [surface,shine,spots,rim,slashes,features,mouth]=parts;
+      const [surface,shine,rounding,dusting,spots,rim,slashes,features,mouth]=parts;
       const d=shape(i,rise,tint,success,true);
       surface.setAttribute('fill',d.base);surface.setAttribute('stroke',d.edge);
       shine.setAttribute('opacity',d.crust);spots.setAttribute('opacity',d.crust);
@@ -202,6 +204,7 @@ const breadSteam=(()=>{
       if(rise===lastRise)return;
       lastRise=rise;
       surface.setAttribute('d',d.outline);shine.setAttribute('d',d.outline);
+      rounding.setAttribute('d',d.outline);dusting.setAttribute('d',d.outline);
       rim.setAttribute('d',d.bottom);slashes.setAttribute('transform',d.cuts);
       features.setAttribute('transform',d.face);mouth.setAttribute('d',d.smile);
     };

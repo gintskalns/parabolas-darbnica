@@ -238,6 +238,13 @@ const breadTrio=(()=>{
           '<details class="bt-notes"><summary>Krāsns piezīmes · ventilators, tvaiks un lūka</summary><div></div></details>'+guide());
       one('.bs-window').insertAdjacentHTML('beforeend','<div class="bt-breeze">'+breadWind.streams()+'</div>'+
         '<button type="button" class="bt-fan" aria-label="Mainīt ventilatora stiprumu"'+(root.dataset.view!=='plan'?' disabled':'')+'>'+breadWind.fan()+'</button>');
+      // A dusting of flour on the painted snout only after the five smiles.
+      if(reporting()&&r.smiles===5){
+        one('.bs-nook').insertAdjacentHTML('beforeend',
+          '<svg class="bt-flour" aria-hidden="true" viewBox="0 0 265 199" preserveAspectRatio="xMidYMax meet" fill="#fffbed">'+
+          '<path d="M179 109Q171 103 162 108Q154 113 148 105Q151 121 166 117L179 112Q193 117 202 108L208 99Q200 107 191 104Q186 102 179 109"/>'+
+          '<circle cx="158" cy="102" r="3"/><circle cx="151" cy="99" r="1.5"/><circle cx="187" cy="99" r="2"/></svg>');
+      }
       rolls=all('.bs-roll');
       if(!reporting()){
         markers=breadSteam.bindTimeline(root,p,change,timelineState);
@@ -379,8 +386,10 @@ const breadTrio=(()=>{
       const changed=stage!==phase;
       const minute=Math.floor(t),mark=reduced()?minute:Math.floor(t*16);
       if(!force&&!changed&&mark===lastFrame)return;
-      lastFrame=mark;phase=stage;root.dataset.phase=stage;root.dataset.mode=round.phase;
-      root.dataset.still=reduced()||ended;
+      lastFrame=mark;phase=stage;
+      // Rewriting an unchanged attribute or label restyles the whole page on every frame.
+      const state={phase:stage,mode:round.phase,still:String(reduced()||ended)};
+      for(const k in state)if(root.dataset[k]!==state[k])root.dataset[k]=state[k];
       const shownTime=reduced()?minute:t;
       if(force||changed||minute!==lastMinute){
         lastMinute=minute;
@@ -391,8 +400,10 @@ const breadTrio=(()=>{
       if(!ended)one('.bs-needle').style.left=shownTime*100/(order.timed?24:20)+'%';
       if(active){
         pane.show(shownTime,p);
-        one('[data-bt=pause]').textContent=round.phase==='paused'?'Turpināt':'Pauze';
-        one('[data-bt=wipe]').hidden=stage!=='wet';
+        const pause=one('[data-bt=pause]'),label=round.phase==='paused'?'Turpināt':'Pauze';
+        if(pause.textContent!==label)pause.textContent=label;
+        const wipe=one('[data-bt=wipe]');
+        if(wipe.hidden!==(stage!=='wet'))wipe.hidden=stage!=='wet';
         if(changed||force){
           const msg={warm:'Vēl silstam. Tvaiks sāksies '+p.steam+'. minūtē. Abas atzīmes vēl vari pārvietot.',
             wet:'Pārvelc pār stiklu, lai to noslaucītu. Lūku vēl vari pārvietot.',

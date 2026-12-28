@@ -32,15 +32,9 @@ const breadWind=(()=>{
     return 'Vēsākajam joprojām par aukstu. Palielini siltumu visai plātij un vēro vidējo.';
   }
   function fan(){
-    const blades=Array.from({length:5},(_,i)=>
-      '<path transform="rotate('+i*72+' 50 50)" d="M47 48Q26 26 45 14Q63 7 72 22Q53 22 54 46Z" fill="url(#bw-steel)" stroke="#213535" stroke-width="1.4"/>').join('');
-    return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs>'+
-      '<linearGradient id="bw-steel" x2="0.8" y2="1"><stop stop-color="#fff5ce"/><stop offset=".48" stop-color="#b0ddd9"/><stop offset="1" stop-color="#517579"/></linearGradient>'+
-      '<pattern id="bw-grid" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0V6H6" fill="none" stroke="#688180"/></pattern></defs>'+
-      '<circle cx="50" cy="50" r="48" stroke="#2b1d17" stroke-width="3" fill="url(#bw-steel)"/>'+
-      '<circle cx="50" cy="50" r="42" fill="#192b30"/><circle cx="50" cy="50" r="40" fill="url(#bw-grid)"/>'+
-      '<g class="bw-rotor">'+blades+'</g><circle cx="50" cy="50" r="10" stroke="#262020" stroke-width="3" fill="#f3b84e"/>'+
-      '<circle cx="47" cy="47" r="3" fill="#ffe9a8"/></svg>';
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">'+
+      '<clipPath id="bw-ring"><circle cx="50" cy="50" r="39"/></clipPath><use href="#b-wind-fan"/>'+
+      '<g class="bw-rotor" clip-path="url(#bw-ring)"><use href="#b-wind-fan"/></g></svg>';
   }
   function streams(){
     return '<svg class="bw-air" viewBox="0 0 640 90" preserveAspectRatio="none" aria-hidden="true">'+
@@ -60,9 +54,7 @@ const breadWind=(()=>{
         '<div class="bw-oven"><div class="bw-top">'+streams()+
           '<div>Vidējā<b id="bw-mean"></b></div><span class="bw-dial" role="group" aria-label="Vēja stiprums">'+
           '<button type="button" data-wind-step="-1" aria-label="Samazināt vēju par vienu soli" title="Vājāks vējš">−</button>'+
-          '<button type="button" class="bw-fan"><svg viewBox="0 0 100 100" aria-hidden="true">'+
-          '<clipPath id="bw-ring"><circle cx="50" cy="50" r="39"/></clipPath><use href="#b-wind-fan"/>'+
-          '<g class="bw-rotor" clip-path="url(#bw-ring)"><use href="#b-wind-fan"/></g></svg></button>'+
+          '<button type="button" class="bw-fan">'+fan()+'</button>'+
           '<button type="button" data-wind-step="1" aria-label="Palielināt vēju par vienu soli" title="Stiprāks vējš">+</button></span>'+
           '<div>Starpība<b id="bw-gap"></b></div></div>'+
           '<div class="bw-tray">'+names.map(name=>'<div class="bw-bun"><span></span><strong>'+name+'</strong><b></b></div>').join('')+'</div>'+
