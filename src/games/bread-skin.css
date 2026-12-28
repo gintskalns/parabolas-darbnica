@@ -966,3 +966,9 @@
   & button {color:var(--pine);border-radius:11px;border:1px solid #b58148;background:var(--birch);box-shadow:var(--knob);min-width:44px}
   & button:focus-visible {outline:3px solid #184baa;outline-offset:2px}
 }
+
+/* «Tagad» stays readable over the page even when no button is waiting. */
+#bread-game .pg-now:disabled {opacity:1}
+/* Open graphs and formulas below the pinned «Tagad» row. */
+#bread-game #gradi-rausi :is(.bl-top,.bp-head) {scroll-margin-top:66px}
+#bread-game .mz-tray .b-temperature > #bread-selection {background:var(--cream);border-radius:8px;padding:3px 6px}

@@ -386,8 +386,10 @@ const breadTrio=(()=>{
       const changed=stage!==phase;
       const minute=Math.floor(t),mark=reduced()?minute:Math.floor(t*16);
       if(!force&&!changed&&mark===lastFrame)return;
-      lastFrame=mark;phase=stage;root.dataset.phase=stage;root.dataset.mode=round.phase;
-      root.dataset.still=reduced()||ended;
+      lastFrame=mark;phase=stage;
+      // Rewriting an unchanged attribute or label restyles the whole page on every frame.
+      const state={phase:stage,mode:round.phase,still:String(reduced()||ended)};
+      for(const k in state)if(root.dataset[k]!==state[k])root.dataset[k]=state[k];
       const shownTime=reduced()?minute:t;
       if(force||changed||minute!==lastMinute){
         lastMinute=minute;
@@ -398,8 +400,10 @@ const breadTrio=(()=>{
       if(!ended)one('.bs-needle').style.left=shownTime*100/(order.timed?24:20)+'%';
       if(active){
         pane.show(shownTime,p);
-        one('[data-bt=pause]').textContent=round.phase==='paused'?'Turpināt':'Pauze';
-        one('[data-bt=wipe]').hidden=stage!=='wet';
+        const pause=one('[data-bt=pause]'),label=round.phase==='paused'?'Turpināt':'Pauze';
+        if(pause.textContent!==label)pause.textContent=label;
+        const wipe=one('[data-bt=wipe]');
+        if(wipe.hidden!==(stage!=='wet'))wipe.hidden=stage!=='wet';
         if(changed||force){
           const msg={warm:'Vēl silstam. Tvaiks sāksies '+p.steam+'. minūtē. Abas atzīmes vēl vari pārvietot.',
             wet:'Pārvelc pār stiklu, lai to noslaucītu. Lūku vēl vari pārvietot.',
