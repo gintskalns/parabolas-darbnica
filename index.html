@@ -3718,7 +3718,7 @@ html:has(#bread-tool-card[open]) {overflow:hidden}
   border:1px solid #b5814899;border-radius:12px;padding:5px 10px;
 }
 #bread-game .sakums .stavs button.galvena,
-#bread-game .mz-board button.work-button:is([data-start],[data-action=check]),
+#bread-game .mz-board:not(.mz-plot) button.work-button:is([data-start],[data-action=check]),
 #bread-game .mz-board #klaips-lab :is([data-cmd=next].action,[data-start="3"].work-button) {
   color:#fff;background:var(--grain) 28% 80%/310px auto,linear-gradient(#286857,#0a382f) #0b493d;
   border-color:#083d32;box-shadow:inset 0 2px 2px #82b8a6,inset 0 -3px 3px #072f25,0 4px 6px -2px #6e3f1477;
@@ -4627,7 +4627,9 @@ html:has(#bread-tool-card[open]) {overflow:hidden}
   & summary {padding:7px 10px;cursor:pointer}
   & .b-help {gap:6px 12px;margin:6px 0}
   & :is(button,summary,input,textarea):focus-visible {outline:3px solid #184baa;outline-offset:2px}
-  &:not(:has(.ov-result)) :is([data-action=nextTin],[data-action=otherHalf].action,[data-action=judge]:not([value]),[data-action=check],#klaips-lab .action[data-action=turnView]):enabled,
+  & .b-fields span {color:#15573c}
+  & [data-start="3"]:enabled,
+  &:not(:has(.ov-result,[data-start="3"])) :is([data-action=nextTin],[data-action=otherHalf].action,[data-action=judge]:not([value]),[data-action=check],#klaips-lab .action[data-action=turnView]):enabled,
   & .ov-result [data-primary] {
     color:white;background:var(--grain) center/320px auto,linear-gradient(#286857,#0a382f);
     border-color:#114a3d;box-shadow:inset 0 2px 2px #ffffff57,0 2px 0 #092f27;
