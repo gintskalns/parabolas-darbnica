@@ -78,6 +78,8 @@ async function open(b,[width,height,device],colorScheme,complete=false){
         if(slider.top-e.getBoundingClientRect().bottom<6||pic.top-slider.bottom<6)bad.push('focus ring touches label');
       }
       for(const e of all('.bp-time small'))if(e.offsetHeight>parseFloat(getComputedStyle(e).fontSize)*1.8)bad.push('split tick');
+      // A narrow segment has no label. It must still be drawn at full height.
+      for(const e of document.querySelectorAll('.bp-time span'))if(e.getBoundingClientRect().height<20)bad.push('collapsed '+e.className);
       return bad;
     });
     assert.deepEqual(problems,[],width+' '+colorScheme+' '+await q('.pg-now span').innerText()+' '+JSON.stringify(problems));
@@ -121,6 +123,7 @@ async function solve(t,i,record=false){
   if(timed){
     await input('B',19);await input('Q',399);await check();await bp('next');
   }
+  await t.layout();
   await input('L',10);assert.equal(await q('[data-slide=vent]').inputValue(),'10');
   await slide(L);assert.equal(await q(timed?'input:not([type=range])[data-number=L]':'#bp-number').inputValue(),String(L));
   if(timed)await input('dry',12.25);
