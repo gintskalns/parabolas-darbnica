@@ -15,7 +15,7 @@
 #bread-game .bd-toggle[aria-expanded=true] i{transform:rotate(225deg);margin:4px 2px 0}
 #bd-panel{
   max-width:900px;margin:0 auto 12px;border:1px solid #b78a5a;border-radius:15px;
-  --text:#392213;--muted:#60442b;--accent:#94552b;--accent-text:#593016;--action:#884319;
+  --text:#392213;--muted:#53361d;--accent:#94552b;--accent-text:#593016;--action:#884319;
   --control-border:#a57447;--border:#d4ad79;--plot:#fffdf6;--surface:#fffaf0;--surface-tinted:#ffe8bc;
   --correct-text:#15573c;--correct-bg:#ffefd2;--error-text:#96271d;
   --notice-bg:#fff0d6;--notice-text:#70300c;--notice-border:#9e5728;--on-action:#fffaf0;
@@ -65,6 +65,8 @@
 #bd-panel .bd-keys .bd-op{color:#653907;border-color:#bc8d4a;background:var(--grain) center/220px auto,linear-gradient(#ffe4b9,#f2c488)}
 #bd-panel #bd-privacy{margin:4px 2px 10px;color:var(--muted);font-size:13px}
 #bd-panel .bd-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}
+/* The board seam can pass under either line as the drawer scrolls. */
+#bd-panel :is(#bd-privacy,.bd-foot){background:#fff8e9ed;border-radius:6px;padding:4px 6px}
 #bd-panel .bd-foot button{flex:none}
 #bd-panel .bd-foot,#bd-panel #bd-fresh{margin-top:8px}
 #bd-panel #bd-status{font-size:14px;font-weight:700;color:var(--correct-text)}
