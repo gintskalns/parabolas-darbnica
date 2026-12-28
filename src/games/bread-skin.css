@@ -669,19 +669,38 @@
     }
     & .bf .lv-guide :is(ol,p),& .bf .lv-why > :not(summary){margin:6px 10px}
     & .bf .lv-guide ol{padding-left:22px}
-    & .bf .lv-tray:has(+ .lv-keys) .lv-note{min-height:calc(2.76em + 10px);display:grid;place-items:center}
+    /* Reserve the full feedback area before the first bake, including Florence's advice. */
+    & .bf .lv-tray:has(+ .lv-keys) .lv-note{
+      --lines:4;line-height:1.25;min-height:calc(var(--lines)*1.25em + 14px);
+      display:grid;place-content:center;gap:4px;background:var(--paper);
+    }
+    & .bf .lv-note div+div{color:var(--pine)}
+    /* The solution label may wrap without stretching the bake button. */
+    & .bf .lv-actions{display:grid;align-items:start;grid-template-columns:1fr 1.6fr;gap:7px;max-width:440px;margin:6px auto}
+    & .bf .lv-actions:empty{display:none}
+    & .bf .lv-actions [data-five=lvsolve]:only-child{grid-column:1/-1;justify-self:center}
+    & .bf .lv-actions button{padding:5px 6px;min-height:44px}
+    & .bf :is(.lv-steps,.bs-solution){
+      background:#fff8e7;color:var(--walnut);padding:10px 12px;border:1px solid #bc884e;
+      border-radius:12px;margin:8px 0;font-size:.95rem;
+    }
+    & .bf .lv-steps ol{margin:0;padding-left:1.5em}
+    & .bf .lv-steps li+li{margin-top:7px}
+    & .bf .lv-steps li::marker,& .bf .lv-steps strong{color:var(--pine);font-weight:750}
+    & .bf .lv-steps strong{display:block;margin-top:8px}
+    & .bf .bs-tools:has([data-five=steamSolve]:not([hidden])){grid-template-columns:1fr 1.4fr}
+    & .bf :is(.lv-guide,.lv-why,.bs-footer details) summary{min-height:44px;align-content:center}
     /* The cover reserves exactly the same space as the bun it conceals. */
     & .bf .lv-tray .lv-cover{
       width:100%;max-width:165px;aspect-ratio:184/127;margin:-1px 0 0;transform:scale(.8);
       background:var(--plank);color:var(--walnut);border-color:#9c5935;box-shadow:0 3px #884625;
     }
     @media(max-width:680px){& .bf .lv-tray .lv-cover{max-width:74px}}
-    @container(max-width:730px){
-      & .bf .lv-tray:has(.lv-pick) .lv-eq{min-height:2.8em}
-    }
-    @container(max-width:300px){
-      & .bf .lv-tray:has(+ .lv-keys) .lv-note{min-height:calc(4.14em + 10px)}
-    }
+    /* A three-digit result can also force a second line in a five-column tray. */
+    & .bf .lv-tray:has(.lv-pick) .lv-eq{min-height:2.8em}
+    @container(max-width:660px){& .bf .lv-tray:has(+ .lv-keys) .lv-note{--lines:6}}
+    @container(max-width:395px){& .bf .lv-tray:has(+ .lv-keys) .lv-note{--lines:7}}
+    @container(max-width:300px){& .bf .lv-tray:has(+ .lv-keys) .lv-note{--lines:8}}
     & .bf .lv-tray .lv-pick{background:#fff1b7;box-shadow:inset 0 0 0 2px #884625}
     & .bf .rd-actions button[data-rd=continue]:enabled,
     & .bf:not(.bt) button:is([data-action=toTray],.bf-primary:not([data-five=choose])):enabled {

@@ -28,6 +28,10 @@ const breadRudis=(()=>{
         g.wind.speed=g.step==='wind'||s.rdBake?s.rdFan:0;
         if(s.rdBake?.index===index){
           g.step='steam';g.steam=breadSteam.restore(index,s.rdBake);
+          if(s.rdBake.lv){
+            g.step='lever';g.lv=s.rdBake.lv;
+            g.requested=!!g.lv.hints;g.mistake=g.lv.misses.some(n=>n>0);
+          }
         }
         m.rudisFive=g;
       }

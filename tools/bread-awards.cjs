@@ -54,7 +54,7 @@ async function run(b,mode,num=0,h=0,formula=false){
    await act('wind2');await act('showSteam');
    for(let i=0;i<4;i++)await p.press('[data-pin=vent]','ArrowLeft');
    await act('steamRun');await act('steamEnd');await act('showLevers');await act('key0');
-   if(help)for(let i=0;i<5;i++)await act('lvhint');
+   if(help)await act('lvhint');
    if(wrong)await act('bake');
    for(let i=0;i<2;i++)await p.press('[data-dial=all]','ArrowRight');
    await p.press('[data-dial=pair]','Home');await act('bake');

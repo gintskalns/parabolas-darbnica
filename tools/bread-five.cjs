@@ -242,8 +242,10 @@ async function allCards(browser){
         for(let i=0;i<Math.abs(value);i++)await p.press('[data-dial='+dial+']',value<0?'ArrowLeft':'ArrowRight');
         assert.equal(await p.locator('.lv-cover').count(),5);
       }
-      for(let i=0;i<5;i++)await act('lvhint');
-      assert.equal(await p.locator('.lv-tips p').count(),5);
+      await act('lvhint');
+      assert.equal(await p.locator('.lv-steps li').count(),3);
+      await act('lvsolve');
+      assert.equal(await p.locator('.lv-cover').count(),5);
       await act('bake');await act('zero');
     }
     await act('rotate');

@@ -19,7 +19,7 @@ const breadSteam=(()=>{
       'Dod tvaiku '+begin+'. minūtē. Pēc '+(end-begin)+' minūtēm atver lūku.',
       'Atver lūku '+end+'. minūtē. Līdz tam rausīšiem '+(end-begin)+' minūtes jābūt tvaikā.'
     ][begin===0?0:begin===2?1:2];
-    return {name,begin,end,clue,steam:0,vent:16,time:0,mode:'ready'};
+    return {name,begin,end,clue,steam:0,vent:16,time:0,mode:'ready',failures:0,solution:false};
   }
   // Only restore pupil input. Recipe text, the answer and the total duration come from the game.
   function restore(index,saved){
@@ -27,6 +27,8 @@ const breadSteam=(()=>{
     if(!saved||!Number.isInteger(saved.steam)||!Number.isInteger(saved.vent)||
         saved.steam<0||saved.vent>limit||saved.vent-saved.steam<4)return s;
     s.steam=saved.steam;s.vent=saved.vent;
+    if(Number.isSafeInteger(saved.failures)&&saved.failures>0)s.failures=saved.failures;
+    s.solution=saved.mode==='ready'&&saved.solution===true&&s.failures>=2&&evaluate(s).matched;
     if(saved.mode==='done'){
       s.time=limit;s.mode='done';
     }else if(active(saved)&&Number.isFinite(saved.time)&&saved.time>=0&&saved.time<limit){
@@ -438,14 +440,16 @@ const breadSteam=(()=>{
     document.addEventListener('pointerdown',down,true);
     document.addEventListener('click',click,true);
   }
-  function mount(panel,s,{heading,btn,names,still,say,save}){
+  function mount(panel,s,{heading,btn,names,still,say,usedHelp,save}){
     panel.innerHTML=heading('Tvaika pūķis','<b>'+s.name+' · 20 min.</b> '+s.clue)+
       '<div class="bs" data-motion="'+(!still())+'">'+
       ovenView(names)+
       '<div class="bs-tools"><button type="button" class="bf-primary" data-five="steamRun"></button>'+
+      '<button type="button" data-five="steamSolve" hidden>Parādīt risinājumu</button>'+
       '<button type="button" data-five="steamEnd" hidden>Līdz beigām</button>'+
       '<button type="button" data-five="steamWipe" hidden>Noslaucīt stiklu</button>'+
       '<span>Velc atzīmes vai spied − un +.</span>'+btn('showLevers','Tālāk · Sviras →',true)+'</div>'+
+      '<div class="bs-solution" hidden></div>'+
       timeline()+
       '<div class="bs-response"><div><b>Pūķēns</b> <span></span></div></div>'+
       '<div class="bs-footer"><details><summary>Špikeris · Cik ilgi?</summary><p class="bs-math"></p>'+
@@ -455,6 +459,12 @@ const breadSteam=(()=>{
       btn('steamBack','← Vēja burvestība')+'</div></div>';
     const root=panel.querySelector('.bs'),one=q=>root.querySelector(q),all=q=>[...root.querySelectorAll(q)];
     const run=one('[data-five=steamRun]'),end=one('[data-five=steamEnd]'),wipe=one('[data-five=steamWipe]');
+    const solve=one('[data-five=steamSolve]'),explanation=one('.bs-solution');
+    // Use the same known time as the order, then derive the missing time.
+    const {begin,end:finish}=s;
+    const calculation=begin===0?'Tvaiks 0. minūtē. Lūka 20 − '+(limit-finish)+' = '+finish+'. minūtē.':
+      begin===2?'Tvaiks '+begin+'. minūtē. Lūka '+begin+' + '+(finish-begin)+' = '+finish+'. minūtē.':
+      'Lūka '+finish+'. minūtē. Tvaiks '+finish+' − '+(finish-begin)+' = '+begin+'. minūtē.';
     const painters=all('.bs-roll').map(rollPainter);
     const oven=one('.bs-window'),status=one('.bs-response span');
     let lastPaint=-1,lastMinute=-1,previous='',wiped=s.wipeAt!=null;
@@ -484,6 +494,10 @@ const breadSteam=(()=>{
         run.textContent={ready:'Sākt cepšanu',running:'Pauze',paused:'Turpināt',done:'Cept vēlreiz'}[s.mode];
         // A successful plan has just one primary action: continue to the levers.
         run.classList.toggle('bf-primary',!won(s));
+        solve.hidden=!done||result.matched||s.failures<2;
+        explanation.hidden=!ready||!s.solution;
+        one('.bs-response').hidden=!explanation.hidden;
+        explanation.textContent=explanation.hidden?'':calculation+' Atzīmes jau iestatītas. Spied «Sākt cepšanu».';
         end.hidden=ready||done;
         wipe.hidden=phase!=='wet';
         one('.bs-tools span').hidden=won(s)||(!ready&&!done);
@@ -511,9 +525,15 @@ const breadSteam=(()=>{
         painters.forEach(paint=>paint(info.rise,info.tint,outcome));
       }
     }
+    // Both ways of finishing count once. Rendering, pausing and restoring never count.
+    function complete(){
+      if(!active(s))return;
+      clock.stop();s.time=limit;s.mode='done';
+      if(!evaluate(s).matched)s.failures++;
+    }
     function readClock(){
       s.time=clamp(clock.now(),s.time,limit);
-      if(s.time>=limit){s.mode='done';clock.stop();}
+      if(s.time>=limit)complete();
     }
     function tick(){
       if(!root.isConnected||s.mode!=='running')return false;
@@ -530,15 +550,22 @@ const breadSteam=(()=>{
       if(s.mode==='running')s.mode='paused';
       draw(true);
     }
+    solve.onclick=()=>{
+      if(solve.hidden)return;
+      usedHelp();startOver();
+      s.steam=s.begin;s.vent=s.end;s.solution=true;
+      updatePlan();draw(true);
+      run.focus({preventScroll:true});say(explanation.textContent);
+    };
     run.onclick=e=>{
       if(s.mode==='running'){pause();return;}
       if(s.mode!=='paused')guardRepeat(e);
       if(s.mode==='done')startOver();
-      s.mode='running';clock.start(s.time);
+      s.solution=false;s.mode='running';clock.start(s.time);
       draw(true);
     };
     end.onclick=()=>{
-      clock.stop();s.time=limit;s.mode='done';draw(true);
+      complete();draw(true);
       (won(s)?one('[data-five=showLevers]'):run).focus({preventScroll:true});
     };
     wipe.onclick=()=>{pane.clean();s.wipeAt=s.time;save();};
@@ -552,7 +579,7 @@ const breadSteam=(()=>{
       const value=clamp(Math.round(n),...bounds(s,key));
       if(s[key]===value)return;
       if(s.mode==='done')startOver();
-      s[key]=value;updatePlan();
+      s.solution=false;s[key]=value;updatePlan();
       if(active(s)){
         paintMarkers();save();
         const text=(key==='vent'?'Lūka atvērsies ':'Tvaiks sāksies ')+value+'. minūtē. Tvaikā '+(s.vent-s.steam)+' min, ar atvērtu lūku '+(limit-s.vent)+' min.';

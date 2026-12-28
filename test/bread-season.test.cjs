@@ -35,18 +35,47 @@ test('16 solutions, 5 pairs × 81 settings × 8 maps, invariant and every hint',
    assert.deepEqual(l.good,pair);
    assert.equal(l.menu.filter(p=>p===l.good).length,1);
    assert.equal(l.menu.length,3);
-   const lines=L.hints(l),names=['Pipars','Poga','Magone','Ūsa','Rūdis'];
+   const [k,s,sol]=expected[n][id],lines=L.hints(l);
    const other=v.filter((_,i)=>!pair.includes(i));
-   const [k,s,sol]=expected[n][id];
-   assert.deepEqual([l.k,l.s],[k,s]);assert.equal(lines.length,5);
-   assert.ok(lines[0].includes(['Piparu','Pogu','Magoni','Ūsu','Rūdi'][v.indexOf(224)]));
-   assert.ok(lines[0].includes(['Piparu','Pogu','Magoni','Ūsu','Rūdi'][v.indexOf(216)]));
-   assert.ok(lines[1].includes(s>0?'sasilt':'atdzist')&&lines[1].includes(names[l.target]));
-   assert.ok(lines[2].includes(Math.min(...other)+' + k ≥ 218')&&lines[2].includes(Math.max(...other)+' + k ≤ 222'));
+   const names=['Pipars','Poga','Magone','Ūsa','Rūdis'];
+   const who=['Piparam','Pogai','Magonei','Ūsam','Rūdim'];
+   const lever=['Mēness','Zvaigzne','Atslēga'];
+   const sign=t=>(t<0?'−':'+')+Math.abs(t);
+   assert.deepEqual([l.k,l.s],[k,s]);assert.equal(lines.length,3);
+   assert.ok(lines[1].includes('trim neatzīmētajiem'));
+   assert.ok(lines[2].includes('abiem atzīmētajiem'));
+   let maxGap=0,example='';
+   for(const [j,marked] of l.menu.entries()){
+    l.i=j;l.pair=0;l.all=0;
+    L.bake(l);assert.equal(l.won,false);
+    if(marked===l.good){
+     assert.equal(L.advice(l),lever[j]+' der! Vispirms sakārto trīs neatzīmētos ar «Visi pieci».');
+     l.all=k;L.bake(l);
+     assert.equal(L.advice(l),lever[j]+' un «Visi pieci» der! Tagad maini tikai «'+['☾ Mēness','✦ Zvaigzne','Atslēga'][j]+' · s».');
+     assert.ok(!lines[0].includes(lever[j]));
+     continue;
+    }
+    const block=L.blocked(l),a=block.i,b=block.j,gap=Math.abs(v[a]-v[b]);
+    assert.ok(gap>4);assert.equal(marked.includes(a),marked.includes(b));
+    assert.equal(L.advice(l),'Ar '+['Mēnesi','Zvaigzni','Atslēgu'][j]+' neizdosies. '+names[a]+' un '+names[b]+' mainās vienādi, un starpība paliek '+gap+' °C. Izvēlies citu sviru.');
+    if(gap>maxGap){
+     maxGap=gap;
+     example=lever[j]+' neder: '+names[a]+' '+v[a]+'° un '+names[b]+' '+v[b]+'°, starpība '+gap+' °C.';
+    }
+   }
+   assert.ok(lines[0].endsWith(example));
+   const [group,rest,adjust]=L.solution(l),mate=pair.find(i=>i!==l.target);
+   assert.ok(group.startsWith(lever[l.menu.indexOf(l.good)]+' maina '));
+   assert.ok(group.includes('ir '+Math.abs(v[pair[0]]-v[pair[1]])+' °C, starp pārējiem trim 4 °C'));
+   assert.equal(rest,'Pārējiem trim: '+Math.min(...other)+' + k ≥ 218 un '+Math.max(...other)+' + k ≤ 222. Der tikai k = '+sign(k)+'.');
    assert.equal(218-Math.min(...other),k);assert.equal(222-Math.max(...other),k);
-   assert.ok(lines[3].includes(v[l.target]+' + k + s '+(s>0?'≥ 218':'≤ 222')));
+   const shift=k>0?'+ 2':'− 2';
+   assert.equal(adjust,who[l.target]+': '+v[l.target]+' '+shift+' + s '+(s>0?'≥ 218':'≤ 222')+
+     ', un svira iet tikai līdz '+sign(s)+'. Tātad s = '+sign(s)+'. '+who[mate]+': '+v[mate]+' '+shift+(s>0?' + 4':' − 4')+' = '+sol[mate]+'.');
    assert.equal(v[l.target]+k+s,s>0?218:222);
-   sol.forEach((value,i)=>assert.ok(lines[4].includes(names[i]+' → '+v[i]+' '+(k<0?'− 2':'+ 2')+(pair.includes(i)?s<0?' − 4':' + 4':'')+' = '+value+' °C')));
+   L.solve(l);assert.equal(l.revealed,false);assert.equal(l.won,false);
+   assert.deepEqual(L.heat(v,l.menu[l.i],l.all,l.pair),sol);
+   L.bake(l);assert.equal(l.won,true);
   }
  }
 });

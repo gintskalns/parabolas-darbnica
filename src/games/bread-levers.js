@@ -3,6 +3,8 @@ const breadLevers=(()=>{
   const signs=['☾ Mēness','✦ Zvaigzne','Atslēga'];
   const labels=['Pipars','Poga','Magone','Ūsa','Rūdis'];
   const accusative=['Piparu','Pogu','Magoni','Ūsu','Rūdi'];
+  const dative=['Piparam','Pogai','Magonei','Ūsam','Rūdim'];
+  const levers=['Mēness','Zvaigzne','Atslēga'];
   const sign=n=>n<0?'− '+(-n):'+ '+n;
   const both=pair=>pair.map(i=>labels[i]).join(' un ');
   const safe=t=>t>=218&&t<=222;
@@ -27,17 +29,43 @@ const breadLevers=(()=>{
   function operation(t,i,pair,k,s){
     return t+' '+sign(k)+(pair.includes(i)?' '+sign(s):'');
   }
+  // Former hint levels 1–4 now open one guide. Level 5 means the plan is set.
+  const available=l=>l.hints>0||l.misses.reduce((a,b)=>a+b,0)>=2;
+  function solve(l){
+    l.i=l.menu.indexOf(l.good);
+    l.all=l.k;l.pair=l.s;l.hints=5;l.revealed=false;
+  }
+  function restore(index,start,data){
+    const l=create(index,start);
+    if(!data||![-1,0,1,2].includes(data.i))return l;
+    l.i=data.i;
+    for(const k of ['all','pair'])if(Number.isInteger(data[k])&&Math.abs(data[k])<=4)l[k]=data[k];
+    for(const k of ['revealed','won','guide','gold'])l[k]=data[k]===true;
+    if(Array.isArray(data.misses)&&data.misses.length===3&&data.misses.every(n=>Number.isSafeInteger(n)&&n>=0))
+      l.misses=data.misses;
+    if(Number.isSafeInteger(data.bakes)&&data.bakes>0)l.bakes=data.bakes;
+    if(Number.isInteger(data.hints)&&data.hints>=1&&data.hints<=5)l.hints=data.hints===5?5:1;
+    if(l.hints===5&&!l.won)solve(l);
+    return l;
+  }
   function hints(l){
-    const {v,good,k,s,menu,target}=l;
-    const hot=v.indexOf(224),cold=v.indexOf(216);
-    const rest=v.map((t,i)=>i).filter(i=>!good.includes(i));
-    const min=rest.reduce((a,b)=>v[a]<v[b]?a:b),max=rest.reduce((a,b)=>v[a]>v[b]?a:b);
+    // Show one counterexample without naming the correct lever.
+    const rejected=l.menu.map((_,n)=>({n,pair:blocked(l,n)})).filter(item=>item.pair);
+    const {n,pair:{i,j,gap}}=rejected.sort((a,b)=>b.pair.gap-a.pair.gap)[0];
     return [
-      accusative[hot]+' vajag atdzesēt, bet '+accusative[cold]+' sasildīt. Kopējais regulators abus maina vienādi.',
-      'Meklē pāri, kas drīkst mainīties vienā virzienā. Kurš vēl, tāpat kā '+labels[target]+', drīkst mazliet '+(s>0?'sasilt':'atdzist')+'?',
-      signs[menu.indexOf(good)]+' maina pāri '+both(good)+'. Pārējiem der tikai kopējais k. '+labels[min]+' → '+v[min]+' + k ≥ 218. '+labels[max]+' → '+v[max]+' + k ≤ 222. Kurš k der abiem?',
-      labels[target]+' → '+v[target]+' + k + s '+(s>0?'≥ 218':'≤ 222')+'. Ievieto atrasto k. Sviras s robežas ir no −4 līdz +4.',
-      'Visi pieci '+sign(k)+', '+signs[menu.indexOf(good)]+' '+sign(s)+'. '+heat(v,good,k,s).map((t,i)=>labels[i]+' → '+operation(v[i],i,good,k,s)+' = '+t+' °C').join('. ')+'.'
+      'Svira. Rausīši, kas mainās kopā, nedrīkst atšķirties vairāk par 4 °C, jo josla ir 4 °C plata. Pārbaudi abus atzīmētos un trīs pārējos. Piemēram, '+levers[n]+' neder: '+labels[i]+' '+l.v[i]+'° un '+labels[j]+' '+l.v[j]+'°, starpība '+gap+' °C.',
+      'Visi pieci · k. Skaties tikai uz trim neatzīmētajiem. Vēsākajam jātiek līdz 218, karstākais nedrīkst pārsniegt 222.',
+      'Svira · s. Tagad skaties uz abiem atzīmētajiem. Pieskaiti viņiem k un meklē s, lai arī abi ir joslā.'
+    ];
+  }
+  function solution(l){
+    const {v,good,k,s,target}=l;
+    const other=good.find(i=>i!==target),rest=v.filter((_,i)=>!good.includes(i));
+    const min=Math.min(...rest),max=Math.max(...rest),step=sign(s).replace(' ','');
+    return [
+      levers[l.menu.indexOf(good)]+' maina '+good.map(i=>accusative[i]).join(' un ')+'. Starpība starp viņiem ir '+Math.abs(v[target]-v[other])+' °C, starp pārējiem trim '+(max-min)+' °C. Abas grupas ietilpst joslā.',
+      'Pārējiem trim: '+min+' + k ≥ 218 un '+max+' + k ≤ 222. Der tikai k = '+sign(k).replace(' ','')+'.',
+      dative[target]+': '+v[target]+' '+sign(k)+' + s '+(s>0?'≥ 218':'≤ 222')+', un svira iet tikai līdz '+step+'. Tātad s = '+step+'. '+dative[other]+': '+operation(v[other],other,good,k,s)+' = '+(v[other]+k+s)+'.'
     ];
   }
   function why(l,key){
@@ -48,8 +76,8 @@ const breadLevers=(()=>{
       '<p>Divi smaidoši pāri var atšķirties ne vairāk kā par 222 + 222 − 218 − 218 = 8. Tāpēc skaitlim jābūt starp −8 un +8.</p></details>';
   }
   // Buns on the same side of the lever selection always move together.
-  function blocked(l){
-    const pair=l.menu[l.i];
+  function blocked(l,index=l.i){
+    const pair=l.menu[index];
     if(!pair)return null;
     let worst=null;
     for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){
@@ -58,15 +86,18 @@ const breadLevers=(()=>{
     }
     return worst;
   }
-  function report(l,val){
-    const who=['Piparam','Pogai','Magonei','Ūsam','Rūdim'];
-    const notes=val.map((t,i)=>safe(t)?'':who[i]+(t<218?' pietrūkst '+(218-t)+' °C.':' ir par '+(t-222)+' °C par daudz.')).filter(Boolean);
+  function advice(l){
     const stuck=blocked(l);
-    if(stuck&&l.misses[l.i]>=2){
+    if(stuck){
       const {i,j,gap}=stuck;
-      notes.push('Florence · Ar '+['Mēnesi','Zvaigzni','Atslēgu'][l.i]+' '+labels[i]+' un '+labels[j]+' vienmēr mainās vienādi. Starpība paliek '+gap+' °C, bet josla ir 4 °C plata. Pamēģini citu sviru.');
+      return 'Ar '+['Mēnesi','Zvaigzni','Atslēgu'][l.i]+' neizdosies. '+labels[i]+' un '+labels[j]+' mainās vienādi, un starpība paliek '+gap+' °C. Izvēlies citu sviru.';
     }
-    return 'Smaida '+val.filter(safe).length+' no 5. '+notes.join(' ');
+    if(l.all!==l.k)return levers[l.i]+' der! Vispirms sakārto trīs neatzīmētos ar «Visi pieci».';
+    return levers[l.i]+' un «Visi pieci» der! Tagad maini tikai «'+signs[l.i]+' · s».';
+  }
+  function report(l,val){
+    const notes=val.map((t,i)=>safe(t)?'':dative[i]+(t<218?' pietrūkst '+(218-t)+' °C.':' ir par '+(t-222)+' °C par daudz.')).filter(Boolean);
+    return '<div>Smaida '+val.filter(safe).length+' no 5. '+notes.join(' ')+'</div><div><b>Florence · </b>'+advice(l)+'</div>';
   }
   function bake(l){
     if(l.i<0||l.won)return;
@@ -87,6 +118,17 @@ const breadLevers=(()=>{
     }).join('')+'</div><div class="lv-note">'+(l.won?'Visi pieci smaida!':result||(!pair.length?'Izvēlies sviru un apskati tās pāri.':signs[l.i]+' maina divus — '+both(pair)+'.'))+'</div>';
   }
   const keyIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="8" r="5"/><path d="M11 12L21 22M14 15L18 11M18 19L22 15"/></svg> ';
+  function help(g,btn){
+    const l=g.lv;
+    const solved=l.hints===5;
+    const guide=l.hints?'<div class="lv-steps" tabindex="-1"><ol>'+
+      (solved?solution(l):hints(l)).map(t=>'<li>'+t+'</li>').join('')+'</ol>'+
+      (solved?'<strong>Skaitļi jau iestatīti. Spied «Cep!».</strong>':'')+'</div>':'';
+    return '<div class="lv-actions">'+(l.i<0?'':btn('bake','Cep!',true))+
+       (available(l)&&!solved?btn('lvsolve','Parādīt risinājumu'):'')+'</div>'+
+       '<div class="bf-actions"><span>Cepieni · '+l.bakes+'</span>'+(g.index>=2?btn('skip','Zinu, kā'):'')+
+       (!l.hints?btn('lvhint','Špikeris · Kā atrisināt?')+'<span id="bf-tip"></span>':'')+'</div>'+guide;
+  }
   function view(g,heading,btn,pic){
     const l=g.lv;
     const dial=(key,title)=>'<label class="lv-dial">'+title+'<input type="range" min="-4" max="4" step="1" value="'+l[key]+'" data-dial="'+key+'"><output>'+sign(l[key])+'°</output></label>';
@@ -100,9 +142,7 @@ const breadLevers=(()=>{
       (l.won?'<div class="bf-actions">'+btn('zero','Vai var bez grādu maiņas? →',true)+'</div>'+why(l,g.card.start.key):
        '<div class="lv-keys">'+signs.map((title,i)=>'<button type="button" data-five="key'+i+'" aria-pressed="'+(l.i===i)+'">'+(i===2?keyIcon:'')+title+'</button>').join('')+'</div>'+
        (l.i<0?'':dial('all','Visi pieci · k')+dial('pair',signs[l.i]+' · s'))+
-       '<div class="bf-actions"><span>Cepieni · '+l.bakes+'</span>'+(l.i<0?'':btn('bake','Cep!',true))+(g.index>=2?btn('skip','Zinu, kā'):'')+'</div>'+
-       '<div class="lv-tips">'+hints(l).slice(0,l.hints).map((t,i)=>'<p><b>'+(i+1)+'.</b> '+t+'</p>').join('')+
-       (l.hints<5?btn('lvhint',['Špikeris · Kāpēc nepietiek ar vienu?','Kā meklēt sviru?','Kā atrast k?','Kā atrast s?','Parādīt risinājumu'][l.hints]):'')+'<span id="bf-tip"></span></div>');
+       '<div class="lv-help">'+help(g,btn)+'</div>');
   }
-  return {blocked,create,choices,hints,why,tray,view,bake,heat,invariant};
+  return {blocked,create,restore,available,solve,advice,solution,help,choices,hints,why,tray,view,bake,heat,invariant};
 })();
