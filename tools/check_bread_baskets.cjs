@@ -5,9 +5,9 @@ const dragBasket=require('./bread-basket-drag.cjs');
 const url=require('node:url').pathToFileURL(path.resolve(__dirname,'../index.html')).href+'?skats=klaips';
 const shots=process.env.BASKET_SHOTS;
 
-async function play(browser,width,height,touch){
+async function play(browser,width,height,touch,formulaOnly=false){
   const mode=touch?'touch':'mouse',errors=[];
-  const p=await browser.newPage({offline:true,colorScheme:'light',viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
+  const p=await browser.newPage({offline:true,colorScheme:formulaOnly&&touch?'dark':'light',viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
   p.setDefaultTimeout(5000);
   p.on('pageerror',e=>errors.push(e.message));
   if(process.env.AXE_FILE)await p.addInitScript({path:process.env.AXE_FILE});
@@ -20,7 +20,8 @@ async function play(browser,width,height,touch){
   };
   const heat=n=>adjust('#mk-adjust',n),basket=n=>adjust('#mk-basket',n);
   const state=()=>p.evaluate(()=>JSON.parse(sessionStorage.getItem('bread.detective.session.v1')));
-  const verify=async(x,y,active,tied=false,tries=0)=>{
+  let releases=0;
+  const verify=async(x,y,active,tied=false,tries=releases)=>{
     const s=await state();
     assert.deepEqual([s.basket,s.second,s.active,s.tied,s.tries],[x,y,active,tied,tries]);
     assert.equal(await c('basket',active).getAttribute('aria-pressed'),'true');
@@ -33,7 +34,8 @@ async function play(browser,width,height,touch){
     const lines=await q('.pg-now span').evaluate(el=>el.offsetHeight/parseFloat(getComputedStyle(el).lineHeight));
     assert.ok(lines<=2.1,'The instruction must fit in two lines');
     assert.deepEqual(await q('.mc-footer button.main').evaluateAll(bs=>bs.map(b=>b.dataset.case)),main?[main]:[]);
-    for(const action of ['check','tie'])assert.equal(await c(action).isEnabled(),Boolean(main));
+    assert.ok(await c('check').isEnabled(),'The board can always be released');
+    assert.equal(await c('tie').isEnabled(),Boolean(main));
   };
   const shot=async label=>{
     if(shots)await p.screenshot({path:path.join(shots,width+'-'+mode+'-'+label+'.png')});
@@ -46,6 +48,52 @@ async function play(browser,width,height,touch){
   for(const [i,t] of [221,219,219,220,221].entries())if(i)await hit('guess',i*1000+t);
   await hit('door');await hit('solve',221);await hit('next');
   await heat(4);await hit('suspect',2);await hit('solve',218);await hit('next');
+  if(formulaOnly){
+    // The positions are guesses. They must never be used as known readings.
+    await hit('basket',1);await basket(222);await hit('equation');
+    const card=q('.pair-math'),fields=card.locator('input'),copies=card.locator('[data-from]');
+    assert.deepEqual(await card.locator('strong').allTextContents(),['5 × 220 = 1100 °C','224 + 218 + 220 = 662 °C','1100 − 662 = 438 °C']);
+    assert.equal(await fields.count(),3);
+    assert.deepEqual(await copies.allTextContents(),['?','?']);
+    const fits=async()=>assert.deepEqual(await card.evaluate(el=>{
+      const bad=[el,...el.querySelectorAll('section,li,label,input,.pair-op,.pair-bars')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.tagName);
+      if(document.documentElement.scrollWidth>innerWidth)bad.push('page');
+      return bad;
+    }),[]);
+    const snap=async label=>{
+      if(!shots)return;
+      const file=path.join(shots,width+'-'+mode+'-pair-'+label);
+      await p.screenshot({path:file+'-viewport.png'});
+      await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+      await p.screenshot({path:file+'.png',clip:await card.boundingBox(),fullPage:true});
+    };
+    assert.match(await card.innerText(),/Tikai Rūdim ir papildu 6 °C/);
+    await fits();await snap('start');
+    for(const [i,n] of [432,216,222].entries()){
+      const input=fields.nth(i);
+      await input.fill('99');await hit('calculate');
+      assert.equal(await input.getAttribute('aria-invalid'),'true');
+      assert.ok(await input.evaluate(el=>el===document.activeElement));
+      assert.ok(await card.locator('small:visible').isVisible());
+      await fits();if(i===1)await snap('mistake');
+      await input.fill(String(n));
+      assert.equal(await card.locator('small:visible').count(),0);
+      if(i<2)assert.equal(await copies.nth(i).innerText(),String(n));
+      if(!i){
+        await hit('equation');await hit('equation');
+        assert.equal(await input.inputValue(),'432');
+        await p.reload();await card.waitFor();
+        assert.equal(await copies.first().innerText(),'432');
+        assert.equal(await fields.nth(1).inputValue(),'');
+        await snap('carry');
+      }
+    }
+    await fits();await snap('ready');await hit('calculate');
+    assert.match(await q('#rausu-lieta .tag').first().textContent(),/atrisināta · 222 un 216/i);
+    assert.deepEqual(errors,[]);
+    console.log('PASS',width,mode,'pair sum, feedback, carry, reload, solution');
+    await p.close();return;
+  }
   const move='Velc abus grozus, līdz Rūdis ir par 6\u00a0°C siltāks nekā Poga.';
   const tie='Starpība der! Spied «Sasiet ar 6\u00a0°C virvi».';
   const release='Kustini abus grozus kopā un spied «Atlaid dēli!».';
@@ -57,6 +105,27 @@ async function play(browser,width,height,touch){
     const issues=await p.evaluate(async()=>(await axe.run(document)).violations.map(v=>[v.id,v.nodes.map(n=>n.target[0])]));
     assert.deepEqual(issues,[]);
   }
+  // Release the exact starting positions with Poga selected. A wrong gap
+  // must still move the board and explain which way to move the baskets.
+  await hit('basket',1);await hit('check');releases++;
+  await verify(217,223,1);
+  assert.equal((await state()).released,true);
+  assert.match(await q('.scale-label').textContent(),/Labā puse zemāk/);
+  assert.match(await q('.mc-feedback').innerText(),/Rūdi pa labi.*Pogu pa kreisi/);
+  assert.ok(await c('tie').isDisabled());
+  await shot('released');
+  // The sum is now correct, but the warmer and cooler baskets are reversed.
+  await basket(222);await hit('basket',0);await basket(216);
+  assert.equal((await state()).released,false);
+  assert.equal(await q('.mc-feedback').innerText(),'');
+  await c('check').press('Enter');releases++;
+  await verify(216,222,0);
+  assert.equal((await state()).stage,'balance');
+  assert.match(await q('.scale-label').textContent(),/Līdzsvars/);
+  assert.match(await q('.mc-feedback').innerText(),/samainīti vietām/);
+  assert.ok(await c('tie').isDisabled());
+  await shot('reversed');
+  await basket(217);await hit('basket',1);await basket(223);await hit('basket',0);
   // Regression: tapping Poga used to move Rudis from 218 to 223.
   await basket(218);
   await press(q('.basket-cross.second svg'));
@@ -71,6 +140,9 @@ async function play(browser,width,height,touch){
   await drag(1,1);await verify(218,223,1);
   await drag(0,6);await verify(224,223,0);
   await step('Rūdis ir malā. Tagad velc Pogu pa kreisi.');
+  await hit('check');releases++;
+  assert.match(await q('.mc-feedback').innerText(),/par mazu.*velc Pogu pa kreisi/);
+  await verify(224,223,0);
   await drag(1,1);await verify(224,224,1);
   await drag(0,-2);await verify(222,224,0);
   await drag(0,2);await verify(224,224,0);
@@ -78,6 +150,9 @@ async function play(browser,width,height,touch){
   await drag(0,-8);await verify(216,216,0);
   await step('Poga ir malā. Tagad velc Rūdi pa labi.');
   await drag(0,8);await verify(224,216,0);
+  await hit('check');releases++;
+  assert.match(await q('.mc-feedback').innerText(),/par lielu.*Pogu pa labi.*Rūdi pa kreisi/);
+  await verify(224,216,0);
   await drag(1,2,async()=>{
     // Pointer moves may be coalesced until the next frame. Keep the pointer down.
     await p.waitForFunction(text=>document.querySelector('.board-action').textContent===text,tie);
@@ -87,9 +162,9 @@ async function play(browser,width,height,touch){
   await shot('tie');
   await hit('tie');await step(release,'check');
   await shot('tied');
-  await hit('check');assert.match(await q('.mc-feedback').innerText(),/pa kreisi/);
-  await drag(0,-1);await verify(223,217,0,true,1);
-  await drag(1,-1);await verify(222,216,1,true,1);
+  await hit('check');releases++;assert.match(await q('.mc-feedback').innerText(),/pa kreisi/);
+  await drag(0,-1);await verify(223,217,0,true);
+  await drag(1,-1);await verify(222,216,1,true);
   await hit('check');
   assert.match(await q('#rausu-lieta .tag').first().textContent(),/atrisināta · 222 un 216/i);
   await shot('won');
@@ -100,6 +175,8 @@ async function play(browser,width,height,touch){
 (async()=>{
   const browser=await chromium.launch();
   try{
+    await play(browser,888,914,false,true);
+    await play(browser,320,568,true,true);
     for(const [w,h] of [[390,664],[1366,768]]){
       for(const touch of [true,false])await play(browser,w,h,touch);
     }
