@@ -76,7 +76,11 @@ const breadMoods=(()=>{
     if(s.moods.mode===3)return breadTrio.mount(root,s,{names,pic:t=>drawings[level(t)],quote:t=>states[level(t)][2],
       brief:t=>['Ai, ai!','Brr!','Sildi!','Jau labi!','Tieši tā!','Patīk!','Vēju!','Pirts!','Kūpu!'][level(t)]});
     if(s.moods.mode===1)return breadFive.mount(root,s,onHelp,{names,drawings,level,zone});
-    if(!s.moods.thermometer)return breadSeason.mount(root,s.moods,onHelp,{names,states,level,face,svg});
+    // Keep one square per expression, including room for the stars at 220 °C.
+    const pictures=document.getElementById('bread-case-pictures').content;
+    root.querySelector('.b-defs').append(pictures.querySelector('defs').cloneNode(true));
+    const caseFace=k=>svg('<use href="#b-case-loaf-'+k+'"/>');
+    if(!s.moods.thermometer)return breadSeason.mount(root,s.moods,onHelp,{names,states,level,face:caseFace,svg});
     root.insertAdjacentHTML('afterbegin','<button type="button" data-case="back">← Atpakaļ pie lietas</button>');
     const one=selector=>root.querySelector(selector);
     const each=(selector,fn)=>root.querySelectorAll(selector).forEach(fn);
@@ -84,7 +88,7 @@ const breadMoods=(()=>{
     const soundless=()=>!s.options.animate || document.documentElement.dataset.motion!=='on' ||
       matchMedia('(prefers-reduced-motion: reduce)').matches;
     one('.rg-gallery').innerHTML=states.map(([range,caption],k)=>
-      '<button type="button" data-k="'+k+'" aria-label="'+range+' °C. '+caption+'">'+drawings[k]+'<span>'+range+'°</span></button>').join('');
+      '<button type="button" data-k="'+k+'" aria-label="'+range+' °C. '+caption+'">'+caseFace(k)+'<span>'+range+'°</span></button>').join('');
     const tap=(el)=>{
       if(soundless() || !el.animate)return;
       el.animate([{transform:'scale(.95)'},{transform:'translateY(-4px) scale(1.02)'},{transform:'none'}],{duration:245,easing:'ease-out'});
@@ -92,7 +96,7 @@ const breadMoods=(()=>{
     function alone(){
       const t=state.t, k=level(t), elt=one('#rg-big');
       if(elt.dataset.face!==String(k)){
-        elt.innerHTML=drawings[k];
+        elt.innerHTML=caseFace(k);
         if(elt.dataset.face!==undefined)tap(elt);
         elt.dataset.face=k;
       }

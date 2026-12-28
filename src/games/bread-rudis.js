@@ -198,6 +198,7 @@ const breadRudis=(()=>{
       '<div class="rd-tiles" role="group" aria-label="Temperatūra piektajā vietā">'+
       Array.from({length:9},(_,i)=>216+i).map(n=>control('tile',n+' °C','data-deg="'+n+'"')).join('')+'</div>',
       '<details class="rd-more"><summary>Vairāk</summary>'+link('classic','← Pie detektīviem')+link('restart','Izmeklēt no sākuma')+'</details>'+link('transfer','Palīdzi Pogai →')+link('next','Nākamā lieta →',true)+'<button type="button" data-action="pauseCases">Pietiek šodienai</button>');
+    view.append(one('[data-rd=formula]'),rule);
     one('.rd-kicker').textContent=s.alternate?'Patstāvīgi · jauna plāts':'Lieta 1 no 4 · Pazudušais';
     const {first,visible,temp}=task;
     const known=visible.map(i=>temp[i]);

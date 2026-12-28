@@ -381,7 +381,7 @@ const breadSeason=(()=>{
   const order=cases(),s=state.mystery;
   container.replaceChildren(container.querySelector('.b-defs'));
   container.setAttribute('aria-label','Kur palika piektais?');
-  const crumbs=svg('<path d="M13 93Q13 24 92 24Q171 24 171 93Q170 115 92 115Q14 115 13 93Z" fill="#ffe5ab" stroke="#ad733c" stroke-dasharray="7 7" stroke-width="3"/><g stroke="#984816" stroke-width="1.8" fill="#eaaa49"><path d="M27 89l9 -12 7 11 -9 6zM61 96l6 -6 5 7 -6 4zM118 79l10 -6 6 10 -16 3zM145 103l4 -8 8 6 -4 5zM27 41l6 -5 5 7 -9 2zM128 109l7 -4 1 7z"/><circle cx="53" cy="72" r="3"/><circle cx="44" cy="110" r="4"/><circle cx="150" cy="72" r="3"/><circle cx="68" cy="47" r="2"/></g><text x="94" y="92" text-anchor="middle" font-size="63" font-weight="800" fill="#965314">?</text>');
+  const crumbs=face(9);
 
   const root=document.createElement('div');
   root.id='rausu-lieta';
@@ -987,7 +987,7 @@ const breadSeason=(()=>{
           '<p class="rd-guide"><strong>Iekavās saskaiti Pipara, Pogas, Magones un Ūsas sākuma temperatūras.</strong> '+guide+'</p>'+
           '5 × 220 − ('+cells.join(' + ')+') = ▢'+
           '<p class="rd-guide">No visu piecu summas (5 × 220 °C) atņem četru summu. Iegūsi Rūda sākuma temperatūru.</p></div>';
-        q('.cap').insertAdjacentHTML('afterend',panel);
+        page.insertAdjacentHTML('beforeend',panel);
       }
       q('.cap').insertAdjacentHTML('afterend',steps());
       if(s.stage!=='hunt'){

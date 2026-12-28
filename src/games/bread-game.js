@@ -353,7 +353,7 @@ const breadGame = (() => {
     const sign='<i class="mz-sign" aria-hidden="true"></i>';
     return `<nav class="b-row b-between">${navigation()}</nav>
       ${breadProgress.header}
-      <section class="card b-card${s.level<3?' mz-board':''}${s.level===1?' pack-card':''}${s.guided?' b-assisted':experiment?' b-tasting':turnGuided()?' b-assisted turn-card':''}">
+      <section class="card b-card${s.level<3?' mz-board':s.moods?.mode===0?' mz-case':''}${s.level===1?' pack-card':''}${s.guided?' b-assisted':experiment?' b-tasting':turnGuided()?' b-assisted turn-card':''}">
         <div class="b-hero"><div><div class="exercise-kicker">Piektais klaips / ${s.level}. līmenis</div>
           <h1 id="bread-title" tabindex="-1">${levels[s.level]}${s.level===2?sign:''}</h1>
           <small id="bread-status">${statusLine}</small></div>${s.level===1?sign:s.level===2?'':art()}</div>
