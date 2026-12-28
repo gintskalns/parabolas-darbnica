@@ -7,11 +7,17 @@ on:
 permissions:
   contents: read
 
+# Supersede only older checks for this PR. Pushes never share a queue.
+concurrency:
+  group: practice-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PLAYWRIGHT_VERSION: '1.62.1'
+
 jobs:
   practice:
     runs-on: ubuntu-latest
-    env:
-      PLAYWRIGHT_VERSION: '1.62.1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,11 +38,6 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/label-check" --no-save --ignore-scripts --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
           "$RUNNER_TEMP/label-check/node_modules/.bin/playwright" install --with-deps --only-shell chromium
-      - name: Check the bread game and workshop navigation in Chromium
-        timeout-minutes: 3
-        env:
-          NODE_PATH: ${{ runner.temp }}/label-check/node_modules
-        run: node --test tools/check_bread_game.cjs
       - name: Check lesson storage, step grading and privacy in Chromium
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
@@ -127,3 +128,25 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/label-check/node_modules
         run: node --test tools/check_practice_references.cjs
+
+  bread:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Cache the Chromium headless shell
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-chromium-shell-${{ env.PLAYWRIGHT_VERSION }}
+      - name: Install Playwright and Chromium
+        # Keep browser dependencies outside the workshop's HTML tree.
+        run: |
+          npm install --prefix "$RUNNER_TEMP/label-check" --no-save --ignore-scripts --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          "$RUNNER_TEMP/label-check/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Run every bread check
+        env:
+          NODE_PATH: ${{ runner.temp }}/label-check/node_modules
+        run: node tools/run_bread_checks.cjs
