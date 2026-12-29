@@ -309,6 +309,8 @@ const mathCalculator=(()=>{
       grip.setPointerCapture(e.pointerId);box.classList.add('mc-moving');
     });
     grip.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)moveTo(e.clientX-drag.dx,e.clientY-drag.dy)});
+    // A finger lifted while moving starts a fling that swallows the next key. Cancel it during a move.
+    grip.addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
     for(const type of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(type,()=>{
       if(!drag)return;
       drag=null;box.classList.remove('mc-moving');save();

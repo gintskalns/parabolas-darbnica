@@ -306,6 +306,30 @@ async function moreAfterDrop(browser,width,height){
   }
   await ctx.close();console.log('PASS rapid drop and Vairāk',width,height);
 }
+// Moving the window with a finger must not swallow the next key, in the laboratory or in the game.
+async function keyAfterMove(browser,width,height,game){
+  const ctx=await browser.newContext({viewport:{width,height},hasTouch:true,isMobile:width===390,offline:true,reducedMotion:'reduce'});
+  const p=await ctx.newPage();p.setDefaultTimeout(6500);
+  p.on('pageerror',err=>errors.push(err.message));
+  const {hit,one,win,input}=controls(p,true),cd=await ctx.newCDPSession(p);
+  await p.goto(url+(game?'#speles':''));
+  if(game)await hit(one('[data-start="1"]'));
+  await hit(one(game?'.bd-toggle':'#lab-calculator'));
+  const before=await rect(win),r=await rect(win.locator('.mc-grip'));
+  const x=r.x+r.width/2,y=r.y+r.height/2,to=game?-60:-110;
+  const send=(type,...touchPoints)=>cd.send('Input.dispatchTouchEvent',{type,touchPoints});
+  await send('touchStart',{x,y});
+  // A quick flick: the finger is still moving when it is lifted.
+  for(let i=1;i<=6;i++){
+    await send('touchMove',{x:x-12*i/6,y:Math.max(20,y+to*i/6)});
+    await p.waitForTimeout(8);
+  }
+  await send('touchEnd');
+  assert.notEqual((await rect(win)).x,before.x,'The window must move');
+  await hit(win.locator('[data-key="7"]'));
+  assert.equal(await input.inputValue(),'7',(game?'game ':'laboratory ')+width+': first key after moving');
+  await ctx.close();console.log('PASS key after moving the window',width,game?'game':'laboratory');
+}
 // Check the initial viewport, before Playwright has scrolled any calculator key into view.
 async function keyLayout(p,c,width,height,game){
   const {win,hit,one,bounds}=c;
@@ -402,6 +426,7 @@ async function smallScreens(browser){
   const browser=await chromium.launch();
   try{
     for(const [w,h] of profiles)if(h>340)await moreAfterDrop(browser,w,h);
+    for(const game of [false,true]){await keyAfterMove(browser,320,568,game);await keyAfterMove(browser,390,664,game)}
     await smallScreens(browser);
     for(const touch of [false,true]){await standalone(browser,touch);await temperatures(browser,touch)}
     for(const [w,h] of profiles)for(const scheme of ['light','dark'])await profile(browser,w,h,scheme);
