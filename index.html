@@ -4464,9 +4464,6 @@ html:has(#bread-tool-card[open]) {overflow:hidden}
     @container(max-width:395px){& .bf .lv-tray:has(+ .lv-keys) .lv-note{--lines:7}}
     @container(max-width:300px){& .bf .lv-tray:has(+ .lv-keys) .lv-note{--lines:8}}
     & .bf .lv-tray .lv-pick{background:#fff1b7;box-shadow:inset 0 0 0 2px #884625}
-    /* Emphasise the selected fan speed until the next action is available. */
-    & .bf .bw[data-won=false] .bw-speeds button[aria-pressed=true],
-    & .bf:has(.rd-actions [data-rd=continue][hidden]) .rd-speeds button[aria-pressed=true],
     & .bf .rd-actions button[data-rd=continue]:enabled,
     & .bf:not(.bt) button:is([data-action=toTray],.bf-primary:not([data-five=choose])):enabled {
       color:white;background:var(--grain) center/320px auto,linear-gradient(#286857,#0a382f);
