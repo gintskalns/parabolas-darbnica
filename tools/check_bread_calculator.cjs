@@ -22,7 +22,7 @@ function controls(p,touch){
       for(const token of /^\d+$/.test(k)?[...k]:[k])await hit(win.locator('[data-key="'+token+'"]'));
     }
   }
-  async function drag(from,to){
+  async function drag(from,to,fast=false){
     const a=await rect(from),b=typeof to.x==='number'?to:await rect(to);
     const start={x:a.x+a.width/2,y:a.y+a.height/2};
     const end={x:b.x+(b.width||0)/2,y:b.y+(b.height||0)/2};
@@ -32,15 +32,15 @@ function controls(p,touch){
       await send('touchStart',start);
       await send('touchMove',{x:start.x-9,y:start.y});
       await send('touchMove',end);
-      // Pause at the drop point to avoid a synthetic fling.
-      await p.waitForTimeout(100);
+      // The rapid drop test deliberately releases while the finger is moving.
+      if(!fast)await p.waitForTimeout(100);
       await send('touchEnd');
       await cd.detach();
     }else{
       await p.mouse.move(start.x,start.y);await p.mouse.down();
       await p.mouse.move(end.x,end.y,{steps:10});await p.mouse.up();
     }
-    await settle(p);
+    if(!fast)await settle(p);
   }
   async function bounds(){
     await settle(p);
@@ -280,6 +280,32 @@ async function temperatures(browser,touch){
   assert.equal((await rect(win)).x,where.x);
   await ctx.close();console.log('PASS temperatures',touch?'touch':'mouse');
 }
+// Drop onto the closed calculator, then onto the open display. The first tap
+// after each rapid drop must open the notebook with each reading exactly once.
+async function moreAfterDrop(browser,width,height){
+  const touch=width<600;
+  const ctx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:width===390,
+    colorScheme:width===320?'dark':'light',offline:true,reducedMotion:'reduce'});
+  const p=await ctx.newPage();p.setDefaultTimeout(6500);
+  p.on('pageerror',err=>errors.push(err.message));
+  const {hit,one,drag,win}=controls(p,touch);
+  await p.goto(url+'#speles');await hit(one('[data-start="3"]'));await hit(one('[data-mood="3"]'));
+  const chips=one('.bt-reading > b[data-bd-heat]'),toggle=one('.bd-toggle');
+  const readings=[];
+  for(const i of [0,1]){
+    const source=chips.nth(i);
+    await source.evaluate(el=>scrollBy(0,el.getBoundingClientRect().top-135));
+    readings.push(await source.getAttribute('data-bd-heat'));
+    if(i)await hit(toggle);
+    await drag(source,i?win.locator('.mc-display'):toggle,true);
+    await hit(win.locator('.mc-more'));
+    assert.ok(await one('#bd-expression').isVisible(),'First press of Vairāk, width '+width);
+    assert.equal(await one('#bd-expression').inputValue(),readings.join('+'));
+    assert.equal(await win.count(),0);
+    await hit(toggle);
+  }
+  await ctx.close();console.log('PASS rapid drop and Vairāk',width,height);
+}
 // Check the initial viewport, before Playwright has scrolled any calculator key into view.
 async function keyLayout(p,c,width,height,game){
   const {win,hit,one,bounds}=c;
@@ -375,6 +401,7 @@ async function smallScreens(browser){
 (async()=>{
   const browser=await chromium.launch();
   try{
+    for(const [w,h] of profiles)if(h>340)await moreAfterDrop(browser,w,h);
     await smallScreens(browser);
     for(const touch of [false,true]){await standalone(browser,touch);await temperatures(browser,touch)}
     for(const [w,h] of profiles)for(const scheme of ['light','dark'])await profile(browser,w,h,scheme);

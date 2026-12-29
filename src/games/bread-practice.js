@@ -237,9 +237,13 @@ const breadPractice=(()=>{
     // calculator button is a second drop target on screens shorter than the tray.
     function start(e){
       if(locked()||drag||e.button!==0||!e.isPrimary)return;
-      const src=e.target.closest('[data-bd-heat]');
+      // On narrow screens the browser may aim a touch at a nearby speech
+      // button even when the finger is directly over the temperature.
+      const touch=e.pointerType==='touch';
+      const src=e.target.closest('[data-bd-heat]')||
+        (touch&&document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-bd-heat]'));
       if(!src)return;
-      drag={id:e.pointerId,x:e.clientX,y:e.clientY,src,value:src.dataset.bdHeat};
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,src,touch,value:src.dataset.bdHeat};
     }
     function destination(e){
       const at=document.elementFromPoint(e.clientX,e.clientY);
@@ -291,6 +295,11 @@ const breadPractice=(()=>{
       host=container;
       host.addEventListener('pointerdown',start);
       host.addEventListener('pointermove',move);
+      // A quick drop can start a fling that swallows the next tap on «Vairāk».
+      // Cancel only the active one-finger drag, leaving taps and page scrolling alone.
+      host.addEventListener('touchmove',e=>{
+        if(drag?.ghost&&drag.touch&&e.cancelable&&e.touches.length===1)e.preventDefault();
+      },{passive:false});
       host.addEventListener('pointerup',finish);
       host.addEventListener('pointercancel',finish);
       // A touch first captures the child label. Moving capture to its button
