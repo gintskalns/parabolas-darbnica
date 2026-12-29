@@ -62,10 +62,26 @@ const breadLevers=(()=>{
     const {v,good,k,s,target}=l;
     const other=good.find(i=>i!==target),rest=v.filter((_,i)=>!good.includes(i));
     const min=Math.min(...rest),max=Math.max(...rest),step=sign(s).replace(' ','');
+    const up=k>0,now=v[target]+k;
     return [
       levers[l.menu.indexOf(good)]+' maina '+good.map(i=>accusative[i]).join(' un ')+'. Starpība starp viņiem ir '+Math.abs(v[target]-v[other])+' °C, starp pārējiem trim '+(max-min)+' °C. Abas grupas ietilpst joslā.',
-      'Pārējiem trim: '+min+' + k ≥ 218 un '+max+' + k ≤ 222. Der tikai k = '+sign(k).replace(' ','')+'.',
-      dative[target]+': '+v[target]+' '+sign(k)+' + s '+(s>0?'≥ 218':'≤ 222')+', un svira iet tikai līdz '+step+'. Tātad s = '+step+'. '+dative[other]+': '+operation(v[other],other,good,k,s)+' = '+(v[other]+k+s)+'.'
+      'Pārējie trīs. '+(up?
+        'Vēsākajam ('+min+'°) jāpieliek vismaz '+k+', lai būtu 218°. Karstākajam ('+max+'°) drīkst pielikt ne vairāk kā '+k+', lai nepārsniegtu 222°.':
+        'Karstākajam ('+max+'°) jāatņem vismaz '+-k+', lai būtu 222°. Vēsākajam ('+min+'°) drīkst atņemt ne vairāk kā '+-k+', lai nebūtu zem 218°.')+
+        ' Tātad «Visi pieci» ir '+sign(k).replace(' ','')+'.',
+      dative[target]+' tagad ir '+v[target]+' '+sign(k)+' = '+now+'°. '+(s<0?
+        'Jāatņem vismaz '+(now-222)+', lai būtu 222°. Svira vairāk par 4 neatņem, tātad tā ir ':
+        'Jāpieliek vismaz '+(218-now)+', lai būtu 218°. Svira vairāk par 4 nepieliek, tātad tā ir ')+step+'. '+
+        dative[other]+': '+operation(v[other],other,good,k,s)+' = '+(v[other]+k+s)+'°.'
+    ];
+  }
+  // The same two steps in symbols, for pupils who already solve inequalities.
+  function notation(l){
+    const {v,good,k,s,target}=l;
+    const rest=v.filter((_,i)=>!good.includes(i)),step=n=>sign(n).replace(' ','');
+    return [
+      Math.min(...rest)+' + k ≥ 218 un '+Math.max(...rest)+' + k ≤ 222, tāpēc k = '+step(k)+'.',
+      v[target]+' '+sign(k)+' + s '+(s>0?'≥ 218':'≤ 222')+' un s ir no −4 līdz +4, tāpēc s = '+step(s)+'.'
     ];
   }
   function why(l,key){
@@ -123,7 +139,8 @@ const breadLevers=(()=>{
     const solved=l.hints===5;
     const guide=l.hints?'<div class="lv-steps" tabindex="-1"><ol>'+
       (solved?solution(l):hints(l)).map(t=>'<li>'+t+'</li>').join('')+'</ol>'+
-      (solved?'<strong>Skaitļi jau iestatīti. Spied «Cep!».</strong>':'')+'</div>':'';
+      (solved?'<strong>Skaitļi jau iestatīti. Spied «Cep!».</strong><details class="lv-notation"><summary>Tas pats ar k un s</summary>'+
+        notation(l).map(t=>'<p>'+t+'</p>').join('')+'</details>':'')+'</div>':'';
     return '<div class="lv-actions">'+(l.i<0?'':btn('bake','Cep!',true))+
        (available(l)&&!solved?btn('lvsolve','Parādīt risinājumu'):'')+'</div>'+
        '<div class="bf-actions"><span>Cepieni · '+l.bakes+'</span>'+(g.index>=2?btn('skip','Zinu, kā'):'')+
@@ -144,5 +161,5 @@ const breadLevers=(()=>{
        (l.i<0?'':dial('all','Visi pieci · k')+dial('pair',signs[l.i]+' · s'))+
        '<div class="lv-help">'+help(g,btn)+'</div>');
   }
-  return {blocked,create,restore,available,solve,advice,solution,help,choices,hints,why,tray,view,bake,heat,invariant};
+  return {blocked,create,restore,available,solve,advice,solution,notation,help,choices,hints,why,tray,view,bake,heat,invariant};
 })();

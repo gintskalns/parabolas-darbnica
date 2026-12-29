@@ -109,9 +109,9 @@ async function play(browser){
       const mean=values.reduce((a,x)=>a+x)/6;
       await num(mean);return mean;
     }
-    const before=await half();await act('otherHalf');const after=await half();
-    await num((before+after)/2);
-    if(await p.isVisible('[data-action=nextTin]'))await hit('[data-series=B]');
+    // The first oven shows one turned tin. Later ovens open on a tin without a turn.
+    const before=await half();
+    if(k===0){await act('otherHalf');const after=await half();await num((before+after)/2);await act('nextTin')}
     for(let i=0;i<10&&await p.isVisible('.turn-sources button,[data-action=nextTin]');i++){
       if(i)await act('nextTin');
       await half();

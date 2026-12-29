@@ -117,7 +117,8 @@ const breadProgress=(()=>{
       else{
         detail=label('Smaida',w.smiles,5);fraction=w.won?1:w.smiles/6;
         next=w.won?(m.rudisFive?go('Nākamais stāsts: Tvaika pūķis','[data-rd=continue]'):advance('Tvaika pūķis','showSteam')):
-          ask(g.wind.rustic?'Panāc piecus smaidus un biezu garozu.':'Iestati vēju un siltumu, lai smaida visi pieci.',m.rudisFive?'.rd-speeds':'.bw-knobs');
+          ask(w.smiles===5?(g.wind.rustic?'Visi smaida! Pastiprini vēju, lai garoza būtu bieza.':'Visi smaida! Samazini vēju, lai garoziņa būtu plāna.'):
+            g.wind.rustic?'Panāc piecus smaidus un biezu garozu.':'Iestati vēju un siltumu: pieci smaidi un plāna garoziņa.',m.rudisFive?'.rd-speeds':'.bw-knobs');
       }
     }else if(step==='steam'){
       active=2;
