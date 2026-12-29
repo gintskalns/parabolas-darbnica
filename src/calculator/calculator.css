@@ -57,5 +57,8 @@
 .mc-drop .mc-display{outline:3px dashed var(--mc-accent,#0c5649)}
 .mc-drop.mc-over .mc-display{outline-style:solid}
 /* Open the function keys in the free height only; on low screens the window scrolls inside. */
-.mc-window{max-height:calc(100dvh - 12px);overflow:auto;overscroll-behavior:contain}
+.mc-window{max-height:100dvh;overflow:auto;overscroll-behavior:contain}
+/* Keep the close control reachable while the keys scroll on a short screen. */
+.mc-window.mc-scroll{scroll-padding-top:55px}
+.mc-scroll .mc-head{position:sticky;top:0;z-index:1;background:inherit}
 .mc-window .mc-fold svg{align-self:center;margin:0;padding:0;border:0;background:none}

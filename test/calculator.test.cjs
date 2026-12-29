@@ -3,6 +3,22 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const source=fs.readFileSync(path.resolve(__dirname,'../src/calculator/calculator.js'),'utf8');
 const {calculate,calculateMore}=vm.runInNewContext(source+'\nmathCalculator',{});
+test('Workshop sources and the built page work without RegExp lookbehind on older iOS',()=>{
+  const root=path.resolve(__dirname,'..');
+  function check(file){
+    const text=fs.readFileSync(path.join(root,file),'utf8');
+    for(const prefix of ['(?<=','(?<!'])assert.ok(!text.includes(prefix),file+' contains '+prefix);
+  }
+  function visit(dir){
+    for(const entry of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){
+      const file=path.join(dir,entry.name);
+      if(entry.isDirectory())visit(file);
+      else if(entry.isFile())check(file);
+    }
+  }
+  visit('src');
+  check('index.html');
+});
 // expression, expected answer («=» exact, «≈» rounded, «!» message; a bare «!» accepts any message), radians
 const cases=[
   ['−3²','=−9'],

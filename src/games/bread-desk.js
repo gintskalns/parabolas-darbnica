@@ -85,10 +85,16 @@ const breadDesk=(()=>{
         scrollBy(0,panel.nextElementSibling.getBoundingClientRect().top-offset);
       }else scrollTo(0,origin);
     }
+    let seenPrize=null,checkPending=false;
     // The button opens the small window. A mental challenge still locks every calculator.
     const pad=mathCalculator.create({title:'Kalkulators',storageKey:'klaips.kalkulators.v1',theme:'mc-klaips',
       opener:toggle,topLimit:()=>toggle.getBoundingClientRect().bottom,
-      onChange(open){toggle.setAttribute('aria-expanded',String(open));toggle.closest('#bread-game')?.classList.toggle('mc-open',open);practice.refresh()},
+      onChange(open){
+        const host=toggle.closest('#bread-game');
+        seenPrize=open?host?.querySelector('.gr-win'):null;
+        toggle.setAttribute('aria-expanded',String(open));
+        host?.classList.toggle('mc-open',open);practice.refresh();
+      },
       onMore({expression,output}){
         openDesk();
         if(expression&&!practice.locked()){
@@ -259,7 +265,22 @@ const breadDesk=(()=>{
       if(panel.isConnected&&!panel.hidden&&(!e.key||e.key.startsWith(prefix)))refresh();
     });
     return {
-      refresh:practice.refresh,
+      refresh(){
+        practice.refresh();
+        if(!pad.isOpen()||checkPending)return;
+        // A new prize is inserted after this refresh. Measure after the game positions the result.
+        checkPending=true;
+        requestAnimationFrame(()=>{
+          checkPending=false;
+          if(!pad.isOpen())return;
+          const prize=toggle.closest('#bread-game')?.querySelector('.gr-win');
+          if(!prize||prize===seenPrize)return;
+          seenPrize=prize;
+          pad.place();
+          const a=pad.element.getBoundingClientRect(),b=prize.getBoundingClientRect();
+          if(a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)pad.close();
+        });
+      },
       // Reattach the same controls after a game redraw, preserving unsaved work.
       mount(host){
         const strip=host.querySelector('.bd-strip');

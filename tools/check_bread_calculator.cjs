@@ -49,7 +49,10 @@ function controls(p,touch){
       if(r.width!==280||r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1)bad.push(r.toJSON());
       if(w.scrollWidth>w.clientWidth+1)bad.push('horizontal overflow');
       const now=document.querySelector('.bd-strip');
-      if(now&&now.getClientRects().length&&r.top<now.getBoundingClientRect().bottom)bad.push('overlaps Tagad');
+      if(now&&now.getClientRects().length){
+        const edge=now.getBoundingClientRect().bottom;
+        if(r.top<edge&&w.scrollHeight+2*w.clientTop+12<=innerHeight-edge)bad.push('unnecessary overlap with Tagad');
+      }
       for(const el of w.querySelectorAll('button,button span,button small,input,output')){
         if(!el.getClientRects().length)continue;
         const b=el.getBoundingClientRect();
@@ -151,6 +154,8 @@ async function profile(browser,width,height,colorScheme){
   await expect(['32','ⁿ√','⌫'],'32','');
   await expect(['ⁿ√'],'','Vispirms pakāpe: 5 ⁿ√ 32');
   await expect(['2','×','4','1/x','='],'2×(1÷4)','= 0,5');
+  await expect(['2','×','−','4','1/x','='],'2×(1÷(−4))','= −0,5');
+  await expect(['7','−','4','|x|','='],'7−|4|','= 3');
   await expect(['5','−','8','=','|x|','='],'|−3|','= 3');
   await expect(['(','3',')','2','='],'(3)×2','= 6');
   await expect(['3','xⁿ','4','='],'3^4','= 81');
@@ -275,9 +280,102 @@ async function temperatures(browser,touch){
   assert.equal((await rect(win)).x,where.x);
   await ctx.close();console.log('PASS temperatures',touch?'touch':'mouse');
 }
+// Check the initial viewport, before Playwright has scrolled any calculator key into view.
+async function keyLayout(p,c,width,height,game){
+  const {win,hit,one,bounds}=c;
+  const opener=one(game?'.bd-toggle':'#lab-calculator');
+  await p.evaluate(()=>scrollTo(0,0));
+  await hit(opener);
+  if(!game&&await win.locator('.mc-more-keys').getAttribute('aria-expanded')==='true')
+    await hit(win.locator('.mc-more-keys'));
+  await bounds();
+  const metrics=await win.evaluate(w=>{
+    const rect=w.getBoundingClientRect();
+    const keys=[...w.querySelectorAll('.mc-basic button')];
+    const visible=keys.filter(key=>{
+      const r=key.getBoundingClientRect();
+      return r.top>=rect.top&&r.bottom<=rect.bottom&&key.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    });
+    return {visible:visible.length,scroll:w.scrollTop,overflow:w.scrollHeight-w.clientHeight,
+      height:rect.height,right:rect.right,bottom:rect.bottom,top:rect.top,y:scrollY};
+  });
+  const label=[width,height,game?'game':'lab',JSON.stringify(metrics)].join(' ');
+  assert.equal(metrics.scroll,0,label);
+  if(game&&width===320)assert.equal(metrics.y,0,label);
+  if(height===340){
+    assert.ok(metrics.visible>=16&&metrics.height===height,label);
+    assert.ok(metrics.overflow>0,label);
+  }else{
+    assert.equal(metrics.visible,20,label);
+    assert.equal(metrics.overflow,0,label);
+  }
+  if(width===390||width===1366){
+    const button=await rect(opener);
+    assert.equal(metrics.right,width-6,label);
+    assert.equal(metrics.bottom,game?height-6:Math.floor(button.y)-6,label);
+    if(game)assert.ok(metrics.top>=button.y+button.height,label);
+  }
+  if(process.env.CALC_SHOTS)await p.screenshot({path:path.join(process.env.CALC_SHOTS,'fit-'+width+(game?'-game':'-lab')+'.png')});
+  if(height===340){
+    await win.evaluate(w=>{w.scrollTop=w.scrollHeight});
+    await settle(p);
+    assert.ok(await win.locator('.mc-fold').evaluate(el=>{
+      const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    }));
+  }
+  await hit(win.locator('.mc-fold'));assert.equal(await win.count(),0);
+  await hit(opener);
+  // Escape should also close it when the game has moved focus back to its controls.
+  await opener.focus();await p.keyboard.press('Escape');assert.equal(await win.count(),0);
+  console.log('PASS',label);
+}
+async function prize(p,c,width){
+  const {hit,one,win,keys,input}=c;
+  const press=q=>hit(one(q));
+  for(const i of [2,3]){await press('[data-piece="'+i+'"]');await press('[data-action=table]')}
+  for(const i of [2,3,4]){
+    await press('[data-piece="'+i+'"]');await press('[data-action=turn]');
+    if(i<4)await press('#bread-tray [data-cell="'+(12+2*(i-2))+'"]');
+  }
+  await press('.bd-toggle');await keys('7','+','5');
+  // The open window may cover the tray. Place the last pan using the game's own keyboard commands.
+  const pan=one('[data-piece="4"]');
+  for(const key of ['ArrowRight','ArrowRight','ArrowRight','ArrowRight','ArrowDown','ArrowDown'])await pan.press(key);
+  assert.ok(await win.isVisible());
+  await pan.press('Enter');await one('.gr-win').waitFor();await settle(p);
+  assert.equal(await win.isVisible(),width===1366);
+  for(const selector of ['.gr-win','[data-start="2"]']){
+    assert.ok(await one(selector).evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&
+        el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    }),selector+' is covered at '+width);
+  }
+  if(process.env.CALC_SHOTS)await p.screenshot({path:path.join(process.env.CALC_SHOTS,'grain-'+width+'.png')});
+  if(width!==1366)await press('.bd-toggle');
+  await settle(p);assert.equal(await input.inputValue(),'7+5');
+  await keys('=');await settle(p);assert.equal(await c.out.innerText(),'= 12');
+  console.log('PASS grain',width,width===1366?'kept open':'folded and reopened');
+}
+async function smallScreens(browser){
+  for(const [width,height] of [[320,568],[390,664],[667,375],[740,340],[844,390],[1366,768]]){
+    const touch=width<1000;
+    const ctx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,offline:true,reducedMotion:'reduce'});
+    const p=await ctx.newPage();p.setDefaultTimeout(7500);
+    p.on('pageerror',err=>errors.push(err.message));
+    const c=controls(p,touch);
+    await p.goto(url+'#lab');
+    await keyLayout(p,c,width,height,false);
+    await p.goto(url+'#speles');await c.hit(c.one('[data-start="1"]'));
+    await keyLayout(p,c,width,height,true);
+    if([320,390,1366].includes(width))await prize(p,c,width);
+    await ctx.close();
+  }
+}
 (async()=>{
   const browser=await chromium.launch();
   try{
+    await smallScreens(browser);
     for(const touch of [false,true]){await standalone(browser,touch);await temperatures(browser,touch)}
     for(const [w,h] of profiles)for(const scheme of ['light','dark'])await profile(browser,w,h,scheme);
     assert.deepEqual(errors,[]);

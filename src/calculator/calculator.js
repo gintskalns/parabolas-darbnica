@@ -271,9 +271,16 @@ const mathCalculator=(()=>{
       else if(functions)say(hint());
     }catch{/* It also works without storage. */}
     function room(){
-      const top=Math.max(gap,Math.ceil(topLimit())+gap),bottom=Math.min(innerHeight,Math.floor(bottomLimit()))-gap;
-      // Short screens scroll inside the window, leaving nearby controls accessible.
-      box.style.maxHeight=Math.max(0,bottom-top)+'px';
+      let top=Math.max(gap,Math.ceil(topLimit())+gap),bottom=Math.min(innerHeight,Math.floor(bottomLimit()))-gap;
+      // Measure the full content even if the previous viewport clipped it.
+      const height=box.scrollHeight+2*box.clientTop;
+      if(height>bottom-top){
+        // Give up the reserved space first, then the margins, before scrolling.
+        top=Math.max(0,Math.min(gap,Math.floor((innerHeight-height)/2)));
+        bottom=innerHeight-top;
+      }
+      box.style.maxHeight=(bottom-top)+'px';
+      box.classList.toggle('mc-scroll',height>innerHeight);
       return {left:gap,top,x:Math.max(0,document.documentElement.clientWidth-box.offsetWidth-2*gap),
         y:Math.max(0,bottom-top-box.offsetHeight)};
     }
@@ -342,7 +349,7 @@ const mathCalculator=(()=>{
       put(old+text);
     }
     // The last number, with its own minus sign: 7−|x| keeps 7, but −7 and 2×(−7 give −7.
-    function last(text){return /(?:(?<=^|[(+−×÷^|*/-])[−-])?\d+(?:[,.]\d+)?$/.exec(text)?.[0]||''}
+    function last(text){return /(?:^|[(+−×÷^|*\/-])([−-]\d+(?:[,.]\d+)?)$/.exec(text)?.[1]||/\d+(?:[,.]\d+)?$/.exec(text)?.[0]||''}
     function special(name){
       const before=result?result.value:input.value,number=last(before),head=before.slice(0,before.length-number.length);
       if(name==='root'||name==='base'){
@@ -426,7 +433,6 @@ const mathCalculator=(()=>{
     input.oninput=edit;
     // The physical keyboard works anywhere in the window.
     box.addEventListener('keydown',e=>{
-      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return}
       if(e.altKey||e.ctrlKey||e.metaKey)return;
       const key={'*':'×','/':'÷','-':'−','.':',','Enter':'='}[e.key]||e.key;
       if(key==='='&&(e.target===input||e.key==='=')){e.preventDefault();solve();return}
@@ -445,9 +451,15 @@ const mathCalculator=(()=>{
       if(!box.hidden)return;
       back=opener||document.activeElement;box.hidden=false;box.scrollTop=0;place();onChange?.(true);
       if(focus)input.focus({preventScroll:true});
+      document.addEventListener('keydown',escape);
+    }
+    // Dragging or tapping elsewhere may have moved focus outside the window.
+    function escape(e){
+      if(e.key==='Escape'&&!e.defaultPrevented&&box.getClientRects().length){e.preventDefault();close()}
     }
     function close(){
       if(box.hidden)return;
+      document.removeEventListener('keydown',escape);
       box.hidden=true;onChange?.(false);
       if(back?.isConnected)back.focus({preventScroll:true});
     }
@@ -455,11 +467,12 @@ const mathCalculator=(()=>{
     if(onMore)one('.mc-more').onclick=()=>{const state={expression:input.value,output:output.textContent};close();onMore(state)};
     const observer=new ResizeObserver(place);
     observer.observe(box);
+    observer.observe(one('.mc-top'));
     addEventListener('resize',place);
     addEventListener('scroll',place,{passive:true});
     return {element:box,open,close,insert,place,isOpen:()=>!box.hidden,toggle:()=>box.hidden?open():close(),
       needsPlus:()=>!result&&/[\d)]\s*$/.test(input.value),
-      destroy(){observer.disconnect();removeEventListener('resize',place);removeEventListener('scroll',place);box.remove()}};
+      destroy(){document.removeEventListener('keydown',escape);observer.disconnect();removeEventListener('resize',place);removeEventListener('scroll',place);box.remove()}};
   }
   return {calculate,calculateMore,create};
 })();
