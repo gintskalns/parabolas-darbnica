@@ -71,6 +71,42 @@ test('Migrate only valid legacy counts and independent badges, never generic lig
     api.collect(part(2));assert.equal(open(session).total(),1);
   }
 });
+test('Invalid device data cannot supply a restart time, restore jobs or block a new save',()=>{
+  const record={jobs:['pack'],mental:2};
+  for(const raw of ['{','null',JSON.stringify({...record,jobs:['invalid'],start:42}),
+    ...[-1,0.5,null,'42',Date.now()+86400000].map(start=>JSON.stringify({...record,start}))]){
+    const tab=storage(),device=storage();
+    device.setItem(key,raw);
+    const api=open(tab,device,true);
+    assert.equal(api.total(),0);
+    assert.equal(tab.getItem('klaips.graudi.start'),null);
+    api.practice();
+    assert.deepEqual(JSON.parse(device.getItem(key)),{jobs:[],mental:1});
+  }
+});
+test('A stale game cannot overwrite or collect from a newer save, even after a reload',()=>{
+  const device=storage(),a=storage(),b=storage();
+  const current=open(a,device,true);
+  current.collect(part(1));
+  const stale=open(b,device,true);
+  current.clear();
+  current.sync();
+  const start=Number(a.getItem('klaips.graudi.start'));
+  assert.ok(start>0);
+  current.practice();
+  stale.collect(part(2));
+  stale.practice();stale.practice();
+  assert.equal(open(b,device,true).total(),4);
+  assert.deepEqual(JSON.parse(device.getItem(key)),{jobs:[],mental:1,start});
+  const fresh=open(storage(),device,true,['patstāvīgi']);
+  assert.equal(fresh.total(),1);
+  fresh.collect(part(2));current.sync();
+  assert.equal(current.total(),2);
+  const unsaved=storage(),off=open(storage(),unsaved);
+  off.clear();off.practice();
+  assert.equal(off.total(),1);
+  assert.equal(unsaved.getItem(key),null);
+});
 test('Opt-in merges the union and maximum. Off uses only the tab. Reset clears both stores',()=>{
   const tab=storage(),device=storage();
   tab.setItem(key,JSON.stringify({jobs:['pack','pack','case4'],mental:2}));

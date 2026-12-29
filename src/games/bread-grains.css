@@ -39,6 +39,21 @@
   margin:3px auto;font-size:14px;font-weight:750;background:#fff1c4;color:#62360a;border-radius:8px
 }
 #bread-game .gr-win i{width:13px;height:20px}
+#bread-game .gr-win.gr-in{justify-content:flex-start;margin:0;padding:0;background:none;font-size:13px;line-height:1.3}
+#bread-game .gr-win.gr-in i{width:10px;height:16px}
+#bd-panel .bd-medal{
+  display:inline-flex;align-items:center;gap:8px;margin-left:auto;min-height:36px;
+  padding:4px 12px;color:#69390b;background:#ffedc7;border:1px solid #c2863b;
+  border-radius:20px;font-size:14px;font-weight:720;white-space:pre-wrap
+}
+#bd-panel .bd-medal::before{
+  content:"";width:13px;height:20px;background:linear-gradient(90deg,#ffcd54 43%,#aa570e 45% 51%,#f6a819 54%);
+  border:1px solid #b26d12;border-radius:75% 18%;transform:rotate(22deg)
+}
+#bd-panel #bd-mental[hidden]+.bd-medal{display:none}
+@media(max-width:640px){
+  #bd-panel .bd-medal{margin:0;justify-self:start;grid-column:1/-1}
+}
 #pg-panel .gr-count{margin-top:4px;padding:2px 7px}
 @media(max-width:390px){
   #bread-game .gr-card{padding:10px}

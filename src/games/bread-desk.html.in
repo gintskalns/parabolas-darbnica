@@ -50,6 +50,7 @@
       <div class="bd-modes">
         <button type="button" id="bd-think" aria-expanded="false" aria-controls="bd-check">Pārbaudi manu domu</button>
         <button type="button" id="bd-mental" aria-expanded="false" aria-controls="bd-challenge">Rēķini galvā</button>
+        <span class="bd-medal"></span>
       </div>
       <section id="bd-check" aria-label="Darbības izvēle" hidden>
         <div class="bd-goals">
@@ -77,8 +78,8 @@
           <button type="button" id="bd-exit">Iziet</button>
         </div>
         <div role="status" id="bd-feedback"></div>
+        <section class="gr-card" aria-label="Zelta vārpas"></section>
       </section>
-      <section class="gr-card bd-medal" aria-label="Zelta vārpas"></section>
     </div>
     <div id="bd-privacy">Saglabātos darbus varēs atvērt arī citi šī pārlūka profila lietotāji.</div>
     <div class="bd-foot">
