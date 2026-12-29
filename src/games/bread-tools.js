@@ -164,11 +164,13 @@ const DARBARIKI=[
   }
   function forgetDevice(){
     breadProgress.forget();
+    breadGrains.forget();
     try{localStorage.removeItem(key)}catch{blocked=true}
     device=null;
   }
   function clear(){
     badges={};notice=null;expanded=false;breadProgress.clear();
+    breadGrains.clear();
     try{sessionStorage.removeItem(key)}catch{}
     forgetDevice();
   }
@@ -279,7 +281,7 @@ const DARBARIKI=[
     button.textContent=expanded?'Rādīt mazāk':'Visi deviņi';
   }
   function settings(){
-    return `<label><input id="tool-save" type="checkbox" autocomplete="off" aria-describedby="tool-storage">Saglabāt darbarīkus un progresu šajā ierīcē</label>
+    return `<label><input id="tool-save" type="checkbox" autocomplete="off" aria-describedby="tool-storage">Saglabāt darbarīkus, vārpas un progresu šajā ierīcē</label>
       <p id="tool-storage" role="status"></p>`;
   }
   function refresh(){
@@ -290,14 +292,17 @@ const DARBARIKI=[
     toggle.disabled=blocked;
     document.getElementById('tool-intro').textContent=intro();
     document.getElementById('tool-storage').textContent=blocked?'Šis pārlūks neļauj saglabāt.':
-      'Skolas datorā atstāj izslēgtu. Saglabājas darbarīki un labākais progress. Iesāktā kārta paliek cilnē.';
+      'Skolas datorā atstāj izslēgtu. Saglabājas darbarīki, vārpas un labākais progress. Iesāktā kārta paliek cilnē.';
   }
   function optIn(on){
-    if(on){saveDevice(true);saveTab();breadProgress.save()}
+    if(on){saveDevice(true);saveTab();breadProgress.save();breadGrains.sync()}
     else forgetDevice();
     refresh();
+    breadGrains.draw();
   }
-  window.addEventListener('storage',e=>{if(e.key===key||e.key===null)refresh()});
+  window.addEventListener('storage',e=>{
+    if(e.key===key||e.key===null){refresh();breadGrains.draw()}
+  });
   // Insert after the result controls, so even a short phone keeps the next action in place.
   function announce(host){
     if(notice===null)return;
@@ -361,5 +366,5 @@ const DARBARIKI=[
   }
   const deviceOn=()=>!blocked&&!!read('localStorage');
   const label=i=>badges[names[i]];
-  return {deviceOn,label,icon,load,award,wall,toggleWall,settings,optIn,refresh,clear,announce,show,hide,connect};
+  return {deviceOn,canSave:()=>!blocked,label,icon,load,award,wall,toggleWall,settings,optIn,refresh,clear,announce,show,hide,connect};
 })();

@@ -92,7 +92,7 @@ async function storage(ctx){
   const a=await page(ctx);
   const choice='#tool-save';
   const progress=(p,area='sessionStorage')=>p.evaluate(k=>JSON.parse(window[k].getItem('klaips.progress.v1')),area);
-  assert.match(await a.innerText('body'),/Saglabāt darbarīkus un progresu šajā ierīcē/);
+  assert.match(await a.innerText('body'),/Saglabāt darbarīkus, vārpas un progresu šajā ierīcē/);
   assert.equal(await a.isChecked(choice),false);
   await pack(a);await home(a);assert.equal(await local(a),null);
   assert.deepEqual(await progress(a),[5,0,0,0,0,0]);

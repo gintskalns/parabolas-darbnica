@@ -1,0 +1,69 @@
+/* One harvest, at home and in the calculation notebook. */
+#bread-game .gr-card{
+  margin:12px auto;width:calc(100% - 24px);max-width:460px;padding:12px 14px;
+  background:linear-gradient(#fff9e9,#ffe8b7);color:#542b0a;
+  border:1px solid #b47630;border-radius:15px;box-shadow:inset 0 0 0 4px #f6c56a44;
+  font-size:14px;line-height:1.35
+}
+#bread-game .gr-title,#bread-game .gr-row,#bread-game .gr-save{
+  display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+#bread-game .gr-title b{font-size:19px}
+#bread-game .gr-title span,#pg-panel .gr-count{
+  display:block;width:fit-content;background:#ffdea0;color:#603008;font-weight:750;
+  border-radius:12px;padding:3px 9px
+}
+#bread-game .gr-ears{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;
+  margin:6px 0 10px;padding-bottom:7px;border-bottom:1px solid #b4763077
+}
+#bread-game .gr-ears i{height:100px;background:var(--wheat) center/contain no-repeat}
+#bread-game .gr-ears .gr-empty{filter:grayscale(1);opacity:.24}
+#bread-game .gr-row{justify-content:flex-start;gap:16px}
+#bread-game .gr-row span,#bread-game .gr-row strong{display:block}
+#bread-game .gr-seeds{display:flex;gap:12px;padding:3px 5px}
+#bread-game :is(.gr-seeds,.gr-win) i{
+  display:block;flex:none;width:27px;height:41px;border-radius:75% 18%;transform:rotate(22deg);
+  border:1px solid #a3540b;background:linear-gradient(90deg,#ffcf56 43%,#aa570e 45% 51%,#f6a819 54%)
+}
+#bread-game .gr-seeds i.gr-empty{background:none;border:1.5px dashed #aa7235}
+#bread-game .gr-save{flex-wrap:wrap;margin-top:10px;font-size:13px}
+#bread-game .gr-card .gr-save button{
+  min-height:44px;padding:4px 10px;border-radius:10px;font:inherit;font-weight:750;
+  color:#184f42;background:#fff9e9;border:1px solid #77512b
+}
+#bread-game #bd-panel .gr-card{width:100%;margin:10px auto 0;padding:9px 12px}
+#bread-game #bd-panel .gr-ears i{height:64px}
+#bread-game .gr-win{
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:4px;
+  margin:3px auto;font-size:14px;font-weight:750;background:#fff1c4;color:#62360a;border-radius:8px
+}
+#bread-game .gr-win i{width:13px;height:20px}
+#bread-game .gr-win.gr-in{justify-content:flex-start;margin:0;padding:0;background:none;font-size:13px;line-height:1.3}
+#bread-game .gr-win.gr-in i{width:10px;height:16px}
+#bd-panel .bd-medal{
+  display:inline-flex;align-items:center;gap:8px;margin-left:auto;min-height:36px;
+  padding:4px 12px;color:#69390b;background:#ffedc7;border:1px solid #c2863b;
+  border-radius:20px;font-size:14px;font-weight:720;white-space:pre-wrap
+}
+#bd-panel .bd-medal::before{
+  content:"";width:13px;height:20px;background:linear-gradient(90deg,#ffcd54 43%,#aa570e 45% 51%,#f6a819 54%);
+  border:1px solid #b26d12;border-radius:75% 18%;transform:rotate(22deg)
+}
+#bd-panel #bd-mental[hidden]+.bd-medal{display:none}
+@media(max-width:640px){
+  /* Keep the counter beside both buttons even when the footer wraps to another line. */
+  #bd-panel .bd-practice .bd-modes{grid-template-columns:1.15fr .85fr 1fr}
+  #bd-panel .bd-medal{
+    margin:0;padding:3px;justify-content:center;text-align:center;white-space:normal;
+    font-size:13px;line-height:1.3;border-radius:12px
+  }
+  #bd-panel .bd-medal::before{display:none}
+}
+#pg-panel .gr-count{margin-top:4px;padding:2px 7px}
+@media(max-width:390px){
+  #bread-game .gr-card{padding:10px}
+  #bread-game .gr-seeds{gap:9px}
+  #bread-game .gr-row{gap:10px}
+  #bread-game .gr-win{font-size:13px}
+}

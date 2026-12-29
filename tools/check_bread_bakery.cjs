@@ -29,7 +29,8 @@ function controls(p){
 }
 async function announced(p,i){
   const names=['Lize','Mīklas dalītājs','Veltnis','Siets','Svari','Krāsns termometrs'];
-  assert.deepEqual(await p.locator('.jauns span').allTextContents(),['Jauns darbarīks: '+names[i]]);
+  assert.equal(await p.locator('.jauns').count(),1);
+  assert.ok((await p.innerText('.jauns>span:not([aria-hidden])')).startsWith('Jauns darbarīks: '+names[i]));
   assert.equal(await p.isVisible('#bread-tool-card'),false);
 }
 async function pack(b,blocked=false){

@@ -322,7 +322,7 @@ const breadProgress=(()=>{
       const mark=lights[i]?breadTools.label(i):'';
       const status=lights[i]?'Pabeigts'+(mark?' '+mark:''):p===i?'Tagad':best[i]?'Iesākts':'Vēl nav sākts';
       return '<li><div class="pg-icon" aria-hidden="true">'+breadTools.icon(i)+'</div><div><b>'+name+'</b>'+
-        bars(i,best[i])+'<span>'+status+'</span></div><b>'+best[i]+' no '+limits[i]+'</b></li>';
+        bars(i,best[i])+'<span>'+status+'</span><span class="gr-count">Graudi · '+breadGrains.count(i)+'</span></div><b>'+best[i]+' no '+limits[i]+'</b></li>';
     }).join('');
     return '<header><h2 id="pg-title">Tavs progress</h2><button type="button">Aizvērt</button></header>'+
       '<h3>'+names[p]+'<small>'+best[p]+' no '+limits[p]+'</small></h3><ol>'+rows+'</ol>'+
