@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zl6xjRYjob1B/yQNltyne4Xd9ku/Ss3Lz58/nWWdE3A=' 'sha256-+qgo5zpCIihg/ypLH5k+onDW6ssW1V+MCxOwcWanbNU='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zl6xjRYjob1B/yQNltyne4Xd9ku/Ss3Lz58/nWWdE3A=' 'sha256-ieSopyygdhIf7Bv19IOG7jTZZH+p/UfCnQ+FWUBVZoU='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -4263,7 +4263,10 @@ html:has(#bread-tool-card[open]) {overflow:hidden}
     &:is(.rd-gold,.guide-help,[data-case=file],.case-suspect):enabled {
       color:var(--pine);background:var(--birch);box-shadow:var(--knob);border:1px solid #b5814899;
     }
-    &:is(.main[data-case=next],.main[data-case=tie],.main[data-case=check],[data-case=door],[data-case=continue],[data-action=toFive],[data-case=rd-next]:not(.mz-five *)):enabled {
+    /* The open pair worksheet takes priority over tying or releasing the baskets. */
+    &:is(.main[data-case=next],[data-case=door],[data-case=continue],[data-action=toFive],[data-case=rd-next]:not(.mz-five *)):enabled,
+    &.main:is([data-case=tie],[data-case=check]):enabled:not(.mk:has(.pair-math:not([hidden])) *),
+    &.main[data-case=calculate]:is(.pair-math *):enabled {
       color:white;background:var(--grain) center/320px auto,linear-gradient(#286857,#0a382f);
       border-color:#114a3d;box-shadow:inset 0 2px 2px #ffffff57,0 2px 0 #092f27;
     }
@@ -24540,14 +24543,12 @@ const breadTurn=(()=>{
       '<div><span>'+(p.moving?(i?'10–20':'0–10'):'0–20')+' min</span><b>'+calculation(r)+'</b></div>'
     ).join('')+'</div>';
   }
-  // Start at the next unfinished tin, wrapping around if some were skipped.
+  // One turned tin shows the idea. A tin without a turn needs one mean instead of
+  // three, so offer those first and return to the remaining turned tins last.
   function next(s){
-    const start=s.index+(s.series==='B'?5:0);
-    for(let n=1;n<10;n++){
-      const j=(start+n)%10, series=j<5?'A':'B', index=j%5;
-      if(!finished(s.turn[series][index]))return {index,series};
-    }
-    return null;
+    const order=[...Array(5).keys()].map(n=>({series:'B',index:s.series==='B'?(s.index+1+n)%5:n}))
+      .concat([...Array(5).keys()].map(n=>({series:'A',index:s.series==='A'?(s.index+1+n)%5:n})));
+    return order.find(t=>!finished(s.turn[t.series][t.index]))||null;
   }
   function rhs(s,p){
     const {reading:r,t,step,f,moving,h}=p;
@@ -27718,10 +27719,26 @@ const breadLevers=(()=>{
     const {v,good,k,s,target}=l;
     const other=good.find(i=>i!==target),rest=v.filter((_,i)=>!good.includes(i));
     const min=Math.min(...rest),max=Math.max(...rest),step=sign(s).replace(' ','');
+    const up=k>0,now=v[target]+k;
     return [
       levers[l.menu.indexOf(good)]+' maina '+good.map(i=>accusative[i]).join(' un ')+'. Starpība starp viņiem ir '+Math.abs(v[target]-v[other])+' °C, starp pārējiem trim '+(max-min)+' °C. Abas grupas ietilpst joslā.',
-      'Pārējiem trim: '+min+' + k ≥ 218 un '+max+' + k ≤ 222. Der tikai k = '+sign(k).replace(' ','')+'.',
-      dative[target]+': '+v[target]+' '+sign(k)+' + s '+(s>0?'≥ 218':'≤ 222')+', un svira iet tikai līdz '+step+'. Tātad s = '+step+'. '+dative[other]+': '+operation(v[other],other,good,k,s)+' = '+(v[other]+k+s)+'.'
+      'Pārējie trīs. '+(up?
+        'Vēsākajam ('+min+'°) jāpieliek vismaz '+k+', lai būtu 218°. Karstākajam ('+max+'°) drīkst pielikt ne vairāk kā '+k+', lai nepārsniegtu 222°.':
+        'Karstākajam ('+max+'°) jāatņem vismaz '+-k+', lai būtu 222°. Vēsākajam ('+min+'°) drīkst atņemt ne vairāk kā '+-k+', lai nebūtu zem 218°.')+
+        ' Tātad «Visi pieci» ir '+sign(k).replace(' ','')+'.',
+      dative[target]+' tagad ir '+v[target]+' '+sign(k)+' = '+now+'°. '+(s<0?
+        'Jāatņem vismaz '+(now-222)+', lai būtu 222°. Svira vairāk par 4 neatņem, tātad tā ir ':
+        'Jāpieliek vismaz '+(218-now)+', lai būtu 218°. Svira vairāk par 4 nepieliek, tātad tā ir ')+step+'. '+
+        dative[other]+': '+operation(v[other],other,good,k,s)+' = '+(v[other]+k+s)+'°.'
+    ];
+  }
+  // The same two steps in symbols, for pupils who already solve inequalities.
+  function notation(l){
+    const {v,good,k,s,target}=l;
+    const rest=v.filter((_,i)=>!good.includes(i)),step=n=>sign(n).replace(' ','');
+    return [
+      Math.min(...rest)+' + k ≥ 218 un '+Math.max(...rest)+' + k ≤ 222, tāpēc k = '+step(k)+'.',
+      v[target]+' '+sign(k)+' + s '+(s>0?'≥ 218':'≤ 222')+' un s ir no −4 līdz +4, tāpēc s = '+step(s)+'.'
     ];
   }
   function why(l,key){
@@ -27779,7 +27796,8 @@ const breadLevers=(()=>{
     const solved=l.hints===5;
     const guide=l.hints?'<div class="lv-steps" tabindex="-1"><ol>'+
       (solved?solution(l):hints(l)).map(t=>'<li>'+t+'</li>').join('')+'</ol>'+
-      (solved?'<strong>Skaitļi jau iestatīti. Spied «Cep!».</strong>':'')+'</div>':'';
+      (solved?'<strong>Skaitļi jau iestatīti. Spied «Cep!».</strong><details class="lv-notation"><summary>Tas pats ar k un s</summary>'+
+        notation(l).map(t=>'<p>'+t+'</p>').join('')+'</details>':'')+'</div>':'';
     return '<div class="lv-actions">'+(l.i<0?'':btn('bake','Cep!',true))+
        (available(l)&&!solved?btn('lvsolve','Parādīt risinājumu'):'')+'</div>'+
        '<div class="bf-actions"><span>Cepieni · '+l.bakes+'</span>'+(g.index>=2?btn('skip','Zinu, kā'):'')+
@@ -27800,7 +27818,7 @@ const breadLevers=(()=>{
        (l.i<0?'':dial('all','Visi pieci · k')+dial('pair',signs[l.i]+' · s'))+
        '<div class="lv-help">'+help(g,btn)+'</div>');
   }
-  return {blocked,create,restore,available,solve,advice,solution,help,choices,hints,why,tray,view,bake,heat,invariant};
+  return {blocked,create,restore,available,solve,advice,solution,notation,help,choices,hints,why,tray,view,bake,heat,invariant};
 })();
 // The plan table is derived from the same workshop engine as the guided tray.
 const breadSeason=(()=>{
@@ -27885,6 +27903,7 @@ const breadSeason=(()=>{
   const possible=(t,d)=>candidates(t).filter(n=>voice(n,d)===voice(t,d));
   const matches=(task,x,y)=>task.second===null?x===task.sum:x+y===task.sum&&x-y===task.gap;
   const basketNames=['Piparu','Pogu','Magoni','Ūsu','Rūdi'];
+  const ownerNames=['Pipara','Pogas','Magones','Ūsas','Rūda'];
   // The progress banner and the board must give the same next action, including in the archive.
   function pairStep(s,task,names){
     const gap=s.basket-s.second,first=names[task.first],second=names[task.second];
@@ -28551,7 +28570,7 @@ const breadSeason=(()=>{
   // Explain the sum using only known readings. Positions on the board are guesses.
   function pairEquation(){
     const cold=names[task.second],hot=names[missing],gap=task.gap;
-    const owner=['Pipara','Pogas','Magones','Ūsas','Rūda'][task.second];
+    const owner=ownerNames[task.second];
     const warmer=['Piparam','Pogai','Magonei','Ūsai','Rūdim'][missing];
     const readings=visible.map(i=>temp[i]),known=readings.reduce((a,b)=>a+b,0);
     const total=temp.length*220;
@@ -28563,7 +28582,7 @@ const breadSeason=(()=>{
     return '<div class="detect-eq pair-math" id="rd-ledger" '+(s.formula?'':'hidden')+'>'+
       '<section class="pair-reason"><section><h4 tabindex="-1">Kāda ir abu temperatūru summa?</h4>'+
       'Visu piecu vidējais ir 220 °C. Reizini to ar 5.<strong>'+temp.length+' × 220 = '+total+' °C</strong>'+
-      'Saskaiti trīs redzamo rausīšu sākuma temperatūras.<strong>'+readings.join(' + ')+' = '+known+' °C</strong>'+
+      'Saskaiti trīs redzamo rausīšu sākuma temperatūras.<strong>'+visible.map(i=>names[i]+'\u00a0'+temp[i]).join(' + ')+' =\u00a0'+known+'\u00a0°C</strong>'+
       'Atņem zināmo summu. Paliek '+cold+' un '+hot+'.<strong>'+total+' − '+known+' = '+task.sum+' °C</strong></section>'+
       '<section><h4>Kāpēc jāatņem '+gap+' °C?</h4>'+
       '<div class="pair-bars"><b>'+cold+'</b><span>Viena daļa</span><b>'+hot+'</b><span>Tikpat</span><em>+ '+gap+' °C</em></div>'+
@@ -28588,8 +28607,12 @@ const breadSeason=(()=>{
       input.removeAttribute('aria-invalid');
       note.hidden=true;
       if(k!==key)continue;
-      const text=k==='sumField'?'No '+task.sum+' atņem tikai papildu '+task.gap+' °C.':
-        k==='coldField'?'Dali pirmās rindas rezultātu ar 2, lai iegūtu vienu daļu.':
+      // The earlier rows are already right here, so their numbers are the pupil's own.
+      const operation=k==='sumField'?task.sum+' − '+task.gap:k==='coldField'?s.sumField+' ÷ 2':s.coldField+' + '+task.gap;
+      const halved=s[k]*2===task.sum;
+      const text=s[k]<0?'Aprēķini '+operation+' un ieraksti skaitli.':
+        k==='sumField'?(halved?'Tu jau dalīji ar 2. Vispirms no '+task.sum+' atņem '+task.gap+'.':'No '+task.sum+' atņem tikai papildu '+task.gap+' °C.'):
+        k==='coldField'?(halved?'Tu dalīji '+task.sum+'. Dali pirmās rindas rezultātu: '+operation+'.':'Dali pirmās rindas rezultātu ar 2, lai iegūtu vienu daļu.'):
         'Otrās rindas rezultātam pieskaiti '+task.gap+' °C.';
       note.textContent=text;note.hidden=false;input.setAttribute('aria-invalid','true');
       input.focus({preventScroll:true});input.closest('li').scrollIntoView({block:'nearest'});
@@ -28694,6 +28717,13 @@ const breadSeason=(()=>{
       'Izvēlies +1 un spied «Pagriezt». '+visible.map(i=>names[i]+' · '+temp[i]+' °C').join(', ')+'.'];
   }
   function pairHints(){
+    // While the worksheet is open, help with the sums instead of the baskets.
+    if(s.formula)return [
+      'Abu temperatūru summa ir '+task.sum+' °C. Atņem '+ownerNames[missing]+' papildu '+task.gap+' °C.',
+      'Paliek divas vienādas daļas. Dali rezultātu ar 2. Tā ir '+ownerNames[task.second]+' temperatūra.',
+      names[missing]+' ir par '+task.gap+' °C siltāks. Pieskaiti '+task.gap+' °C pie '+ownerNames[task.second]+' temperatūras.',
+      task.sum+' − '+task.gap+' = '+(task.sum-task.gap)+'. '+(task.sum-task.gap)+' ÷ 2 = '+task.other+' °C, tā ir '+ownerNames[task.second]+' temperatūra. '+
+        task.other+' + '+task.gap+' = '+answer+' °C, tā ir '+ownerNames[missing]+' temperatūra.'];
     const a=names[missing],b=names[task.second],gap=s.basket-s.second,delta=s.basket+s.second-task.sum;
     const diff=gap===0?'abi ir vienādi':'viņš ir par '+Math.abs(gap)+' °C '+(gap>0?'siltāks':'vēsāks');
     const move=delta?'Kustini abus '+(delta>0?'pa kreisi.':'pa labi.'):'Atlaid dēli!';
@@ -28963,7 +28993,8 @@ const breadSeason=(()=>{
     }else if(a==='calculate'){
       const wrong=double&&s.sumField!==task.sum-task.gap?'sumField':double&&s.coldField!==task.other?'coldField':s.hotField!==answer?'hotField':'';
       if(wrong){
-        mistake();
+        // An empty box is unfinished work, not a wrong answer.
+        if(!double||s[wrong]>=0)mistake();
         if(double)pairFeedback(wrong);
         else{info('Pārbaudi iezīmēto rūtiņu.',true);focus('[data-answer-key="'+wrong+'"]');}
       }
@@ -30140,7 +30171,8 @@ const breadProgress=(()=>{
       else{
         detail=label('Smaida',w.smiles,5);fraction=w.won?1:w.smiles/6;
         next=w.won?(m.rudisFive?go('Nākamais stāsts: Tvaika pūķis','[data-rd=continue]'):advance('Tvaika pūķis','showSteam')):
-          ask(g.wind.rustic?'Panāc piecus smaidus un biezu garozu.':'Iestati vēju un siltumu, lai smaida visi pieci.',m.rudisFive?'.rd-speeds':'.bw-knobs');
+          ask(w.smiles===5?(g.wind.rustic?'Visi smaida! Pastiprini vēju, lai garoza būtu bieza.':'Visi smaida! Samazini vēju, lai garoziņa būtu plāna.'):
+            g.wind.rustic?'Panāc piecus smaidus un biezu garozu.':'Iestati vēju un siltumu: pieci smaidi un plāna garoziņa.',m.rudisFive?'.rd-speeds':'.bw-knobs');
       }
     }else if(step==='steam'){
       active=2;
@@ -31276,7 +31308,7 @@ const breadGame = (() => {
     s.oven={slot,card,best:o.best,cards:o.cards,extra:mode==='extra'||(!advance&&!repeat&&o.extra),mistake:retry&&o.mistake};
     selectCard(s,card);
     s.turn.enabled=true;
-    if(!retry)s.turn.streak=old.turn.streak;
+    if(!retry){s.turn.streak=old.turn.streak;s.series='B';}
     render('#bread-title',true);
   }
   function gradeOven(){

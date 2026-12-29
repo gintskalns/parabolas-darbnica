@@ -137,14 +137,12 @@ const breadTurn=(()=>{
       '<div><span>'+(p.moving?(i?'10–20':'0–10'):'0–20')+' min</span><b>'+calculation(r)+'</b></div>'
     ).join('')+'</div>';
   }
-  // Start at the next unfinished tin, wrapping around if some were skipped.
+  // One turned tin shows the idea. A tin without a turn needs one mean instead of
+  // three, so offer those first and return to the remaining turned tins last.
   function next(s){
-    const start=s.index+(s.series==='B'?5:0);
-    for(let n=1;n<10;n++){
-      const j=(start+n)%10, series=j<5?'A':'B', index=j%5;
-      if(!finished(s.turn[series][index]))return {index,series};
-    }
-    return null;
+    const order=[...Array(5).keys()].map(n=>({series:'B',index:s.series==='B'?(s.index+1+n)%5:n}))
+      .concat([...Array(5).keys()].map(n=>({series:'A',index:s.series==='A'?(s.index+1+n)%5:n})));
+    return order.find(t=>!finished(s.turn[t.series][t.index]))||null;
   }
   function rhs(s,p){
     const {reading:r,t,step,f,moving,h}=p;

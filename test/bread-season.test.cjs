@@ -67,11 +67,20 @@ test('16 solutions, 5 pairs × 81 settings × 8 maps, invariant and every hint',
    const [group,rest,adjust]=L.solution(l),mate=pair.find(i=>i!==l.target);
    assert.ok(group.startsWith(lever[l.menu.indexOf(l.good)]+' maina '));
    assert.ok(group.includes('ir '+Math.abs(v[pair[0]]-v[pair[1]])+' °C, starp pārējiem trim 4 °C'));
-   assert.equal(rest,'Pārējiem trim: '+Math.min(...other)+' + k ≥ 218 un '+Math.max(...other)+' + k ≤ 222. Der tikai k = '+sign(k)+'.');
+   const low=Math.min(...other),high=Math.max(...other),now=v[l.target]+k;
+   assert.equal(rest,'Pārējie trīs. '+(k>0?
+     'Vēsākajam ('+low+'°) jāpieliek vismaz 2, lai būtu 218°. Karstākajam ('+high+'°) drīkst pielikt ne vairāk kā 2, lai nepārsniegtu 222°.':
+     'Karstākajam ('+high+'°) jāatņem vismaz 2, lai būtu 222°. Vēsākajam ('+low+'°) drīkst atņemt ne vairāk kā 2, lai nebūtu zem 218°.')+' Tātad «Visi pieci» ir '+sign(k)+'.');
    assert.equal(218-Math.min(...other),k);assert.equal(222-Math.max(...other),k);
    const shift=k>0?'+ 2':'− 2';
-   assert.equal(adjust,who[l.target]+': '+v[l.target]+' '+shift+' + s '+(s>0?'≥ 218':'≤ 222')+
-     ', un svira iet tikai līdz '+sign(s)+'. Tātad s = '+sign(s)+'. '+who[mate]+': '+v[mate]+' '+shift+(s>0?' + 4':' − 4')+' = '+sol[mate]+'.');
+   assert.equal(adjust,who[l.target]+' tagad ir '+v[l.target]+' '+shift+' = '+now+'°. '+(s<0?
+     'Jāatņem vismaz 4, lai būtu 222°. Svira vairāk par 4 neatņem, tātad tā ir −4. ':
+     'Jāpieliek vismaz 4, lai būtu 218°. Svira vairāk par 4 nepieliek, tātad tā ir +4. ')+
+     who[mate]+': '+v[mate]+' '+shift+(s>0?' + 4':' − 4')+' = '+sol[mate]+'°.');
+   assert.doesNotMatch([rest,adjust].join(' '),/[≥≤]|(^|\s)[ks](\s|$)/);
+   assert.deepEqual([...L.notation(l)],[
+     low+' + k ≥ 218 un '+high+' + k ≤ 222, tāpēc k = '+sign(k)+'.',
+     v[l.target]+' '+shift+' + s '+(s>0?'≥ 218':'≤ 222')+' un s ir no −4 līdz +4, tāpēc s = '+sign(s)+'.']);
    assert.equal(v[l.target]+k+s,s>0?218:222);
    L.solve(l);assert.equal(l.revealed,false);assert.equal(l.won,false);
    assert.deepEqual(L.heat(v,l.menu[l.i],l.all,l.pair),sol);

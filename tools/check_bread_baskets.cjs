@@ -52,7 +52,7 @@ async function play(browser,width,height,touch,formulaOnly=false){
     // The positions are guesses. They must never be used as known readings.
     await hit('basket',1);await basket(222);await hit('equation');
     const card=q('.pair-math'),fields=card.locator('input'),copies=card.locator('[data-from]');
-    assert.deepEqual(await card.locator('strong').allTextContents(),['5 × 220 = 1100 °C','224 + 218 + 220 = 662 °C','1100 − 662 = 438 °C']);
+    assert.deepEqual(await card.locator('strong').allTextContents(),['5 × 220 = 1100 °C','Pipars\u00a0224 + Magone\u00a0218 + Ūsa\u00a0220 =\u00a0662\u00a0°C','1100 − 662 = 438 °C']);
     assert.equal(await fields.count(),3);
     assert.deepEqual(await copies.allTextContents(),['?','?']);
     const fits=async()=>assert.deepEqual(await card.evaluate(el=>{
@@ -69,6 +69,18 @@ async function play(browser,width,height,touch,formulaOnly=false){
     };
     assert.match(await card.innerText(),/Tikai Rūdim ir papildu 6 °C/);
     await fits();await snap('start');
+    // Unfinished work must not cost the gold rim. A wrong number still does.
+    const mark=async()=>(await state()).work.case4,note=()=>card.locator('small:visible').innerText();
+    await hit('calculate');assert.equal(await mark(),undefined);
+    assert.equal(await note(),'Aprēķini 438 − 6 un ieraksti skaitli.');
+    await fields.first().fill('219');await hit('calculate');assert.equal(await mark(),'miss');
+    assert.equal(await note(),'Tu jau dalīji ar 2. Vispirms no 438 atņem 6.');
+    await fields.first().fill('432');await hit('calculate');
+    assert.equal(await note(),'Aprēķini 432 ÷ 2 un ieraksti skaitli.');
+    await fields.nth(1).fill('219');await hit('calculate');
+    assert.equal(await note(),'Tu dalīji 438. Dali pirmās rindas rezultātu: 432 ÷ 2.');
+    await fits();
+    for(const input of await fields.all())await input.fill('');
     for(const [i,n] of [432,216,222].entries()){
       const input=fields.nth(i);
       await input.fill('99');await hit('calculate');
@@ -88,6 +100,14 @@ async function play(browser,width,height,touch,formulaOnly=false){
         await snap('carry');
       }
     }
+    // Hints follow the open worksheet and return to the board when it closes.
+    const clue=()=>q('.mc-clue').innerText();
+    for(const text of [/summa ir 438 °C\. Atņem Rūda papildu 6/,/Dali rezultātu ar 2.*Pogas/,/Pieskaiti 6 °C pie Pogas/,/432 ÷ 2 = 216.*216 \+ 6 = 222/]){
+      await hit('hint');assert.match(await clue(),text);
+      assert.doesNotMatch(await clue(),/Bīdi|virvi|novirz/);
+    }
+    await hit('equation');assert.doesNotMatch(await clue(),/432 ÷ 2/);
+    await hit('equation');assert.match(await clue(),/432 ÷ 2/);
     await fits();await snap('ready');await hit('calculate');
     assert.match(await q('#rausu-lieta .tag').first().textContent(),/atrisināta · 222 un 216/i);
     assert.deepEqual(errors,[]);

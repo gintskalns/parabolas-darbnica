@@ -81,6 +81,7 @@ const breadSeason=(()=>{
   const possible=(t,d)=>candidates(t).filter(n=>voice(n,d)===voice(t,d));
   const matches=(task,x,y)=>task.second===null?x===task.sum:x+y===task.sum&&x-y===task.gap;
   const basketNames=['Piparu','Pogu','Magoni','Ūsu','Rūdi'];
+  const ownerNames=['Pipara','Pogas','Magones','Ūsas','Rūda'];
   // The progress banner and the board must give the same next action, including in the archive.
   function pairStep(s,task,names){
     const gap=s.basket-s.second,first=names[task.first],second=names[task.second];
@@ -747,7 +748,7 @@ const breadSeason=(()=>{
   // Explain the sum using only known readings. Positions on the board are guesses.
   function pairEquation(){
     const cold=names[task.second],hot=names[missing],gap=task.gap;
-    const owner=['Pipara','Pogas','Magones','Ūsas','Rūda'][task.second];
+    const owner=ownerNames[task.second];
     const warmer=['Piparam','Pogai','Magonei','Ūsai','Rūdim'][missing];
     const readings=visible.map(i=>temp[i]),known=readings.reduce((a,b)=>a+b,0);
     const total=temp.length*220;
@@ -759,7 +760,7 @@ const breadSeason=(()=>{
     return '<div class="detect-eq pair-math" id="rd-ledger" '+(s.formula?'':'hidden')+'>'+
       '<section class="pair-reason"><section><h4 tabindex="-1">Kāda ir abu temperatūru summa?</h4>'+
       'Visu piecu vidējais ir 220 °C. Reizini to ar 5.<strong>'+temp.length+' × 220 = '+total+' °C</strong>'+
-      'Saskaiti trīs redzamo rausīšu sākuma temperatūras.<strong>'+readings.join(' + ')+' = '+known+' °C</strong>'+
+      'Saskaiti trīs redzamo rausīšu sākuma temperatūras.<strong>'+visible.map(i=>names[i]+'\u00a0'+temp[i]).join(' + ')+' =\u00a0'+known+'\u00a0°C</strong>'+
       'Atņem zināmo summu. Paliek '+cold+' un '+hot+'.<strong>'+total+' − '+known+' = '+task.sum+' °C</strong></section>'+
       '<section><h4>Kāpēc jāatņem '+gap+' °C?</h4>'+
       '<div class="pair-bars"><b>'+cold+'</b><span>Viena daļa</span><b>'+hot+'</b><span>Tikpat</span><em>+ '+gap+' °C</em></div>'+
@@ -784,8 +785,12 @@ const breadSeason=(()=>{
       input.removeAttribute('aria-invalid');
       note.hidden=true;
       if(k!==key)continue;
-      const text=k==='sumField'?'No '+task.sum+' atņem tikai papildu '+task.gap+' °C.':
-        k==='coldField'?'Dali pirmās rindas rezultātu ar 2, lai iegūtu vienu daļu.':
+      // The earlier rows are already right here, so their numbers are the pupil's own.
+      const operation=k==='sumField'?task.sum+' − '+task.gap:k==='coldField'?s.sumField+' ÷ 2':s.coldField+' + '+task.gap;
+      const halved=s[k]*2===task.sum;
+      const text=s[k]<0?'Aprēķini '+operation+' un ieraksti skaitli.':
+        k==='sumField'?(halved?'Tu jau dalīji ar 2. Vispirms no '+task.sum+' atņem '+task.gap+'.':'No '+task.sum+' atņem tikai papildu '+task.gap+' °C.'):
+        k==='coldField'?(halved?'Tu dalīji '+task.sum+'. Dali pirmās rindas rezultātu: '+operation+'.':'Dali pirmās rindas rezultātu ar 2, lai iegūtu vienu daļu.'):
         'Otrās rindas rezultātam pieskaiti '+task.gap+' °C.';
       note.textContent=text;note.hidden=false;input.setAttribute('aria-invalid','true');
       input.focus({preventScroll:true});input.closest('li').scrollIntoView({block:'nearest'});
@@ -890,6 +895,13 @@ const breadSeason=(()=>{
       'Izvēlies +1 un spied «Pagriezt». '+visible.map(i=>names[i]+' · '+temp[i]+' °C').join(', ')+'.'];
   }
   function pairHints(){
+    // While the worksheet is open, help with the sums instead of the baskets.
+    if(s.formula)return [
+      'Abu temperatūru summa ir '+task.sum+' °C. Atņem '+ownerNames[missing]+' papildu '+task.gap+' °C.',
+      'Paliek divas vienādas daļas. Dali rezultātu ar 2. Tā ir '+ownerNames[task.second]+' temperatūra.',
+      names[missing]+' ir par '+task.gap+' °C siltāks. Pieskaiti '+task.gap+' °C pie '+ownerNames[task.second]+' temperatūras.',
+      task.sum+' − '+task.gap+' = '+(task.sum-task.gap)+'. '+(task.sum-task.gap)+' ÷ 2 = '+task.other+' °C, tā ir '+ownerNames[task.second]+' temperatūra. '+
+        task.other+' + '+task.gap+' = '+answer+' °C, tā ir '+ownerNames[missing]+' temperatūra.'];
     const a=names[missing],b=names[task.second],gap=s.basket-s.second,delta=s.basket+s.second-task.sum;
     const diff=gap===0?'abi ir vienādi':'viņš ir par '+Math.abs(gap)+' °C '+(gap>0?'siltāks':'vēsāks');
     const move=delta?'Kustini abus '+(delta>0?'pa kreisi.':'pa labi.'):'Atlaid dēli!';
@@ -1159,7 +1171,8 @@ const breadSeason=(()=>{
     }else if(a==='calculate'){
       const wrong=double&&s.sumField!==task.sum-task.gap?'sumField':double&&s.coldField!==task.other?'coldField':s.hotField!==answer?'hotField':'';
       if(wrong){
-        mistake();
+        // An empty box is unfinished work, not a wrong answer.
+        if(!double||s[wrong]>=0)mistake();
         if(double)pairFeedback(wrong);
         else{info('Pārbaudi iezīmēto rūtiņu.',true);focus('[data-answer-key="'+wrong+'"]');}
       }

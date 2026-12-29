@@ -192,7 +192,7 @@ const breadGame = (() => {
     s.oven={slot,card,best:o.best,cards:o.cards,extra:mode==='extra'||(!advance&&!repeat&&o.extra),mistake:retry&&o.mistake};
     selectCard(s,card);
     s.turn.enabled=true;
-    if(!retry)s.turn.streak=old.turn.streak;
+    if(!retry){s.turn.streak=old.turn.streak;s.series='B';}
     render('#bread-title',true);
   }
   function gradeOven(){

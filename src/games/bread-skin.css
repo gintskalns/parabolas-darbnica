@@ -504,7 +504,10 @@
     &:is(.rd-gold,.guide-help,[data-case=file],.case-suspect):enabled {
       color:var(--pine);background:var(--birch);box-shadow:var(--knob);border:1px solid #b5814899;
     }
-    &:is(.main[data-case=next],.main[data-case=tie],.main[data-case=check],[data-case=door],[data-case=continue],[data-action=toFive],[data-case=rd-next]:not(.mz-five *)):enabled {
+    /* The open pair worksheet takes priority over tying or releasing the baskets. */
+    &:is(.main[data-case=next],[data-case=door],[data-case=continue],[data-action=toFive],[data-case=rd-next]:not(.mz-five *)):enabled,
+    &.main:is([data-case=tie],[data-case=check]):enabled:not(.mk:has(.pair-math:not([hidden])) *),
+    &.main[data-case=calculate]:is(.pair-math *):enabled {
       color:white;background:var(--grain) center/320px auto,linear-gradient(#286857,#0a382f);
       border-color:#114a3d;box-shadow:inset 0 2px 2px #ffffff57,0 2px 0 #092f27;
     }
