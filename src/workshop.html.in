@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zl6xjRYjob1B/yQNltyne4Xd9ku/Ss3Lz58/nWWdE3A=' 'sha256-mCfYzNdOOGzGYWi54OJgD6/VOxcA81el77lhvoO7TGQ='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zl6xjRYjob1B/yQNltyne4Xd9ku/Ss3Lz58/nWWdE3A=' 'sha256-+OfWC1vMU8PAvWr7EGCaRBbt8ZbkeYibHlKmeCw8S0o='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -722,6 +722,8 @@ main:not([data-family="polynomial"]):not([data-family="rational"]) [data-power-s
 /* @include games/bread-rudis.css */
 /* @include games/bread-skin.css */
 /* @include games/bread-progress.css */
+/* @include calculator/calculator.css */
+/* @include calculator/laboratory.css */
 /* @include games/bread-desk.css */
 /* @include games/bread-practice.css */
 /* @include games/bread-grains.css */
@@ -6365,6 +6367,7 @@ practiceSolution.addEventListener('toggle', syncPracticeSolution);
 // @include games/bread-grains.js
 // @include games/bread-bakery.js
 // @include games/bread-practice.js
+// @include calculator/calculator.js
 // @include games/bread-desk.js
 // @include games/bread-game.js
 polynomialExercise.load();
@@ -6378,6 +6381,7 @@ if (!location.hash) polynomialExercise.resume();
 refreshSave();
 // Only explicit local preview links skip the workshop.
 if(location.hash==='#speles')breadGame.openGames();
+// @include calculator/laboratory.js
 if ((location.protocol==='file:' || (location.protocol==='http:' && location.hostname==='127.0.0.1')) &&
     !location.hash && ['?skats=klaips', '?skats=rudis', '?skats=vienmeriba', '?skats=plats', '?skats=vejs', '?skats=tvaiks', '?skats=tris', '?skats=lab', '?skats=formulas'].includes(location.search)) {
   breadGame.openLocalPreview(location.search==='?skats=plats',location.search==='?skats=vejs',location.search==='?skats=tvaiks',['?skats=tris','?skats=lab','?skats=formulas'].includes(location.search));

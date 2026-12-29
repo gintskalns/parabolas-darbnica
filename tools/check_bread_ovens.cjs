@@ -55,7 +55,7 @@ async function growth(browser){
   const {p,q,advance,shot,step}=await open(browser,'tris');
   const top=()=>q('.bs-oven').evaluate(el=>el.getBoundingClientRect().top);
   const initial=await top();
-  await q('.bd-toggle').tap();
+  await q('.bd-toggle').tap();await q('.mc-more').tap();
   assert.equal(await q('.bd-chips button').count(),5);
   assert.ok(await q('#bd-calc').isVisible());
   for(const id of ['paper','saved','check','challenge'])assert.ok(await q('#bd-'+id).isHidden());

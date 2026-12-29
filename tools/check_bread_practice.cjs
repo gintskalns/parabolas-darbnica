@@ -15,7 +15,7 @@ const scan=async()=>{
  if(process.env.AXE_FILE)assert.deepEqual(await p.evaluate(async()=>(await axe.run(document.querySelector('#bd-panel'))).violations.map(v=>[v.id,v.nodes.map(n=>n.target[0])])),[]);
 };
 await p.goto(url);await tap('[data-start="3"]');await cmd('ledger');
-await tap('.bd-toggle');await tap('#bd-all');await tap('#bd-think');
+await tap('.bd-toggle');await tap('.mc-more');await tap('#bd-all');await tap('#bd-think');
 assert.equal(await p.locator('[data-bd-heat]').count(),0);
 for(const correct of ['+','×','−']){
  const button=sign=>p.locator('.bd-operation button').filter({hasText:sign});
@@ -51,6 +51,7 @@ await p.mouse.move(a.x,a.y);await p.mouse.down();await p.mouse.move(b.x,b.y,{ste
 }
 await p.locator('.ledger .slip strong').first().evaluate(n=>n.scrollIntoView({block:'center'}));
 await drag('.ledger .slip strong','.bd-toggle');
+await tap('.mc-more');
 assert.ok(await p.isVisible('#bd-expression'));
 assert.equal(await p.inputValue('#bd-expression'),'224');
 await p.locator('#bd-expression').evaluate(n=>n.scrollIntoView({block:'center'}));
@@ -93,14 +94,14 @@ assert.ok(await p.isEnabled('#bd-expression'));
 assert.equal(await p.innerText('#bd-output'),'= 878');
 await tap('.bd-toggle');
 for(const [i,n] of [[1,5],[2,6],[3,5]]){
- await tap('[data-mood="'+i+'"]');await tap('.bd-toggle');
+ await tap('[data-mood="'+i+'"]');await tap('.bd-toggle');await tap('.mc-more');
  assert.equal(await p.locator('.bd-chips button').count(),n,'mode '+i);
  await scan();await tap('.bd-toggle');
 }
 await p.reload();
 await p.waitForSelector('.maja,.bd-toggle');
 if(await p.isVisible('.maja'))await tap('[data-start="3"]');
-await tap('.bd-toggle');
+await tap('.bd-toggle');await tap('.mc-more');
 assert.match(await p.innerText('.bd-medal'),/Vārpas · 1/);
 assert.deepEqual(errors,[]);
 console.log('PASS',width,colorScheme,'operation, drag, saved work, prizes and level 3 tabs');

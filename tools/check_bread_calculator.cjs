@@ -1,0 +1,285 @@
+// Real browser controls, isolated storage and no network or pupil data.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const root=path.resolve(__dirname,'..');
+const url=pathToFileURL(path.join(root,'index.html')).href+'?analytics=off';
+const errors=[];
+const profiles=[[320,568],[390,664],[740,340],[1366,768]];
+const rect=async el=>{
+  const r=await el.boundingBox();
+  assert.ok(r,'Missing '+el);
+  return r;
+};
+const settle=p=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+function controls(p,touch){
+  const one=q=>p.locator(q);
+  const win=one('.mc-window:visible');
+  const hit=el=>touch?el.tap():el.click();
+  async function keys(...sequence){
+    for(const k of sequence){
+      for(const token of /^\d+$/.test(k)?[...k]:[k])await hit(win.locator('[data-key="'+token+'"]'));
+    }
+  }
+  async function drag(from,to){
+    const a=await rect(from),b=typeof to.x==='number'?to:await rect(to);
+    const start={x:a.x+a.width/2,y:a.y+a.height/2};
+    const end={x:b.x+(b.width||0)/2,y:b.y+(b.height||0)/2};
+    if(touch){
+      const cd=await p.context().newCDPSession(p);
+      const send=(type,point)=>cd.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]});
+      await send('touchStart',start);
+      await send('touchMove',{x:start.x-9,y:start.y});
+      await send('touchMove',end);
+      // Pause at the drop point to avoid a synthetic fling.
+      await p.waitForTimeout(100);
+      await send('touchEnd');
+      await cd.detach();
+    }else{
+      await p.mouse.move(start.x,start.y);await p.mouse.down();
+      await p.mouse.move(end.x,end.y,{steps:10});await p.mouse.up();
+    }
+    await settle(p);
+  }
+  async function bounds(){
+    await settle(p);
+    const issues=await win.evaluate(w=>{
+      const r=w.getBoundingClientRect(),bad=[];
+      if(r.width!==280||r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1)bad.push(r.toJSON());
+      if(w.scrollWidth>w.clientWidth+1)bad.push('horizontal overflow');
+      const now=document.querySelector('.bd-strip');
+      if(now&&now.getClientRects().length&&r.top<now.getBoundingClientRect().bottom)bad.push('overlaps Tagad');
+      for(const el of w.querySelectorAll('button,button span,button small,input,output')){
+        if(!el.getClientRects().length)continue;
+        const b=el.getBoundingClientRect();
+        if(el.matches('button')&&(b.height<43.99||b.width<43.99))bad.push(['size',el.innerText,b.width,b.height]);
+        if(parseFloat(getComputedStyle(el).fontSize)<13)bad.push(['text',el.innerText]);
+        if(!el.matches('input')&&el.clientWidth&&(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1))
+          bad.push(['clipped',el.innerText]);
+      }
+      return bad;
+    });
+    assert.deepEqual(issues,[]);
+  }
+  const input=win.locator('input'),out=win.locator('output');
+  async function expect(seq,value,answer){
+    await keys('C',...seq);
+    assert.equal(await input.inputValue(),value,seq.join(' '));
+    assert.equal(await out.innerText(),answer,value);
+  }
+  return {one,win,hit,keys,drag,bounds,input,out,expect};
+}
+async function position(p,selectors){
+  await settle(p);
+  return p.evaluate(list=>[scrollX,scrollY,...list.map(q=>{
+    const {x,y,width,height}=document.querySelector(q).getBoundingClientRect();
+    return [x,y,width,height];
+  })],selectors);
+}
+async function motion(p,c,opener){
+  const {win,hit,drag,bounds,keys}=c;
+  const grip=win.locator('.mc-grip');
+  await grip.scrollIntoViewIfNeeded();
+  const before=await rect(win);
+  await drag(grip,{x:2,y:4});
+  await bounds();
+  const moved=await rect(win);
+  assert.ok(moved.x<before.x,'move by pointer');
+  await grip.press('ArrowRight');
+  assert.ok((await rect(win)).x>moved.x,'move by keyboard');
+  await hit(win.locator('.mc-corner'));await bounds();
+  await keys('C','8','÷','4','=');
+  const saved=await rect(win);
+  await p.keyboard.press('Escape');
+  assert.equal(await win.count(),0);
+  assert.ok(await opener.evaluate(el=>el===document.activeElement));
+  await hit(opener);
+  assert.deepEqual(await rect(win),saved);
+  assert.equal(await c.out.innerText(),'= 2');
+  await hit(win.locator('.mc-fold'));
+  assert.ok(await opener.evaluate(el=>el===document.activeElement));
+  await hit(opener);await hit(opener);
+  assert.equal(await win.count(),0);
+  return saved;
+}
+async function profile(browser,width,height,colorScheme){
+  const touch=width<1000;
+  const ctx=await browser.newContext({viewport:{width,height},colorScheme,hasTouch:touch,isMobile:touch,offline:true,reducedMotion:'reduce'});
+  const p=await ctx.newPage();
+  p.setDefaultTimeout(7500);
+  p.on('pageerror',err=>errors.push(err.message));
+  const shot=async label=>{
+    if(process.env.CALC_SHOTS)await p.screenshot({path:path.join(process.env.CALC_SHOTS,width+'-'+colorScheme+'-'+label+'.png')});
+  };
+  const c=controls(p,touch),{one,win,hit,keys,bounds,expect,input,out}=c;
+  const lab=one('#lab-calculator'),more=win.locator('.mc-more-keys'),next=win.locator('.mc-next'),unit=win.locator('.mc-unit');
+  await p.goto(url+'#lab');
+  await lab.waitFor();await p.evaluate(()=>document.fonts.ready);
+  assert.equal(await p.getAttribute('html','data-theme'),colorScheme);
+  const launcher=await rect(lab);
+  assert.ok(launcher.x+launcher.width>=width-40&&launcher.y+launcher.height>=height-32);
+  const anchors=['#workshop-header','main','#lab-calculator'];
+  const initial=await position(p,anchors);
+  await hit(lab);await bounds();
+  assert.deepEqual(await position(p,anchors),initial);
+  const saved=await motion(p,c,lab);
+  assert.deepEqual(await position(p,anchors),initial);
+  await p.reload();await hit(lab);
+  assert.deepEqual(await rect(win),saved);
+  assert.equal(await input.inputValue(),'8÷4');
+  assert.equal(await out.innerText(),'= 2');
+  if(await more.getAttribute('aria-expanded')==='true')await hit(more);
+  assert.match(await more.innerText(),/√\s*x²/);await hit(more);
+  assert.equal((await more.innerText()).trim(),'Mazāk');
+  assert.equal(await unit.isVisible(),false);
+  assert.equal(await win.evaluate(w=>{
+    const bg=q=>getComputedStyle(w.querySelector(q)).backgroundColor;
+    return bg('.mc-fn')===bg('.mc-more-keys')&&bg('.mc-main')!==bg('.mc-fn')&&
+      [...w.querySelectorAll('button')].filter(el=>getComputedStyle(el).backgroundColor===bg('.mc-main')).length===1;
+  }),true);
+  const groups=[['x²','xⁿ','√','ⁿ√','1/x','|x|','π'],['sin','cos','tg','π','sin⁻¹','cos⁻¹','tg⁻¹'],['lg','ln','logₐ','e','eˣ','10ˣ','n!']];
+  for(const [i,names] of groups.entries()){
+    assert.deepEqual(await win.locator('.mc-fn').allTextContents(),names);
+    assert.equal(await next.locator('small').innerText(),(i+1)+' no 3');
+    assert.equal(await input.inputValue(),'8÷4');assert.equal(await out.innerText(),'= 2');
+    await bounds();await hit(next);
+  }
+  await expect(['5','ⁿ√'],'⁵√(','5. pakāpes sakne');
+  await keys('32','=');assert.equal(await out.innerText(),'= 2');
+  await shot('root');
+  await expect(['32','ⁿ√','⌫'],'32','');
+  await expect(['ⁿ√'],'','Vispirms pakāpe: 5 ⁿ√ 32');
+  await expect(['2','×','4','1/x','='],'2×(1÷4)','= 0,5');
+  await expect(['5','−','8','=','|x|','='],'|−3|','= 3');
+  await expect(['(','3',')','2','='],'(3)×2','= 6');
+  await expect(['3','xⁿ','4','='],'3^4','= 81');
+  await input.fill('-7.5');await keys('|x|','=');
+  assert.equal(await out.innerText(),'= 7,5');
+  await input.fill('');await input.pressSequentially('(2)3');
+  assert.equal(await input.inputValue(),'(2)×3');
+  await hit(next);assert.match(await unit.innerText(),/DEG/);
+  await expect(['sin','180','='],'sin(180)','= 0');
+  await expect(['tg','45','='],'tg(45)','= 1');
+  await expect(['tg','90','='],'tg(90)','Šim leņķim tg nav noteikts.');
+  await bounds();
+  await expect(['sin','30','='],'sin(30)','= 0,5');
+  await hit(unit);assert.equal(await input.inputValue(),'sin(30)');
+  assert.equal(await out.innerText(),'Leņķi radiānos. Spied =');
+  await keys('=');assert.equal(await out.innerText(),'≈ −0,98803162');
+  await expect(['sin','π','÷','6','='],'sin(π÷6)','= 0,5');
+  await shot('angles');
+  await hit(next);assert.match(await unit.innerText(),/RAD/);
+  await hit(more);assert.ok(await unit.isVisible());await hit(more);
+  await expect(['2','logₐ'],'log₂(','Logaritms ar bāzi 2');
+  assert.ok(await unit.isHidden());
+  await keys('8','=');assert.equal(await out.innerText(),'= 3');
+  await shot('log');
+  await expect(['32','logₐ','⌫'],'32','');
+  await expect(['logₐ'],'','Vispirms bāze: 2 logₐ 8');
+  await expect(['5','10ˣ','3','='],'5×10^(3)','= 5000');
+  await expect(['5','n!','='],'5!','= 120');
+  await hit(next);await hit(next);
+  await expect(['sin','30','='],'sin(30)','≈ −0,98803162');
+  await p.reload();await hit(lab);
+  assert.match(await unit.innerText(),/DEG/);assert.equal(await out.innerText(),'');
+  await keys('=');assert.equal(await out.innerText(),'= 0,5');
+  await input.fill('');await input.pressSequentially('cos(60)+2^3');await input.press('Enter');
+  assert.equal(await out.innerText(),'= 8,5');
+  // Exercise wrapping with a wider font independently of the OS default.
+  await p.addStyleTag({content:'.mc-window,.mc-window *{font-family:"DejaVu Sans",sans-serif!important}'});
+  for(const expr of ['sin⁻¹(2)','tg(90)','sin(1÷0)','log₁(4)','⁴√(−4)','2,5!','sin(2+)']){
+    await input.fill(expr);await input.press('Enter');
+    assert.equal(await input.getAttribute('aria-invalid'),'true');
+    await bounds();
+  }
+  for(let i=0;i<3;i++){await hit(next);await bounds()}
+  if(height<400)assert.ok(await win.evaluate(el=>el.scrollHeight>el.clientHeight));
+  await shot('error');
+  await p.keyboard.press('Escape');
+  await p.goto(url+'#speles');await hit(one('[data-start="3"]'));await hit(one('[data-mood="3"]'));
+  const toggle=one('.bd-toggle'),points=['.bd-strip','.pg-now','.bt-labels'];
+  assert.equal(await lab.isVisible(),false);
+  await toggle.scrollIntoViewIfNeeded();
+  const before=await position(p,points);
+  await hit(toggle);await bounds();
+  assert.equal(await win.locator('.mc-fn,.mc-more-keys,.mc-unit').count(),0);
+  assert.deepEqual(await position(p,points),before);
+  await motion(p,c,toggle);assert.deepEqual(await position(p,points),before);
+  await hit(toggle);
+  await expect(['2','+','3','='],'2+3','= 5');
+  await shot('game');
+  if(width===390||width===740){
+    await p.setViewportSize(width===390?{width:740,height:340}:{width:390,height:664});
+    await bounds();await p.setViewportSize({width,height});await bounds();
+  }
+  await hit(win.locator('.mc-more'));
+  assert.equal(await win.count(),0);
+  assert.equal(await p.inputValue('#bd-expression'),'2+3');
+  assert.equal(await p.innerText('#bd-output'),'= 5');
+  await hit(one('#bd-mental'));
+  await hit(toggle);await hit(toggle);
+  assert.equal(await win.count(),0);assert.ok(await one('#bd-expression').isDisabled());
+  await hit(one('#bd-exit'));await hit(toggle);
+  await ctx.close();
+  console.log('PASS',width,height,colorScheme,'controls, layout, reload, angles, keyboard, errors, practice');
+}
+
+async function standalone(browser,touch){
+  const ctx=await browser.newContext({viewport:{width:800,height:620},hasTouch:touch,offline:true});
+  const p=await ctx.newPage();p.setDefaultTimeout(6500);
+  p.on('pageerror',err=>errors.push(err.message));
+  // Supply just this fixture and the module, without a server or a second published page.
+  const assets={
+    '/test/standalone.html':['test/calculator-standalone.html.in','text/html'],
+    '/src/calculator/calculator.js':['src/calculator/calculator.js','text/javascript'],
+    '/src/calculator/calculator.css':['src/calculator/calculator.css','text/css']
+  };
+  await p.route('http://calculator.test/**',r=>{
+    const item=assets[new URL(r.request().url()).pathname];
+    return item?r.fulfill({path:path.join(root,item[0]),contentType:item[1]+'; charset=utf-8'}):r.abort();
+  });
+  await p.goto('http://calculator.test/test/standalone.html');
+  const c=controls(p,touch),opener=c.one('#open');
+  await c.hit(opener);await c.expect(['2','×','5','='],'2×5','= 10');
+  const initial=await rect(c.win);
+  await c.drag(c.win.locator('.mc-grip'),{x:175,y:110});await c.bounds();
+  assert.ok((await rect(c.win)).x<initial.x);
+  await c.hit(c.win.locator('.mc-fold'));assert.equal(await c.win.count(),0);
+  await ctx.close();console.log('PASS standalone',touch?'touch':'mouse');
+}
+async function temperatures(browser,touch){
+  const viewport=touch?{width:390,height:664}:{width:1366,height:768};
+  const ctx=await browser.newContext({viewport,hasTouch:touch,isMobile:touch,offline:true,reducedMotion:'reduce'});
+  const p=await ctx.newPage();p.setDefaultTimeout(6500);
+  p.on('pageerror',err=>errors.push(err.message));
+  const {hit,one,drag,win,input}=controls(p,touch);
+  await p.goto(url+'#speles');await hit(one('[data-start="3"]'));await hit(one('[data-mood="3"]'));
+  const chips=one('.bt-reading > b[data-bd-heat]');
+  await chips.first().waitFor();
+  assert.equal(await chips.count(),5);
+  await chips.first().evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-135));
+  await hit(one('.bd-toggle'));
+  assert.ok(await chips.first().evaluate(el=>getComputedStyle(el).boxShadow!=='none'));
+  const a=await chips.first().getAttribute('data-bd-heat'),b=await chips.nth(1).getAttribute('data-bd-heat');
+  await hit(chips.first());assert.equal(await input.inputValue(),a);
+  await drag(chips.nth(1),win.locator('.mc-display'));
+  assert.equal(await input.inputValue(),a+'+'+b);
+  await hit(win.locator('.mc-main'));
+  const answer=await win.locator('output').innerText(),where=await rect(win);
+  await p.reload();await p.waitForSelector('.maja,.bd-toggle');
+  if(await one('.maja').isVisible())await hit(one('[data-start="3"]'));
+  await hit(one('.bd-toggle'));
+  assert.equal(await input.inputValue(),a+'+'+b);
+  assert.equal(await win.locator('output').innerText(),answer);
+  assert.equal((await rect(win)).x,where.x);
+  await ctx.close();console.log('PASS temperatures',touch?'touch':'mouse');
+}
+(async()=>{
+  const browser=await chromium.launch();
+  try{
+    for(const touch of [false,true]){await standalone(browser,touch);await temperatures(browser,touch)}
+    for(const [w,h] of profiles)for(const scheme of ['light','dark'])await profile(browser,w,h,scheme);
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

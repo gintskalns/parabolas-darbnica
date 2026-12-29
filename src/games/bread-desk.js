@@ -1,53 +1,6 @@
 // A pupil's scratchpad. Never read an answer key or submit anything to the game.
 const breadDesk=(()=>{
-  // Parse only school arithmetic. Fractions stay exact until the final display,
-  // so, for example, 0,1 + 0,2 and 1 ÷ 3 × 3 do not gain rounding errors.
-  function calculate(source){
-    const fail=()=>{throw Error('Pārbaudi skaitļus, darbības un iekavas.')};
-    if(!source.trim())throw Error('Vispirms ievadi izteiksmi.');
-    if(source.length>100||/\d\s+\d/.test(source))fail();
-    const text=source.replace(/\s/g,'').replace(/[,]/g,'.').replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/');
-    let at=0;
-    function atom(){
-      if(text[at]==='-'){at++;const [a,b]=atom();return [-a,b]}
-      if(text[at]==='('){
-        at++;const pair=sum();
-        if(text[at++]!==')')fail();
-        return pair;
-      }
-      const token=/^(?:\d+(?:\.\d+)?|\.\d+)/.exec(text.slice(at))?.[0];
-      if(!token)fail();
-      at+=token.length;
-      const decimals=token.split('.')[1]?.length||0;
-      return [BigInt(token.replace('.','')),10n**BigInt(decimals)];
-    }
-    function product(){
-      let [a,b]=atom();
-      while(text[at]==='*'||text[at]==='/'){
-        const op=text[at++],[c,d]=atom();
-        if(op==='/'&&!c)throw Error('Ar nulli dalīt nedrīkst.');
-        if(op==='*'){a*=c;b*=d}else{a*=d;b*=c}
-      }
-      return [a,b];
-    }
-    function sum(){
-      let [a,b]=product();
-      while(text[at]==='+'||text[at]==='-'){
-        const op=text[at++],[c,d]=product();
-        a=a*d+(op==='+'?c:-c)*b;
-        b*=d;
-      }
-      return [a,b];
-    }
-    const [n,d]=sum();
-    if(at!==text.length)fail();
-    const a=n<0n?-n:n,b=d<0n?-d:d,scale=100000000n;
-    const approx=a*scale%b!==0n,rounded=(a*scale+b/2n)/b;
-    if((a&&!rounded)||rounded>=scale*1000000000000n)throw Error('Rezultāts ir ārpus kalkulatora diapazona.');
-    const digits=String(rounded%scale).padStart(8,'0').replace(/0+$/,'');
-    const value=((n<0n)!==(d<0n)&&a?'−':'')+String(rounded/scale)+(digits?','+digits:'');
-    return {value,approx};
-  }
+  const calculate=mathCalculator.calculate;
 
   // Each save gets its own key. Two tabs cannot overwrite one another's notes.
   const prefix='klaips.aprekins.v1.';
@@ -132,7 +85,20 @@ const breadDesk=(()=>{
         scrollBy(0,panel.nextElementSibling.getBoundingClientRect().top-offset);
       }else scrollTo(0,origin);
     }
-    toggle.onclick=()=>panel.hidden?openDesk():fold();
+    // The button opens the small window. A mental challenge still locks every calculator.
+    const pad=mathCalculator.create({title:'Kalkulators',storageKey:'klaips.kalkulators.v1',theme:'mc-klaips',
+      opener:toggle,topLimit:()=>toggle.getBoundingClientRect().bottom,
+      onChange(open){toggle.setAttribute('aria-expanded',String(open));toggle.closest('#bread-game')?.classList.toggle('mc-open',open);practice.refresh()},
+      onMore({expression,output}){
+        openDesk();
+        if(expression&&!practice.locked()){
+          input.value=expression;edit();
+          if(output)solve();
+        }
+      }});
+    let returning=false;
+    toggle.removeAttribute('aria-controls');
+    toggle.onclick=()=>!panel.hidden?fold():practice.locked()?openDesk():pad.toggle();
     function openDesk(){
       origin=scrollY;
       panel.hidden=false;
@@ -248,7 +214,7 @@ const breadDesk=(()=>{
         result=null;output.textContent=error.message;input.setAttribute('aria-invalid','true');return false;
       }
     }
-    const practice=breadPractice.connect({state,panel,toggle,one,reveal,insert,openDesk,
+    const practice=breadPractice.connect({state,panel,toggle,one,reveal,insert,pad,
       needsPlus:()=>!result&&/[\d)]\s*$/.test(input.value)});
     const keys=one('.bd-keys');
     for(const key of ['C','(',')','⌫','7','8','9','÷','4','5','6','×','1','2','3','−','0',',','=','+']){
@@ -297,8 +263,17 @@ const breadDesk=(()=>{
       // Reattach the same controls after a game redraw, preserving unsaved work.
       mount(host){
         const strip=host.querySelector('.bd-strip');
-        if(!strip){panel.hidden=true;toggle.setAttribute('aria-expanded','false');return}
-        strip.append(toggle);strip.after(panel);
+        if(!strip){
+          // A view without instructions has no calculator. Bring an open window back afterwards.
+          returning||=pad.isOpen();pad.close();
+          panel.hidden=true;toggle.setAttribute('aria-expanded','false');return;
+        }
+        const active=pad.element.contains(document.activeElement)?document.activeElement:null;
+        // The panel's next sibling is the game row used to restore scrolling on fold.
+        strip.append(toggle);strip.after(pad.element,panel);
+        if(returning){returning=false;pad.open(false)}
+        host.classList.toggle('mc-open',pad.isOpen());
+        pad.place();active?.focus({preventScroll:true});
         practice.mount(host);
       }
     };
