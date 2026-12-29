@@ -50,7 +50,6 @@
       <div class="bd-modes">
         <button type="button" id="bd-think" aria-expanded="false" aria-controls="bd-check">Pārbaudi manu domu</button>
         <button type="button" id="bd-mental" aria-expanded="false" aria-controls="bd-challenge">Rēķini galvā</button>
-        <span class="bd-medal" title="Galvas rēķinu balvas šajā cilnē"></span>
       </div>
       <section id="bd-check" aria-label="Darbības izvēle" hidden>
         <div class="bd-goals">
@@ -68,7 +67,7 @@
       </section>
       <section id="bd-challenge" aria-labelledby="bd-m-title" hidden>
         <h3 id="bd-m-title">Galvas rēķinu izaicinājums</h3>
-        <div>Par katru pareizu atbildi saņem zelta graudu. Trīs graudi veido vārpu. Balvas paliek šajā cilnē.</div>
+        <div>Atbildi pareizi ar pirmo mēģinājumu, lai nopelnītu zelta graudu. Galvā vari nopelnīt līdz 9 graudiem. Trīs graudi veido vārpu.</div>
         <p id="bd-problem"></p>
         <div class="bd-row">
           <label for="bd-guess">Atbilde</label>
@@ -79,6 +78,7 @@
         </div>
         <div role="status" id="bd-feedback"></div>
       </section>
+      <section class="gr-card bd-medal" aria-label="Zelta vārpas"></section>
     </div>
     <div id="bd-privacy">Saglabātos darbus varēs atvērt arī citi šī pārlūka profila lietotāji.</div>
     <div class="bd-foot">

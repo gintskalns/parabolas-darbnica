@@ -58,6 +58,7 @@ const breadGame = (() => {
     const started=[false,!!stages[1],!!stages[2],!!third];
     return `<div class="sakums">
       ${breadBakery.house(levels,started)}
+      <section class="gr-card" aria-label="Zelta vārpas"></section>
       <div class="mz-foot">
         ${breadTools.settings()}
         ${action('restartGame','Sākt spēli no jauna')}
@@ -69,6 +70,7 @@ const breadGame = (() => {
       </div></div>`;
   }
   window.addEventListener('resize',()=>breadBakery.fit(host));
+  window.addEventListener('storage',e=>{if(!host.hidden)breadGrains.changed(e)});
   function options() {
     return panel(s,'visual','Vizuālā palīdzība',`<div class="b-controls">
       ${s.guided?'':toggle(s,'numbers','Rādīt formu numurus')}
@@ -157,6 +159,13 @@ const breadGame = (() => {
     }))}catch{} // In private mode the in-memory game still works.
   }
   function resumeTray(){
+    const g=readTray();
+    // Load the validated order records before collecting past awards silently.
+    breadTrio.completed(g.moods);
+    breadGrains.collect(g);
+    return g;
+  }
+  function readTray(){
     const g=fresh(3);
     if(g.moods.mystery.rdBake&&g.moods.mystery.lastPart===1)breadRudis.navigate(g.moods,'rd-transfer');
     try{
@@ -400,6 +409,7 @@ const breadGame = (() => {
     }
     host.innerHTML=s?levelView():catalogue();
     desk.mount(host);
+    breadGrains.draw();
     // Only requesting a hint counts as help in the new rounds.
     if(tasting())stopExperiment=breadMoods.mount(host,s,()=>{});
     if(s?.level===2&&shown(s)){
@@ -422,6 +432,7 @@ const breadGame = (() => {
     breadProgress.update(host,s,lights);
     desk.refresh();
     breadTools.announce(host);
+    breadGrains.announce(host,s);
     if(!s?.oven)return;
     host.querySelectorAll('.b-mood-tabs [data-mood]').forEach((el,i)=>{
       if(done[i]&&!el.hasAttribute('data-done')){
@@ -555,6 +566,7 @@ const breadGame = (() => {
   },true);
   function openGames(){
     if(previous)return;
+    breadGrains.load();
     previous={open:menu.getAttribute('aria-expanded')==='true',y:history.state?.gamesY??scrollY};
     workshop.classList.add('bread-mode');
     displayMenu(false);
@@ -920,7 +932,7 @@ const breadGame = (() => {
       next.scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'});
     },
     restartGame:()=>confirmAction('Vai sākt spēli no jauna?',
-      'Pazudīs iesāktās kārtas un visi darbarīki, arī šajā ierīcē saglabātie. Pārējā laboratorija nemainīsies.',
+      'Pazudīs iesāktās kārtas, visi darbarīki, graudi un vārpas, arī šajā ierīcē saglabātie. Pārējā laboratorija nemainīsies.',
       'Sākt no jauna',()=>{clearGame();render('#bread-title',true)}),
     nextOven:()=>beginOven('next'),improve:()=>beginOven('improve'),extraOven:()=>beginOven('extra'),
     toFive:()=>{s.moods.rudisFive=null;s.moods.mode=1;render('[data-mood="1"]',true)},
@@ -948,6 +960,7 @@ const breadGame = (() => {
     const el=e.target.closest('button,[data-piece],[data-x],[data-dot],[data-cell]');
     if (!el) return;
     const d=el.dataset;
+    if(d.grainSave!==undefined){breadTools.optIn(true);return}
     if(el.classList.contains('pg-bar')){
       if(!current)record(view(),true);
       record(view(),false,'progress');progressPanel.show();return;

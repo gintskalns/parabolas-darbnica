@@ -101,20 +101,8 @@ const breadPractice=(()=>{
     const guess=one('#bd-guess'),judge=one('#bd-judge'),next=one('#bd-next'),feedback=one('#bd-feedback');
     const tray=one('#bd-readings'),display=one('.bd-display'),expression=one('#bd-expression');
     const signs=check.querySelectorAll('.bd-operation button'),options=one('.bd-picks');
-    let host,mode='',signature='',quiz=null,drag=null,round=0,score=0;
+    let host,mode='',signature='',quiz=null,drag=null,round=0;
     const locked=()=>!challenge.hidden;
-    const prizeKey='klaips.graudi.v1';
-    try{
-      const previous=Number(sessionStorage.getItem(prizeKey));
-      if(Number.isSafeInteger(previous)&&previous>0&&previous<1000000)score=previous;
-    }catch{/* Play also works without storage. */}
-    function medal(){
-      const earned=Math.floor(score/3);
-      const label=one('.bd-medal');
-      label.textContent=(earned?'Vārpas · '+earned+'   ':'')+'Graudi · '+score%3+'/3';
-      label.classList.toggle('bd-gold',earned>0);
-    }
-    medal();
     let selected=0;
     function prompt(){
       const steps=goals(mode);
@@ -190,10 +178,8 @@ const breadPractice=(()=>{
         feedback.textContent='Pareizi! Zelta graudu dod par pirmo mēģinājumu.';
         next.focus({preventScroll:true});return;
       }
-      score++;medal();
-      try{sessionStorage.setItem(prizeKey,String(score))}catch{/* In memory only. */}
-      feedback.textContent=score%3?'✓ Pareizi! Nopelnīji zelta graudu. Līdz vārpai vēl '+(3-score%3)+'.':
-        '✓ Pareizi! Trīs zelta graudi pārtapuši vārpā. Vārpu skaits · '+(score/3)+'.';
+      feedback.textContent=breadGrains.practice();
+      breadGrains.draw();
       next.focus({preventScroll:true});
     };
 

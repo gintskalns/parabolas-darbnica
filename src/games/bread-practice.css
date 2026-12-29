@@ -3,23 +3,13 @@
 #bd-panel .bd-modes button{padding-inline:13px}
 #bd-panel .bd-modes button[aria-expanded=true],
 #bd-panel .bd-operation button[aria-pressed=true]{background:var(--action);color:var(--on-action);border-color:var(--action)}
-#bd-panel .bd-medal{
-  display:inline-flex;align-items:center;gap:8px;margin-left:auto;min-height:36px;
-  padding:4px 12px;color:#69390b;background:#ffedc7;border:1px solid #c2863b;
-  border-radius:20px;font-size:14px;font-weight:720;white-space:pre-wrap
-}
-#bd-panel .bd-medal::before{
-  content:"";width:13px;height:20px;background:linear-gradient(90deg,#ffcd54 43%,#aa570e 45% 51%,#f6a819 54%);
-  border:1px solid #b26d12;border-radius:75% 18%;transform:rotate(22deg)
-}
-#bd-panel .bd-medal.bd-gold::before{background:var(--wheat) center/contain no-repeat;transform:none;width:32px;height:27px;border:0;border-radius:0}
 #bd-panel :is(#bd-check,#bd-challenge){margin:8px 0;padding:12px;border:1px solid var(--control-border);border-radius:11px;background:var(--surface)}
 #bd-panel #bd-challenge{border-color:var(--notice-border)}
 #bd-panel #bd-challenge h3{color:var(--notice-text)}
 #bd-panel #bd-problem{padding:10px 12px;background:var(--notice-bg);color:var(--notice-text);font-size:17px;font-weight:700;border-radius:9px}
 #bd-panel #bd-guess{width:7em;font-weight:700}
 #bd-panel #bd-judge,#bd-panel #bd-next{flex:0 1 auto;padding:7px 16px}
-#bd-panel #bd-exit{margin-left:auto;flex:0 1 auto}
+#bd-panel #bd-exit{margin-left:auto;flex:0 1 auto;min-width:44px}
 #bd-panel .bd-goals{display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:center;text-align:center}
 #bd-panel .bd-goals button{font-size:24px;padding:2px}
 #bd-panel #bd-goal{display:block;margin:4px 0}
@@ -60,7 +50,6 @@
 @media(max-width:640px){
   #bd-panel .bd-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   #bd-panel .bd-modes button{padding:4px 6px;font-size:13px}
-  #bd-panel .bd-medal{margin:0;justify-self:start;grid-column:1/-1}
   #bd-panel :is(#bd-check,#bd-challenge){padding:9px}
   #bd-panel #bd-goal{font-size:15px}
   #bd-panel .bd-operation button{max-width:none}

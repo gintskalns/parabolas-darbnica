@@ -56,6 +56,8 @@ for (const [file, marker, section] of [
   ['games/bread-rudis.js', '// @include games/bread-rudis.js'],
   ['games/bread-tools.js', '// @include games/bread-tools.js'],
   ['games/bread-progress.js', '// @include games/bread-progress.js'],
+  ['games/bread-grains.js', '// @include games/bread-grains.js'],
+  ['games/bread-grains.css', '/* @include games/bread-grains.css */'],
   ['games/bread-bakery.js', '// @include games/bread-bakery.js'],
   ['games/bread-practice.js', '// @include games/bread-practice.js'],
   ['games/bread-practice.css', '/* @include games/bread-practice.css */'],
