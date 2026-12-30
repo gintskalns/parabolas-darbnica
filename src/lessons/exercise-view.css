@@ -10,6 +10,9 @@
   border-bottom:1px solid var(--border);
   margin-bottom:10px;
 }
+.exercise-brand,.exercise-brand:visited {color:inherit;text-decoration:none;min-height:44px;border-radius:11px}
+.exercise-brand:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+@media(hover:hover){.exercise-brand:hover span {text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}}
 .exercise-brand {margin-right:auto;line-height:1.04;font-size:1.06rem;font-weight:760;letter-spacing:-.04em}
 #exercise-bar svg {background:transparent;margin:0;padding:0;width:36px;height:36px;flex:none}
 #exercise-bar button {

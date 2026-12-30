@@ -278,8 +278,8 @@ const breadProgress=(()=>{
     if(!last||high.some((v,i)=>v>best[i])){merge(high);save()}
     latest={d,lights,ovens:s.oven?.best};
     const all=count(lights);
-    const aria=title+(detail?', '+detail:'')+'. Pabeigtas '+all+' no 6 daļām. Atvērt progresu.';
-    const html='<span class="pg-line"><b>'+title+'</b><span>'+detail+'</span><b>Daļas '+all+' no 6</b></span>'+
+    const aria=title+(detail?', '+detail:'')+'. Pabeigtas '+all+' no 6 daļām. '+breadGrains.spoken()+'. Atvērt progresu.';
+    const html='<span class="pg-line"><b>'+title+'</b><span>'+detail+'</span><em class="pg-gold" aria-hidden="true">'+breadGrains.badge()+'</em><b>Daļas '+all+' no 6</b></span>'+
       bars(part,value,extra?-1:active,mask,fraction);
     const fill=[fraction,active,mask,value].join(':');
     if(button.getAttribute('aria-label')!==aria||button.dataset.fill!==fill){

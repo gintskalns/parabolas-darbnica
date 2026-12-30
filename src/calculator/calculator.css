@@ -1,16 +1,19 @@
 /* Colours come from variables, so another page can give the calculator its own look. */
 .mc-window{
   box-sizing:border-box;max-width:calc(100vw - 12px);
-  position:fixed;z-index:40;width:280px;padding:6px;border-radius:16px;touch-action:manipulation;
+  position:fixed;z-index:40;width:calc(280px*var(--mc-zoom,1));padding:6px;border-radius:16px;touch-action:manipulation;
   font:600 16px/1.2 system-ui,sans-serif;color:var(--mc-text,#33271a);color-scheme:light;
   background:var(--mc-board,#e9bd86);border:1px solid var(--mc-edge,#9b6a38);
   box-shadow:0 10px 30px #2a140066,0 2px 6px #2a140044
 }
 .mc-window[hidden]{display:none}
+/* A long press on a key must not select the words beside it. The sum itself can still be edited. */
+@media(pointer:coarse){.mc-window{user-select:none;-webkit-user-select:none}.mc-window input{user-select:text;-webkit-user-select:text}}
 .mc-window.mc-moving{box-shadow:0 18px 40px #2a140088;opacity:.94}
 .mc-window *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .mc-window button{
   font:inherit;font-weight:700;min-height:44px;min-width:44px;margin:0;padding:0;cursor:pointer;border-radius:10px;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   color:var(--mc-text,#33271a);background:var(--mc-key,#fff7e8);border:1px solid var(--mc-line,#c39a65);box-shadow:0 2px 0 var(--mc-line,#c39a65)
 }
 /* Shapes tell the groups apart without colour: digits are round, signs square, functions are pills. */
@@ -23,17 +26,17 @@
 .mc-window .mc-grip{color:var(--mc-title,inherit);flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:0 4px;background:none;border-color:transparent;box-shadow:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-size:14px;text-align:left}
 .mc-window .mc-grip:active{transform:none}.mc-moving .mc-grip{cursor:grabbing}
 .mc-grip i{flex:none;width:12px;height:20px;background:radial-gradient(circle,currentColor 1.6px,transparent 2px) 0 0/6px 6.6px}
-.mc-corner svg{display:block;width:20px;height:20px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mc-size svg{display:block;width:20px;height:20px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mc-grip span{white-space:nowrap}
 .mc-window .mc-fold{display:flex;align-items:center;gap:5px;padding:0 9px;font-size:14px;white-space:nowrap}
 .mc-fold svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .mc-top{display:flex;gap:5px;margin-bottom:5px}
-.mc-window .mc-side{flex:none;width:58px;padding:0;font-size:13px}
+.mc-window .mc-side{flex:none;width:calc(58px*var(--mc-zoom,1));padding:0;font-size:13px}
 .mc-side b{display:block;font-size:18px;line-height:1.25;font-weight:700}
 .mc-side span,.mc-side svg{display:block;margin:3px auto}
 .mc-side svg,.mc-unit svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .mc-window .mc-side[aria-expanded=true]{background:var(--mc-function,#fff3d8)}
-.mc-window .mc-unit{flex:none;width:46px;font-size:14px;background:var(--mc-op,#f6d5a2)}
+.mc-window .mc-unit{flex:none;width:calc(46px*var(--mc-zoom,1));font-size:14px;background:var(--mc-op,#f6d5a2)}
 .mc-window .mc-unit[hidden]{display:none}
 .mc-unit svg{display:block;margin:3px auto 0;stroke-width:2.4}
 .mc-display{flex:1;min-width:0;background:var(--mc-paper,#fffdf6);border:1px solid var(--mc-edge,#9b6a38);border-radius:10px;padding:3px 8px}
@@ -53,7 +56,8 @@
 .mc-window .mc-extra button{font-size:18px;background:var(--mc-function,#fff3d8)}
 .mc-window .mc-extra .mc-next{background:var(--mc-key,#fff7e8);font-size:14px;line-height:1.15}
 .mc-next span,.mc-next small{display:block;white-space:nowrap}.mc-next small{font-size:13px;font-weight:600}
-.mc-say{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+.mc-say{position:absolute;top:0;left:0;overflow:hidden;clip-path:inset(50%);width:1px;height:1px}
+.mc-probe{position:fixed;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none;font:700 16px system-ui}
 .mc-drop .mc-display{outline:3px dashed var(--mc-accent,#0c5649)}
 .mc-drop.mc-over .mc-display{outline-style:solid}
 /* Open the function keys in the free height only; on low screens the window scrolls inside. */
@@ -62,3 +66,74 @@
 .mc-window.mc-scroll{scroll-padding-top:55px}
 .mc-scroll .mc-head{position:sticky;top:0;z-index:1;background:inherit}
 .mc-window .mc-fold svg{align-self:center;margin:0;padding:0;border:0;background:none}
+
+/* The full calculator: a second line, tools and a panel in the place of the keys. */
+.mc-window [hidden]{display:none!important}
+.mc-full .mc-display output{min-height:36px;line-height:1.25}
+.mc-full.mc-hint .mc-display input:not([aria-invalid])+output{font-size:14px;line-height:18px;color:var(--mc-accent,#0c5649)}
+.mc-full .mc-display output small{display:block;font-size:13px;line-height:1.25;font-weight:650;color:var(--mc-text,#33271a)}
+.mc-form{display:inline-block;white-space:nowrap;margin-left:4px}
+.mc-window sup{font-size:.68em;line-height:0;vertical-align:.45em}
+.mc-window u{text-decoration:none;border-top:1.5px solid;padding:0 1px}
+.mc-bar{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:15px;line-height:1.1;margin:0 2px}
+.mc-bar>span{padding:1px 3px}.mc-bar>span:first-child{border-bottom:1.6px solid}
+.mc-window .mc-display input::placeholder,.mc-aux input::placeholder{color:inherit;opacity:.72}
+.mc-aux{display:flex;gap:5px;margin-bottom:5px}
+.mc-aux label{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:44px;padding:0 8px;margin:0;font-size:14px;font-weight:700;white-space:nowrap;background:var(--mc-paper,#fffdf6);border:1px solid var(--mc-edge,#9b6a38);border-radius:10px}
+.mc-window .mc-aux input{flex:1;min-width:0;width:100%;height:38px;min-height:0;margin:0;padding:0;border:0;background:none;color:inherit;font:650 18px/1.2 system-ui,sans-serif;text-align:right}
+.mc-window .mc-aux input:focus-visible{outline:0;box-shadow:none}
+.mc-aux label:has(.mc-active){outline:2px solid var(--mc-focus,#244b9a)}
+.mc-window .mc-graph{flex:none;padding:0 10px;font-size:14px;background:var(--mc-op,#f6d5a2)}
+.mc-tools [data-tool=guess] span{display:inline-block;font-weight:600}
+.mc-tools{display:grid;grid-template-columns:58fr 60fr 48fr 78fr;gap:4px;margin-bottom:5px}
+.mc-tools:not(:has([data-tool=page])){grid-template-columns:62fr 62fr 78fr}
+.mc-window .mc-tools button{min-width:0;padding:0 2px;font-size:13px;line-height:1.1;border-radius:9px;box-shadow:none;background:none;border-color:var(--mc-line,#c39a65)}
+.mc-window .mc-tools button:is([aria-expanded=true],[aria-pressed=true]){background:var(--mc-accent,#0c5649);color:var(--mc-paper,#fffdf6);border-color:transparent}
+.mc-window .mc-note{display:block;width:100%;margin-bottom:5px;padding:4px 8px;font-size:14px;line-height:1.3;background:var(--mc-function,#fff3d8)}
+.mc-note span{white-space:nowrap}
+.mc-panel{overflow:auto;overscroll-behavior:contain;padding:8px 10px;background:var(--mc-paper,#fffdf6);border:1px solid var(--mc-edge,#9b6a38);border-radius:12px;font-size:16px;line-height:1.35}
+:is(.mc-panel,.mc-pane>div) :is(p,h4){margin:0 0 8px;font-size:14px;line-height:1.35;color:inherit}
+:is(.mc-panel,.mc-pane>div) h4:not(:first-child){margin-top:10px}
+:is(.mc-panel,.mc-pane) ol{list-style:none;margin:0 0 8px;padding:0}
+:is(.mc-panel,.mc-pane) li{display:flex;gap:8px;align-items:center;min-height:34px;margin:0;padding:2px 0;font-weight:650}
+:is(.mc-panel,.mc-pane) li i{flex:none;width:12px;font-style:normal;color:var(--mc-accent,#0c5649)}
+:is(.mc-panel,.mc-pane) li:last-child{color:var(--mc-accent,#0c5649);font-weight:750}
+.mc-window .mc-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;width:100%;margin-bottom:5px;padding:5px 9px;text-align:left;font-size:15px;line-height:1.3;box-shadow:none}
+.mc-row b{margin-left:auto;color:var(--mc-accent,#0c5649)}
+.mc-window .mc-clear{width:100%;font-size:14px;box-shadow:none;background:none}
+.mc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mc-window .mc-chips button{padding:4px 10px;font-size:15px;box-shadow:none}
+.mc-chips i{font-style:italic}
+.mc-tip{
+  position:fixed;z-index:5;width:min(310px,calc(100vw - 12px));padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.4;font-weight:500;
+  color:var(--mc-text,#33271a);background:var(--mc-paper,#fffdf6);border:2px solid var(--mc-accent,#0c5649);box-shadow:0 8px 24px #0006
+}
+.mc-tip>b{font-size:15px;color:var(--mc-accent,#0c5649)}.mc-tip p{margin:5px 0 0;font:inherit;color:inherit}
+.mc-tip.mc-through{pointer-events:none}
+/* «Izvērst»: all four groups at once, one row each. */
+.mc-window .mc-size[aria-pressed=true]{background:var(--mc-accent,#0c5649);color:var(--mc-paper,#fffdf6)}
+.mc-big{width:min(calc(560px*var(--mc-zoom,1)),calc(100vw - 12px))}
+.mc-big .mc-extra{grid-template-columns:repeat(7,minmax(0,1fr))}
+.mc-window.mc-big .mc-extra button{font-size:17px;border-radius:14px}
+.mc-big .mc-display input{height:32px;font-size:21px}
+.mc-big .mc-tools{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.mc-beside{display:grid;width:calc(668px*var(--mc-zoom,1));grid-template-columns:calc(132px*var(--mc-zoom,1)) 1fr calc(256px*var(--mc-zoom,1));column-gap:8px;grid-template-areas:"h h h" "d d d" "a a a" "n n n" "u t k" "f f k" "p p p"}
+.mc-beside .mc-head{grid-area:h}.mc-beside .mc-display{grid-area:d;margin-bottom:5px}.mc-beside .mc-aux{grid-area:a}.mc-beside .mc-note{grid-area:n}
+.mc-beside .mc-top{display:contents}
+.mc-window.mc-beside .mc-unit{grid-area:u;width:auto;margin-bottom:5px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:7px}
+.mc-beside .mc-unit svg{margin:0}
+.mc-beside .mc-tools{grid-area:t;grid-template-columns:1fr}.mc-beside .mc-tools [aria-expanded]{display:none}
+.mc-beside .mc-extra{grid-area:f;margin:0}.mc-beside .mc-basic{grid-area:k}
+.mc-panes{grid-area:p;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:7px}
+.mc-pane{min-width:0;height:clamp(118px,100vh - 460px,206px);display:flex;flex-direction:column;background:var(--mc-paper,#fffdf6);border:1px solid var(--mc-edge,#9b6a38);border-radius:12px;overflow:hidden}
+.mc-pane>h4{flex:none;margin:0;padding:6px 10px;font-size:14px;line-height:1.3;color:var(--mc-title,inherit);background:var(--mc-function,#fff3d8)}
+.mc-pane>div{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:7px 9px;font-size:15px;line-height:1.35}
+.mc-window .mc-pane .mc-row{padding:3px 8px;font-size:14px}.mc-pane .mc-bar{font-size:14px}
+/* Low screens offer a correction in the place of the tools. */
+.mc-tight .mc-note:not([hidden])~.mc-tools{display:none}
+/* A phone on its side: the numbers go beside everything else. */
+@media(max-height:460px) and (min-width:560px){
+  .mc-full{display:grid;width:calc(560px*var(--mc-zoom,1));grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,auto) 1fr;column-gap:8px}
+  .mc-full>*{grid-column:1}
+  .mc-full>:is(.mc-basic,.mc-panel){grid-column:2;grid-row:1/-1;align-self:start}
+}

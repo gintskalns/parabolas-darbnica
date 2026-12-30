@@ -12,7 +12,7 @@
         <h3 id="bd-calc-title">Kalkulators</h3>
         <div id="bd-readings"></div>
         <div class="bd-display">
-          <input id="bd-expression" type="text" aria-label="Izteiksme" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Ievadi darbību">
+          <input id="bd-expression" type="text" inputmode="none" aria-label="Izteiksme" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Ievadi darbību">
           <output for="bd-expression" id="bd-output" aria-label="Aprēķina rezultāts"></output>
         </div>
         <div class="bd-keys"></div>

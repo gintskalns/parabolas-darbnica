@@ -1,16 +1,21 @@
 // A small movable calculator. It knows nothing about the page around it.
 //
-// const c=mathCalculator.create({title,storageKey,theme,functions,onMore,onChange,topLimit,bottomLimit,opener});
+// const c=mathCalculator.create({title,storageKey,theme,functions,page,onMore,onChange,topLimit,bottomLimit,start,opener});
 //   theme      optional class name; the page sets the --mc-… colours for it
-//   functions  optional; adds powers, roots, angles and logarithms behind a «√ x²» button
+//   functions  optional; adds four groups of function keys, worked steps and a history. Needs schoolMath (math.js)
+//   page       optional links to the page around the calculator, used with functions:
+//              numbers() → [{label,text,formula}] to take, answers() → [{label,put(result)}] to fill in,
+//              graph(text) → '' or a message when the page cannot draw it
 //   title      heading of the window
 //   storageKey sessionStorage key for the place and the unfinished sum of this tab
 //   onMore     optional; adds a «Vairāk» button and receives {expression,output}
 //   onChange   optional; called with true or false when the window opens or closes
-//   topLimit, bottomLimit  optional callbacks returning the usable vertical bounds
+//   topLimit, bottomLimit  optional callbacks: bounds for automatic places. They give way when the keys
+//              do not fit, and a pupil may drag the window anywhere on the screen
+//   start      optional {x,y} from 0 to 1: where the window opens first
 //   opener     optional; receives focus on close, even after a drop or a touch
 // c.element, c.open(), c.close(), c.toggle(), c.insert(text), c.isOpen(), c.place(), c.destroy()
-// calculate(text) and calculateMore(text,radians=false) return {value,approx} or throw a user message.
+// calculate(text) returns {value,approx} or throws a user message.
 const mathCalculator=(()=>{
   // Parse only school arithmetic. Fractions stay exact until the final display,
   // so, for example, 0,1 + 0,2 and 1 ÷ 3 × 3 do not gain rounding errors.
@@ -63,226 +68,161 @@ const mathCalculator=(()=>{
 
   const small='⁰¹²³⁴⁵⁶⁷⁸⁹',low='₀₁₂₃₄₅₆₇₈₉';
   const plain=(text,set)=>[...text].map(c=>set.indexOf(c)).join('');
-  // The larger calculator also knows powers, roots, |x|, angles and logarithms. A value is an exact
-  // fraction [n,d], an exact multiple of π {pi:[n,d]} or a rounded number. Anything built on a
-  // rounded number stays marked ≈.
-  function calculateMore(source,radians=false){
-    const fail=()=>{throw Error('Pārbaudi skaitļus, darbības un iekavas.')};
-    const stop=text=>{throw Error(text)};
-    if(!source.trim())stop('Vispirms ievadi izteiksmi.');
-    if(source.length>100||/\d\s+\d/.test(source))fail();
-    const text=source.replace(/\s/g,'').replace(/,/g,'.').replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/');
-    let at=0;
-    const abs=n=>n<0n?-n:n;
-    const cut=([n,d])=>{let a=abs(n),b=abs(d);while(b)[a,b]=[b,a%b];a||=1n;return d<0n?[-n/a,-d/a]:[n/a,d/a]};
-    const exact=Array.isArray,ratio=v=>Number(v[0])/Number(v[1]);
-    const num=v=>exact(v)?ratio(v):v.pi?ratio(v.pi)*Math.PI:v;
-    const real=n=>Number.isFinite(n)?n:stop('Skaitlis ir par lielu.');
-    const round=v=>v[0]?{pi:v}:[0n,1n];
-    const both=(a,b)=>exact(a)&&exact(b);
-    const negative=v=>num(v)<0,zero=v=>exact(v)?!v[0]:!num(v);
-    const minus=v=>exact(v)?[-v[0],v[1]]:v.pi?{pi:minus(v.pi)}:-v;
-    const add=(a,b)=>both(a,b)?cut([a[0]*b[1]+b[0]*a[1],a[1]*b[1]]):a.pi&&b.pi?round(add(a.pi,b.pi)):
-      zero(a)?b:zero(b)?a:real(num(a)+num(b));
-    const times=(a,b)=>both(a,b)?cut([a[0]*b[0],a[1]*b[1]]):a.pi&&exact(b)?round(times(a.pi,b)):b.pi&&exact(a)?times(b,a):real(num(a)*num(b));
-    const over=(a,b)=>zero(b)?stop('Ar nulli dalīt nedrīkst.'):both(a,b)?cut([a[0]*b[1],a[1]*b[0]]):
-      a.pi&&exact(b)?round(over(a.pi,b)):a.pi&&b.pi?over(a.pi,b.pi):real(num(a)/num(b));
-    function raise(a,b){
-      if(zero(a)&&num(b)<=0)stop(zero(b)?'0 nulltajā pakāpē nav noteikts.':'Ar nulli dalīt nedrīkst.');
-      if(exact(b)&&b[1]===1n){
-        if(!exact(a))return real(num(a)**Number(b[0]));
-        const k=abs(b[0]),size=Math.max(abs(a[0]).toString().length,a[1].toString().length);
-        if(k*BigInt(size)<=2000n){const [n,d]=[a[0]**k,a[1]**k];return b[0]<0n?cut([d,n]):[n,d]}
-        return real(num(a)**Number(b[0]));
-      }
-      if(negative(a))stop('Negatīvu skaitli tā kāpināt nevar.');
-      return real(num(a)**num(b));
-    }
-    // 25/4 has an exact root because both parts have one.
-    function whole(n,k){
-      const x=BigInt(Math.round(Number(n)**(1/k)));
-      for(const y of [x-1n,x,x+1n])if(y>=0n&&y**BigInt(k)===n)return y;
-      return null;
-    }
-    function root(v,k){
-      if(k%2===0&&negative(v))stop(k===2?'No negatīva skaitļa kvadrātsakni izvilkt nevar.':'No negatīva skaitļa šo sakni izvilkt nevar.');
-      if(exact(v)&&abs(v[0])<10n**30n&&v[1]<10n**30n){
-        const a=whole(abs(v[0]),k),b=whole(v[1],k);
-        if(a!==null&&b!==null)return [v[0]<0n?-a:a,b];
-      }
-      const x=num(v);
-      return k===2?Math.sqrt(x):k===3?Math.cbrt(x):x<0?-((-x)**(1/k)):x**(1/k);
-    }
-    // Only these angles have a rational sine or tangent, so a table keeps them exact.
-    const half=n=>cut([BigInt(n),2n]);
-    const sines={0:0,30:1,90:2,150:1,180:0,210:-1,270:-2,330:-1},tangents={0:0,45:2,135:-2,180:0,225:2,315:-2};
-    function angle(name,v){
-      // The exact size in degrees, when there is one.
-      let deg=radians?v.pi?times(v.pi,[180n,1n]):zero(v)?[0n,1n]:null:exact(v)?v:null;
-      let x=radians?num(v):num(v)%360*Math.PI/180;
-      if(deg){
-        const turn=360n*deg[1];
-        deg=cut([((deg[0]%turn)+turn)%turn,deg[1]]);
-        if(name==='cos'){deg=cut([(deg[0]+90n*deg[1])%turn,deg[1]]);name='sin'}
-        const key=deg[1]===1n?Number(deg[0]):-1;
-        if(name==='tg'&&(key===90||key===270))stop('Šim leņķim tg nav noteikts.');
-        const known=(name==='tg'?tangents:sines)[key];
-        if(known!==undefined)return half(known);
-        x=ratio(deg)*Math.PI/180;
-      }
-      return real(name==='sin'?Math.sin(x):name==='cos'?Math.cos(x):Math.tan(x));
-    }
-    function inverse(name,v){
-      const x=num(v);
-      if(name!=='tg'&&Math.abs(x)>1)stop(name+'⁻¹ der skaitļiem no −1 līdz 1.');
-      const twice=exact(v)?ratio(times(v,[2n,1n])):NaN;
-      const known={sin:{'-2':-90,'-1':-30,0:0,1:30,2:90},cos:{'-2':180,'-1':120,0:90,1:60,2:0},tg:{'-2':-45,0:0,2:45}}[name][twice];
-      if(known!==undefined)return radians?round(cut([BigInt(known),180n])):[BigInt(known),1n];
-      const a=name==='sin'?Math.asin(x):name==='cos'?Math.acos(x):Math.atan(x);
-      return radians?a:a*180/Math.PI;
-    }
-    function logarithm(v,base){
-      if(num(v)<=0)stop('Logaritms ir tikai pozitīviem skaitļiem.');
-      if(exact(v)&&v[0]===v[1])return [0n,1n];
-      if(!base)return Math.log(num(v));
-      const x=base===10?Math.log10(num(v)):Math.log(num(v))/Math.log(base);
-      // log₂ 8 is 3 and log₈ 2 is 1/3: check the candidate with whole numbers.
-      if(exact(v)&&Math.abs(x)<400)for(let q=1n;q<=6n;q++){
-        const p=BigInt(Math.round(x*Number(q))),power=BigInt(base)**abs(p),[n,d]=[v[0]**q,v[1]**q];
-        if(p>0n?d===1n&&n===power:n===1n&&d===power)return cut([p,q]);
-      }
-      return real(x);
-    }
-    function factorial(v){
-      if(!exact(v)||v[1]!==1n||v[0]<0n)stop('n! rēķina tikai veseliem skaitļiem no 0.');
-      if(v[0]>200n)stop('Skaitlis ir par lielu.');
-      let n=1n;for(let k=2n;k<=v[0];k++)n*=k;
-      return [n,1n];
-    }
-    let bars=0;
-    const names=/^(?:(sin|cos|tg|tan)(⁻¹)?|(ln|lg|log)([₀-₉]*)|([⁰¹²³⁴⁵⁶⁷⁸⁹]*)√|∛)/;
-    function atom(){
-      const c=text[at];
-      if(c==='('){at++;const v=sum();if(text[at++]!==')')fail();return v}
-      if(c==='|'){at++;bars++;const v=sum();if(text[at++]!=='|')fail();bars--;return negative(v)?minus(v):v}
-      if(c==='π'){at++;return {pi:[1n,1n]}}
-      if(c==='e'){at++;return Math.E}
-      const word=names.exec(text.slice(at));
-      if(word){
-        const [all,trig,back,log,base,index]=word;
-        at+=all.length;
-        if(all==='∛')return root(atom(),3);
-        if(trig)return (back?inverse:angle)(trig==='tan'?'tg':trig,atom());
-        if(log){
-          const n=base?+plain(base,low):10;
-          if(base&&(log!=='log'||n<2||n>999))stop('Logaritma bāze ir vesels skaitlis no 2 līdz 999.');
-          return logarithm(atom(),log==='ln'?0:n);
-        }
-        const n=index?+plain(index,small):2;
-        if(n<2||n>99)stop('Saknes pakāpe ir vesels skaitlis no 2 līdz 99.');
-        return root(atom(),n);
-      }
-      const token=/^(?:\d+(?:\.\d+)?|\.\d+)/.exec(text.slice(at))?.[0];
-      if(!token)fail();
-      at+=token.length;
-      return cut([BigInt(token.replace('.','')),10n**BigInt(token.split('.')[1]?.length||0)]);
-    }
-    function power(){
-      let v=atom();
-      for(;;){
-        const c=text[at];
-        if(c==='²'||c==='³'){at++;v=raise(v,[c==='²'?2n:3n,1n])}
-        else if(c==='!'){at++;v=factorial(v)}
-        else break;
-      }
-      if(text[at]==='^'){at++;v=raise(v,signed(power))}
-      return v;
-    }
-    // −3² is −9: the power comes first, then the sign.
-    function signed(next){if(text[at]==='-'){at++;return minus(signed(next))}return next()}
-    function product(){
-      let v=signed(power);
-      for(;;){
-        const c=text[at];
-        if(c==='*'||c==='/'){at++;const w=signed(power);v=c==='*'?times(v,w):over(v,w)}
-        // 2√(9), 3π and 2(3+4) need no sign, exactly as on paper.
-        else if(c&&(c==='('||c==='π'||c==='e'||c==='|'&&!bars||names.test(text.slice(at))))v=times(v,power());
-        else return v;
-      }
-    }
-    function sum(){
-      let v=product();
-      while(text[at]==='+'||text[at]==='-'){const c=text[at++],w=product();v=add(v,c==='+'?w:minus(w))}
-      return v;
-    }
-    const v=sum();
-    if(at!==text.length)fail();
-    if(exact(v)){
-      const n=abs(v[0]),scale=100000000n,rounded=(n*scale+v[1]/2n)/v[1];
-      if(rounded>=scale*1000000000000n)stop('Skaitlis ir par lielu.');
-      const digits=String(rounded%scale).padStart(8,'0').replace(/0+$/,'');
-      return {value:(v[0]<0n&&rounded?'−':'')+rounded/scale+(digits?','+digits:''),approx:n*scale%v[1]!==0n};
-    }
-    const x=num(v);
-    if(Math.abs(x)>=1e12)stop('Skaitlis ir par lielu.');
-    // Eight decimals are shown, so a leftover like 0,0000000000000002 reads as zero.
-    return {value:x.toFixed(8).replace(/\.?0+$/,'').replace(/^-0$/,'0').replace('.',',').replace('-','−'),approx:true};
-  }
 
-  // Three groups of seven keys; the eighth place always turns to the next group.
-  const groups=[['Pakāpes un saknes',[['x²','²','Kvadrātā'],['xⁿ','^','Kāpināt pakāpē'],['√','√(','Kvadrātsakne'],['ⁿ√','root','Sakne ar pakāpi. Vispirms ievadi pakāpi'],
-      ['1/x','flip','Apgrieztais skaitlis'],['|x|','bars','Modulis'],['π','π','Pī']]],
+  // Four groups of seven keys; the eighth place always turns to the next group.
+  const groups=[['Daļas, procenti un x',[['a/b','frac','Daļsvītra. Vispirms ievadi skaitītāju'],['1½','mixed','Jaukts skaitlis. Veselos var izlaist'],['%','percent','Procenti'],
+      ['+/−','sign','Mainīt skaitļa zīmi'],['|x|','bars','Modulis'],['x','x','Mainīgais x'],['π','π','Pī']]],
+    ['Pakāpes un saknes',[['x²','²','Kvadrātā'],['x³','³','Kubā'],['xⁿ','^','Kāpināt pakāpē'],['√','√(','Kvadrātsakne'],['³√','³√(','Kubsakne'],
+      ['ⁿ√','root','Sakne ar pakāpi. Vispirms ievadi pakāpi'],['×10ⁿ','×10^(','Reiz desmit pakāpē']]],
     ['Leņķi',[['sin','sin(','Sinuss'],['cos','cos(','Kosinuss'],['tg','tg(','Tangenss'],['π','π','Pī'],
       ['sin⁻¹','sin⁻¹(','Leņķis no sinusa'],['cos⁻¹','cos⁻¹(','Leņķis no kosinusa'],['tg⁻¹','tg⁻¹(','Leņķis no tangensa']]],
     ['Logaritmi',[['lg','lg(','Decimāllogaritms'],['ln','ln(','Naturālais logaritms'],['logₐ','base','Logaritms ar bāzi. Vispirms ievadi bāzi'],['e','e','Skaitlis e'],
       ['eˣ','e^(','e pakāpē'],['10ˣ','10^(','10 pakāpē'],['n!','!','Faktoriāls']]]];
   const angles=/sin|cos|tg|tan/;
+  const special=/^(?:root|base|bars|frac|mixed|percent|sign)$/;
+
+  // Fractions with a bar, raised powers and air around the signs. The text is escaped first.
+  function pretty(text){
+    const one=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\^\(([^()]*)\)/g,'<sup>$1</sup>').replace(/\^(−?[\dxπe]+)/g,'<sup>$1</sup>')
+      .replace(/√\((\d+(?:,\d+)?|x)\)/g,'√$1').replace(/√(\d+(?:,\d+)?|x)/g,'√<u>$1</u>')
+      .replace(/([\d)!%²³πexu>|⁰¹⁴⁵⁶⁷⁸⁹]) ?([+−×÷])(?![^<]*<\/sup>)/g,'$1 $2 ');
+    return text.replace(/(^|[^\d,/])((?:\d+ )?)(\d+(?:,\d+)?)\/(\d+(?:,\d+)?)(?![\d,/²³^])/g,'$1$2⟦$3¦$4⟧')
+      .split(/(⟦[^⟧]*⟧)/).map((part,i,all)=>{
+        const f=/^⟦([^¦]*)¦([^⟧]*)⟧$/.exec(part);
+        if(f)return '<span class="mc-bar"><span>'+one(f[1])+'</span><span>'+one(f[2])+'</span></span>';
+        // A sign right after a fraction is a sign between two numbers.
+        const t=i&&all[i-1][0]==='⟦'?part.replace(/^([+−×÷])/,' $1 '):part;
+        return one(t);
+      }).join('');
+  }
   const keys=['C','(',')','⌫','7','8','9','÷','4','5','6','×','1','2','3','−','0',',','=','+'];
   const gap=6;
-  function create({title='Kalkulators',storageKey='math.calculator.v1',theme='',functions=false,onMore,onChange,
-    topLimit=()=>0,bottomLimit=()=>innerHeight,opener}={}){
+  // What a button is for. Shown under the mouse, at the keyboard focus and, for the guess, after a tap.
+  const tips={
+    guess:'<b>Minējums</b><p>Vispirms pats uzmini atbildi. Kalkulators parādīs, cik tuvu trāpīji.</p>'+
+      '<p>1. Ieraksti darbību.<br>2. Spied «=» vai «Minējums».<br>3. Ieraksti minējumu un spied «=».</p>'+
+      '<p><b>Labi der:</b> reizināšanai, dalīšanai, daļām, procentiem un saknēm. Piemēram, 19 × 21 ir apmēram 20 × 20 = 400.</p>'+
+      '<p><b>Mazāk der:</b> sin, cos, tg un logaritmiem, jo tos galvā uzminēt ir grūti.</p>',
+    frac:'<b>Daļa a/b</b><p>Skaitītājs, a/b, saucējs. Spied 1 a/b 3, un būs '+pretty('1/3')+'. Spied 5 a/b 3, un būs '+pretty('5/3')+'.</p>',
+    bars:'<b>Modulis |x|</b><p>Skaitļa attālums līdz nullei: |−5| = 5.</p><p>Uzspied pēc skaitļa vai iekavām, un svītras būs abās pusēs.</p>'+
+      '<p>Garākai izteiksmei uzspied vispirms, tad ieraksti to un uzspied vēlreiz.</p>',
+    mixed:'<b>Jaukts skaitlis 1½</b><p>Lai ievadītu '+pretty('2 1/2')+', spied 2, 1½, 1, a/b, 2.</p>'+
+      '<p>Ja veselā skaitļa nav, sāc ar 1½ vai uzreiz ar skaitītāju: 1½, 5, a/b, 3 ir '+pretty('5/3')+'.</p>',
+    steps:'<b>Kā iznāca?</b><p>Parāda pēdējo aprēķinu pa soļiem.</p>',
+    past:'<b>Vēsture</b><p>Tavi pēdējie 12 aprēķini. Uzspied uz aprēķina, lai to atvērtu vēlreiz.</p>',
+    page:'<b>No lapas</b><p>Paņem skaitļus no atvērtā uzdevuma un ieliek rezultātu atbildes laukā.</p>',
+    unit:'<b>DEG un RAD</b><p>DEG: leņķi grādos. RAD: leņķi radiānos. 180° ir π radiāni.</p><p>Tas ietekmē tikai sin, cos un tg.</p>',
+    graph:'<b>Grafiks</b><p>Uzzīmē šo izteiksmi lapas grafikā.</p>'
+  };
+  // One sign at a time: a new sign replaces the last one, and only a minus can start a number.
+  function beforeSign(old,sign){
+    if(!/^[+−×÷]$/.test(sign))return old;
+    const rest=old.replace(sign==='−'?/[+−-]$/:/[+−×÷*/-]+$/,'');
+    return sign==='−'||rest&&!/[(^]$/.test(rest)?rest:null;
+  }
+  // Hold ⌫ to keep erasing. The click that ends a hold is not one more press.
+  function repeat(el,action){
+    let timer=0,held=false;
+    const stop=()=>{clearTimeout(timer);timer=0};
+    const again=()=>{held=true;action();timer=setTimeout(again,90)};
+    el.addEventListener('pointerdown',e=>{
+      stop();held=false;
+      if(!e.button&&e.isPrimary)timer=setTimeout(again,450);
+    });
+    for(const type of ['pointerup','pointercancel','pointerleave'])el.addEventListener(type,stop);
+    el.addEventListener('contextmenu',e=>e.preventDefault());
+    el.onclick=e=>{
+      stop();
+      const skip=held&&e.detail;held=false;
+      if(!skip)action();
+    };
+  }
+  function create({title='Kalkulators',storageKey='math.calculator.v1',theme='',functions=false,page,onMore,onChange,
+    topLimit=()=>0,bottomLimit=()=>innerHeight,start={x:1,y:1},opener}={}){
     const box=document.createElement('section');
-    box.className='mc-window '+theme;box.hidden=true;box.setAttribute('aria-label',title);
+    box.className='mc-window '+theme+(functions?' mc-full':'');box.hidden=true;box.setAttribute('aria-label',title);
+    const field=(cls,label,hint='')=>'<input type="text" class="'+cls+'" inputmode="none" maxlength="100" autocomplete="off" spellcheck="false" aria-label="'+label+'" placeholder="'+hint+'">';
     box.innerHTML='<div class="mc-head"><button type="button" class="mc-grip"><i aria-hidden="true"></i><span></span></button>'+
-      '<button type="button" class="mc-corner" aria-label="Pārlikt citā stūrī" title="Citā stūrī"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg></button>'+
+      (functions?'<button type="button" class="mc-size"></button>':'')+
       '<button type="button" class="mc-fold">Sakļaut <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button></div>'+
       '<div class="mc-top">'+(functions?'<button type="button" class="mc-side mc-more-keys" aria-expanded="false"></button><button type="button" class="mc-unit" hidden></button>':
         onMore?'<button type="button" class="mc-side mc-more">Vairāk</button>':'')+
-      '<div class="mc-display"><input type="text" inputmode="none" maxlength="100" autocomplete="off" spellcheck="false" aria-label="Izteiksme" placeholder="Ievadi darbību"><output aria-label="Rezultāts"></output></div></div>'+
-      (functions?'<div class="mc-keys mc-extra" hidden></div>':'')+
-      '<div class="mc-keys mc-basic"></div><span class="mc-say" role="status"></span>';
-    const one=q=>box.querySelector(q),input=one('input'),output=one('output'),grip=one('.mc-grip');
+      '<div class="mc-display">'+field('mc-input','Izteiksme','Ievadi darbību')+'<output aria-label="Rezultāts"></output></div></div>'+
+      (functions?'<div class="mc-aux" hidden><label><span></span>'+field('mc-second','x vērtība')+'</label><button type="button" class="mc-graph" hidden>Grafiks</button></div>'+
+        '<button type="button" class="mc-note" hidden></button>'+
+        '<div class="mc-tools"><button type="button" data-tool="steps">Kā iznāca?</button><button type="button" data-tool="past">Vēsture</button>'+
+        (page?'<button type="button" data-tool="page">No lapas</button>':'')+'<button type="button" data-tool="guess" aria-pressed="false">Minējums <span aria-hidden="true"></span></button></div>'+
+        '<div class="mc-panel" role="region" tabindex="-1" hidden></div><div class="mc-keys mc-extra" hidden></div>'+
+        '<div class="mc-panes" hidden></div><div class="mc-tip" role="tooltip" hidden></div>':'')+
+      '<div class="mc-keys mc-basic"></div><span class="mc-say" role="status"></span><span class="mc-probe" aria-hidden="true">Kalkulators Minējums</span>';
+    const one=q=>box.querySelector(q),input=one('.mc-input'),output=one('output'),grip=one('.mc-grip');
+    const second=one('.mc-second'),aux=one('.mc-aux'),note=one('.mc-note'),panel=one('.mc-panel');
     one('.mc-grip span').textContent=title;
-    grip.setAttribute('aria-label',title+'. Velc vai lieto bultiņas, lai pārvietotu');
+    grip.setAttribute('aria-label',title+'. Velc vai lieto bultiņas, lai pārvietotu. Uzspied, lai pārliktu citā stūrī');
+    grip.title='Velc, lai pārvietotu. Uzspied, lai pārliktu citā stūrī';
     // The place is kept as a share of the free space, so turning the phone keeps the same side.
-    let at={x:1,y:1},result=null,drag=null,back=null;
+    // A place chosen by dragging is free: it uses the whole screen, also above the instructions.
+    let at={x:start.x,y:start.y,free:false},result=null,drag=null,back=null;
     // Wide screens have room for the function keys from the start.
     let wide=functions&&innerWidth>=900,group=0,radians=false;
-    const solveText=text=>functions?calculateMore(text,radians):calculate(text);
-    const save=()=>{try{sessionStorage.setItem(storageKey,JSON.stringify({...at,text:input.value,done:!!result,wide,group,radians}))}catch{}};
+    // «Izvērst»: every function key at once. A wide screen also keeps the steps, the history and the page beside them.
+    let big=false;
+    // A phone can enlarge the text without telling the style sheet. The window grows by the same share.
+    let zoom=1;
+    const fits=()=>functions&&(innerWidth>=700*zoom?innerHeight>=600:innerWidth>=375&&innerHeight>=640);
+    const large=()=>big&&fits(),panes=()=>large()&&innerWidth>=700*zoom;
+    // The second line holds the value of x, or the pupil's own guess. The keys write into the line used last.
+    let line=input,asked=false,folded=false,second_='',xText='',guessing=false,past=[],soft='',fresh=false,loose=null;
+    // Where the pupil has put the cursor: the part to the right of it, and whether a selection goes away.
+    let tail='',aimed=false,all=false,removed=false;
+    const hasX=()=>functions&&schoolMath.hasX(input.value);
+    const save=()=>{try{sessionStorage.setItem(storageKey,JSON.stringify({...at,text:input.value,done:!!result,wide,big,group,radians,...(functions?{xText,guessing,past}:{})}))}catch{}};
     try{
       const old=JSON.parse(sessionStorage.getItem(storageKey));
-      if(old&&[old.x,old.y].every(n=>Number.isFinite(n)&&n>=0&&n<=1))at={x:old.x,y:old.y};
+      if(old&&[old.x,old.y].every(n=>Number.isFinite(n)&&n>=0&&n<=1))at={x:old.x,y:old.y,free:old.free===true};
       if(typeof old?.text==='string')input.value=old.text.slice(0,100);
       if(functions&&typeof old?.wide==='boolean')wide=old.wide;
+      if(functions)big=old?.big===true;
       if(functions&&Number.isInteger(old?.group)&&groups[old.group])group=old.group;
+      if(functions){
+        if(typeof old?.xText==='string')xText=old.xText.slice(0,100);
+        guessing=old?.guessing===true;
+        if(Array.isArray(old?.past))past=old.past.filter(r=>r&&['text','x','sign','shown'].every(k=>typeof r[k]==='string'&&r[k].length<200)).slice(0,12);
+        if(hasX()){asked=!!old?.done;ask('x')}
+      }
       // Angles always start in degrees, so an answer in radians is not brought back.
-      if(old?.done&&!(old.radians&&angles.test(input.value)))solve();
+      if(old?.done&&!(old.radians&&angles.test(input.value))&&(!hasX()||xText))finish(work());
       else if(functions)say(hint());
     }catch{/* It also works without storage. */}
     function room(){
-      let top=Math.max(gap,Math.ceil(topLimit())+gap),bottom=Math.min(innerHeight,Math.floor(bottomLimit()))-gap;
+      let top=at.free?gap:Math.max(gap,Math.ceil(topLimit())+gap),bottom=(at.free?innerHeight:Math.min(innerHeight,Math.floor(bottomLimit())))-gap;
+      if(functions)box.classList.toggle('mc-tight',innerHeight<620);
       // Measure the full content even if the previous viewport clipped it.
-      const height=box.scrollHeight+2*box.clientTop;
-      if(height>bottom-top){
-        // Give up the reserved space first, then the margins, before scrolling.
-        top=Math.max(0,Math.min(gap,Math.floor((innerHeight-height)/2)));
-        bottom=innerHeight-top;
-      }
+      box.style.maxHeight='none';
+      const need=box.offsetHeight;
+      // All keys matter more than what lies under the window: use the space below, the space above, then the margins.
+      if(bottom-top<need)bottom=innerHeight-gap;
+      if(bottom-top<need)top=Math.max(gap,bottom-need);
+      if(bottom-top<need){top=Math.max(0,Math.min(gap,Math.floor((innerHeight-need)/2)));bottom=innerHeight-top}
       box.style.maxHeight=(bottom-top)+'px';
-      box.classList.toggle('mc-scroll',height>innerHeight);
+      box.classList.toggle('mc-scroll',need>innerHeight);
       return {left:gap,top,x:Math.max(0,document.documentElement.clientWidth-box.offsetWidth-2*gap),
         y:Math.max(0,bottom-top-box.offsetHeight)};
+    }
+    function measure(){
+      if(box.hidden)return;
+      const probe=one('.mc-probe'),pen=document.createElement('canvas').getContext('2d');
+      pen.font='700 16px system-ui';
+      const next=Math.max(1,Math.min(2,Math.round(probe.getBoundingClientRect().width/pen.measureText(probe.textContent).width*50)/50));
+      if(next!==zoom){zoom=next;box.style.setProperty('--mc-zoom',zoom);resized?.()}
+      // Where the screen is too narrow to grow, a label gets smaller, but never smaller than without the enlargement.
+      const labels=[...box.querySelectorAll('button')].filter(el=>el.getClientRects().length);
+      for(const el of labels)el.style.fontSize='';
+      // Some browsers report the enlarged size and some the one from the style sheet.
+      const told=parseFloat(getComputedStyle(probe).fontSize)/16;
+      for(const [el,part,size] of labels.filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>[el,el.clientWidth/el.scrollWidth,parseFloat(getComputedStyle(el).fontSize)/told]))
+        el.style.fontSize=Math.max(Math.floor(size/Math.max(zoom,1.15)*10)/10,Math.floor(size*part*10-3)/10)+'px';
     }
     function place(){
       if(box.hidden)return;
@@ -290,25 +230,39 @@ const mathCalculator=(()=>{
       box.style.left=r.left+at.x*r.x+'px';box.style.top=r.top+at.y*r.y+'px';
     }
     function moveTo(left,top){
+      at.free=true;
       const r=room(),part=(n,start,size)=>size?Math.max(0,Math.min(1,(n-start)/size)):0;
       if(r.x)at.x=part(left,r.left,r.x);
       if(r.y)at.y=part(top,r.top,r.y);
       place();
     }
-    // One tap goes round the corners: a way to move the window without dragging.
+    // One tap on the title goes round the corners: a way to move the window without dragging.
+    let moved=false,resized,outside;
     function corner(){
       const order=[[1,1],[0,1],[0,0],[1,0]];
       const now=order.findIndex(([x,y])=>x===Math.round(at.x)&&y===Math.round(at.y));
-      const exact=at.x===order[now][0]&&at.y===order[now][1];
-      [at.x,at.y]=order[exact?(now+1)%4:now];place();save();
+      const exact=!at.free&&at.x===order[now][0]&&at.y===order[now][1];
+      at.free=false;
+      // Skip a corner that is the same place, for example when the window is as tall as the screen.
+      const from=box.style.left+box.style.top;
+      for(let i=exact?1:0;i<5;i++){
+        [at.x,at.y]=order[(now+i)%4];place();
+        if(box.style.left+box.style.top!==from)break;
+      }
+      save();
     }
     grip.addEventListener('pointerdown',e=>{
       if(e.button||!e.isPrimary)return;
       const r=box.getBoundingClientRect();
-      drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};
-      grip.setPointerCapture(e.pointerId);box.classList.add('mc-moving');
+      drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY};moved=false;
+      grip.setPointerCapture(e.pointerId);
     });
-    grip.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)moveTo(e.clientX-drag.dx,e.clientY-drag.dy)});
+    grip.addEventListener('pointermove',e=>{
+      if(drag?.id!==e.pointerId)return;
+      if(!moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+      moved=true;box.classList.add('mc-moving');moveTo(e.clientX-drag.dx,e.clientY-drag.dy);
+    });
+    grip.addEventListener('click',e=>{if(!moved||!e.detail)corner();moved=false});
     // A finger lifted while moving starts a fling that swallows the next key. Cancel it during a move.
     grip.addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
     for(const type of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(type,()=>{
@@ -322,159 +276,549 @@ const mathCalculator=(()=>{
       const r=box.getBoundingClientRect();moveTo(r.left+step[0],r.top+step[1]);save();
     });
 
-    // While a root or a logarithm is being filled in, its small number is also said in full size.
+    // What is being filled in right now: the small number of a root, the bottom of a fraction, …
     function hint(){
-      const root=/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√\([^()]*$/.exec(input.value),log=/log([₀-₉]+)\([^()]*$/.exec(input.value);
-      return root?plain(root[1],small)+'. pakāpes sakne':log?'Logaritms ar bāzi '+plain(log[1],low):'';
+      const text=line.value,root=/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√\([^()]*$/.exec(text),log=/log([₀-₉]+)\([^()]*$/.exec(text);
+      const digits=/\d+$/.exec(text),top=digits&&(/\d \d+$/.test(text)||text.slice(0,digits.index)===loose);
+      return /\d\/$/.test(text)?'Tagad saucējs.':/\d $/.test(text)?'Veseli ir. Tagad skaitītājs.':top?'Tagad a/b un saucējs.':
+        functions&&openBar(text)?/[\d)πxe²³!%]$/.test(text)?'Tagad |x|, lai aizvērtu moduli.':/\|$/.test(text)?'Modulis atvērts. Ieraksti skaitli.':'':
+        root?plain(root[1],small)+'. pakāpes sakne':log?'Logaritms ar bāzi '+plain(log[1],low):'';
     }
     function say(text){
       output.textContent=text;box.classList.toggle('mc-hint',!!text);
       if(text)box.scrollTop=0;
     }
     function edit(){
-      result=null;say(functions?hint():'');input.removeAttribute('aria-invalid');unit();save();
-    }
-    function put(text){
-      if(text.length>input.maxLength){result=null;say('Izteiksme ir par garu.');return false}
-      input.value=text;input.scrollLeft=input.scrollWidth;edit();return true;
-    }
-    function insert(text){
-      const previous=result?.value;
-      let old=input.value;
-      if(previous!==undefined){
-        const power=/^[\^²³!]/.test(text);
-        // A negative answer needs brackets before it can be raised to a power.
-        old=power&&previous[0]==='−'?'('+previous+')':power||/^[+−×÷]/.test(text)?previous:'';
+      result=null;say(functions?hint():'');input.removeAttribute('aria-invalid');
+      if(functions){
+        if(soft&&!input.value.startsWith(soft))soft='';
+        note.hidden=true;shut();refresh('steps','page');
+        asked=false;
+        if(hasX()){if(second_!=='x'||innerHeight<620)ask('x')}else ask('');
+        guide();
       }
-      // 5 and then 10ˣ is 5 × 10ˣ, not 510ˣ.
-      if(functions&&/^\d/.test(text)&&(text.length>1?/[\d,)πe!²³]$/:/[)πe!²³]$/).test(old))old+='×';
+      unit();save();
+    }
+    // x keeps its value while the expression changes; a guess belongs to one expression only.
+    function ask(kind,focus=false){
+      second_=kind;
+      // On a low screen x is asked only after «=», and then in the place of the function keys.
+      const late=innerHeight<620&&!focus&&kind==='x'&&!asked;
+      aux.hidden=!kind||late;
+      folded=!aux.hidden&&innerHeight<620&&innerWidth<560;face();
+      if(!kind){line=input;mark();place();return}
+      const x=kind==='x';
+      aux.querySelector('span').textContent=x?'x =':'Mans minējums';
+      second.setAttribute('aria-label',x?'x vērtība':'Mans minējums');
+      second.value=x?xText:'';fresh=x;
+      one('.mc-graph').hidden=!x||!page?.graph;
+      if(focus){line=second;second.focus({preventScroll:true})}
+      mark();place();
+    }
+    // The function keys are there when the pupil wants them and nothing else needs their place.
+    function face(){
+      const more=one('.mc-extra'),side=one('.mc-more-keys'),on=large()||wide&&!folded;
+      if(!more||!side)return;
+      side.hidden=large();
+      more.hidden=!on||!panel.hidden;
+      side.innerHTML=on?'<span>Mazāk</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>':'<b aria-hidden="true">√<br>a/b</b>';
+      side.setAttribute('aria-label',on?'Mazāk: paslēpt funkcijas':'Funkcijas');
+      side.setAttribute('aria-expanded',String(on));
+    }
+    function mark(){for(const el of [input,second])el?.classList.toggle('mc-active',el===line&&!!second_)}
+    // With «Minējums» on, every step says which key comes next.
+    const askGuess='Ieraksti minējumu un spied =';
+    function ready(){
+      const text=input.value.trim();
+      if(!guessing||result||second_==='guess'||/^[−-]?[\d,]*$/.test(text)||hasX()&&!xText)return false;
+      try{schoolMath.calculate(text+closing(text),{radians,x:hasX()?xText:undefined});return true}catch{return false}
+    }
+    function guide(){if(functions&&!hint()&&ready())say('Tagad spied = un tad ieraksti minējumu.')}
+    function changed(){
+      fresh=false;second.removeAttribute('aria-invalid');
+      if(second_==='x'){xText=second.value.trim();result=null;note.hidden=true;shut();refresh('steps','page');say(hint());guide()}
+      else if(second_==='guess')say(second.value.trim()?'Tagad spied =, lai salīdzinātu.':askGuess);
+      save();
+    }
+    // The keys write where the pupil has put the cursor, like the physical keyboard does.
+    function atCursor(run){
+      const v=line.value,a=line.selectionStart,b=line.selectionEnd;
+      removed=false;tail='';
+      if(aimed&&!(line===second&&fresh)&&(b-a<v.length||all)&&a<v.length){
+        tail=v.slice(b);
+        if(b>a){line.value=v.slice(0,a)+tail;removed=true}
+      }
+      try{return run()}finally{aimed=!!tail;all=false;tail=''}
+    }
+    const headText=()=>line.value.slice(0,line.value.length-tail.length);
+    const answered=()=>line===input&&result&&!tail;
+    function put(text){
+      if(text.length+tail.length>line.maxLength){result=null;say('Izteiksme ir par garu.');return false}
+      line.value=text+tail;
+      if(tail){line.focus({preventScroll:true});line.setSelectionRange(text.length,text.length)}else line.scrollLeft=line.scrollWidth;
+      if(line===input)edit();else changed();
+      return true;
+    }
+    // The text a key adds to: the last answer, the old value of x that is being replaced, or the line itself.
+    function before(){
+      return answered()?result.carry??result.value:headText();
+    }
+    // Where the last whole part begins: a number, x, a bracket with its function, a modulus, with any powers. −1 if there is none.
+    function part(text){
+      for(let i=text.length;;){
+        while(/[²³!%]$/.test(text.slice(0,i)))i--;
+        const rest=text.slice(0,i);
+        let j=-1;
+        if(rest.endsWith(')')){
+          let depth=0;
+          for(j=i-1;j>=0;j--)if(rest[j]===')')depth++;else if(rest[j]==='('&&!--depth)break;
+          const name=/(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]*√|(?:sin|cos|tg)(?:⁻¹)?|lg|ln|log[₀-₉]+)$/.exec(rest.slice(0,Math.max(0,j)));
+          if(name)j=name.index;
+        }else if(rest.endsWith('|')){
+          if(rest.match(/\|/g).length%2===0)j=rest.lastIndexOf('|',i-2);
+        }else j=whole.exec(rest)?.index??-1;
+        if(j<0)return -1;
+        if(rest[j-1]!=='^')return j;
+        i=j-1;
+      }
+    }
+    // The inside of a bracket that spans the whole text, or nothing.
+    function inside(text){
+      if(text[0]!=='('||!text.endsWith(')'))return '';
+      let depth=0;
+      for(let i=0;i<text.length;i++){
+        if(text[i]==='(')depth++;else if(text[i]===')'&&!--depth&&i<text.length-1)return '';
+      }
+      return text.slice(1,-1);
+    }
+    function openBar(text){return (text.match(/\|/g)?.length||0)%2===1}
+    // What is still open is closed by «=», the inner one first.
+    function closing(text){
+      const missing=s=>Math.max(0,(s.match(/\(/g)?.length||0)-(s.match(/\)/g)?.length||0));
+      const brackets=')'.repeat(missing(text));
+      if(!functions||!openBar(text)||text.endsWith('|'))return brackets;
+      // In (|√(9 the root closes before the bar and the outer bracket after it.
+      const inner=missing(text.slice(text.lastIndexOf('|')+1));
+      return brackets.slice(0,inner)+'|'+brackets.slice(inner);
+    }
+    const number='(?:\\d+ (?=\\d+\\/))?\\d+(?:[,.]\\d+)?(?:\\/\\d+(?:[,.]\\d+)?)?$';
+    const signed=new RegExp('(?:^|[(+−×÷^|*\\/-])([−-]'+number.slice(0,-1)+')$'),unsigned=new RegExp(number);
+    const whole=new RegExp('(?:'+number.slice(0,-1)+')?[xπe]$|'+number);
+    // The last number, with its own minus sign: 7−|x| keeps 7, but −7 and 2×(−7 give −7.
+    function last(text){return signed.exec(text)?.[1]||unsigned.exec(text)?.[0]||''}
+    const insert=text=>atCursor(()=>type(text)),use=name=>atCursor(()=>apply(name));
+    function type(text){
+      const power=/^[\^²³!%]/.test(text),joins=power||/^[+−×÷]/.test(text);
+      const after=answered();
+      let old=before();
+      if(/^[+−×÷]$/.test(text)&&/^[+−×÷]/.test(tail))tail=tail.slice(1);
+      if(after){
+        old=joins?old:'';
+        soft=old&&functions&&result.approx&&!result.exact?old:'';
+        // A negative answer or a fraction needs brackets before it can be raised to a power.
+        if(power&&(functions?!/^\d+(?:,\d+)?$/.test(old):old[0]==='−'))old='('+old+')';
+      }else if(line===second&&fresh&&!joins)old='';
+      else if(functions&&power&&text!=='%'){
+        const n=last(old);
+        if(n.includes('/'))old=old.slice(0,old.length-n.length)+'('+n+')';
+      }
+      if(!after)old=beforeSign(old,text);
+      if(old===null)return;
+      if(functions){
+        const digit=/^\d/.test(text),long=digit&&text.length>1||/^³√/.test(text);
+        // 5 and then 10ˣ is 5 × 10ˣ, not 510ˣ.
+        if(digit&&/[)πex!%²³]$/.test(old)||long&&/[\d,)πex!%²³]$/.test(old))old+='×';
+        if(text==='×10^('&&!/[\d)πex!%²³|]$/.test(old))text='10^(';
+      }
       put(old+text);
     }
-    // The last number, with its own minus sign: 7−|x| keeps 7, but −7 and 2×(−7 give −7.
-    function last(text){return /(?:^|[(+−×÷^|*\/-])([−-]\d+(?:[,.]\d+)?)$/.exec(text)?.[1]||/\d+(?:[,.]\d+)?$/.exec(text)?.[0]||''}
-    function special(name){
-      const before=result?result.value:input.value,number=last(before),head=before.slice(0,before.length-number.length);
+    const bare='Bez veselā. Ievadi skaitītāju, tad a/b.';
+    function apply(name){
+      const text=line===second&&fresh&&name!=='sign'?'':before(),n=last(text),head=text.slice(0,text.length-n.length);
+      const own=n.replace(/^[−-]/,''),minus=n.slice(0,n.length-own.length);
+      const soFar=/[)πex!%²³]$/.test(head)?'×':'';
       if(name==='root'||name==='base'){
-        const whole=!result&&/^\d+$/.test(number)?number:'';
-        if(!whole){say(name==='root'?'Vispirms pakāpe: 5 ⁿ√ 32':'Vispirms bāze: 2 logₐ 8');return}
-        const sign=/[)πe!²³]$/.test(head)?'×':'';
-        put(head+sign+(name==='root'?[...whole].map(c=>small[c]).join('')+'√(':'log'+[...whole].map(c=>low[c]).join('')+'('));
-        return;
+        const index=!answered()&&/^\d+$/.test(own)?own:'';
+        if(!index){say(name==='root'?'Vispirms pakāpe: 5 ⁿ√ 32':'Vispirms bāze: 2 logₐ 8');return}
+        put(head+minus+soFar+(name==='root'?[...index].map(c=>small[c]).join('')+'√(':'log'+[...index].map(c=>low[c]).join('')+'('));
+      }else if(name==='frac'){
+        if(own.includes('/'))say('Saucējs jau ir. Tālāk + − × ÷ vai =');
+        else if(n||/[)πx²³|]$/.test(text))put(text+'/');
+        else say(/\d\/$/.test(text)?'Tagad saucējs.':'Vispirms skaitītājs: 1 a/b 2');
+      }else if(name==='mixed'){
+        // The key steps through whole, numerator and denominator. Without a whole part it starts at the numerator.
+        if(answered()){put('');loose='';say(bare)}
+        else if(own.includes('/'))say('Saucējs jau ir. Tālāk + − × ÷ vai =');
+        else if(/^\d+$/.test(own))put(text+(/\d $/.test(head)||head+minus===loose?'/':' '));
+        else if(n)say('Veselajiem jābūt veselam skaitlim.');
+        else if(/\d[ \/]$/.test(text))say(hint());
+        else if(/[)πex!%²³]$/.test(text))say('Vispirms izvēlies darbību: + − × ÷');
+        else{loose=text;say(bare)}
+      }else if(name==='percent'){
+        if(n||/\)$/.test(text))insert('%');else say('Vispirms skaitlis: 20 %');
+      }else if(name==='sign'){
+        // Brackets keep the sign with its number: (−3)² is 9. Only a sign of the whole bracket is taken away: (−5+3) becomes (−(−5+3)).
+        const i=part(text),front=i<0?text:text.slice(0,i),operand=i<0?'':text.slice(i),core=inside(operand);
+        if(/^[−-]./.test(core)&&part(core.slice(1))===0)put(front+(/[\d,)πxe]$/.test(front)?'('+core.slice(1)+')':core.slice(1)));
+        else if(minus)put(head+own);
+        else if(/\($/.test(front)&&operand)put(front+'−'+operand);
+        else put(operand?front+'(−'+operand+')':text+'(−');
+      }else{
+        // An open bar is closed; otherwise the last whole part goes between two bars, without spare brackets.
+        if(openBar(text)&&!/[|+−×÷(^\/ ]$/.test(text)){put(text+'|');return}
+        if(!openBar(text)&&text.endsWith('|')&&!tail){say('Modulis jau ir. Tālāk + − × ÷ vai =');return}
+        let i=part(text);
+        if(i<0||openBar(text)){put(text+'|');return}
+        if(/(?:^|[(+−×÷^|*\/-])[−-]$/.test(text.slice(0,i)))i--;
+        put(text.slice(0,i)+'|'+(inside(text.slice(i))||text.slice(i))+'|');
       }
-      if(!number){insert(name==='flip'?'1÷(':'|');return}
-      if(name==='bars'){
-        // An open bar is closed; otherwise the number just typed goes between two bars.
-        put((head.match(/\|/g)?.length||0)%2?before+'|':head+'|'+number+'|');return;
-      }
-      const inner=/^[−-]/.test(number)?'('+number+')':number;
-      put(head?head+'(1÷'+inner+')':'1÷'+inner);
     }
     function erase(text){
       if(!functions)return text.slice(0,-1);
       // A key that wrote several signs is taken back at once; the small number becomes a normal one again.
-      const token=/(?:([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√|log([₀-₉]+)|(?:sin|cos|tg)(?:⁻¹)?|lg|ln|√|e\^|10\^|1÷)\($/.exec(text);
+      const token=/(?:³√|([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√|log([₀-₉]+)|(?:sin|cos|tg)(?:⁻¹)?|lg|ln|√|e\^|×10\^|10\^)\($/.exec(text);
       return token?text.slice(0,token.index)+(token[1]?plain(token[1],small):token[2]?plain(token[2],low):''):text.slice(0,-1);
     }
+    function work(){
+      if(functions){const end=closing(input.value);if(end)input.value+=end}
+      aimed=false;
+      if(!functions)return calculate(input.value);
+      const r=schoolMath.calculate(input.value,{radians,x:hasX()?xText:undefined});
+      // Going on from a rounded answer gives a rounded answer.
+      if(soft&&input.value.startsWith(soft)&&input.value!==soft&&!r.approx)r.approx=true;
+      return r;
+    }
+    function shown(r){
+      const forms=[...new Set([r.exact,r.mixed].filter(Boolean))].map(t=>['=',t]);
+      return [...forms,[r.approx?'≈':'=',r.value]];
+    }
+    function finish(r,comment=''){
+      result=r;say('');input.removeAttribute('aria-invalid');
+      if(functions){
+        output.innerHTML=shown(r).map(([sign,t])=>'<span class="mc-form">'+sign+' '+pretty(t)+'</span>').join(' ')+
+          [r.note&&pretty(r.note),comment].filter(Boolean).map(t=>'<small>'+t+'</small>').join('');
+        const slip=schoolMath.signSlip(input.value);
+        note.hidden=!slip;
+        if(slip){note.innerHTML='Vai domāji <span>'+pretty(slip.meant)+'</span>? Labot';note.onclick=()=>{line=input;put(slip.text);solve();input.focus({preventScroll:true})}}
+      }else output.textContent=(r.approx?'≈ ':'= ')+r.value;
+      const spoken=functions?shown(r).map(([sign,t])=>(sign==='≈'?'aptuveni ':'')+schoolMath.flat(t)).join(' jeb '):'';
+      one('.mc-say').textContent=spoken&&'Rezultāts '+spoken+(comment?'. '+comment:'');
+    }
+    function wrong(error,where=input){
+      result=null;say('');output.textContent=error.message;where.setAttribute('aria-invalid','true');
+      box.classList.add('mc-hint');
+    }
+    // How close was the guess? Rounded words are enough: the number shows the rest.
+    function judge(text,r){
+      let g;
+      try{g=schoolMath.num(text)}catch{return 'Minējumu nevarēja nolasīt.'}
+      if(g===undefined||Number.isNaN(g))return '';
+      const v=schoolMath.num(r.exact?schoolMath.flat(r.exact):r.value),off=Math.abs(g-v);
+      const size=n=>{const t=schoolMath.calculate(String(+n.toPrecision(3)).replace('-','−').replace(/e.*/,'')).value;return t};
+      if(off<1e-9)return 'Tavs minējums ir precīzs!';
+      const part=v?off/Math.abs(v)*100:Infinity;
+      const word=part<=3?'Gandrīz precīzi!':part<=10?'Ļoti tuvu!':part<=30?'Tuvu.':'Vēl tālu. Pirms rēķināšanas noapaļo skaitļus.';
+      return 'Minēji '+text.replace(/</g,'&lt;')+(part<1000?', kļūda '+(part<1?'mazāka par 1':size(part))+' %. ':'. ')+word;
+    }
     function solve(){
+      const start=input.value.trim();
+      if(functions){
+        shut();
+        if(start&&hasX()&&second_!=='guess'){
+          asked=true;ask('x');
+          if(!xText){line=second;mark();second.focus({preventScroll:true});say('Ieraksti x vērtību un spied =');return}
+        }
+        if(start&&guessing&&second_!=='guess'){
+          try{work()}catch(error){wrong(error);unit();save();return}
+          input.removeAttribute('aria-invalid');result=null;
+          ask('guess',true);say(askGuess);return;
+        }
+      }
+      const guess=second_==='guess'?second.value.trim():null;
       try{
-        const missing=functions?(input.value.match(/\(/g)?.length||0)-(input.value.match(/\)/g)?.length||0):0;
-        if(missing>0)input.value+=')'.repeat(missing);
-        result=solveText(input.value);say('');output.textContent=(result.approx?'≈ ':'= ')+result.value;
-        input.removeAttribute('aria-invalid');
-      }catch(error){result=null;say('');output.textContent=error.message;input.setAttribute('aria-invalid','true')}
-      box.scrollTop=0;unit();save();
+        const r=work();
+        finish(r,guess?judge(guess,r):'');
+        if(functions){
+          const row={text:input.value,x:hasX()?xText:'',sign:r.exact||!r.approx?'=':'≈',shown:r.exact||r.value};
+          // The same trigonometric expression can have two different answers.
+          if(angles.test(row.text))row.radians=radians;
+          past=[row,...past.filter(p=>p.text!==row.text||p.x!==row.x||p.radians!==row.radians)].slice(0,12);
+        }
+      }catch(error){wrong(error)}
+      if(guess!==null)ask(hasX()?'x':'');
+      fresh=true;
+      for(const el of [input,second])if(el)el.scrollLeft=el.scrollWidth;
+      box.scrollTop=0;unit();refresh();place();save();
     }
     // The angle unit is shown, and can be changed, whenever it matters for the answer.
     function unit(){
-      const el=box.querySelector('.mc-unit');
+      const el=one('.mc-unit');
       if(!el)return;
-      el.hidden=!(wide&&group===1||angles.test(input.value));
+      el.hidden=!(large()||wide&&group===2||angles.test(input.value));
       el.innerHTML=(radians?'RAD':'DEG')+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg>';
       el.setAttribute('aria-label',radians?'Leņķi radiānos. Pārslēgt uz grādiem':'Leņķi grādos. Pārslēgt uz radiāniem');
     }
     function press(key){
       if(key==='=')solve();
-      else if(key==='C'||key==='⌫'){input.value=key==='C'?'':erase(input.value);edit()}
-      else insert(key);
+      else if(key==='C'||key==='⌫'){
+        if(key==='C'){
+          if(line===second&&!second.value){line=input;mark()}
+          loose=null;aimed=false;put('');return;
+        }
+        atCursor(()=>{
+          const rest=removed?headText():erase(line===second&&fresh?'':headText());
+          if(loose!==null&&rest.length<=loose.length)loose=null;
+          put(rest);
+        });
+      }else insert(key);
     }
     for(const key of keys){
       const el=document.createElement('button');el.type='button';el.textContent=key;el.dataset.key=key;
       el.className=key==='='?'mc-main':/[\d,]/.test(key)?'':'mc-op';
       if(key==='C'||key==='⌫')el.setAttribute('aria-label',key==='C'?'Notīrīt':'Dzēst pēdējo zīmi');
-      el.onclick=()=>press(key);one('.mc-basic').append(el);
+      if(key==='⌫')repeat(el,()=>press(key));else el.onclick=()=>press(key);
+      one('.mc-basic').append(el);
     }
+
+    /* Worked steps, history and the page share the place of the keys, so the window does not grow. */
+    function shut(){
+      if(!panel||panel.hidden)return;
+      panel.hidden=true;one('.mc-basic').hidden=false;face();
+      for(const el of box.querySelectorAll('[data-tool][aria-expanded]'))el.setAttribute('aria-expanded','false');
+    }
+    let into=panel;
+    const make=(tag,html,parent=into)=>{const el=document.createElement(tag);el.innerHTML=html;if(tag==='button')el.type='button';parent.append(el);return el};
+    const views={
+      steps(){
+        if(!result){make('p','Vispirms aprēķini ar «=». Tad te būs redzams, kā iznāca atbilde.');return}
+        let rows;
+        try{rows=schoolMath.steps(input.value,{radians,x:hasX()?xText:undefined})}catch{rows=[]}
+        if(rows.length<2){make('p','Te ir tikai viens skaitlis, tāpēc soļu nav.');return}
+        if(hasX())make('p','Ievieto x = <b>'+pretty(xText)+'</b>');
+        const list=make('ol','');
+        for(const {sign,text} of rows)make('li','<i>'+sign+'</i><span>'+pretty(text)+'</span>',list);
+        if(result.note)make('p',pretty(result.note));
+      },
+      past(){
+        if(!past.length){make('p','Te krāsies tavi pēdējie aprēķini.');return}
+        for(const row of past){
+          const el=make('button','<span>'+pretty(row.text)+(row.x?', x = '+pretty(row.x):'')+'</span><b>'+row.sign+' '+pretty(row.shown)+'</b>');
+          el.className='mc-row';el.setAttribute('aria-label',row.text+' '+row.sign+' '+schoolMath.flat(row.shown)+'. Atvērt');
+          el.onclick=()=>{
+            if(typeof row.radians==='boolean')radians=row.radians;
+            line=input;soft='';xText=row.x;input.value=row.text;edit();
+            if(row.x){asked=true;ask('x')}
+            try{finish(work())}catch(error){wrong(error)}
+            unit();save();refresh();input.focus({preventScroll:true});
+          };
+        }
+        const clear=make('button','Notīrīt vēsturi');clear.className='mc-clear';
+        const host=into;
+        clear.onclick=()=>{past=[];save();draw('past',host);host.focus({preventScroll:true})};
+      },
+      page(){
+        const numbers=page.numbers?.()||[],answers=page.answers?.()||[];
+        if(!numbers.length&&!answers.length){make('p','Šajā lapas daļā nav skaitļu, ko paņemt.');return}
+        if(numbers.length){
+          make('h4','Paņemt skaitli');
+          const row=make('div','');row.className='mc-chips';
+          for(const n of numbers){
+            const el=make('button','<i>'+n.label+'</i> = '+pretty(n.text),row);
+            el.onclick=()=>{
+              shut();
+              if(n.formula){line=input;soft='';put(n.text);asked=true;ask('x');input.focus({preventScroll:true});return}
+              const old=line===input&&result||line===second&&fresh?'':line.value;
+              if(/[\d,)πex!%²³]$/.test(old)){say('Vispirms izvēlies darbību: + − × ÷');return}
+              if(line===input&&result)line.value='';
+              put(old+(old&&n.text[0]==='−'?'('+n.text+')':n.text));
+            };
+          }
+        }
+        if(answers.length){
+          make('h4','Ielikt atbildē');
+          if(!result){make('p','Vispirms aprēķini ar «=».');return}
+          for(const a of answers){
+            const el=make('button','<span>'+a.label+'</span><b>← '+pretty(result.exact&&!/[√π]/.test(result.exact)?result.exact:result.value)+'</b>');el.className='mc-row';
+            el.onclick=()=>{const said=a.put(result)||'Ielikts laukā «'+a.label+'».';shut();one('.mc-say').textContent=said;output.insertAdjacentHTML('beforeend','<small>✓ Ielikts atbildē</small>')};
+          }
+        }
+      }
+    };
+    const draw=(tool,host)=>{into=host;host.replaceChildren();views[tool]();into=panel};
+    // The answers beside the keys follow every new result, and the page itself when the pupil comes back to the window.
+    function refresh(...tools){
+      if(!panes())return;
+      for(const host of box.querySelectorAll('.mc-pane>div'))if(!tools.length||tools.includes(host.dataset.view))draw(host.dataset.view,host);
+    }
+    const tip=one('.mc-tip');
+    let tipped=null,timer=0;
+    function untip(){
+      clearTimeout(timer);
+      if(!tipped)return;
+      tipped.removeAttribute('aria-describedby');tipped=null;tip.hidden=true;
+    }
+    function explain(el,name,touch=false){
+      untip();
+      tip.innerHTML=tips[name];tip.id=storageKey.replace(/\W/g,'-')+'-tip';tip.classList.toggle('mc-through',touch);
+      tip.hidden=false;tipped=el;el.setAttribute('aria-describedby',tip.id);
+      const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+      const above=r.top-h-8,top=above>=gap?above:r.bottom+8;
+      tip.style.left=Math.max(gap,Math.min(r.left+r.width/2-w/2,document.documentElement.clientWidth-w-gap))+'px';
+      tip.style.top=Math.max(gap,Math.min(top,innerHeight-h-gap))+'px';
+    }
+    function helped(el,name){
+      const later=(run,time)=>{clearTimeout(timer);timer=setTimeout(run,time)};
+      el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){if(tipped===el)clearTimeout(timer);else later(()=>explain(el,name),450)}});
+      el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')later(untip,tipped===el?160:0)});
+      el.addEventListener('focus',()=>{if(el.matches(':focus-visible'))explain(el,name)});
+      el.addEventListener('blur',untip);
+    }
+    let show;
     if(functions){
-      const more=one('.mc-extra'),side=one('.mc-more-keys');
-      const show=()=>{
-        const [name,list]=groups[group];
-        more.hidden=!wide;more.setAttribute('role','group');more.setAttribute('aria-label',name);
+      tip.addEventListener('pointerenter',()=>clearTimeout(timer));tip.addEventListener('pointerleave',untip);
+      document.addEventListener('pointerdown',untip,true);
+      helped(one('.mc-unit'),'unit');helped(one('.mc-graph'),'graph');
+      for(const el of box.querySelectorAll('[data-tool]'))helped(el,el.dataset.tool);
+      const more=one('.mc-extra'),side=one('.mc-more-keys'),basic=one('.mc-basic'),size=one('.mc-size'),shelf=one('.mc-panes');
+      for(const [view,name] of [['steps','Kā iznāca?'],['past','Vēsture'],...(page?[['page','No lapas']]:[])]){
+        const part=make('section','<h4>'+name+'</h4><div role="region" tabindex="0" aria-label="'+name+'" data-view="'+view+'"></div>',shelf);
+        part.className='mc-pane';
+      }
+      show=()=>{
+        const all=large(),list=all?groups.flatMap(g=>g[1]):groups[group][1],name=all?'Visas funkcijas':groups[group][0];
+        shut();untip();more.setAttribute('role','group');more.setAttribute('aria-label',name);
+        box.classList.toggle('mc-big',all);box.classList.toggle('mc-beside',panes());shelf.hidden=!panes();
+        size.hidden=!fits();size.setAttribute('aria-pressed',String(all));
+        size.title=all?'Samazināt':'Izvērst: visas funkcijas reizē';size.setAttribute('aria-label',size.title);
+        size.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(all?'M10 4v6H4M14 20v-6h6M10 10 4 4M14 14l6 6':'M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6')+'"/></svg>';
         more.replaceChildren();
         for(const [label,text,title] of list){
           const el=document.createElement('button');el.type='button';el.textContent=label;el.dataset.key=label;
-          el.className='mc-fn';el.setAttribute('aria-label',title);el.title=title;
-          el.onclick=()=>/^(root|base|flip|bars)$/.test(text)?special(text):insert(text);more.append(el);
+          el.className='mc-fn';el.setAttribute('aria-label',title);if(tips[text])helped(el,text);else el.title=title;
+          el.onclick=()=>special.test(text)?use(text):insert(text);more.append(el);
         }
         const next=document.createElement('button');next.type='button';next.className='mc-next';
         next.innerHTML='<span>Vēl →</span><small>'+(group+1)+' no '+groups.length+'</small>';
         next.setAttribute('aria-label','Nākamā grupa: '+groups[(group+1)%groups.length][0]);
         next.onclick=()=>{group=(group+1)%groups.length;show();save();more.lastElementChild.focus({preventScroll:true})};
-        more.append(next);
-        side.innerHTML=wide?'<span>Mazāk</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>':'<b aria-hidden="true">√<br>x²</b>';
-        side.setAttribute('aria-label',wide?'Mazāk: paslēpt funkcijas':'Funkcijas');
-        side.setAttribute('aria-expanded',String(wide));unit();place();
+        if(!all)more.append(next);
+        face();unit();refresh();measure();place();
       };
-      side.onclick=()=>{wide=!wide;show();save()};show();
+      size.onclick=()=>{big=!big;show();save()};
+      let was=[fits(),large(),panes()].join();
+      addEventListener('resize',resized=()=>{const now=[fits(),large(),panes()].join();if(now!==was){was=now;show()}});
+      // The page moved on: another task or a new answer field.
+      outside=e=>{if(!box.hidden&&panes()&&!box.contains(e.target))setTimeout(()=>refresh('page'),60)};
+      for(const type of ['click','change'])document.addEventListener(type,outside);
+      side.onclick=()=>{if(folded){folded=false;wide=true}else wide=!wide;show();save()};show();
       one('.mc-unit').onclick=()=>{
         radians=!radians;
         const again=result&&angles.test(input.value);
-        if(angles.test(input.value))result=null;
+        if(angles.test(input.value)){result=null;note.hidden=true;refresh('steps','page')}
+        shut();
         if(!result)say(radians?'Leņķi radiānos'+(again?'. Spied =':''):'Leņķi grādos'+(again?'. Spied =':''));
         unit();save();
       };
+      const pressed=()=>{
+        const el=one('[data-tool=guess]');
+        el.setAttribute('aria-pressed',String(guessing));el.querySelector('span').textContent=guessing?'(ieslēgts)':'(izslēgts)';
+      };
+      pressed();
+      for(const el of box.querySelectorAll('[data-tool]')){
+        const tool=el.dataset.tool;
+        if(tool==='guess'){
+          let touch=false;
+          el.addEventListener('pointerdown',e=>{touch=e.pointerType!=='mouse'});
+          el.onclick=()=>{
+            // The expression is there: go straight to the guess instead of switching off.
+            const was=guessing;guessing=true;
+            if(ready()){pressed();shut();untip();ask('guess',true);say(askGuess);save();return}
+            guessing=!was;pressed();shut();
+            if(second_==='guess')ask(hasX()?'x':'');
+            if(!result)say(guessing?'Ieraksti darbību un spied =. Tad varēsi minēt.':'Minējums izslēgts.'+(input.value?' Spied =, lai redzētu atbildi.':''));
+            save();
+            // A finger cannot hover, so the explanation comes with the tap and goes with the next one.
+            if(guessing&&touch)explain(el,'guess',true);else if(touch)untip();
+          };
+          continue;
+        }
+        el.setAttribute('aria-expanded','false');
+        el.onclick=()=>{
+          const open=el.getAttribute('aria-expanded')==='true';
+          shut();
+          if(open)return;
+          // Side by side on a low, wide screen; otherwise the function keys give their place too.
+          const beside=basic.offsetLeft>40;
+          const height=basic.offsetHeight+(beside||!more.offsetHeight?0:more.offsetHeight+5);
+          draw(tool,panel);
+          panel.style.height=height+'px';panel.scrollTop=0;
+          panel.hidden=false;basic.hidden=more.hidden=true;
+          panel.setAttribute('aria-label',el.textContent);el.setAttribute('aria-expanded','true');place();
+        };
+      }
+      if(page?.graph)one('.mc-graph').onclick=()=>{
+        const problem=page.graph(input.value);
+        if(problem)say(problem);
+      };
+      second.oninput=changed;
+      for(const el of [input,second])el.addEventListener('focus',()=>{line=el;mark()});
     }
     input.oninput=edit;
+    // Remember the cursor only when the pupil has moved it; otherwise the keys always add at the end.
+    for(const el of [input,second])for(const type of ['click','keyup','select'])el?.addEventListener(type,()=>{
+      aimed=el===line&&el.selectionStart<el.value.length;
+      // Tab selects everything too, but only a selection made by hand is replaced.
+      const every=aimed&&el.selectionStart===0&&el.selectionEnd===el.value.length;
+      all=every&&(all||type==='click');
+    });
     // The physical keyboard works anywhere in the window.
     box.addEventListener('keydown',e=>{
       if(e.altKey||e.ctrlKey||e.metaKey)return;
-      const key={'*':'×','/':'÷','-':'−','.':',','Enter':'='}[e.key]||e.key;
-      if(key==='='&&(e.target===input||e.key==='=')){e.preventDefault();solve();return}
-      if(e.target===input){
+      const typing=e.target===input||e.target===second;
+      const key={'*':'×','/':functions&&!typing?'/':'÷','-':'−','.':',','Enter':'='}[e.key]||e.key;
+      if(key==='='&&(typing||e.key==='=')){e.preventDefault();solve();return}
+      if(typing){
         // Use the same shortcuts at the end of typed input, preserving normal selection edits.
-        if(functions&&input.selectionStart===input.value.length){
-          if(!result&&/^\d$/.test(key)&&/[)πe!²³]$/.test(input.value)){e.preventDefault();insert(key);return}
-          if(key==='Backspace'&&erase(input.value)!==input.value.slice(0,-1)){e.preventDefault();press('⌫');return}
+        if(functions&&e.target.selectionStart===e.target.value.length){
+          if(!result&&/^\d$/.test(key)&&/[)πex!%²³]$/.test(e.target.value)){e.preventDefault();insert(key);return}
+          if(key==='Backspace'&&erase(e.target.value)!==e.target.value.slice(0,-1)){e.preventDefault();press('⌫');return}
         }
-        if(!result||key.length!==1)return;
+        if(e.target===second||!result||key.length!==1)return;
         if(/[+−×÷]/.test(key)){e.preventDefault();insert(key)}else if(/[\d(,a-z√π|]/.test(key))input.select();
-      }else if(/^[\d+−×÷(),]$/.test(key)||functions&&/^[\^|]$/.test(key)){e.preventDefault();insert(key)}
+      }else if(/^[\d+−×÷(),]$/.test(key)||functions&&/^[\^|x]$/.test(key)){e.preventDefault();insert(key)}
+      else if(functions&&key==='/'){e.preventDefault();use('frac')}
+      else if(functions&&key==='%'){e.preventDefault();use('percent')}
       else if(key==='Backspace'){e.preventDefault();press('⌫')}
     });
     function open(focus=true){
       if(!box.hidden)return;
-      back=opener||document.activeElement;box.hidden=false;box.scrollTop=0;place();onChange?.(true);
-      if(focus)input.focus({preventScroll:true});
+      back=opener||document.activeElement;box.hidden=false;box.scrollTop=0;refresh();measure();place();onChange?.(true);
+      if(focus)line.focus({preventScroll:true});
       document.addEventListener('keydown',escape);
     }
     // Dragging or tapping elsewhere may have moved focus outside the window.
     function escape(e){
-      if(e.key==='Escape'&&!e.defaultPrevented&&box.getClientRects().length){e.preventDefault();close()}
+      if(e.key==='Escape'&&!e.defaultPrevented&&box.getClientRects().length){e.preventDefault();if(tipped)untip();else if(panel&&!panel.hidden)shut();else close()}
     }
     function close(){
       if(box.hidden)return;
       document.removeEventListener('keydown',escape);
-      box.hidden=true;onChange?.(false);
+      shut();untip();box.hidden=true;onChange?.(false);
       if(back?.isConnected)back.focus({preventScroll:true});
     }
-    one('.mc-corner').onclick=corner;one('.mc-fold').onclick=close;
+    one('.mc-fold').onclick=close;
     if(onMore)one('.mc-more').onclick=()=>{const state={expression:input.value,output:output.textContent};close();onMore(state)};
     const observer=new ResizeObserver(place);
     observer.observe(box);
     observer.observe(one('.mc-top'));
-    addEventListener('resize',place);
+    const letters=new ResizeObserver(()=>{measure();place()});
+    letters.observe(one('.mc-probe'));
+    const turned=()=>{measure();place()};
+    addEventListener('resize',turned);
     addEventListener('scroll',place,{passive:true});
     return {element:box,open,close,insert,place,isOpen:()=>!box.hidden,toggle:()=>box.hidden?open():close(),
       needsPlus:()=>!result&&/[\d)]\s*$/.test(input.value),
-      destroy(){document.removeEventListener('keydown',escape);observer.disconnect();removeEventListener('resize',place);removeEventListener('scroll',place);box.remove()}};
+      destroy(){document.removeEventListener('keydown',escape);observer.disconnect();letters.disconnect();removeEventListener('resize',turned);removeEventListener('scroll',place);removeEventListener('resize',resized);for(const type of ['click','change'])document.removeEventListener(type,outside);document.removeEventListener('pointerdown',untip,true);box.remove()}};
   }
-  return {calculate,calculateMore,create};
+  return {calculate,create,pretty,beforeSign,repeat};
 })();

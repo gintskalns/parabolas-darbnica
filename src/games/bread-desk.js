@@ -47,6 +47,12 @@ const breadDesk=(()=>{
     const work=one('#bd-work'),value=one('#bd-value'),input=one('#bd-expression'),output=one('#bd-output');
     const list=one('#bd-list'),fresh=one('#bd-fresh'),db=library();
     let result=null,origin=0,dirty=false;
+    // On a phone the drawer hangs below the instructions, also after the page behind it has moved.
+    const hang=()=>{
+      if(panel.hidden||getComputedStyle(panel).position!=='fixed')return;
+      panel.style.setProperty('--bd-top',Math.max(0,Math.ceil(toggle.parentElement.getBoundingClientRect().bottom+4))+'px');
+    };
+    addEventListener('scroll',hang,{passive:true});addEventListener('resize',hang);
     const tell=(text,error=false,near=null)=>{
       const status=one('#bd-status');
       // Keep short feedback next to the button that was used on a phone.
@@ -113,8 +119,7 @@ const breadDesk=(()=>{
       if(getComputedStyle(panel).position==='fixed'){
         const strip=toggle.parentElement;
         if(strip.getBoundingClientRect().top>1)strip.scrollIntoView({block:'start',behavior:'instant'});
-        panel.style.setProperty('--bd-top',Math.ceil(strip.getBoundingClientRect().bottom+4)+'px');
-        panel.scrollTop=0;return;
+        hang();panel.scrollTop=0;return;
       }
       // A sticky button can already be at y=0 while the panel is far above it.
       const offset=panel.getBoundingClientRect().top-toggle.parentElement.offsetHeight-6;
@@ -203,9 +208,10 @@ const breadDesk=(()=>{
     }
     function insert(key){
       if(practice.locked())return;
-      const previous=result;
+      const previous=result,old=previous?input.value:mathCalculator.beforeSign(input.value,key);
+      if(old===null)return;
       edit();
-      if(previous)input.value=/^[+−×÷]$/.test(key)?previous.value:'';
+      input.value=previous?/^[+−×÷]$/.test(key)?previous.value:'':old;
       if(input.value.length+key.length>input.maxLength){tell('Izteiksme ir par garu.',true,one('#bd-calc'));return}
       input.value+=key;input.scrollLeft=input.scrollWidth;
     }
@@ -224,11 +230,13 @@ const breadDesk=(()=>{
       needsPlus:()=>!result&&/[\d)]\s*$/.test(input.value)});
     const keys=one('.bd-keys');
     for(const key of ['C','(',')','⌫','7','8','9','÷','4','5','6','×','1','2','3','−','0',',','=','+']){
-      const el=button(key,keys,()=>{
+      const press=()=>{
         if(key==='=')solve();
         else if(key==='C'||key==='⌫'){input.value=key==='C'?'':input.value.slice(0,-1);edit()}
         else insert(key);
-      });
+      };
+      const el=button(key,keys,press);
+      if(key==='⌫')mathCalculator.repeat(el,press);
       if(key==='=')el.className='bd-main';
       else if(!/[\d,]/.test(key))el.className='bd-op';
       if(key==='C'||key==='⌫')el.setAttribute('aria-label',key==='C'?'Notīrīt kalkulatoru':'Dzēst pēdējo zīmi');

@@ -6,6 +6,7 @@
 <title>Atsevišķa kalkulatora pārbaude</title>
 <link rel="stylesheet" href="../src/calculator/calculator.css">
 <button id="open" type="button" aria-expanded="false">Kalkulators</button>
+<script src="../src/calculator/math.js"></script>
 <script src="../src/calculator/calculator.js"></script>
 <script>
   const openerButton=document.querySelector('#open');

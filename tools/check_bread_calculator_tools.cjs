@@ -1,0 +1,295 @@
+// The laboratory calculator as a pupil uses it: fractions, modulus, guess, cursor, expanded view,
+// the open task, enlarged phone text and colours. Offline, with no saved pupil work.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const url=pathToFileURL(path.resolve(__dirname,'..','index.html')).href+'?analytics=off';
+const W='.mc-lab.mc-window:not([hidden]) ';
+const errors=[];
+
+async function open(browser,width,height,{scheme='light',letters=100}={}){
+  const touch=width<900;
+  const ctx=await browser.newContext({viewport:{width,height},colorScheme:scheme,hasTouch:touch,isMobile:touch,offline:true,reducedMotion:'reduce'});
+  const p=await ctx.newPage();
+  p.setDefaultTimeout(6500);
+  p.on('pageerror',e=>errors.push(e.message));
+  // This is how a phone enlarges the text: the style sheet is not told.
+  if(letters!==100)await p.addInitScript(size=>addEventListener('DOMContentLoaded',()=>{
+    const style=document.createElement('style');
+    style.textContent='html{-webkit-text-size-adjust:'+size+'%!important;text-size-adjust:'+size+'%!important}';
+    document.head.append(style);
+  }),letters);
+  await p.goto(url+'#lab');
+  await p.waitForSelector('#lab-calculator');
+  const hit=q=>{const el=typeof q==='string'?p.locator(q).first():q;return touch?el.tap():el.click()};
+  const c={p,ctx,touch,hit,
+    // Keys are separated by spaces. A function key may be in another group.
+    async keys(line){
+      for(const key of line.split(' ')){
+        const el=p.locator(W+'[data-key="'+key+'"]:visible').first();
+        for(let i=0;i<4&&!await el.count();i++)await hit(W+'.mc-next');
+        await hit(el);
+      }
+    },
+    text:()=>p.inputValue(W+'.mc-input'),
+    second:()=>p.inputValue(W+'.mc-second'),
+    answer:()=>p.locator(W+'output').evaluate(el=>{
+      const copy=el.cloneNode(true);
+      for(const bar of copy.querySelectorAll('.mc-bar'))bar.replaceWith([...bar.children].map(x=>x.textContent).join('/'));
+      for(const line of copy.querySelectorAll('small'))line.replaceWith(' ['+line.textContent+']');
+      return copy.textContent.replace(/\s+/g,' ').trim();
+    }),
+    async check(keys,text,answer){
+      await c.keys('C C '+keys);
+      assert.equal(await c.text(),text,keys);
+      if(answer instanceof RegExp)assert.match(await c.answer(),answer,keys);
+      else if(answer!==undefined)assert.equal(await c.answer(),answer,keys);
+    },
+    // The window stays on the screen, every label is inside its key, and every key is large enough.
+    async fits(label){
+      assert.deepEqual(await p.evaluate(q=>{
+        const box=document.querySelector(q),r=box.getBoundingClientRect(),bad=[];
+        if(r.left<0||r.top<0||r.right>innerWidth+.5||r.bottom>innerHeight+.5)bad.push(['window',r.left,r.top,r.right,r.bottom]);
+        if(box.scrollWidth>box.clientWidth+1)bad.push('horizontal overflow');
+        for(const el of box.querySelectorAll('button')){
+          if(!el.getClientRects().length)continue;
+          const b=el.getBoundingClientRect(),range=document.createRange();
+          range.selectNodeContents(el);
+          const t=range.getBoundingClientRect(),name=el.innerText.replace(/\n/g,' ');
+          if(b.width<43.9||b.height<43.9)bad.push(['size',name,b.width,b.height]);
+          if(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+2||
+             t.width&&(t.left<b.left-1||t.right>b.right+1))bad.push(['label',name]);
+        }
+        return bad;
+      },W.trim()),[],label);
+    }
+  };
+  await hit('#lab-calculator');
+  return c;
+}
+
+const entries=[
+  // Fractions and mixed numbers, also without a whole part.
+  ['1 a/b 2 + 4 a/b 5 =','1/2+4/5','= 13/10 = 1 3/10 = 1,3'],['√ 4 a/b 9 =','√(4/9)','= 2/3 ≈ 0,66666667'],
+  ['5 a/b 3 =','5/3',/1,66666667/],['1½ 5 1½ 3 =','5/3',/1,66666667/],['1½ 1 a/b 3 + 1½ 5 a/b 3 =','1/3+5/3','= 2'],
+  ['2 1½ 1 a/b 2 × 4 =','2 1/2×4','= 10'],['2 1½ 1 1½ 2 =','2 1/2',/2,5/],['√ 1½ 1 a/b 4 ) =','√(1/4)',/0,5/],
+  ['1½','','Bez veselā. Ievadi skaitītāju, tad a/b.'],['2 1½','2 ','Veseli ir. Tagad skaitītājs.'],
+  ['2 1½ 1','2 1','Tagad a/b un saucējs.'],['2 1½ 1 a/b','2 1/','Tagad saucējs.'],
+  ['2 1½ 1 =','2 1','Trūkst saucēja. Raksti 2 1/2 vai bez veselā 1/3.'],
+  // Percent, sign, powers and standard form.
+  ['5 6 0 − 3 7 % =','560−37%','= 352,8 [37% no 560 = 207,2]'],['3 +/− x² =','(−3)²','= 9'],['5 × 3 +/− +/−','5×3'],
+  ['( 3 + 4 ) +/− =','(−(3+4))','= −7'],['( − 5 + 3 ) +/− =','(−(−5+3))','= 2'],['( − 5 + 3 ) +/− +/−','(−5+3)'],['( 3 + 4 ) +/− +/−','(3+4)'],['2 a/b 3 x² =','(2/3)²',/^= 4\/9/],
+  ['3 ×10ⁿ − 9 =','3×10^(−9)',/^= 3 × 10/],['√ 1 2 =','√(12)','= 2√3 ≈ 3,46410162'],['1 ÷ 0 =','1÷0','Ar nulli dalīt nedrīkst.'],
+  // Modulus: after a number, a bracket or a function, or opened first.
+  ['6 2 5 +/− |x| =','|−625|','= 625'],['( 3 − 8 ) |x| =','|3−8|','= 5'],['2 × ( 3 − 8 ) |x| =','2×|3−8|','= 10'],
+  ['√ 9 ) |x| =','|√(9)|','= 3'],['3 − 8 |x| =','3−|8|','= −5'],['5 +/− x² |x| =','|(−5)²|','= 25'],['2 x |x|','|2x|'],
+  ['|x|','|','Modulis atvērts. Ieraksti skaitli.'],['|x| 3 − 8','|3−8','Tagad |x|, lai aizvērtu moduli.'],
+  ['|x| 3 − 8 =','|3−8|','= 5'],['( |x| 3 − 8 =','(|3−8|)','= 5'],['5 |x| |x|','|5|','Modulis jau ir. Tālāk + − × ÷ vai ='],
+  ['( |x| √ 9 =','(|√(9)|)','= 3'],['( |x| √ 9 ) =','(|√(9)|)','= 3'],
+  // A new sign replaces the last one.
+  ['2 + × 3','2×3'],['2 × − 3','2×−3'],['÷ 5','5']
+];
+async function numbers(browser,width,height){
+  const c=await open(browser,width,height),{p,keys,check,answer,text}=c;
+  if(width<900)await c.hit(W+'.mc-more-keys');
+  for(const entry of entries)await check(...entry);
+  await c.fits('entries');
+  // Exact answers stay exact when the pupil goes on, rounded ones stay rounded.
+  await check('2 ÷ 3 =','2÷3','= 2/3 ≈ 0,66666667');await keys('× 3 =');assert.equal(await answer(),'= 2');
+  await check('√ 2 ) + √ 3 =','√(2)+√(3)','≈ 3,14626437');await keys('× 2 =');assert.equal((await answer())[0],'≈');
+  // A forgotten bracket around a negative number is offered, not silently changed.
+  await check('− 3 x² =','−3²','= −9');await c.hit(W+'.mc-note');
+  assert.deepEqual([await text(),await answer()],['(−3)²','= 9']);
+  // x is asked for once and can then be changed.
+  await check('x x² − 3 x + 2 =','x²−3x+2',/Ieraksti x/);
+  await keys('4 =');assert.equal(await answer(),'= 6');
+  await keys('2 +/− =');assert.deepEqual([await c.second(),await answer()],['(−2)','= 12']);
+  // An error is red, guidance is not.
+  const colour=()=>p.locator(W+'output').evaluate(el=>getComputedStyle(el).color);
+  await check('2 1½ 1','2 1');const guide=await colour();
+  await keys('=');assert.notEqual(await colour(),guide);
+  await p.reload();await p.waitForSelector('#lab-calculator');await c.hit('#lab-calculator');
+  assert.equal(await text(),'2 1');
+  await c.ctx.close();console.log('PASS numbers',width);
+}
+
+// The keys write where the pupil has put the cursor, and replace what is selected.
+async function cursor(browser,width,height){
+  const c=await open(browser,width,height),{p,keys,check,text,answer}=c;
+  const place=async(from,to=from)=>{
+    await p.evaluate(([q,a,b])=>{
+      const el=document.querySelector(q);el.focus();el.setSelectionRange(a,b);
+      el.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    },[W+'.mc-input',from,to]);
+  };
+  await check('6 2 5 + 1','625+1');await place(1);await keys('9 8');assert.equal(await text(),'69825+1');
+  await keys('⌫ ⌫');assert.equal(await text(),'625+1');
+  await place(3);await keys('×');assert.equal(await text(),'625×1','a sign replaces the next one');
+  await keys('=');assert.equal(await answer(),'= 625');
+  await keys('+ 5');assert.equal(await text(),'625+5','after an answer the keys go on at the end');
+  await place(0,3);await keys('8');assert.equal(await text(),'8+5');
+  await place(0,1);await keys('⌫');assert.equal(await text(),'+5');
+  await check('4 5 + 7','45+7');await place(0,4);await keys('3');assert.equal(await text(),'3');
+  await p.reload();await p.waitForSelector('#lab-calculator');await c.hit('#lab-calculator');
+  await keys('4');assert.equal(await text(),'34','the end is the place after a reload');
+  await c.ctx.close();console.log('PASS cursor',width);
+}
+
+// The recorded first attempt: expression, «Minējums», number. Every step names the next key.
+async function guess(browser,width,height){
+  const c=await open(browser,width,height),{p,keys,text,second,answer}=c,button=W+'[data-tool=guess]';
+  const state=async()=>[(await p.innerText(button)).replace(/\s+/g,' '),await p.getAttribute(button,'aria-pressed'),await p.isVisible(W+'.mc-aux')];
+  assert.deepEqual(await state(),['Minējums (izslēgts)','false',false]);
+  await c.hit(button);assert.deepEqual(await state(),['Minējums (ieslēgts)','true',false]);
+  // A finger gets the explanation with the tap. It leaves with the next key.
+  if(c.touch)assert.match(await p.innerText('.mc-tip:visible'),/Labi der/);
+  assert.equal(await answer(),'Ieraksti darbību un spied =. Tad varēsi minēt.');
+  await keys('4 5 × 4 5');assert.equal(await p.locator('.mc-tip:visible').count(),0);
+  assert.equal(await answer(),'Tagad spied = un tad ieraksti minējumu.');
+  await c.hit(button);assert.deepEqual(await state(),['Minējums (ieslēgts)','true',true]);
+  assert.equal(await answer(),'Ieraksti minējumu un spied =');
+  await keys('3 5');assert.deepEqual([await text(),await second()],['45×45','35']);
+  assert.equal(await answer(),'Tagad spied =, lai salīdzinātu.');
+  await keys('⌫ ⌫ 2 4 0 0 =');assert.equal(await answer(),'= 2025 [Minēji 2400, kļūda 18,5 %. Tuvu.]');
+  await keys('C 1 9 × 2 1 =');assert.ok(await p.isVisible(W+'.mc-aux'),'= opens the guess too');
+  await keys('4 0 0 =');assert.match(await answer(),/kļūda mazāka par 1 %\. Gandrīz precīzi!/);
+  await keys('C 6 × 7 =');await c.hit(button);
+  assert.deepEqual(await state(),['Minējums (izslēgts)','false',false]);
+  assert.equal(await answer(),'Minējums izslēgts. Spied =, lai redzētu atbildi.');
+  await keys('=');assert.equal(await answer(),'= 42');
+  if(!c.touch){
+    const tip=p.locator('.mc-tip:visible');
+    await p.mouse.move(2,height-2);await p.hover(button);await tip.waitFor();
+    assert.match(await tip.innerText(),/Mazāk der/);
+    await p.keyboard.press('Escape');
+    assert.deepEqual([await tip.count(),await p.isVisible(W+'.mc-grip')],[0,true],'Escape closes the explanation first');
+  }
+  await c.fits('guess');
+  await c.ctx.close();console.log('PASS guess',width);
+}
+
+// «Izvērst» shows all functions. A wide screen adds the steps, the history and the open task.
+async function expanded(browser,width,height){
+  const c=await open(browser,width,height),{p,keys,answer,hit}=c,size=W+'.mc-size';
+  const possible=width>=700?height>=600:width>=375&&height>=640;
+  assert.equal(await p.isVisible(size),possible);
+  if(!possible){await c.fits('small only');await c.ctx.close();console.log('PASS no expanded view',width,height);return}
+  const before=await p.locator(W).boundingBox();
+  await hit(size);
+  assert.equal(await p.locator(W+'.mc-fn:visible').count(),28);
+  assert.equal(await p.locator(W+'.mc-pane:visible').count(),width>=700?3:0);
+  assert.equal(await p.locator(W+'.mc-next:visible,'+W+'.mc-more-keys:visible').count(),0);
+  await c.fits('expanded');
+  await keys('1 a/b 2 + 3 a/b 4 =');
+  if(width>=700){
+    assert.match(await p.innerText(W+'[data-view=steps]'),/1,25/);
+    await keys('C 2 × ( 3 + 4 ) =');
+    const rows=p.locator(W+'[data-view=past] .mc-row');
+    assert.equal(await rows.count(),2);
+    await hit(rows.nth(1));assert.match(await answer(),/1,25/);
+    // The formula of the open task, its value at x = 2, and that answer back in the task.
+    await keys('C');await hit(W+'[data-view=page] .mc-chips button');
+    assert.equal(await c.text(),'x²−3x+2');
+    await p.fill(W+'.mc-second','2');await keys('=');assert.equal(await answer(),'= 0');
+    await c.fits('with x');
+    const field=p.locator(W+'[data-view=page] .mc-row').last();
+    await field.scrollIntoViewIfNeeded();await hit(field);
+    assert.ok(await p.evaluate(()=>[...document.querySelectorAll('main input[type=text]')].some(el=>el.value==='0')));
+    await hit(W+'[data-view=past] .mc-clear');assert.equal(await rows.count(),0);
+    await keys('C C');
+  }else{
+    await hit(W+'[data-tool=steps]');assert.ok(await p.isVisible(W+'.mc-panel li'));await c.fits('steps');
+    await hit(W+'[data-tool=steps]');
+  }
+  await p.reload();await p.waitForSelector('#lab-calculator');await hit('#lab-calculator');
+  assert.equal(await p.locator(W+'.mc-fn:visible').count(),28,'the view is remembered');
+  await hit(size);
+  const after=await p.locator(W).boundingBox();
+  assert.ok(Math.abs(after.x+after.width-before.x-before.width)<1&&Math.abs(after.y-before.y)<60);
+  if(width>=900){
+    // The page scrolls away with the bar: the button waits in the corner and becomes the window.
+    await hit(W+'.mc-fold');await p.evaluate(()=>scrollTo(0,700));
+    await p.waitForSelector('#lab-calculator.mc-pinned');
+    const wait=await p.locator('#lab-calculator').boundingBox();
+    assert.ok(wait.y<20&&wait.x+wait.width>width-40);
+    await hit('#lab-calculator');
+    assert.equal(await p.locator('#lab-calculator').evaluate(el=>getComputedStyle(el).visibility),'hidden');
+    await p.keyboard.press('Escape');
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'lab-calculator');
+  }
+  await c.ctx.close();console.log('PASS expanded',width,height);
+}
+
+// A reopened calculation keeps its angle unit. Changing an input invalidates both side panes.
+async function revisit(browser){
+  const c=await open(browser,1366,768),{p,hit,keys,answer}=c;
+  const rows=p.locator(W+'[data-view=past] .mc-row'),unit=W+'.mc-unit';
+  const stale=p.locator(W+'[data-view=steps] li,'+W+'[data-view=page] .mc-row');
+  await hit(W+'.mc-size');
+  await keys('sin 3 0 =');assert.equal(await answer(),'= 0,5');
+  await hit(unit);assert.equal(await stale.count(),0);
+  await keys('=');assert.match(await answer(),/−0,988/);
+  assert.equal(await rows.count(),2);
+  await p.reload();await hit('#lab-calculator');
+  await hit(rows.first());assert.equal(await p.innerText(unit),'RAD');assert.match(await answer(),/−0,988/);
+  await hit(rows.nth(1));assert.equal(await p.innerText(unit),'DEG');assert.equal(await answer(),'= 0,5');
+  await keys('C x + 1');await p.fill(W+'.mc-second','2');await keys('=');
+  assert.equal(await answer(),'= 3');assert.ok(await stale.count()>0);
+  await p.fill(W+'.mc-second','3');assert.equal(await stale.count(),0);
+  // Never run digits together (2×3×x as 23x) or turn x×2 into the shorthand x2 for x squared.
+  const field='#student-formula',before=await p.inputValue(field);
+  await p.fill(W+'.mc-input','2×3×x');await hit(W+'.mc-graph');
+  assert.equal(await p.inputValue(field),before);assert.match(await answer(),/vēl nezīmē/);
+  for(const text of ['x×2','2×x']){
+    await p.fill(W+'.mc-input',text);await hit(W+'.mc-graph');
+    assert.equal(await p.inputValue(field),'2x');
+  }
+  await c.ctx.close();console.log('PASS history units, changed inputs and graph products');
+}
+
+async function enlarged(browser,letters,width,height){
+  const c=await open(browser,width,height,{letters,scheme:letters===120?'dark':'light'}),label=letters+' % '+width+' ';
+  await c.fits(label+'digits');
+  if(await c.p.isHidden(W+'.mc-extra'))await c.hit(W+'.mc-more-keys');
+  for(let i=0;i<4;i++){await c.fits(label+'group '+(i+1));await c.hit(W+'.mc-next')}
+  if(await c.p.isVisible(W+'.mc-size')){await c.hit(W+'.mc-size');await c.fits(label+'expanded')}
+  await c.ctx.close();console.log('PASS letters',letters,width,height);
+}
+
+// Every text on the window and its button has a contrast of at least 4.5.
+async function contrast(browser,width,height,scheme){
+  const c=await open(browser,width,height,{scheme}),{p}=c;
+  if(await p.isVisible(W+'.mc-size'))await c.hit(W+'.mc-size');
+  const scan=()=>p.evaluate(()=>{
+    const parts=text=>{const n=text.match(/[\d.]+/g).map(Number);return n.length<4?[...n,1]:n};
+    const light=c=>{
+      const [r,g,b]=c.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+      return .2126*r+.7152*g+.0722*b;
+    };
+    const behind=el=>{for(;el;el=el.parentElement){const c=parts(getComputedStyle(el).backgroundColor);if(c[3]>.99)return c}return [255,255,255]};
+    const low=[];
+    for(const el of document.querySelectorAll('#lab-calculator,.mc-lab:not([hidden]) :is(button,p,h4,output,b,span,small,input)')){
+      const style=getComputedStyle(el),text=(el.value||el.textContent).trim();
+      if(!el.getClientRects().length||!text||style.visibility==='hidden'||style.clipPath!=='none')continue;
+      const [a,b]=[light(parts(style.color)),light(behind(el))].sort((x,y)=>y-x),ratio=(a+.05)/(b+.05);
+      if(ratio<4.5)low.push([text.slice(0,24),ratio.toFixed(2)]);
+    }
+    return low;
+  });
+  await c.keys('5 +/− |x| =');assert.deepEqual(await scan(),[]);
+  await c.hit(W+'[data-tool=guess]');await c.keys('C 5 × 6 =');assert.deepEqual(await scan(),[]);
+  await c.ctx.close();console.log('PASS contrast',width,scheme);
+}
+
+(async()=>{
+  const browser=await chromium.launch();
+  try{
+    await revisit(browser);
+    for(const [w,h] of [[390,664],[1366,768]]){await numbers(browser,w,h);await cursor(browser,w,h);await guess(browser,w,h)}
+    for(const [w,h] of [[320,568],[440,772],[768,1024],[844,390],[1024,600],[1366,768]])await expanded(browser,w,h);
+    for(const letters of [120,135])for(const [w,h] of [[320,568],[375,667],[440,772],[844,390]])await enlarged(browser,letters,w,h);
+    for(const scheme of ['light','dark']){await contrast(browser,440,772,scheme);await contrast(browser,1366,768,scheme)}
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

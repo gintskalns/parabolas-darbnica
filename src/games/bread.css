@@ -20,7 +20,10 @@ main.bread-mode #exercise-bar :is(.quick-families,#open-games) {display:none!imp
 #bread-live {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 #bread-game button,#bread-dialog button {min-height:44px;max-width:100%;margin:0;white-space:normal}
 #bread-game :is([aria-pressed=true],[data-start],[data-action=check]),#bread-accept {background:var(--action);color:var(--on-action);border-color:var(--action)}
-#bread-game button:hover:enabled {box-shadow:inset 0 0 0 2px var(--accent)}
+@media(hover:hover){#bread-game button:hover:enabled {box-shadow:inset 0 0 0 2px var(--accent)}}
+/* Quick taps must not zoom the page; pinch zoom and scrolling still work. A scrolling box such as
+   #bd-panel drops an inherited value on iOS, so every element gets it. Any other rule wins over :where(). */
+:where(#bread-game,#bread-game *,#bread-dialog,#bread-dialog *) {touch-action:manipulation}
 #bread-game button:disabled {opacity:.55;cursor:default}
 #bread-game :focus-visible,#bread-dialog :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
 #bread-game g:focus-visible {outline:none}
