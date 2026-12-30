@@ -254,6 +254,12 @@ async function enlarged(browser,letters,width,height){
   if(await c.p.isHidden(W+'.mc-extra'))await c.hit(W+'.mc-more-keys');
   for(let i=0;i<4;i++){await c.fits(label+'group '+(i+1));await c.hit(W+'.mc-next')}
   if(await c.p.isVisible(W+'.mc-size')){await c.hit(W+'.mc-size');await c.fits(label+'expanded')}
+  if(width===375){
+    // Exercise the wider superscripts used by the Linux runner even on systems using narrower fonts.
+    await c.hit(W+'.mc-size');
+    await c.p.addStyleTag({content:'.mc-window .mc-fn{font-family:"DejaVu Sans",sans-serif!important}'});
+    await c.hit(W+'.mc-size');await c.fits(label+'expanded with wide superscripts');
+  }
   await c.ctx.close();console.log('PASS letters',letters,width,height);
 }
 

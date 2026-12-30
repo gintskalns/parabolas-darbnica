@@ -221,8 +221,11 @@ const mathCalculator=(()=>{
       for(const el of labels)el.style.fontSize='';
       // Some browsers report the enlarged size and some the one from the style sheet.
       const told=parseFloat(getComputedStyle(probe).fontSize)/16;
-      for(const [el,part,size] of labels.filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>[el,el.clientWidth/el.scrollWidth,parseFloat(getComputedStyle(el).fontSize)/told]))
-        el.style.fontSize=Math.max(Math.floor(size/Math.max(zoom,1.15)*10)/10,Math.floor(size*part*10-3)/10)+'px';
+      for(const [el,part,size] of labels.filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>[el,el.clientWidth/el.scrollWidth,parseFloat(getComputedStyle(el).fontSize)/told])){
+        // Wide function labels like cos⁻¹ may already need the 1.15 allowance at normal text size.
+        const limit=el.classList.contains('mc-fn')?zoom*1.15:Math.max(zoom,1.15);
+        el.style.fontSize=Math.max(Math.floor(size/limit*10)/10,Math.floor(size*part*10-3)/10)+'px';
+      }
     }
     function place(){
       if(box.hidden)return;
