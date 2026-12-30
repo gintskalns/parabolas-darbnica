@@ -379,7 +379,7 @@ async function keyLayout(p,c,width,height,game){
   await opener.focus();await p.keyboard.press('Escape');assert.equal(await win.count(),0);
   console.log('PASS',label);
 }
-async function prize(p,c,width){
+async function prize(p,c,width,{fold,moveTo}){
   const {hit,one,win,keys,input}=c;
   const press=q=>hit(one(q));
   for(const i of [2,3]){await press('[data-piece="'+i+'"]');await press('[data-action=table]')}
@@ -388,12 +388,14 @@ async function prize(p,c,width){
     if(i<4)await press('#bread-tray [data-cell="'+(12+2*(i-2))+'"]');
   }
   await press('.bd-toggle');await keys('7','+','5');
+  if(moveTo)await c.drag(win.locator('.mc-grip'),moveTo);
   // The open window may cover the tray. Place the last pan using the game's own keyboard commands.
   const pan=one('[data-piece="4"]');
   for(const key of ['ArrowRight','ArrowRight','ArrowRight','ArrowRight','ArrowDown','ArrowDown'])await pan.press(key);
   assert.ok(await win.isVisible());
   await pan.press('Enter');await one('.gr-win').waitFor();await settle(p);
-  assert.equal(await win.isVisible(),width===1366);
+  assert.equal(await win.isVisible(),!fold);
+  assert.equal(await one('.bd-toggle').getAttribute('aria-expanded'),String(!fold));
   for(const selector of ['.gr-win','[data-start="2"]']){
     assert.ok(await one(selector).evaluate(el=>{
       const r=el.getBoundingClientRect();
@@ -401,24 +403,37 @@ async function prize(p,c,width){
         el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     }),selector+' is covered at '+width);
   }
-  if(process.env.CALC_SHOTS)await p.screenshot({path:path.join(process.env.CALC_SHOTS,'grain-'+width+'.png')});
-  if(width!==1366)await press('.bd-toggle');
+  const label=width+(moveTo?'-moved':'');
+  if(process.env.CALC_SHOTS)await p.screenshot({path:path.join(process.env.CALC_SHOTS,'grain-'+label+'.png')});
+  if(fold)await press('.bd-toggle');
   await settle(p);assert.equal(await input.inputValue(),'7+5');
+  // Reopening over the same message is allowed. Check the actual overlap
+  // at the saved position so each scenario exercises the intended geometry.
+  const a=await rect(win),b=await rect(one('.gr-win'));
+  const overlaps=a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
+  assert.equal(overlaps,fold,'Window and grain message at '+label);
   await keys('=');await settle(p);assert.equal(await c.out.innerText(),'= 12');
-  console.log('PASS grain',width,width===1366?'kept open':'folded and reopened');
+  console.log('PASS grain',label,fold?'folded and reopened':'kept open');
 }
 async function smallScreens(browser){
-  for(const [width,height] of [[320,568],[390,664],[667,375],[740,340],[844,390],[1366,768]]){
+  const screens=[
+    [320,568,{fold:true}],[390,664,{fold:true}],[667,375],[740,340],[844,390],[1366,768,{fold:false}],
+    // At the same widths, move above the reward on mobile and across it on desktop.
+    [390,664,{fold:false,moveTo:{x:80,y:3}}],[1366,768,{fold:true,moveTo:{x:680,y:560}}]
+  ];
+  for(const [width,height,reward] of screens){
     const touch=width<1000;
     const ctx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,offline:true,reducedMotion:'reduce'});
     const p=await ctx.newPage();p.setDefaultTimeout(7500);
     p.on('pageerror',err=>errors.push(err.message));
     const c=controls(p,touch);
-    await p.goto(url+'#lab');
-    await keyLayout(p,c,width,height,false);
+    if(!reward?.moveTo){
+      await p.goto(url+'#lab');
+      await keyLayout(p,c,width,height,false);
+    }
     await p.goto(url+'#speles');await c.hit(c.one('[data-start="1"]'));
-    await keyLayout(p,c,width,height,true);
-    if([320,390,1366].includes(width))await prize(p,c,width);
+    if(!reward?.moveTo)await keyLayout(p,c,width,height,true);
+    if(reward)await prize(p,c,width,reward);
     await ctx.close();
   }
 }
