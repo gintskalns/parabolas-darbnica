@@ -110,3 +110,19 @@
 }
 #bd-panel .bd-keys button.bd-main{background:var(--grain) center/200px auto,linear-gradient(#ffdf9a,#efa95b)}
 #bd-panel :focus-visible{outline:3px solid #184baa;outline-offset:1px}
+/* The small calculator window in the bakery's colours. */
+#bread-game .mc-klaips{
+  --mc-text:#402208;--mc-title:#482508;--mc-edge:#764321;--mc-line:#744421;--mc-accent:#075c4f;--mc-error:#a62722;--mc-focus:#003f89;
+  --mc-board:var(--boards);--mc-key:var(--birch);--mc-paper:#fffdf6;--mc-function:#f6dcbc;--mc-equals-text:#452000;
+  --mc-op:var(--grain) center/220px auto,linear-gradient(#ffe4b9,#f2c488);
+  --mc-equals:var(--grain) center/200px auto,linear-gradient(#ffdf9a,#efa95b)
+}
+/* While it is open, every temperature that can be tapped into it is marked. */
+#bread-game.mc-open .b-card [data-bd-heat]{
+  background:#ffe7a6;color:#3b2307;border-radius:8px;box-shadow:inset 0 0 0 1.5px #a8691f;text-decoration:none;cursor:pointer;position:relative
+}
+#bread-game.mc-open .b-card [data-bd-heat]::after{content:"";position:absolute;inset:-9px -6px}
+#bread-game .mc-klaips .mc-display input{min-height:0;height:28px;margin:0;padding:0;border:0;background:none;color:#392213}
+#bread-game .mc-klaips input::placeholder{color:#6b4a2b;opacity:1}
+#bread-game .mc-klaips .mc-display input:focus-visible{outline:0;box-shadow:none}
+#bread-game .mc-klaips svg{background:none;margin:auto;padding:0;border:0}

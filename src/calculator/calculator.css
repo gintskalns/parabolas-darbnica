@@ -1,0 +1,64 @@
+/* Colours come from variables, so another page can give the calculator its own look. */
+.mc-window{
+  box-sizing:border-box;max-width:calc(100vw - 12px);
+  position:fixed;z-index:40;width:280px;padding:6px;border-radius:16px;touch-action:manipulation;
+  font:600 16px/1.2 system-ui,sans-serif;color:var(--mc-text,#33271a);color-scheme:light;
+  background:var(--mc-board,#e9bd86);border:1px solid var(--mc-edge,#9b6a38);
+  box-shadow:0 10px 30px #2a140066,0 2px 6px #2a140044
+}
+.mc-window[hidden]{display:none}
+.mc-window.mc-moving{box-shadow:0 18px 40px #2a140088;opacity:.94}
+.mc-window *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.mc-window button{
+  font:inherit;font-weight:700;min-height:44px;min-width:44px;margin:0;padding:0;cursor:pointer;border-radius:10px;
+  color:var(--mc-text,#33271a);background:var(--mc-key,#fff7e8);border:1px solid var(--mc-line,#c39a65);box-shadow:0 2px 0 var(--mc-line,#c39a65)
+}
+/* Shapes tell the groups apart without colour: digits are round, signs square, functions are pills. */
+.mc-window .mc-keys button{border-radius:13px}
+.mc-window .mc-keys .mc-op,.mc-window .mc-unit{border-radius:5px}
+.mc-window .mc-keys .mc-fn{border-radius:22px}
+.mc-window button:active{transform:translateY(1px);box-shadow:none}
+.mc-window :focus-visible{outline:3px solid var(--mc-focus,#244b9a);outline-offset:1px}
+.mc-head{display:flex;gap:4px;margin-bottom:4px}
+.mc-window .mc-grip{color:var(--mc-title,inherit);flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:0 4px;background:none;border-color:transparent;box-shadow:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-size:14px;text-align:left}
+.mc-window .mc-grip:active{transform:none}.mc-moving .mc-grip{cursor:grabbing}
+.mc-grip i{flex:none;width:12px;height:20px;background:radial-gradient(circle,currentColor 1.6px,transparent 2px) 0 0/6px 6.6px}
+.mc-corner svg{display:block;width:20px;height:20px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mc-grip span{white-space:nowrap}
+.mc-window .mc-fold{display:flex;align-items:center;gap:5px;padding:0 9px;font-size:14px;white-space:nowrap}
+.mc-fold svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.mc-top{display:flex;gap:5px;margin-bottom:5px}
+.mc-window .mc-side{flex:none;width:58px;padding:0;font-size:13px}
+.mc-side b{display:block;font-size:18px;line-height:1.25;font-weight:700}
+.mc-side span,.mc-side svg{display:block;margin:3px auto}
+.mc-side svg,.mc-unit svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.mc-window .mc-side[aria-expanded=true]{background:var(--mc-function,#fff3d8)}
+.mc-window .mc-unit{flex:none;width:46px;font-size:14px;background:var(--mc-op,#f6d5a2)}
+.mc-window .mc-unit[hidden]{display:none}
+.mc-unit svg{display:block;margin:3px auto 0;stroke-width:2.4}
+.mc-display{flex:1;min-width:0;background:var(--mc-paper,#fffdf6);border:1px solid var(--mc-edge,#9b6a38);border-radius:10px;padding:3px 8px}
+.mc-window .mc-display input{display:block;width:100%;min-height:0;height:28px;margin:0;padding:0;border:0;background:none;color:inherit;font:650 18px/1.2 system-ui,sans-serif;text-align:right}
+.mc-window .mc-display input:focus-visible{outline:0}.mc-display:focus-within{outline:2px solid var(--mc-focus,#244b9a)}
+.mc-display output{display:block;min-height:26px;overflow-wrap:anywhere;white-space:normal;text-align:right;font-size:21px;font-weight:750;color:var(--mc-accent,#0c5649)}
+.mc-hint .mc-display output{font-size:13px;line-height:16px;font-weight:650;color:var(--mc-text,#33271a)}
+/* Let longer explanations grow with the selected font. */
+.mc-window .mc-display input[aria-invalid=true]{height:22px!important;border:0!important;outline:0!important;box-shadow:none!important}
+.mc-display input[aria-invalid=true]+output{min-height:32px;font-size:13px;line-height:16px;font-weight:650;color:var(--mc-error,#842819)}
+.mc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.mc-window .mc-keys button{font-size:20px}
+.mc-window .mc-keys .mc-op{background:var(--mc-op,#f6d5a2)}
+.mc-window .mc-keys .mc-main{position:relative;border-radius:11px;background:var(--mc-equals,#efab5b);color:var(--mc-equals-text,inherit)}
+.mc-main::after{content:"";position:absolute;inset:2.5px;border:1.6px solid;border-radius:8px}
+.mc-extra{margin-bottom:5px}.mc-extra[hidden]{display:none}
+.mc-window .mc-extra button{font-size:18px;background:var(--mc-function,#fff3d8)}
+.mc-window .mc-extra .mc-next{background:var(--mc-key,#fff7e8);font-size:14px;line-height:1.15}
+.mc-next span,.mc-next small{display:block;white-space:nowrap}.mc-next small{font-size:13px;font-weight:600}
+.mc-say{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+.mc-drop .mc-display{outline:3px dashed var(--mc-accent,#0c5649)}
+.mc-drop.mc-over .mc-display{outline-style:solid}
+/* Open the function keys in the free height only; on low screens the window scrolls inside. */
+.mc-window{max-height:100dvh;overflow:auto;overscroll-behavior:contain}
+/* Keep the close control reachable while the keys scroll on a short screen. */
+.mc-window.mc-scroll{scroll-padding-top:55px}
+.mc-scroll .mc-head{position:sticky;top:0;z-index:1;background:inherit}
+.mc-window .mc-fold svg{align-self:center;margin:0;padding:0;border:0;background:none}

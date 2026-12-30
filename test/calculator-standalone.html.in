@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- Test fixture served as HTML by tools/check_bread_calculator.cjs. -->
+<html lang="lv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atsevišķa kalkulatora pārbaude</title>
+<link rel="stylesheet" href="../src/calculator/calculator.css">
+<button id="open" type="button" aria-expanded="false">Kalkulators</button>
+<script src="../src/calculator/calculator.js"></script>
+<script>
+  const openerButton=document.querySelector('#open');
+  const calculator=mathCalculator.create({
+    functions:true,opener:openerButton,
+    onChange:open=>openerButton.setAttribute('aria-expanded',String(open))
+  });
+  document.body.append(calculator.element);
+  openerButton.onclick=()=>calculator.toggle();
+</script>
+</html>

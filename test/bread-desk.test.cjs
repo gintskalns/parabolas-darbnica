@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync(require('node:path').resolve(__dirname,'../src/games/bread-desk.js'),'utf8');
+const source=['calculator/calculator.js','games/bread-desk.js'].map(f=>fs.readFileSync(require('node:path').resolve(__dirname,'../src',f),'utf8')).join('\n');
 const {calculate}=vm.runInNewContext(source+'\nbreadDesk',{});
 test('Notebook calculator uses the four known temperatures and the correct order of operations',()=>{
   for(const [expression,expected] of [

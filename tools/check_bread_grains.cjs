@@ -105,7 +105,7 @@ async function run(b,width,height,colorScheme,tray){
   await p.locator('#pg-panel li').last().scrollIntoViewIfNeeded();
   await shot('progress','#pg-panel');
   await press('#pg-panel button');await p.waitForSelector('#pg-panel',{state:'hidden'});
-  await press('.bd-toggle');
+  await press('.bd-toggle');await press('.mc-more');
   const size=await p.locator('#bd-panel').evaluate(el=>el.scrollHeight);
   console.log('Calculator height',width,colorScheme,size);
   if(touch)assert.ok(size<=(width===320?792:793));
@@ -175,7 +175,7 @@ async function resetTabs(b){
   await a.check('#tool-save');
   await peer.reload();await peer.waitForSelector('.maja');
   assert.deepEqual((await read(a,'localStorage'))?.jobs,[],'old tab restored a job after reset');
-  await a.click('[data-start="1"]');await a.click('.bd-toggle');await a.click('#bd-mental');
+  await a.click('[data-start="1"]');await a.click('.bd-toggle');await a.click('.mc-more');await a.click('#bd-mental');
   const [x,y]=(await a.innerText('#bd-problem')).match(/\d+/g).map(Number);
   await a.fill('#bd-guess',String(y-x));await a.click('#bd-judge');
   await peer.reload();await peer.waitForSelector('.maja');

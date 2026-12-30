@@ -21,12 +21,12 @@ async function exercise(browser,width,height,colorScheme){
   await p.goto(url);await tap('[data-start="3"]');await tap('[data-case=ledger]');
   await p.evaluate(()=>scrollBy(0,600));
   const y=await p.evaluate(()=>scrollY);
-  await tap('.bd-toggle');
+  await tap('.bd-toggle');await tap('.mc-more');
   const box=await p.locator('#bd-panel').boundingBox();
   assert.ok(box.y>0&&box.y<150);
   await tap('.bd-toggle');
   assert.ok(Math.abs((await p.evaluate(()=>scrollY))-y)<2);
-  await tap('.bd-toggle');
+  await tap('.bd-toggle');await tap('.mc-more');
   assert.ok(await p.isVisible('#bd-calc')&&await p.isHidden('#bd-paper'));
   await part('paper');await p.fill('#bd-work','Četru summa');
   await part('paper');
@@ -47,7 +47,7 @@ async function exercise(browser,width,height,colorScheme){
   await tap('#bd-all');assert.equal(await p.locator('.bd-grid>section:visible').count(),3);
   await p.press('#bd-expression','Escape');
   assert.ok(await p.isHidden('#bd-panel'));
-  await tap('[data-mood="2"]');await tap('.bd-toggle');
+  await tap('[data-mood="2"]');await tap('.bd-toggle');await tap('.mc-more');
   assert.equal(await p.inputValue('#bd-value'),'878');
   assert.equal(await read('#bd-output'),'= 878');
   await cmd('fresh');await p.fill('#bd-value','222 °C');
@@ -58,7 +58,7 @@ async function exercise(browser,width,height,colorScheme){
   await p.reload();
   await p.waitForSelector('.maja,.bd-toggle');
   if(await p.isVisible('.maja'))await tap('[data-start="3"]');
-  await tap('.bd-toggle');await part('calc');await part('saved');
+  await tap('.bd-toggle');await tap('.mc-more');await part('calc');await part('saved');
   assert.equal(await read('#bd-count'),'(2)');
   assert.ok(await p.isHidden('#bd-calc'));
   const entry=p.locator('#bd-list details');
@@ -88,7 +88,7 @@ async function exercise(browser,width,height,colorScheme){
     for(const dims of [[390,664,'light'],[320,568,'dark'],[1200,900,'light']])await exercise(b,...dims);
     const p=await b.newPage();
     await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Denied','SecurityError')}}));
-    await p.goto(url);await p.click('[data-start="2"]');await p.click('.bd-toggle');
+    await p.goto(url);await p.click('[data-start="2"]');await p.click('.bd-toggle');await p.click('.mc-more');
     await p.click('[data-bd-part=bd-paper]');await p.fill('#bd-value','224');await p.click('[data-bd=save]');
     assert.match(await p.innerText('#bd-status'),/Neizdevās/);
     assert.equal(await p.inputValue('#bd-value'),'224');

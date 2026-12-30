@@ -95,7 +95,7 @@ const breadPractice=(()=>{
     return {parts,mode,info};
   }
 
-  function connect({state,panel,toggle,one,reveal,insert,openDesk,needsPlus}){
+  function connect({state,panel,toggle,one,reveal,insert,pad,needsPlus}){
     const think=one('#bd-think'),check=one('#bd-check'),goalsBox=one('#bd-goal'),why=one('#bd-why');
     const mental=one('#bd-mental'),challenge=one('#bd-challenge'),problemText=one('#bd-problem');
     const guess=one('#bd-guess'),judge=one('#bd-judge'),next=one('#bd-next'),feedback=one('#bd-feedback');
@@ -225,8 +225,9 @@ const breadPractice=(()=>{
     }
     function transfer(value){
       if(locked())return;
-      const fromGame=panel.hidden||one('#bd-calc').hidden;
-      if(panel.hidden)openDesk();
+      // Numbers go to the small window unless the full notebook is already open.
+      if(panel.hidden){pad.open(false);pad.insert((pad.needsPlus()?'+':'')+value);return}
+      const fromGame=one('#bd-calc').hidden;
       reveal('bd-calc');
       insert((needsPlus()?'+':'')+value);
       if(fromGame||display.getBoundingClientRect().top<toggle.getBoundingClientRect().bottom||
@@ -236,13 +237,17 @@ const breadPractice=(()=>{
     // calculator button is a second drop target on screens shorter than the tray.
     function start(e){
       if(locked()||drag||e.button!==0||!e.isPrimary)return;
-      const src=e.target.closest('[data-bd-heat]');
+      // On narrow screens the browser may aim a touch at a nearby speech
+      // button even when the finger is directly over the temperature.
+      const touch=e.pointerType==='touch';
+      const src=e.target.closest('[data-bd-heat]')||
+        (touch&&document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-bd-heat]'));
       if(!src)return;
-      drag={id:e.pointerId,x:e.clientX,y:e.clientY,src,value:src.dataset.bdHeat};
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,src,touch,value:src.dataset.bdHeat};
     }
     function destination(e){
       const at=document.elementFromPoint(e.clientX,e.clientY);
-      return at&&(display.contains(at)||toggle.contains(at)||one('#bd-calc').contains(at)&&!tray.contains(at));
+      return at&&(pad.element.contains(at)||display.contains(at)||toggle.contains(at)||one('#bd-calc').contains(at)&&!tray.contains(at));
     }
     function move(e){
       if(!drag||e.pointerId!==drag.id)return;
@@ -252,22 +257,24 @@ const breadPractice=(()=>{
         const ghost=document.createElement('span');ghost.className='bd-floating';
         ghost.textContent=drag.value+' °C';ghost.setAttribute('aria-hidden','true');
         host.append(ghost);drag.ghost=ghost;
-        toggle.classList.add('bd-drop');display.classList.add('bd-drop');
+        toggle.classList.add('bd-drop');display.classList.add('bd-drop');pad.element.classList.add('mc-drop');
       }
       drag.ghost.style.left=Math.max(42,Math.min(innerWidth-42,e.clientX))+'px';
       drag.ghost.style.top=Math.max(44,e.clientY)+'px';
       for(const el of [toggle,display])el.classList.toggle('bd-over',!!destination(e));
+      pad.element.classList.toggle('mc-over',!!destination(e));
     }
     function finish(e){
       if(!drag||e&&e.pointerId!==drag.id)return;
       const last=drag;drag=null;
       // Some touchscreens omit the first click after a drag. Use pointerup
       // for a tap on a calculator chip, keeping native clicks for keyboards.
-      const chipTap=!last.ghost&&e?.type==='pointerup'&&e.pointerType==='touch'&&
-        tray.contains(last.src)&&last.src.contains(document.elementFromPoint(e.clientX,e.clientY));
+      const chipTap=!last.ghost&&e?.type==='pointerup'&&(e.pointerType==='touch'&&tray.contains(last.src)||
+        pad.isOpen()&&!tray.contains(last.src))&&last.src.contains(document.elementFromPoint(e.clientX,e.clientY));
       if(!last.ghost&&!chipTap)return;
       last.ghost?.remove();
       for(const el of [toggle,display])el.classList.remove('bd-drop','bd-over');
+      pad.element.classList.remove('mc-drop','mc-over');
       if(e?.type!=='pointerup')return;
       // Do not also activate the loaf (or add the same reading twice).
       const clear=()=>{
@@ -288,6 +295,11 @@ const breadPractice=(()=>{
       host=container;
       host.addEventListener('pointerdown',start);
       host.addEventListener('pointermove',move);
+      // A quick drop can start a fling that swallows the next tap on «Vairāk».
+      // Cancel only the active one-finger drag, leaving taps and page scrolling alone.
+      host.addEventListener('touchmove',e=>{
+        if(drag?.ghost&&drag.touch&&e.cancelable&&e.touches.length===1)e.preventDefault();
+      },{passive:false});
       host.addEventListener('pointerup',finish);
       host.addEventListener('pointercancel',finish);
       // A touch first captures the child label. Moving capture to its button
