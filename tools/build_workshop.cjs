@@ -61,6 +61,7 @@ for (const [file, marker, section] of [
   ['games/bread-bakery.js', '// @include games/bread-bakery.js'],
   ['games/bread-practice.js', '// @include games/bread-practice.js'],
   ['games/bread-practice.css', '/* @include games/bread-practice.css */'],
+  ['calculator/math.js', '// @include calculator/math.js'],
   ['calculator/calculator.js', '// @include calculator/calculator.js'],
   ['calculator/calculator.css', '/* @include calculator/calculator.css */'],
   ['calculator/laboratory.js', '// @include calculator/laboratory.js'],

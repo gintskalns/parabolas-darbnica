@@ -67,3 +67,22 @@
   #bread-game .gr-row{gap:10px}
   #bread-game .gr-win{font-size:13px}
 }
+
+/* The count beside «Daļas» in the progress strip. */
+.pg-line .pg-gold{
+  display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding:1px 8px 1px 6px;font-style:normal;font-weight:750;white-space:nowrap;
+  background:#ffdf9f;border:1px solid #b9792e;border-radius:12px;color:#5d2f08
+}
+.pg-line .pg-gold+b:last-of-type{margin-left:0}
+.pg-gold .pg-grain{
+  flex:none;width:9px;height:14px;border-radius:75% 18%;transform:rotate(22deg);border:1px solid #a3540b;
+  background:linear-gradient(90deg,#ffcf56 43%,#aa570e 45% 51%,#f6a819 54%)
+}
+.pg-gold .pg-ear{flex:none;width:17px;height:20px;margin:-1px -3px -1px -3px;background:var(--wheat) center/contain no-repeat}
+@media(max-width:400px){
+  .pg-line .pg-gold{gap:2px;padding:0 5px 0 4px;line-height:14px;border-radius:9px}
+  .pg-gold .pg-grain{width:8px;height:11px}
+  .pg-gold .pg-ear{width:12px;height:14px;margin:0 -2px}
+}
+@media(prefers-reduced-motion:no-preference){.pg-gold.pg-new{animation:pg-gold 1.1s ease-out}}
+@keyframes pg-gold{30%{transform:scale(1.28);background:#ffc94d}}

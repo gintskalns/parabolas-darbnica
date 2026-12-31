@@ -2,7 +2,10 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const source=fs.readFileSync(path.resolve(__dirname,'../src/calculator/calculator.js'),'utf8');
-const {calculate,calculateMore}=vm.runInNewContext(source+'\nmathCalculator',{});
+const more=fs.readFileSync(path.resolve(__dirname,'../src/calculator/math.js'),'utf8');
+const {calculate,beforeSign}=vm.runInNewContext(source+'\nmathCalculator',{});
+const schoolMath=vm.runInNewContext(more+'\nschoolMath',{});
+const calculateMore=(text,radians=false)=>{const {value,approx}=schoolMath.calculate(text,{radians});return {value,approx}};
 test('Workshop sources and the built page work without RegExp lookbehind on older iOS',()=>{
   const root=path.resolve(__dirname,'..');
   function check(file){
@@ -27,7 +30,7 @@ const cases=[
   ['2^3^2','=512'],
   ['2^−1','=0,5'],
   ['√(16)','=4'],
-  ['√(2)','≈1,41421356'],
+  ['√(2)','≈1,41421356237'],
   ['√(6,25)','=2,5'],
   ['∛(−27)','=−3'],
   ['√(−4)','!No negatīva skaitļa kvadrātsakni izvilkt nevar.'],
@@ -36,19 +39,19 @@ const cases=[
   ['2|3−8|','=10'],
   ['||−5|−7|','=2'],
   ['2√(9)','=6'],
-  ['3π','≈9,42477796'],
+  ['3π','≈9,42477796077'],
   ['2(3+4)','=14'],
   ['1÷(4)','=0,25'],
   ['1÷0','!Ar nulli dalīt nedrīkst.'],
   ['0^0','!0 nulltajā pakāpē nav noteikts.'],
   ['√((−3)²−4×1×2)','=1'],
   ['(3+√(1))÷2','=2'],
-  ['8^(1÷3)','≈2'],
+  ['8^(1÷3)','=2'],
   ['(−8)^(1÷3)','!Negatīvu skaitli tā kāpināt nevar.'],
   ['0,1+0,2','=0,3'],
   ['1÷3×3','=1'],
-  ['√(2)²','≈2'],
-  ['10^12','!'],
+  ['√(2)²','=2'],
+  ['10^12','=10^(12)'],
   ['99^9999','!'],
   ['5³','=125'],
   ['−2^4','=−16'],
@@ -62,7 +65,7 @@ const cases=[
   ['3²³','=729'],
   ['|−4','!'],
   ['sin(30)','=0,5'],
-  ['sin(30)','≈−0,98803162',true],
+  ['sin(30)','≈−0,98803162409',true],
   ['sin(π÷6)','=0,5',true],
   ['sin(180)','=0'],
   ['sin(π)','=0',true],
@@ -76,31 +79,31 @@ const cases=[
   ['tg(90)','!Šim leņķim tg nav noteikts.'],
   ['tg(270)','!Šim leņķim tg nav noteikts.'],
   ['tg(π÷2)','!Šim leņķim tg nav noteikts.',true],
-  ['tg(60)','≈1,73205081'],
-  ['sin(45)','≈0,70710678'],
-  ['sin(0,5)','≈0,00872654'],
+  ['tg(60)','≈1,73205080757'],
+  ['sin(45)','≈0,70710678119'],
+  ['sin(0,5)','≈0,0087265355'],
   ['sin⁻¹(0,5)','=30'],
   ['cos⁻¹(−0,5)','=120'],
   ['tg⁻¹(1)','=45'],
-  ['sin⁻¹(1)','≈1,57079633',true],
+  ['sin⁻¹(1)','≈1,57079632679',true],
   ['sin⁻¹(2)','!sin⁻¹ der skaitļiem no −1 līdz 1.'],
-  ['cos⁻¹(3÷5)','≈53,13010235'],
+  ['cos⁻¹(3÷5)','≈53,1301023542'],
   ['sin(sin⁻¹(0,5))','=0,5',true],
   ['lg(1000)','=3'],
   ['lg(0,001)','=−3'],
-  ['lg(2)','≈0,30103'],
+  ['lg(2)','≈0,30102999566'],
   ['lg(0)','!Logaritms ir tikai pozitīviem skaitļiem.'],
   ['ln(−1)','!Logaritms ir tikai pozitīviem skaitļiem.'],
-  ['ln(e)','≈1'],
+  ['ln(e)','=1'],
   ['ln(1)','=0'],
   ['log₂(8)','=3'],
   ['log₂(1÷8)','=−3'],
-  ['log₈(2)','≈0,33333333'],
+  ['log₈(2)','≈0,33333333333'],
   ['log₉(27)','=1,5'],
   ['log₁(5)','!Logaritma bāze ir vesels skaitlis no 2 līdz 999.'],
   ['log₁₀(100)','=2'],
-  ['e^(1)','≈2,71828183'],
-  ['e','≈2,71828183'],
+  ['e^(1)','≈2,71828182846'],
+  ['e','≈2,71828182846'],
   ['10^(3)','=1000'],
   ['10^(−3)','=0,001'],
   ['5!','=120'],
@@ -108,23 +111,23 @@ const cases=[
   ['20!÷18!','=380'],
   ['(−3)!','!n! rēķina tikai veseliem skaitļiem no 0.'],
   ['2,5!','!n! rēķina tikai veseliem skaitļiem no 0.'],
-  ['15!','!'],
+  ['15!','≈1,30767437×10^(12)'],
   ['500!','!'],
   ['⁵√(32)','=2'],
-  ['⁵√(33)','≈2,01234662'],
+  ['⁵√(33)','≈2,01234661709'],
   ['³√(−8)','=−2'],
   ['⁴√(−16)','!No negatīva skaitļa šo sakni izvilkt nevar.'],
   ['¹√(5)','!Saknes pakāpe ir vesels skaitlis no 2 līdz 99.'],
-  ['³²√(5)','≈1,0515812'],
-  ['⁴√(16÷81)','≈0,66666667'],
+  ['³²√(5)','≈1,0515811985'],
+  ['⁴√(16÷81)','≈0,66666666667'],
   ['2×⁵√(32)+1','=5'],
-  ['⁵√(32+1)','≈2,01234662'],
+  ['⁵√(32+1)','≈2,01234661709'],
   ['5²√(9)','=75'],
-  ['√(2)×√(2)−2','≈0'],
+  ['√(2)×√(2)−2','=0'],
   ['2sin(30)','=1'],
   ['2π÷π','=2'],
   ['π−π','=0'],
-  ['π²','≈9,8696044'],
+  ['π²','≈9,86960440109'],
   ['sin(30)²+cos(60)²','=0,5'],
   ['|sin(−30)|','=0,5'],
   ['3lg(10)','=3'],
@@ -134,11 +137,23 @@ const cases=[
   ['−sin(30)','=−0,5'],
   ['1÷sin(0)','!Ar nulli dalīt nedrīkst.'],
   ['sin(30','!'],
-  ['2e','≈5,43656366'],
-  ['10^(400)','!'],
+  ['2e','≈5,43656365692'],
+  ['10^(400)','=10^(400)'],
   ['lg(10^(400))','!'],
-  ['sin(10^(20))','≈−0,98480775'],
-  ['0,000000001','≈0'],
+  ['sin(10^(20))','≈−0,98480775301'],
+  ['0,000000001','=10^(−9)'],
+  ['3×10^(−9)','=3×10^(−9)'],
+  ['6×10^(23)','=6×10^(23)'],
+  ['560−37%','=352,8'],
+  ['100+20%','=120'],
+  ['150×20%','=30'],
+  ['2 1/2×4','=10'],
+  ['1/2÷3/4','≈0,66666666667'],
+  ['2/3²','≈0,22222222222'],
+  ['2 1','!Trūkst saucēja. Raksti 2 1/2 vai bez veselā 1/3.'],
+  ['2 1/2²','!Jauktu skaitli liec iekavās: (2 1/2)².'],
+  ['√2/2','≈0,70710678119'],
+  ['1/0','!Ar nulli dalīt nedrīkst.'],
 ];
 function answer(expression,radians){
   try{const {value,approx}=calculateMore(expression,radians);return (approx?'≈':'=')+value}
@@ -151,12 +166,63 @@ test('The laboratory calculator gives exact special values and clear messages',(
     else assert.equal(got,expected,expression+(radians?' RAD':' DEG'));
   }
 });
+test('A new sign replaces the last one and only a minus can start a number',()=>{
+  for(const [old,sign,expected] of [
+    ['5+','×','5'],['5×','+','5'],['5+','−','5'],['5−','−','5'],['5×','−','5×'],['5×−','−','5×'],['5×−','+','5'],['5÷','÷','5'],
+    ['','−',''],['','×',null],['−','+',null],['2×(','−','2×('],['2×(','÷',null],['2^','−','2^'],['2^','×',null],
+    ['7','+','7'],['(2+3)','×','(2+3)'],['5+','3','5+'],['5+','(','5+']
+  ])assert.equal(beforeSign(old,sign),expected,old+' '+sign);
+});
 test('Both calculators agree on ordinary arithmetic',()=>{
   let seed=7;const next=n=>(seed=seed*48271%2147483647)%n;
   const run=(work,text)=>{try{const r=work(text);return r.value+r.approx}catch(error){return error.message}};
   for(let i=0;i<1500;i++){
     const n=()=>next(60),o=()=>'+−×÷'[next(4)];
     const text=n()+o()+n()+o()+'('+n()+o()+n()+')'+o()+n();
-    assert.equal(run(calculateMore,text),run(calculate,text),text);
+    const got=run(calculateMore,text);
+    // The full calculator writes very small answers as 4,07 × 10⁻⁵ instead of 0,00004.
+    if(!got.includes('10^('))assert.equal(got,run(calculate,text),text);
   }
+});
+test('Exact forms, mixed numbers and notes',()=>{
+  for(const [text,exact,mixed='',note=''] of [['1/2+4/5','⟦13¦10⟧','1 ⟦3¦10⟧'],['√(4/9)','⟦2¦3⟧'],['√(1/2)','⟦√2¦2⟧'],['√(12)','2√3'],
+    ['√(9/2)','⟦3√2¦2⟧'],['sin(60)','⟦√3¦2⟧'],['2π÷4','⟦π¦2⟧'],['1÷4',''],['2÷3','⟦2¦3⟧'],['560−37%','','','37% no 560 = 207,2']]){
+    const r=schoolMath.calculate(text);assert.deepEqual([r.exact,r.mixed,r.note],[exact,mixed,note],text);
+  }
+});
+test('Worked steps follow the order of operations',()=>{
+  const lines=(text,x)=>schoolMath.steps(text,{x}).map(l=>l.sign+schoolMath.flat(l.text)).join(' ');
+  assert.equal(lines('2+3×4²'),'2+3×4² =2+3×16 =2+48 =50');
+  assert.equal(lines('1/2+4/5'),'1/2+4/5 =5/10+8/10 =13/10 =1 3/10 =1,3');
+  assert.equal(lines('1/2÷3/4'),'1/2÷3/4 =1/2×4/3 =1×4/2×3 =4/6 =2/3 ≈0,66666666667');
+  // Under ÷ a product such as 2√2 or 2π keeps its brackets, and so does a negative number after a sign.
+  assert.equal(lines('√(8)÷√(18)'),'√(8)÷√(18) =√(4×2)÷√(9×2) =2√(2)÷(3√(2)) =2/3 ≈0,66666666667');
+  assert.equal(lines('5÷(2π)'),'5÷(2π) ≈0,79577471546');
+  assert.equal(lines('5−(−3)÷√(8)'),'5−(−3)÷√(8) =5−(−3)÷√(4×2) =5−(−3)÷(2√(2)) =5−(−3√(2)/4) ≈6,06066017178');
+  assert.equal(lines('560−37%'),'560−37% =560−207,2 =352,8');
+  // This fits the 100-character input but needs more than 40 reductions.
+  const sum=schoolMath.steps(Array(42).fill('1').join('+'));
+  assert.equal(sum.length,42);
+  assert.equal(sum.at(-1).text,'42');
+  assert.equal(lines('x²−3x+2','−4'),'x²−3x+2 =(−4)²−3×(−4)+2 =16−3×(−4)+2 =16−(−12)+2 =28+2 =30');
+  // Zero times a rounded number is still a number, not a missing one.
+  assert.equal(lines('1/2+0×³√(3)'),'1/2+0×³√(3) ≈1/2+0×1,4422 ≈1/2+0 ≈1/2 ≈0,5');
+  // A power of ten under ÷ needs brackets, and a small rounded number keeps enough digits for the next line.
+  assert.equal(lines('6÷0,003³'),'6÷0,003³ =6÷3³/1000³ =6÷(2,7×10^(−8)) ≈222222222,22222222');
+  assert.equal(lines('cos(24)÷sin(2)²'),'cos(24)÷sin(2)² ≈0,9135÷0,0349² ≈0,9135÷0,001218 ≈750,052796719');
+  assert.deepEqual({...schoolMath.signSlip('5+−3²')}.meant,'(−3)²');
+  assert.equal(schoolMath.signSlip('|5|−3²'),null);
+  assert.equal(schoolMath.signSlip('5−3²'),null);
+});
+test('Twelve digits, at least eight decimals for exact arithmetic, and no tail after a rounded answer',()=>{
+  for(const [text,value,approx=true] of [['1÷3','0,33333333333'],['1000÷3','333,333333333'],['1000000÷3','333333,33333333'],['1÷512','0,001953125',false],
+    ['√(27)','5,19615242271'],['³√(9)','2,08008382305'],['e^(20)','485165195,40979'],['12345678×0,00000001','0,12345678',false]]){
+    const r=schoolMath.calculate(text);assert.deepEqual([r.value,r.approx],[value,approx],text);
+  }
+  assert.equal(calculate('1000÷3').value,'333,333333333');
+  assert.equal(schoolMath.calculate('1,44224957031³',{soft:true}).value,'3');
+  assert.equal(schoolMath.calculate('sin⁻¹(0,34202014333)',{soft:true}).value,'20');
+});
+test('No regular expression needs a look-behind, which iOS before 16.4 cannot read',()=>{
+  for(const f of ['math.js','calculator.js','laboratory.js'])assert.doesNotMatch(fs.readFileSync(path.resolve(__dirname,'../src/calculator',f),'utf8'),/\(\?<[=!]/,f);
 });

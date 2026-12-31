@@ -131,7 +131,20 @@ const breadGrains=(()=>{
         (breadTools.canSave()?'<button type="button" data-grain-save="">Saglabāt šajā ierīcē</button>':
           '<span>Šis pārlūks neļauj saglabāt.</span>')+'</div>':'');
   }
+  // The same count beside «Daļas», so the harvest is in view during every task.
+  function badge(){
+    const ears=Math.floor(total()/3);
+    return (ears?'<i class="pg-ear"></i>'+ears+' ':'')+'<i class="pg-grain"></i>'+total()%3+'/3';
+  }
+  const spoken=()=>'Zelta vārpas '+Math.floor(total()/3)+', graudi '+total()%3+' no 3';
   function draw(){
+    const strip=document.querySelector('#bread-game .pg-gold');
+    if(strip&&strip.innerHTML!==badge()){
+      strip.innerHTML=badge();
+      strip.classList.remove('pg-new');void strip.offsetWidth;strip.classList.add('pg-new');
+      const bar=strip.closest('.pg-bar');
+      bar.setAttribute('aria-label',bar.getAttribute('aria-label').replace(/Zelta vārpas \d+, graudi \d no 3/,spoken()));
+    }
     const medal=document.querySelector('#bd-panel .bd-medal');
     const ears=Math.floor(total()/3);
     if(medal)medal.textContent=(ears?'Vārpas · '+ears+'   ':'')+'Graudi · '+total()%3+'/3';
@@ -158,5 +171,5 @@ const breadGrains=(()=>{
     // The score was positioned before the reward appeared. Include the next action.
     if(score)host.querySelector('.bf-primary[data-primary]')?.scrollIntoView({block:'nearest',behavior:'instant'});
   }
-  return {load,sync,changed,forget,clear,collect,practice,count,total,draw,announce};
+  return {load,sync,changed,forget,clear,collect,practice,count,total,badge,spoken,draw,announce};
 })();

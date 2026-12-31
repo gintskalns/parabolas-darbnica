@@ -19,7 +19,12 @@ function controls(p,touch){
   const hit=el=>touch?el.tap():el.click();
   async function keys(...sequence){
     for(const k of sequence){
-      for(const token of /^\d+$/.test(k)?[...k]:[k])await hit(win.locator('[data-key="'+token+'"]'));
+      for(const token of /^\d+$/.test(k)?[...k]:[k]){
+        const key=win.locator('[data-key="'+token+'"]:visible').first();
+        // A function key may be in another group.
+        for(let i=0;i<4&&!await key.count();i++)await hit(win.locator('.mc-next'));
+        await hit(key);
+      }
     }
   }
   async function drag(from,to,fast=false){
@@ -46,10 +51,17 @@ function controls(p,touch){
     await settle(p);
     const issues=await win.evaluate(w=>{
       const r=w.getBoundingClientRect(),bad=[];
-      if(r.width!==280||r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1)bad.push(r.toJSON());
+      // A phone on its side gives the laboratory calculator two columns.
+      const width=w.matches('.mc-full')&&innerHeight<=460&&innerWidth>=560?560:280;
+      // With wider or enlarged letters the window grows by the same share.
+      const zoom=parseFloat(w.style.getPropertyValue('--mc-zoom'))||1;
+      if(Math.abs(r.width-Math.min(width*zoom,innerWidth-12))>1||r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1)bad.push(r.toJSON());
       if(w.scrollWidth>w.clientWidth+1)bad.push('horizontal overflow');
       const now=document.querySelector('.bd-strip');
-      if(now&&now.getClientRects().length){
+      // Only a place chosen by dragging may cover the instructions.
+      const key=now?.getClientRects().length?'klaips.kalkulators.v1':'laboratorija.kalkulators.v1';
+      const free=JSON.parse(sessionStorage.getItem(key)||'{}').free;
+      if(now&&now.getClientRects().length&&!free){
         const edge=now.getBoundingClientRect().bottom;
         if(r.top<edge&&w.scrollHeight+2*w.clientTop+12<=innerHeight-edge)bad.push('unnecessary overlap with Tagad');
       }
@@ -65,13 +77,20 @@ function controls(p,touch){
     });
     assert.deepEqual(issues,[]);
   }
-  const input=win.locator('input'),out=win.locator('output');
+  const input=win.locator('.mc-input'),out=win.locator('output');
+  // Fractions with a bar are read as 1/2 and the extra lines come in brackets.
+  const said=()=>out.evaluate(el=>{
+    const copy=el.cloneNode(true);
+    for(const bar of copy.querySelectorAll('.mc-bar'))bar.replaceWith([...bar.children].map(x=>x.textContent).join('/'));
+    for(const line of copy.querySelectorAll('small'))line.replaceWith(' ['+line.textContent+']');
+    return copy.textContent.replace(/\s+/g,' ').trim();
+  });
   async function expect(seq,value,answer){
     await keys('C',...seq);
     assert.equal(await input.inputValue(),value,seq.join(' '));
-    assert.equal(await out.innerText(),answer,value);
+    assert.equal(await said(),answer,value);
   }
-  return {one,win,hit,keys,drag,bounds,input,out,expect};
+  return {one,win,hit,keys,drag,bounds,input,out,said,expect};
 }
 async function position(p,selectors){
   await settle(p);
@@ -91,7 +110,8 @@ async function motion(p,c,opener){
   assert.ok(moved.x<before.x,'move by pointer');
   await grip.press('ArrowRight');
   assert.ok((await rect(win)).x>moved.x,'move by keyboard');
-  await hit(win.locator('.mc-corner'));await bounds();
+  // A tap on the title is the way to move the window without dragging.
+  await hit(grip);await bounds();
   await keys('C','8','÷','4','=');
   const saved=await rect(win);
   await p.keyboard.press('Escape');
@@ -115,13 +135,17 @@ async function profile(browser,width,height,colorScheme){
   const shot=async label=>{
     if(process.env.CALC_SHOTS)await p.screenshot({path:path.join(process.env.CALC_SHOTS,width+'-'+colorScheme+'-'+label+'.png')});
   };
-  const c=controls(p,touch),{one,win,hit,keys,bounds,expect,input,out}=c;
+  const c=controls(p,touch),{one,win,hit,keys,bounds,expect,input,out,said}=c;
   const lab=one('#lab-calculator'),more=win.locator('.mc-more-keys'),next=win.locator('.mc-next'),unit=win.locator('.mc-unit');
   await p.goto(url+'#lab');
   await lab.waitFor();await p.evaluate(()=>document.fonts.ready);
   assert.equal(await p.getAttribute('html','data-theme'),colorScheme);
   const launcher=await rect(lab);
-  assert.ok(launcher.x+launcher.width>=width-40&&launcher.y+launcher.height>=height-32);
+  if(width>=900){
+    // On a computer the button belongs to the top bar, right after «Funkcijas».
+    assert.ok(await lab.evaluate(el=>el.parentElement.id==='exercise-bar'&&el.previousElementSibling.classList.contains('quick-families')));
+    assert.ok(launcher.y<60);
+  }else assert.ok(launcher.x+launcher.width>=width-40&&launcher.y+launcher.height>=height-32);
   const anchors=['#workshop-header','main','#lab-calculator'];
   const initial=await position(p,anchors);
   await hit(lab);await bounds();
@@ -133,7 +157,7 @@ async function profile(browser,width,height,colorScheme){
   assert.equal(await input.inputValue(),'8÷4');
   assert.equal(await out.innerText(),'= 2');
   if(await more.getAttribute('aria-expanded')==='true')await hit(more);
-  assert.match(await more.innerText(),/√\s*x²/);await hit(more);
+  assert.match(await more.innerText(),/√\s*a\/b/);await hit(more);
   assert.equal((await more.innerText()).trim(),'Mazāk');
   assert.equal(await unit.isVisible(),false);
   assert.equal(await win.evaluate(w=>{
@@ -141,56 +165,51 @@ async function profile(browser,width,height,colorScheme){
     return bg('.mc-fn')===bg('.mc-more-keys')&&bg('.mc-main')!==bg('.mc-fn')&&
       [...w.querySelectorAll('button')].filter(el=>getComputedStyle(el).backgroundColor===bg('.mc-main')).length===1;
   }),true);
-  const groups=[['x²','xⁿ','√','ⁿ√','1/x','|x|','π'],['sin','cos','tg','π','sin⁻¹','cos⁻¹','tg⁻¹'],['lg','ln','logₐ','e','eˣ','10ˣ','n!']];
+  const groups=[['a/b','1½','%','+/−','|x|','x','π'],['x²','x³','xⁿ','√','³√','ⁿ√','×10ⁿ'],
+    ['sin','cos','tg','π','sin⁻¹','cos⁻¹','tg⁻¹'],['lg','ln','logₐ','e','eˣ','10ˣ','n!']];
   for(const [i,names] of groups.entries()){
-    assert.deepEqual(await win.locator('.mc-fn').allTextContents(),names);
-    assert.equal(await next.locator('small').innerText(),(i+1)+' no 3');
-    assert.equal(await input.inputValue(),'8÷4');assert.equal(await out.innerText(),'= 2');
+    assert.deepEqual(await win.locator('.mc-fn').evaluateAll(list=>list.map(el=>el.dataset.key)),names);
+    assert.equal(await next.locator('small').innerText(),(i+1)+' no 4');
+    assert.equal(await input.inputValue(),'8÷4');assert.equal(await said(),'= 2');
     await bounds();await hit(next);
   }
   await expect(['5','ⁿ√'],'⁵√(','5. pakāpes sakne');
-  await keys('32','=');assert.equal(await out.innerText(),'= 2');
+  await keys('32','=');assert.equal(await said(),'= 2');
   await shot('root');
   await expect(['32','ⁿ√','⌫'],'32','');
   await expect(['ⁿ√'],'','Vispirms pakāpe: 5 ⁿ√ 32');
-  await expect(['2','×','4','1/x','='],'2×(1÷4)','= 0,5');
-  await expect(['2','×','−','4','1/x','='],'2×(1÷(−4))','= −0,5');
   await expect(['7','−','4','|x|','='],'7−|4|','= 3');
   await expect(['5','−','8','=','|x|','='],'|−3|','= 3');
   await expect(['(','3',')','2','='],'(3)×2','= 6');
   await expect(['3','xⁿ','4','='],'3^4','= 81');
-  await input.fill('-7.5');await keys('|x|','=');
-  assert.equal(await out.innerText(),'= 7,5');
   await input.fill('');await input.pressSequentially('(2)3');
   assert.equal(await input.inputValue(),'(2)×3');
-  await hit(next);assert.match(await unit.innerText(),/DEG/);
   await expect(['sin','180','='],'sin(180)','= 0');
+  assert.match(await unit.innerText(),/DEG/);
   await expect(['tg','45','='],'tg(45)','= 1');
   await expect(['tg','90','='],'tg(90)','Šim leņķim tg nav noteikts.');
   await bounds();
   await expect(['sin','30','='],'sin(30)','= 0,5');
   await hit(unit);assert.equal(await input.inputValue(),'sin(30)');
-  assert.equal(await out.innerText(),'Leņķi radiānos. Spied =');
-  await keys('=');assert.equal(await out.innerText(),'≈ −0,98803162');
+  assert.equal(await said(),'Leņķi radiānos. Spied =');
+  await keys('=');assert.equal(await said(),'≈ −0,98803162409');
   await expect(['sin','π','÷','6','='],'sin(π÷6)','= 0,5');
   await shot('angles');
-  await hit(next);assert.match(await unit.innerText(),/RAD/);
-  await hit(more);assert.ok(await unit.isVisible());await hit(more);
   await expect(['2','logₐ'],'log₂(','Logaritms ar bāzi 2');
   assert.ok(await unit.isHidden());
-  await keys('8','=');assert.equal(await out.innerText(),'= 3');
+  await keys('8','=');assert.equal(await said(),'= 3');
   await shot('log');
   await expect(['32','logₐ','⌫'],'32','');
   await expect(['logₐ'],'','Vispirms bāze: 2 logₐ 8');
   await expect(['5','10ˣ','3','='],'5×10^(3)','= 5000');
   await expect(['5','n!','='],'5!','= 120');
-  await hit(next);await hit(next);
-  await expect(['sin','30','='],'sin(30)','≈ −0,98803162');
+  await expect(['sin','30','='],'sin(30)','≈ −0,98803162409');
+  // An answer in radians is not brought back, because angles always start in degrees.
   await p.reload();await hit(lab);
-  assert.match(await unit.innerText(),/DEG/);assert.equal(await out.innerText(),'');
-  await keys('=');assert.equal(await out.innerText(),'= 0,5');
+  assert.match(await unit.innerText(),/DEG/);assert.equal(await said(),'');
+  await keys('=');assert.equal(await said(),'= 0,5');
   await input.fill('');await input.pressSequentially('cos(60)+2^3');await input.press('Enter');
-  assert.equal(await out.innerText(),'= 8,5');
+  assert.equal(await said(),'= 8,5');
   // Exercise wrapping with a wider font independently of the OS default.
   await p.addStyleTag({content:'.mc-window,.mc-window *{font-family:"DejaVu Sans",sans-serif!important}'});
   for(const expr of ['sin⁻¹(2)','tg(90)','sin(1÷0)','log₁(4)','⁴√(−4)','2,5!','sin(2+)']){
@@ -198,11 +217,11 @@ async function profile(browser,width,height,colorScheme){
     assert.equal(await input.getAttribute('aria-invalid'),'true');
     await bounds();
   }
-  for(let i=0;i<3;i++){await hit(next);await bounds()}
-  if(height<400)assert.ok(await win.evaluate(el=>el.scrollHeight>el.clientHeight));
+  for(let i=0;i<4;i++){await hit(next);await bounds()}
   await shot('error');
   await p.keyboard.press('Escape');
-  await p.goto(url+'#speles');await hit(one('[data-start="3"]'));await hit(one('[data-mood="3"]'));
+  // Reload to leave the wider font behind.
+  await p.goto(url+'#speles');await p.reload();await hit(one('[data-start="3"]'));await hit(one('[data-mood="3"]'));
   const toggle=one('.bd-toggle'),points=['.bd-strip','.pg-now','.bt-labels'];
   assert.equal(await lab.isVisible(),false);
   await toggle.scrollIntoViewIfNeeded();
@@ -237,6 +256,7 @@ async function standalone(browser,touch){
   // Supply just this fixture and the module, without a server or a second published page.
   const assets={
     '/test/standalone.html':['test/calculator-standalone.html.in','text/html'],
+    '/src/calculator/math.js':['src/calculator/math.js','text/javascript'],
     '/src/calculator/calculator.js':['src/calculator/calculator.js','text/javascript'],
     '/src/calculator/calculator.css':['src/calculator/calculator.css','text/css']
   };
@@ -252,6 +272,71 @@ async function standalone(browser,touch){
   assert.ok((await rect(c.win)).x<initial.x);
   await c.hit(c.win.locator('.mc-fold'));assert.equal(await c.win.count(),0);
   await ctx.close();console.log('PASS standalone',touch?'touch':'mouse');
+}
+// Real phones: reach every edge, keep erasing while ⌫ is held, never zoom on quick taps.
+async function handling(browser,width,height,game){
+  const touch=width<1000;
+  const ctx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,offline:true,reducedMotion:'reduce'});
+  const p=await ctx.newPage();p.setDefaultTimeout(6500);
+  p.on('pageerror',err=>errors.push(err.message));
+  const c=controls(p,touch),{one,win,hit,keys,drag,input}=c,grip=win.locator('.mc-grip');
+  await p.goto(url+(game?'#speles':'#lab'));
+  if(game)await hit(one('[data-start="1"]'));
+  await hit(one(game?'.bd-toggle':'#lab-calculator'));
+  await drag(grip,{x:4,y:3});
+  let r=await rect(win);assert.ok(r.x<=6&&r.y<=6,'reach the top left corner');
+  await drag(grip,{x:width-3,y:height-3});
+  r=await rect(win);assert.ok(r.y+r.height>=height-7&&r.y+r.height<=height,'reach the bottom edge');
+  await drag(grip,{x:4,y:3});const top=await rect(win);
+  await hit(win.locator('.mc-fold'));await one(game?'.bd-toggle':'#lab-calculator').evaluate(el=>el.click());
+  assert.deepEqual(await rect(win),top,'the chosen place is kept');
+  await hit(grip);await c.bounds();
+  const cd=touch?await ctx.newCDPSession(p):null;
+  async function hold(el,time){
+    const b=await rect(el),x=b.x+b.width/2,y=b.y+b.height/2;
+    if(touch)await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    else{await p.mouse.move(x,y);await p.mouse.down()}
+    await p.waitForTimeout(time);
+    if(touch)await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await p.mouse.up();
+    await settle(p);
+  }
+  async function erasing(back,field){
+    const full=(await field.inputValue()).length;
+    await hold(back,900);
+    const held=(await field.inputValue()).length;
+    assert.ok(held<=full-3&&held>0,'hold erases several signs: '+full+' '+held);
+    await p.waitForTimeout(250);assert.equal((await field.inputValue()).length,held,'release stops erasing');
+    await hit(back);assert.equal((await field.inputValue()).length,held-1,'one tap erases one sign');
+    await back.press('Enter');assert.equal((await field.inputValue()).length,held-2,'keyboard erases one sign');
+  }
+  await keys('C','1234567890123456');await erasing(win.locator('[data-key="⌫"]'),input);
+  await keys('C','2','+','×','3');assert.equal(await input.inputValue(),'2×3');
+  await keys('C','×');assert.equal(await input.inputValue(),'');
+  const zoom=()=>p.evaluate(()=>[...document.querySelectorAll('button,summary,[role=button]')].filter(el=>{
+    // iOS starts again from auto at every scrolling box.
+    for(let e=el;e;e=e.parentElement){
+      const s=getComputedStyle(e);
+      if(s.touchAction!=='auto')return false;
+      if(/auto|scroll/.test(s.overflowX+s.overflowY))return true;
+    }
+    return true;
+  }).map(el=>el.outerHTML.slice(0,90)));
+  assert.deepEqual(await zoom(),[]);
+  if(game){
+    await hit(win.locator('.mc-more'));
+    const field=one('#bd-expression'),key=name=>one('.bd-keys').getByRole('button',{name,exact:true});
+    assert.equal(await field.getAttribute('inputmode'),'none');
+    await field.fill('1234567890123456');await erasing(key('Dzēst pēdējo zīmi'),field);
+    await hit(key('Notīrīt kalkulatoru'));for(const k of ['÷','2','+','×'])await hit(key(k));
+    assert.equal(await field.inputValue(),'2×');
+    if(width<=640)for(const y of [-30,20,-60]){
+      await p.evaluate(n=>scrollBy(0,n),y);await settle(p);
+      const [strip,panel]=await p.evaluate(()=>['.bd-strip','#bd-panel'].map(q=>document.querySelector(q).getBoundingClientRect().toJSON()));
+      assert.ok(panel.top>=strip.bottom&&panel.top<strip.bottom+6&&Math.abs(panel.bottom-height)<1,'the drawer follows the instructions');
+    }
+  }
+  assert.equal(await p.evaluate(()=>String(getSelection())),'');
+  await ctx.close();console.log('PASS handling',width,height,game?'game':'laboratory');
 }
 async function temperatures(browser,touch){
   const viewport=touch?{width:390,height:664}:{width:1366,height:768};
@@ -352,14 +437,19 @@ async function keyLayout(p,c,width,height,game){
   const label=[width,height,game?'game':'lab',JSON.stringify(metrics)].join(' ');
   assert.equal(metrics.scroll,0,label);
   if(game&&width===320)assert.equal(metrics.y,0,label);
-  if(height===340){
+  // On its side the laboratory calculator puts the digits beside the rest, so all of them fit.
+  if(height===340&&game){
     assert.ok(metrics.visible>=16&&metrics.height===height,label);
     assert.ok(metrics.overflow>0,label);
   }else{
     assert.equal(metrics.visible,20,label);
     assert.equal(metrics.overflow,0,label);
   }
-  if(width===390||width===1366){
+  if(width>=900&&!game){
+    // On a computer the laboratory window opens under its button.
+    const button=await rect(opener);
+    assert.ok(metrics.top>=button.y+button.height&&metrics.top<button.y+button.height+12,label);
+  }else if(width===390||width===1366){
     const button=await rect(opener);
     assert.equal(metrics.right,width-6,label);
     assert.equal(metrics.bottom,game?height-6:Math.floor(button.y)-6,label);
@@ -443,6 +533,7 @@ async function smallScreens(browser){
     for(const [w,h] of profiles)if(h>340)await moreAfterDrop(browser,w,h);
     for(const game of [false,true]){await keyAfterMove(browser,320,568,game);await keyAfterMove(browser,390,664,game)}
     await smallScreens(browser);
+    for(const [w,h] of [[320,568],[440,772],[1366,768]])for(const game of [true,false])await handling(browser,w,h,game);
     for(const touch of [false,true]){await standalone(browser,touch);await temperatures(browser,touch)}
     for(const [w,h] of profiles)for(const scheme of ['light','dark'])await profile(browser,w,h,scheme);
     assert.deepEqual(errors,[]);

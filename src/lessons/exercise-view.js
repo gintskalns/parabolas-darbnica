@@ -102,5 +102,25 @@ const exerciseView = (() => {
     if (document.querySelector('dialog[open]') || !enter()) return;
     heading.focus({preventScroll:true});
   });
+  // The logo leads to the start from every task, graph and game. Back returns to the place that was left.
+  document.getElementById('workshop-home').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (!location.hash) { start(); return; }
+    // The address change closes the game or the open lesson first.
+    window.addEventListener('hashchange', () => {
+      history.replaceState(null, '', location.pathname + location.search);
+      start();
+    }, {once:true});
+    location.hash = '';
+  });
+  function start() {
+    skillPicker.open = false;
+    const roots = practiceSkills.find(skill => skill.href === '#practice-title');
+    if (activeEquation || skillPicker.dataset.mode !== 'practice' || workshop.dataset.family !== 'parabola' ||
+        practiceType.selectedOptions[0]?.dataset.skill !== roots.id) openPracticeSkill(roots);
+    expand(true);
+    window.scrollTo(0, 0);
+  }
   return {sync, enter};
 })();
