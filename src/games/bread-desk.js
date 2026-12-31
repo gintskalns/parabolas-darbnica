@@ -240,6 +240,7 @@ const breadDesk=(()=>{
       if(key==='=')el.className='bd-main';
       else if(!/[\d,]/.test(key))el.className=key==='C'?'bd-op bd-wipe':'bd-op';
       if(key==='C'||key==='⌫')el.setAttribute('aria-label',key==='C'?'Notīrīt kalkulatoru':'Dzēst pēdējo zīmi');
+      if(key==='÷'){el.innerHTML=mathCalculator.divide;el.setAttribute('aria-label',key)}
     }
     input.oninput=edit;
     input.addEventListener('keydown',e=>{

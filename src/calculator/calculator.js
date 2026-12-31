@@ -99,6 +99,8 @@ const mathCalculator=(()=>{
         return one(t);
       }).join('');
   }
+  // Drawn with large dots: in a hurry the ÷ of many fonts looks like +.
+  const divide='<svg class="mc-divide" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="12" cy="4" r="2.9"/><circle cx="12" cy="20" r="2.9"/></svg>';
   const keys=['C','(',')','⌫','7','8','9','÷','4','5','6','×','1','2','3','−','0',',','=','+'];
   const gap=6;
   // What a button is for. Shown under the mouse, at the keyboard focus and, for the guess, after a tap.
@@ -289,7 +291,11 @@ const mathCalculator=(()=>{
     // What is being filled in right now: the small number of a root, the bottom of a fraction, …
     function hint(){
       const full=line===input&&taken(line.value);
-      if(full)return 'Ieraksti skaitli vai spied =, lai būtu '+full.slice(part(full+')'))+')';
+      const named=text=>text.slice(part(text+')'))+')';
+      if(full)return 'Ieraksti skaitli vai spied =, lai būtu '+named(full);
+      // 30 sin − reads 30 × sin(−…), but sin(30) − … may have been meant.
+      const early=line===input&&line.value.endsWith('(−')&&taken(line.value.slice(0,-1));
+      if(early)return 'Ja gribi '+named(early)+' − …, spied ⌫ un =';
       const text=line.value,root=/(?:^|[(+−×÷^|*\/-])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√\([^()]*$/.exec(text),log=/log([₀-₉]+)\([^()]*$/.exec(text);
       const digits=/\d+$/.exec(text),top=digits&&(/\d \d+$/.test(text)||text.slice(0,digits.index)===loose);
       return /\d\/$/.test(text)?'Tagad saucējs.':/\d $/.test(text)?'Veseli ir. Tagad skaitītājs.':top?'Tagad a/b un saucējs.':
@@ -387,6 +393,12 @@ const mathCalculator=(()=>{
     function before(){
       return answered()?result.carry??result.value:headText();
     }
+    // The bracket that the last «)» closes.
+    function opened(text){
+      let i=text.length-1;
+      for(let depth=0;i>=0;i--)if(text[i]===')')depth++;else if(text[i]==='('&&!--depth)break;
+      return i;
+    }
     // Where the last whole part begins: a number, x, a bracket with its function, a modulus, with any powers. −1 if there is none.
     function part(text){
       for(let i=text.length;;){
@@ -394,8 +406,7 @@ const mathCalculator=(()=>{
         const rest=text.slice(0,i);
         let j=-1;
         if(rest.endsWith(')')){
-          let depth=0;
-          for(j=i-1;j>=0;j--)if(rest[j]===')')depth++;else if(rest[j]==='('&&!--depth)break;
+          j=opened(rest);
           const name=/(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]*√|(?:sin|cos|tg)(?:⁻¹)?|lg|ln|log[₀-₉]+)$/.exec(rest.slice(0,Math.max(0,j)));
           if(name)j=name.index;
         }else if(rest.endsWith('|')){
@@ -432,14 +443,20 @@ const mathCalculator=(()=>{
     function last(text){return signed.exec(text)?.[1]||unsigned.exec(text)?.[0]||''}
     const insert=text=>atCursor(()=>type(text)),use=name=>atCursor(()=>apply(name));
     function type(text){
-      const power=/^[\^²³!%]/.test(text),joins=power||/^[+−×÷]/.test(text);
+      const power=/^(?:[\^²!%]|³(?!√))/.test(text),joins=power||/^[+−×÷]/.test(text);
       const after=answered();
       let old=before();
-      // 9 √ + 1 is √9 + 1: a sign or a bracket closes the empty root. A minus can also start a number, as in 2sin(−30).
-      const full=!after&&line===input&&/^[+−×÷)]$/.test(text)&&take(old,text);
+      // 9 √ + 1 is √9 + 1: what can only follow a finished number closes the empty root. A minus can also start a number, as in 2sin(−30).
+      const full=!after&&!tail&&line===input&&(power||/^[+−×÷)]$/.test(text))&&take(old,text);
       if(full){
         old=full+')';
-        if(text===')'){put(old);return}
+        // In (1 + 9 √) the pupil closes the bracket in front. The one of the root was written by its key.
+        if(text===')'){put(old+(closing(old)[0]===')'?')':''));return}
+      }
+      // With the exponent closed, the next power belongs to all of it: (10³)², not 10⁹.
+      if(!after&&power&&text!=='%'&&old.endsWith(')')&&old[opened(old)-1]==='^'){
+        const i=part(old);
+        if(i>=0)old=old.slice(0,i)+'('+old.slice(i)+')';
       }
       if(/^[+−×÷]$/.test(text)&&/^[+−×÷]/.test(tail))tail=tail.slice(1);
       if(after){
@@ -454,7 +471,8 @@ const mathCalculator=(()=>{
       }
       if(!after)old=beforeSign(old,text);
       if(old===null)return;
-      prior=after&&!joins&&empty.test(text)?{name:text,value:result.carry??result.value,approx:result.approx&&!result.exact}:null;glued='';
+      // 30 sin − can still go back to sin(30) with ⌫, so keep what is known about the empty bracket.
+      if(text!=='−'||!empty.test(old)){prior=after&&!joins&&empty.test(text)?{name:text,value:result.carry??result.value,approx:result.approx&&!result.exact}:null;glued=''}
       if(functions){
         const digit=/^\d/.test(text),long=digit&&text.length>1||/^³√/.test(text);
         // 5 and then 10ˣ is 5 × 10ˣ, not 510ˣ.
@@ -473,7 +491,9 @@ const mathCalculator=(()=>{
         if(!index){say(name==='root'?'Vispirms pakāpe: 5 ⁿ√ 32':'Vispirms bāze: 2 logₐ 8');return}
         put(head+minus+soFar+(name==='root'?[...index].map(c=>small[c]).join('')+'√(':'log'+[...index].map(c=>low[c]).join('')+'('));
       }else if(name==='frac'){
+        const full=!answered()&&!tail&&line===input&&take(text);
         if(own.includes('/'))say('Saucējs jau ir. Tālāk + − × ÷ vai =');
+        else if(full)put(full+')/');
         else if(n||/[)πx²³|]$/.test(text))put(text+'/');
         else say(/\d\/$/.test(text)?'Tagad saucējs.':'Vispirms skaitītājs: 1 a/b 2');
       }else if(name==='mixed'){
@@ -487,6 +507,11 @@ const mathCalculator=(()=>{
         else{loose=text;say(bare)}
       }else if(name==='percent'){
         if(n||/\)$/.test(text))insert('%');else say('Vispirms skaitlis: 20 %');
+      }else if(answered()&&(name==='sign'||name==='bars')){
+        // An answer such as −2√3 is one number, although it has several parts.
+        if(result.approx&&!result.exact)soft=text.replace(/^−/,'');
+        if(name==='bars')put('|'+text+'|');
+        else put('('+(/^[−-]/.test(text)?text.slice(1):'−'+text)+')');
       }else if(name==='sign'){
         // Brackets keep the sign with its number: (−3)² is 9. Only a sign of the whole bracket is taken away: (−5+3) becomes (−(−5+3)).
         const i=part(text),front=i<0?text:text.slice(0,i),operand=i<0?'':text.slice(i),core=inside(operand);
@@ -639,6 +664,7 @@ const mathCalculator=(()=>{
       const el=document.createElement('button');el.type='button';el.textContent=key;el.dataset.key=key;
       el.className=key==='='?'mc-main':/[\d,]/.test(key)?'':'mc-op';
       if(key==='C'||key==='⌫')el.setAttribute('aria-label',key==='C'?'Notīrīt':'Dzēst pēdējo zīmi');
+      if(key==='÷'){el.innerHTML=divide;el.setAttribute('aria-label',key)}
       if(key==='⌫')repeat(el,()=>press(key));else el.onclick=()=>press(key);
       one('.mc-basic').append(el);
     }
@@ -885,5 +911,5 @@ const mathCalculator=(()=>{
       needsPlus:()=>!result&&/[\d)]\s*$/.test(input.value),
       destroy(){document.removeEventListener('keydown',escape);observer.disconnect();letters.disconnect();watch.disconnect();removeEventListener('resize',turned);removeEventListener('scroll',place);removeEventListener('resize',resized);for(const type of ['click','change'])document.removeEventListener(type,outside);document.removeEventListener('pointerdown',untip,true);box.remove()}};
   }
-  return {calculate,create,pretty,beforeSign,repeat};
+  return {calculate,create,pretty,beforeSign,repeat,divide};
 })();

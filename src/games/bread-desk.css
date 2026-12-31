@@ -111,6 +111,7 @@
   #bread-game .bd-strip .pg-now{gap:4px;padding-inline:5px}
 }
 #bd-panel .bd-keys button.bd-main{background:var(--grain) center/200px auto,linear-gradient(#ffdf9a,#efa95b)}
+#bread-game #bd-panel .mc-divide{margin:auto;padding:0;border:0;background:none}
 #bd-panel .bd-keys button.bd-wipe{background:var(--grain) center/220px auto,linear-gradient(#ffd3bd,#f0a98c);color:#5c190c}
 #bd-panel :focus-visible{outline:3px solid #184baa;outline-offset:1px}
 /* The small calculator window in the bakery's colours. */

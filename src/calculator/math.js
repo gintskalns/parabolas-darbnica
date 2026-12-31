@@ -354,7 +354,9 @@ const schoolMath=(()=>{
       const text=n.show??brief(n.v,o);
       const wide=/[−√π⟦ ^×]/.test(text);
       // A negative number after a sign, or anything but a plain number under a power, needs brackets.
-      return spot==='power'&&wide||spot==='right'&&text[0]==='−'||spot==='factor'&&(text[0]==='−')?'('+text+')':text;
+      // So does 2√2 or 2π under ÷: 1÷2√2 would mean half of √2.
+      const product=spot==='divisor'&&/[√π]/.test(text)&&!/^(?:√\d+|π)$/.test(text)&&text[0]!=='⟦';
+      return spot==='power'&&wide||product||spot&&spot!=='power'&&text[0]==='−'?'('+text+')':text;
     }
     if(n.t==='x')return 'x';
     if(n.t==='par')return '('+line(n.a,o)+')';
@@ -367,7 +369,8 @@ const schoolMath=(()=>{
     if(n.t==='log')return n.name+'('+inside()+')';
     if(n.t==='root')return (n.k===2?'':raised(n.k))+'√('+inside()+')';
     if(n.t==='pow')return line(n.a,o,'power')+(n.mark||'^('+(n.b.t==='par'?line(n.b.a,o):line(n.b,o))+')');
-    const a=line(n.a,o,n.t==='×'||n.t==='÷'?'':''),b=line(n.b,o,'right');
+    // In 5−(−3)÷2 the negative number is the first one of the part on the right.
+    const a=line(n.a,o,/[×÷]/.test(n.t)&&spot&&spot!=='power'?'right':''),b=line(n.b,o,n.t==='÷'?'divisor':'right');
     if(n.quiet&&!/^[\d(⟦]/.test(b)&&!/⟧$/.test(a))return a+b;
     return a+n.t+b;
   }

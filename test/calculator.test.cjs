@@ -195,6 +195,10 @@ test('Worked steps follow the order of operations',()=>{
   assert.equal(lines('2+3×4²'),'2+3×4² =2+3×16 =2+48 =50');
   assert.equal(lines('1/2+4/5'),'1/2+4/5 =5/10+8/10 =13/10 =1 3/10 =1,3');
   assert.equal(lines('1/2÷3/4'),'1/2÷3/4 =1/2×4/3 =1×4/2×3 =4/6 =2/3 ≈0,66666666667');
+  // Under ÷ a product such as 2√2 or 2π keeps its brackets, and so does a negative number after a sign.
+  assert.equal(lines('√(8)÷√(18)'),'√(8)÷√(18) =√(4×2)÷√(9×2) =2√(2)÷(3√(2)) =2/3 ≈0,66666666667');
+  assert.equal(lines('5÷(2π)'),'5÷(2π) ≈0,79577471546');
+  assert.equal(lines('5−(−3)÷√(8)'),'5−(−3)÷√(8) =5−(−3)÷√(4×2) =5−(−3)÷(2√(2)) =5−(−3√(2)/4) ≈6,06066017178');
   assert.equal(lines('560−37%'),'560−37% =560−207,2 =352,8');
   // This fits the 100-character input but needs more than 40 reductions.
   const sum=schoolMath.steps(Array(42).fill('1').join('+'));

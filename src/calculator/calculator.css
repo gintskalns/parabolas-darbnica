@@ -51,6 +51,7 @@
 .mc-window .mc-keys button{font-size:20px}
 .mc-window .mc-keys .mc-op{background:var(--mc-op,#f6d5a2)}
 .mc-window .mc-keys [data-key=C]{background:var(--mc-wipe,#f6c7ad);color:var(--mc-wipe-text,#6b1c10)}
+.mc-divide{display:block;width:1.15em;height:1.15em;margin:auto;fill:currentColor;stroke:none}.mc-divide path{fill:none;stroke:currentColor;stroke-width:2.9}
 .mc-window .mc-keys .mc-main{position:relative;border-radius:11px;background:var(--mc-equals,#efab5b);color:var(--mc-equals-text,inherit)}
 .mc-main::after{content:"";position:absolute;inset:2.5px;border:1.6px solid;border-radius:8px}
 .mc-extra{margin-bottom:5px}.mc-extra[hidden]{display:none}

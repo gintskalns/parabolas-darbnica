@@ -91,6 +91,16 @@ const entries=[
   ['9 √','9√(','Ieraksti skaitli vai spied =, lai būtu √(9)'],['9 √ =','√(9)','= 3'],['9 √ + 1 =','√(9)+1','= 4'],['9 √ − 1 =','√(9)−1','= 2'],
   ['2 √ 9 =','2√(9)','= 6'],['5 + 9 √ =','5+√(9)','= 8'],['2 × ( 9 √ ) =','2×(√(9))','= 6'],['( 9 + 7 ) √ =','√(9+7)','= 4'],['9 x² √ =','√(9²)','= 9'],
   ['8 ³√ =','³√(8)','= 2'],['8 × ³√ =','8×³√()','Pārbaudi skaitļus, darbības un iekavas.'],['9 = √ =','√(9)','= 3'],['9 = √ 1 6 =','√(16)','= 4'],
+  // One «)» closes the function and the bracket in front, as the pupil means it.
+  ['( 1 + 9 √ ) × 2 =','(1+√(9))×2','= 8'],['2 × ( 1 + 9 √ ) + 1 =','2×(1+√(9))+1','= 9'],['( 1 + √ 9 ) ) × 2 =','(1+√(9))×2','= 8'],['9 √ ) × 2 =','√(9)×2','= 6'],
+  // What can only follow a finished number finishes the function too. A closed exponent is raised as a whole.
+  ['9 √ x² =','√(9)²','= 9'],['9 √ a/b 2 =','√(9)/2','= 3/2 = 1 1/2 = 1,5'],['1 0 xⁿ ( 3 ) x² =','(10^(3))²','= 1000000'],['2 xⁿ 3 x² =','2^3²','= 512'],
+  // After an answer ³√ starts anew, like √.
+  ['6 = ³√ 2 7 =','³√(27)','= 3'],['6 = √ 9 =','√(9)','= 3'],['8 = ³√ =','³√(8)','= 2'],
+  // An answer such as −2√3 is one number for |x| and +/−.
+  ['1 2 √ = +/− = |x| =','|−2√(3)|',/^= 2√3/],['5 = +/− =','(−5)','= −5'],['3 − 8 = |x| =','|−5|','= 5'],['9 ³√ = |x| =','|2,08008382305|',/^≈ 2,080083/],
+  // Before a cube root the minus belongs to the number, and the hint names the other reading.
+  ['8 ³√ −','8×³√(−','Ja gribi ³√(8) − …, spied ⌫ un ='],['8 ³√ − ⌫ =','³√(8)','= 2'],
   // Going on from a rounded answer leaves no tail of wrong digits.
   ['3 ³√ = x³ =','1,44224957031³','≈ 3'],
   // A new sign replaces the last one.
@@ -139,6 +149,8 @@ async function cursor(browser,width,height){
   await check('4 5 + 7','45+7');await place(0,4);await keys('3');assert.equal(await text(),'3');
   await p.reload();await p.waitForSelector('#lab-calculator');await c.hit('#lab-calculator');
   await keys('4');assert.equal(await text(),'34','the end is the place after a reload');
+  // In front of written signs a key edits the bracket and does not close it.
+  await p.fill(W+'.mc-input','9√(4)');await place(3);await keys('−');assert.equal(await text(),'9√(−4)');
   await c.ctx.close();console.log('PASS cursor',width);
 }
 
@@ -312,10 +324,15 @@ async function follow(browser,width,height){
   // A cube followed by the square-root key is distinct from a cube root with a negative input.
   await check('4 x³ √ − 1 =','√(4³)−1','= 7');
   await check('2 ³√ − 8 =','2×³√(−8)','= −4');
+  // Changing a negative answer to positive keeps the whole value together and preserves rounding.
+  await check('sin − 6 0 = +/− x² =','(√(3)/2)²','= 3/4 = 0,75');
+  await check('³√ − 9 = +/− =','(2,08008382305)','≈ 2,080083823');
   for(const [line,sum,shown] of [['3 0 sin =','sin(30)','= 0,5'],['3 0 sin + 1 =','sin(30)+1','= 1,5'],['2 sin − 3 0 =','2sin(−30)','= −1'],
-    ['1 0 0 lg =','lg(100)','= 2'],['2 10ˣ =','10^(2)','= 100'],['3 ×10ⁿ 2 =','3×10^(2)','= 300']])await check(line,sum,shown);
+    ['1 0 0 lg =','lg(100)','= 2'],['( 1 + 3 0 sin ) × 2 =','(1+sin(30))×2','= 3'],['eˣ 1 ) x² =','(e^(1))²',/7,38905609893/],['2 10ˣ =','10^(2)','= 100'],['3 ×10ⁿ 2 =','3×10^(2)','= 300']])await check(line,sum,shown);
   const colour=key=>p.locator(W+'[data-key="'+key+'"]').evaluate(el=>getComputedStyle(el).backgroundColor);
   assert.notEqual(await colour('C'),await colour('⌫'));
+  // The division sign is drawn with large dots, so that it does not look like +.
+  assert.deepEqual(await p.locator(W+'[data-key="÷"]').evaluate(el=>[el.getAttribute('aria-label'),el.querySelectorAll('circle').length]),['÷',2]);
   await check('3 √ =','√(3)',/1,73205080757/);await check('3 0 sin =','sin(30)','= 0,5');
   await c.hit(W+'.mc-unit:visible');await keys('=');
   if(phone)await c.hit(p.locator(W+'[data-tool=past]:visible').first());
