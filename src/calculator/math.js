@@ -1,7 +1,8 @@
 // School arithmetic for the calculator: fractions, percent, powers, roots, angles, logarithms and one x.
 // It knows nothing about any page or window.
 //
-// schoolMath.calculate(text,{radians,x}) → {value,approx,exact,mixed,carry,note} or throws a message for the pupil
+// schoolMath.calculate(text,{radians,x,soft}) → soft: the text continues a rounded answer
+//   {value,approx,exact,mixed,carry,note} or throws a message for the pupil
 //   value  decimal text, approx tells whether it was rounded
 //   exact  an exact form worth showing (⟦13¦10⟧, 2√3, π), or ''
 //   mixed  the same fraction as a mixed number, or ''
@@ -170,18 +171,23 @@ const schoolMath=(()=>{
     const tail=digits.slice(1).replace(/0+$/,''),head=digits[0]+(tail?','+tail:''),sign=num(v)<0?'−':'';
     return {value:sign+(head==='1'?'':head+'×')+'10^('+String(power).replace('-','−')+')',approx};
   }
-  function decimal(v){
+  // Twelve digits in all, but never fewer than eight after the comma: 1/3 = 0,33333333333 and 1000/3 = 333,333333333.
+  function decimal(v,least=8,most=12){
+    const places=whole=>Math.max(least,most-whole);
     if(exact(v)){
-      const n=abs(v[0]),scale=100000000n,rounded=(2n*n*scale+v[1])/(2n*v[1]),approx=n*scale%v[1]!==0n;
-      if(rounded>=scale*1000000000000n||approx&&rounded<10000n)return long(v);
-      const digits=String(rounded%scale).padStart(8,'0').replace(/0+$/,'');
+      const n=abs(v[0]),tiny=n*10000n<v[1],after=tiny?least:places(String(n/v[1]).length);
+      const scale=10n**BigInt(after),rounded=(2n*n*scale+v[1])/(2n*v[1]),approx=n*scale%v[1]!==0n;
+      if(rounded>=scale*1000000000000n||approx&&tiny)return long(v);
+      const digits=String(rounded%scale).padStart(after,'0').replace(/0+$/,'');
       return {value:(v[0]<0n&&rounded?'−':'')+rounded/scale+(digits?','+digits:''),approx};
     }
     const x=num(v);
     // A leftover like 0,0000000000000002 is a rounding error of the calculation, not an answer.
     if(typeof v==='number'&&Math.abs(x)<1e-13)return {value:'0',approx:true};
     if(Math.abs(x)>=1e12||Math.abs(x)<1e-4)return long(v);
-    return {value:comma(x.toFixed(8).replace(/\.?0+$/,'').replace(/^-0$/,'0')),approx:true};
+    // A number like this is known to about fifteen digits, so a long one gets fewer places.
+    const whole=String(Math.trunc(Math.abs(x))).length,after=Math.min(places(whole),14-whole);
+    return {value:comma(x.toFixed(after).replace(/\.?0+$/,'').replace(/^-0$/,'0')),approx:true};
   }
   const bar=(a,b)=>'⟦'+a+'¦'+b+'⟧',sign=n=>n<0n?'−':'';
   const short=v=>abs(v[0])<1000000n&&v[1]<1000000n;
@@ -192,8 +198,9 @@ const schoolMath=(()=>{
     return sign(part[0])+(part[1]===1n?top:bar(top,part[1]));
   }
   const flat=text=>text.replace(/⟦([^¦⟧]*)¦([^⟧]*)⟧/g,'$1/$2').replace(/√(\d+)/g,'√($1)');
-  function answer(v,fractions){
-    const {value,approx}=decimal(v),part=typeof v==='number'?null:v.pi||v.rt||v;
+  // Going on from a rounded answer, the last digits are not reliable any more: two fewer are shown.
+  function answer(v,{fractions,soft}){
+    const {value,approx}=soft?decimal(v,6,10):decimal(v),part=typeof v==='number'?null:v.pi||v.rt||v;
     const show=part&&short(part)&&!(v.rt&&v.k>999999n)&&(!exact(v)||v[1]>1n&&(fractions||approx));
     const exactForm=show?form(v):'';
     let mixed='';
@@ -321,20 +328,20 @@ const schoolMath=(()=>{
     const {tree}=read(String(text));
     return evaluate(tree,{radians:false});
   };
-  function options(source,{radians=false,x}={}){
+  function options(source,{radians=false,x,soft=false}={}){
     const {tree,fractions}=read(source);
-    return {tree,o:{radians,x:xValue(x),fractions:fractions||typeof x==='string'&&x.includes('/')}};
+    return {tree,o:{radians,soft,x:xValue(x),fractions:fractions||typeof x==='string'&&x.includes('/')}};
   }
   function calculate(source,settings){
     const {tree,o}=options(source,settings),v=evaluate(tree,o);
-    return {...answer(v,o.fractions),note:o.note||''};
+    return {...answer(v,o),note:o.note||''};
   }
 
   /* ---------- showing the order of operations ---------- */
   // A value inside a line: a fraction when the pupil uses fractions, otherwise a short decimal.
   function brief(v,o){
     if(typeof v!=='number'&&!exact(v)&&short(v.pi||v.rt))return form(v);
-    const d=decimal(v);
+    const d=decimal(v,8,8);
     if(exact(v)&&v[1]>1n&&short(v)&&(o.fractions||d.approx))return form(v);
     if(!d.approx||/\^/.test(d.value))return d.value;
     o.rounded=true;
@@ -368,7 +375,8 @@ const schoolMath=(()=>{
   function between(n,a,b,o){
     const frac=v=>exact(v)&&v[1]>1n&&short(v);
     const lines=[];
-    if(exact(a)&&(!b||exact(b))&&short(a)&&(!b||short(b))){
+    // A rounded nothing is 0 too, so ask whether there is a second number at all.
+    if(exact(a)&&(b===undefined||exact(b))&&short(a)&&(b===undefined||short(b))){
       if((n.t==='+'||n.t==='−')&&n.b.was!=='pct'&&o.fractions&&(frac(a)||frac(b))){
         const d=a[1]*b[1]/gcd(a[1],b[1]),x=a[0]*(d/a[1]),y=b[0]*(d/b[1]);
         if(a[1]!==b[1])lines.push(sign(x)+bar(abs(x),d)+n.t+(y<0n?'('+sign(y)+bar(abs(y),d)+')':bar(y,d)));
@@ -463,7 +471,7 @@ const schoolMath=(()=>{
       // The last line shows the full answer.
       if(top.a.t!=='val')push(line(top.a,o));
     }
-    const r=answer(top.a.v,o.fractions);
+    const r=answer(top.a.v,o);
     if(typeof top.a.v==='number'||r.approx&&!r.exact)o.rounded=true;
     push(r.exact||r.value);
     if(r.mixed)push(r.mixed);

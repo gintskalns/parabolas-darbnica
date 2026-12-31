@@ -58,10 +58,11 @@ const mathCalculator=(()=>{
     }
     const [n,d]=sum();
     if(at!==text.length)fail();
-    const a=n<0n?-n:n,b=d<0n?-d:d,scale=100000000n;
+    // Twelve digits in all, but never fewer than eight after the comma, like schoolMath.
+    const a=n<0n?-n:n,b=d<0n?-d:d,places=a*10000n<b?8:Math.max(8,12-String(a/b).length),scale=10n**BigInt(places);
     const approx=a*scale%b!==0n,rounded=(a*scale+b/2n)/b;
     if((a&&!rounded)||rounded>=scale*1000000000000n)throw Error('Rezultāts ir ārpus kalkulatora diapazona.');
-    const digits=String(rounded%scale).padStart(8,'0').replace(/0+$/,'');
+    const digits=String(rounded%scale).padStart(places,'0').replace(/0+$/,'');
     const value=((n<0n)!==(d<0n)&&a?'−':'')+String(rounded/scale)+(digits?','+digits:'');
     return {value,approx};
   }
@@ -79,6 +80,8 @@ const mathCalculator=(()=>{
     ['Logaritmi',[['lg','lg(','Decimāllogaritms'],['ln','ln(','Naturālais logaritms'],['logₐ','base','Logaritms ar bāzi. Vispirms ievadi bāzi'],['e','e','Skaitlis e'],
       ['eˣ','e^(','e pakāpē'],['10ˣ','10^(','10 pakāpē'],['n!','!','Faktoriāls']]]];
   const angles=/sin|cos|tg|tan/;
+  // A function key with nothing in its bracket yet.
+  const empty=/(?:√|(?:sin|cos|tg)(?:⁻¹)?|lg|ln|e\^|10\^)\($/;
   const special=/^(?:root|base|bars|frac|mixed|percent|sign)$/;
 
   // Fractions with a bar, raised powers and air around the signs. The text is escaped first.
@@ -174,10 +177,12 @@ const mathCalculator=(()=>{
     const large=()=>big&&fits(),panes=()=>large()&&innerWidth>=700*zoom;
     // The second line holds the value of x, or the pupil's own guess. The keys write into the line used last.
     let line=input,asked=false,folded=false,second_='',xText='',guessing=false,past=[],soft='',fresh=false,loose=null;
+    // The answer a function key has just replaced, and a text with a × that a key added.
+    let prior=null,glued='';
     // Where the pupil has put the cursor: the part to the right of it, and whether a selection goes away.
     let tail='',aimed=false,all=false,removed=false;
     const hasX=()=>functions&&schoolMath.hasX(input.value);
-    const save=()=>{try{sessionStorage.setItem(storageKey,JSON.stringify({...at,text:input.value,done:!!result,wide,big,group,radians,...(functions?{xText,guessing,past}:{})}))}catch{}};
+    const save=()=>{try{sessionStorage.setItem(storageKey,JSON.stringify({...at,text:input.value,done:!!result,wide,big,group,radians,...(functions?{xText,guessing,past,soft}:{})}))}catch{}};
     try{
       const old=JSON.parse(sessionStorage.getItem(storageKey));
       if(old&&[old.x,old.y].every(n=>Number.isFinite(n)&&n>=0&&n<=1))at={x:old.x,y:old.y,free:old.free===true};
@@ -188,6 +193,7 @@ const mathCalculator=(()=>{
       if(functions){
         if(typeof old?.xText==='string')xText=old.xText.slice(0,100);
         guessing=old?.guessing===true;
+        if(typeof old?.soft==='string')soft=old.soft;
         if(Array.isArray(old?.past))past=old.past.filter(r=>r&&['text','x','sign','shown'].every(k=>typeof r[k]==='string'&&r[k].length<200)).slice(0,12);
         if(hasX()){asked=!!old?.done;ask('x')}
       }
@@ -221,9 +227,10 @@ const mathCalculator=(()=>{
       for(const el of labels)el.style.fontSize='';
       // Some browsers report the enlarged size and some the one from the style sheet.
       const told=parseFloat(getComputedStyle(probe).fontSize)/16;
-      for(const [el,part,size] of labels.filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>[el,el.clientWidth/el.scrollWidth,parseFloat(getComputedStyle(el).fontSize)/told])){
+      const span=document.createRange(),need=el=>{span.selectNodeContents(el);return Math.max(el.scrollWidth>el.clientWidth+1?el.scrollWidth:0,el.matches('.mc-fn')?span.getBoundingClientRect().width+6:0)};
+      for(const [el,part,size] of labels.map(el=>[el,el.clientWidth/need(el)]).filter(([,part])=>part<1).map(([el,part])=>[el,part,parseFloat(getComputedStyle(el).fontSize)/told])){
         // Wide function labels like cos⁻¹ may already need the 1.15 allowance at normal text size.
-        const limit=el.classList.contains('mc-fn')?zoom*1.15:Math.max(zoom,1.15);
+        const limit=el.matches('.mc-fn,.mc-next')?zoom*1.15:Math.max(zoom,1.15);
         el.style.fontSize=Math.max(Math.floor(size/limit*10)/10,Math.floor(size*part*10-3)/10)+'px';
       }
     }
@@ -281,12 +288,26 @@ const mathCalculator=(()=>{
 
     // What is being filled in right now: the small number of a root, the bottom of a fraction, …
     function hint(){
-      const text=line.value,root=/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√\([^()]*$/.exec(text),log=/log([₀-₉]+)\([^()]*$/.exec(text);
+      const full=line===input&&taken(line.value);
+      if(full)return 'Ieraksti skaitli vai spied =, lai būtu '+full.slice(part(full+')'))+')';
+      const text=line.value,root=/(?:^|[(+−×÷^|*\/-])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√\([^()]*$/.exec(text),log=/log([₀-₉]+)\([^()]*$/.exec(text);
       const digits=/\d+$/.exec(text),top=digits&&(/\d \d+$/.test(text)||text.slice(0,digits.index)===loose);
       return /\d\/$/.test(text)?'Tagad saucējs.':/\d $/.test(text)?'Veseli ir. Tagad skaitītājs.':top?'Tagad a/b un saucējs.':
         functions&&openBar(text)?/[\d)πxe²³!%]$/.test(text)?'Tagad |x|, lai aizvērtu moduli.':/\|$/.test(text)?'Modulis atvērts. Ieraksti skaitli.':'':
         root?plain(root[1],small)+'. pakāpes sakne':log?'Logaritms ar bāzi '+plain(log[1],low):'';
     }
+    // A long number gets smaller letters instead of leaving the display. Slightly smaller letters also keep
+    // the exact and the decimal form in one line, so the keys do not move.
+    function fit(){
+      const forms=[...output.querySelectorAll('.mc-form')],room=output.clientWidth;
+      for(const el of forms)el.style.fontSize='';
+      if(!room||!forms.length)return;
+      const wide=forms.map(el=>el.offsetWidth+10),all=wide.reduce((a,b)=>a+b),need=all*.78<=room?all:Math.max(...wide);
+      if(need>room)for(const el of forms)el.style.fontSize=Math.floor(room/need*98)+'%';
+    }
+    // The display gets narrower with the window, the angle key or a turned phone, also long after «=».
+    const watch=new ResizeObserver(fit);
+    watch.observe(input);
     function say(text){
       output.textContent=text;box.classList.toggle('mc-hint',!!text);
       if(text)box.scrollTop=0;
@@ -294,7 +315,7 @@ const mathCalculator=(()=>{
     function edit(){
       result=null;say(functions?hint():'');input.removeAttribute('aria-invalid');
       if(functions){
-        if(soft&&!input.value.startsWith(soft))soft='';
+        if(soft&&!input.value.includes(soft))soft='';
         note.hidden=true;shut();refresh('steps','page');
         asked=false;
         if(hasX()){if(second_!=='x'||innerHeight<620)ask('x')}else ask('');
@@ -414,6 +435,12 @@ const mathCalculator=(()=>{
       const power=/^[\^²³!%]/.test(text),joins=power||/^[+−×÷]/.test(text);
       const after=answered();
       let old=before();
+      // 9 √ + 1 is √9 + 1: a sign or a bracket closes the empty root. A minus can also start a number, as in 2sin(−30).
+      const full=!after&&line===input&&(/^[+×÷)]$/.test(text)||text==='−'&&/(?:^|[^³])√\($|l[gn]\($/.test(old))&&take(old);
+      if(full){
+        old=full+')';
+        if(text===')'){put(old);return}
+      }
       if(/^[+−×÷]$/.test(text)&&/^[+−×÷]/.test(tail))tail=tail.slice(1);
       if(after){
         old=joins?old:'';
@@ -427,10 +454,11 @@ const mathCalculator=(()=>{
       }
       if(!after)old=beforeSign(old,text);
       if(old===null)return;
+      prior=after&&!joins&&empty.test(text)?{name:text,value:result.carry??result.value,approx:result.approx&&!result.exact}:null;glued='';
       if(functions){
         const digit=/^\d/.test(text),long=digit&&text.length>1||/^³√/.test(text);
         // 5 and then 10ˣ is 5 × 10ˣ, not 510ˣ.
-        if(digit&&/[)πex!%²³]$/.test(old)||long&&/[\d,)πex!%²³]$/.test(old))old+='×';
+        if(digit&&/[)πex!%²³]$/.test(old)||long&&/[\d,)πex!%²³]$/.test(old)){old+='×';if(empty.test(text))glued=old+text}
         if(text==='×10^('&&!/[\d)πex!%²³|]$/.test(old))text='10^(';
       }
       put(old+text);
@@ -482,13 +510,39 @@ const mathCalculator=(()=>{
       const token=/(?:³√|([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√|log([₀-₉]+)|(?:sin|cos|tg)(?:⁻¹)?|lg|ln|√|e\^|×10\^|10\^)\($/.exec(text);
       return token?text.slice(0,token.index)+(token[1]?plain(token[1],small):token[2]?plain(token[2],low):''):text.slice(0,-1);
     }
+    // 9 and then √ reads 9 × √…, for 2√9. With nothing under the root «=» takes the part in front, or the last answer.
+    function taken(text){
+      if(!functions||!empty.test(text))return '';
+      if(prior&&text===prior.name)return text+prior.value;
+      let name=empty.exec(text)[0],head=text.slice(0,-name.length);
+      if(name==='√('){
+        // The small number is the degree of the root only at the start or after a sign: 9² and then √ is a power.
+        const index=/(^|[(+−×÷^|*\/-])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/.exec(head);
+        if(index){
+          if(index[2]!=='³')return '';
+          name='³√(';head=head.slice(0,-1);
+        }
+      }
+      // The keys ³√ and 10ˣ wrote this × themselves.
+      if(text===glued)head=head.slice(0,-1);
+      const i=part(head);
+      return i<0?'':head.slice(0,i)+name+(inside(head.slice(i))||head.slice(i));
+    }
+    function take(text){
+      const full=taken(text);
+      if(full&&text===prior?.name&&prior.approx)soft=prior.value;
+      return full;
+    }
     function work(){
+      const full=take(input.value);
+      if(full)input.value=full;
       if(functions){const end=closing(input.value);if(end)input.value+=end}
       aimed=false;
       if(!functions)return calculate(input.value);
-      const r=schoolMath.calculate(input.value,{radians,x:hasX()?xText:undefined});
+      const going=Boolean(soft&&input.value.includes(soft)&&input.value!==soft);
+      const r=schoolMath.calculate(input.value,{radians,x:hasX()?xText:undefined,soft:going});
       // Going on from a rounded answer gives a rounded answer.
-      if(soft&&input.value.startsWith(soft)&&input.value!==soft&&!r.approx)r.approx=true;
+      if(going)r.approx=r.soft=true;
       return r;
     }
     function shown(r){
@@ -500,10 +554,11 @@ const mathCalculator=(()=>{
       if(functions){
         output.innerHTML=shown(r).map(([sign,t])=>'<span class="mc-form">'+sign+' '+pretty(t)+'</span>').join(' ')+
           [r.note&&pretty(r.note),comment].filter(Boolean).map(t=>'<small>'+t+'</small>').join('');
+        fit();
         const slip=schoolMath.signSlip(input.value);
         note.hidden=!slip;
         if(slip){note.innerHTML='Vai domāji <span>'+pretty(slip.meant)+'</span>? Labot';note.onclick=()=>{line=input;put(slip.text);solve();input.focus({preventScroll:true})}}
-      }else output.textContent=(r.approx?'≈ ':'= ')+r.value;
+      }else{output.innerHTML='<span class="mc-form">'+(r.approx?'≈ ':'= ')+r.value+'</span>';fit()}
       const spoken=functions?shown(r).map(([sign,t])=>(sign==='≈'?'aptuveni ':'')+schoolMath.flat(t)).join(' jeb '):'';
       one('.mc-say').textContent=spoken&&'Rezultāts '+spoken+(comment?'. '+comment:'');
     }
@@ -542,9 +597,12 @@ const mathCalculator=(()=>{
         const r=work();
         finish(r,guess?judge(guess,r):'');
         if(functions){
-          const row={text:input.value,x:hasX()?xText:'',sign:r.exact||!r.approx?'=':'≈',shown:r.exact||r.value};
+          // «√3 = √3» says nothing: there the number is worth more than the exact form.
+          const form=r.exact&&schoolMath.flat(r.exact)!==input.value?r.exact:'';
+          const row={text:input.value,x:hasX()?xText:'',sign:form||!r.approx?'=':'≈',shown:form||r.value};
           // The same trigonometric expression can have two different answers.
           if(angles.test(row.text))row.radians=radians;
+          if(r.soft)row.soft=soft;
           past=[row,...past.filter(p=>p.text!==row.text||p.x!==row.x||p.radians!==row.radians)].slice(0,12);
         }
       }catch(error){wrong(error)}
@@ -595,7 +653,7 @@ const mathCalculator=(()=>{
       steps(){
         if(!result){make('p','Vispirms aprēķini ar «=». Tad te būs redzams, kā iznāca atbilde.');return}
         let rows;
-        try{rows=schoolMath.steps(input.value,{radians,x:hasX()?xText:undefined})}catch{rows=[]}
+        try{rows=schoolMath.steps(input.value,{radians,x:hasX()?xText:undefined,soft:result.soft})}catch{rows=[]}
         if(rows.length<2){make('p','Te ir tikai viens skaitlis, tāpēc soļu nav.');return}
         if(hasX())make('p','Ievieto x = <b>'+pretty(xText)+'</b>');
         const list=make('ol','');
@@ -605,11 +663,11 @@ const mathCalculator=(()=>{
       past(){
         if(!past.length){make('p','Te krāsies tavi pēdējie aprēķini.');return}
         for(const row of past){
-          const el=make('button','<span>'+pretty(row.text)+(row.x?', x = '+pretty(row.x):'')+'</span><b>'+row.sign+' '+pretty(row.shown)+'</b>');
-          el.className='mc-row';el.setAttribute('aria-label',row.text+' '+row.sign+' '+schoolMath.flat(row.shown)+'. Atvērt');
+          const el=make('button','<span>'+pretty(row.text)+(row.x?', x = '+pretty(row.x):'')+(row.radians?' <small>RAD</small>':'')+'</span><b>'+row.sign+' '+pretty(row.shown)+'</b>');
+          el.className='mc-row';el.setAttribute('aria-label',row.text+(row.radians?', radiānos':'')+' '+row.sign+' '+schoolMath.flat(row.shown)+'. Atvērt');
           el.onclick=()=>{
             if(typeof row.radians==='boolean')radians=row.radians;
-            line=input;soft='';xText=row.x;input.value=row.text;edit();
+            line=input;soft=typeof row.soft==='string'?row.soft:'';xText=row.x;input.value=row.text;edit();
             if(row.x){asked=true;ask('x')}
             try{finish(work())}catch(error){wrong(error)}
             unit();save();refresh();input.focus({preventScroll:true});
@@ -696,7 +754,9 @@ const mathCalculator=(()=>{
         size.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(all?'M10 4v6H4M14 20v-6h6M10 10 4 4M14 14l6 6':'M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6')+'"/></svg>';
         more.replaceChildren();
         for(const [label,text,title] of list){
-          const el=document.createElement('button');el.type='button';el.textContent=label;el.dataset.key=label;
+          const el=document.createElement('button');el.type='button';el.dataset.key=label;
+          // Some phones draw ˣ from another font, small and far away.
+          if(label.endsWith('ˣ'))el.innerHTML=label.slice(0,-1)+'<sup>x</sup>';else el.textContent=label;
           el.className='mc-fn';el.setAttribute('aria-label',title);if(tips[text])helped(el,text);else el.title=title;
           el.onclick=()=>special.test(text)?use(text):insert(text);more.append(el);
         }
@@ -814,14 +874,14 @@ const mathCalculator=(()=>{
     const observer=new ResizeObserver(place);
     observer.observe(box);
     observer.observe(one('.mc-top'));
-    const letters=new ResizeObserver(()=>{measure();place()});
+    const letters=new ResizeObserver(()=>{measure();fit();place()});
     letters.observe(one('.mc-probe'));
     const turned=()=>{measure();place()};
     addEventListener('resize',turned);
     addEventListener('scroll',place,{passive:true});
     return {element:box,open,close,insert,place,isOpen:()=>!box.hidden,toggle:()=>box.hidden?open():close(),
       needsPlus:()=>!result&&/[\d)]\s*$/.test(input.value),
-      destroy(){document.removeEventListener('keydown',escape);observer.disconnect();letters.disconnect();removeEventListener('resize',turned);removeEventListener('scroll',place);removeEventListener('resize',resized);for(const type of ['click','change'])document.removeEventListener(type,outside);document.removeEventListener('pointerdown',untip,true);box.remove()}};
+      destroy(){document.removeEventListener('keydown',escape);observer.disconnect();letters.disconnect();watch.disconnect();removeEventListener('resize',turned);removeEventListener('scroll',place);removeEventListener('resize',resized);for(const type of ['click','change'])document.removeEventListener(type,outside);document.removeEventListener('pointerdown',untip,true);box.remove()}};
   }
   return {calculate,create,pretty,beforeSign,repeat};
 })();

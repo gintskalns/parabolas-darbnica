@@ -111,12 +111,14 @@
   #bread-game .bd-strip .pg-now{gap:4px;padding-inline:5px}
 }
 #bd-panel .bd-keys button.bd-main{background:var(--grain) center/200px auto,linear-gradient(#ffdf9a,#efa95b)}
+#bd-panel .bd-keys button.bd-wipe{background:var(--grain) center/220px auto,linear-gradient(#ffd3bd,#f0a98c);color:#5c190c}
 #bd-panel :focus-visible{outline:3px solid #184baa;outline-offset:1px}
 /* The small calculator window in the bakery's colours. */
 #bread-game .mc-klaips{
   --mc-text:#402208;--mc-title:#482508;--mc-edge:#764321;--mc-line:#744421;--mc-accent:#075c4f;--mc-error:#a62722;--mc-focus:#003f89;
   --mc-board:var(--boards);--mc-key:var(--birch);--mc-paper:#fffdf6;--mc-function:#f6dcbc;--mc-equals-text:#452000;
   --mc-op:var(--grain) center/220px auto,linear-gradient(#ffe4b9,#f2c488);
+  --mc-wipe:var(--grain) center/220px auto,linear-gradient(#ffd3bd,#f0a98c);--mc-wipe-text:#5c190c;
   --mc-equals:var(--grain) center/200px auto,linear-gradient(#ffdf9a,#efa95b)
 }
 /* While it is open, every temperature that can be tapped into it is marked. */

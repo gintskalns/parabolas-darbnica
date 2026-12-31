@@ -17,7 +17,7 @@ test('Scratch arithmetic rounds only at the end and flags approximations',()=>{
   assert.equal(calculate('1 ÷ 3 × 3').value,'1');
   assert.equal(calculate('0,1 + 0,2').value,'0,3');
   assert.equal(calculate('1/3').approx,true);
-  assert.equal(calculate('−2/3').value,'−0,66666667');
+  assert.equal(calculate('−2/3').value,'−0,66666666667');
   assert.equal(calculate('4/(-2)').value,'−2');
   assert.equal(calculate('-0,0').value,'0');
 });

@@ -168,7 +168,7 @@ async function profile(browser,width,height,colorScheme){
   const groups=[['a/b','1½','%','+/−','|x|','x','π'],['x²','x³','xⁿ','√','³√','ⁿ√','×10ⁿ'],
     ['sin','cos','tg','π','sin⁻¹','cos⁻¹','tg⁻¹'],['lg','ln','logₐ','e','eˣ','10ˣ','n!']];
   for(const [i,names] of groups.entries()){
-    assert.deepEqual(await win.locator('.mc-fn').allTextContents(),names);
+    assert.deepEqual(await win.locator('.mc-fn').evaluateAll(list=>list.map(el=>el.dataset.key)),names);
     assert.equal(await next.locator('small').innerText(),(i+1)+' no 4');
     assert.equal(await input.inputValue(),'8÷4');assert.equal(await said(),'= 2');
     await bounds();await hit(next);
@@ -192,7 +192,7 @@ async function profile(browser,width,height,colorScheme){
   await expect(['sin','30','='],'sin(30)','= 0,5');
   await hit(unit);assert.equal(await input.inputValue(),'sin(30)');
   assert.equal(await said(),'Leņķi radiānos. Spied =');
-  await keys('=');assert.equal(await said(),'≈ −0,98803162');
+  await keys('=');assert.equal(await said(),'≈ −0,98803162409');
   await expect(['sin','π','÷','6','='],'sin(π÷6)','= 0,5');
   await shot('angles');
   await expect(['2','logₐ'],'log₂(','Logaritms ar bāzi 2');
@@ -203,7 +203,7 @@ async function profile(browser,width,height,colorScheme){
   await expect(['logₐ'],'','Vispirms bāze: 2 logₐ 8');
   await expect(['5','10ˣ','3','='],'5×10^(3)','= 5000');
   await expect(['5','n!','='],'5!','= 120');
-  await expect(['sin','30','='],'sin(30)','≈ −0,98803162');
+  await expect(['sin','30','='],'sin(30)','≈ −0,98803162409');
   // An answer in radians is not brought back, because angles always start in degrees.
   await p.reload();await hit(lab);
   assert.match(await unit.innerText(),/DEG/);assert.equal(await said(),'');

@@ -71,8 +71,8 @@ async function open(browser,width,height,{scheme='light',letters=100}={}){
 
 const entries=[
   // Fractions and mixed numbers, also without a whole part.
-  ['1 a/b 2 + 4 a/b 5 =','1/2+4/5','= 13/10 = 1 3/10 = 1,3'],['√ 4 a/b 9 =','√(4/9)','= 2/3 ≈ 0,66666667'],
-  ['5 a/b 3 =','5/3',/1,66666667/],['1½ 5 1½ 3 =','5/3',/1,66666667/],['1½ 1 a/b 3 + 1½ 5 a/b 3 =','1/3+5/3','= 2'],
+  ['1 a/b 2 + 4 a/b 5 =','1/2+4/5','= 13/10 = 1 3/10 = 1,3'],['√ 4 a/b 9 =','√(4/9)','= 2/3 ≈ 0,66666666667'],
+  ['5 a/b 3 =','5/3',/1,66666666667/],['1½ 5 1½ 3 =','5/3',/1,66666666667/],['1½ 1 a/b 3 + 1½ 5 a/b 3 =','1/3+5/3','= 2'],
   ['2 1½ 1 a/b 2 × 4 =','2 1/2×4','= 10'],['2 1½ 1 1½ 2 =','2 1/2',/2,5/],['√ 1½ 1 a/b 4 ) =','√(1/4)',/0,5/],
   ['1½','','Bez veselā. Ievadi skaitītāju, tad a/b.'],['2 1½','2 ','Veseli ir. Tagad skaitītājs.'],
   ['2 1½ 1','2 1','Tagad a/b un saucējs.'],['2 1½ 1 a/b','2 1/','Tagad saucējs.'],
@@ -80,13 +80,19 @@ const entries=[
   // Percent, sign, powers and standard form.
   ['5 6 0 − 3 7 % =','560−37%','= 352,8 [37% no 560 = 207,2]'],['3 +/− x² =','(−3)²','= 9'],['5 × 3 +/− +/−','5×3'],
   ['( 3 + 4 ) +/− =','(−(3+4))','= −7'],['( − 5 + 3 ) +/− =','(−(−5+3))','= 2'],['( − 5 + 3 ) +/− +/−','(−5+3)'],['( 3 + 4 ) +/− +/−','(3+4)'],['2 a/b 3 x² =','(2/3)²',/^= 4\/9/],
-  ['3 ×10ⁿ − 9 =','3×10^(−9)',/^= 3 × 10/],['√ 1 2 =','√(12)','= 2√3 ≈ 3,46410162'],['1 ÷ 0 =','1÷0','Ar nulli dalīt nedrīkst.'],
+  ['3 ×10ⁿ − 9 =','3×10^(−9)',/^= 3 × 10/],['√ 1 2 =','√(12)','= 2√3 ≈ 3,46410161514'],['1 ÷ 0 =','1÷0','Ar nulli dalīt nedrīkst.'],
   // Modulus: after a number, a bracket or a function, or opened first.
   ['6 2 5 +/− |x| =','|−625|','= 625'],['( 3 − 8 ) |x| =','|3−8|','= 5'],['2 × ( 3 − 8 ) |x| =','2×|3−8|','= 10'],
   ['√ 9 ) |x| =','|√(9)|','= 3'],['3 − 8 |x| =','3−|8|','= −5'],['5 +/− x² |x| =','|(−5)²|','= 25'],['2 x |x|','|2x|'],
   ['|x|','|','Modulis atvērts. Ieraksti skaitli.'],['|x| 3 − 8','|3−8','Tagad |x|, lai aizvērtu moduli.'],
   ['|x| 3 − 8 =','|3−8|','= 5'],['( |x| 3 − 8 =','(|3−8|)','= 5'],['5 |x| |x|','|5|','Modulis jau ir. Tālāk + − × ÷ vai ='],
   ['( |x| √ 9 =','(|√(9)|)','= 3'],['( |x| √ 9 ) =','(|√(9)|)','= 3'],
+  // The number first and the function after it: with nothing in the bracket «=» or a sign takes the part in front.
+  ['9 √','9√(','Ieraksti skaitli vai spied =, lai būtu √(9)'],['9 √ =','√(9)','= 3'],['9 √ + 1 =','√(9)+1','= 4'],['9 √ − 1 =','√(9)−1','= 2'],
+  ['2 √ 9 =','2√(9)','= 6'],['5 + 9 √ =','5+√(9)','= 8'],['2 × ( 9 √ ) =','2×(√(9))','= 6'],['( 9 + 7 ) √ =','√(9+7)','= 4'],['9 x² √ =','√(9²)','= 9'],
+  ['8 ³√ =','³√(8)','= 2'],['8 × ³√ =','8×³√()','Pārbaudi skaitļus, darbības un iekavas.'],['9 = √ =','√(9)','= 3'],['9 = √ 1 6 =','√(16)','= 4'],
+  // Going on from a rounded answer leaves no tail of wrong digits.
+  ['3 ³√ = x³ =','1,44224957031³','≈ 3'],
   // A new sign replaces the last one.
   ['2 + × 3','2×3'],['2 × − 3','2×−3'],['÷ 5','5']
 ];
@@ -96,8 +102,8 @@ async function numbers(browser,width,height){
   for(const entry of entries)await check(...entry);
   await c.fits('entries');
   // Exact answers stay exact when the pupil goes on, rounded ones stay rounded.
-  await check('2 ÷ 3 =','2÷3','= 2/3 ≈ 0,66666667');await keys('× 3 =');assert.equal(await answer(),'= 2');
-  await check('√ 2 ) + √ 3 =','√(2)+√(3)','≈ 3,14626437');await keys('× 2 =');assert.equal((await answer())[0],'≈');
+  await check('2 ÷ 3 =','2÷3','= 2/3 ≈ 0,66666666667');await keys('× 3 =');assert.equal(await answer(),'= 2');
+  await check('√ 2 ) + √ 3 =','√(2)+√(3)','≈ 3,14626436994');await keys('× 2 =');assert.equal((await answer())[0],'≈');
   // A forgotten bracket around a negative number is offered, not silently changed.
   await check('− 3 x² =','−3²','= −9');await c.hit(W+'.mc-note');
   assert.deepEqual([await text(),await answer()],['(−3)²','= 9']);
@@ -288,10 +294,62 @@ async function contrast(browser,width,height,scheme){
   await c.ctx.close();console.log('PASS contrast',width,scheme);
 }
 
+// Angles, history, the graph and an answer that stays inside the display after «=».
+async function follow(browser,width,height){
+  const c=await open(browser,width,height),{p,keys,check,text,answer}=c,phone=width<900;
+  const wide=()=>p.locator(W+'.mc-size:visible');
+  const inside=async label=>{
+    await p.waitForTimeout(80);
+    assert.deepEqual(await p.locator(W+'output').evaluate(el=>{
+      const b=el.getBoundingClientRect(),range=document.createRange();
+      return [...el.querySelectorAll('.mc-form')].filter(form=>{
+        range.selectNodeContents(form);const r=range.getBoundingClientRect();return r.right>b.right+.5||r.left<b.left-.5;
+      }).map(form=>form.textContent);
+    }),[],label);
+  };
+  if(await wide().count()&&await wide().getAttribute('aria-pressed')==='false')await c.hit(W+'.mc-size');
+  else if(phone)await c.hit(W+'.mc-more-keys');
+  for(const [line,sum,shown] of [['3 0 sin =','sin(30)','= 0,5'],['3 0 sin + 1 =','sin(30)+1','= 1,5'],['2 sin − 3 0 =','2sin(−30)','= −1'],
+    ['1 0 0 lg =','lg(100)','= 2'],['2 10ˣ =','10^(2)','= 100'],['3 ×10ⁿ 2 =','3×10^(2)','= 300']])await check(line,sum,shown);
+  const colour=key=>p.locator(W+'[data-key="'+key+'"]').evaluate(el=>getComputedStyle(el).backgroundColor);
+  assert.notEqual(await colour('C'),await colour('⌫'));
+  await check('3 √ =','√(3)',/1,73205080757/);await check('3 0 sin =','sin(30)','= 0,5');
+  await c.hit(W+'.mc-unit:visible');await keys('=');
+  if(phone)await c.hit(p.locator(W+'[data-tool=past]:visible').first());
+  const rows=(await p.locator(W+(phone?'.mc-panel':'[data-view=past]')+' .mc-row').allInnerTexts()).map(t=>t.replace(/\s+/g,' '));
+  assert.match(rows[0],/^sin\(30\) RAD ≈ −0,98/);assert.match(rows[1],/^sin\(30\) = 0,5/);assert.match(rows[2],/√3 ≈ 1,73205080757/);
+  if(phone)await c.hit(p.locator(W+'[data-tool=past]:visible').first());
+  // The answer was made to fit the wide display. It must also fit after every change of the width.
+  for(const line of ['9 ³√ =','1 7 sin =']){
+    await keys('C '+line);await inside('expanded '+line);
+    if(await wide().count()){await c.hit(W+'.mc-size');await inside('compact '+line)}
+    await p.reload();await p.waitForSelector('#lab-calculator');if(!await p.locator(W.trim()).count())await c.hit('#lab-calculator');await inside('reload '+line);
+    await p.setViewportSize({width:height,height:width});await inside('turned '+line);await p.setViewportSize({width,height});await inside('turned back '+line);
+    if(await wide().count()&&await wide().getAttribute('aria-pressed')==='false')await c.hit(W+'.mc-size');
+  }
+  // A continued rounded answer keeps its rounding after a reload and from the history.
+  if(await wide().count()){
+    await check('3 ³√ = x³ =','1,44224957031³','≈ 3');
+    await p.reload();await p.waitForSelector('#lab-calculator');if(!await p.locator(W.trim()).count())await c.hit('#lab-calculator');
+    assert.equal(await answer(),'≈ 3');await check('5 + 5 =','5+5','= 10');
+    if(phone)await c.hit(p.locator(W+'[data-tool=past]:visible').first());
+    await c.hit(p.locator(W+(phone?'.mc-panel':'[data-view=past]')+' .mc-row').nth(1));
+    assert.deepEqual([await text(),await answer()],['1,44224957031³','≈ 3']);
+  }
+  // «*» and spaces come from a computer keyboard.
+  // On a low screen x and its graph key come only after «=».
+  if(height>=620){
+    await p.fill(W+'.mc-input','2 * x + 1');await c.hit(W+'.mc-graph');
+    assert.equal(await p.locator('#student-formula').inputValue(),'2x + 1');
+  }
+  await c.ctx.close();console.log('PASS follow',width);
+}
+
 (async()=>{
   const browser=await chromium.launch();
   try{
     await revisit(browser);
+    for(const [w,h] of [[320,568],[390,664],[1366,768]])await follow(browser,w,h);
     for(const [w,h] of [[390,664],[1366,768]]){await numbers(browser,w,h);await cursor(browser,w,h);await guess(browser,w,h)}
     for(const [w,h] of [[320,568],[440,772],[768,1024],[844,390],[1024,600],[1366,768]])await expanded(browser,w,h);
     for(const letters of [120,135])for(const [w,h] of [[320,568],[375,667],[440,772],[844,390]])await enlarged(browser,letters,w,h);

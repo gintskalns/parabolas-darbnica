@@ -50,12 +50,13 @@
 .mc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .mc-window .mc-keys button{font-size:20px}
 .mc-window .mc-keys .mc-op{background:var(--mc-op,#f6d5a2)}
+.mc-window .mc-keys [data-key=C]{background:var(--mc-wipe,#f6c7ad);color:var(--mc-wipe-text,#6b1c10)}
 .mc-window .mc-keys .mc-main{position:relative;border-radius:11px;background:var(--mc-equals,#efab5b);color:var(--mc-equals-text,inherit)}
 .mc-main::after{content:"";position:absolute;inset:2.5px;border:1.6px solid;border-radius:8px}
 .mc-extra{margin-bottom:5px}.mc-extra[hidden]{display:none}
 .mc-window .mc-extra button{font-size:18px;background:var(--mc-function,#fff3d8)}
 .mc-window .mc-extra .mc-next{background:var(--mc-key,#fff7e8);font-size:14px;line-height:1.15}
-.mc-next span,.mc-next small{display:block;white-space:nowrap}.mc-next small{font-size:13px;font-weight:600}
+.mc-next span,.mc-next small{display:block;white-space:nowrap}.mc-next small{font-size:.93em;font-weight:600}
 .mc-say{position:absolute;top:0;left:0;overflow:hidden;clip-path:inset(50%);width:1px;height:1px}
 .mc-probe{position:fixed;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none;font:700 16px system-ui}
 .mc-drop .mc-display{outline:3px dashed var(--mc-accent,#0c5649)}
@@ -72,6 +73,7 @@
 .mc-full .mc-display output{min-height:36px;line-height:1.25}
 .mc-full.mc-hint .mc-display input:not([aria-invalid])+output{font-size:14px;line-height:18px;color:var(--mc-accent,#0c5649)}
 .mc-full .mc-display output small{display:block;font-size:13px;line-height:1.25;font-weight:650;color:var(--mc-text,#33271a)}
+.mc-fn sup{font-size:.68em;line-height:0;vertical-align:.5em}
 .mc-form{display:inline-block;white-space:nowrap;margin-left:4px}
 .mc-window sup{font-size:.68em;line-height:0;vertical-align:.45em}
 .mc-window u{text-decoration:none;border-top:1.5px solid;padding:0 1px}

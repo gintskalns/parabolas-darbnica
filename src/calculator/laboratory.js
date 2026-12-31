@@ -42,7 +42,7 @@
   function graph(text){
     const field=id('student-formula'),form=id('formula-entry'),explore=id('show-explorer');
     // Omit × only for a coefficient next to x. Keep unsupported products for the parser to reject.
-    const formula=text.replace(/(^|[+−-])x×(\d+(?:[,.]\d+)?)(?=$|[+−-])/g,'$1$2x')
+    const formula=text.replace(/ *([+−×÷*/-]) */g,'$1').replace(/\*/g,'×').replace(/(^|[+−-])x×(\d+(?:[,.]\d+)?)(?=$|[+−-])/g,'$1$2x')
       .replace(/(\d)×(?=x)/g,'$1').replace(/÷/g,'/').replace(/\^\((\d+)\)/g,'^$1');
     // Ask first: a formula the graph cannot show must not take the pupil away from the task.
     try{

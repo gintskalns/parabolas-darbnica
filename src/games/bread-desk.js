@@ -238,7 +238,7 @@ const breadDesk=(()=>{
       const el=button(key,keys,press);
       if(key==='⌫')mathCalculator.repeat(el,press);
       if(key==='=')el.className='bd-main';
-      else if(!/[\d,]/.test(key))el.className='bd-op';
+      else if(!/[\d,]/.test(key))el.className=key==='C'?'bd-op bd-wipe':'bd-op';
       if(key==='C'||key==='⌫')el.setAttribute('aria-label',key==='C'?'Notīrīt kalkulatoru':'Dzēst pēdējo zīmi');
     }
     input.oninput=edit;
