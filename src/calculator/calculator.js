@@ -436,7 +436,7 @@ const mathCalculator=(()=>{
       const after=answered();
       let old=before();
       // 9 √ + 1 is √9 + 1: a sign or a bracket closes the empty root. A minus can also start a number, as in 2sin(−30).
-      const full=!after&&line===input&&(/^[+×÷)]$/.test(text)||text==='−'&&/(?:^|[^³])√\($|l[gn]\($/.test(old))&&take(old);
+      const full=!after&&line===input&&/^[+−×÷)]$/.test(text)&&take(old,text);
       if(full){
         old=full+')';
         if(text===')'){put(old);return}
@@ -511,9 +511,8 @@ const mathCalculator=(()=>{
       return token?text.slice(0,token.index)+(token[1]?plain(token[1],small):token[2]?plain(token[2],low):''):text.slice(0,-1);
     }
     // 9 and then √ reads 9 × √…, for 2√9. With nothing under the root «=» takes the part in front, or the last answer.
-    function taken(text){
+    function taken(text,sign){
       if(!functions||!empty.test(text))return '';
-      if(prior&&text===prior.name)return text+prior.value;
       let name=empty.exec(text)[0],head=text.slice(0,-name.length);
       if(name==='√('){
         // The small number is the degree of the root only at the start or after a sign: 9² and then √ is a power.
@@ -523,13 +522,16 @@ const mathCalculator=(()=>{
           name='³√(';head=head.slice(0,-1);
         }
       }
+      // Decide what minus means only after distinguishing a preceding cube from a cube root.
+      if(sign==='−'&&name!=='√('&&name!=='lg('&&name!=='ln(')return '';
+      if(prior&&text===prior.name)return text+prior.value;
       // The keys ³√ and 10ˣ wrote this × themselves.
       if(text===glued)head=head.slice(0,-1);
       const i=part(head);
       return i<0?'':head.slice(0,i)+name+(inside(head.slice(i))||head.slice(i));
     }
-    function take(text){
-      const full=taken(text);
+    function take(text,sign){
+      const full=taken(text,sign);
       if(full&&text===prior?.name&&prior.approx)soft=prior.value;
       return full;
     }

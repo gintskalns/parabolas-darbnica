@@ -309,6 +309,9 @@ async function follow(browser,width,height){
   };
   if(await wide().count()&&await wide().getAttribute('aria-pressed')==='false')await c.hit(W+'.mc-size');
   else if(phone)await c.hit(W+'.mc-more-keys');
+  // A cube followed by the square-root key is distinct from a cube root with a negative input.
+  await check('4 x³ √ − 1 =','√(4³)−1','= 7');
+  await check('2 ³√ − 8 =','2×³√(−8)','= −4');
   for(const [line,sum,shown] of [['3 0 sin =','sin(30)','= 0,5'],['3 0 sin + 1 =','sin(30)+1','= 1,5'],['2 sin − 3 0 =','2sin(−30)','= −1'],
     ['1 0 0 lg =','lg(100)','= 2'],['2 10ˣ =','10^(2)','= 100'],['3 ×10ⁿ 2 =','3×10^(2)','= 300']])await check(line,sum,shown);
   const colour=key=>p.locator(W+'[data-key="'+key+'"]').evaluate(el=>getComputedStyle(el).backgroundColor);
