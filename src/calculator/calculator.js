@@ -181,6 +181,8 @@ const mathCalculator=(()=>{
     let line=input,asked=false,folded=false,second_='',xText='',guessing=false,past=[],soft='',fresh=false,loose=null;
     // The answer a function key has just replaced, and a text with a × that a key added.
     let prior=null,glued='';
+    // What the last keys did: a sign set right after «(», the text before a sign, a number made with ×10ⁿ, and signs written in front of the key's own.
+    let flipped=null,turnedBy=null,power10=null,written=[];
     // Where the pupil has put the cursor: the part to the right of it, and whether a selection goes away.
     let tail='',aimed=false,all=false,removed=false;
     const hasX=()=>functions&&schoolMath.hasX(input.value);
@@ -296,7 +298,7 @@ const mathCalculator=(()=>{
       // 30 sin − reads 30 × sin(−…), but sin(30) − … may have been meant.
       const early=line===input&&line.value.endsWith('(−')&&taken(line.value.slice(0,-1));
       if(early)return 'Ja gribi '+named(early)+' − …, spied ⌫ un =';
-      const text=line.value,root=/(?:^|[(+−×÷^|*\/-])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√\([^()]*$/.exec(text),log=/log([₀-₉]+)\([^()]*$/.exec(text);
+      const text=line.value,index=/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√\([^()]*$/.exec(text),root=index&&scan(text.slice(0,index.index)).begin&&index,log=/log([₀-₉]+)\([^()]*$/.exec(text);
       const digits=/\d+$/.exec(text),top=digits&&(/\d \d+$/.test(text)||text.slice(0,digits.index)===loose);
       return /\d\/$/.test(text)?'Tagad saucējs.':/\d $/.test(text)?'Veseli ir. Tagad skaitītājs.':top?'Tagad a/b un saucējs.':
         functions&&openBar(text)?/[\d)πxe²³!%]$/.test(text)?'Tagad |x|, lai aizvērtu moduli.':/\|$/.test(text)?'Modulis atvērts. Ieraksti skaitli.':'':
@@ -322,6 +324,13 @@ const mathCalculator=(()=>{
       result=null;say(functions?hint():'');input.removeAttribute('aria-invalid');
       if(functions){
         if(soft&&!input.value.includes(soft))soft='';
+        // What a key knew about the text it wrote is worth nothing once that text is gone.
+        const now=line===input?headText():input.value;
+        if(now!==flipped?.text)flipped=null;
+        if(now!==turnedBy?.text)turnedBy=null;
+        if(power10&&!input.value.startsWith(power10.text))power10=null;
+        // Keep generated prefixes while the pupil enters and erases their exponents.
+        written=written.filter(key=>key.line.value.startsWith(key.text));
         note.hidden=true;shut();refresh('steps','page');
         asked=false;
         if(hasX()){if(second_!=='x'||innerHeight<620)ask('x')}else ask('');
@@ -372,8 +381,14 @@ const mathCalculator=(()=>{
     }
     // The keys write where the pupil has put the cursor, like the physical keyboard does.
     function atCursor(run){
-      const v=line.value,a=line.selectionStart,b=line.selectionEnd;
+      const v=line.value;
+      let a=line.selectionStart,b=line.selectionEnd;
       removed=false;tail='';
+      // A finger can put the cursor inside «sin(». The name stays whole: the key writes before or after it.
+      if(functions&&a===b)for(const name of v.matchAll(/(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]*√|(?:sin|cos|tg)(?:⁻¹)?|lg|ln|log[₀-₉]+|\^)\(/g)){
+        const end=name.index+name[0].length,from=end-(scan(v.slice(0,name.index)).begin?name[0]:name[0].replace(/^[⁰¹²³⁴⁵⁶⁷⁸⁹]+/,'')).length;
+        if(from<a&&a<end)a=b=a-from<end-a?from:end;
+      }
       if(aimed&&!(line===second&&fresh)&&(b-a<v.length||all)&&a<v.length){
         tail=v.slice(b);
         if(b>a){line.value=v.slice(0,a)+tail;removed=true}
@@ -393,12 +408,6 @@ const mathCalculator=(()=>{
     function before(){
       return answered()?result.carry??result.value:headText();
     }
-    // The bracket that the last «)» closes.
-    function opened(text){
-      let i=text.length-1;
-      for(let depth=0;i>=0;i--)if(text[i]===')')depth++;else if(text[i]==='('&&!--depth)break;
-      return i;
-    }
     // Where the last whole part begins: a number, x, a bracket with its function, a modulus, with any powers. −1 if there is none.
     function part(text){
       for(let i=text.length;;){
@@ -408,11 +417,17 @@ const mathCalculator=(()=>{
         if(rest.endsWith(')')){
           j=opened(rest);
           const name=/(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]*√|(?:sin|cos|tg)(?:⁻¹)?|lg|ln|log[₀-₉]+)$/.exec(rest.slice(0,Math.max(0,j)));
-          if(name)j=name.index;
+          if(name){
+            j=name.index;
+            // In 9²√(4) the small number is a power of 9 and not the degree of the root.
+            if(!scan(rest.slice(0,j)).begin)j+=/^[⁰¹²³⁴⁵⁶⁷⁸⁹]*/.exec(name[0])[0].length;
+          }
         }else if(rest.endsWith('|')){
-          if(rest.match(/\|/g).length%2===0)j=rest.lastIndexOf('|',i-2);
+          j=opened(rest);
         }else j=whole.exec(rest)?.index??-1;
         if(j<0)return -1;
+        // 5×10³ from the key ×10ⁿ is one number for what follows.
+        if(power10&&j===power10.text.length-4&&text.startsWith(power10.text))return power10.at;
         if(rest[j-1]!=='^')return j;
         i=j-1;
       }
@@ -426,21 +441,39 @@ const mathCalculator=(()=>{
       }
       return text.slice(1,-1);
     }
-    function openBar(text){return (text.match(/\|/g)?.length||0)%2===1}
-    // What is still open is closed by «=», the inner one first.
+    // One reader for everything that is open: which mark closes which, what is still missing, and whether a number
+    // may start at the end. A bar opens only where a number may start, so the minus in |5|−|3| subtracts.
+    function scan(text){
+      const open=[],pair=[];
+      let begin=true;
+      for(let i=0;i<text.length;i++){
+        const c=text[i],top=text[open[open.length-1]];
+        if(c==='('||c==='|'&&(begin||top!=='|')){open.push(i);begin=true}
+        else if(c==='|'){pair[i]=open.pop();begin=false}
+        else if(c===')'){
+          while(open.length&&text[open[open.length-1]]==='|')open.pop();
+          if(open.length)pair[i]=open.pop();
+          begin=false;
+        }else if(c!==' ')begin=/[+−×÷^*\/-]/.test(c);
+      }
+      return {begin,pair,closers:open.reverse().map(i=>text[i]==='('?')':'|').join('')};
+    }
+    function openBar(text){return scan(text).closers[0]==='|'}
+    // Where the bracket or the bar opens that the last sign closes.
+    function opened(text){return scan(text).pair[text.length-1]??-1}
+    // What is still open is closed by «=», the inner one first: in (|√(9 the root closes before the bar.
     function closing(text){
-      const missing=s=>Math.max(0,(s.match(/\(/g)?.length||0)-(s.match(/\)/g)?.length||0));
-      const brackets=')'.repeat(missing(text));
-      if(!functions||!openBar(text)||text.endsWith('|'))return brackets;
-      // In (|√(9 the root closes before the bar and the outer bracket after it.
-      const inner=missing(text.slice(text.lastIndexOf('|')+1));
-      return brackets.slice(0,inner)+'|'+brackets.slice(inner);
+      const {begin,closers}=scan(text);
+      return begin&&text.endsWith('|')?closers.slice(1):closers;
     }
     const number='(?:\\d+ (?=\\d+\\/))?\\d+(?:[,.]\\d+)?(?:\\/\\d+(?:[,.]\\d+)?)?$';
     const signed=new RegExp('(?:^|[(+−×÷^|*\\/-])([−-]'+number.slice(0,-1)+')$'),unsigned=new RegExp(number);
     const whole=new RegExp('(?:'+number.slice(0,-1)+')?[xπe]$|'+number);
     // The last number, with its own minus sign: 7−|x| keeps 7, but −7 and 2×(−7 give −7.
-    function last(text){return signed.exec(text)?.[1]||unsigned.exec(text)?.[0]||''}
+    function last(text){
+      const own=signed.exec(text)?.[1];
+      return own&&scan(text.slice(0,-own.length)).begin?own:unsigned.exec(text)?.[0]||'';
+    }
     const insert=text=>atCursor(()=>type(text)),use=name=>atCursor(()=>apply(name));
     function type(text){
       const power=/^(?:[\^²!%]|³(?!√))/.test(text),joins=power||/^[+−×÷]/.test(text);
@@ -453,6 +486,8 @@ const mathCalculator=(()=>{
         // In (1 + 9 √) the pupil closes the bracket in front. The one of the root was written by its key.
         if(text===')'){put(old+(closing(old)[0]===')'?')':''));return}
       }
+      // (5 +/− x² is (−5)², just as it is without the bracket in front.
+      if(!after&&old===flipped?.text&&(power&&text!=='%'||empty.test(text)))old=old.slice(0,flipped.at)+'('+old.slice(flipped.at)+')';
       // With the exponent closed, the next power belongs to all of it: (10³)², not 10⁹.
       if(!after&&power&&text!=='%'&&old.endsWith(')')&&old[opened(old)-1]==='^'){
         const i=part(old);
@@ -473,16 +508,48 @@ const mathCalculator=(()=>{
       if(old===null)return;
       // 30 sin − can still go back to sin(30) with ⌫, so keep what is known about the empty bracket.
       if(text!=='−'||!empty.test(old)){prior=after&&!joins&&empty.test(text)?{name:text,value:result.carry??result.value,approx:result.approx&&!result.exact}:null;glued=''}
+      const start=after?null:old;
       if(functions){
         const digit=/^\d/.test(text),long=digit&&text.length>1||/^³√/.test(text);
         // 5 and then 10ˣ is 5 × 10ˣ, not 510ˣ.
-        if(digit&&/[)πex!%²³]$/.test(old)||long&&/[\d,)πex!%²³]$/.test(old)){old+='×';if(empty.test(text))glued=old+text}
-        if(text==='×10^('&&!/[\d)πex!%²³|]$/.test(old))text='10^(';
+        const bar=old.endsWith('|')&&!scan(old).begin;
+        if(digit&&(bar||/[)πex!%²³]$/.test(old))||long&&(bar||/[\d,)πex!%²³]$/.test(old))){old+='×';if(empty.test(text))glued=old+text}
+        // In 6÷−3 the minus belongs to the divisor, just as when ± wrote (−3).
+        let at=Math.max(0,part(old));
+        if(old[at-2]==='÷'&&/[−-]/.test(old[at-1]))at--;
+        if(text==='×10^('){
+          if(!/[\d)πex!%²³|]$/.test(old))text='10^(';
+          else{
+            // 6 ÷ 3×10² divides by the whole number, so it gets brackets there.
+            const wrap=old[at-1]==='÷';
+            if(wrap)old=old.slice(0,at)+'('+old.slice(at);
+            power10={text:old+text,at,wrap};
+          }
+        }else if(/^(?:[πex(]|[a-z√])/.test(text)&&old[at-1]==='÷'){
+          // 10÷2π could be read in two ways. A written × shows what is calculated: 10÷2×π.
+          old+='×';if(empty.test(text))glued=old+text;
+        }
+        if(text===')'&&power10?.wrap&&old.startsWith(power10.text)&&opened(old+text)===power10.text.length-1)text='))';
+        // What the key wrote in front of its own sign goes away together with it.
+        if(start!==null&&(old!==start||text==='))'))written.push({line,text:old+text,start});
       }
       put(old+text);
     }
     const bare='Bez veselā. Ievadi skaitītāju, tad a/b.';
     function apply(name){
+      if(tail&&(name==='sign'||name==='bars')){
+        // The cursor can be in the middle of a number, or in front of the number whose sign has to change.
+        if(/[\d,]$/.test(headText()))tail=tail.replace(/^[\d,]+/,'');
+        else if(part(headText())<0){
+          const prefix=headText(),full=line.value;
+          // A caret just before the unary minus also targets the number following it.
+          const front=prefix.length+Number(scan(prefix).begin&&/^[−-]/.test(tail));
+          let end=full.length;
+          while(end>front&&part(full.slice(0,end))!==front)end--;
+          // In 2^4 or 2/4 the part in front belongs to the same whole, so take the number alone.
+          tail=full.slice(end>front?end:front+/^[\d,]*/.exec(full.slice(front))[0].length);
+        }
+      }
       const text=line===second&&fresh&&name!=='sign'?'':before(),n=last(text),head=text.slice(0,text.length-n.length);
       const own=n.replace(/^[−-]/,''),minus=n.slice(0,n.length-own.length);
       const soFar=/[)πex!%²³]$/.test(head)?'×':'';
@@ -506,34 +573,59 @@ const mathCalculator=(()=>{
         else if(/[)πex!%²³]$/.test(text))say('Vispirms izvēlies darbību: + − × ÷');
         else{loose=text;say(bare)}
       }else if(name==='percent'){
-        if(n||/\)$/.test(text))insert('%');else say('Vispirms skaitlis: 20 %');
+        if(n||/\)$/.test(text))type('%');else say('Vispirms skaitlis: 20 %');
       }else if(answered()&&(name==='sign'||name==='bars')){
         // An answer such as −2√3 is one number, although it has several parts.
+        const signed='('+(/^[−-]/.test(text)?text.slice(1):'−'+text)+')';
+        if(name==='sign')turnedBy={text:signed,back:input.value,power10,answer:result,soft,radians};
         if(result.approx&&!result.exact)soft=text.replace(/^−/,'');
-        if(name==='bars')put('|'+text+'|');
-        else put('('+(/^[−-]/.test(text)?text.slice(1):'−'+text)+')');
+        put(name==='bars'?'|'+text+'|':signed);
       }else if(name==='sign'){
         // Brackets keep the sign with its number: (−3)² is 9. Only a sign of the whole bracket is taken away: (−5+3) becomes (−(−5+3)).
-        const i=part(text),front=i<0?text:text.slice(0,i),operand=i<0?'':text.slice(i),core=inside(operand);
+        // The same key takes back the sign it has just set.
+        if(text===turnedBy?.text){
+          const turn=turnedBy;
+          turnedBy=null;power10=turn.power10;
+          put(turn.back);
+          // Undoing a sign on an answer also restores what the next key will act on.
+          // A change from degrees to radians requires a fresh calculation.
+          if(turn.answer&&(turn.radians===radians||!angles.test(turn.back))){soft=turn.soft;finish(turn.answer);refresh();save()}
+          return;
+        }
+        const set=signed=>{turnedBy={text:signed,back:text,power10:ten};put(signed)},ten=power10;
+        // In 2^3 it is the 3 that was just written: 2^(−3). An exponent closed with «)» is finished, so the sign is for the whole.
+        const power=/\^([\d,\/]+)$/.exec(text),i=power?text.length-power[1].length:part(text);
+        const front=i<0?text:text.slice(0,i),operand=i<0?'':text.slice(i),core=inside(operand);
         if(/^[−-]./.test(core)&&part(core.slice(1))===0)put(front+(/[\d,)πxe]$/.test(front)?'('+core.slice(1)+')':core.slice(1)));
+        else if(power)set(front+'(−'+operand+')');
         else if(minus)put(head+own);
-        else if(/\($/.test(front)&&operand)put(front+'−'+operand);
-        else put(operand?front+'(−'+operand+')':text+'(−');
+        else if(/\($/.test(front)&&operand){
+          // (4,7×10² stays one number with its sign.
+          if(ten?.at===i)power10={...ten,text:front+'−'+ten.text.slice(i),at:i+1};
+          flipped={text:front+'−'+operand,at:front.length};set(flipped.text);
+        }
+        else if(operand)set(front+'(−'+operand+')');
+        else put(text+'(−');
       }else{
         // An open bar is closed; otherwise the last whole part goes between two bars, without spare brackets.
         if(openBar(text)&&!/[|+−×÷(^\/ ]$/.test(text)){put(text+'|');return}
         if(!openBar(text)&&text.endsWith('|')&&!tail){say('Modulis jau ir. Tālāk + − × ÷ vai =');return}
         let i=part(text);
         if(i<0||openBar(text)){put(text+'|');return}
-        if(/(?:^|[(+−×÷^|*\/-])[−-]$/.test(text.slice(0,i)))i--;
+        if(/[−-]/.test(text[i-1])&&scan(text.slice(0,i-1)).begin)i--;
         put(text.slice(0,i)+'|'+(inside(text.slice(i))||text.slice(i))+'|');
       }
     }
     function erase(text){
       if(!functions)return text.slice(0,-1);
+      const key=written.find(key=>key.line===line&&key.text===text);
+      if(key)return key.start;
       // A key that wrote several signs is taken back at once; the small number becomes a normal one again.
       const token=/(?:³√|([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√|log([₀-₉]+)|(?:sin|cos|tg)(?:⁻¹)?|lg|ln|√|e\^|×10\^|10\^)\($/.exec(text);
-      return token?text.slice(0,token.index)+(token[1]?plain(token[1],small):token[2]?plain(token[2],low):''):text.slice(0,-1);
+      if(!token)return text.slice(0,-1);
+      // 9²√( goes back to 9².
+      if(/^[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(token[0])&&!scan(text.slice(0,token.index)).begin)return text.slice(0,-2);
+      return text.slice(0,token.index)+(token[1]?plain(token[1],small):token[2]?plain(token[2],low):'');
     }
     // 9 and then √ reads 9 × √…, for 2√9. With nothing under the root «=» takes the part in front, or the last answer.
     function taken(text,sign){
@@ -541,9 +633,9 @@ const mathCalculator=(()=>{
       let name=empty.exec(text)[0],head=text.slice(0,-name.length);
       if(name==='√('){
         // The small number is the degree of the root only at the start or after a sign: 9² and then √ is a power.
-        const index=/(^|[(+−×÷^|*\/-])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/.exec(head);
-        if(index){
-          if(index[2]!=='³')return '';
+        const index=/[⁰¹²³⁴⁵⁶⁷⁸⁹]+$/.exec(head);
+        if(index&&scan(head.slice(0,index.index)).begin){
+          if(index[0]!=='³')return '';
           name='³√(';head=head.slice(0,-1);
         }
       }
@@ -675,6 +767,11 @@ const mathCalculator=(()=>{
       panel.hidden=true;one('.mc-basic').hidden=false;face();
       for(const el of box.querySelectorAll('[data-tool][aria-expanded]'))el.setAttribute('aria-expanded','false');
     }
+    // The way back to the keys, for a finger that does not know that «Vēsture» closes with the same button.
+    function toKeys(){
+      const tool=one('[data-tool][aria-expanded=true]');
+      shut();tool?.focus({preventScroll:true});
+    }
     let into=panel;
     const make=(tag,html,parent=into)=>{const el=document.createElement(tag);el.innerHTML=html;if(tag==='button')el.type='button';parent.append(el);return el};
     const views={
@@ -733,7 +830,12 @@ const mathCalculator=(()=>{
         }
       }
     };
-    const draw=(tool,host)=>{into=host;host.replaceChildren();views[tool]();into=panel};
+    const draw=(tool,host)=>{
+      into=host;host.replaceChildren();views[tool]();into=panel;
+      if(host!==panel)return;
+      const el=make('button','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg>Atpakaļ uz taustiņiem');
+      el.className='mc-back';el.onclick=toKeys;
+    };
     // The answers beside the keys follow every new result, and the page itself when the pupil comes back to the window.
     function refresh(...tools){
       if(!panes())return;
@@ -871,7 +973,7 @@ const mathCalculator=(()=>{
       if(typing){
         // Use the same shortcuts at the end of typed input, preserving normal selection edits.
         if(functions&&e.target.selectionStart===e.target.value.length){
-          if(!result&&/^\d$/.test(key)&&/[)πex!%²³]$/.test(e.target.value)){e.preventDefault();insert(key);return}
+          if(!result&&/^\d$/.test(key)&&(/[)πex!%²³]$/.test(e.target.value)||e.target.value.endsWith('|')&&!scan(e.target.value).begin)){e.preventDefault();insert(key);return}
           if(key==='Backspace'&&erase(e.target.value)!==e.target.value.slice(0,-1)){e.preventDefault();press('⌫');return}
         }
         if(e.target===second||!result||key.length!==1)return;
@@ -907,7 +1009,7 @@ const mathCalculator=(()=>{
     const turned=()=>{measure();place()};
     addEventListener('resize',turned);
     addEventListener('scroll',place,{passive:true});
-    return {element:box,open,close,insert,place,isOpen:()=>!box.hidden,toggle:()=>box.hidden?open():close(),
+    return {element:box,open,close,insert,place,isOpen:()=>!box.hidden,toggle:()=>box.hidden?open():panel&&!panel.hidden?toKeys():close(),
       needsPlus:()=>!result&&/[\d)]\s*$/.test(input.value),
       destroy(){document.removeEventListener('keydown',escape);observer.disconnect();letters.disconnect();watch.disconnect();removeEventListener('resize',turned);removeEventListener('scroll',place);removeEventListener('resize',resized);for(const type of ['click','change'])document.removeEventListener(type,outside);document.removeEventListener('pointerdown',untip,true);box.remove()}};
   }

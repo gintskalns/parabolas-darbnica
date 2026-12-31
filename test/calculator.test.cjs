@@ -207,7 +207,11 @@ test('Worked steps follow the order of operations',()=>{
   assert.equal(lines('x²−3x+2','−4'),'x²−3x+2 =(−4)²−3×(−4)+2 =16−3×(−4)+2 =16−(−12)+2 =28+2 =30');
   // Zero times a rounded number is still a number, not a missing one.
   assert.equal(lines('1/2+0×³√(3)'),'1/2+0×³√(3) ≈1/2+0×1,4422 ≈1/2+0 ≈1/2 ≈0,5');
+  // A power of ten under ÷ needs brackets, and a small rounded number keeps enough digits for the next line.
+  assert.equal(lines('6÷0,003³'),'6÷0,003³ =6÷3³/1000³ =6÷(2,7×10^(−8)) ≈222222222,22222222');
+  assert.equal(lines('cos(24)÷sin(2)²'),'cos(24)÷sin(2)² ≈0,9135÷0,0349² ≈0,9135÷0,001218 ≈750,052796719');
   assert.deepEqual({...schoolMath.signSlip('5+−3²')}.meant,'(−3)²');
+  assert.equal(schoolMath.signSlip('|5|−3²'),null);
   assert.equal(schoolMath.signSlip('5−3²'),null);
 });
 test('Twelve digits, at least eight decimals for exact arithmetic, and no tail after a rounded answer',()=>{

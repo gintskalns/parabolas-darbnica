@@ -95,6 +95,13 @@
 .mc-window .mc-note{display:block;width:100%;margin-bottom:5px;padding:4px 8px;font-size:14px;line-height:1.3;background:var(--mc-function,#fff3d8)}
 .mc-note span{white-space:nowrap}
 .mc-panel{overflow:auto;overscroll-behavior:contain;padding:8px 10px;background:var(--mc-paper,#fffdf6);border:1px solid var(--mc-edge,#9b6a38);border-radius:12px;font-size:16px;line-height:1.35}
+.mc-panel:not([hidden]){display:flex;flex-direction:column}.mc-panel>*{flex:none}
+/* Always at the lower edge, also when the list is longer than the window. */
+.mc-window .mc-back{
+  position:sticky;bottom:0;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:auto;font-size:15px;
+  color:var(--mc-paper,#fffdf6);background:var(--mc-accent,#0c5649);border-color:transparent;box-shadow:0 0 0 8px var(--mc-paper,#fffdf6),0 9px 0 8px var(--mc-paper,#fffdf6)
+}
+.mc-window .mc-back svg{flex:none;align-self:center;margin:0;padding:0;border:0;background:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 :is(.mc-panel,.mc-pane>div) :is(p,h4){margin:0 0 8px;font-size:14px;line-height:1.35;color:inherit}
 :is(.mc-panel,.mc-pane>div) h4:not(:first-child){margin-top:10px}
 :is(.mc-panel,.mc-pane) ol{list-style:none;margin:0 0 8px;padding:0}

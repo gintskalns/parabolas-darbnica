@@ -329,12 +329,61 @@ async function follow(browser,width,height){
   await check('³√ − 9 = +/− =','(2,08008382305)','≈ 2,080083823');
   for(const [line,sum,shown] of [['3 0 sin =','sin(30)','= 0,5'],['3 0 sin + 1 =','sin(30)+1','= 1,5'],['2 sin − 3 0 =','2sin(−30)','= −1'],
     ['1 0 0 lg =','lg(100)','= 2'],['( 1 + 3 0 sin ) × 2 =','(1+sin(30))×2','= 3'],['eˣ 1 ) x² =','(e^(1))²',/7,38905609893/],['2 10ˣ =','10^(2)','= 100'],['3 ×10ⁿ 2 =','3×10^(2)','= 300']])await check(line,sum,shown);
+  // A minus after a closed bar subtracts, and a number after it multiplies.
+  for(const [line,sum,shown] of [['5 |x| − 3 |x| =','|5|−|3|','= 2'],['5 +/− |x| − 3 |x| =','|−5|−|3|','= 2'],['5 |x| − 3 +/− =','|5|−(−3)','= 8'],['5 |x| 2 =','|5|×2','= 10'],
+    // The sign belongs to the number also right after an open bracket, and in 2^3 to the exponent.
+    ['( 5 +/− x² ) =','((−5)²)','= 25'],['√ 3 +/− x² =','√((−3)²)','= 3'],['( 3 +/− 10ˣ ) =','(10^(−3))','= 0,001'],['2 xⁿ 3 +/− =','2^(−3)','= 0,125'],['2 xⁿ 3 +/− +/−','2^3'],['2 xⁿ − 3 +/− +/− =','2^(−3)','= 0,125'],['2 xⁿ ( − 3 ) +/− =','(−2^(−3))','= −0,125'],['5 ×10ⁿ − 4 ) +/− =','(−5×10^(−4))','= −0,0005'],['( 4 ×10ⁿ 2 ) +/− |x| ) =','(|−4×10^(2)|)','= 400'],['5 ×10ⁿ 3 ) +/− +/− x² =','(5×10^(3))²','= 25000000'],
+    // 3×10² from the key ×10ⁿ is one number for ÷, for a power and for a root.
+    ['6 ÷ 3 ×10ⁿ 2 =','6÷(3×10^(2))','= 0,02'],['6 ×10ⁿ 2 ) ÷ 3 ×10ⁿ 2 =','6×10^(2)÷(3×10^(2))','= 2'],['5 ×10ⁿ 3 ) x² =','(5×10^(3))²','= 25000000'],
+    ['5 ×10ⁿ 3 ) √ =','√(5×10^(3))',/^= 50√2/],['5 × 10ˣ 3 ) x² =','5×(10^(3))²','= 5000000'],
+    // 10÷2π could be read in two ways, so the × is written.
+    ['1 0 ÷ 2 π =','10÷2×π',/^= 5π/],['6 ÷ 2 ( 3 ) =','6÷2×(3)','= 9'],['6 ÷ 2 √ =','6÷√(2)',/^= 3√2/],['2 |x| x³ √ =','√(|2|³)',/^= 2√2/],
+    // ⌫ takes back everything the last key wrote, and nothing else.
+    ['9 x² √ ⌫','9²'],['6 ÷ 3 ×10ⁿ ⌫ + 1 =','6÷3+1','= 3'],['4 0 ( ⌫','40'],['5 |x| 2 ⌫','|5|']])await check(line,sum,shown);
+  // A unary minus after division is part of the divisor. A separately typed π still multiplies.
+  await check('6 ÷ − 3 ×10ⁿ 2 =','6÷(−3×10^(2))','= −0,02');
+  await check('6 ÷ − 3 π =','6÷−3×π',/^= −2π/);
+  // Erasing an exponent must take back the generated pair of closers, then the digit, then the prefix.
+  await check('6 ÷ 3 ×10ⁿ 2 ) ⌫ ⌫ 1 =','6÷(3×10^(1))','= 0,2');
+  await check('6 ÷ 3 ×10ⁿ 2 ) ⌫ ⌫ ⌫','6÷3');
+  await check('8 ³√ 2 ⌫ ⌫','8');
+  // Reversing the sign twice restores the displayed calculation as well as its result.
+  await check('sin − 6 0 = +/− +/−','sin(−60)',/^= −√3\/2/);
+  await keys('x² =');assert.equal(await answer(),'= 3/4 = 0,75');
+  if(!phone){
+    // Undo must not display an answer in degrees after switching to radians.
+    await keys('C C 3 0 sin = +/−');await c.hit(W+'.mc-unit:visible');await keys('+/−');
+    assert.equal(await text(),'sin(30)');assert.doesNotMatch(await answer(),/= 0,5/);
+    await keys('=');assert.match(await answer(),/−0,98803/);await c.hit(W+'.mc-unit:visible');
+  }
+  // With the cursor in the middle a key changes the number there, and never the inside of a name.
+  for(const [line,at,line2,want] of [['32÷14+5',3,'+/−','32÷(−14)|+5'],['32÷14+5',3,'+/− +/−','32÷14|+5'],['2×14+5',3,'+/−','2×(−14)|+5'],['2×14+5',3,'|x|','2×|14||+5'],
+    ['32÷−14+5',3,'+/−','32÷14|+5'],['32÷14+5',3,'|x|','32÷|14||+5'],['6÷2+3',3,'×10ⁿ 1 ) ⌫','6÷(2×10^(1|+3'],
+    ['2×√(9)+1',2,'+/−','2×(−√(9))|+1'],['(5+2)×3',1,'+/− x²','((−5)²|+2)×3'],['4^4×3',2,'+/−','4^(−4)|×3'],['200+10×3',6,'% ⌫','200+10|×3'],
+    ['5+sin(30)+1',4,'2','5+sin(2|30)+1'],['5+sin(30)',3,'⌫','5|sin(30)'],['6÷2+3',3,'×10ⁿ 1 )','6÷(2×10^(1))|+3']]){
+    await keys('C C');await p.fill(W+'.mc-input',line);
+    await p.locator(W+'.mc-input').evaluate((el,at)=>{el.focus();el.setSelectionRange(at,at);el.dispatchEvent(new MouseEvent('click',{bubbles:true}))},at);
+    await keys(line2);
+    assert.equal(await p.locator(W+'.mc-input').evaluate(el=>el.value.slice(0,el.selectionStart)+'|'+el.value.slice(el.selectionStart)),want,line+' '+line2);
+  }
   const colour=key=>p.locator(W+'[data-key="'+key+'"]').evaluate(el=>getComputedStyle(el).backgroundColor);
   assert.notEqual(await colour('C'),await colour('⌫'));
   // The division sign is drawn with large dots, so that it does not look like +.
   assert.deepEqual(await p.locator(W+'[data-key="÷"]').evaluate(el=>[el.getAttribute('aria-label'),el.querySelectorAll('circle').length]),['÷',2]);
   await check('3 √ =','√(3)',/1,73205080757/);await check('3 0 sin =','sin(30)','= 0,5');
   await c.hit(W+'.mc-unit:visible');await keys('=');
+  if(phone){
+    // From «Vēsture» there are two ways back to the keys, and «Kalkulators» closes the window only from the keys.
+    const keysBack=async why=>{assert.ok(await p.isVisible(W+'.mc-basic'),why);assert.ok(!await p.isVisible(W+'.mc-panel'),why)};
+    for(const tool of ['past','steps','page']){
+      await c.hit(p.locator(W+'[data-tool='+tool+']:visible').first());
+      await p.locator(W+'.mc-panel').evaluate(el=>{el.scrollTop=0});
+      const [view,el]=[await p.locator(W+'.mc-panel').boundingBox(),await p.locator(W+'.mc-back').boundingBox()];
+      assert.ok(el.height>=44&&el.y>=view.y&&el.y+el.height<=view.y+view.height,tool+' '+JSON.stringify([view,el]));
+      await c.hit(W+'.mc-back');await keysBack(tool);
+    }
+    await c.hit(p.locator(W+'[data-tool=past]:visible').first());await p.locator('#lab-calculator').evaluate(el=>el.click());await keysBack('Kalkulators');
+  }
   if(phone)await c.hit(p.locator(W+'[data-tool=past]:visible').first());
   const rows=(await p.locator(W+(phone?'.mc-panel':'[data-view=past]')+' .mc-row').allInnerTexts()).map(t=>t.replace(/\s+/g,' '));
   assert.match(rows[0],/^sin\(30\) RAD ≈ −0,98/);assert.match(rows[1],/^sin\(30\) = 0,5/);assert.match(rows[2],/√3 ≈ 1,73205080757/);

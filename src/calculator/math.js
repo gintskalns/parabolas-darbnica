@@ -345,7 +345,9 @@ const schoolMath=(()=>{
     if(exact(v)&&v[1]>1n&&short(v)&&(o.fractions||d.approx))return form(v);
     if(!d.approx||/\^/.test(d.value))return d.value;
     o.rounded=true;
-    return comma(num(v).toFixed(4).replace(/\.?0+$/,''));
+    // Four places, and for a small number four digits: with 0,0006 instead of 0,0006091 the next line would not come out.
+    const x=num(v);
+    return comma(x.toFixed(x?Math.max(4,3-Math.floor(Math.log10(Math.abs(x)))):4).replace(/\.?0+$/,''));
   }
   const rank={'+':1,'−':1,neg:1.5,'×':2,'÷':2,pow:3,fact:3,pct:3,fn:3,log:3,root:3,abs:3};
   function line(n,o,spot=''){
@@ -354,8 +356,8 @@ const schoolMath=(()=>{
       const text=n.show??brief(n.v,o);
       const wide=/[−√π⟦ ^×]/.test(text);
       // A negative number after a sign, or anything but a plain number under a power, needs brackets.
-      // So does 2√2 or 2π under ÷: 1÷2√2 would mean half of √2.
-      const product=spot==='divisor'&&/[√π]/.test(text)&&!/^(?:√\d+|π)$/.test(text)&&text[0]!=='⟦';
+      // So does 2√2, 2π or 3×10^(−5) under ÷: 1÷2√2 would mean half of √2.
+      const product=spot==='divisor'&&/[√π×]/.test(text)&&!/^(?:√\d+|π)$/.test(text)&&text[0]!=='⟦';
       return spot==='power'&&wide||product||spot&&spot!=='power'&&text[0]==='−'?'('+text+')':text;
     }
     if(n.t==='x')return 'x';
@@ -494,7 +496,10 @@ const schoolMath=(()=>{
   const hasX=text=>/x/i.test(text);
   // −3² is often written where (−3)² was meant. Offer the other reading, never change it silently.
   function signSlip(text){
-    const m=/(^|[(+−×÷|])−(\d+(?:,\d+)?)(²|\^\(?\d+\)?)/.exec(clean(text).replace(/\s/g,''));
+    const all=clean(text).replace(/\s/g,''),sign=/(^|[(+−×÷|])−(\d+(?:,\d+)?)(²|\^\(?\d+\)?)/g;
+    let m;
+    // After a closed bar the minus subtracts: |5|−3².
+    do m=sign.exec(all);while(m&&m[1]==='|'&&/[\d)πexu!%²³|]/.test(all[m.index-1]||''));
     if(!m)return null;
     const p=m[3]==='²'?2:+m[3].replace(/\D/g,'');
     if(p%2)return null;
