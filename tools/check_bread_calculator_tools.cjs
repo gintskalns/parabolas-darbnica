@@ -90,7 +90,7 @@ const entries=[
   // The number first and the function after it: with nothing in the bracket «=» or a sign takes the part in front.
   ['9 √','9√(','Ieraksti skaitli vai spied =, lai būtu √(9)'],['9 √ =','√(9)','= 3'],['9 √ + 1 =','√(9)+1','= 4'],['9 √ − 1 =','√(9)−1','= 2'],
   ['2 √ 9 =','2√(9)','= 6'],['5 + 9 √ =','5+√(9)','= 8'],['2 × ( 9 √ ) =','2×(√(9))','= 6'],['( 9 + 7 ) √ =','√(9+7)','= 4'],['9 x² √ =','√(9²)','= 9'],
-  ['8 ³√ =','³√(8)','= 2'],['8 × ³√ =','8×³√()','Pārbaudi skaitļus, darbības un iekavas.'],['9 = √ =','√(9)','= 3'],['9 = √ 1 6 =','√(16)','= 4'],
+  ['8 ³√ =','³√(8)','= 2'],['8 × ³√ =','8×³√()','Zem saknes trūkst skaitļa.'],['9 = √ =','√(9)','= 3'],['9 = √ 1 6 =','√(16)','= 4'],
   // One «)» closes the function and the bracket in front, as the pupil means it.
   ['( 1 + 9 √ ) × 2 =','(1+√(9))×2','= 8'],['2 × ( 1 + 9 √ ) + 1 =','2×(1+√(9))+1','= 9'],['( 1 + √ 9 ) ) × 2 =','(1+√(9))×2','= 8'],['9 √ ) × 2 =','√(9)×2','= 6'],
   // What can only follow a finished number finishes the function too. A closed exponent is raised as a whole.
@@ -103,6 +103,19 @@ const entries=[
   ['8 ³√ −','8×³√(−','Ja gribi ³√(8) − …, spied ⌫ un ='],['8 ³√ − ⌫ =','³√(8)','= 2'],
   // Going on from a rounded answer leaves no tail of wrong digits.
   ['3 ³√ = x³ =','1,44224957031³','≈ 3'],
+  // After xⁿ a letter stays in the exponent, and ⌫ takes one press back.
+  ['2 xⁿ 2 π =','2^(2π)','≈ 77,8802336484'],['e xⁿ 2 +/− π =','e^(−2π)',/^≈ 0,001867/],['2 xⁿ 2 π e ⌫','2^(2π)'],['2 xⁿ 2 π e ⌫ ⌫','2^2'],['2 xⁿ 2 +/− π ⌫ π','2^(−2π)'],
+  ['2 xⁿ 2 π + 1','2^(2π)+1'],['2 xⁿ ( 2 ) π =','2^(2)×π','= 4π ≈ 12,5663706144'],['2 xⁿ 3 √ 4 =','2^3×√(4)','= 16'],
+  // A written × shows that the power is for π alone.
+  ['2 xⁿ , 5 π =','2^(,5π)','≈ 2,97068642355'],
+  // Undo the outer square without losing which parentheses belong to an earlier key.
+  ['2 xⁿ 2 π x² ⌫ ⌫','2^2'],['2 xⁿ 2 π x² ⌫ e','2^(2πe)'],['2 xⁿ ( 2 ) x² ⌫ π','2^(2)×π'],
+  ['2 π x² =','2×π²','≈ 19,7392088022'],['2 π x² ⌫','2π'],['5 eˣ 2 =','5×e^(2)','≈ 36,9452804947'],['π π =','π×π','≈ 9,86960440109'],
+  // A power needs a number first, and a message says what is missing.
+  ['|x| ×','|','Vispirms skaitlis: 5 × 3'],['|x| ÷','|','Vispirms skaitlis: 5 ÷ 3'],
+  ['x²','','Vispirms skaitlis: 5 x²'],['5 + x³','5+','Vispirms skaitlis: 5 x³'],['√ xⁿ','√(','Vispirms skaitlis: 2 xⁿ 3'],['×','','Vispirms skaitlis: 5 × 3'],
+  ['5 + =','5+','Pēc + trūkst skaitļa.'],['7 a/b =','7/','Trūkst saucēja.'],['2 + 3 ) × 4 =','2+3)×4','Iekava ) ir lieka: tai nav pāra.'],['3 , , 5 =','3,,5','Skaitlī ir divi komati.'],
+  ['sin⁻¹ 0 , 5 =','sin⁻¹(0,5)','= 30°'],['sin⁻¹ 0 , 5 = sin =','sin(30)','= 0,5'],['9 0 − sin⁻¹ 0 , 5 =','90−sin⁻¹(0,5)','= 60°'],
   // A new sign replaces the last one.
   ['2 + × 3','2×3'],['2 × − 3','2×−3'],['÷ 5','5']
 ];
@@ -117,6 +130,20 @@ async function numbers(browser,width,height){
   // A forgotten bracket around a negative number is offered, not silently changed.
   await check('− 3 x² =','−3²','= −9');await c.hit(W+'.mc-note');
   assert.deepEqual([await text(),await answer()],['(−3)²','= 9']);
+  // So are the square of 2π, the square of a sine and the other angle unit.
+  for(const [line,ask,after,want] of [['2 π x² =','Vai domāji (2π)²? Labot','(2π)²','≈ 39,4784176044'],['sin 3 0 x² =','Vai domāji sin(30)²? Labot','sin(30)²','= 0,25'],
+    ['− 3 x² + 1 1½ 1 a/b 2 =','Vai domāji (−3)²? Labot','(−3)²+1 1/2','= 21/2 = 10 1/2 = 10,5'],['sin π =','Leņķis radiānos? Pārslēgt','sin(π)','= 0'],['sin 3 0 =','Leņķis grādos? Pārslēgt','sin(30)','= 0,5']]){
+    await keys('C C '+line);
+    assert.equal(await p.locator(W+'.mc-note').innerText(),ask,line);await c.hit(W+'.mc-note');
+    assert.deepEqual([await text(),await answer()],[after,want],line);assert.ok(await p.locator(W+'.mc-note').isHidden(),line);
+  }
+  await check('2 x² sin =','sin(2²)',/^≈ 0,0697/);assert.ok(await p.locator(W+'.mc-note').isHidden());
+  await check('3 x² sin + 1 =','sin(3²)+1',/^≈ 1,1564/);assert.ok(await p.locator(W+'.mc-note').isHidden());
+  await keys('C C , 5 π x² =');assert.equal(await p.locator(W+'.mc-note').innerText(),'Vai domāji (,5π)²? Labot');
+  await c.hit(W+'.mc-note');assert.equal(await text(),'(,5π)²');assert.match(await answer(),/^≈ 2,4674/);
+  // Two extra brackets cannot fit when the 100-character input is full.
+  await keys('C C');await p.fill(W+'.mc-input','−3²+'+'1+'.repeat(47)+'10');await keys('=');
+  assert.equal(await answer(),'= 48');assert.ok(await p.locator(W+'.mc-note').isHidden());
   // x is asked for once and can then be changed.
   await check('x x² − 3 x + 2 =','x²−3x+2',/Ieraksti x/);
   await keys('4 =');assert.equal(await answer(),'= 6');

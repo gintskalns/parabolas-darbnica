@@ -141,6 +141,13 @@
 .mc-window .mc-pane .mc-row{padding:3px 8px;font-size:14px}.mc-pane .mc-bar{font-size:14px}
 /* Low screens offer a correction in the place of the tools. */
 .mc-tight .mc-note:not([hidden])~.mc-tools{display:none}
+/* Except on a phone on its side, the question takes the place of «Minējums» only. */
+@media(max-width:559px),(min-height:461px){
+  .mc-window.mc-tight:not(.mc-beside) .mc-note:not([hidden]){float:left;width:calc(47% - 4px);min-height:44px;padding:2px 4px;font-size:13px;line-height:1.25}
+  .mc-tight:not(.mc-beside) .mc-note:not([hidden])~.mc-tools{display:grid;margin-left:47%;grid-auto-flow:row;grid-template-columns:54fr 54fr 46fr}
+  .mc-tight:not(.mc-beside) .mc-note:not([hidden])~.mc-tools [data-tool=guess]{display:none}
+  .mc-tight:not(.mc-beside) .mc-note:not([hidden])~.mc-tools~*{clear:left}
+}
 /* A phone on its side: the numbers go beside everything else. */
 @media(max-height:460px) and (min-width:560px){
   .mc-full{display:grid;width:calc(560px*var(--mc-zoom,1));grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,auto) 1fr;column-gap:8px}
