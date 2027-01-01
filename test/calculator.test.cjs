@@ -214,6 +214,48 @@ test('Worked steps follow the order of operations',()=>{
   assert.equal(schoolMath.signSlip('|5|−3²'),null);
   assert.equal(schoolMath.signSlip('5−3²'),null);
 });
+test('Another reading is offered with the same signs and only other brackets',()=>{
+  const meant=text=>{const slip=schoolMath.signSlip(text);return slip&&[slip.meant,slip.text]};
+  for(const [text,...want] of [
+    ['−3²+1 1/2','(−3)²','(−3)²+1 1/2'],['2π²','(2π)²','(2π)²'],['5−1/2e³','(1/2e)³','5−(1/2e)³'],['−2π²','(−2π)²','(−2π)²'],
+    ['2^2π','2^(2π)','2^(2π)'],['e^−2x+1','e^(−2x)','e^(−2x)+1'],['sin(30²)','sin(30)²','sin(30)²'],
+    ['sin(30²+cos(30²))','sin(30)²','sin(30)²+cos(30²)'],['2×tg(π÷4²)×3','tg(π÷4)²','2×tg(π÷4)²×3'],
+    [',5π²','(,5π)²','(,5π)²'],['2^,5π','2^(,5π)','2^(,5π)'],['2^1 1/2π','2^(1 1/2π)','2^(1 1/2π)']
+  ])assert.deepEqual(meant(text),want,text);
+  // The alternative can move parentheses, never a decimal comma or the space in a mixed number.
+  for(const s of ['−3²+1 1/2',',5π²','2^,5π','2^1 1/2π','2^2x','sin(30²+cos(30²))']){
+    const {text}=schoolMath.signSlip(s);
+    assert.equal(text.replace(/[()]/g,''),s.replace(/[()]/g,''));
+    assert.doesNotThrow(()=>schoolMath.calculate(text,{x:'1'}),s);
+  }
+  for(const text of ['−2^(2π)','2^(2π)','2^3²','2x²','π²','sin(30)²','sin(x²)','√(9²)','tg(2²)³'])assert.equal(meant(text),null,text);
+});
+test('The other angle unit is offered only when it was probably meant',()=>{
+  const other=(text,radians=false,x)=>schoolMath.otherUnit(text,{radians,x});
+  for(const text of ['sin(π)','cos(π/3)','tg(2π×50×0,02)'])assert.deepEqual([other(text),other(text,true)],['RAD',''],text);
+  for(const text of ['sin(30)','1+cos(60×2)'])assert.deepEqual([other(text),other(text,true)],['','DEG'],text);
+  for(const text of ['sin(1)','5×π','sin(0,5×180÷π)','sin(tg⁻¹(π))','lg(100)'])assert.deepEqual([other(text),other(text,true)],['',''],text);
+  assert.deepEqual([other('sin(x)',false,'π/2'),other('sin(x)',true,'30')],['RAD','DEG']);
+  // An explicit conversion still counts when the original angle contained π or the factor comes first.
+  for(const t of ['sin(π×180÷π)','cos(π÷2×180÷(π))','sin(180÷π×π)','sin(π÷2×(180÷π))'])
+    assert.deepEqual([other(t),other(t,true)],['',''],t);
+});
+test('An angle in degrees carries its unit, also in the last step',()=>{
+  const unit=(text,radians=false)=>schoolMath.calculate(text,{radians}).unit;
+  for(const text of ['sin⁻¹(0,5)','−tg⁻¹(1)','90−sin⁻¹(0,8)','2×tg⁻¹(1)'])assert.deepEqual([unit(text),unit(text,true)],['°',undefined],text);
+  for(const text of ['sin(sin⁻¹(0,5))','sin⁻¹(0,5)×π÷180','tg⁻¹(1)÷tg⁻¹(1)','30'])assert.equal(unit(text),undefined,text);
+  assert.deepEqual(Array.from(schoolMath.steps('90−sin⁻¹(0,5)'),s=>s.sign+s.text),['90−sin⁻¹(0,5)','=90−30','=60°']);
+  assert.equal(schoolMath.calculate('sin⁻¹(0,5)').carry,'30');
+});
+test('A text that cannot be read names what is missing',()=>{
+  for(const [text,want] of [
+    ['5+','Pēc + trūkst skaitļa.'],['(5×)+2','Pēc × trūkst skaitļa.'],['5+×3','Starp + un × trūkst skaitļa.'],['×3','Pirms × trūkst skaitļa.'],['5+²','Pirms ² trūkst skaitļa.'],
+    ['7/','Trūkst saucēja.'],['1 2/','Trūkst saucēja.'],['/3','Trūkst skaitītāja.'],['2^','Trūkst kāpinātāja.'],['2^+3','Trūkst kāpinātāja.'],
+    ['2+3)×4','Iekava ) ir lieka: tai nav pāra.'],['()','Iekavās trūkst skaitļa.'],['8×³√()','Zem saknes trūkst skaitļa.'],['sin()','Pēc sin trūkst skaitļa.'],['|','Modulī trūkst skaitļa.'],
+    ['3,,5','Skaitlī ir divi komati.'],['4,5,6','Skaitlī ir divi komati.'],['5,','Pēc komata trūkst cipara.'],['π3','Pirms 3 trūkst darbības zīmes.'],
+    ['2 3','Trūkst saucēja. Raksti 2 1/2 vai bez veselā 1/3.'],['sqrt(9)','Sakni raksti ar taustiņu √.'],['2pi','Pī raksti ar taustiņu π.'],['abc','Kalkulators nepazīst «abc».'],['xe+','Pēc + trūkst skaitļa.'],['xsin()','Pēc sin trūkst skaitļa.']
+  ])assert.throws(()=>schoolMath.calculate(text),{message:want},text);
+});
 test('Twelve digits, at least eight decimals for exact arithmetic, and no tail after a rounded answer',()=>{
   for(const [text,value,approx=true] of [['1÷3','0,33333333333'],['1000÷3','333,333333333'],['1000000÷3','333333,33333333'],['1÷512','0,001953125',false],
     ['√(27)','5,19615242271'],['³√(9)','2,08008382305'],['e^(20)','485165195,40979'],['12345678×0,00000001','0,12345678',false]]){

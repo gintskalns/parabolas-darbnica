@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zl6xjRYjob1B/yQNltyne4Xd9ku/Ss3Lz58/nWWdE3A=' 'sha256-36FkARXPHxKostgDiB82nW108HXRVm6v1/t3Y+dxqS4='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zl6xjRYjob1B/yQNltyne4Xd9ku/Ss3Lz58/nWWdE3A=' 'sha256-DGJ0XFQXI515BXT8XJNj4LVnAmYNzlPOpvCjRF71IXM='; style-src 'unsafe-inline'; connect-src https://gateway.umami.is/api/send; img-src data:; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matemātikas laboratorija</title>
 <script id="appearance-script">
@@ -4982,6 +4982,13 @@ html:has(#pg-panel[open]){overflow:hidden}
 .mc-window .mc-pane .mc-row{padding:3px 8px;font-size:14px}.mc-pane .mc-bar{font-size:14px}
 /* Low screens offer a correction in the place of the tools. */
 .mc-tight .mc-note:not([hidden])~.mc-tools{display:none}
+/* Except on a phone on its side, the question takes the place of «Minējums» only. */
+@media(max-width:559px),(min-height:461px){
+  .mc-window.mc-tight:not(.mc-beside) .mc-note:not([hidden]){float:left;width:calc(47% - 4px);min-height:44px;padding:2px 4px;font-size:13px;line-height:1.25}
+  .mc-tight:not(.mc-beside) .mc-note:not([hidden])~.mc-tools{display:grid;margin-left:47%;grid-auto-flow:row;grid-template-columns:54fr 54fr 46fr}
+  .mc-tight:not(.mc-beside) .mc-note:not([hidden])~.mc-tools [data-tool=guess]{display:none}
+  .mc-tight:not(.mc-beside) .mc-note:not([hidden])~.mc-tools~*{clear:left}
+}
 /* A phone on its side: the numbers go beside everything else. */
 @media(max-height:460px) and (min-width:560px){
   .mc-full{display:grid;width:calc(560px*var(--mc-zoom,1));grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,auto) 1fr;column-gap:8px}
@@ -31306,15 +31313,18 @@ const breadPractice=(()=>{
 //   mixed  the same fraction as a mixed number, or ''
 //   carry  text that continues the calculation without losing accuracy
 //   note   for 560−37%: what the percentage itself was
+//   unit   '°' when the answer is an angle in degrees, otherwise missing
 // schoolMath.steps(text,{radians,x}) → [{sign,text}] from the first line to the answer
-// schoolMath.hasX(text), schoolMath.signSlip(text)
+// schoolMath.hasX(text)
+// schoolMath.signSlip(text) → {meant,text} when another reading was probably meant, otherwise null
+// schoolMath.otherUnit(text,{radians,x}) → 'DEG' or 'RAD' when the other angle unit was probably meant, otherwise ''
+// schoolMath.mistake(text) → what is missing in a text that cannot be read
 // ⟦a¦b⟧ in exact, mixed and steps means a fraction written with a bar.
 const schoolMath=(()=>{
   const small='⁰¹²³⁴⁵⁶⁷⁸⁹',low='₀₁₂₃₄₅₆₇₈₉';
   const plain=(text,set)=>[...text].map(c=>set.indexOf(c)).join('');
   const raised=n=>[...String(n)].map(c=>c==='-'||c==='−'?'⁻':small[c]).join('');
   const stop=text=>{throw Error(text)};
-  const fail=()=>stop('Pārbaudi skaitļus, darbības un iekavas.');
   const big='Skaitlis ir par lielu.';
 
   /* ---------- values ----------
@@ -31511,12 +31521,52 @@ const schoolMath=(()=>{
   const names=/^(?:(sin|cos|tg|tan)(⁻¹)?|(ln|lg|log)([₀-₉]*)|([⁰¹²³⁴⁵⁶⁷⁸⁹]*)√|∛)/;
   const number=text=>cut([BigInt(text.replace(',','')),10n**BigInt(text.split(',')[1]?.length||0)]);
   const clean=source=>source.replace(/\*/g,'×').replace(/-/g,'−').replace(/\./g,',').replace(/X/g,'x');
+  // «Pārbaudi skaitļus» does not help much. Read from the left and name the first thing that is missing.
+  function mistake(source){
+    const text=clean(source).replace(/\s+/g,' ').trim(),open=[];
+    const after={'+':'Pēc + trūkst skaitļa.','−':'Pēc − trūkst skaitļa.','×':'Pēc × trūkst skaitļa.','÷':'Pēc ÷ trūkst skaitļa.','/':'Trūkst saucēja.','^':'Trūkst kāpinātāja.','(':'Iekavās trūkst skaitļa.','|':'Modulī trūkst skaitļa.'};
+    const missing=()=>after[last]||(/√|∛/.test(last)?'Zem saknes trūkst skaitļa.':'Pēc '+last+' trūkst skaitļa.');
+    // «last» is the sign, bracket or function that still waits for a number; empty after a finished number.
+    let at=0,last='start',name='';
+    while(at<text.length){
+      const rest=text.slice(at),c=text[at],number=/^(?:(?:\d+ (?=\d+\/))?\d+(?:,\d+)?|,\d+)/.exec(rest)?.[0],word=names.exec(rest)?.[0],all=/^[a-zāčēģīķļņšūž]+/i.exec(rest)?.[0];
+      const own=name;name='';
+      if(c===' '){at++;name=own;continue}
+      if(number){
+        at+=number.length;
+        if(text[at]===',')return number.includes(',')||text[at+1]===','?'Skaitlī ir divi komati.':'Pēc komata trūkst cipara.';
+        if(!last)return 'Pirms '+number+' trūkst darbības zīmes.';
+        last='';
+      }else if(c===',')return 'Pēc komata trūkst cipara.';
+      else if(word){at+=word.length;name=last=word}
+      else if(all&&all.replace(/sin|cos|tg|tan|ln|lg|log|[ex]/g,'')){
+        return all==='pi'?'Pī raksti ar taustiņu π.':all==='sqrt'?'Sakni raksti ar taustiņu √.':'Kalkulators nepazīst «'+all+'».';
+      }else if(/[πex]/.test(c)){at++;last=''}
+      else if(c==='('){at++;open.push(c);last=own||c}
+      else if(c==='|'&&(last||open[open.length-1]!=='|')){at++;open.push(c);last=c}
+      else if(c===')'||c==='|'){
+        if(last&&last!=='start')return missing();
+        if(open[open.length-1]!==(c===')'?'(':c))return open.length?'Trūkst zīmes, kas aizver moduli.':'Iekava ) ir lieka: tai nav pāra.';
+        at++;open.pop();last='';
+      }else if(/[+×÷\/^−]/.test(c)){
+        if(last&&c!=='−'){
+          if(/^[/^]$/.test(last))return missing();
+          if(c==='/')return 'Trūkst skaitītāja.';
+          return /^[+−×÷]$/.test(last)?'Starp '+last+' un '+c+' trūkst skaitļa.':'Pirms '+c+' trūkst skaitļa.';
+        }
+        at++;last=c;
+      }else if(/[²³!%]/.test(c)){if(last)return 'Pirms '+c+' trūkst skaitļa.';at++}
+      else return 'Kalkulators nepazīst zīmi «'+c+'».';
+    }
+    return last&&last!=='start'?missing():open.length?open.pop()==='('?'Trūkst iekavas ).':'Trūkst zīmes, kas aizver moduli.':'Pārbaudi skaitļus, darbības un iekavas.';
+  }
   function read(source){
     if(!source.trim())stop('Vispirms ievadi izteiksmi.');
-    if(source.length>160)fail();
+    if(source.length>160)stop('Izteiksme ir par garu.');
+    const fail=()=>stop(mistake(source));
     // 2 1/2 is one number. Any other gap between digits is a slip.
     const text=clean(source).trim().replace(/(^|[^\d,/])(\d+) +(?=\d+\/\d)/g,'$1$2&').replace(/(\d) +(?=\d)/g,'$1#').replace(/\s/g,'');
-    if(text.includes('#'))stop(/\d#\d+(?![\d/])/.test(text)?'Trūkst saucēja. Raksti 2 1/2 vai bez veselā 1/3.':'Pārbaudi skaitļus, darbības un iekavas.');
+    if(text.includes('#'))stop(/\d#\d+(?![\d/])/.test(text)?'Trūkst saucēja. Raksti 2 1/2 vai bez veselā 1/3.':mistake(source));
     let at=0,bars=0,fractions=false;
     const literal=new RegExp('^(?:(\\d+)&)?'+fraction);
     // √2/2 is (√2)/2: a sign without brackets takes only the number next to it.
@@ -31632,7 +31682,43 @@ const schoolMath=(()=>{
   }
   function calculate(source,settings){
     const {tree,o}=options(source,settings),v=evaluate(tree,o);
-    return {...answer(v,o),note:o.note||''};
+    const unit=degrees(tree,o);
+    return {...answer(v,o),note:o.note||'',...(unit?{unit}:{})};
+  }
+  // sin⁻¹(0,5) is 30° and not just 30. So are 90−sin⁻¹(0,8) and 2×tg⁻¹(1), but not the sine of such an angle.
+  function degrees(tree,o){
+    const some=(n,test)=>!!n&&(test(n)||some(n.a,test)||some(n.b,test));
+    const kind=n=>{
+      if(n.t==='val'||n.t==='x')return 'number';
+      const a=kind(n.a),b=n.b&&kind(n.b);
+      if(n.t==='fn')return n.back?'angle':'number';
+      if(/^(?:par|neg|abs)$/.test(n.t))return a;
+      if(a==='number'&&(!b||b==='number'))return 'number';
+      if(a==='other'||b==='other')return 'other';
+      if(n.t==='+'||n.t==='−')return n.b.t==='pct'&&b==='angle'?'other':'angle';
+      // ×π÷180 turns degrees into radians: what comes out is not in degrees any more.
+      const turns=some(n.a,m=>!!m.v?.pi)||some(n.b,m=>!!m.v?.pi);
+      return !turns&&a!==b&&(n.t==='×'||n.t==='÷'&&a==='angle')?'angle':'other';
+    };
+    return !o.radians&&kind(tree)==='angle'?'°':'';
+  }
+  // sin(π) in degrees or sin(30) in radians: most likely the other unit was meant. Returns it, or nothing.
+  function otherUnit(source,settings){
+    const {tree,o}=options(source,settings);
+    // 0,5×180÷π is already an angle in degrees: there π stands below.
+    const pi=n=>!!n&&(!!n.v?.pi||n.t==='x'&&!!o.x?.pi||pi(n.a)&&!(n.t==='÷'&&pi(n.b))||n.t!=='÷'&&pi(n.b));
+    // Detect 180÷π before simplification, even when the two π factors cancel.
+    const by180=n=>n.t==='par'||n.t==='neg'?by180(n.a):n.t==='×'?by180(n.a)||by180(n.b):n.show==='180';
+    const converted=n=>!!n&&(n.t==='fn'&&n.back||n.t==='÷'&&by180(n.a)&&pi(n.b)||converted(n.a)||converted(n.b));
+    const meant=n=>{
+      if(!n)return false;
+      if(n.t==='fn'&&!n.back&&!converted(n.a)){
+        if(!o.radians){if(pi(n.a))return true}
+        else if(!pi(n.a)){const v=evaluate(n.a,{...o});if(exact(v)&&v[1]===1n&&abs(v[0])>=10n)return true}
+      }
+      return meant(n.a)||meant(n.b);
+    };
+    return meant(tree)?o.radians?'DEG':'RAD':'';
   }
 
   /* ---------- showing the order of operations ---------- */
@@ -31641,18 +31727,18 @@ const schoolMath=(()=>{
     if(typeof v!=='number'&&!exact(v)&&short(v.pi||v.rt))return form(v);
     const d=decimal(v,8,8);
     if(exact(v)&&v[1]>1n&&short(v)&&(o.fractions||d.approx))return form(v);
+    if(d.approx)o.rounded=true;
     if(!d.approx||/\^/.test(d.value))return d.value;
-    o.rounded=true;
     // Four places, and for a small number four digits: with 0,0006 instead of 0,0006091 the next line would not come out.
     const x=num(v);
-    return comma(x.toFixed(x?Math.max(4,3-Math.floor(Math.log10(Math.abs(x)))):4).replace(/\.?0+$/,''));
+    return comma(x.toFixed(x?Math.min(100,Math.max(4,3-Math.floor(Math.log10(Math.abs(x))))):4).replace(/\.?0+$/,''));
   }
   const rank={'+':1,'−':1,neg:1.5,'×':2,'÷':2,pow:3,fact:3,pct:3,fn:3,log:3,root:3,abs:3};
   function line(n,o,spot=''){
     if(n.via)return n.via;
     if(n.t==='val'){
       const text=n.show??brief(n.v,o);
-      const wide=/[−√π⟦ ^×]/.test(text);
+      const wide=text!=='π'&&/[−√π⟦ ^×]/.test(text);
       // A negative number after a sign, or anything but a plain number under a power, needs brackets.
       // So does 2√2, 2π or 3×10^(−5) under ÷: 1÷2√2 would mean half of √2.
       const product=spot==='divisor'&&/[√π×]/.test(text)&&!/^(?:√\d+|π)$/.test(text)&&text[0]!=='⟦';
@@ -31671,7 +31757,9 @@ const schoolMath=(()=>{
     if(n.t==='pow')return line(n.a,o,'power')+(n.mark||'^('+(n.b.t==='par'?line(n.b.a,o):line(n.b,o))+')');
     // In 5−(−3)÷2 the negative number is the first one of the part on the right.
     const a=line(n.a,o,/[×÷]/.test(n.t)&&spot&&spot!=='power'?'right':''),b=line(n.b,o,n.t==='÷'?'divisor':'right');
-    if(n.quiet&&!/^[\d(⟦]/.test(b)&&!/⟧$/.test(a))return a+b;
+    // In 2π² it is easy to miss that the square is for π alone, so the × is written: 2×π², 2×e^(3).
+    const lone=n.b.t==='pow'&&/^[πe]/.test(b);
+    if(n.quiet&&!lone&&!/^[\d(⟦]/.test(b)&&!/⟧$/.test(a))return a+b;
     return a+n.t+b;
   }
   // The lines between an operation and its answer, for fractions and roots.
@@ -31774,11 +31862,11 @@ const schoolMath=(()=>{
       // The last line shows the full answer.
       if(top.a.t!=='val')push(line(top.a,o));
     }
-    const r=answer(top.a.v,o);
+    const r=answer(top.a.v,o),unit=degrees(tree,o);
     if(typeof top.a.v==='number'||r.approx&&!r.exact)o.rounded=true;
-    push(r.exact||r.value);
-    if(r.mixed)push(r.mixed);
-    if(r.exact){if(r.approx)o.rounded=true;push(r.value)}
+    push((r.exact||r.value)+unit);
+    if(r.mixed)push(r.mixed+unit);
+    if(r.exact){if(r.approx)o.rounded=true;push(r.value+unit)}
     return lines;
   }
   // 5/10+8/10 in place of one factor still needs brackets around it.
@@ -31792,19 +31880,52 @@ const schoolMath=(()=>{
     return p.t==='pow'&&/[^\d]/.test(text)||sums&&(p.t==='×'||p.t==='÷'||p.t==='−'&&k==='b')||products&&p.t==='÷'&&k==='b'||k==='b'&&text[0]==='−'?'('+text+')':text;
   }
   const hasX=text=>/x/i.test(text);
-  // −3² is often written where (−3)² was meant. Offer the other reading, never change it silently.
+  // What may have been meant instead: (−3)² for −3², (2π)² for 2π², 2^(2π) for 2^2π and sin(30)² for sin(30²).
+  // Offer the other reading, never change it silently.
   function signSlip(text){
-    const all=clean(text).replace(/\s/g,''),sign=/(^|[(+−×÷|])−(\d+(?:,\d+)?)(²|\^\(?\d+\)?)/g;
+    // The gap in 1 1/2 stays: without it the offered line would say 11/2.
+    const all=clean(text).replace(/(\d) +(?=\d)/g,'$1#').replace(/\s/g,'').replace(/#/g,' ');
+    return minusPower(all)||letterPower(all)||longPower(all)||anglePower(all);
+  }
+  function minusPower(s){
+    const sign=/(^|[(+−×÷|])−(\d+(?:,\d+)?)(²|\^\d+(?![\d,\/πex])|\^\(\d+\))/g;
     let m;
     // After a closed bar the minus subtracts: |5|−3².
-    do m=sign.exec(all);while(m&&m[1]==='|'&&/[\d)πexu!%²³|]/.test(all[m.index-1]||''));
+    do m=sign.exec(s);while(m&&m[1]==='|'&&/[\d)πexu!%²³|]/.test(s[m.index-1]||''));
     if(!m)return null;
     const p=m[3]==='²'?2:+m[3].replace(/\D/g,'');
     if(p%2)return null;
-    const s=clean(text).replace(/\s/g,''),from=m.index+m[1].length;
+    const from=m.index+m[1].length;
     return {typed:'−'+m[2]+m[3],meant:'(−'+m[2]+')'+m[3],text:s.slice(0,from)+'(−'+m[2]+')'+s.slice(from+1+m[2].length)};
   }
-  return {calculate,steps,hasX,signSlip,small,low,plain,flat,num:text=>num(xValue(text))};
+  // Keep the entire numeric coefficient, including a mixed number or a leading comma.
+  const coefficient='(?:(?:\\d+ )?\\d+(?:,\\d+)?/)?(?:\\d+(?:,\\d+)?|,\\d+)';
+  const letterPattern=new RegExp('(^|[(+−×÷|])(−?)('+coefficient+'[πe])([²³]|\\^−?\\d+(?![\\d,/πex])|\\^\\(−?\\d+\\))');
+  const longPattern=new RegExp('(\\d+(?:,\\d+)?|,\\d+|[πex])\\^(−?(?:'+coefficient+'|[πex])[πex]+)(?![πex²³!%^\\d])');
+  function letterPower(s){
+    const m=letterPattern.exec(s);
+    if(!m||/^1[πe]$/.test(m[3]))return null;
+    // In 5−2π² and |5|−2π² the minus subtracts, in −2π² it is a part of the number.
+    const apart=m[1]==='|'&&/[\d)πex!%²³]/.test(s[m.index-1]||'')?m[2].length:0;
+    const own=m[2].slice(apart)+m[3],from=m.index+m[1].length+apart;
+    return {typed:own+m[4],meant:'('+own+')'+m[4],text:s.slice(0,from)+'('+own+')'+s.slice(from+own.length)};
+  }
+  function longPower(s){
+    const m=longPattern.exec(s);
+    return m&&{typed:m[0],meant:m[1]+'^('+m[2]+')',text:s.slice(0,m.index)+m[1]+'^('+m[2]+')'+s.slice(m.index+m[0].length)};
+  }
+  function anglePower(s){
+    const m=/(sin|cos|tg)\((−?(?:\d+(?:,\d+)?π?|π)(?:[÷\/]\d+(?:,\d+)?)?)([²³]|\^\(\d+\)|\^\d+(?![\d,\/πex]))/.exec(s);
+    if(!m)return null;
+    const from=m.index+m[1].length,rest=from+1+m[2].length;
+    let end=rest,depth=1;
+    while(end<s.length&&(depth+=s[end]==='('?1:s[end]===')'?-1:0))end++;
+    // In tg(2²)³ the outer power would land on the small 2.
+    if(/^[²³!%^]/.test(s.slice(end+1)))return null;
+    const meant=m[1]+'('+m[2]+')'+m[3];
+    return {typed:m[0]+(s[rest+m[3].length]===')'?')':''),meant,angle:true,text:s.slice(0,from)+'('+m[2]+')'+s.slice(rest,end)+s.slice(end+1)};
+  }
+  return {calculate,steps,hasX,signSlip,otherUnit,mistake,small,low,plain,flat,num:text=>num(xValue(text))};
 })();
 // A small movable calculator. It knows nothing about the page around it.
 //
@@ -31828,7 +31949,8 @@ const mathCalculator=(()=>{
   // Parse only school arithmetic. Fractions stay exact until the final display,
   // so, for example, 0,1 + 0,2 and 1 ÷ 3 × 3 do not gain rounding errors.
   function calculate(source){
-    const fail=()=>{throw Error('Pārbaudi skaitļus, darbības un iekavas.')};
+    // With math.js on the page the message says what exactly is missing.
+    const fail=()=>{throw Error(typeof schoolMath==='undefined'?'Pārbaudi skaitļus, darbības un iekavas.':schoolMath.mistake(source))};
     if(!source.trim())throw Error('Vispirms ievadi izteiksmi.');
     if(source.length>100||/\d\s+\d/.test(source))fail();
     const text=source.replace(/\s/g,'').replace(/[,]/g,'.').replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/');
@@ -31990,7 +32112,7 @@ const mathCalculator=(()=>{
     // The answer a function key has just replaced, and a text with a × that a key added.
     let prior=null,glued='';
     // What the last keys did: a sign set right after «(», the text before a sign, a number made with ×10ⁿ, and signs written in front of the key's own.
-    let flipped=null,turnedBy=null,power10=null,written=[];
+    let flipped=null,turnedBy=null,power10=null,written=[],taking='';
     // Where the pupil has put the cursor: the part to the right of it, and whether a selection goes away.
     let tail='',aimed=false,all=false,removed=false;
     const hasX=()=>functions&&schoolMath.hasX(input.value);
@@ -32137,9 +32259,10 @@ const mathCalculator=(()=>{
         if(now!==flipped?.text)flipped=null;
         if(now!==turnedBy?.text)turnedBy=null;
         if(power10&&!input.value.startsWith(power10.text))power10=null;
+        if(taking&&!input.value.startsWith(taking))taking='';
         // Keep generated prefixes while the pupil enters and erases their exponents.
         written=written.filter(key=>key.line.value.startsWith(key.text));
-        note.hidden=true;shut();refresh('steps','page');
+        question(false);shut();refresh('steps','page');
         asked=false;
         if(hasX()){if(second_!=='x'||innerHeight<620)ask('x')}else ask('');
         guide();
@@ -32183,7 +32306,7 @@ const mathCalculator=(()=>{
     function guide(){if(functions&&!hint()&&ready())say('Tagad spied = un tad ieraksti minējumu.')}
     function changed(){
       fresh=false;second.removeAttribute('aria-invalid');
-      if(second_==='x'){xText=second.value.trim();result=null;note.hidden=true;shut();refresh('steps','page');say(hint());guide()}
+      if(second_==='x'){xText=second.value.trim();result=null;question(false);shut();refresh('steps','page');say(hint());guide()}
       else if(second_==='guess')say(second.value.trim()?'Tagad spied =, lai salīdzinātu.':askGuess);
       save();
     }
@@ -32205,6 +32328,7 @@ const mathCalculator=(()=>{
     }
     const headText=()=>line.value.slice(0,line.value.length-tail.length);
     const answered=()=>line===input&&result&&!tail;
+    const first=example=>say('Vispirms skaitlis: '+example);
     function put(text){
       if(text.length+tail.length>line.maxLength){result=null;say('Izteiksme ir par garu.');return false}
       line.value=text+tail;
@@ -32282,6 +32406,9 @@ const mathCalculator=(()=>{
       const own=signed.exec(text)?.[1];
       return own&&scan(text.slice(0,-own.length)).begin?own:unsigned.exec(text)?.[0]||'';
     }
+    // A leading decimal comma belongs to the coefficient too: ,5π means 0,5π.
+    const coefficient='(?:(?:\\d+ )?\\d+(?:[,.]\\d+)?/)?(?:\\d+(?:[,.]\\d+)?|[,.]\\d+)';
+    const exponentPart=new RegExp('\\^([−-]?(?:'+coefficient+'|[πex]))$'),multiple=new RegExp(coefficient+'[πe]$');
     const insert=text=>atCursor(()=>type(text)),use=name=>atCursor(()=>apply(name));
     function type(text){
       const power=/^(?:[\^²!%]|³(?!√))/.test(text),joins=power||/^[+−×÷]/.test(text);
@@ -32294,12 +32421,19 @@ const mathCalculator=(()=>{
         // In (1 + 9 √) the pupil closes the bracket in front. The one of the root was written by its key.
         if(text===')'){put(old+(closing(old)[0]===')'?')':''));return}
       }
+      // A power needs something to stand on. In front of √ a lone ³ would even turn it into ³√.
+      if(functions&&!after&&power&&scan(old).begin){first({'²':'5 x²','³':'5 x³','^':'2 xⁿ 3','!':'5 n!','%':'20 %'}[text[0]]);return}
       // (5 +/− x² is (−5)², just as it is without the bracket in front.
       if(!after&&old===flipped?.text&&(power&&text!=='%'||empty.test(text)))old=old.slice(0,flipped.at)+'('+old.slice(flipped.at)+')';
       // With the exponent closed, the next power belongs to all of it: (10³)², not 10⁹.
+      let group;
       if(!after&&power&&text!=='%'&&old.endsWith(')')&&old[opened(old)-1]==='^'){
         const i=part(old);
-        if(i>=0)old=old.slice(0,i)+'('+old.slice(i)+')';
+        if(i>=0){
+          // Backspace must restore both the text and which exponent was closed by a key.
+          group={text:old,keys:written.slice(),power10,turnedBy};
+          old=old.slice(0,i)+'('+old.slice(i)+')';
+        }
       }
       if(/^[+−×÷]$/.test(text)&&/^[+−×÷]/.test(tail))tail=tail.slice(1);
       if(after){
@@ -32313,13 +32447,25 @@ const mathCalculator=(()=>{
         if(n.includes('/'))old=old.slice(0,old.length-n.length)+'('+n+')';
       }
       if(!after)old=beforeSign(old,text);
-      if(old===null)return;
+      // Replacing an operator is fine, but an opening absolute value bar still needs an operand.
+      if(old===null||functions&&/^[+×÷]$/.test(text)&&scan(old).begin){if(functions)first('5 '+text+' 3');return}
       // 30 sin − can still go back to sin(30) with ⌫, so keep what is known about the empty bracket.
       if(text!=='−'||!empty.test(old)){prior=after&&!joins&&empty.test(text)?{name:text,value:result.carry??result.value,approx:result.approx&&!result.exact}:null;glued=''}
       const start=after?null:old;
+      let split='',exponent=null;
       if(functions){
-        const digit=/^\d/.test(text),long=digit&&text.length>1||/^³√/.test(text);
-        // 5 and then 10ˣ is 5 × 10ˣ, not 510ˣ.
+        // 2π² could be read as (2π)². The key writes what is calculated: 2×π². The same for e.
+        if(!after&&power&&!/[!%]/.test(text)&&/[\d)πex!%²³][πe]$/.test(old)){old=old.slice(0,-1)+'×'+old.slice(-1);split=text}
+        // After 2 xⁿ 2 the key π belongs to the exponent: 2^(2π). Without the brackets it would be 2²×π.
+        if(!after&&/^[πex]$/.test(text)){
+          const own=exponentPart.exec(old)?.[1],key=written.find(key=>key.exponent&&key.line===line&&key.text===old);
+          if(own){old=old.slice(0,-own.length)+'('+own;exponent=true}
+          // The bracket was written by a key, so the next letter goes inside too: e^(2πx).
+          else if(key||old===turnedBy?.text&&old.endsWith(')')&&old[opened(old)-1]==='^'){old=old.slice(0,-1);exponent=key||turnedBy}
+          if(exponent){if(old.endsWith(text))old+='×';text+=')'}
+        }
+        const digit=/^\d/.test(text),long=digit&&text.length>1||/^(?:³√|e\^)/.test(text);
+        // 5 and then 10ˣ is 5 × 10ˣ, not 510ˣ. In 5 × eˣ it is clear that the power is for e alone.
         const bar=old.endsWith('|')&&!scan(old).begin;
         if(digit&&(bar||/[)πex!%²³]$/.test(old))||long&&(bar||/[\d,)πex!%²³]$/.test(old))){old+='×';if(empty.test(text))glued=old+text}
         // In 6÷−3 the minus belongs to the divisor, just as when ± wrote (−3).
@@ -32333,13 +32479,13 @@ const mathCalculator=(()=>{
             if(wrap)old=old.slice(0,at)+'('+old.slice(at);
             power10={text:old+text,at,wrap};
           }
-        }else if(/^(?:[πex(]|[a-z√])/.test(text)&&old[at-1]==='÷'){
-          // 10÷2π could be read in two ways. A written × shows what is calculated: 10÷2×π.
+        }else if(!exponent&&/^(?:[πex(]|[a-z√])/.test(text)&&(old[at-1]==='÷'||/\^−?[\d ,\/]*[\dπex]$/.test(old)||/^[πex]$/.test(text)&&(old.endsWith(text)||old.endsWith(')')&&old[opened(old)-1]==='^'))){
+          // 10÷2π could be read in two ways. A written × shows what is calculated: 10÷2×π. So it does in 2^3×√(4) and π×π.
           old+='×';if(empty.test(text))glued=old+text;
         }
         if(text===')'&&power10?.wrap&&old.startsWith(power10.text)&&opened(old+text)===power10.text.length-1)text='))';
         // What the key wrote in front of its own sign goes away together with it.
-        if(start!==null&&(old!==start||text==='))'))written.push({line,text:old+text,start});
+        if(start!==null&&(group||old!==start||text==='))'))written.push({line,text:old+text,start,power:split,exponent,group});
       }
       put(old+text);
     }
@@ -32427,7 +32573,15 @@ const mathCalculator=(()=>{
     function erase(text){
       if(!functions)return text.slice(0,-1);
       const key=written.find(key=>key.line===line&&key.text===text);
-      if(key)return key.start;
+      if(key){
+        if(key.group){
+          written=key.group.keys;power10=key.group.power10;turnedBy=key.group.turnedBy;
+          return key.group.text;
+        }
+        // The bracket is there again, and it still belongs to the key that wrote it.
+        if(key.exponent?.start)written.push(key.exponent);else if(key.exponent?.back)turnedBy=key.exponent;
+        return key.start;
+      }
       // A key that wrote several signs is taken back at once; the small number becomes a normal one again.
       const token=/(?:³√|([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√|log([₀-₉]+)|(?:sin|cos|tg)(?:⁻¹)?|lg|ln|√|e\^|×10\^|10\^)\($/.exec(text);
       if(!token)return text.slice(0,-1);
@@ -32458,6 +32612,8 @@ const mathCalculator=(()=>{
     function take(text,sign){
       const full=taken(text,sign);
       if(full&&text===prior?.name&&prior.approx)soft=prior.value;
+      // The next key may close sin(3²) before =, as in 3 x² sin + 1.
+      if(full)taking=full+')';
       return full;
     }
     function work(){
@@ -32474,7 +32630,22 @@ const mathCalculator=(()=>{
     }
     function shown(r){
       const forms=[...new Set([r.exact,r.mixed].filter(Boolean))].map(t=>['=',t]);
-      return [...forms,[r.approx?'≈':'=',r.value]];
+      return [...forms,[r.approx?'≈':'=',r.value]].map(([sign,t])=>[sign,t+(r.unit||'')]);
+    }
+    // On a low phone the question takes a part of the row of tools, so their labels are measured again.
+    function question(on){
+      if(note.hidden!==on)return;
+      note.hidden=!on;
+      if(box.classList.contains('mc-tight'))measure();
+    }
+    // After 2 π x² the line says 2×π². Whoever wanted the square of 2π gets it with one press.
+    function meantAll(){
+      const key=written.find(key=>key.power&&key.line===input&&input.value.startsWith(key.text)),own=key&&multiple.exec(key.start)?.[0];
+      if(!own||own.slice(0,-1)==='1')return null;
+      let head=key.start.slice(0,-own.length),sign='';
+      if(/[−-]$/.test(head)&&scan(head.slice(0,-1)).begin){sign='−';head=head.slice(0,-1)}
+      const rest=input.value.slice(key.text.length-key.power.length),n=/^(?:[²³]|\^(?:\([^()]*\)|[−\d,]+))/.exec(rest)?.[0];
+      return n?{meant:'('+sign+own+')'+n,text:head+'('+sign+own+')'+rest}:null;
     }
     function finish(r,comment=''){
       result=r;say('');input.removeAttribute('aria-invalid');
@@ -32482,9 +32653,14 @@ const mathCalculator=(()=>{
         output.innerHTML=shown(r).map(([sign,t])=>'<span class="mc-form">'+sign+' '+pretty(t)+'</span>').join(' ')+
           [r.note&&pretty(r.note),comment].filter(Boolean).map(t=>'<small>'+t+'</small>').join('');
         fit();
-        const slip=schoolMath.signSlip(input.value);
-        note.hidden=!slip;
+        // 2 x² sin is the sine of 2²: there the power was there first, so nothing is asked.
+        let slip=meantAll()||schoolMath.signSlip(input.value);
+        if(slip?.angle&&taking.endsWith(slip.typed)&&input.value.startsWith(taking))slip=null;
+        if(slip&&slip.text.length>input.maxLength)slip=null;
+        const other=!slip&&angles.test(input.value)&&schoolMath.otherUnit(input.value,{radians,x:hasX()?xText:undefined});
         if(slip){note.innerHTML='Vai domāji <span>'+pretty(slip.meant)+'</span>? Labot';note.onclick=()=>{line=input;put(slip.text);solve();input.focus({preventScroll:true})}}
+        else if(other){note.textContent='Leņķis '+(other==='RAD'?'radiānos':'grādos')+'? Pārslēgt';note.onclick=()=>{line=input;radians=other==='RAD';shut();result=null;solve();input.focus({preventScroll:true})}}
+        question(!!slip||!!other);
       }else{output.innerHTML='<span class="mc-form">'+(r.approx?'≈ ':'= ')+r.value+'</span>';fit()}
       const spoken=functions?shown(r).map(([sign,t])=>(sign==='≈'?'aptuveni ':'')+schoolMath.flat(t)).join(' jeb '):'';
       one('.mc-say').textContent=spoken&&'Rezultāts '+spoken+(comment?'. '+comment:'');
@@ -32526,7 +32702,7 @@ const mathCalculator=(()=>{
         if(functions){
           // «√3 = √3» says nothing: there the number is worth more than the exact form.
           const form=r.exact&&schoolMath.flat(r.exact)!==input.value?r.exact:'';
-          const row={text:input.value,x:hasX()?xText:'',sign:form||!r.approx?'=':'≈',shown:form||r.value};
+          const row={text:input.value,x:hasX()?xText:'',sign:form||!r.approx?'=':'≈',shown:(form||r.value)+(r.unit||'')};
           // The same trigonometric expression can have two different answers.
           if(angles.test(row.text))row.radians=radians;
           if(r.soft)row.soft=soft;
@@ -32715,7 +32891,7 @@ const mathCalculator=(()=>{
       one('.mc-unit').onclick=()=>{
         radians=!radians;
         const again=result&&angles.test(input.value);
-        if(angles.test(input.value)){result=null;note.hidden=true;refresh('steps','page')}
+        if(angles.test(input.value)){result=null;question(false);refresh('steps','page')}
         shut();
         if(!result)say(radians?'Leņķi radiānos'+(again?'. Spied =':''):'Leņķi grādos'+(again?'. Spied =':''));
         unit();save();
