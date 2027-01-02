@@ -244,7 +244,7 @@ test('An angle in degrees carries its unit, also in the last step',()=>{
   const unit=(text,radians=false)=>schoolMath.calculate(text,{radians}).unit;
   for(const text of ['sin⁻¹(0,5)','−tg⁻¹(1)','90−sin⁻¹(0,8)','2×tg⁻¹(1)'])assert.deepEqual([unit(text),unit(text,true)],['°',undefined],text);
   for(const text of ['sin(sin⁻¹(0,5))','sin⁻¹(0,5)×π÷180','tg⁻¹(1)÷tg⁻¹(1)','30'])assert.equal(unit(text),undefined,text);
-  assert.deepEqual(Array.from(schoolMath.steps('90−sin⁻¹(0,5)'),s=>s.sign+s.text),['90−sin⁻¹(0,5)','=90−30','=60°']);
+  assert.deepEqual(Array.from(schoolMath.steps('90−sin⁻¹(0,5)').filter(s=>!s.why),s=>s.sign+s.text),['90−sin⁻¹(0,5)','=90−30','=60°']);
   assert.equal(schoolMath.calculate('sin⁻¹(0,5)').carry,'30');
 });
 test('A text that cannot be read names what is missing',()=>{
@@ -267,4 +267,51 @@ test('Twelve digits, at least eight decimals for exact arithmetic, and no tail a
 });
 test('No regular expression needs a look-behind, which iOS before 16.4 cannot read',()=>{
   for(const f of ['math.js','calculator.js','laboratory.js'])assert.doesNotMatch(fs.readFileSync(path.resolve(__dirname,'../src/calculator',f),'utf8'),/\(\?<[=!]/,f);
+});
+test('Complex numbers: exact parts, the usual rules and school notation',()=>{
+  const answer=text=>{const r=schoolMath.calculate(text,{complex:true});return [r.exact||r.value,r.complex?Array.from(r.complex):null]};
+  for(const [text,value,parts] of [
+    ['√(−4)','2i',['0','2']],['i²','−1'],['2×i²','−2'],['(2i)²','−4'],['(1+2i)×(3−i)','5+5i',['5','5']],['(1+i)÷(1−i)','i',['0','1']],['6÷2i','−3i',['0','−3']],
+    ['√(2i)','1+i',['1','1']],['2i√(2i)','−2+2i',['−2','2']],['|3+4i|','5'],['(1+i)^(−2)','−0,5i',['0','−0,5']],['e^(iπ)','−1'],['³√(−8)','−2'],['3+4i−4i','3'],['√(−1/4)','⟦1¦2⟧i',['0','0,5']]
+  ])assert.deepEqual(answer(text),[value,parts??null],text);
+  assert.throws(()=>schoolMath.calculate('1÷(i−i)',{complex:true}),/nulli/);
+  // A large real part cannot make a smaller imaginary component disappear (or vice versa).
+  assert.deepEqual(answer('(10^14+ei)−10^14'),answer('ei'));
+  assert.deepEqual(answer('(e+10^14×i)−10^14×i'),answer('e'));
+  assert.equal(answer('1÷(10^14+ei)')[1][1].startsWith('−'),true);
+  assert.equal(schoolMath.calculate('sin⁻¹(0,5)+i',{complex:true}).unit,undefined);
+  assert.equal(schoolMath.steps('sin⁻¹(0,5)+i',{complex:true}).filter(s=>!s.why).at(-1).text,'30+i');
+  // As in 2^2π, only the digit is raised unless brackets include the letter.
+  assert.deepEqual(answer('2^2i'),['4i',['0','4']]);
+  assert.deepEqual(answer(schoolMath.signSlip('2^2i',true).text),answer('2^(2i)'));
+  assert.notDeepEqual(answer('2^2i'),answer('2^(2i)'));
+});
+test('Without the switch nothing changes: i is refused and a root of a negative number keeps its message',()=>{
+  assert.throws(()=>schoolMath.calculate('2i'),/i vēl nav ieslēgts/);
+  assert.throws(()=>schoolMath.calculate('√(−4)'),{message:'No negatīva skaitļa kvadrātsakni izvilkt nevar.'});
+  assert.equal(schoolMath.calculate('³√(−8)').value,'−2');
+  for(const text of ['2+3×4','√(8)','sin(30)','1/2+4/5','2^(−3)'])assert.equal(schoolMath.calculate(text,{complex:true}).value,schoolMath.calculate(text).value,text);
+});
+test('A step that is not obvious says why it is so',()=>{
+  const why=(text,complex=true)=>Array.from(schoolMath.steps(text,{complex})).filter(s=>s.why).map(s=>s.text);
+  assert.deepEqual(why('√(9)',false),['3² = 9']);
+  assert.deepEqual(why('√(−1)'),['i² = −1']);
+  for(const [text,...want] of [
+    ['√(2i)','(1+i)² = 1+2i+i² = 2i'],['√(−4)','(2i)² = 4×i² = −4'],['2×i²','i² = −1'],['³√(−8)','(−2)³ = −8'],['lg(1000)','10³ = 1000'],['sin⁻¹(0,5)','sin(30°) = 0,5'],['2+3']
+  ])assert.deepEqual(why(text),want,text);
+});
+test('Questions for i, for the sine of a negative angle and after a finished power',()=>{
+  const slip=(text,settled='')=>{const s=schoolMath.signSlip(text,true,settled);return s&&[s.meant,s.text]};
+  for(const [text,...want] of [['2i²','(2i)²','(2i)²'],['5−2i³','(2i)³','5−(2i)³'],['e^2i','e^(2i)','e^(2i)'],['sin(−30²)','sin(−30)²','sin(−30)²'],['sin((−30)²)','sin(−30)²','sin(−30)²'],['−,5²','(−,5)²','(−,5)²'],['sin(,5²)','sin(,5)²','sin(,5)²']])
+    assert.deepEqual(slip(text),want,text);
+  assert.equal(schoolMath.signSlip('2i²'),null);
+  assert.equal(slip('sin(3²)+1','sin(3²)'),null);
+  assert.deepEqual(slip('sin(3²)+sin(30²)','sin(3²)'),['sin(30)²','sin(3²)+sin(30)²']);
+  assert.deepEqual(slip('1i²+2i²'),['(2i)²','1i²+(2i)²']);
+  assert.deepEqual(slip('−2^3+(−3²)'),['(−3)²','−2^3+((−3)²)']);
+});
+test('A power in front of a root is never written like a cube root',()=>{
+  const first=text=>schoolMath.steps(text)[0].text;
+  assert.equal(first('2^(√(4))√(9)'),'2^(√(4))×√(9)');
+  assert.deepEqual(['180³√(5)','180²√(5)','2^(4)√(9)','2√(9)','180×³√(5)'].map(first),['180³×√(5)','180²×√(5)','2^(4)×√(9)','2√(9)','180×³√(5)']);
 });

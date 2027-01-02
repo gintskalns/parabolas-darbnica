@@ -4,8 +4,9 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {chromium}=require('playwright');
 const {url,errors,setup}=require('./bread-steam-input.cjs');
+const {guard,steady}=require('./browser-stall.cjs');
 async function open(browser,view,width=390,height=664,touch=true){
-  const p=await browser.newPage({offline:true,colorScheme:'light',viewport:{width,height},hasTouch:touch,isMobile:touch});
+  const p=guard(await browser.newPage({offline:true,colorScheme:'light',viewport:{width,height},hasTouch:touch,isMobile:touch}),[view,width,touch?'touch':'mouse'].join(' '));
   p.setDefaultTimeout(7500);
   p.on('pageerror',e=>errors.push(String(e)));
   const start=new Date('2026-12-27T10:00:00Z');
@@ -185,6 +186,7 @@ async function delayedClick(browser){
 }
 async function selection(browser,view){
   const {p,q,swipe,press,wait}=await setup(browser,1366,'light');
+  guard(p,view+' selection');
   await p.goto(url+'?skats='+view);
   await press(q(view==='tris'?'[data-bt=bake]':'[data-five=steamRun]'));
   await wait(2);
@@ -204,14 +206,12 @@ async function selection(browser,view){
   await p.close();
 }
 (async()=>{
-  const b=await chromium.launch();
-  try{
-    await delayedClick(b);await endings(b);await growth(b);
-    for(const view of ['tris','tvaiks'])await selection(b,view);
-    for(const [w,h] of [[320,568],[360,640],[375,667],[390,664],[412,800],[430,800]]){
-      // Independent, paused clocks keep both input modes deterministic.
-      await Promise.all([true,false].map(touch=>repeat(b,w,h,touch)));
-    }
-    assert.deepEqual(errors,[]);
-  }finally{await b.close()}
-})().catch(err=>{console.error(err);process.exitCode=1});
+  const part=(name,run)=>steady(()=>chromium.launch(),name,run,()=>assert.deepEqual(errors,[]));
+  await part('K4 retargeted click',delayedClick);await part('K1',endings);await part('K2 K3',growth);
+  for(const view of ['tris','tvaiks'])await part('K7 '+view,b=>selection(b,view));
+  for(const [w,h] of [[320,568],[360,640],[375,667],[390,664],[412,800],[430,800]]){
+    // Independent, paused clocks keep both input modes deterministic.
+    await part('K4 '+w,b=>Promise.all([true,false].map(touch=>repeat(b,w,h,touch))));
+  }
+  assert.deepEqual(errors,[]);
+})().then(()=>process.exit(),err=>{console.error(err);process.exit(1)});

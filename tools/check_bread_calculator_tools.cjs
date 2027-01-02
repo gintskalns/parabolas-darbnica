@@ -110,6 +110,8 @@ const entries=[
   ['2 xⁿ , 5 π =','2^(,5π)','≈ 2,97068642355'],
   // Undo the outer square without losing which parentheses belong to an earlier key.
   ['2 xⁿ 2 π x² ⌫ ⌫','2^2'],['2 xⁿ 2 π x² ⌫ e','2^(2πe)'],['2 xⁿ ( 2 ) x² ⌫ π','2^(2)×π'],
+  // 180³√(5) would look like a cube root.
+  ['1 8 0 x³ √ 5 =','180³×√(5)','≈ 13040748,444779'],['1 8 0 x³ √ ⌫','180³'],['1 8 0 x³ √ =','√(180³)',/^= 1080√5/],['1 8 0 ³√ 5 =','180×³√(5)',/^≈ 307,7956/],
   ['2 π x² =','2×π²','≈ 19,7392088022'],['2 π x² ⌫','2π'],['5 eˣ 2 =','5×e^(2)','≈ 36,9452804947'],['π π =','π×π','≈ 9,86960440109'],
   // A power needs a number first, and a message says what is missing.
   ['|x| ×','|','Vispirms skaitlis: 5 × 3'],['|x| ÷','|','Vispirms skaitlis: 5 ÷ 3'],
@@ -155,6 +157,60 @@ async function numbers(browser,width,height){
   await p.reload();await p.waitForSelector('#lab-calculator');await c.hit('#lab-calculator');
   assert.equal(await text(),'2 1');
   await c.ctx.close();console.log('PASS numbers',width);
+}
+
+// The key i is off at first. It explains itself, and the pupil decides.
+async function imaginary(browser,width,height){
+  const c=await open(browser,width,height),{p,keys,check,text,answer}=c,wide=p.locator(W+'.mc-size:visible');
+  if(await wide.count()&&await wide.getAttribute('aria-pressed')==='false')await c.hit(W+'.mc-size');
+  else if(width<900)await c.hit(W+'.mc-more-keys');
+  const choose=name=>c.hit(p.locator('.mc-choice button',{hasText:name})),key=p.locator(W+'[data-key=i]').first(),off=()=>key.evaluate(el=>el.classList.contains('mc-off'));
+  const note=()=>p.locator(W+'.mc-note').innerText();
+  await check('√ − 4 =','√(−4)','No negatīva skaitļa kvadrātsakni izvilkt nevar.');
+  await keys('C C i');await choose('Ne tagad');assert.deepEqual([await text(),await off()],['',true]);
+  await keys('i');await choose('Ieslēgt');assert.equal(await off(),false);
+  await check('√ − 4 =','√(−4)',/^= 2i/);await check('2 i x² =','2×i²','= −2');
+  assert.equal(await note(),'Vai domāji (2i)²? Labot');await c.hit(W+'.mc-note');assert.deepEqual([await text(),await answer()],['(2i)²','= −4']);
+  await check('e xⁿ i π =','e^(iπ)','= −1');await check('6 ÷ 2 i =','6÷(2i)','= −3i');await check('i i =','i×i','= −1');await check('( 3 + 4 i ) |x| =','|3+4i|','= 5');
+  // ⌫ takes back one press, from the keyboard too, and looking ahead changes nothing.
+  await check('2 xⁿ 2 i x² ⌫ ⌫','2^2');await check('2 xⁿ 2 i x²','(2^(2i))²');
+  await p.locator(W+'.mc-input').evaluate(el=>{el.focus();el.setSelectionRange(el.value.length,el.value.length)});
+  await p.keyboard.press('Backspace');assert.equal(await text(),'2^(2i)');await p.keyboard.press('Backspace');assert.equal(await text(),'2^2');
+  await check('2 xⁿ 2 π x²','(2^(2π))²');
+  await p.locator(W+'.mc-input').evaluate(el=>{el.focus();el.setSelectionRange(el.value.length,el.value.length)});
+  await p.keyboard.press('Backspace');await p.keyboard.press('Backspace');assert.equal(await text(),'2^2');
+  await check('2 xⁿ ( √ 4 ) ) √ 9 =','2^(√(4))×√(9)','= 12');
+  await check('6 ÷ , 5 i =','6÷(,5i)','= −12i');
+  await check('6 ÷ , 5 i ⌫','6÷,5');
+  // An expression with a real-looking variable can still have a complex result.
+  await keys('C C x =');await p.fill(W+'.mc-second','i');await keys('=');
+  assert.equal(await answer(),'= i');
+  const field=p.locator('#student-formula'),before=await field.inputValue();
+  await c.hit(W+'.mc-graph');assert.match(await answer(),/tikai reālus skaitļus/);
+  assert.equal(await field.inputValue(),before);
+  await p.locator(W+'.mc-input').focus();
+  await keys('C C √ − 4 = +/−');
+  // Disabling i must invalidate the complex result cached for undoing a sign.
+  if(c.touch){
+    const b=await key.boundingBox(),cd=await c.ctx.newCDPSession(p);
+    await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});
+    await p.locator('.mc-choice button').first().waitFor({state:'visible'});
+    await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }else await key.hover();
+  await choose('Izslēgt');assert.equal(await off(),true);
+  await keys('+/−');assert.equal(await text(),'√(−4)');assert.doesNotMatch(await answer(),/2i/);
+  await keys('=');assert.equal(await answer(),'No negatīva skaitļa kvadrātsakni izvilkt nevar.');
+  await keys('C C i');await choose('Ieslēgt');
+  await c.hit(W+'[data-tool=guess]');await keys('i =');
+  assert.match(await answer(),/^= i/);assert.ok(await p.isHidden(W+'.mc-second'));
+  await c.hit(W+'[data-tool=guess]');
+  // A complex answer stays after a reload and does not go into an exercise that expects a real number.
+  await check('3 + 4 i =','3+4i','= 3 + 4i');
+  await p.reload();await p.waitForSelector('#lab-calculator');if(!await p.locator(W).count())await c.hit('#lab-calculator');
+  assert.equal(await answer(),'= 3 + 4i');
+  const page=p.locator(W+'[data-tool=page]:visible');if(await page.count())await c.hit(page);
+  assert.match(await p.locator('.mc-lab.mc-window').innerText(),/Uzdevumi te gaida reālu skaitli/);
+  await c.ctx.close();console.log('PASS imaginary',width);
 }
 
 // The keys write where the pupil has put the cursor, and replace what is selected.
@@ -441,15 +497,25 @@ async function follow(browser,width,height){
   await c.ctx.close();console.log('PASS follow',width);
 }
 
-(async()=>{
-  const browser=await chromium.launch();
-  try{
+const parts={
+  async keys(browser){
+    for(const [w,h] of [[390,664],[1366,768]]){await imaginary(browser,w,h);await numbers(browser,w,h);await cursor(browser,w,h);await guess(browser,w,h)}
+  },
+  async views(browser){
     await revisit(browser);
     for(const [w,h] of [[320,568],[390,664],[1366,768]])await follow(browser,w,h);
-    for(const [w,h] of [[390,664],[1366,768]]){await numbers(browser,w,h);await cursor(browser,w,h);await guess(browser,w,h)}
     for(const [w,h] of [[320,568],[440,772],[768,1024],[844,390],[1024,600],[1366,768]])await expanded(browser,w,h);
     for(const letters of [120,135])for(const [w,h] of [[320,568],[375,667],[440,772],[844,390]])await enlarged(browser,letters,w,h);
     for(const scheme of ['light','dark']){await contrast(browser,440,772,scheme);await contrast(browser,1366,768,scheme)}
+  }
+};
+// Each part has a script of its own and stays well within the time limit.
+async function run(part){
+  const browser=await chromium.launch();
+  try{
+    await parts[part](browser);
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}
-})().catch(err=>{console.error(err);process.exitCode=1});
+}
+module.exports=part=>run(part).catch(err=>{console.error(err);process.exitCode=1});
+if(require.main===module)module.exports('keys');
