@@ -8,7 +8,7 @@
 //   exact  an exact form worth showing (⟦13¦10⟧, 2√3, π), or ''
 //   mixed  the same fraction as a mixed number, or ''
 //   carry  text that continues the calculation without losing accuracy
-//   note   for 560−37%: what the percentage itself was
+//   note   for 560−37%: what the percentage itself was; for complex roots: which of the values this is
 //   complex  the real and the imaginary part as text, when there is an imaginary one
 //   unit   '°' when the answer is an angle in degrees, otherwise missing
 // schoolMath.steps(text,{radians,x,complex}) → [{sign,text,why}] from the first line to the answer
@@ -238,7 +238,7 @@ const schoolMath=(()=>{
 
   /* ---------- writing numbers ---------- */
   const comma=text=>text.replace('.',',').replace('-','−');
-  function long(v){
+  function long(v,rootPower){
     // A very large or very small number: 6,02 × 10²³
     let digits,power,approx=false;
     if(exact(v)){
@@ -255,16 +255,18 @@ const schoolMath=(()=>{
       const [m,p]=Math.abs(num(v)).toExponential(8).split('e');
       digits=m.replace('.','');power=+p;approx=true;
     }
-    const tail=digits.slice(1).replace(/0+$/,''),head=digits[0]+(tail?','+tail:''),sign=num(v)<0?'−':'';
+    // A cancelled root can restore a negative fraction that rounds to −0 as a double.
+    const belowZero=rootPower&&exact(v)?v[0]<0n:num(v)<0;
+    const tail=digits.slice(1).replace(/0+$/,''),head=digits[0]+(tail?','+tail:''),sign=belowZero?'−':'';
     return {value:sign+(head==='1'?'':head+'×')+'10^('+String(power).replace('-','−')+')',approx};
   }
   // Twelve digits in all, but never fewer than eight after the comma: 1/3 = 0,33333333333 and 1000/3 = 333,333333333.
-  function decimal(v,least=8,most=12,component=false){
+  function decimal(v,least=8,most=12,component=false,rootPower=false){
     const places=whole=>Math.max(least,most-whole);
     if(exact(v)){
       const n=abs(v[0]),tiny=n*10000n<v[1],after=tiny?least:places(String(n/v[1]).length);
       const scale=10n**BigInt(after),rounded=(2n*n*scale+v[1])/(2n*v[1]),approx=n*scale%v[1]!==0n;
-      if(rounded>=scale*1000000000000n||approx&&tiny)return long(v);
+      if(rounded>=scale*1000000000000n||approx&&tiny)return long(v,rootPower);
       const digits=String(rounded%scale).padStart(after,'0').replace(/0+$/,'');
       return {value:(v[0]<0n&&rounded?'−':'')+rounded/scale+(digits?','+digits:''),approx};
     }
@@ -299,8 +301,8 @@ const schoolMath=(()=>{
       carry:form?pair(...parts('exact').map(flat),'×'):pair(a.value,b.value),complex:[a.value,b.value]};
   }
   // Going on from a rounded answer, the last digits are not reliable any more: two fewer are shown.
-  function answer(v,{fractions,soft},component=false){
-    const {value,approx}=soft?decimal(v,6,10,component):decimal(v,8,12,component),part=typeof v==='number'?null:v.pi||v.rt||v;
+  function answer(v,{fractions,soft,rootPower},component=false){
+    const {value,approx}=decimal(v,soft?6:8,soft?10:12,component,rootPower),part=typeof v==='number'?null:v.pi||v.rt||v;
     const show=part&&short(part)&&!(v.rt&&v.k>999999n)&&(!exact(v)||v[1]>1n&&(fractions||approx));
     const exactForm=show?form(v):'';
     let mixed='';
@@ -454,8 +456,8 @@ const schoolMath=(()=>{
       case 'log':realOnly(a);return logarithm(a,n.base);
       case 'root':{
         const v=rootOf(a,n.k,o.complex);
-        // The third root of 8i has three values. The calculator shows the one with the smallest angle.
-        if(n.k>2&&(cx(a)||cx(v)))o.note='Šai saknei ir '+n.k+' dažādas vērtības. Te ir galvenā no tām.';
+        // The third root of 8i has three values. The calculator takes the one with the smallest angle.
+        n.many=n.k>2&&(cx(a)||cx(v));
         return v;
       }
       case 'pow':return power(a,b,o.complex);
@@ -468,13 +470,65 @@ const schoolMath=(()=>{
       }
     }
   }
+  // (³√5)³ is 5 and (³√i)⁶ is i²: a power takes back a root of its own degree, so the rounded root is not needed.
+  // The other way round this is not true: √((−3)²) is 3 and ³√((2i)³) is √3−i.
+  const bare=n=>n.t==='par'?bare(n.a):n,rough=v=>cx(v)?rough(v.re)||rough(v.im):typeof v==='number';
+  function takeBack(n,b,o){
+    if(!exact(b)||b[1]!==1n)return null;
+    const inner=[];
+    let q=b[0],node=bare(n.a);
+    while(node.t==='root'&&q%BigInt(node.k)===0n){q/=BigInt(node.k);inner.unshift(node.k);node=bare(node.a)}
+    if(!inner.length)return null;
+    // Odd real roots keep the sign. Check the first even root before cancellation,
+    // including exact numbers too large or too small for floating point.
+    const a=evaluate(node,o),even=inner.find(k=>k%2===0);
+    const imaginary=cx(a)||!!even&&(rough(a)?a<0:(a.pi||a.rt||a)[0]<0n);
+    if(imaginary&&!o.complex)stop(even===2?'No negatīva skaitļa kvadrātsakni izvilkt nevar.':'No negatīva skaitļa šo sakni izvilkt nevar.');
+    n.rest=node;n.left=q;n.exponent=b[0];n.undone=imaginary&&bare(n.a).k>2;
+    return {a,inner,v:q===1n?a:power(a,[q,1n],o.complex)};
+  }
+  // Keep the familiar steps (√4)² = 2² = 4 if all of them are exact.
+  // An intermediate root can exceed the numeric range even when the answer fits.
+  function cancelInSteps(n,o){
+    const back=takeBack(n,evaluate(n.b,o),o);
+    if(!back)return false;
+    let v=back.a;
+    try{
+      for(const k of back.inner){
+        v=rootOf(v,k,o.complex);
+        if(rough(v))return true;
+      }
+      return !rough(back.v)&&rough(power(v,[n.exponent,1n],o.complex));
+    }catch(error){
+      if(error.message!==big)throw error;
+      return true;
+    }
+  }
   function evaluate(n,o){
     if(n.t==='val')return n.v;
     if(n.t==='x')return o.x===undefined?stop('Ieraksti x vērtību.'):o.x;
+    if(n.t==='pow'&&bare(n.a).t==='root'){
+      const b=evaluate(n.b,o),back=takeBack(n,b,o);
+      return back?back.v:power(evaluate(n.a,o),b,o.complex);
+    }
     const a=evaluate(n.a,o),b=n.b&&evaluate(n.b,o);
     const v=apply(n,a,b,o);
     if((n.t==='+'||n.t==='−')&&n.b.t==='pct')o.note=line(n.b,o)+' no '+brief(a,o)+' = '+brief(mul(a,b),o);
     return v;
+  }
+  // What has to be said about the roots: the answer is one of several values, all of them lead to it, or one was chosen on the way.
+  function remark(tree,o){
+    if(o.note)return o.note;
+    const top=bare(tree),count=n=>n?(n.many?1:0)+count(n.a)+count(n.b):0;
+    if(top.many)return 'Šai saknei ir '+top.k+(top.k%10===1&&top.k%100!==11?' dažāda vērtība':' dažādas vērtības')+'. Te ir galvenā no tām.';
+    // (³√(³√i))³ is ³√i again, so what holds for that root has to be said.
+    if(top.left===1n&&count(top.rest))return remark(top.rest,o);
+    const n=count(tree);
+    if(top.undone&&!n){
+      const k=bare(top.a).k,m=top.exponent;
+      return (k===3?'Visas trīs kubsaknes':'Visas '+k+'. pakāpes saknes')+', kāpinot '+(m===3n?'kubā':m<0?'pakāpē −'+-m:m+'. pakāpē')+', dod šo pašu skaitli.';
+    }
+    return n>1?'Aprēķinā izmantotas galvenās saknes.':n?'Aprēķinā izmantota galvenā sakne.':'';
   }
   const xValue=(text,complex=false)=>{
     if(text===undefined||text===null||!String(text).trim())return undefined;
@@ -484,12 +538,13 @@ const schoolMath=(()=>{
   function options(source,{radians=false,x,soft=false,complex=false}={}){
     const {tree,fractions}=read(source,complex);
     loose=soft;
-    return {tree,o:{radians,soft,complex,x:xValue(x,complex),fractions:fractions||typeof x==='string'&&x.includes('/')}};
+    const rootPower=n=>!!n&&(n.t==='pow'&&bare(n.a).t==='root'||rootPower(n.a)||rootPower(n.b));
+    return {tree,o:{radians,soft,complex,rootPower:rootPower(tree),x:xValue(x,complex),fractions:fractions||typeof x==='string'&&x.includes('/')}};
   }
   function calculate(source,settings){
     const {tree,o}=options(source,settings),v=evaluate(tree,o);
     const unit=cx(v)?'':degrees(tree,o);
-    return {...answerOf(v,o),note:o.note||'',...(unit?{unit}:{})};
+    return {...answerOf(v,o),note:remark(tree,o),...(unit?{unit}:{})};
   }
   // sin⁻¹(0,5) is 30° and not just 30. So are 90−sin⁻¹(0,8) and 2×tg⁻¹(1), but not the sine of such an angle.
   function degrees(tree,o){
@@ -532,7 +587,7 @@ const schoolMath=(()=>{
   function brief(v,o,component=false){
     if(cx(v))return pair(brief(v.re,o,true),brief(v.im,o,true));
     if(typeof v!=='number'&&!exact(v)&&short(v.pi||v.rt))return form(v);
-    const d=decimal(v,8,8,component);
+    const d=decimal(v,8,8,component,o.rootPower);
     if(exact(v)&&v[1]>1n&&short(v)&&(o.fractions||d.approx))return form(v);
     if(d.approx)o.rounded=true;
     if(!d.approx||/\^/.test(d.value))return d.value;
@@ -726,6 +781,14 @@ const schoolMath=(()=>{
       const ready=[];
       const look=(n,depth)=>{
         if(n.t==='val')return;
+        // (³√5)³: the power takes the root back in one step. Only its exponent may have to be worked out first.
+        const root=n.t==='pow'&&bare(n.a),last=m=>m.t==='root'?last(bare(m.a)):m;
+        if(root&&root.t==='root'&&last(root).t==='val'){
+          if(cancelInSteps(n,{...o})){
+            if(n.b.t==='val')ready.push({n,root,r:depth*10+rank.pow});else look(n.b,depth+1);
+            return;
+          }
+        }
         const deeper=/^(par|abs|fn|log|root)$/.test(n.t);
         if(n.a)look(n.a,depth+(deeper?1:0));
         if(n.b)look(n.b,depth+(n.t==='pow'?1:0));
@@ -738,7 +801,13 @@ const schoolMath=(()=>{
       mark(top.a);look(top.a,0);
       if(!ready.length)break;
       const best=Math.max(...ready.map(x=>x.r)),now=ready.filter(x=>x.r===best);
-      const work=now.map(({n,percent})=>{
+      const work=now.map(({n,percent,root})=>{
+        if(root){
+          const own={...o,rounded:false},degree=['','','kvadrāts','kubs'][root.k]||root.k+'. pakāpe';
+          const why=line(root,own)+' ir skaitlis, kura '+degree+' ir '+line(bare(root.a),own);
+          if(!own.rounded)reasons.push(why);
+          return {n,via:[],q:n.b.v[0]/BigInt(root.k),inner:bare(root.a)};
+        }
         const a=n.a.v;
         if(percent){
           const part=div(mul(a,n.b.a.v),[100n,1n]);
@@ -757,7 +826,15 @@ const schoolMath=(()=>{
         }
         push(line(top.a,o));
       }
-      for(const {n,v} of work){delete n.via;delete n.a;delete n.b;n.t='val';n.v=v;delete n.show;delete n.quiet}
+      for(const {n,v,q,inner} of work){
+        if(inner){
+          // What is left is the number itself or a lower power of it: (³√i)⁶ = i².
+          for(const k of Object.keys(n))delete n[k];
+          Object.assign(n,q===1n?inner:{t:'pow',a:inner.t==='root'?{t:'par',a:inner}:inner,b:{t:'val',v:[q,1n]},mark:{2:'²',3:'³'}[q]});
+          continue;
+        }
+        delete n.via;delete n.a;delete n.b;n.t='val';n.v=v;delete n.show;delete n.quiet;
+      }
       settle(top);
       // The last line shows the full answer.
       if(top.a.t!=='val'){push(line(top.a,o));explain()}

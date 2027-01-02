@@ -180,6 +180,9 @@ async function imaginary(browser,width,height){
   await p.locator(W+'.mc-input').evaluate(el=>{el.focus();el.setSelectionRange(el.value.length,el.value.length)});
   await p.keyboard.press('Backspace');await p.keyboard.press('Backspace');assert.equal(await text(),'2^2');
   await check('2 xⁿ ( √ 4 ) ) √ 9 =','2^(√(4))×√(9)','= 12');
+  // A root and the same power give the number back exactly, and the note speaks about the answer.
+  await check('( ³√ 5 2 5 i ) ) x³ =','(³√(525i))³',/^= 525i/);assert.match(await p.locator(W+'output').innerText(),/Visas trīs kubsaknes, kāpinot kubā, dod šo pašu skaitli\./);
+  await check('( ³√ 5 ) ) x³ =','(³√(5))³','= 5');
   await check('6 ÷ , 5 i =','6÷(,5i)','= −12i');
   await check('6 ÷ , 5 i ⌫','6÷,5');
   // An expression with a real-looking variable can still have a complex result.
