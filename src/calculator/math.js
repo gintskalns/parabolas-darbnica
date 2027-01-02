@@ -161,10 +161,20 @@ const schoolMath=(()=>{
   const cx=v=>v.im!==undefined,O=[0n,1n],I={re:O,im:[1n,1n]};
   const Re=v=>cx(v)?v.re:v,Im=v=>cx(v)?v.im:O;
   // Only like components can cancel. A large real part says nothing about the size of the imaginary part.
+  // What is left of two nearly equal terms is a rounding leftover, not a part of the answer: (³√(i))³ is i.
+  // Going on from a rounded answer, its typed digits are not exact either, so there more is left over.
+  let loose=false;
   const join=(re,im)=>zero(im)?re:{re,im};
   function combine(a,b){
     const v=add(a,b);
-    return typeof v==='number'&&Math.abs(v)<=Number.EPSILON*Math.min(Math.abs(num(a)),Math.abs(num(b)))?O:v;
+    if(!loose&&typeof v!=='number')return v;
+    if(both(a,b)){
+      // In a continuation, compare fractions over a common denominator. Even 10^−400 stays exact.
+      const x=a[0]*b[1],y=b[0]*a[1],scale=abs(x)>abs(y)?abs(x):abs(y);
+      return abs(x+y)*1000000000n<=scale?O:v;
+    }
+    const scale=Math.max(Math.abs(num(a)),Math.abs(num(b)));
+    return scale>0&&Number.isFinite(scale)&&Math.abs(num(v))<=(loose?1e-9:1e-13)*scale?O:v;
   }
   const neg=v=>cx(v)?{re:minus(v.re),im:minus(v.im)}:minus(v);
   const plus=(a,b)=>cx(a)||cx(b)?join(combine(Re(a),Re(b)),combine(Im(a),Im(b))):add(a,b);
@@ -471,6 +481,7 @@ const schoolMath=(()=>{
   };
   function options(source,{radians=false,x,soft=false,complex=false}={}){
     const {tree,fractions}=read(source,complex);
+    loose=soft;
     return {tree,o:{radians,soft,complex,x:xValue(x,complex),fractions:fractions||typeof x==='string'&&x.includes('/')}};
   }
   function calculate(source,settings){

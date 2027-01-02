@@ -279,6 +279,29 @@ test('Complex numbers: exact parts, the usual rules and school notation',()=>{
   assert.deepEqual(answer('(10^14+ei)−10^14'),answer('ei'));
   assert.deepEqual(answer('(e+10^14×i)−10^14×i'),answer('e'));
   assert.equal(answer('1÷(10^14+ei)')[1][1].startsWith('−'),true);
+  // Two nearly equal terms leave only a rounding error. It is not a part of the answer: these are school checks.
+  for(const [text,value] of [['(³√(i))³','i'],['(³√(2i))^6','−4'],['(e^(iπ÷7))^7','−1'],['(e^(2iπ÷5))^10','1'],['(e^(iπ÷99))^99','−1'],
+    ['(cos(10)+i×sin(10))^18','−1'],['(cos(40)+i×sin(40))×(cos(50)+i×sin(50))','i'],['(³√(1000i))³','1000i'],
+    ['1+e^(2iπ÷7)+e^(4iπ÷7)+e^(6iπ÷7)+e^(8iπ÷7)+e^(10iπ÷7)+e^(12iπ÷7)','0']
+  ])assert.deepEqual(answer(text),[value,/i/.test(value)?['0',value.slice(0,-1)||'1']:null],text);
+  assert.equal(schoolMath.calculate('(e^(iπ÷7)+e^(−iπ÷7))÷2',{complex:true}).value,schoolMath.calculate('cos(π÷7)',{radians:true}).value);
+  // Going on from a rounded answer: ³√(i) ≈ 0,86602540378+0,5i, and its cube is i again.
+  const going=text=>schoolMath.calculate(text,{complex:true,soft:true}).value;
+  assert.equal(going('(0,86602540378+0,5i)³'),'i');assert.equal(going('(1,09112363597+0,62996052495i)^6'),'−4');
+  assert.equal(going('(1,67414922804+0,89597747613i)²−2'),'3i');
+  // A small part that was really typed stays.
+  assert.equal(going('(1,67414922804+10^(−12)×i)+1'),'2,674149228+10^(−12)i');
+  // Neither underflow nor overflow of a Number means that two exact terms cancel.
+  assert.equal(going('(1+10^(−325)×i)+2'),'3+10^(−325)i');
+  assert.equal(going('(1+10^400×i)+2'),'3+10^(400)i');
+  assert.equal(going('10^(−400)×i−3×10^(−401)×i'),'7×10^(−401)i');
+  assert.equal(going('10^400×i−10^400×i+10^390×i'),'10^(390)i');
+  // Continue with the wider tolerance only for this calculation, then use full precision again.
+  const near='(1+i)−0,99999999999i';
+  assert.equal(going(near),'1');
+  assert.equal(schoolMath.calculate(near,{complex:true}).value,'1+10^(−11)i');
+  assert.equal(going('(1+i)−0,99999999i'),'1+10^(−8)i');
+  assert.equal(schoolMath.steps(near,{complex:true}).filter(s=>!s.why).at(-1).text,'1+10^(−11)i');
   assert.equal(schoolMath.calculate('sin⁻¹(0,5)+i',{complex:true}).unit,undefined);
   assert.equal(schoolMath.steps('sin⁻¹(0,5)+i',{complex:true}).filter(s=>!s.why).at(-1).text,'30+i');
   // As in 2^2π, only the digit is raised unless brackets include the letter.
