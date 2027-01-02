@@ -98,11 +98,13 @@ const entries=[
   // After an answer ³√ starts anew, like √.
   ['6 = ³√ 2 7 =','³√(27)','= 3'],['6 = √ 9 =','√(9)','= 3'],['8 = ³√ =','³√(8)','= 2'],
   // An answer such as −2√3 is one number for |x| and +/−.
-  ['1 2 √ = +/− = |x| =','|−2√(3)|',/^= 2√3/],['5 = +/− =','(−5)','= −5'],['3 − 8 = |x| =','|−5|','= 5'],['9 ³√ = |x| =','|2,08008382305|',/^≈ 2,080083/],
+  ['1 2 √ = +/− = |x| =','|−2√(3)|',/^= 2√3/],['5 = +/− =','(−5)','= −5'],['3 − 8 = |x| =','|−5|','= 5'],['9 ³√ = |x| =','|³√(9)|',/^≈ 2,080083/],
   // Before a cube root the minus belongs to the number, and the hint names the other reading.
   ['8 ³√ −','8×³√(−','Ja gribi ³√(8) − …, spied ⌫ un ='],['8 ³√ − ⌫ =','³√(8)','= 2'],
   // Going on from a rounded answer leaves no tail of wrong digits.
-  ['3 ³√ = x³ =','1,44224957031³','≈ 3'],
+  ['3 ³√ ) × 2 = x³ =','2,88449914061³','≈ 24'],
+  // A single root of an exact number is not rounded at all.
+  ['3 ³√ = x³ =','(³√(3))³','= 3'],['5 √ = √ = xⁿ 4 =','(√(√(5)))^4','= 5'],
   // After xⁿ a letter stays in the exponent, and ⌫ takes one press back.
   ['2 xⁿ 2 π =','2^(2π)','≈ 77,8802336484'],['e xⁿ 2 +/− π =','e^(−2π)',/^≈ 0,001867/],['2 xⁿ 2 π e ⌫','2^(2π)'],['2 xⁿ 2 π e ⌫ ⌫','2^2'],['2 xⁿ 2 +/− π ⌫ π','2^(−2π)'],
   ['2 xⁿ 2 π + 1','2^(2π)+1'],['2 xⁿ ( 2 ) π =','2^(2)×π','= 4π ≈ 12,5663706144'],['2 xⁿ 3 √ 4 =','2^3×√(4)','= 16'],
@@ -129,6 +131,7 @@ async function numbers(browser,width,height){
   // Exact answers stay exact when the pupil goes on, rounded ones stay rounded.
   await check('2 ÷ 3 =','2÷3','= 2/3 ≈ 0,66666666667');await keys('× 3 =');assert.equal(await answer(),'= 2');
   await check('√ 2 ) + √ 3 =','√(2)+√(3)','≈ 3,14626436994');await keys('× 2 =');assert.equal((await answer())[0],'≈');
+  await check('lg 2 = a/b 4 =','0,30102999566/4',/^≈ 0,075257/);
   // A forgotten bracket around a negative number is offered, not silently changed.
   await check('− 3 x² =','−3²','= −9');await c.hit(W+'.mc-note');
   assert.deepEqual([await text(),await answer()],['(−3)²','= 9']);
@@ -183,6 +186,9 @@ async function imaginary(browser,width,height){
   // A root and the same power give the number back exactly, and the note speaks about the answer.
   await check('( ³√ 5 2 5 i ) ) x³ =','(³√(525i))³',/^= 525i/);assert.match(await p.locator(W+'output').innerText(),/Visas trīs kubsaknes, kāpinot kubā, dod šo pašu skaitli\./);
   await check('( ³√ 5 ) ) x³ =','(³√(5))³','= 5');
+  // The same after =: the root goes on as a root, and an answer of two parts is taken as a whole.
+  await check('³√ 5 2 5 i = x³ =','(³√(525i))³',/^= 525i/);await check('³√ 5 = x³ + 1 =','(³√(5))³+1','= 6');
+  await check('1 + 2 i = a/b 2 =','(1+2i)/2','= 1/2 + i = 0,5 + i');await check('1 + 2 i = ×10ⁿ 3 =','(1+2i)×10^(3)','= 1000 + 2000i');
   await check('6 ÷ , 5 i =','6÷(,5i)','= −12i');
   await check('6 ÷ , 5 i ⌫','6÷,5');
   // An expression with a real-looking variable can still have a complex result.
@@ -273,6 +279,11 @@ async function list(browser){
     const b=await button.boundingBox();
     await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.mouse.down();await p.waitForTimeout(150);await p.mouse.up();
     await done();await p.waitForTimeout(150);
+  }
+  // √(5) and √5 look the same, so the worked steps do not show both.
+  const steps=p.locator(W+'[data-view=steps] li');
+  for(const [line,want] of [['√ 5 ) + 1 =',['√5 + 1','≈ 3,2360679775']],['( √ √ 5 ) ) ) xⁿ 4 =',['(√(√5))4','= (√5)²','jo √(√5) ir skaitlis, kura kvadrāts ir √5','= 5']]]){
+    await keys('C C '+line);assert.deepEqual((await steps.allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim()),want,line);
   }
   await c.ctx.close();console.log('PASS list beside the keys');
 }
@@ -472,7 +483,7 @@ async function follow(browser,width,height){
   await check('2 ³√ − 8 =','2×³√(−8)','= −4');
   // Changing a negative answer to positive keeps the whole value together and preserves rounding.
   await check('sin − 6 0 = +/− x² =','(√(3)/2)²','= 3/4 = 0,75');
-  await check('³√ − 9 = +/− =','(2,08008382305)','≈ 2,080083823');
+  await check('³√ − 9 = +/− =','(−³√(−9))','≈ 2,08008382305');
   for(const [line,sum,shown] of [['3 0 sin =','sin(30)','= 0,5'],['3 0 sin + 1 =','sin(30)+1','= 1,5'],['2 sin − 3 0 =','2sin(−30)','= −1'],
     ['1 0 0 lg =','lg(100)','= 2'],['( 1 + 3 0 sin ) × 2 =','(1+sin(30))×2','= 3'],['eˣ 1 ) x² =','(e^(1))²',/7,38905609893/],['2 10ˣ =','10^(2)','= 100'],['3 ×10ⁿ 2 =','3×10^(2)','= 300']])await check(line,sum,shown);
   // A minus after a closed bar subtracts, and a number after it multiplies.
@@ -544,12 +555,12 @@ async function follow(browser,width,height){
   }
   // A continued rounded answer keeps its rounding after a reload and from the history.
   if(await wide().count()){
-    await check('3 ³√ = x³ =','1,44224957031³','≈ 3');
+    await check('3 ³√ ) × 2 = x³ =','2,88449914061³','≈ 24');
     await p.reload();await p.waitForSelector('#lab-calculator');if(!await p.locator(W.trim()).count())await c.hit('#lab-calculator');
-    assert.equal(await answer(),'≈ 3');await check('5 + 5 =','5+5','= 10');
+    assert.equal(await answer(),'≈ 24');await check('5 + 5 =','5+5','= 10');
     if(phone)await c.hit(p.locator(W+'[data-tool=past]:visible').first());
     await c.hit(p.locator(W+(phone?'.mc-panel':'[data-view=past]')+' .mc-row').nth(1));
-    assert.deepEqual([await text(),await answer()],['1,44224957031³','≈ 3']);
+    assert.deepEqual([await text(),await answer()],['2,88449914061³','≈ 24']);
   }
   // «*» and spaces come from a computer keyboard.
   // On a low screen x and its graph key come only after «=».

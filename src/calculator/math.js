@@ -8,6 +8,7 @@
 //   exact  an exact form worth showing (⟦13¦10⟧, 2√3, π), or ''
 //   mixed  the same fraction as a mixed number, or ''
 //   carry  text that continues the calculation without losing accuracy
+//   kept   true when carry is exact although the answer itself is rounded: ³√(5)
 //   note   for 560−37%: what the percentage itself was; for complex roots: which of the values this is
 //   complex  the real and the imaginary part as text, when there is an imaginary one
 //   unit   '°' when the answer is an angle in degrees, otherwise missing
@@ -23,7 +24,7 @@ const schoolMath=(()=>{
   const plain=(text,set)=>[...text].map(c=>set.indexOf(c)).join('');
   const raised=n=>[...String(n)].map(c=>c==='-'||c==='−'?'⁻':small[c]).join('');
   const stop=text=>{throw Error(text)};
-  const big='Skaitlis ir par lielu.';
+  const big='Skaitlis ir par lielu.',tiny='Skaitlis ir par mazu.';
 
   /* ---------- values ----------
      [n,d]            exact fraction, d > 0
@@ -45,7 +46,7 @@ const schoolMath=(()=>{
   const real=n=>Number.isFinite(n)?n:stop(big);
   const both=(a,b)=>exact(a)&&exact(b),sameRoot=(a,b)=>a.rt&&b.rt&&a.k===b.k;
   // pi() and surd() already turn a zero coefficient into [0n,1n]. A small nonzero one can underflow in num().
-  const zero=v=>exact(v)?!v[0]:v===0,negative=v=>num(v)<0;
+  const zero=v=>exact(v)?!v[0]:v===0,negative=v=>typeof v==='number'?v<0:(v.pi||v.rt||v)[0]<0n;
   const pi=v=>v[0]?{pi:v}:[0n,1n],surd=(v,k)=>!v[0]?[0n,1n]:k===1n?v:{rt:v,k};
   const minus=v=>exact(v)?[-v[0],v[1]]:v.pi?{pi:minus(v.pi)}:v.rt?{rt:minus(v.rt),k:v.k}:-v;
   const add=(a,b)=>both(a,b)?cut([a[0]*b[1]+b[0]*a[1],a[1]*b[1]]):a.pi&&b.pi?pi(add(a.pi,b.pi)):
@@ -139,7 +140,8 @@ const schoolMath=(()=>{
     return radians?a:a*180/Math.PI;
   }
   function logarithm(v,base){
-    if(num(v)<=0)stop('Logaritms ir tikai pozitīviem skaitļiem.');
+    if(zero(v)||negative(v))stop('Logaritms ir tikai pozitīviem skaitļiem.');
+    if(!num(v))stop(tiny);
     if(exact(v)&&v[0]===v[1])return [0n,1n];
     if(!base)return v===Math.E?[1n,1n]:Math.log(real(num(v)));
     const x=base===10?Math.log10(num(v)):Math.log(num(v))/Math.log(base);
@@ -181,6 +183,11 @@ const schoolMath=(()=>{
   const plus=(a,b)=>cx(a)||cx(b)?join(combine(Re(a),Re(b)),combine(Im(a),Im(b))):add(a,b);
   const mul=(a,b)=>cx(a)||cx(b)?join(combine(times(Re(a),Re(b)),minus(times(Im(a),Im(b)))),combine(times(Re(a),Im(b)),times(Im(a),Re(b)))):times(a,b);
   const size2=v=>add(times(v.re,v.re),times(v.im,v.im));
+  // |a+bi|. The squares of very small or very large parts do not fit in a double, although the distance does.
+  function distance(v){
+    const m=Math.hypot(num(v.re),num(v.im));
+    return !m||m>1e-150&&m<1e150?root(size2(v),2):real(m);
+  }
   function div(a,b){
     if(!cx(b))return cx(a)?join(over(a.re,b),over(a.im,b)):over(a,b);
     const top=mul(a,{re:b.re,im:minus(b.im)}),d=size2(b);
@@ -225,20 +232,30 @@ const schoolMath=(()=>{
     }
     return join(...near);
   }
+  // Scale only near the floating-point limits, where r + |a| can overflow or r/2 can vanish.
+  function rootScale(v){
+    const s=real(Math.max(Math.abs(num(v.re)),Math.abs(num(v.im))));
+    return s>Number.MAX_VALUE/4||s>0&&s<1e-300?s:1;
+  }
   // √(a+bi) = √((r+a)/2) ± i√((r−a)/2), where r = |a+bi|
   function half(v){
-    const r=root(size2(v),2),below=negative(v.im);
+    const scale=rootScale(v),x=num(v.re),y=num(v.im),below=negative(v.im);
+    const r=scale===1?distance(v):Math.hypot(x/scale,y/scale);
     if(exact(r)&&exact(v.re)){
       const [a,b]=[v.re,minus(v.re)].map(p=>root(over(add(r,p),[2n,1n]),2));
       return join(a,below?minus(b):b);
     }
-    const x=num(v.re),y=num(v.im),m=num(r),t=Math.sqrt((m+Math.abs(x))/2),u=Math.abs(y)/(2*t);
+    const m=num(r);
+    // Both parts are smaller than a double can hold: ≈ 0, as for √ of a real number.
+    if(!m)return 0;
+    // Recover the smaller component from the original y so that scaling cannot erase it.
+    const t=Math.sqrt(scale)*Math.sqrt((m+Math.abs(x)/scale)/2),u=Math.abs(y)/(2*t);
     return x>=0?join(t,below?-u:u):join(u,below?-t:t);
   }
 
   /* ---------- writing numbers ---------- */
   const comma=text=>text.replace('.',',').replace('-','−');
-  function long(v,rootPower){
+  function long(v){
     // A very large or very small number: 6,02 × 10²³
     let digits,power,approx=false;
     if(exact(v)){
@@ -255,18 +272,16 @@ const schoolMath=(()=>{
       const [m,p]=Math.abs(num(v)).toExponential(8).split('e');
       digits=m.replace('.','');power=+p;approx=true;
     }
-    // A cancelled root can restore a negative fraction that rounds to −0 as a double.
-    const belowZero=rootPower&&exact(v)?v[0]<0n:num(v)<0;
-    const tail=digits.slice(1).replace(/0+$/,''),head=digits[0]+(tail?','+tail:''),sign=belowZero?'−':'';
+    const tail=digits.slice(1).replace(/0+$/,''),head=digits[0]+(tail?','+tail:''),sign=negative(v)?'−':'';
     return {value:sign+(head==='1'?'':head+'×')+'10^('+String(power).replace('-','−')+')',approx};
   }
   // Twelve digits in all, but never fewer than eight after the comma: 1/3 = 0,33333333333 and 1000/3 = 333,333333333.
-  function decimal(v,least=8,most=12,component=false,rootPower=false){
+  function decimal(v,least=8,most=12,component=false){
     const places=whole=>Math.max(least,most-whole);
     if(exact(v)){
       const n=abs(v[0]),tiny=n*10000n<v[1],after=tiny?least:places(String(n/v[1]).length);
       const scale=10n**BigInt(after),rounded=(2n*n*scale+v[1])/(2n*v[1]),approx=n*scale%v[1]!==0n;
-      if(rounded>=scale*1000000000000n||approx&&tiny)return long(v,rootPower);
+      if(rounded>=scale*1000000000000n||approx&&tiny)return long(v);
       const digits=String(rounded%scale).padStart(after,'0').replace(/0+$/,'');
       return {value:(v[0]<0n&&rounded?'−':'')+rounded/scale+(digits?','+digits:''),approx};
     }
@@ -301,8 +316,8 @@ const schoolMath=(()=>{
       carry:form?pair(...parts('exact').map(flat),'×'):pair(a.value,b.value),complex:[a.value,b.value]};
   }
   // Going on from a rounded answer, the last digits are not reliable any more: two fewer are shown.
-  function answer(v,{fractions,soft,rootPower},component=false){
-    const {value,approx}=decimal(v,soft?6:8,soft?10:12,component,rootPower),part=typeof v==='number'?null:v.pi||v.rt||v;
+  function answer(v,{fractions,soft},component=false){
+    const {value,approx}=decimal(v,soft?6:8,soft?10:12,component),part=typeof v==='number'?null:v.pi||v.rt||v;
     const show=part&&short(part)&&!(v.rt&&v.k>999999n)&&(!exact(v)||v[1]>1n&&(fractions||approx));
     const exactForm=show?form(v):'';
     let mixed='';
@@ -449,7 +464,7 @@ const schoolMath=(()=>{
     switch(n.t){
       case 'par':return a;
       case 'neg':return neg(a);
-      case 'abs':return cx(a)?root(size2(a),2):negative(a)?minus(a):a;
+      case 'abs':return cx(a)?distance(a):negative(a)?minus(a):a;
       case 'fact':realOnly(a);return factorial(a);
       case 'pct':return div(a,[100n,1n]);
       case 'fn':realOnly(a);return (n.back?inverse:angle)(n.name,a,o.radians);
@@ -482,7 +497,7 @@ const schoolMath=(()=>{
     // Odd real roots keep the sign. Check the first even root before cancellation,
     // including exact numbers too large or too small for floating point.
     const a=evaluate(node,o),even=inner.find(k=>k%2===0);
-    const imaginary=cx(a)||!!even&&(rough(a)?a<0:(a.pi||a.rt||a)[0]<0n);
+    const imaginary=cx(a)||!!even&&negative(a);
     if(imaginary&&!o.complex)stop(even===2?'No negatīva skaitļa kvadrātsakni izvilkt nevar.':'No negatīva skaitļa šo sakni izvilkt nevar.');
     n.rest=node;n.left=q;n.exponent=b[0];n.undone=imaginary&&bare(n.a).k>2;
     return {a,inner,v:q===1n?a:power(a,[q,1n],o.complex)};
@@ -538,13 +553,21 @@ const schoolMath=(()=>{
   function options(source,{radians=false,x,soft=false,complex=false}={}){
     const {tree,fractions}=read(source,complex);
     loose=soft;
-    const rootPower=n=>!!n&&(n.t==='pow'&&bare(n.a).t==='root'||rootPower(n.a)||rootPower(n.b));
-    return {tree,o:{radians,soft,complex,rootPower:rootPower(tree),x:xValue(x,complex),fractions:fractions||typeof x==='string'&&x.includes('/')}};
+    return {tree,o:{radians,soft,complex,x:xValue(x,complex),fractions:fractions||typeof x==='string'&&x.includes('/')}};
   }
   function calculate(source,settings){
     const {tree,o}=options(source,settings),v=evaluate(tree,o);
-    const unit=cx(v)?'':degrees(tree,o);
-    return {...answerOf(v,o),note:remark(tree,o),...(unit?{unit}:{})};
+    const r=answerOf(v,o),unit=cx(v)?'':degrees(tree,o),root=kept(tree,r,o);
+    return {...r,note:remark(tree,o),...(unit?{unit}:{}),...(root?{carry:root,kept:true}:{})};
+  }
+  // ³√(525i) goes on as ³√(525i) and not as its rounded value, so its cube is exactly 525i. With √5 this was always so.
+  function kept(tree,r,o){
+    const n=bare(tree);
+    if(n.t!=='root'||o.soft||r.exact||!r.approx)return '';
+    const a=evaluate(n.a,{...o});
+    if(rough(a))return '';
+    const inner=answerOf(a,o);
+    return inner.approx&&!inner.exact?'':(n.k===2?'':raised(n.k))+'√('+inner.carry+')';
   }
   // sin⁻¹(0,5) is 30° and not just 30. So are 90−sin⁻¹(0,8) and 2×tg⁻¹(1), but not the sine of such an angle.
   function degrees(tree,o){
@@ -587,7 +610,7 @@ const schoolMath=(()=>{
   function brief(v,o,component=false){
     if(cx(v))return pair(brief(v.re,o,true),brief(v.im,o,true));
     if(typeof v!=='number'&&!exact(v)&&short(v.pi||v.rt))return form(v);
-    const d=decimal(v,8,8,component,o.rootPower);
+    const d=decimal(v,8,8,component);
     if(exact(v)&&v[1]>1n&&short(v)&&(o.fractions||d.approx))return form(v);
     if(d.approx)o.rounded=true;
     if(!d.approx||/\^/.test(d.value))return d.value;
@@ -702,7 +725,9 @@ const schoolMath=(()=>{
       // Without a whole answer the two parts come from r = |a+bi|.
       const s=rootOf(a,2,true);
       if(cx(s)&&typeof s.re!=='number'&&typeof s.im!=='number')return [];
-      const r=root(size2(a),2),p=a.re,below=negative(p),q=t(below?minus(p):p),less=zero(p)?'':q;
+      // At the limits the unscaled intermediate formula need not be representable.
+      if(rootScale(a)!==1)return [];
+      const r=distance(a),p=a.re,below=negative(p),q=t(below?minus(p):p),less=zero(p)?'':q;
       const halfOf=sign=>{const text=t(r)+(less&&sign+less);return '√('+(/⟦/.test(text)?'('+text+')÷2':bar(text,2))+')'};
       return [halfOf(below?'−':'+')+(negative(a.im)?'−':'+')+'i×'+halfOf(below?'+':'−')];
     }
