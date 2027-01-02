@@ -420,6 +420,9 @@ const mathCalculator=(()=>{
     function before(){
       return answered()?result.carry??result.value:headText();
     }
+    const rounded=()=>result.approx&&!result.exact&&!result.kept;
+    // 3+2i needs brackets before a sign or a ×. ³√(1+2i) has its own.
+    const twoTerms=text=>result.complex&&!result.kept&&!/^−?[^+−]*$/.test(text);
     // Where the last whole part begins: a number, x, a bracket with its function, a modulus, with any powers. −1 if there is none.
     function part(text){
       for(let i=text.length;;){
@@ -519,10 +522,10 @@ const mathCalculator=(()=>{
       if(/^[+−×÷]$/.test(text)&&/^[+−×÷]/.test(tail))tail=tail.slice(1);
       if(after){
         old=joins?old:'';
-        soft=old&&functions&&result.approx&&!result.exact?old:'';
+        soft=old&&functions&&rounded()?old:'';
         // A negative answer or a fraction needs brackets before it can be raised to a power.
         // So does 3+2i before it is multiplied or divided.
-        if(power&&(functions?!/^\d+(?:,\d+)?$/.test(old):old[0]==='−')||result.complex&&/^[×÷]$/.test(text)&&!/^−?[^+−]*$/.test(old))old='('+old+')';
+        if(power&&(functions?!/^\d+(?:,\d+)?$/.test(old):old[0]==='−')||/^[×÷]/.test(text)&&twoTerms(old))old='('+old+')';
       }else if(line===second&&fresh&&!joins)old='';
       else if(functions&&power&&text!=='%'){
         const n=last(old);
@@ -532,7 +535,7 @@ const mathCalculator=(()=>{
       // Replacing an operator is fine, but an opening absolute value bar still needs an operand.
       if(old===null||functions&&/^[+×÷]$/.test(text)&&scan(old).begin){if(functions)first('5 '+text+' 3');return}
       // 30 sin − can still go back to sin(30) with ⌫, so keep what is known about the empty bracket.
-      if(text!=='−'||!empty.test(old)){prior=after&&!joins&&empty.test(text)?{name:text,value:result.carry??result.value,approx:result.approx&&!result.exact}:null;glued=''}
+      if(text!=='−'||!empty.test(old)){prior=after&&!joins&&empty.test(text)?{name:text,value:result.carry??result.value,approx:rounded()}:null;glued=''}
       const start=after?null:old;
       let split='',exponent=null;
       if(functions){
@@ -604,7 +607,11 @@ const mathCalculator=(()=>{
         const full=!answered()&&!tail&&line===input&&take(text);
         if(own.includes('/'))say('Saucējs jau ir. Tālāk + − × ÷ vai =');
         else if(full)put(full+')/');
-        else if(n||/[)πxi²³|]$/.test(text))put(text+'/');
+        else if(n||/[)πxi²³|]$/.test(text)){
+          const all=answered(),two=all&&twoTerms(text);
+          if(all&&rounded())soft=text;
+          put((two?'('+text+')':text)+'/');
+        }
         else say(/\d\/$/.test(text)?'Tagad saucējs.':'Vispirms skaitītājs: 1 a/b 2');
       }else if(name==='mixed'){
         // The key steps through whole, numerator and denominator. Without a whole part it starts at the numerator.
@@ -619,9 +626,9 @@ const mathCalculator=(()=>{
         if(n||/\)$/.test(text))type('%');else say('Vispirms skaitlis: 20 %');
       }else if(answered()&&(name==='sign'||name==='bars')){
         // An answer such as −2√3 is one number, although it has several parts.
-        const signed=result.complex&&!/^−?[^+−]*$/.test(text)?'(−('+text+'))':'('+(/^[−-]/.test(text)?text.slice(1):'−'+text)+')';
+        const signed=twoTerms(text)?'(−('+text+'))':'('+(/^[−-]/.test(text)?text.slice(1):'−'+text)+')';
         if(name==='sign')turnedBy={text:signed,back:input.value,power10,answer:result,soft,radians,complex};
-        if(result.approx&&!result.exact)soft=result.complex?text:text.replace(/^−/,'');
+        if(rounded())soft=result.complex?text:text.replace(/^−/,'');
         put(name==='bars'?'|'+text+'|':signed);
       }else if(name==='sign'){
         // Brackets keep the sign with its number: (−3)² is 9. Only a sign of the whole bracket is taken away: (−5+3) becomes (−(−5+3)).
@@ -875,10 +882,13 @@ const mathCalculator=(()=>{
         if(!result){make('p','Vispirms aprēķini ar «=». Tad te būs redzams, kā iznāca atbilde.');return}
         let rows;
         try{rows=schoolMath.steps(input.value,{radians,complex,x:hasX()?xText:undefined,soft:result.soft})}catch{rows=[]}
+        // √(5) and √5 are drawn alike, so a line that only drops the brackets would repeat the one above.
+        let above='';
+        rows=rows.map(row=>({...row,html:pretty(row.text)})).filter(({why,html})=>why||html!==above&&(above=html,true));
         if(rows.length<2){make('p','Te ir tikai viens skaitlis, tāpēc soļu nav.');return}
         if(hasX())make('p','Ievieto x = <b>'+pretty(xText)+'</b>');
         const list=make('ol','');
-        for(const {sign,text,why} of rows)make('li','<i>'+sign+'</i><span>'+(why?'jo ':'')+pretty(text)+'</span>',list).className=why?'mc-why':'';
+        for(const {sign,html,why} of rows)make('li','<i>'+sign+'</i><span>'+(why?'jo ':'')+html+'</span>',list).className=why?'mc-why':'';
         if(result.note)make('p',pretty(result.note));
       },
       past(){

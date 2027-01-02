@@ -394,6 +394,37 @@ test('A power takes back a root of its own degree exactly, and only then',()=>{
   assert.equal(lines('(³√(10^400))³').find(l=>l==='=10^(400)'),'=10^(400)');
 });
 
+test('A very small number keeps its sign, and no answer calls it too large',()=>{
+  const complex={complex:true},shown=(text,options)=>{try{const r=schoolMath.calculate(text,options);return (r.approx?'≈ ':'= ')+r.value}catch(e){return e.message}};
+  // 10^(−400) is zero as a double, but it is an exact number here.
+  assert.deepEqual(['−10^(−400)','|−10^(−400)|','2×(−10^(−400))','1−10^(−400)−1'].map(text=>shown(text)),['= −10^(−400)','= 10^(−400)','= −2×10^(−400)','= −10^(−400)']);
+  assert.match(shown('√(−10^(−400))'),/No negatīva skaitļa/);
+  assert.deepEqual([...schoolMath.steps('|−10^(−400)|')].map(s=>s.text),['|−10^(−400)|','10^(−400)']);
+  for(const text of ['lg(10^(−400))','ln(π÷10^400)'])assert.equal(shown(text),'Skaitlis ir par mazu.',text);
+  for(const text of ['ln(0)','lg(−10^(−400))','ln(−1)'])assert.equal(shown(text),'Logaritms ir tikai pozitīviem skaitļiem.',text);
+  // The same as √(π÷10^400). The squares of the parts do not fit, the root does.
+  assert.equal(shown('√(π÷10^400)'),'≈ 0');assert.equal(shown('√((π÷10^400)×i)',complex),'≈ 0');
+  assert.equal(shown('√(2×10^200×i)',complex),'≈ 10^(100)+10^(100)i');assert.equal(shown('√(2×10^(−200)×i)',complex),'≈ 10^(−100)+10^(−100)i');
+  // The root fits even when the sum r + |x| or the modulus itself would overflow.
+  for(const [text,value] of [['√(10^308+i)','10^(154)+5×10^(−155)i'],['√(−10^308−i)','5×10^(−155)−10^(154)i'],
+    ['√(12×10^307+16×10^307×i)','1,26491106×10^(154)+6,32455532×10^(153)i']]){
+    assert.equal(shown(text,complex),'≈ '+value,text);
+    assert.equal(schoolMath.steps(text,complex).at(-1).text,value,text);
+  }
+  // With the smallest nonzero floating-point input, halving first would give zero.
+  const parts=schoolMath.calculate('√(10^(−308)×ln(2)×10^(−15)×i)',complex).complex;
+  assert.equal(parts[0],parts[1]);assert.match(parts[0],/10\^\(−162\)$/);
+  assert.equal(shown('|10^200×i|',complex),'≈ 10^(200)');assert.equal(shown('√(10^400×i)',complex),'Skaitlis ir par lielu.');
+});
+
+test('A single root of an exact number goes on as that root, anything else as before',()=>{
+  const on=(text,options)=>{const r=schoolMath.calculate(text,options);return [r.carry,!!r.kept]},complex={complex:true};
+  for(const [text,carry,options] of [['³√(5)','³√(5)'],['³√(2+3)','³√(5)'],['³√(−7)','³√(−7)'],['³√(1/3)','³√(1/3)'],['³√(0,2)','³√(0,2)'],['√(√(5))','√(√(5))'],['√(1234567)','√(1234567)'],['³√(x)','³√(7)',{x:'7'}],
+    ['³√(525i)','³√(525i)',complex],['⁵√(1+2i)','⁵√(1+2i)',complex]])assert.deepEqual(on(text,options),[carry,true],text);
+  // An exact answer needs no root, a rounded number inside stays rounded, and so does a longer expression.
+  for(const [text,carry,options] of [['√(5)','√(5)'],['³√(8)','2'],['³√(ln(2))','0,8849970445'],['³√(5)+1','2,70997594668'],['√(√(√(5)))','1,22284454499'],['³√(−2+2i)','1+i',complex],['³√(5)','1,709975947',{soft:true}]])assert.deepEqual(on(text,options),[carry,false],text);
+});
+
 test('The note about the values of a root describes the answer, not a step on the way',()=>{
   const note=text=>schoolMath.calculate(text,{complex:true}).note;
   assert.equal(note('³√(i)'),'Šai saknei ir 3 dažādas vērtības. Te ir galvenā no tām.');
