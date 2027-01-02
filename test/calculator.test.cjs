@@ -338,3 +338,76 @@ test('A power in front of a root is never written like a cube root',()=>{
   assert.equal(first('2^(√(4))√(9)'),'2^(√(4))×√(9)');
   assert.deepEqual(['180³√(5)','180²√(5)','2^(4)√(9)','2√(9)','180×³√(5)'].map(first),['180³×√(5)','180²×√(5)','2^(4)×√(9)','2√(9)','180×³√(5)']);
 });
+
+test('A number beyond the range of the calculator is named, never written as Infinity',()=>{
+  const outcome=(text,options)=>{try{return schoolMath.calculate(text,options).value}catch(error){return error.message}};
+  const large='Skaitlis ir par lielu.';
+  for(const text of ['π×10^300×10^300','√(2)×10^400','√(200!)','ln(200!)','³√(10^900)'])assert.equal(outcome(text),large,text);
+  for(const text of ['(π×10^300×i)×10^300','√(10^400×i)','|10^400×i|','√(−10^400)','(10^400+πi)×π'])assert.equal(outcome(text,{complex:true}),large,text);
+  // Below the range there is nothing left to show, as with e^(−800).
+  for(const text of ['e^(−800)','π÷10^400','√(2)×10^(−400)'])assert.equal(outcome(text),'0',text);
+  // A tiny symbolic part rounds to zero on screen, but scaling it back must recover the original value.
+  const tiny=schoolMath.calculate('(π÷10^400)×i',{complex:true});
+  assert.equal(tiny.value,'0');
+  assert.equal(tiny.approx,true);
+  for(const factor of ['π','√(2)']){
+    const part='('+factor+'÷10^400)';
+    assert.equal(outcome(part+'÷'+part),'1');
+    assert.equal(outcome('('+part+'+0)×10^400'),outcome(factor));
+    assert.equal(outcome(part+'×i×10^400',{complex:true}),outcome(factor+'×i',{complex:true}));
+  }
+  // Exact numbers have no such limit.
+  assert.deepEqual(['10^400','|10^400|','10^(−400)','10^400÷10^399'].map(text=>outcome(text)),['10^(400)','10^(400)','10^(−400)','10']);
+  assert.equal(outcome('(10^200×i)^2',{complex:true}),'−10^(400)');
+});
+
+test('A power takes back a root of its own degree exactly, and only then',()=>{
+  const result=(text,options)=>schoolMath.calculate(text,options),complex={complex:true};
+  const sign=(text,options)=>{const r=result(text,options);return (r.approx?'≈ ':'= ')+r.value};
+  // Without i as well: the rounded value of the root is not needed.
+  assert.deepEqual(['(³√(5))³','(³√(−5))³','(⁵√(7))^5','(³√(5))^6','(³√(5))^(−3)','((³√(5))³)²','2(³√(7))³'].map(text=>sign(text)),['= 5','= −5','= 7','= 25','= 0,2','= 25','= 14']);
+  assert.deepEqual(['(³√(i))³','(³√(525i))³','(⁵√(1025i))^5','(³√(i))^6','(³√(³√(i)))^9','(³√(i))^(1+2)','(⁴√(1+2i))^4'].map(text=>sign(text,complex)),['= i','= 525i','= 1025i','= −1','= i','= i','= 1+2i']);
+  // The other way round the principal root may be another number.
+  assert.equal(sign('√((−3)²)'),'= 3');assert.equal(sign('⁴√((1+2i)^4)',complex),'= 2−i');
+  assert.equal(sign('³√((2i)³)',complex),'≈ 1,73205080757−i');
+  // ³√(−64) is −4 here, but the square of the sixth root is 2+2√3i.
+  assert.equal(sign('(⁶√(−64))²',complex),'≈ 2+3,46410161514i');
+  // Only the reduced power needs to fit. A negative real radicand must still be rejected for even roots.
+  assert.equal(sign('(√(2))^62'),'= 2147483648');
+  assert.equal(sign('(³√(10^400))³'),'= 10^(400)');
+  assert.equal(sign('(³√(−10^(−400)))³'),'= −10^(−400)');
+  assert.throws(()=>result('(√(−10^(−400)))²'),/No negatīva skaitļa/);
+  assert.equal(sign('(√(−10^(−400)))²',complex),'= −10^(−400)');
+  assert.throws(()=>result('(√(³√(−5)))^6'),/No negatīva skaitļa/);
+  assert.equal(sign('(³√(5))^0'),'= 1');
+  assert.throws(()=>result('(³√(0))^0'),/nav noteikts/);
+  // Close to a whole number is not the same as equal to it, and what is rounded inside stays rounded.
+  assert.match(sign('1,70997594668³'),/^≈ 5|^≈ 4,9999/);assert.match(sign('(0,86602540378+0,5i)³',complex),/^≈/);
+  assert.equal(result('(³√(ln(2)))³').approx,true);assert.equal(result('(³√(5)+1)³').approx,true);
+  // What could not be worked out before still cannot.
+  assert.throws(()=>result('(√(−4))²'),/No negatīva skaitļa/);assert.throws(()=>result('(³√(0))^(−3)'),/Ar nulli/);
+  const lines=(text,options)=>[...schoolMath.steps(text,options)].map(s=>(s.why?'jo ':s.sign)+s.text);
+  assert.deepEqual(lines('(³√(525i))³',complex),['(³√(525i))³','=525i','jo ³√(525i) ir skaitlis, kura kubs ir 525i']);
+  assert.deepEqual(lines('(³√(i))^6',complex),['(³√(i))^(6)','=i²','jo ³√(i) ir skaitlis, kura kubs ir i','=−1','jo i² = −1']);
+  assert.deepEqual(lines('(√(4))²'),['(√(4))²','=2²','jo 2² = 4','=4']);
+  assert.equal(lines('(√(2))^62').at(-1),'=2147483648');
+  assert.equal(lines('(³√(10^400))³').find(l=>l==='=10^(400)'),'=10^(400)');
+});
+
+test('The note about the values of a root describes the answer, not a step on the way',()=>{
+  const note=text=>schoolMath.calculate(text,{complex:true}).note;
+  assert.equal(note('³√(i)'),'Šai saknei ir 3 dažādas vērtības. Te ir galvenā no tām.');
+  assert.equal(note('²¹√(i)'),'Šai saknei ir 21 dažāda vērtība. Te ir galvenā no tām.');
+  for(const text of ['(³√(i))³','(³√(525i))³','(³√(−2+2i))³'])assert.equal(note(text),'Visas trīs kubsaknes, kāpinot kubā, dod šo pašu skaitli.',text);
+  assert.equal(note('(⁵√(1025i))^5'),'Visas 5. pakāpes saknes, kāpinot 5. pakāpē, dod šo pašu skaitli.');
+  assert.equal(note('(³√(i))^6'),'Visas trīs kubsaknes, kāpinot 6. pakāpē, dod šo pašu skaitli.');
+  // (³√(³√i))³ is ³√i again.
+  assert.equal(note('(³√(³√(i)))³'),note('³√(i)'));
+  assert.equal(note('(√(³√(i)))²'),note('³√(i)'));
+  assert.equal(note('(³√(³√(i)+³√(2i)))^6'),'Aprēķinā izmantotas galvenās saknes.');
+  assert.equal(note('(³√(i))^(1+2)'),note('(³√(i))³'));
+  for(const text of ['³√(i)+5','(³√(i))²','|³√(i)|'])assert.equal(note(text),'Aprēķinā izmantota galvenā sakne.',text);
+  assert.equal(note('³√(i)×³√(2i)'),'Aprēķinā izmantotas galvenās saknes.');
+  for(const text of ['(³√(i))³+5','(³√(5))³','√(2i)','³√(−8)'])assert.equal(note(text),'',text);
+  assert.match(note('560−37%'),/^37% no 560/);
+});

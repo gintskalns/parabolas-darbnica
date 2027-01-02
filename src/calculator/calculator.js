@@ -970,7 +970,8 @@ const mathCalculator=(()=>{
       el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){if(tipped===el)clearTimeout(timer);else later(()=>explain(el,name),450)}});
       el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')later(untip,tipped===el?160:0)});
       el.addEventListener('focus',()=>{if(el.matches(':focus-visible'))explain(el,name)});
-      el.addEventListener('blur',untip);
+      // The focus may leave this button while the explanation of another one is open, for example that of i.
+      el.addEventListener('blur',()=>{if(tipped===el)untip()});
     }
     /* i is switched on by the pupil, after an explanation. Without it the calculator works as if i did not exist. */
     function mode(){
@@ -1048,7 +1049,10 @@ const mathCalculator=(()=>{
       let was=[fits(),large(),panes()].join();
       addEventListener('resize',resized=()=>{const now=[fits(),large(),panes()].join();if(now!==was){was=now;show()}});
       // The page moved on: another task or a new answer field.
-      outside=e=>{if(!box.hidden&&panes()&&!box.contains(e.target))setTimeout(()=>refresh('page'),60)};
+      // A press on a button of the list makes the field lose focus and report its change. Draw the list again only
+      // after the button is let go, otherwise the press has nothing to end on.
+      const again=()=>{if(box.matches(':active'))setTimeout(again,60);else refresh('page')};
+      outside=e=>{if(!box.hidden&&panes()&&!box.contains(e.target))setTimeout(again,60)};
       for(const type of ['click','change'])document.addEventListener(type,outside);
       side.onclick=()=>{if(folded){folded=false;wide=true}else wide=!wide;show();save()};show();
       one('.mc-unit').onclick=()=>{

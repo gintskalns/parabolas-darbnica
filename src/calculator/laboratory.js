@@ -4,7 +4,9 @@
   const button=document.createElement('button');
   button.type='button';button.id='lab-calculator';button.setAttribute('aria-expanded','false');
   button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8M8 12h2m4 0h2M8 16.5h2m4 0h2"/></svg><span>Kalkulators</span>';
-  const id=name=>document.getElementById(name),seen=el=>!!el&&el.getClientRects().length>0;
+  const id=name=>document.getElementById(name),closed='details:not([open])>:not(summary)';
+  // Some browsers report a size even for what lies in a closed section.
+  const seen=el=>!!el&&el.getClientRects().length>0&&!el.closest(closed);
   const tidy=text=>String(text).trim().replace('.',',').replace(/^[-+]/,m=>m==='-'?'−':'');
   // Only numbers the pupil can already see: nothing is taken from hidden solutions.
   function numbers(){
