@@ -165,7 +165,7 @@ async function profile(browser,width,height,colorScheme){
     return bg('.mc-fn')===bg('.mc-more-keys')&&bg('.mc-main')!==bg('.mc-fn')&&
       [...w.querySelectorAll('button')].filter(el=>getComputedStyle(el).backgroundColor===bg('.mc-main')).length===1;
   }),true);
-  const groups=[['a/b','1½','%','+/−','|x|','x','π'],['x²','x³','xⁿ','√','³√','ⁿ√','×10ⁿ'],
+  const groups=[['a/b','1½','%','+/−','|x|','x','i'],['x²','x³','xⁿ','√','³√','ⁿ√','×10ⁿ'],
     ['sin','cos','tg','π','sin⁻¹','cos⁻¹','tg⁻¹'],['lg','ln','logₐ','e','eˣ','10ˣ','n!']];
   for(const [i,names] of groups.entries()){
     assert.deepEqual(await win.locator('.mc-fn').evaluateAll(list=>list.map(el=>el.dataset.key)),names);
