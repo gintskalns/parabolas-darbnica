@@ -188,7 +188,6 @@ async function imaginary(browser,width,height){
   const field=p.locator('#student-formula'),before=await field.inputValue();
   await c.hit(W+'.mc-graph');assert.match(await answer(),/tikai reālus skaitļus/);
   assert.equal(await field.inputValue(),before);
-  await p.locator(W+'.mc-input').focus();
   await keys('C C √ − 4 = +/−');
   // Disabling i must invalidate the complex result cached for undoing a sign.
   if(c.touch){
@@ -214,6 +213,67 @@ async function imaginary(browser,width,height){
 }
 
 // The keys write where the pupil has put the cursor, and replace what is selected.
+// The card of i must work right after any button, with nothing pressed in between. The focus stays on that button,
+// and when a press moves it away, only the explanation of the button itself may close.
+async function card(browser,width,height){
+  const c=await open(browser,width,height),{p,keys,answer,hit}=c,wide=p.locator(W+'.mc-size:visible');
+  if(await wide.count()&&await wide.getAttribute('aria-pressed')==='false')await hit(W+'.mc-size');
+  else if(width<900)await hit(W+'.mc-more-keys');
+  const key=p.locator(W+'[data-key=i]').first(),off=()=>key.evaluate(el=>el.classList.contains('mc-off'));
+  const cdp=c.touch?await c.ctx.newCDPSession(p):null;
+  // A finger holds the key, a mouse rests on it. Then the pupil presses the choice.
+  const change=async after=>{
+    const was=await off(),choice=p.locator('.mc-choice button',{hasText:was?'Ieslēgt':'Izslēgt'});
+    if(c.touch){
+      const b=await key.boundingBox();
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});
+      await choice.waitFor({state:'visible'});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    }else{await p.mouse.move(2,2);await key.hover();await choice.waitFor({state:'visible'})}
+    await p.waitForTimeout(60);assert.ok(await choice.isVisible(),after+': the card closed by itself');
+    await hit(choice);assert.equal(await off(),!was,after+': the choice did not work');
+    assert.ok(await p.isHidden(W+'.mc-tip'),after+': the card stayed open');
+  };
+  await keys('i');await hit(p.locator('.mc-choice button',{hasText:'Ieslēgt'}));
+  await keys('C C x x² + i');await hit(W+'.mc-graph');assert.match(await answer(),/tikai reālus skaitļus/);
+  assert.ok(await p.locator(W+'.mc-graph').evaluate(el=>el===document.activeElement));
+  await change('graph');
+  const buttons=['.mc-unit','[data-tool=guess]','[data-key="a/b"]','[data-key="1½"]','[data-key=x]','[data-key=√]','[data-key="7"]'];
+  for(const q of ['steps','past','page'])if(await p.locator(W+'[data-tool='+q+']:visible').count())buttons.push('[data-tool='+q+']');
+  for(const q of buttons){
+    const button=p.locator(W+q+':visible').first();
+    await hit(button);
+    // On a phone the list takes the place of the keys; a second press brings them back.
+    if(!await key.isVisible())await hit(button);
+    await change(q);
+  }
+  await c.ctx.close();console.log('PASS card',width,buttons.length+1,'buttons');
+}
+
+// The list beside the keys: only fields that are open on the page, and every press on it counts.
+async function list(browser){
+  const c=await open(browser,1366,900),{p,hit,keys}=c,size=W+'.mc-size',rows=p.locator(W+'[data-view=page] .mc-row');
+  if(await p.locator(size).getAttribute('aria-pressed')==='false')await hit(size);
+  await keys('7 + 5 =');
+  const field=p.locator('#practice-answer'),hidden=p.locator('#student-discriminant'),label=/saknes/;
+  assert.ok(await field.isVisible());assert.ok(!await hidden.isVisible());
+  assert.equal(await rows.count(),1);assert.match(await rows.first().innerText(),label);
+  await p.locator('details',{has:hidden}).last().locator('summary').first().click();
+  await p.waitForTimeout(150);assert.ok(await hidden.isVisible());assert.equal(await rows.count(),2);
+  // Typing in the field and pressing a button of the list makes the field report a change.
+  // The list is drawn again, but not between the press and the release.
+  const row=rows.filter({hasText:label}),chip=p.locator(W+'[data-view=page] .mc-chips button').first();
+  for(const [button,done] of [[row,async()=>assert.match(await field.inputValue(),/12$/)],[chip,async()=>assert.notEqual(await c.text(),'7+5')]]){
+    await field.click();await field.press('End');await p.keyboard.type('3');
+    // The click in the field has drawn the list again as well: let that settle first.
+    await p.waitForTimeout(150);await button.scrollIntoViewIfNeeded();
+    const b=await button.boundingBox();
+    await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.mouse.down();await p.waitForTimeout(150);await p.mouse.up();
+    await done();await p.waitForTimeout(150);
+  }
+  await c.ctx.close();console.log('PASS list beside the keys');
+}
+
 async function cursor(browser,width,height){
   const c=await open(browser,width,height),{p,keys,check,text,answer}=c;
   const place=async(from,to=from)=>{
@@ -503,6 +563,7 @@ const parts={
   },
   async views(browser){
     await revisit(browser);
+    await list(browser);for(const [w,h] of [[390,664],[1366,768]])await card(browser,w,h);
     for(const [w,h] of [[320,568],[390,664],[1366,768]])await follow(browser,w,h);
     for(const [w,h] of [[320,568],[440,772],[768,1024],[844,390],[1024,600],[1366,768]])await expanded(browser,w,h);
     for(const letters of [120,135])for(const [w,h] of [[320,568],[375,667],[440,772],[844,390]])await enlarged(browser,letters,w,h);

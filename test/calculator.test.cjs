@@ -338,3 +338,25 @@ test('A power in front of a root is never written like a cube root',()=>{
   assert.equal(first('2^(√(4))√(9)'),'2^(√(4))×√(9)');
   assert.deepEqual(['180³√(5)','180²√(5)','2^(4)√(9)','2√(9)','180×³√(5)'].map(first),['180³×√(5)','180²×√(5)','2^(4)×√(9)','2√(9)','180×³√(5)']);
 });
+
+test('A number beyond the range of the calculator is named, never written as Infinity',()=>{
+  const outcome=(text,options)=>{try{return schoolMath.calculate(text,options).value}catch(error){return error.message}};
+  const large='Skaitlis ir par lielu.';
+  for(const text of ['π×10^300×10^300','√(2)×10^400','√(200!)','ln(200!)','³√(10^900)'])assert.equal(outcome(text),large,text);
+  for(const text of ['(π×10^300×i)×10^300','√(10^400×i)','|10^400×i|','√(−10^400)','(10^400+πi)×π'])assert.equal(outcome(text,{complex:true}),large,text);
+  // Below the range there is nothing left to show, as with e^(−800).
+  for(const text of ['e^(−800)','π÷10^400','√(2)×10^(−400)'])assert.equal(outcome(text),'0',text);
+  // A tiny symbolic part rounds to zero on screen, but scaling it back must recover the original value.
+  const tiny=schoolMath.calculate('(π÷10^400)×i',{complex:true});
+  assert.equal(tiny.value,'0');
+  assert.equal(tiny.approx,true);
+  for(const factor of ['π','√(2)']){
+    const part='('+factor+'÷10^400)';
+    assert.equal(outcome(part+'÷'+part),'1');
+    assert.equal(outcome('('+part+'+0)×10^400'),outcome(factor));
+    assert.equal(outcome(part+'×i×10^400',{complex:true}),outcome(factor+'×i',{complex:true}));
+  }
+  // Exact numbers have no such limit.
+  assert.deepEqual(['10^400','|10^400|','10^(−400)','10^400÷10^399'].map(text=>outcome(text)),['10^(400)','10^(400)','10^(−400)','10']);
+  assert.equal(outcome('(10^200×i)^2',{complex:true}),'−10^(400)');
+});

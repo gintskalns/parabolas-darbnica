@@ -44,7 +44,8 @@ const schoolMath=(()=>{
   const num=v=>exact(v)?ratio(v):v.pi?ratio(v.pi)*Math.PI:v.rt?ratio(v.rt)*Math.sqrt(Number(v.k)):v;
   const real=n=>Number.isFinite(n)?n:stop(big);
   const both=(a,b)=>exact(a)&&exact(b),sameRoot=(a,b)=>a.rt&&b.rt&&a.k===b.k;
-  const zero=v=>exact(v)?!v[0]:!num(v),negative=v=>num(v)<0;
+  // pi() and surd() already turn a zero coefficient into [0n,1n]. A small nonzero one can underflow in num().
+  const zero=v=>exact(v)?!v[0]:v===0,negative=v=>num(v)<0;
   const pi=v=>v[0]?{pi:v}:[0n,1n],surd=(v,k)=>!v[0]?[0n,1n]:k===1n?v:{rt:v,k};
   const minus=v=>exact(v)?[-v[0],v[1]]:v.pi?{pi:minus(v.pi)}:v.rt?{rt:minus(v.rt),k:v.k}:-v;
   const add=(a,b)=>both(a,b)?cut([a[0]*b[1]+b[0]*a[1],a[1]*b[1]]):a.pi&&b.pi?pi(add(a.pi,b.pi)):
@@ -82,7 +83,7 @@ const schoolMath=(()=>{
       if(a!==null&&b!==null)return [v[0]<0n?-a:a,b];
       if(k===2){const s=squares(v[0]*v[1]);if(s)return surd(cut([s[0],v[1]]),s[1])}
     }
-    const x=num(v);
+    const x=real(num(v));
     return k===2?Math.sqrt(x):k===3?Math.cbrt(x):x<0?-((-x)**(1/k)):x**(1/k);
   }
   function raise(a,b){
@@ -140,7 +141,7 @@ const schoolMath=(()=>{
   function logarithm(v,base){
     if(num(v)<=0)stop('Logaritms ir tikai pozitīviem skaitļiem.');
     if(exact(v)&&v[0]===v[1])return [0n,1n];
-    if(!base)return v===Math.E?[1n,1n]:Math.log(num(v));
+    if(!base)return v===Math.E?[1n,1n]:Math.log(real(num(v)));
     const x=base===10?Math.log10(num(v)):Math.log(num(v))/Math.log(base);
     // log₂ 8 is 3 and log₈ 2 is 1/3: check the candidate with whole numbers.
     if(exact(v)&&Math.abs(x)<400)for(let q=1n;q<=6n;q++){
@@ -267,9 +268,9 @@ const schoolMath=(()=>{
       const digits=String(rounded%scale).padStart(after,'0').replace(/0+$/,'');
       return {value:(v[0]<0n&&rounded?'−':'')+rounded/scale+(digits?','+digits:''),approx};
     }
-    const x=num(v);
+    const x=real(num(v));
     // A leftover like 0,0000000000000002 is a rounding error of the calculation, not an answer.
-    if(typeof v==='number'&&(x===0||!component&&Math.abs(x)<1e-13))return {value:'0',approx:true};
+    if(x===0||typeof v==='number'&&!component&&Math.abs(x)<1e-13)return {value:'0',approx:true};
     if(Math.abs(x)>=1e12||Math.abs(x)<1e-4)return long(v);
     // A number like this is known to about fifteen digits, so a long one gets fewer places.
     const whole=String(Math.trunc(Math.abs(x))).length,after=Math.min(places(whole),14-whole);
@@ -286,6 +287,7 @@ const schoolMath=(()=>{
   const flat=text=>text.replace(/⟦([^¦⟧]*)¦([^⟧]*)⟧/g,'$1/$2').replace(/√(\d+)/g,'√($1)');
   // 3+2i from its two parts, already written as text. Nothing is written for 0 and for 1 before i.
   function pair(re,im,times=''){
+    if(im==='0')return re;
     const minusSign=im[0]==='−',n=minusSign?im.slice(1):im,start=re==='0'?'':re;
     return start+(minusSign?'−':start?'+':'')+(n==='1'?'':n+(times&&n.includes('/')?times:''))+'i';
   }
